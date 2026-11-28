@@ -153,6 +153,9 @@ export function EarningRulesCard() {
         <p className="text-sm text-muted-foreground">
           {t('earningRules.description')}
         </p>
+        <p className="text-xs leading-5 text-muted-foreground">
+          A conversão base por euro aplica-se a todos os serviços. Uma regra ativa abaixo substitui essa conversão apenas no serviço escolhido.
+        </p>
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="grid gap-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:grid-cols-[1fr_140px_auto] sm:items-end">

@@ -109,6 +109,7 @@ async function GET__unobserved(request: Request) {
     const [
       { data: rewardsData, error: rewardsError },
       { data: redemptionsData, error: redemptionsError },
+      { data: transactionsData, error: transactionsError },
       { data: barbershop, error: barbershopError },
     ] = await Promise.all([
       admin
@@ -130,6 +131,15 @@ async function GET__unobserved(request: Request) {
             .order('created_at', { ascending: false })
             .limit(10)
         : Promise.resolve({ data: [] as LoyaltyRedemption[], error: null }),
+      member
+        ? admin
+            .from('loyalty_member_transactions')
+            .select('id, points, type, description, created_at')
+            .eq('barbershop_id', tenant.barbershopId)
+            .eq('member_id', member.id)
+            .order('created_at', { ascending: false })
+            .limit(12)
+        : Promise.resolve({ data: [], error: null }),
       admin
         .from('barbershops')
         .select('name, slug')
@@ -137,7 +147,7 @@ async function GET__unobserved(request: Request) {
         .maybeSingle(),
     ]);
 
-    if (rewardsError || redemptionsError || barbershopError)
+    if (rewardsError || redemptionsError || transactionsError || barbershopError)
       return NextResponse.json(
         { error: 'Não foi possível carregar a fidelização.' },
         { status: 503, headers: { 'Cache-Control': 'no-store' } },
@@ -145,6 +155,7 @@ async function GET__unobserved(request: Request) {
 
     const rewards = (rewardsData ?? []) as LoyaltyReward[];
     const redemptions = (redemptionsData ?? []) as LoyaltyRedemption[];
+    const transactions = transactionsData ?? [];
     const points = member?.points_balance ?? 0;
     const nextReward =
       rewards.find((reward) => reward.points_cost > points) ?? null;
@@ -156,6 +167,7 @@ async function GET__unobserved(request: Request) {
         member,
         rewards,
         redemptions,
+        transactions,
         nextReward,
         barbershop: {
           name: barbershop?.name ?? 'Barbearia',

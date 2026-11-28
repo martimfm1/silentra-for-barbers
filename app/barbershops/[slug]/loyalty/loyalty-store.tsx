@@ -6,6 +6,7 @@ import QRCode from 'qrcode';
 import {
   Copy,
   Gift,
+  History,
   Loader2,
   Mail,
   RotateCcw,
@@ -25,6 +26,13 @@ type Reward = {
   reward_value: number | null;
 };
 type Member = { email: string; name: string | null; points_balance: number };
+type LoyaltyTransaction = {
+  id: string;
+  points: number;
+  type: string;
+  description: string | null;
+  created_at: string;
+};
 type Redemption = {
   id: string;
   reward_id: string;
@@ -60,6 +68,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
   const [member, setMember] = useState<Member | null>(null);
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [redemptions, setRedemptions] = useState<Redemption[]>([]);
+  const [transactions, setTransactions] = useState<LoyaltyTransaction[]>([]);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [step, setStep] = useState<'email' | 'code'>('email');
@@ -102,6 +111,7 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
       setMember(data.member ?? null);
       setRewards(Array.isArray(data.rewards) ? data.rewards : []);
       setRedemptions(Array.isArray(data.redemptions) ? data.redemptions : []);
+      setTransactions(Array.isArray(data.transactions) ? data.transactions : []);
       if (data.email) setEmail(data.email);
     } catch (err) {
       setError(
@@ -439,6 +449,33 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
         </div>
       </section>
 
+      {(() => {
+        const nextReward = rewards.find((reward) => reward.points_cost > points);
+        const readyRewards = rewards.filter((reward) => reward.points_cost <= points).length;
+        const progress = nextReward
+          ? Math.min(100, Math.floor((points / nextReward.points_cost) * 100))
+          : rewards.length > 0 ? 100 : 0;
+        return (
+          <section className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5" aria-labelledby="loyalty-progress-title">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">O teu progresso</p>
+                <h2 id="loyalty-progress-title" className="mt-1 text-base font-semibold text-white">
+                  {nextReward ? `Faltam ${Math.max(0, nextReward.points_cost - points)} pontos para ${nextReward.name}` : rewards.length > 0 ? 'Já desbloqueaste todas as recompensas disponíveis' : 'A barbearia está a preparar as recompensas'}
+                </h2>
+              </div>
+              <span className="shrink-0 rounded-full bg-white/[0.06] px-3 py-1 text-xs font-semibold text-zinc-300">{readyRewards} / {rewards.length}</span>
+            </div>
+            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Progresso para a próxima recompensa" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+              <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-[width] motion-reduce:transition-none" style={{ width: `${progress}%` }} />
+            </div>
+            <p className="mt-2 text-xs leading-5 text-zinc-500">
+              {nextReward ? `A próxima recompensa é ${nextReward.name}, por ${nextReward.points_cost} pontos.` : rewards.length > 0 ? 'Podes escolher qualquer uma das recompensas apresentadas.' : 'Assim que existirem recompensas, aparecem aqui automaticamente.'}
+            </p>
+          </section>
+        );
+      })()}
+
       {error ? (
         <div
           role="alert"
@@ -565,6 +602,46 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
           </div>
         </section>
       ) : null}
+
+      <section className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5" aria-labelledby="loyalty-activity-title">
+        <div className="flex items-center gap-2">
+          <History className="size-4 text-emerald-300" aria-hidden="true" />
+          <div>
+            <h2 id="loyalty-activity-title" className="font-semibold text-white">Movimentos de pontos</h2>
+            <p className="mt-0.5 text-xs text-zinc-500">Vê quando ganhaste ou utilizaste pontos.</p>
+          </div>
+        </div>
+        {transactions.length === 0 ? (
+          <p className="mt-4 rounded-xl border border-dashed border-white/10 p-4 text-sm text-zinc-500">Ainda não existem movimentos. Quando concluíres uma marcação elegível, os pontos aparecem aqui.</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-white/[.06]">
+            {transactions.map((transaction) => {
+              const positive = transaction.points > 0;
+              const labels: Record<string, string> = {
+                booking: 'Marcação concluída',
+                welcome: 'Pontos de boas-vindas',
+                referral: 'Bónus de recomendação',
+                adjustment: 'Ajuste de pontos',
+                redemption: 'Recompensa resgatada',
+                refund: 'Devolução de pontos',
+                product: 'Compra de produto',
+              };
+              return (
+                <li key={transaction.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-zinc-200">{labels[transaction.type] ?? transaction.description ?? 'Movimento de pontos'}</p>
+                    {transaction.description && labels[transaction.type] ? <p className="mt-0.5 truncate text-xs text-zinc-500">{transaction.description}</p> : null}
+                    <time className="mt-1 block text-[11px] text-zinc-600" dateTime={transaction.created_at}>{new Date(transaction.created_at).toLocaleString('pt-PT', { dateStyle: 'medium', timeStyle: 'short' })}</time>
+                  </div>
+                  <span className={positive ? 'shrink-0 rounded-full bg-emerald-400/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-emerald-300' : 'shrink-0 rounded-full bg-rose-400/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-rose-200'}>
+                    {positive ? '+' : ''}{transaction.points} pts
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
 
       {activeRedemption ? (
         <div
