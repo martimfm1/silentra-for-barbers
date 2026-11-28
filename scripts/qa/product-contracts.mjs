@@ -1469,7 +1469,7 @@ const checks = [
     name: 'POS overview distinguishes initial loading, plan access and recoverable transaction errors',
     file: 'app/dashboard/pos/overview/page.tsx',
     test: (source) => {
-      const normalized = source.replace(/\\s+/g, ' ');
+      const normalized = source.replace(/\s+/g, ' ');
       return (
         normalized.includes('const isInitialLoad = !hasLoadedTransactions') &&
         normalized.includes('!response.ok || !Array.isArray(body.transactions)') &&
@@ -1607,7 +1607,7 @@ const checks = [
     name: 'Customer portal hides the PWA install card after installation and collapses calendar sync when enabled',
     file: 'components/customer-portal/customer-experience-panel.tsx',
     test: (source) => {
-      const normalized = source.replace(/\\s+/g, ' ');
+      const normalized = source.replace(/\s+/g, ' ');
       return (
         normalized.includes('appInstalled === false ? (') &&
         normalized.includes('onInstalledChange={setAppInstalled}') &&
@@ -1621,7 +1621,7 @@ const checks = [
     name: 'PWA install button reports the installed state to its containing customer panel',
     file: 'components/pwa-install-button.tsx',
     test: (source) => {
-      const normalized = source.replace(/\\s+/g, ' ');
+      const normalized = source.replace(/\s+/g, ' ');
       return (
         normalized.includes('onInstalledChange?: (installed: boolean) => void') &&
         normalized.includes('onInstalledChange?.(isInstalled)')
