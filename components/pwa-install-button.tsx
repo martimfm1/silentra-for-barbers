@@ -42,7 +42,7 @@ export function PwaInstallButton({ locale = 'pt', onInstalledChange }: PwaInstal
   const [open, setOpen] = useState(false);
   const [guide, setGuide] = useState<InstallGuide>('desktop');
   const [desktopBrowser, setDesktopBrowser] = useState<DesktopBrowser>('other');
-  const [isInstalled, setIsInstalled] = useState(false);
+  const [isInstalled, setIsInstalled] = useState<boolean | null>(null);
   const [installFeedback, setInstallFeedback] = useState<string | null>(null);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(
     null,
@@ -96,7 +96,7 @@ export function PwaInstallButton({ locale = 'pt', onInstalledChange }: PwaInstal
   }, []);
 
   useEffect(() => {
-    onInstalledChange?.(isInstalled);
+    if (isInstalled !== null) onInstalledChange?.(isInstalled);
   }, [isInstalled, onInstalledChange]);
 
   const handleInstallClick = async (fromDialog = false) => {
