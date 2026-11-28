@@ -276,7 +276,7 @@ export function CustomerExperiencePanel() {
   const [deviceCount, setDeviceCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [appInstalled, setAppInstalled] = useState(false);
+  const [appInstalled, setAppInstalled] = useState<boolean | null>(null);
 
   const readCurrentSubscription = useCallback(async () => {
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
@@ -441,7 +441,7 @@ export function CustomerExperiencePanel() {
       aria-label={t('customerPortal.experienceTitle')}
       className="grid min-w-0 gap-3 lg:grid-cols-2"
     >
-      {!appInstalled ? (
+      {appInstalled === false ? (
       <article className="min-w-0 rounded-2xl border border-emerald-300/20 bg-gradient-to-br from-emerald-300/[0.10] via-white/[0.035] to-sky-300/[0.06] p-4 shadow-[0_14px_45px_rgba(0,0,0,0.12)] backdrop-blur-xl sm:p-5">
         <div className="flex items-start gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-300/20 bg-emerald-300/[0.09] text-emerald-100">
