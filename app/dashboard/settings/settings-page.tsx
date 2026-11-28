@@ -221,13 +221,13 @@ export default function SettingsPageOrganized() {
     setLoadError(null);
 
     try {
-      const result = await barbershopService.getConfig(barbershopId);
+      const c = await barbershopService.getConfig(barbershopId);
       if (requestId !== loadRequestIdRef.current) return;
-      if (result.error || !result.data) {
-        throw result.error ?? new Error(t('settingsPage.loadFailed'));
+      if (c.error || !c.data) {
+        throw c.error ?? new Error(t('settingsPage.loadFailed'));
       }
 
-      const nextConfig = normalize(result.data);
+      const nextConfig = normalize(c.data);
       loadedBarbershopIdRef.current = barbershopId;
       setConfig(nextConfig);
       setInitial(nextConfig);
