@@ -2,11 +2,28 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { Activity, ArrowRight, Gift, RefreshCw, Users } from 'lucide-react';
+import { Activity, ArrowRight, Gift, RefreshCw, Users, type LucideIcon } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 
 type Member = { id: string; name: string | null; email: string; points_balance: number };
 type ActivityItem = { id: string; member_id: string; memberName: string; points: number; type: string; description: string | null; created_at: string };
+function OverviewStat({ icon: Icon, label, value, hint, loading, locale }: {
+  icon: LucideIcon;
+  label: string;
+  value: number;
+  hint: string;
+  loading: boolean;
+  locale: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-white/[.08] bg-white/[.025] p-4 sm:p-5">
+      <div className="flex items-center gap-2 text-xs text-zinc-400"><Icon className="size-4 text-emerald-300" aria-hidden="true" />{label}</div>
+      <p className="mt-3 text-3xl font-semibold tracking-tight text-white tabular-nums">{loading ? '—' : value.toLocaleString(locale === 'en' ? 'en-GB' : 'pt-PT')}</p>
+      <p className="mt-1 text-xs text-zinc-500">{hint}</p>
+    </div>
+  );
+}
+
 type Overview = {
   stats: { activeMembers: number; activeRewards: number; pendingRedemptions: number };
   programEnabled: boolean;
@@ -48,14 +65,6 @@ export function LoyaltyOverview() {
     return labels[item.type] ?? item.description ?? 'Movimento de pontos';
   };
 
-  const Stat = ({ icon: Icon, label, value, hint }: { icon: typeof Users; label: string; value: number; hint: string }) => (
-    <div className="rounded-2xl border border-white/[.08] bg-white/[.025] p-4 sm:p-5">
-      <div className="flex items-center gap-2 text-xs text-zinc-400"><Icon className="size-4 text-emerald-300" aria-hidden="true" />{label}</div>
-      <p className="mt-3 text-3xl font-semibold tracking-tight text-white tabular-nums">{loading ? '—' : value.toLocaleString(english ? 'en-GB' : 'pt-PT')}</p>
-      <p className="mt-1 text-xs text-zinc-500">{hint}</p>
-    </div>
-  );
-
   return (
     <section className="space-y-4" aria-labelledby="loyalty-overview-title">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -76,14 +85,14 @@ export function LoyaltyOverview() {
       {error ? <div role="alert" className="flex flex-col gap-2 rounded-2xl border border-rose-400/20 bg-rose-400/[.04] p-4 text-sm text-rose-200 sm:flex-row sm:items-center sm:justify-between"><span>{english ? 'We could not load loyalty statistics.' : 'Não foi possível carregar os dados da fidelização.'}</span><button type="button" onClick={() => void load()} className="text-left font-semibold underline underline-offset-4">{english ? 'Try again' : 'Tentar novamente'}</button></div> : null}
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <Stat icon={Users} label={english ? 'Active members' : 'Clientes inscritos'} value={data?.stats.activeMembers ?? 0} hint={english ? 'Customers collecting points' : 'Clientes a acumular pontos'} />
-        <Stat icon={Gift} label={english ? 'Active rewards' : 'Recompensas ativas'} value={data?.stats.activeRewards ?? 0} hint={english ? 'Available to customers' : 'Disponíveis para os clientes'} />
-        <Stat icon={Activity} label={english ? 'Pending redemptions' : 'Resgates por validar'} value={data?.stats.pendingRedemptions ?? 0} hint={english ? 'Waiting for an in-store scan' : 'À espera de validação na barbearia'} />
+        <OverviewStat icon={Users} label={english ? 'Active members' : 'Clientes inscritos'} value={data?.stats.activeMembers ?? 0} hint={english ? 'Customers collecting points' : 'Clientes a acumular pontos'} loading={loading} locale={locale} />
+        <OverviewStat icon={Gift} label={english ? 'Active rewards' : 'Recompensas ativas'} value={data?.stats.activeRewards ?? 0} hint={english ? 'Available to customers' : 'Disponíveis para os clientes'} loading={loading} locale={locale} />
+        <OverviewStat icon={Activity} label={english ? 'Pending redemptions' : 'Resgates por validar'} value={data?.stats.pendingRedemptions ?? 0} hint={english ? 'Waiting for an in-store scan' : 'À espera de validação na barbearia'} loading={loading} locale={locale} />
       </div>
 
       <div className="grid gap-3 lg:grid-cols-2">
         <section className="rounded-2xl border border-white/[.08] bg-white/[.02] p-4 sm:p-5" aria-labelledby="loyalty-top-members-title">
-          <div className="flex items-center justify-between gap-2"><div><h3 id="loyalty-top-members-title" className="font-semibold text-white">{english ? 'Most points' : 'Clientes com mais pontos'}</h3><p className="mt-1 text-xs text-zinc-500">{english ? 'Your most engaged members' : 'Os clientes mais envolvidos no programa'}</p></div><Link href="/dashboard/clients" className="text-xs font-medium text-emerald-300 hover:text-emerald-200">{english ? 'Clients' : 'Clientes'}</Link></div>
+          <div className="flex items-center justify-between gap-2"><div><h3 id="loyalty-top-members-title" className="font-semibold text-white">{english ? 'Most points' : 'Clientes com mais pontos'}</h3><p className="mt-1 text-xs text-zinc-500">{english ? 'Your most engaged members' : 'Os clientes mais envolvidos no programa'}</p></div><Link href="/dashboard/clientes" className="text-xs font-medium text-emerald-300 hover:text-emerald-200">{english ? 'Clients' : 'Clientes'}</Link></div>
           {loading ? <div className="mt-4 h-28 animate-pulse rounded-xl bg-white/[.035]" /> : data?.topMembers.length ? <ul className="mt-3 divide-y divide-white/[.06]">{data.topMembers.map((member, index) => <li key={member.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"><span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/[.06] text-xs font-semibold text-zinc-300">{index + 1}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-zinc-200">{member.name || member.email}</span><span className="mt-0.5 block truncate text-xs text-zinc-500">{member.email}</span></span><span className="shrink-0 rounded-full bg-emerald-300/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-emerald-200">{member.points_balance.toLocaleString(english ? 'en-GB' : 'pt-PT')} pts</span></li>)}</ul> : <p className="mt-4 rounded-xl border border-dashed border-white/10 p-5 text-center text-sm text-zinc-500">{english ? 'No members yet. Customers will appear here after joining.' : 'Ainda não existem clientes inscritos. Aparecem aqui assim que aderirem.'}</p>}
         </section>
 
