@@ -1041,6 +1041,8 @@ export const ptCopy = {
       'A regra deixa de atribuir pontos aos serviços associados. Os pontos já atribuídos não serão alterados.',
     removeError: 'Não foi possível remover a regra.',
     title: 'Como os clientes ganham pontos',
+    baseRatePrecedenceHint:
+      'A conversão base por euro aplica-se a todos os serviços. Uma regra ativa abaixo substitui essa conversão apenas no serviço escolhido.',
     description:
       'Quando uma marcação desse serviço ficar concluída, os pontos são atribuídos automaticamente. Cada marcação só pode gerar pontos uma vez.',
     service: 'Serviço',

@@ -154,7 +154,7 @@ export function EarningRulesCard() {
           {t('earningRules.description')}
         </p>
         <p className="text-xs leading-5 text-muted-foreground">
-          A conversão base por euro aplica-se a todos os serviços. Uma regra ativa abaixo substitui essa conversão apenas no serviço escolhido.
+          {t('earningRules.baseRatePrecedenceHint')}
         </p>
       </CardHeader>
       <CardContent className="space-y-5">
