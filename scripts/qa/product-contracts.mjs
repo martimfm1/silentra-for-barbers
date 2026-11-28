@@ -1609,7 +1609,7 @@ const checks = [
     test: (source) => {
       const normalized = source.replace(/\\s+/g, ' ');
       return (
-        normalized.includes('!appInstalled ? (') &&
+        normalized.includes('appInstalled === false ? (') &&
         normalized.includes('onInstalledChange={setAppInstalled}') &&
         normalized.includes('aria-expanded={expanded}') &&
         normalized.includes('setExpanded(method === \'DELETE\')') &&
