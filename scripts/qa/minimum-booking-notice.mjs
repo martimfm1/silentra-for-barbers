@@ -49,6 +49,16 @@ assert.match(weeklySettings, /day_off/);
 assert.match(weeklySettings, /updateWeeklySchedule/);
 assert.match(weeklySettings, /Horário semanal/);
 assert.match(settings, /settingsPage\.minimumBookingNotice/);
+const configLoadStart = settings.indexOf('const load = useCallback');
+const configLoadEnd = settings.indexOf(
+  'useEffect(() => {\\n    void load();',
+  configLoadStart,
+);
+assert.ok(configLoadStart >= 0 && configLoadEnd > configLoadStart);
+const configLoader = settings.slice(configLoadStart, configLoadEnd);
+assert.match(configLoader, /loadedBarbershopIdRef\\.current === barbershopId/);
+assert.match(configLoader, /loadingBarbershopIdRef\\.current === barbershopId/);
+assert.match(configLoader, /\\}, \\[barbershopId, t\\]\\);/);
 assert.match(settings, /settingsPage\.allowOnline/);
 assert.match(settings, /settingsPage\.autoConfirm/);
 assert.match(settings, /settingsPage\.autoComplete/);
