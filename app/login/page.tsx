@@ -106,7 +106,35 @@ export default function LoginPage() {
         <StarfieldBackground>
           <div className="flex min-h-dvh flex-col">
             <SiteNavbar />
-            <section className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-10 sm:px-8 lg:grid lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:py-16">
+            <section className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 items-center gap-6 px-4 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:py-16">
+              <aside
+                role="note"
+                aria-label="Silentra · Área do cliente"
+                className="relative isolate col-span-full mb-2 overflow-hidden rounded-2xl border border-emerald-300/25 bg-gradient-to-br from-emerald-300/[0.13] via-white/[0.04] to-sky-300/[0.08] p-4 shadow-[0_16px_45px_rgba(16,185,129,0.07)] sm:p-5"
+              >
+                <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-12 size-40 rounded-full bg-emerald-300/[0.13] blur-3xl" />
+                <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-200/85">
+                      Silentra · Área do cliente
+                    </p>
+                    <p className="mt-1 text-base font-semibold tracking-tight text-zinc-50 sm:text-lg">
+                      {t('auth.customerAreaTitle')}
+                    </p>
+                    <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-200/90 sm:text-sm">
+                      {t('auth.customerAreaDescription')}
+                    </p>
+                  </div>
+                  <Link
+                    href="/my-bookings"
+                    data-haptic="selection"
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-200/30 bg-emerald-200/[0.14] px-4 text-xs font-semibold text-emerald-50 transition hover:border-emerald-100/45 hover:bg-emerald-200/[0.2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200/70"
+                  >
+                    {t('auth.customerAreaLink')}
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </aside>
               <div className="hidden space-y-5 lg:block">
                 <Badge className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-zinc-300">
                   {t('auth.reservedArea')}
@@ -119,7 +147,7 @@ export default function LoginPage() {
                 </p>
               </div>
 
-              <div className="w-full max-w-[460px] justify-self-center mt-8">
+              <div className="w-full max-w-[460px] justify-self-center">
                 <Card className="glassmorphism">
                   <CardHeader className="space-y-4 p-4 sm:p-6">
                     <div className="grid grid-cols-2 rounded-full border border-white/10 bg-black/50 p-1">
@@ -161,30 +189,6 @@ export default function LoginPage() {
                   </CardHeader>
 
                   <CardContent className="space-y-4 p-5 pt-0 sm:p-6 sm:pt-0">
-                    <div className="relative isolate mt-5 overflow-hidden rounded-2xl border border-emerald-300/20 bg-gradient-to-br from-emerald-300/[0.12] via-white/[0.035] to-sky-300/[0.06] p-4 shadow-[0_16px_45px_rgba(16,185,129,0.06)]">
-                      <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-12 size-36 rounded-full bg-emerald-300/[0.12] blur-3xl" />
-                      <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="min-w-0">
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-200/80">
-                            Silentra · Área do cliente
-                          </p>
-                          <p className="mt-1 text-base font-semibold tracking-tight text-zinc-50">
-                            {t('auth.customerAreaTitle')}
-                          </p>
-                          <p className="mt-1 max-w-md text-xs leading-5 text-zinc-300/80">
-                            {t('auth.customerAreaDescription')}
-                          </p>
-                        </div>
-                        <Link
-                          href="/my-bookings"
-                          data-haptic="selection"
-                          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-200/20 bg-emerald-200/[0.12] px-3.5 text-xs font-semibold text-emerald-50 transition hover:border-emerald-100/35 hover:bg-emerald-200/[0.18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/50"
-                        >
-                          {t('auth.customerAreaLink')}
-                          <ArrowRight className="size-3.5" aria-hidden="true" />
-                        </Link>
-                      </div>
-                    </div>
                     {successMsg ? (
                       <div
                         className="flex items-start gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-300"
