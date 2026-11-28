@@ -214,20 +214,20 @@ export default function SettingsPageOrganized() {
       const n = normalize(c.data);
       setConfig(n);
       setInitial(n);
-      setNoticeInput(
-        String(
-          n.minimum_booking_notice_minutes > 0 &&
-            n.minimum_booking_notice_minutes % 60 === 0
-            ? n.minimum_booking_notice_minutes / 60
-            : n.minimum_booking_notice_minutes,
-        ),
-      );
-      setNoticeUnit(
-        n.minimum_booking_notice_minutes > 0 &&
-          n.minimum_booking_notice_minutes % 60 === 0
-          ? 'hours'
-          : 'minutes',
-      );
+      const noticeMinutes = n.minimum_booking_notice_minutes;
+      if (noticeMinutes === 0) {
+        setNoticeInput('0');
+        setNoticeUnit('minutes');
+      } else if (noticeMinutes <= 60) {
+        setNoticeInput(String(noticeMinutes));
+        setNoticeUnit('minutes');
+      } else if (noticeMinutes % 60 === 0 && noticeMinutes / 60 <= 60) {
+        setNoticeInput(String(noticeMinutes / 60));
+        setNoticeUnit('hours');
+      } else {
+        setNoticeInput('legacy');
+        setNoticeUnit('minutes');
+      }
     } catch (error) {
       console.error('[Settings Config Load Error]:', error);
       setLoadError(t('settingsPage.loadFailed'));
@@ -1158,65 +1158,75 @@ export default function SettingsPageOrganized() {
                       >
                         {t('settingsPage.minimumBookingNotice')}
                       </label>
-                      <div className="grid max-w-lg grid-cols-[minmax(0,1fr)_auto] gap-2">
-                        <Input
-                          id="settings-minimum-booking-notice"
-                          type="number"
-                          inputMode="decimal"
-                          min={0}
-                          max={noticeUnit === 'hours' ? 720 : 43200}
-                          step={noticeUnit === 'hours' ? 0.25 : 1}
+                      <div className="grid max-w-lg grid-cols-2 gap-2">
+                        <Select
                           value={noticeInput}
-                          onChange={(e) => {
-                            const rawValue = e.target.value;
-                            setNoticeInput(rawValue);
-                            if (rawValue.trim() === '') return;
-                            const amount = Number(rawValue);
-                            if (!Number.isFinite(amount) || amount < 0) return;
-                            const minutes = Math.round(
-                              amount * (noticeUnit === 'hours' ? 60 : 1),
-                            );
+                          onValueChange={(value) => {
+                            if (value === 'legacy') return;
+                            const amount = Number(value);
+                            if (value !== '0' && (!Number.isInteger(amount) || amount < 1 || amount > 60)) return;
+                            setNoticeInput(value);
                             set({
-                              minimum_booking_notice_minutes: Math.max(
-                                0,
-                                Math.min(43200, minutes),
-                              ),
+                              minimum_booking_notice_minutes:
+                                value === '0'
+                                  ? 0
+                                  : amount * (noticeUnit === 'hours' ? 60 : 1),
                             });
                           }}
-                          onBlur={() => {
-                            if (noticeInput.trim() !== '') return;
-                            setNoticeInput(
-                              String(
-                                noticeUnit === 'hours'
-                                  ? config.minimum_booking_notice_minutes / 60
-                                  : config.minimum_booking_notice_minutes,
-                              ),
-                            );
-                          }}
-                          aria-label={t('settingsPage.minimumBookingNotice')}
-                          className={INPUT_CLASS}
-                        />
+                        >
+                          <SelectTrigger
+                            id="settings-minimum-booking-notice"
+                            aria-label={t('settingsPage.minimumBookingNotice')}
+                            className="h-11 w-full min-w-0 rounded-xl border border-white/10 bg-white/[.04] px-3 text-sm text-zinc-200"
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent position="popper" className="max-h-64 w-[var(--radix-select-trigger-width)]">
+                            <SelectItem value="0">
+                              {locale === 'en' ? 'No minimum' : 'Sem antecedência'}
+                            </SelectItem>
+                            {noticeInput === 'legacy' && (
+                              <SelectItem value="legacy" disabled>
+                                {locale === 'en'
+                                  ? `Current value: ${config.minimum_booking_notice_minutes} min`
+                                  : `Valor atual: ${config.minimum_booking_notice_minutes} min`}
+                              </SelectItem>
+                            )}
+                            {Array.from({ length: 60 }, (_, index) => index + 1).map((amount) => (
+                              <SelectItem key={amount} value={String(amount)}>
+                                {amount}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                         <Select
                           value={noticeUnit}
                           onValueChange={(value) => {
                             const nextUnit = value as 'minutes' | 'hours';
+                            const currentMinutes = config.minimum_booking_notice_minutes;
                             setNoticeUnit(nextUnit);
-                            setNoticeInput(
-                              String(
-                                nextUnit === 'hours'
-                                  ? config.minimum_booking_notice_minutes / 60
-                                  : config.minimum_booking_notice_minutes,
-                              ),
-                            );
+                            if (currentMinutes === 0) {
+                              setNoticeInput('0');
+                            } else if (nextUnit === 'minutes' && currentMinutes <= 60) {
+                              setNoticeInput(String(currentMinutes));
+                            } else if (
+                              nextUnit === 'hours' &&
+                              currentMinutes % 60 === 0 &&
+                              currentMinutes / 60 <= 60
+                            ) {
+                              setNoticeInput(String(currentMinutes / 60));
+                            } else {
+                              setNoticeInput('legacy');
+                            }
                           }}
                         >
                           <SelectTrigger
                             aria-label={t('settingsPage.noticeUnit')}
-                            className="h-11 w-28 min-w-0 rounded-xl border border-white/10 bg-white/[.04] px-3 text-sm text-zinc-200"
+                            className="h-11 w-full min-w-0 rounded-xl border border-white/10 bg-white/[.04] px-3 text-sm text-zinc-200"
                           >
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent position="popper" className="w-32">
+                          <SelectContent position="popper" className="w-full">
                             <SelectItem value="minutes">
                               {t('settingsPage.noticeMinutes')}
                             </SelectItem>
