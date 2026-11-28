@@ -1,7 +1,7 @@
 {
   "id": "/my-bookings",
-  "name": "Silentra · Área do cliente",
-  "short_name": "Silentra",
+  "name": "Marcações",
+  "short_name": "Marcações",
   "description": "Consulta e gere as tuas marcações de barbearia.",
   "start_url": "/my-bookings",
   "scope": "/",

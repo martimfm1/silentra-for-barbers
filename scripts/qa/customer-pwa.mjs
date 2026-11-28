@@ -58,6 +58,8 @@ assert.ok(migration.toLowerCase().includes('revoke all on table public.customer_
 assert.ok(migration.includes('customer_notification_subscriptions_endpoint_uidx'));
 assert.ok(notifications.includes("{ onConflict: 'endpoint' }"));
 assert.ok(pwaLayout.includes("manifest: '/customer.webmanifest'"));
+assert.equal(customerManifest.name, 'Marcações');
+assert.equal(customerManifest.short_name, 'Marcações');
 assert.equal(customerManifest.start_url, '/my-bookings');
 assert.equal(customerManifest.id, '/my-bookings');
 

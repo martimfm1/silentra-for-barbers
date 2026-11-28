@@ -32,16 +32,17 @@ type InstallPromptEvent = Event & {
 
 type PwaInstallButtonProps = {
   locale?: 'pt' | 'en';
+  onInstalledChange?: (installed: boolean) => void;
 };
 
 type InstallGuide = 'apple' | 'android' | 'desktop';
 type DesktopBrowser = 'safari' | 'other';
 
-export function PwaInstallButton({ locale = 'pt' }: PwaInstallButtonProps) {
+export function PwaInstallButton({ locale = 'pt', onInstalledChange }: PwaInstallButtonProps) {
   const [open, setOpen] = useState(false);
   const [guide, setGuide] = useState<InstallGuide>('desktop');
   const [desktopBrowser, setDesktopBrowser] = useState<DesktopBrowser>('other');
-  const [isInstalled, setIsInstalled] = useState(false);
+  const [isInstalled, setIsInstalled] = useState<boolean | null>(null);
   const [installFeedback, setInstallFeedback] = useState<string | null>(null);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(
     null,
@@ -93,6 +94,10 @@ export function PwaInstallButton({ locale = 'pt' }: PwaInstallButtonProps) {
       window.removeEventListener('appinstalled', onAppInstalled);
     };
   }, []);
+
+  useEffect(() => {
+    if (isInstalled !== null) onInstalledChange?.(isInstalled);
+  }, [isInstalled, onInstalledChange]);
 
   const handleInstallClick = async (fromDialog = false) => {
     if (!installPrompt) {
