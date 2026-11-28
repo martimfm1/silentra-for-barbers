@@ -96,7 +96,12 @@ const checks = [
   },
   {
     file: 'app/api/loyalty/me/route.ts',
-    markers: ['clearLoyaltyCookie()', '{ authenticated: false }'],
+    markers: [
+      'clearLoyaltyCookie()',
+      '{ authenticated: false }',
+      "from('loyalty_member_transactions')",
+      'transactionsError',
+    ],
   },
   {
     file: 'app/api/loyalty/overview/route.ts',
