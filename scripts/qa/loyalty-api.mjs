@@ -96,7 +96,41 @@ const checks = [
   },
   {
     file: 'app/api/loyalty/me/route.ts',
-    markers: ['clearLoyaltyCookie()', '{ authenticated: false }'],
+    markers: [
+      'clearLoyaltyCookie()',
+      '{ authenticated: false }',
+      "from('loyalty_member_transactions')",
+      'transactionsError',
+    ],
+  },
+  {
+    file: 'app/api/loyalty/overview/route.ts',
+    markers: [
+      "requireModuleContext('loyalty', 'loyalty')",
+      "admin.rpc('expire_loyalty_redemptions')",
+      'pendingRedemptions',
+      'recentActivity',
+      "'Cache-Control': 'private, no-store'",
+    ],
+  },
+  {
+    file: 'components/dashboard/loyalty/loyalty-overview.tsx',
+    markers: [
+      'topMembers',
+      'recentActivity',
+      'pendingRedemptions',
+      'Clientes com mais pontos',
+      'Atividade recente',
+    ],
+  },
+  {
+    file: 'app/barbershops/[slug]/loyalty/loyalty-store.tsx',
+    markers: [
+      'transactions',
+      'O teu progresso',
+      'Movimentos de pontos',
+      'aria-valuenow={progress}',
+    ],
   },
   {
     file: 'app/api/loyalty/redeem/route.ts',
@@ -158,6 +192,34 @@ const checks = [
 ];
 
 const failures = [];
+const earningMigrationName = fs
+  .readdirSync(migrationDirectory)
+  .filter((name) => /^\d+_loyalty_unified_points_earning\.sql$/.test(name))
+  .sort()
+  .at(-1);
+if (!earningMigrationName) {
+  failures.push('Missing loyalty unified points earning migration');
+} else {
+  const earningMigration = fs.readFileSync(
+    path.join(migrationDirectory, earningMigrationName),
+    'utf8',
+  );
+  const earningMarkers = [
+    "if new.status <> 'completed' or old.status = 'completed'",
+    'v_rule.points',
+    'v_settings.points_per_euro',
+    'floor(greatest(coalesce(v_service_price, 0), 0)',
+    'public.loyalty_member_transactions',
+    'reference_id = new.id',
+    'unique_violation',
+    'public.sync_loyalty_legacy_account(v_member.id)',
+  ];
+  for (const marker of earningMarkers) {
+    if (!earningMigration.includes(marker)) {
+      failures.push(`${earningMigrationName}: missing ${marker}`);
+    }
+  }
+}
 for (const check of checks) {
   const source = fs.readFileSync(path.join(root, check.file), 'utf8');
   for (const marker of check.markers) {

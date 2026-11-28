@@ -27,6 +27,7 @@ import {
 import { toast } from 'sonner';
 import { useDashboardConfirm } from '@/components/dashboard/dashboard-confirm-provider';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
+import { LoyaltyOverview } from '@/components/dashboard/loyalty/loyalty-overview';
 import { useLanguage } from '@/context/LanguageContext';
 import { Button } from '@/components/ui/button';
 import {
@@ -492,6 +493,8 @@ export default function LoyaltyPage() {
           {status}
         </p>
 
+        <LoyaltyOverview />
+
         <section
           className="grid gap-3 sm:grid-cols-2"
           aria-label={t('loyaltyPage.navigation')}
@@ -582,7 +585,7 @@ export default function LoyaltyPage() {
                 />
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="points-per-euro">
                     {t('loyaltyPage.pointsPerEuroLabel')}
@@ -620,25 +623,6 @@ export default function LoyaltyPage() {
                       setSettings((current) => ({
                         ...current,
                         welcome_points: Number(event.target.value),
-                      }))
-                    }
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="referral-points">
-                    {t('loyaltyPage.referralPointsLabel')}
-                  </Label>
-                  <Input
-                    id="referral-points"
-                    type="number"
-                    min="0"
-                    max="100000"
-                    step="1"
-                    value={settings.referral_points}
-                    onChange={(event) =>
-                      setSettings((current) => ({
-                        ...current,
-                        referral_points: Number(event.target.value),
                       }))
                     }
                   />

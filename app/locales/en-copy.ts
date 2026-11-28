@@ -1033,6 +1033,8 @@ export const enCopy = {
       'This rule will stop awarding points for the associated services. Points already awarded will not change.',
     removeError: 'Unable to remove the rule.',
     title: 'How customers earn points',
+    baseRatePrecedenceHint:
+      'The base points-per-euro rate applies to every service. An active rule below replaces that rate only for its selected service.',
     description:
       'When a booking for this service is completed, points are awarded automatically. Each booking can earn points only once.',
     service: 'Service',
