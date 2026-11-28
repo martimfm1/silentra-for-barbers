@@ -190,6 +190,9 @@ export default function SettingsPageOrganized() {
   const [noticeUnit, setNoticeUnit] = useState<'minutes' | 'hours'>('minutes');
   const [noticeInput, setNoticeInput] = useState('0');
   const [initial, setInitial] = useState<Config | null>(null);
+  const loadedBarbershopIdRef = useRef<string | null>(null);
+  const loadingBarbershopIdRef = useRef<string | null>(null);
+  const loadRequestIdRef = useRef(0);
   const [suggestion, setSuggestion] = useState<AddressSuggestion | null>(null);
   const [avatarTick, setAvatarTick] = useState(0);
   const [bannerTick, setBannerTick] = useState(0);
@@ -201,20 +204,35 @@ export default function SettingsPageOrganized() {
   const [bannerDraftUrl, setBannerDraftUrl] = useState<string | null>(null);
   const avatarRef = useRef<HTMLInputElement>(null);
   const bannerRef = useRef<HTMLInputElement>(null);
-  const load = useCallback(async () => {
+  const load = useCallback(async (force = false) => {
     if (!barbershopId) return;
-    const isInitialLoad = initial === null;
+    if (
+      !force &&
+      (loadedBarbershopIdRef.current === barbershopId ||
+        loadingBarbershopIdRef.current === barbershopId)
+    ) {
+      return;
+    }
+
+    const isInitialLoad = loadedBarbershopIdRef.current !== barbershopId;
+    const requestId = ++loadRequestIdRef.current;
+    loadingBarbershopIdRef.current = barbershopId;
     if (isInitialLoad) setLoading(true);
     setLoadError(null);
+
     try {
-      const c = await barbershopService.getConfig(barbershopId);
-      if (c.error || !c.data) {
-        throw c.error ?? new Error(t('settingsPage.loadFailed'));
+      const result = await barbershopService.getConfig(barbershopId);
+      if (requestId !== loadRequestIdRef.current) return;
+      if (result.error || !result.data) {
+        throw result.error ?? new Error(t('settingsPage.loadFailed'));
       }
-      const n = normalize(c.data);
-      setConfig(n);
-      setInitial(n);
-      const noticeMinutes = n.minimum_booking_notice_minutes;
+
+      const nextConfig = normalize(result.data);
+      loadedBarbershopIdRef.current = barbershopId;
+      setConfig(nextConfig);
+      setInitial(nextConfig);
+
+      const noticeMinutes = nextConfig.minimum_booking_notice_minutes;
       if (noticeMinutes === 0) {
         setNoticeInput('0');
         setNoticeUnit('minutes');
@@ -229,13 +247,17 @@ export default function SettingsPageOrganized() {
         setNoticeUnit('minutes');
       }
     } catch (error) {
+      if (requestId !== loadRequestIdRef.current) return;
       console.error('[Settings Config Load Error]:', error);
       setLoadError(t('settingsPage.loadFailed'));
       toast.error(t('settingsPage.loadFailed'));
     } finally {
-      if (isInitialLoad) setLoading(false);
+      if (requestId === loadRequestIdRef.current) {
+        loadingBarbershopIdRef.current = null;
+        if (isInitialLoad) setLoading(false);
+      }
     }
-  }, [barbershopId, initial, t]);
+  }, [barbershopId, t]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -683,7 +705,7 @@ export default function SettingsPageOrganized() {
             <h1 className="text-lg font-semibold">{t('settingsPage.title')}</h1>
             <p className="max-w-lg text-sm text-muted-foreground">{loadError}</p>
           </div>
-          <Button onClick={() => void load()}>
+          <Button onClick={() => void load(true)}>
             <RefreshCw className="mr-2 size-4" aria-hidden="true" />
             {t('common.retry')}
           </Button>
@@ -700,7 +722,7 @@ export default function SettingsPageOrganized() {
             className="mb-4 flex flex-col gap-3 rounded-xl border border-amber-300/20 bg-amber-300/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
           >
             <p className="text-sm text-muted-foreground">{loadError} A configuração anteriormente carregada continua visível.</p>
-            <Button variant="outline" onClick={() => void load()} className="shrink-0">
+            <Button variant="outline" onClick={() => void load(true)} className="shrink-0">
               <RefreshCw className="mr-2 size-4" aria-hidden="true" />
               {t('common.retry')}
             </Button>
