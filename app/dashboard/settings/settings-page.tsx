@@ -188,6 +188,7 @@ export default function SettingsPageOrganized() {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [config, setConfig] = useState<Config>(normalize({}));
   const [noticeUnit, setNoticeUnit] = useState<'minutes' | 'hours'>('minutes');
+  const [noticeInput, setNoticeInput] = useState('0');
   const [initial, setInitial] = useState<Config | null>(null);
   const [suggestion, setSuggestion] = useState<AddressSuggestion | null>(null);
   const [avatarTick, setAvatarTick] = useState(0);
@@ -213,6 +214,14 @@ export default function SettingsPageOrganized() {
       const n = normalize(c.data);
       setConfig(n);
       setInitial(n);
+      setNoticeInput(
+        String(
+          n.minimum_booking_notice_minutes > 0 &&
+            n.minimum_booking_notice_minutes % 60 === 0
+            ? n.minimum_booking_notice_minutes / 60
+            : n.minimum_booking_notice_minutes,
+        ),
+      );
       setNoticeUnit(
         n.minimum_booking_notice_minutes > 0 &&
           n.minimum_booking_notice_minutes % 60 === 0
@@ -1157,14 +1166,13 @@ export default function SettingsPageOrganized() {
                           min={0}
                           max={noticeUnit === 'hours' ? 720 : 43200}
                           step={noticeUnit === 'hours' ? 0.25 : 1}
-                          value={
-                            noticeUnit === 'hours'
-                              ? config.minimum_booking_notice_minutes / 60
-                              : config.minimum_booking_notice_minutes
-                          }
+                          value={noticeInput}
                           onChange={(e) => {
-                            const amount = Number(e.target.value);
-                            if (!Number.isFinite(amount)) return;
+                            const rawValue = e.target.value;
+                            setNoticeInput(rawValue);
+                            if (rawValue.trim() === '') return;
+                            const amount = Number(rawValue);
+                            if (!Number.isFinite(amount) || amount < 0) return;
                             const minutes = Math.round(
                               amount * (noticeUnit === 'hours' ? 60 : 1),
                             );
@@ -1175,14 +1183,32 @@ export default function SettingsPageOrganized() {
                               ),
                             });
                           }}
+                          onBlur={() => {
+                            if (noticeInput.trim() !== '') return;
+                            setNoticeInput(
+                              String(
+                                noticeUnit === 'hours'
+                                  ? config.minimum_booking_notice_minutes / 60
+                                  : config.minimum_booking_notice_minutes,
+                              ),
+                            );
+                          }}
                           aria-label={t('settingsPage.minimumBookingNotice')}
                           className={INPUT_CLASS}
                         />
                         <Select
                           value={noticeUnit}
-                          onValueChange={(value) =>
-                            setNoticeUnit(value as 'minutes' | 'hours')
-                          }
+                          onValueChange={(value) => {
+                            const nextUnit = value as 'minutes' | 'hours';
+                            setNoticeUnit(nextUnit);
+                            setNoticeInput(
+                              String(
+                                nextUnit === 'hours'
+                                  ? config.minimum_booking_notice_minutes / 60
+                                  : config.minimum_booking_notice_minutes,
+                              ),
+                            );
+                          }}
                         >
                           <SelectTrigger
                             aria-label={t('settingsPage.noticeUnit')}
