@@ -1469,7 +1469,7 @@ const checks = [
     name: 'POS overview distinguishes initial loading, plan access and recoverable transaction errors',
     file: 'app/dashboard/pos/overview/page.tsx',
     test: (source) => {
-      const normalized = source.replace(/\\s+/g, ' ');
+      const normalized = source.replace(/\s+/g, ' ');
       return (
         normalized.includes('const isInitialLoad = !hasLoadedTransactions') &&
         normalized.includes('!response.ok || !Array.isArray(body.transactions)') &&
@@ -1594,8 +1594,37 @@ const checks = [
         normalized.includes('availability?.closedDay') &&
         normalized.includes('availability.availableSlots.length > 0') &&
         normalized.includes('Não há horários disponíveis nesta data. Escolhe outro dia.') &&
+        normalized.includes('aria-pressed={selectedSlot === slot}') &&
+        normalized.includes('Confirmar novo horário') &&
+        normalized.includes('md:rounded-l-[2rem]') &&
+        normalized.includes('Ver detalhes da marcação') &&
         normalized.includes('toast.success(\'Marcação reagendada. O novo horário já está atualizado.\')') &&
         normalized.includes('toast.success(\'Marcação cancelada. O estado já foi atualizado.\')')
+      );
+    },
+  },
+  {
+    name: 'Customer portal hides the PWA install card after installation and collapses calendar sync when enabled',
+    file: 'components/customer-portal/customer-experience-panel.tsx',
+    test: (source) => {
+      const normalized = source.replace(/\s+/g, ' ');
+      return (
+        normalized.includes('appInstalled === false ? (') &&
+        normalized.includes('onInstalledChange={setAppInstalled}') &&
+        normalized.includes('aria-expanded={expanded}') &&
+        normalized.includes('setExpanded(method === \'DELETE\')') &&
+        normalized.includes('setExpanded(body.enabled !== true)')
+      );
+    },
+  },
+  {
+    name: 'PWA install button reports the installed state to its containing customer panel',
+    file: 'components/pwa-install-button.tsx',
+    test: (source) => {
+      const normalized = source.replace(/\s+/g, ' ');
+      return (
+        normalized.includes('onInstalledChange?: (installed: boolean) => void') &&
+        normalized.includes('onInstalledChange?.(isInstalled)')
       );
     },
   },
