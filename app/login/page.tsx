@@ -106,7 +106,7 @@ export default function LoginPage() {
         <StarfieldBackground>
           <div className="flex min-h-dvh flex-col">
             <SiteNavbar />
-            <section className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 items-center gap-6 px-4 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:py-16">
+            <section className="mx-auto mt-20 grid w-full max-w-6xl flex-1 grid-cols-1 items-center gap-4 px-4 py-4 sm:mt-24 sm:gap-6 sm:px-8 sm:py-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:py-10">
               <aside
                 role="note"
                 aria-label="Silentra · Área do cliente"
