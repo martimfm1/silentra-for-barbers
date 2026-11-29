@@ -18,16 +18,38 @@ export async function requireFeature(
   | { ok: true; userId: string; plan: string }
   | { ok: false; response: NextResponse }
 > {
+  const supabase = await createClient();
   const {
     data: { user },
     error,
-  } = await (await createClient()).auth.getUser();
+  } = await supabase.auth.getUser();
   if (error || !user) {
     return {
       ok: false,
       response: NextResponse.json(
         { error: 'Não autenticado.' },
         { status: 401 },
+      ),
+    };
+  }
+
+  const { data: assurance, error: assuranceError } =
+    await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (assuranceError) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: 'Não foi possível validar a segurança da sessão.' },
+        { status: 503 },
+      ),
+    };
+  }
+  if (assurance.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2') {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: 'MFA_REQUIRED', code: 'MFA_REQUIRED' },
+        { status: 403 },
       ),
     };
   }
