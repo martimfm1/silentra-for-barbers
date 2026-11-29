@@ -734,7 +734,7 @@ const routeSecurityChecks = [
   {
     file: 'lib/auth.ts',
     markers: [
-      'createAdminClient().auth.admin.mfa.listFactors({ userId: user.id })',
+      'createAdminClient().auth.admin.mfa.listFactors({ userId: user.id, });',
       "factor.status === 'verified'",
       "claimsResult.data?.claims?.aal !== 'aal2'",
       'supabase.auth.mfa.getAuthenticatorAssuranceLevel()',
@@ -811,6 +811,7 @@ const routeSecurityChecks = [
       'TO authenticated',
       "'public'",
       "'appointments'",
+      "'customers'",
       "'users'",
       "'subscriptions'",
     ],
