@@ -145,7 +145,7 @@ export async function getCustomerAuthContext(
   request?: Request,
 ): Promise<CustomerAuthContext | null> {
   const authorization = request?.headers.get('authorization')?.trim() ?? '';
-  const bearer = /^Bearer\\s+(.+)$/.exec(authorization)?.[1]?.trim();
+  const bearer = /^Bearer\s+(.+)$/.exec(authorization)?.[1]?.trim();
   let supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>;
 
   if (bearer && isSupabaseJwt(bearer)) {
@@ -190,7 +190,7 @@ export async function getCustomerAuthContext(
 }
 
 function escapeLikePattern(value: string): string {
-  return value.replace(/[\\%_]/g, (character) => `\\\\${character}`);
+  return value.replace(/[\\%_]/g, (character) => `\\${character}`);
 }
 
 export async function linkCustomerAuthIdentity(
