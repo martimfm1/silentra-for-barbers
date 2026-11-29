@@ -30,6 +30,10 @@ function notificationCopy(
     typeof notification.metadata.rating === 'number'
       ? notification.metadata.rating
       : null;
+  const paymentStatus =
+    typeof notification.metadata.paymentStatus === 'string'
+      ? notification.metadata.paymentStatus
+      : null;
 
   const copy = {
     pt: {
@@ -64,6 +68,20 @@ function notificationCopy(
         title: 'Pagamento reembolsado',
         description: 'Um pagamento foi marcado como reembolsado.',
         action: 'Ver vendas',
+      },
+      'payment.updated': {
+        title: 'Pré-pagamento atualizado',
+        description:
+          paymentStatus === 'awaiting_review'
+            ? 'Existe um pré-pagamento MB WAY à espera de validação.'
+            : paymentStatus === 'confirmed'
+              ? 'O pré-pagamento MB WAY foi confirmado.'
+              : paymentStatus === 'rejected'
+                ? 'O pré-pagamento MB WAY foi rejeitado.'
+                : paymentStatus === 'expired'
+                  ? 'O pré-pagamento MB WAY expirou.'
+                  : 'O estado de um pré-pagamento foi atualizado.',
+        action: 'Ver marcação',
       },
       'subscription.updated': {
         title: 'Plano atualizado',
@@ -104,6 +122,20 @@ function notificationCopy(
         description: 'A payment was marked as refunded.',
         action: 'View sales',
       },
+      'payment.updated': {
+        title: 'Prepayment updated',
+        description:
+          paymentStatus === 'awaiting_review'
+            ? 'An MB WAY prepayment is waiting for review.'
+            : paymentStatus === 'confirmed'
+              ? 'The MB WAY prepayment was confirmed.'
+              : paymentStatus === 'rejected'
+                ? 'The MB WAY prepayment was rejected.'
+                : paymentStatus === 'expired'
+                  ? 'The MB WAY prepayment expired.'
+                  : 'A prepayment status was updated.',
+        action: 'View appointment',
+      },
       'subscription.updated': {
         title: 'Plan updated',
         description: 'Your plan or subscription status has changed.',
@@ -120,7 +152,9 @@ function notificationCopy(
         ? '/dashboard'
         : notification.type === 'payment.received' || notification.type === 'payment.refunded'
           ? '/dashboard/pos'
-          : notification.entity_id
+          : notification.type === 'payment.updated' && notification.entity_id
+            ? `/dashboard/agenda?appointment=${notification.entity_id}`
+            : notification.entity_id
           ? `/dashboard/agenda?appointment=${notification.entity_id}`
           : '/dashboard/agenda';
 
