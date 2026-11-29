@@ -11,6 +11,7 @@ create table if not exists public.dashboard_notifications (
     'review.received',
     'payment.received',
     'payment.refunded',
+    'payment.voided',
     'payment.updated',
     'subscription.updated'
   )),
@@ -434,6 +435,9 @@ begin
     if new.status is distinct from old.status
       and pg_catalog.lower(new.status) = 'refunded' then
       v_type := 'payment.refunded';
+    elsif new.status is distinct from old.status
+      and pg_catalog.lower(new.status) = 'void' then
+      v_type := 'payment.voided';
     else
       return new;
     end if;
