@@ -19,9 +19,10 @@ Repository reviewed against `main` on 2026-11-29.
 2. Use private Broadcast channels for staff dashboard updates, with topics following `barbershop:<uuid>:appointments`.
 3. Never broadcast full appointment rows. Appointment records can contain customer names, phone numbers, emails and other private data. Broadcast only `appointmentId`, `operation` and `occurredAt`.
 4. The tenant ID in a topic is not authorization. Private-channel access must be enforced by RLS on `realtime.messages`, using the authenticated user's actual tenant membership and agenda permission.
-5. Public booking availability needs a separate design. Do not expose appointment IDs, customer data, or raw appointment changes to anonymous subscribers. A public event should only invalidate/reload the shop's availability.
+5. Public booking availability needs a separate authorization design. Supabase public channels allow any client with the anon key to subscribe and publish, so a plain public channel would allow forged invalidation traffic. Private channels require an authorized JWT and RLS. The current public booking flow is anonymous, so do not enable a public availability subscription until a safe read-only guest authorization/fanout model is designed. Never expose appointment IDs, customer data, or raw appointment changes to anonymous subscribers.
 6. Do not add a generic in-app notification inbox as part of the transport layer. Audit the product requirement and persistence model first.
 7. Do not introduce Presence, chat, a custom WebSocket server, or real-time analytics in this initiative.
+8. Do not solve anonymous availability by opening a writable public Broadcast channel. Evaluate a short-lived, read-only guest authorization mechanism or another controlled fanout approach first.
 
 ## Current implementation in this branch
 
