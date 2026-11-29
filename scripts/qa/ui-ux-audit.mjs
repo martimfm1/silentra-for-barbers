@@ -78,9 +78,6 @@ const [managementPageHeader, billingPage] = await Promise.all([
   read('app/dashboard/billing/page.tsx'),
 ]);
 const dashboardRoutePaths = await collectDashboardPages('app/dashboard');
-const dashboardRouteSources = await Promise.all(
-  dashboardRoutePaths.map((file) => read(file)),
-);
 const dashboardUiPaths = await collectDashboardUiFiles('app/dashboard');
 const dashboardUiSources = await Promise.all(
   dashboardUiPaths
