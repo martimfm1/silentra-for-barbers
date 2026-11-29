@@ -7,7 +7,7 @@ async function collectDashboardPages(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const nested = await Promise.all(
     entries.map(async (entry) => {
-      const filePath = \`\${directory}/\${entry.name}\`;
+      const filePath = directory + '/' + entry.name;
       if (entry.isDirectory()) return collectDashboardPages(filePath);
       return entry.isFile() && /^page\.(tsx|jsx)$/.test(entry.name)
         ? [filePath]
