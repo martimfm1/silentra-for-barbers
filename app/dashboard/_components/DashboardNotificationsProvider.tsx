@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { createClient } from '@/lib/supabase/client';
@@ -47,6 +48,7 @@ export function DashboardNotificationsProvider({
   const [userId, setUserId] = useState<string | null>(null);
   const [notifications, setNotifications] = useState<DashboardNotification[]>([]);
   const [loading, setLoading] = useState(true);
+  const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const refresh = useCallback(async () => {
     if (!userId) return;
@@ -101,7 +103,12 @@ export function DashboardNotificationsProvider({
     const subscription = subscribeToDashboardNotifications({
       userId,
       onEvent: () => {
-        if (active) void refresh();
+        if (!active) return;
+        if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
+        refreshTimerRef.current = setTimeout(() => {
+          refreshTimerRef.current = null;
+          if (active) void refresh();
+        }, 120);
       },
       onStatus: (status) => {
         if (active && status === 'SUBSCRIBED') void refresh();
@@ -115,6 +122,8 @@ export function DashboardNotificationsProvider({
 
     return () => {
       active = false;
+      if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
+      refreshTimerRef.current = null;
       document.removeEventListener('visibilitychange', handleFocus);
       void subscription.unsubscribe();
     };
