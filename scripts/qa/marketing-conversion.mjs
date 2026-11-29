@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const [homepage, calculator, metadata] = await Promise.all([
+  readFile('components/hero/localized-homepage.tsx', 'utf8'),
+  readFile('components/marketing/savings-calculator.tsx', 'utf8'),
+  readFile('app/page.tsx', 'utf8'),
+]);
+
+assert.match(homepage, /SavingsCalculator/);
+assert.match(homepage, /Sem comissões por marcação/);
+assert.match(homepage, /No booking commissions/);
+assert.match(homepage, /até 5 barbeiros/);
+assert.match(homepage, /up to 5 barbers/);
+assert.doesNotMatch(homepage, /Marketplace de barbearias/);
+assert.doesNotMatch(homepage, /Barbershop marketplace/);
+
+assert.match(calculator, /PRO_MONTHLY_PRICE = 9\.9/);
+assert.match(calculator, /current-booking-cost/);
+assert.match(calculator, /comparison\.yearly/);
+assert.match(calculator, /aria-live="polite"/);
+assert.match(calculator, /Não representa uma cotação de outros fornecedores/);
+assert.doesNotMatch(calculator, /Booksy.*[0-9]+[,.][0-9]{2}/);
+assert.doesNotMatch(calculator, /Fresha.*[0-9]+[,.][0-9]{2}/);
+
+assert.match(metadata, /Sem comissões por marcação/);
+assert.match(metadata, /9,90 €/);
+
+console.log('[MARKETING_CONVERSION_QA] positioning, marketplace restraint, pricing calculator and SEO metadata passed');
