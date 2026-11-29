@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import Image from 'next/image';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
@@ -27,7 +28,7 @@ const copy = {
     changeEmail: 'Enviar confirmação',
     emailPending: 'Pedido enviado. Confirma a alteração através dos emails recebidos. O endereço só muda depois da confirmação.',
     password: 'Palavra-passe',
-    currentPassword: 'Palavra-passe atual (quando aplicável)',
+    currentPassword: 'Palavra-passe atual',
     newPassword: 'Nova palavra-passe',
     confirmPassword: 'Confirmar nova palavra-passe',
     updatePassword: 'Atualizar palavra-passe',
@@ -76,7 +77,7 @@ const copy = {
     changeEmail: 'Send confirmation',
     emailPending: 'Request sent. Confirm the change using the emails received. The address changes only after confirmation.',
     password: 'Password',
-    currentPassword: 'Current password (when applicable)',
+    currentPassword: 'Current password',
     newPassword: 'New password',
     confirmPassword: 'Confirm new password',
     updatePassword: 'Update password',
@@ -167,7 +168,7 @@ export function AccountSecuritySettings({ locale }: { locale: Locale }) {
     };
   }, [refresh, t.loadError]);
 
-  async function changeEmail(event: React.FormEvent<HTMLFormElement>) {
+  async function changeEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = newEmail.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
@@ -196,7 +197,7 @@ export function AccountSecuritySettings({ locale }: { locale: Locale }) {
     }
   }
 
-  async function changePassword(event: React.FormEvent<HTMLFormElement>) {
+  async function changePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (newPassword !== confirmPassword) {
       toast.error(t.passwordMismatch);
@@ -270,7 +271,7 @@ export function AccountSecuritySettings({ locale }: { locale: Locale }) {
     }
   }
 
-  async function confirmEnrollment(event: React.FormEvent<HTMLFormElement>) {
+  async function confirmEnrollment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!enrollmentId || !/^\d{6}$/.test(enrollmentCode.trim())) {
       toast.error(t.codeInvalid);
@@ -301,7 +302,7 @@ export function AccountSecuritySettings({ locale }: { locale: Locale }) {
     }
   }
 
-  async function disableMfa(event: React.FormEvent<HTMLFormElement>, factorId: string) {
+  async function disableMfa(event: FormEvent<HTMLFormElement>, factorId: string) {
     event.preventDefault();
     if (!/^\d{6}$/.test(removalCode.trim())) {
       toast.error(t.codeInvalid);
@@ -406,6 +407,7 @@ export function AccountSecuritySettings({ locale }: { locale: Locale }) {
               <Input
                 type="password"
                 autoComplete="current-password"
+                required
                 value={currentPassword}
                 onChange={(event) => setCurrentPassword(event.target.value)}
                 className="min-h-11 rounded-xl border-white/10 bg-white/[0.04]"
