@@ -297,8 +297,8 @@ export class ManualPaymentService {
       .select('plan, billing_interval')
       .eq('subscription_id', subscriptionId)
       .in('status', ['PAID', 'TRIAL'])
-      .order('paid_at', { ascending: false })
       .order('created_at', { ascending: false })
+      .order('paid_at', { ascending: false })
       .limit(1)
       .maybeSingle();
 
