@@ -109,6 +109,7 @@ assert.match(loginRoute, /mfaRequired/);
 assert.match(supabaseProxy, /isMfaProtectedApi/);
 assert.match(supabaseProxy, /code: 'MFA_REQUIRED'/);
 const customerSessionRoute = read('app/api/customer-portal/session/route.ts');
+const customerSessionRevokeRoute = read('app/api/customer-portal/security/revoke-sessions/route.ts');
 const customerIdentityMigration = read('supabase/migrations/20261129231000_customer_auth_identity_and_portal_sessions.sql');
 
 assert.match(otpRequest, /auth\.signInWithOtp\(/);
@@ -116,6 +117,10 @@ assert.match(otpVerify, /auth\.verifyOtp\(/);
 assert.match(otpVerify, /mfaRequired/);
 assert.match(customerSessionRoute, /getCustomerAuthContext\(/);
 assert.match(customerSessionRoute, /MFA_REQUIRED/);
+assert.match(customerSessionRoute, /assertSameOrigin/);
+assert.match(customerSessionRevokeRoute, /getCustomerAuthContext\(/);
+assert.match(customerSessionRevokeRoute, /assertSameOrigin/);
+assert.match(customerSessionRevokeRoute, /auth_user_id/);
 assert.match(portalSecurity, /auth_user_id/);
 assert.match(portalSecurity, /customer_account_emails/);
 assert.match(portalSecurity, /!data\.auth_user_id/);
