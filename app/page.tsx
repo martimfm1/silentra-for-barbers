@@ -5,18 +5,18 @@ import { LocalizedHomepage } from '@/components/hero/localized-homepage';
 import { LocalizedPricingSection } from '@/components/hero/localized-pricing-section';
 
 export const metadata: Metadata = {
-  title: 'Software de Gestão e Agendamento para Barbearias',
+  title: 'Software para Barbearias | Agenda, Fidelização e Clientes — Silentra',
   description:
-    'Software de gestão para barbearias em Portugal: agenda online, serviços, clientes e equipa num único painel. Os clientes reservam sem conta. Começa grátis.',
+    'Agenda online, lembretes por email e fidelização para barbearias em Portugal. A Silentra não cobra comissão por marcação. Pro por 9,90 €/mês até 5 barbeiros. Começa grátis.',
   alternates: {
     canonical: 'https://barbers.silentra.me/',
   },
   openGraph: {
     type: 'website',
     title:
-      'Software de Gestão e Agendamento para Barbearias | Silentra for Barbers',
+      'Software para Barbearias | Agenda e Fidelização — Silentra',
     description:
-      'Software de gestão para barbearias em Portugal: agenda online, marcações e clientes num só painel. Começa grátis.',
+      'Agenda online, lembretes por email e fidelização para barbearias. A Silentra não cobra comissão por marcação. Pro por 9,90 €/mês até 5 barbeiros.',
     url: 'https://barbers.silentra.me/',
     siteName: 'Silentra for Barbers',
     locale: 'pt_PT',
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
         url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'Silentra for Barbers — software de gestão para barbearias',
+        alt: 'Silentra for Barbers — agenda e fidelização para barbearias',
       },
     ],
   },
@@ -65,7 +65,7 @@ function HomeStructuredData() {
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'Web browser',
       description:
-        'Software de gestão para barbearias com agenda online, gestão de clientes e equipa e marcações sem conta do cliente.',
+        'Agenda online, lembretes por email, gestão de clientes e fidelização para barbearias. Marcações sem conta do cliente.',
       inLanguage: ['pt-PT', 'en'],
       provider: { '@id': 'https://barbers.silentra.me/#organization' },
       isAccessibleForFree: true,
