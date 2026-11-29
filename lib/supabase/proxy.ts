@@ -96,7 +96,7 @@ export async function proxySupabase(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (!userId && pathname.startsWith('/dashboard')) {
+  if (!userId && (pathname.startsWith('/dashboard') || pathname.startsWith('/silentra-admin'))) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 
