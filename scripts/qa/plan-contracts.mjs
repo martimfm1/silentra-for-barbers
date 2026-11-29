@@ -118,8 +118,13 @@ assert.match(
 );
 assert.match(
   pricingCardsSource,
-  /Pré-pagamento manual MB WAY e controlo de visibilidade no diretório/,
-  'O cartão Pro deve refletir as funcionalidades Pro atuais.',
+  /Automações de email e pré-pagamento manual MB WAY/,
+  'O cartão Pro deve apresentar o pré-pagamento manual MB WAY.',
+);
+assert.match(
+  pricingCardsSource,
+  /Controlo de visibilidade no diretório/,
+  'O cartão Pro deve apresentar o controlo de visibilidade no diretório.',
 );
 assert.match(
   pricingCardsSource,
