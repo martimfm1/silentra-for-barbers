@@ -455,6 +455,7 @@ export function MyBookingsPage({
               </div>
               <AccountSecuritySettings
                 locale="pt"
+                emailConfirmationNextPath="/my-bookings"
                 onSecurityChanged={async () => {
                   const revoke = await fetch('/api/customer-portal/security/revoke-sessions', {
                     method: 'POST',
