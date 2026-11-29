@@ -1,6 +1,6 @@
 import { withApiObservability } from '@/lib/observability/api';
+import { getCurrentUser } from '@/lib/auth';
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
 import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
 import { ManualPaymentDocumentService } from '@/services/billing/manual-payment-document.service';
 import { assertSameOrigin } from '@/services/billing/http';
@@ -13,10 +13,7 @@ type Params = { params: Promise<{ documentId: string }> };
 async function GET__unobserved(request: Request, { params }: Params) {
   const { documentId } = await params;
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getCurrentUser(request);
     if (user) {
       const document = await ManualPaymentDocumentService.getForUser(
         documentId,
