@@ -430,7 +430,7 @@ const requestValidationChecks = [
       'consume_public_rate_limit',
       'normalizePortalEmail',
     ],
-    label: 'Customer portal verification request validation and rate limiting',
+    label: 'Customer portal Supabase OTP request validation and rate limiting',
   },
   {
     file: 'app/api/customer-portal/verify-code/route.ts',
@@ -451,12 +451,12 @@ const requestValidationChecks = [
     markers: [
       'async function GET__unobserved(request: Request)',
       'getPortalSession(request)',
-      ".eq('manual_email', session.email)",
+      ".in('manual_email', session.emails)",
       ".in('client_id', clientIds)",
       "headers: { 'Cache-Control': 'no-store' }",
     ],
     label:
-      'Customer booking history validates cookie or Bearer session and remains email-scoped',
+      'Customer booking history validates authenticated identity and verified email aliases',
   },
   {
     file: 'app/api/customer-portal/appointments/[appointmentId]/route.ts',
