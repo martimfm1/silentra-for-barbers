@@ -78,6 +78,8 @@ export async function proxySupabase(request: NextRequest) {
     '/api/_silentra-admin/',
     '/api/crm/clients/',
     '/api/marketplace/manage/',
+    '/api/notifications/push/',
+    '/api/silentra-admin/',
   ];
   const isMfaProtectedApi =
     exactMfaProtectedApiRoutes.has(pathname) ||
