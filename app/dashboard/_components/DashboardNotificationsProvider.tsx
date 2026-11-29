@@ -17,6 +17,8 @@ export type DashboardNotificationType =
   | 'appointment.cancelled'
   | 'appointment.rescheduled'
   | 'review.received'
+  | 'payment.received'
+  | 'payment.refunded'
   | 'subscription.updated';
 
 export type DashboardNotification = {
