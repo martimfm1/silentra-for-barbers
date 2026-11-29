@@ -56,11 +56,25 @@ export async function proxySupabase(request: NextRequest) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 
-  if (userId && (pathname.startsWith('/dashboard') || pathname.startsWith('/onboarding'))) {
+  const isMfaProtectedApi = pathname.startsWith('/api/barbershops/');
+  if (
+    userId &&
+    (pathname.startsWith('/dashboard') ||
+      pathname.startsWith('/onboarding') ||
+      isMfaProtectedApi)
+  ) {
     const { data: assurance, error: assuranceError } =
       await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (assuranceError) {
       console.error('[AUTH_PROXY_MFA_ASSURANCE_ERROR]', assuranceError.code ?? 'UNKNOWN');
+      if (isMfaProtectedApi) {
+        const denied = NextResponse.json(
+          { code: 'MFA_CHECK_FAILED', error: 'Não foi possível validar a segurança desta sessão.' },
+          { status: 503, headers: { 'Cache-Control': 'no-store' } },
+        );
+        response.cookies.getAll().forEach((cookie) => denied.cookies.set(cookie));
+        return denied;
+      }
       const loginUrl = new URL('/login', request.url);
       loginUrl.searchParams.set('error', 'Não foi possível validar a segurança da sessão.');
       const redirectResponse = NextResponse.redirect(loginUrl);
@@ -68,6 +82,14 @@ export async function proxySupabase(request: NextRequest) {
       return redirectResponse;
     }
     if (assurance.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2') {
+      if (isMfaProtectedApi) {
+        const denied = NextResponse.json(
+          { code: 'MFA_REQUIRED', error: 'Conclui a verificação de dois fatores antes de continuar.' },
+          { status: 403, headers: { 'Cache-Control': 'no-store' } },
+        );
+        response.cookies.getAll().forEach((cookie) => denied.cookies.set(cookie));
+        return denied;
+      }
       const mfaUrl = new URL('/auth/mfa', request.url);
       mfaUrl.searchParams.set('next', pathname + request.nextUrl.search);
       const redirectResponse = NextResponse.redirect(mfaUrl);
