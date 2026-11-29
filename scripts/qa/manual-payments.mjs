@@ -112,7 +112,8 @@ const checks = [
     'Existing manual subscribers can select a different interval on the same plan',
     pricingCardSource.includes('subscription?.payment_method !== \'MANUAL\'') &&
       pricingCardSource.includes('currentBillingInterval === billingInterval') &&
-      manualCheckoutRoute.includes('getLatestPaidRequestForSubscription') &&
+      manualCheckoutRoute.includes('getLatestActivatedRequestForSubscription') &&
+      manualService.includes(".in('status', ['PAID', 'TRIAL'])") &&
       manualCheckoutRoute.includes("currentPaidRequest.billing_interval === intent.interval"),
   ],
   [
@@ -135,7 +136,7 @@ const checks = [
   ],
   [
     'Billing summary exposes the manual annual interval for dashboard display',
-    billingSummary.includes('getLatestPaidRequestForSubscription') &&
+    billingSummary.includes('getLatestActivatedRequestForSubscription') &&
       billingSummary.includes("manualRequest?.billing_interval ?? null") &&
       billingHub.includes('Faturação anual') &&
       billingHub.includes('Acesso até'),
