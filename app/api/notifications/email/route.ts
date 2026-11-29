@@ -1,7 +1,7 @@
 import { withApiObservability } from '@/lib/observability/api';
+import { getCurrentUser } from '@/lib/auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { createClient } from '@/lib/supabase/server';
 import { sendBookingConfirmationEmail } from '@/lib/brevo/brevo';
 import {
   requireTenantAuthorization,
@@ -25,10 +25,7 @@ async function POST__unobserved(request: NextRequest) {
       );
     }
 
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getCurrentUser(request);
     if (!user)
       return NextResponse.json({ error: 'Não autorizado.' }, { status: 401 });
 
