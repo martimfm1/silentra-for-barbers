@@ -41,26 +41,26 @@ export function LocalizedHomepage() {
 
   const copy = pt
     ? {
-        eyebrow: 'Silentra for Barbers',
+        eyebrow: 'Software de gestão feito para barbearias',
         heroTitle: 'A barbearia inteira. Num só lugar.',
         heroText:
-          'Agenda online, lembretes por email e fidelização para barbearias. A Silentra não cobra comissão por marcação. Pro por 9,90 €/mês para até 5 barbeiros.',
+          'Passa menos tempo a responder a mensagens e mais tempo a cortar. Dá aos clientes um link para marcarem sozinhos, organiza a agenda e cria motivos para voltarem — com lembretes por email e fidelização.',
         barberCta: 'Criar barbearia grátis',
         customerCta: 'Ver funcionalidades',
-        freeNote: 'Plano Free disponível',
+        freeNote: 'Plano Free com marcações ilimitadas',
         noCard: 'Sem cartão para começar',
-        noAccount: 'Clientes podem reservar sem conta',
-        demoTitle: 'A experiência do cliente',
-        available: 'Disponível',
+        noAccount: 'Clientes reservam sem conta',
+        demoTitle: 'Exemplo de reserva online',
+        available: 'Pré-visualização',
         service: 'Serviço',
         time: 'Horário',
         summary: 'Resumo',
-        book: 'Reservar',
-        shop: 'Barbearia Silentra',
-        bookingFlow: 'Escolhe. Reserva. Recebe confirmação.',
-        customerTitle: 'Para os teus clientes: reservar sem complicações.',
+        book: 'Criar a minha página',
+        shop: 'A tua barbearia',
+        bookingFlow: 'O cliente escolhe. Tu recebes a marcação.',
+        customerTitle: 'Menos mensagens. Mais tempo para cortar.',
         customerText:
-          'Partilha o teu link ou QR code. Os clientes escolhem o serviço e o horário, reservam sem criar conta e recebem confirmação e lembretes por email.',
+          'Partilha o teu link ou QR code na bio, no balcão ou no WhatsApp. O cliente escolhe o serviço e o horário e faz a marcação sem criar conta. Tu deixas de interromper o trabalho para combinar cada hora.
         explore: 'Criar a minha barbearia',
         customerItems: [
           'Link de reserva próprio',
@@ -72,31 +72,26 @@ export function LocalizedHomepage() {
           'Google / Apple Maps',
           'Fidelização, pontos e recompensas',
         ],
-        barberTitle: 'Para barbeiros: uma operação inteira.',
+        barberTitle: 'Faz os clientes querer voltar.',
         barberText:
-          'Controla a agenda, equipa e clientes. Automatiza comunicação. Mantém os clientes a voltar. E acompanha o negócio com dados reais.',
+          'Acompanha o histórico, recompensa a frequência e automatiza os aniversários. Junta agenda, clientes e fidelização num só painel, sem depender de folhas soltas ou conversas perdidas.',
         start: 'Começar agora',
         barberItems: [
           'Agenda e marcações',
           'Serviços, duração e disponibilidade',
           'Clientes e histórico',
-          'Equipa e roles com permissões',
-          'Página pública da barbearia',
-          'QR code para reservas',
-          'Fidelização e recompensas',
-          'Avaliações de clientes',
-          'Emails e confirmações',
-          'Mensagens e automações',
-          'Campanhas e aniversários',
-          'Estatísticas e analytics',
-          'Localização e presença pública',
-          'Faturação e subscrição',
-          'Módulos de crescimento e POS',
+          'Equipa e permissões',
+          'Página e link de reservas',
+          'QR code para o balcão',
+          'Pontos e recompensas',
+          'Confirmações e lembretes por email',
+          'Aniversários automáticos no Pro',
+          'Histórico e estatísticas',
         ],
-        allInOneEyebrow: 'Tudo ligado',
-        allInOneTitle: 'Da primeira visita ao cliente recorrente.',
+        allInOneEyebrow: 'Da marcação à próxima visita',
+        allInOneTitle: 'Não percas o contacto depois do corte.',
         allInOneText:
-          'A Silentra liga aquisição, reserva, operação e retenção. O cliente tem uma experiência simples; a barbearia tem controlo sobre o que acontece depois.',
+          'Uma boa experiência não acaba quando o cliente sai da cadeira. Mantém o histórico organizado, acompanha a frequência e usa pontos, recompensas e aniversários para incentivar o regresso.',
         flow: [
           'Descobrir',
           'Reservar',
@@ -105,8 +100,8 @@ export function LocalizedHomepage() {
           'Fidelizar',
           'Voltar',
         ],
-        modulesEyebrow: 'Plataforma',
-        modulesTitle: 'Tudo o que precisas para operar e crescer.',
+        modulesEyebrow: 'O essencial, sem complicar',
+        modulesTitle: 'Feita à medida da rotina de uma barbearia.',
         modules: [
           [
             'Agenda',
@@ -117,65 +112,57 @@ export function LocalizedHomepage() {
             'Histórico, contactos, notas e contexto para atender melhor.',
           ],
           [
-            'Equipa',
-            'Owner, admin, manager, barber, receptionist e staff com permissões ligadas à barbearia.',
-          ],
-          [
-            'Presença',
-            'Página pública, marketplace, localização, avaliações e QR para captar reservas.',
-          ],
-          [
             'Fidelização',
-            'Pontos, recompensas, transações, resgates e recuperação de vouchers ativos.',
+            'Pontos, recompensas e aniversários automáticos para incentivar novas visitas.',
           ],
           [
-            'Automação',
-            'Emails, confirmações, lembretes, aniversários e workflows sem trabalho manual.',
+            'Lembretes',
+            'Confirmações e lembretes por email para manter o cliente informado.',
           ],
           [
-            'Analytics',
-            'Métricas da operação, clientes, marcações e evolução do negócio.',
+            'Equipa',
+            'Organiza os barbeiros, serviços, horários e permissões da barbearia.',
           ],
           [
-            'Crescimento',
-            'Campanhas, mensagens, módulos premium, faturação e ferramentas preparadas para escalar.',
+            'Visão do negócio',
+            'Consulta o histórico de clientes e acompanha a atividade da barbearia.',
           ],
         ],
-        securityTitle: 'Construída para ser usada todos os dias.',
+        securityTitle: 'O cliente não precisa de instalar nada.',
         securityText:
-          'Permissões server-side, isolamento por barbearia, validações críticas e observabilidade de produção fazem parte da plataforma.',
-        proTitle: 'Uma experiência profissional para os dois lados.',
+          'A reserva acontece através da página pública da tua barbearia. O cliente escolhe o serviço e o horário e pode marcar sem criar conta.',
+        proTitle: 'Um preço fixo para equipas pequenas.',
         proText:
-          'Não precisas de escolher entre simplicidade para o cliente e controlo para a barbearia. A Silentra foi desenhada para os dois.',
-        finalTitle: 'Menos tarefas. Mais clientes a voltar.',
+          'O Pro custa 9,90 €/mês para até 5 barbeiros. A Silentra não cobra comissão por marcação nem aumenta o preço por cada barbeiro dentro deste limite.',
+        finalTitle: 'Tu tratas dos cortes. A Silentra trata da agenda.',
         finalText:
-          'Organiza a agenda, automatiza lembretes e cria relações que fazem os clientes voltar.',
+          'Começa grátis, publica o teu link de reservas e dá aos teus clientes uma forma simples de marcar — enquanto constróis uma relação que os faz voltar.',
         finalBarber: 'Criar barbearia',
         finalCustomer: 'Ver planos',
         whatsappLabel: 'Falar connosco no WhatsApp',
         whatsappText: 'Tens dúvidas ou precisas de ajuda a configurar a tua barbearia? Estamos disponíveis por WhatsApp.',
       }
     : {
-        eyebrow: 'Silentra for Barbers',
+        eyebrow: 'Management software built for barbershops',
         heroTitle: 'Your whole barbershop. One place.',
         heroText:
-          'Online scheduling, email reminders and loyalty for barbershops. Silentra does not charge a commission on bookings. Pro for €9.90/month for up to 5 barbers.',
+          'Spend less time answering messages and more time cutting. Give customers a link to book on their own, organize your schedule and give them reasons to return — with email reminders and loyalty tools.',
         barberCta: 'Create a free barbershop',
         customerCta: 'See features',
-        freeNote: 'Free plan available',
+        freeNote: 'Unlimited bookings on Free',
         noCard: 'No card required',
-        noAccount: 'Customers can book without an account',
-        demoTitle: 'The customer experience',
-        available: 'Available',
+        noAccount: 'Customers book without an account',
+        demoTitle: 'Example online booking',
+        available: 'Preview',
         service: 'Service',
         time: 'Time',
         summary: 'Summary',
-        book: 'Book',
-        shop: 'Silentra Barbershop',
-        bookingFlow: 'Choose. Book. Get confirmation.',
-        customerTitle: 'For your customers: simple booking.',
+        book: 'Create my page',
+        shop: 'Your barbershop',
+        bookingFlow: 'Customers choose. You get the booking.',
+        customerTitle: 'Fewer messages. More time for haircuts.',
         customerText:
-          'Share your booking link or QR code. Customers choose a service and time, book without an account and receive email confirmations and reminders.',
+          'Share your link or QR code in your bio, at the counter or on WhatsApp. Customers choose a service and time and book without creating an account. You stop interrupting your work to arrange every appointment.',
         explore: 'Create my barbershop',
         customerItems: [
           'Direct booking link',
@@ -187,34 +174,29 @@ export function LocalizedHomepage() {
           'Google / Apple Maps',
           'Loyalty, points and rewards',
         ],
-        barberTitle: 'For barbers: the whole operation.',
+        barberTitle: 'Give customers a reason to return.',
         barberText:
-          'Run the schedule, team and customer base. Automate communication. Keep people coming back. Track the business with real data.',
+          'Track customer history, reward repeat visits and automate birthdays. Bring your schedule, customers and loyalty tools together in one place, without scattered spreadsheets or lost conversations.',
         start: 'Get started',
         barberItems: [
           'Schedule and bookings',
           'Services, duration and availability',
           'Customers and history',
           'Team roles and permissions',
-          'Public barbershop page',
-          'QR code for bookings',
-          'Loyalty and rewards',
-          'Customer reviews',
-          'Emails and confirmations',
-          'Messages and automations',
-          'Campaigns and birthdays',
-          'Analytics and insights',
-          'Location and public presence',
-          'Billing and subscriptions',
-          'Growth modules and POS',
+          'Booking page and direct link',
+          'QR code for the counter',
+          'Points and rewards',
+          'Email confirmations and reminders',
+          'Birthday automations on Pro',
+          'Customer history and analytics',
         ],
-        allInOneEyebrow: 'Connected operations',
-        allInOneTitle: 'From first visit to repeat customer.',
+        allInOneEyebrow: 'From booking to the next visit',
+        allInOneTitle: 'Keep the relationship going after the haircut.',
         allInOneText:
-          'Silentra connects discovery, booking, operations and retention. Customers get a simple experience; barbershops keep control of what happens next.',
+          'A great experience does not end when the customer leaves the chair. Keep history organized, track visit frequency and use points, rewards and birthdays to encourage return visits.',
         flow: ['Discover', 'Book', 'Confirm', 'Serve', 'Reward', 'Return'],
-        modulesEyebrow: 'Platform',
-        modulesTitle: 'Everything you need to operate and grow.',
+        modulesEyebrow: 'The essentials, without the clutter',
+        modulesTitle: 'Built around the everyday work of a barbershop.',
         modules: [
           [
             'Scheduling',
@@ -225,39 +207,31 @@ export function LocalizedHomepage() {
             'History, contacts, notes and context for better service.',
           ],
           [
-            'Team',
-            'Owner, admin, manager, barber, receptionist and staff roles with barbershop-level permissions.',
-          ],
-          [
-            'Presence',
-            'Public page, marketplace, location, reviews and QR for acquisition.',
-          ],
-          [
             'Loyalty',
-            'Points, rewards, transactions, redemptions and active voucher recovery.',
+            'Points, rewards and automated birthdays to encourage repeat visits.',
           ],
           [
-            'Automation',
-            'Emails, confirmations, reminders, birthdays and workflows without manual work.',
+            'Reminders',
+            'Email confirmations and reminders to keep customers informed.',
           ],
           [
-            'Analytics',
-            'Operational, customer and booking metrics to track the business.',
+            'Team',
+            'Organize barbers, services, schedules and barbershop permissions.',
           ],
           [
-            'Growth',
-            'Campaigns, messages, premium modules, billing and tools built to scale.',
+            'Business overview',
+            'Review customer history and keep track of barbershop activity.',
           ],
         ],
-        securityTitle: 'Built for everyday operations.',
+        securityTitle: 'Customers do not need to install anything.',
         securityText:
-          'Server-side permissions, barbershop isolation, critical validation and production observability are part of the platform.',
-        proTitle: 'A professional experience on both sides.',
+          'Bookings happen through your public barbershop page. Customers choose a service and time and can book without creating an account.',
+        proTitle: 'One fixed price for small teams.',
         proText:
-          'You should not have to choose between customer simplicity and operational control. Silentra is designed for both.',
-        finalTitle: 'Less admin. More customers coming back.',
+          'Pro costs €9.90/month for up to 5 barbers. Silentra does not charge a commission on bookings or increase the price per barber within this limit.',
+        finalTitle: 'You focus on the cuts. Silentra handles the schedule.',
         finalText:
-          'Organize your schedule, automate reminders and build relationships that bring customers back.',
+          'Start for free, publish your booking link and give customers an easy way to book — while building relationships that bring them back.',
         finalBarber: 'Create barbershop',
         finalCustomer: 'View plans',
         whatsappLabel: 'Talk to us on WhatsApp',
@@ -292,6 +266,13 @@ export function LocalizedHomepage() {
             <p className="mt-6 max-w-xl text-[15px] leading-7 text-zinc-400 sm:text-lg">
               {copy.heroText}
             </p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+              <span className="font-semibold text-white">{pt ? 'Pro · 9,90 €/mês' : 'Pro · €9.90/month'}</span>
+              <span className="text-zinc-600">·</span>
+              <span className="text-zinc-300">{pt ? 'Até 5 barbeiros' : 'Up to 5 barbers'}</span>
+              <span className="text-zinc-600">·</span>
+              <span className="text-emerald-200">{pt ? 'Sem comissão por marcação' : 'No booking commission'}</span>
+            </div>
             <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
               <TrackedMarketingLink
                 href="/registo"
@@ -302,6 +283,15 @@ export function LocalizedHomepage() {
                 {copy.barberCta}
                 <ArrowRight className="size-4" />
               </TrackedMarketingLink>
+              <a
+                href="https://wa.me/351963671355?text=Ol%C3%A1%2C%20gostava%20de%20saber%20mais%20sobre%20a%20Silentra%20for%20Barbers."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-5 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-400/15"
+              >
+                <MessageCircle className="size-4" />
+                {pt ? 'Falar no WhatsApp' : 'Talk on WhatsApp'}
+              </a>
               <Link
                 href="#howitworks"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 text-sm font-semibold text-zinc-100 transition hover:border-white/20 hover:bg-white/[0.07]"
@@ -399,7 +389,7 @@ export function LocalizedHomepage() {
                     </p>
                   </div>
                   <Link
-                    href="/barbershops"
+                    href="/registo"
                     className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-zinc-950"
                   >
                     {copy.book}
@@ -409,6 +399,32 @@ export function LocalizedHomepage() {
               </div>
             </div>
           </motion.div>
+        </div>
+      </section>
+      <section className="border-y border-white/8 bg-white/[0.025]">
+        <div className="mx-auto grid max-w-7xl gap-px px-4 sm:grid-cols-3 sm:px-6 lg:px-8">
+          {[
+            {
+              title: pt ? '0% de comissão' : '0% commission',
+              text: pt ? 'A Silentra não fica com uma parte de cada marcação.' : 'Silentra does not take a cut from each booking.',
+              icon: ShieldCheck,
+            },
+            {
+              title: pt ? '9,90 € fixos' : '€9.90 fixed',
+              text: pt ? 'Um preço mensal para até 5 barbeiros no Pro.' : 'One monthly price for up to 5 barbers on Pro.',
+              icon: UsersRound,
+            },
+            {
+              title: pt ? 'Fidelização incluída' : 'Loyalty included',
+              text: pt ? 'Pontos, recompensas e aniversários automáticos no Pro.' : 'Points, rewards and birthday automations on Pro.',
+              icon: Gift,
+            },
+          ].map(({ title, text, icon: Icon }) => (
+            <div key={title} className="flex items-start gap-3 py-6 sm:px-5 lg:py-7">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-200"><Icon className="size-5" /></span>
+              <div><p className="text-sm font-semibold text-white">{title}</p><p className="mt-1 text-xs leading-5 text-zinc-500">{text}</p></div>
+            </div>
+          ))}
         </div>
       </section>
       <section
