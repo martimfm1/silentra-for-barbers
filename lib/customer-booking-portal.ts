@@ -1,6 +1,8 @@
 import { createHash, createHmac, randomBytes, randomInt } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient as createServerSupabaseClient } from '@/lib/supabase/server';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 
 const CODE_TTL_MS = 10 * 60 * 1000;
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -91,12 +93,25 @@ export async function getPortalSession(request?: Request) {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from('booking_portal_sessions')
-    .select('id, email, expires_at')
+    .select('id, email, auth_user_id, expires_at')
     .eq('token_hash', tokenHash)
     .gt('expires_at', new Date().toISOString())
     .maybeSingle();
 
-  if (error || !data) return null;
+  if (error || !data || !data.auth_user_id) return null;
+
+  const { data: emailRows } = await admin
+    .from('customer_account_emails')
+    .select('email')
+    .eq('auth_user_id', data.auth_user_id);
+  const emails = Array.from(
+    new Set(
+      [data.email, ...(emailRows ?? []).map((row) => row.email)]
+        .filter((value): value is string => typeof value === 'string')
+        .map((value) => value.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  );
 
   await admin
     .from('booking_portal_sessions')
@@ -106,8 +121,163 @@ export async function getPortalSession(request?: Request) {
   return {
     id: data.id,
     email: data.email as string,
+    emails,
+    authUserId: data.auth_user_id as string,
     expiresAt: data.expires_at as string,
   };
 }
 
 export { COOKIE_NAME, CODE_TTL_MS };
+
+
+export type CustomerAuthContext = {
+  userId: string;
+  email: string;
+  currentLevel: 'aal1' | 'aal2' | null;
+  nextLevel: 'aal1' | 'aal2' | null;
+};
+
+function isSupabaseJwt(value: string): boolean {
+  return value.split('.').length === 3 && value.length <= 8192;
+}
+
+export async function getCustomerAuthContext(
+  request?: Request,
+): Promise<CustomerAuthContext | null> {
+  const authorization = request?.headers.get('authorization')?.trim() ?? '';
+  const bearer = /^Bearer\\s+(.+)$/.exec(authorization)?.[1]?.trim();
+  let supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>;
+
+  if (bearer && isSupabaseJwt(bearer)) {
+    const refreshToken = request?.headers.get('x-supabase-refresh-token')?.trim();
+    if (!refreshToken || refreshToken.length > 1024) return null;
+
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!url || !anonKey) return null;
+
+    const mobileClient = createSupabaseClient(url, anonKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
+    });
+    const { error: sessionError } = await mobileClient.auth.setSession({
+      access_token: bearer,
+      refresh_token: refreshToken,
+    });
+    if (sessionError) return null;
+    supabase = mobileClient as unknown as typeof supabase;
+  } else {
+    supabase = await createServerSupabaseClient();
+  }
+
+  const [{ data: userResult, error: userError }, { data: assurance, error: assuranceError }] =
+    await Promise.all([
+      supabase.auth.getUser(),
+      supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+    ]);
+  const user = userResult.user;
+  if (userError || assuranceError || !user?.id || !user.email) return null;
+
+  return {
+    userId: user.id,
+    email: user.email.trim().toLowerCase(),
+    currentLevel: assurance.currentLevel,
+    nextLevel: assurance.nextLevel,
+  };
+}
+
+function escapeLikePattern(value: string): string {
+  return value.replace(/[\\%_]/g, (character) => `\\\\${character}`);
+}
+
+export async function linkCustomerAuthIdentity(
+  authUserId: string,
+  verifiedEmail: string,
+): Promise<void> {
+  const email = verifiedEmail.trim().toLowerCase();
+  const admin = createAdminClient();
+  const escapedEmail = escapeLikePattern(email);
+  const { data: profiles, error: profileError } = await admin
+    .from('users')
+    .select('id, auth_user_id')
+    .eq('role', 'client')
+    .ilike('email', escapedEmail);
+
+  if (profileError) throw profileError;
+
+  const eligibleProfileIds = (profiles ?? [])
+    .filter((profile) => !profile.auth_user_id || profile.auth_user_id === authUserId)
+    .map((profile) => profile.id);
+
+  if (eligibleProfileIds.length > 0) {
+    const { error } = await admin
+      .from('users')
+      .update({ auth_user_id: authUserId })
+      .in('id', eligibleProfileIds)
+      .is('auth_user_id', null);
+    if (error) throw error;
+  }
+
+  const { data: existingEmail, error: emailLookupError } = await admin
+    .from('customer_account_emails')
+    .select('id')
+    .eq('auth_user_id', authUserId)
+    .eq('email', email)
+    .maybeSingle();
+  if (emailLookupError) throw emailLookupError;
+
+  const { error: currentEmailError } = await admin
+    .from('customer_account_emails')
+    .update({ is_current: false })
+    .eq('auth_user_id', authUserId)
+    .neq('email', email);
+  if (currentEmailError) throw currentEmailError;
+
+  if (existingEmail) {
+    const { error } = await admin
+      .from('customer_account_emails')
+      .update({ is_current: true })
+      .eq('id', existingEmail.id);
+    if (error) throw error;
+  } else {
+    const { error } = await admin.from('customer_account_emails').insert({
+      auth_user_id: authUserId,
+      email,
+      is_current: true,
+    });
+    if (error && error.code !== '23505') throw error;
+  }
+}
+
+export async function createCustomerPortalSession(
+  authUserId: string,
+  verifiedEmail: string,
+): Promise<{ token: string; expiresAt: string }> {
+  const email = verifiedEmail.trim().toLowerCase();
+  await linkCustomerAuthIdentity(authUserId, email);
+  const token = generateSessionToken();
+  const expiresAt = getSessionExpiry();
+  const admin = createAdminClient();
+
+  const { error: cleanupError } = await admin
+    .from('booking_portal_sessions')
+    .delete()
+    .eq('auth_user_id', authUserId)
+    .lt('expires_at', new Date().toISOString());
+  if (cleanupError) {
+    console.warn('[CUSTOMER_PORTAL_SESSION_CLEANUP_ERROR]', cleanupError.code ?? 'UNKNOWN');
+  }
+
+  const { error } = await admin.from('booking_portal_sessions').insert({
+    email,
+    auth_user_id: authUserId,
+    token_hash: hashPortalToken(token),
+    expires_at: expiresAt,
+  });
+  if (error) throw error;
+
+  return { token, expiresAt };
+}
