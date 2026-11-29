@@ -42,6 +42,7 @@ const copy = {
     mfaEnabledDescription: 'A tua conta exige um código da aplicação autenticadora ao iniciar sessão.',
     mfaDisabledDescription: 'Apenas a palavra-passe é necessária para iniciar sessão.',
     enableMfa: 'Configurar aplicação autenticadora',
+    addAuthenticator: 'Adicionar outro autenticador',
     scanQr: 'Lê este QR code com a tua aplicação autenticadora.',
     manualSecret: 'Ou introduz manualmente esta chave:',
     copySecret: 'Copiar chave',
@@ -91,6 +92,7 @@ const copy = {
     mfaEnabledDescription: 'Your account requires a code from your authenticator app when signing in.',
     mfaDisabledDescription: 'Only your password is required to sign in.',
     enableMfa: 'Set up authenticator app',
+    addAuthenticator: 'Add another authenticator',
     scanQr: 'Scan this QR code with your authenticator app.',
     manualSecret: 'Or enter this key manually:',
     copySecret: 'Copy key',
@@ -349,6 +351,49 @@ export function AccountSecuritySettings({ locale }: { locale: Locale }) {
     ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(qrCode)
     : null;
 
+  const enrollmentForm = enrollmentId && qrSource ? (
+          <form onSubmit={confirmEnrollment} className="space-y-4">
+            <p className="text-xs leading-5 text-zinc-400">{t.scanQr}</p>
+            <div className="inline-flex rounded-xl bg-white p-3">
+              <Image src={qrSource} alt="QR code de configuração MFA" width={220} height={220} unoptimized />
+            </div>
+            {secret ? (
+              <div className="max-w-xl space-y-2">
+                <p className="text-xs text-zinc-400">{t.manualSecret}</p>
+                <div className="flex min-w-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] p-2">
+                  <code className="min-w-0 flex-1 break-all text-xs text-zinc-200">{secret}</code>
+                  <Button type="button" size="icon" variant="ghost" aria-label={t.copySecret} onClick={() => void navigator.clipboard.writeText(secret).then(() => toast.success(t.copySecret)).catch(() => toast.error(t.actionError))}>
+                    <Copy className="size-4" />
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+            <label className="block max-w-sm space-y-1.5">
+              <span className="text-xs text-zinc-400">{t.verifyCode}</span>
+              <Input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                required
+                maxLength={6}
+                value={enrollmentCode}
+                onChange={(event) => setEnrollmentCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                placeholder="000000"
+                className="min-h-11 rounded-xl border-white/10 bg-white/[0.04] tracking-[0.3em]"
+              />
+            </label>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button type="submit" disabled={busy !== null || enrollmentCode.length !== 6} className="min-h-10 rounded-xl">
+                {busy === 'verify-enroll' ? <Spinner className="mr-2 size-4" /> : <Check className="mr-2 size-4" />}
+                {t.confirmMfa}
+              </Button>
+              <Button type="button" variant="ghost" disabled={busy !== null} onClick={() => void removePendingFactor(enrollmentId)} className="min-h-10 rounded-xl text-zinc-400">
+                {t.cancel}
+              </Button>
+            </div>
+          </form>
+  ) : null;
+
   if (loading) {
     return (
       <section id="settings-auth-security" className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
@@ -466,7 +511,9 @@ export function AccountSecuritySettings({ locale }: { locale: Locale }) {
           </span>
         </div>
 
-        {verifiedFactors.length > 0 ? (
+        {enrollmentForm ? (
+          enrollmentForm
+        ) : verifiedFactors.length > 0 ? (
           <div className="space-y-3">
             <p className="text-xs leading-5 text-zinc-400">{t.mfaEnabledDescription}</p>
             {verifiedFactors.map((factor) => (
@@ -490,6 +537,10 @@ export function AccountSecuritySettings({ locale }: { locale: Locale }) {
                 </Button>
               </form>
             ))}
+            <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void beginEnrollment()} className="min-h-10 rounded-xl border-white/10">
+              {busy === 'enroll' ? <Spinner className="mr-2 size-4" /> : null}
+              {t.addAuthenticator}
+            </Button>
           </div>
         ) : pendingFactors.length > 0 ? (
           <div className="flex flex-col gap-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] p-3 sm:flex-row sm:items-center sm:justify-between">
@@ -499,47 +550,6 @@ export function AccountSecuritySettings({ locale }: { locale: Locale }) {
               {t.removePending}
             </Button>
           </div>
-        ) : enrollmentId && qrSource ? (
-          <form onSubmit={confirmEnrollment} className="space-y-4">
-            <p className="text-xs leading-5 text-zinc-400">{t.scanQr}</p>
-            <div className="inline-flex rounded-xl bg-white p-3">
-              <Image src={qrSource} alt="QR code de configuração MFA" width={220} height={220} unoptimized />
-            </div>
-            {secret ? (
-              <div className="max-w-xl space-y-2">
-                <p className="text-xs text-zinc-400">{t.manualSecret}</p>
-                <div className="flex min-w-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] p-2">
-                  <code className="min-w-0 flex-1 break-all text-xs text-zinc-200">{secret}</code>
-                  <Button type="button" size="icon" variant="ghost" aria-label={t.copySecret} onClick={() => void navigator.clipboard.writeText(secret).then(() => toast.success(t.copySecret)).catch(() => toast.error(t.actionError))}>
-                    <Copy className="size-4" />
-                  </Button>
-                </div>
-              </div>
-            ) : null}
-            <label className="block max-w-sm space-y-1.5">
-              <span className="text-xs text-zinc-400">{t.verifyCode}</span>
-              <Input
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                required
-                maxLength={6}
-                value={enrollmentCode}
-                onChange={(event) => setEnrollmentCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="000000"
-                className="min-h-11 rounded-xl border-white/10 bg-white/[0.04] tracking-[0.3em]"
-              />
-            </label>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <Button type="submit" disabled={busy !== null || enrollmentCode.length !== 6} className="min-h-10 rounded-xl">
-                {busy === 'verify-enroll' ? <Spinner className="mr-2 size-4" /> : <Check className="mr-2 size-4" />}
-                {t.confirmMfa}
-              </Button>
-              <Button type="button" variant="ghost" disabled={busy !== null} onClick={() => void removePendingFactor(enrollmentId)} className="min-h-10 rounded-xl text-zinc-400">
-                {t.cancel}
-              </Button>
-            </div>
-          </form>
         ) : (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs leading-5 text-zinc-500">{t.mfaDisabledDescription}</p>
