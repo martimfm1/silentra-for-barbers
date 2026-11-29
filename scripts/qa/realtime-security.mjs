@@ -30,6 +30,6 @@ assert.match(subscriptionHelper, /config: \{ private: true \}/);
 assert.match(subscriptionHelper, /appointment\.changed/);
 assert.match(subscriptionHelper, /isAppointmentRealtimeEvent/);
 assert.match(architecture, /PostgreSQL remains the source of truth/i);
-assert.match(architecture, /payloads as invalidation hints/i);
+assert.match(architecture, /Realtime events are invalidation hints/i);
 
 console.log('[REALTIME_QA] private tenant authorization and minimal appointment broadcasts verified');
