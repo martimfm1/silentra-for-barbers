@@ -13,11 +13,20 @@ assert.ok(appointmentTable, 'appointments table schema must be present in the sc
 for (const column of ['id', 'barbershop_id', 'date_hour', 'status', 'professional_id', 'service_id']) {
   assert.match(appointmentTable, new RegExp(`"${column}"\\s`), `appointments.${column} must exist`);
 }
-for (const unsupportedColumn of ['duration_minutes', 'buffer_minutes', 'payment_status', 'payment_expires_at']) {
-  assert.doesNotMatch(
+const durationMigration = read('supabase/migrations/20260813161000_appointment_overlap_guard.sql');
+const bufferMigration = read('supabase/migrations/20261121183504_service_buffer_capacity.sql');
+const prepaymentMigration = read('supabase/migrations/20261031112123_manual_mbway_prepayment.sql');
+for (const [column, source] of [
+  ['duration_minutes', durationMigration],
+  ['buffer_minutes', bufferMigration],
+  ['payment_status', prepaymentMigration],
+  ['payment_expires_at', prepaymentMigration],
+]) {
+  assert.match(source, new RegExp(`add column if not exists ${column}\\b`, 'i'));
+  assert.match(
     migration,
-    new RegExp(`(?:old|new)\\.${unsupportedColumn}\\b`),
-    `Realtime trigger must not reference missing appointments.${unsupportedColumn}`,
+    new RegExp(`old\\.${column} is distinct from new\\.${column}`, 'i'),
+    `Realtime trigger must invalidate availability when appointments.${column} changes`,
   );
 }
 
