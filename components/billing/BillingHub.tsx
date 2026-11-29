@@ -310,7 +310,11 @@ export function BillingHub() {
               <p className="text-[11px] uppercase tracking-[0.12em] text-zinc-500">
                 {isCanceled
                   ? t('billingHub.cancelledOnLabel')
-                  : t('billingHub.renewal')}
+                  : isManualSubscription
+                    ? locale === 'en'
+                      ? 'Access until'
+                      : 'Acesso até'
+                    : t('billingHub.renewal')}
               </p>
               <p className="mt-2 font-medium text-zinc-100">
                 {isCanceled
@@ -319,6 +323,22 @@ export function BillingHub() {
                     ? '—'
                     : nextRenewal}
               </p>
+              {active && billingInterval ? (
+                <p className="mt-1 text-[11px] leading-5 text-zinc-500">
+                  {billingInterval === 'year'
+                    ? locale === 'en'
+                      ? 'Annual billing'
+                      : 'Faturação anual'
+                    : locale === 'en'
+                      ? 'Monthly billing'
+                      : 'Faturação mensal'}
+                  {isManualSubscription
+                    ? locale === 'en'
+                      ? ' · paid manually, no automatic renewal'
+                      : ' · pagamento manual, sem renovação automática'
+                    : ''}
+                </p>
+              ) : null}
             </div>
           </div>
         </div>
