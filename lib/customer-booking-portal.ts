@@ -281,3 +281,48 @@ export async function createCustomerPortalSession(
 
   return { token, expiresAt };
 }
+
+
+export async function syncCustomerEmailAfterAuthChange(
+  authUserId: string,
+  verifiedEmail: string,
+): Promise<void> {
+  const email = verifiedEmail.trim().toLowerCase();
+  const admin = createAdminClient();
+  const [{ data: knownEmails, error: emailError }, { data: linkedProfiles, error: profileError }] =
+    await Promise.all([
+      admin
+        .from('customer_account_emails')
+        .select('email,is_current')
+        .eq('auth_user_id', authUserId),
+      admin
+        .from('users')
+        .select('id')
+        .eq('auth_user_id', authUserId)
+        .eq('role', 'client')
+        .limit(1),
+    ]);
+  if (emailError) throw emailError;
+  if (profileError) throw profileError;
+  if (!(knownEmails?.length || linkedProfiles?.length)) return;
+
+  const previousCurrentEmail = knownEmails?.find((row) => row.is_current)?.email ?? null;
+  await linkCustomerAuthIdentity(authUserId, email);
+
+  if (previousCurrentEmail && previousCurrentEmail.toLowerCase() !== email) {
+    const { error: profileUpdateError } = await admin
+      .from('users')
+      .update({ email })
+      .eq('auth_user_id', authUserId)
+      .eq('role', 'client');
+    if (profileUpdateError) throw profileUpdateError;
+
+    // Portal sessions are independent bearer tokens. Revoke them when account
+    // credentials change so an old device cannot keep using the previous email.
+    const { error: revokeError } = await admin
+      .from('booking_portal_sessions')
+      .delete()
+      .eq('auth_user_id', authUserId);
+    if (revokeError) throw revokeError;
+  }
+}
