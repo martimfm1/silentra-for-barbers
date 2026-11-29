@@ -6,7 +6,7 @@ const migration = read(
   'supabase/migrations/20261129160000_dashboard_notification_center.sql',
 );
 const hardeningMigration = read(
-  'supabase/migrations/20261129164500_harden_realtime_public_booking_helper.sql',
+  'supabase/migrations/20261129163836_harden_realtime_public_booking_helper.sql',
 );
 const provider = read(
   'app/dashboard/_components/DashboardNotificationsProvider.tsx',
