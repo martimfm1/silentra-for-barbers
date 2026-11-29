@@ -50,6 +50,9 @@ assert.match(dashboardShell, /subscribeToBarbershopAppointmentChanges/);
 assert.match(dashboardShell, /silentra:appointments-updated/);
 assert.match(dashboardShell, /setTimeout\(/);
 assert.match(dashboardShell, /clearTimeout\(refreshTimer\)/);
-assert.match(read('app/dashboard/agenda/page.tsx'), /fetchInitialData\(\{ silent: true \}\)/);
+const agendaPage = read('app/dashboard/agenda/page.tsx');
+assert.match(agendaPage, /fetchInitialData\(\{ silent: true \}\)/);
+assert.match(agendaPage, /requestSequenceRef/);
+assert.match(agendaPage, /requestId !== requestSequenceRef\.current/);
 
 console.log('[REALTIME_QA] private tenant authorization and minimal appointment broadcasts verified');
