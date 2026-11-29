@@ -45,6 +45,7 @@ DECLARE
     'client_plan_payments',
     'client_plans',
     'commissions',
+    'customers',
     'customer_segments',
     'customer_tag_assignments',
     'customer_tags',
