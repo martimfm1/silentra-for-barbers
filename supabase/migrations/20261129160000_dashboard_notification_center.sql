@@ -9,6 +9,8 @@ create table if not exists public.dashboard_notifications (
     'appointment.cancelled',
     'appointment.rescheduled',
     'review.received',
+    'payment.received',
+    'payment.refunded',
     'subscription.updated'
   )),
   entity_id uuid,
@@ -244,6 +246,66 @@ create trigger reviews_dashboard_notifications
 after insert on public.reviews
 for each row
 execute function public.create_review_dashboard_notifications();
+
+
+-- POS payment lifecycle notifications use the existing transaction model.
+create or replace function public.create_payment_dashboard_notification()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_type text;
+begin
+  if tg_op = 'INSERT' and pg_catalog.lower(new.status) = 'completed' then
+    v_type := 'payment.received';
+  elsif tg_op = 'UPDATE'
+    and new.status is distinct from old.status
+    and pg_catalog.lower(new.status) = 'refunded' then
+    v_type := 'payment.refunded';
+  else
+    return new;
+  end if;
+
+  insert into public.dashboard_notifications (
+    barbershop_id, recipient_user_id, type, entity_id, metadata
+  )
+  select
+    new.barbershop_id,
+    profile.id,
+    v_type,
+    new.id,
+    pg_catalog.jsonb_build_object('paymentMethod', new.payment_method)
+  from public.users as profile
+  where profile.barbershop_id = new.barbershop_id
+    and profile.role <> 'client'
+    and (
+      profile.role in ('owner', 'admin', 'manager')
+      or exists (
+        select 1
+        from public.staff_permissions as permission
+        where permission.barbershop_id = new.barbershop_id
+          and permission.user_id = profile.id
+          and permission.permission = 'pos'
+          and permission.allowed = true
+      )
+    );
+
+  return new;
+end;
+$function$;
+
+revoke all on function public.create_payment_dashboard_notification()
+  from public, anon, authenticated, service_role;
+
+drop trigger if exists pos_transactions_dashboard_notifications
+  on public.pos_transactions;
+create trigger pos_transactions_dashboard_notifications
+after insert or update of status
+on public.pos_transactions
+for each row
+execute function public.create_payment_dashboard_notification();
 
 -- Subscription changes are sent only to the owner/admin account that owns
 -- the subscription. No Stripe identifiers or payment details are broadcast.
