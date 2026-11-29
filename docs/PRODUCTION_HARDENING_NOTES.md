@@ -310,3 +310,16 @@ Não marcar os itens dependentes de validação/configuração como concluídos 
 - [x] Simulação read-only no papel `authenticated` com dois proprietários existentes: cada um viu exatamente a sua barbearia e zero barbearias do outro tenant. Ambas as transações terminaram com ROLLBACK.
 - [ ] Smoke QA das rotas públicas e dashboard após o deploy do código que usa `createAdminClient()`; não foram criadas marcações, nem enviados emails/mensagens durante esta validação.
 - [ ] E2E visual completo com contas independentes owner/admin/staff continua por fazer; foi decidido não criar uma branch Supabase paga.
+
+
+### Remediação — 29 de novembro de 2026
+
+- [x] Aplicada em produção a migration `20261129135114_harden_public_rate_limit_rls`.
+- [x] `public.public_rate_limit_buckets` mantém RLS ativo e sem grants para `PUBLIC`, `anon` ou `authenticated`.
+- [x] `public.consume_public_rate_limit(text, integer, integer)` passou a usar `search_path = ''`; EXECUTE continua reservado a `service_role`.
+- [x] Verificado o estado pós-aplicação: `anon_exec=false`, `auth_exec=false`, `service_exec=true`.
+- [x] A migration do repositório foi renomeada para o timestamp efetivamente registado em produção, evitando nova aplicação acidental.
+- [ ] A reconciliação integral das restantes diferenças históricas de migrations continua pendente; não alterar timestamps em lote sem comparar cada SQL aplicado.
+- [ ] Leaked Password Protection requer upgrade/configuração Supabase Pro.
+- [ ] Sentry source maps requer `SENTRY_AUTH_TOKEN` configurado privadamente no Vercel.
+- [ ] PITR, E2E multi-tenant com fixtures e validação dos secrets dos cron jobs requerem ambiente/acessos adicionais.
