@@ -2,7 +2,8 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { BarbershopProvider } from '@/context/BarbershopContext';
+import { BarbershopProvider, useBarbershop } from '@/context/BarbershopContext';
+import { subscribeToBarbershopAppointmentChanges } from '@/lib/realtime/appointments';
 import { DashboardTopBar } from '@/app/dashboard/_components/DashboardTopBar';
 import { DashboardSidebar } from '@/app/dashboard/_components/DashboardSidebar';
 import { DashboardCreateBookingDialog } from '@/app/dashboard/_components/DashboardCreateBookingDialog';
@@ -15,6 +16,51 @@ import {
   DashboardCustomizationProvider,
   useDashboardCustomization,
 } from '@/app/dashboard/_components/DashboardCustomization';
+
+function DashboardRealtimeBridge() {
+  const { barbershopId, loading } = useBarbershop();
+
+  useEffect(() => {
+    if (loading || !barbershopId) return;
+
+    let disposed = false;
+    const subscription = subscribeToBarbershopAppointmentChanges({
+      barbershopId,
+      onEvent: () => {
+        if (!disposed) {
+          window.dispatchEvent(new Event('silentra:appointments-updated'));
+        }
+      },
+      onStatus: (status, error) => {
+        if (disposed) return;
+        if (status === 'SUBSCRIBED') {
+          // A fresh subscription also covers reconnects. Refetch the source of
+          // truth so events missed while offline cannot leave stale UI behind.
+          window.dispatchEvent(new Event('silentra:appointments-updated'));
+          return;
+        }
+        if (
+          error ||
+          status === 'CHANNEL_ERROR' ||
+          status === 'TIMED_OUT' ||
+          status === 'CLOSED'
+        ) {
+          console.warn('[DASHBOARD_REALTIME_STATUS]', {
+            status,
+            message: error?.message,
+          });
+        }
+      },
+    });
+
+    return () => {
+      disposed = true;
+      void subscription.unsubscribe();
+    };
+  }, [barbershopId, loading]);
+
+  return null;
+}
 
 const dashboardSurfaceStyles = `
   /* The selected dashboard preset controls every shared semantic color token. */
@@ -455,6 +501,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
       >
         {t('common.skipToMain')}
       </a>
+      <DashboardRealtimeBridge />
       <DashboardTabMotionEnhancer />
       {!isSettingsPage && <DashboardTopBar />}
       <DashboardSidebar />
