@@ -26,6 +26,10 @@ const [
   planAccessGuard,
   subscriptionService,
   apiHotPathMigration,
+  supabaseProxy,
+  idleCronDispatchMigration,
+  subscriptionApi,
+  pricingSection,
 ] = await Promise.all([
   read('next.config.ts'),
   read('app/layout.tsx'),
@@ -48,6 +52,10 @@ const [
   read('services/billing/plan-access.guard.ts'),
   read('services/billing/subscription.service.ts'),
   read('supabase/migrations/20261101181241_api_hot_path_optimizations.sql'),
+  read('lib/supabase/proxy.ts'),
+  read('supabase/migrations/20261129190000_optimize_idle_cron_dispatch.sql'),
+  read('app/api/stripe/subscription/route.ts'),
+  read('components/hero/localized-pricing-section.tsx'),
 ]);
 
 assert.match(
@@ -219,6 +227,85 @@ assert.match(
   apiHotPathMigration,
   /revoke all on function public\.get_module_access_context\(uuid, text\[\]\)/i,
   'The combined resolver must not be executable by public or authenticated roles.',
+);
+
+
+assert.match(
+  supabaseProxy,
+  /supabase\.auth\.getClaims\(\)/,
+  'The request proxy should verify sessions with getClaims.',
+);
+assert.doesNotMatch(
+  supabaseProxy,
+  /supabase\.auth\.getUser\(\)/,
+  'The request proxy should not perform an extra Auth user lookup.',
+);
+assert.match(
+  idleCronDispatchMigration,
+  /silentra-booking-waitlist-offers[\s\S]*booking_waitlist_vacancies[\s\S]*workload\.ready/,
+  'Waitlist cron should only invoke Vercel when a vacancy is ready or requires recovery.',
+);
+assert.match(
+  idleCronDispatchMigration,
+  /silentra-marketing[\s\S]*marketing_campaign_recipients[\s\S]*marketing_campaigns[\s\S]*workload\.ready/,
+  'Marketing cron should only invoke Vercel when a queued recipient or due campaign exists.',
+);
+assert.match(
+  idleCronDispatchMigration,
+  /silentra-booking-automation-outbox[\s\S]*booking_automation_outbox[\s\S]*workload\.ready/,
+  'Booking automation cron should only invoke Vercel when the outbox needs processing.',
+);
+assert.match(
+  idleCronDispatchMigration,
+  /cron\.unschedule\('silentra-booking-waitlist-offers'\)[\s\S]*cron\.unschedule\('silentra-marketing'\)[\s\S]*cron\.unschedule\('silentra-booking-automation-outbox'/,
+  'Cron rescheduling should replace existing jobs rather than duplicate them.',
+);
+
+
+assert.match(
+  subscriptionApi,
+  /supabase\.auth\.getClaims\(\)/,
+  'Billing subscription reads should verify JWT claims without fetching the full Auth user.',
+);
+assert.match(
+  subscriptionApi,
+  /STRIPE_RECONCILIATION_CACHE_TTL_MS\s*=\s*5\s*\*\s*60_000/,
+  'Stripe subscription reconciliation should have a bounded five-minute freshness window.',
+);
+assert.match(
+  subscriptionApi,
+  /reconcileSubscriptionWithThrottle/,
+  'Repeated subscription reads should share and throttle Stripe reconciliation.',
+);
+assert.match(
+  subscriptionApi,
+  /recentStripeAccountRecoveryChecks/,
+  'Legacy Stripe customer discovery should be throttled when no local subscription exists.',
+);
+assert.match(
+  subscriptionApi,
+  /syncFromStripe[\s\S]*getSubscriptionForBarbershop/,
+  'Legacy subscription recovery should reuse the Stripe response already fetched instead of retrieving it again.',
+);
+assert.match(
+  subscriptionApi,
+  /subscription\?\.payment_method === 'MANUAL'/,
+  'Manual subscriptions should keep their local expiry reconciliation path.',
+);
+assert.match(
+  subscriptionApi,
+  /checkoutSessionId[\s\S]*syncFromStripe/,
+  'An explicit checkout session should still be reconciled immediately.',
+);
+assert.match(
+  pricingSection,
+  /supabase\.auth\.getSession\(\)[\s\S]*if \(!session\?\.user\)/,
+  'The public pricing section should avoid billing API requests for anonymous visitors.',
+);
+assert.match(
+  pricingSection,
+  /fetch\('\/api\/stripe\/subscription'/,
+  'Authenticated pricing visitors should still load their billing context.',
 );
 
 console.log(

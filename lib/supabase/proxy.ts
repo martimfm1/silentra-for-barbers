@@ -32,12 +32,16 @@ export async function proxySupabase(request: NextRequest) {
     },
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims verifies the access-token signature and avoids a separate
+  // Auth user lookup on projects using asymmetric JWT signing keys.
+  const { data: claimsData, error: claimsError } =
+    await supabase.auth.getClaims();
+  const claims = claimsError ? null : claimsData?.claims;
+  const userId =
+    typeof claims?.sub === 'string' ? claims.sub : null;
   const { pathname } = request.nextUrl;
 
-  if (!user && pathname.startsWith('/onboarding')) {
+  if (!userId && pathname.startsWith('/onboarding')) {
     // Preserve invite tokens when an unauthenticated recipient is sent to login.
     // handleLogin validates this as a same-origin relative path before navigating.
     const loginUrl = new URL('/login', request.url);
@@ -48,17 +52,17 @@ export async function proxySupabase(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (!user && pathname.startsWith('/dashboard')) {
+  if (!userId && pathname.startsWith('/dashboard')) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 
-  if (user) {
+  if (userId) {
     // Use the authenticated SSR client directly. Do not import browser-only DB
     // helpers into the request proxy because they cannot resolve this session.
     const { data: profile, error: profileError } = await supabase
       .from('users')
       .select('barbershop_id, role')
-      .eq('id', user.id)
+      .eq('id', userId)
       .maybeSingle();
 
     if (profileError) {
