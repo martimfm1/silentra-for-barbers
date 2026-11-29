@@ -32,7 +32,7 @@ export function MfaChallenge({ nextPath }: { nextPath: string }) {
         clientRef.current = supabase;
         const { data: userData, error: userError } = await supabase.auth.getUser();
         if (userError || !userData.user) {
-          router.replace('/login');
+          router.replace(nextPath === '/my-bookings' ? '/my-bookings' : '/login');
           return;
         }
         if (active) setEmail(userData.user.email ?? '');
