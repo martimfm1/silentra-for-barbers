@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useEffect } from 'react';
-import { ArrowLeft, CreditCard, ReceiptText } from 'lucide-react';
+import { CreditCard, ReceiptText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BillingHub } from '@/components/billing/BillingHub';
+import { ManagementPageHeader } from '@/app/dashboard/_components/shared/ManagementPageHeader';
 import { useLanguage } from '@/context/LanguageContext';
 
 export default function BillingPage() {
@@ -40,32 +41,24 @@ export default function BillingPage() {
   }, []);
 
   return (
-    <main className="dashboard-page min-h-screen bg-zinc-950 px-4 pb-20 pt-24 text-white sm:px-6 lg:px-8 lg:pt-10">
+    <div className="w-full min-w-0">
       <div className="mx-auto max-w-7xl space-y-7">
-        <header className="dashboard-page-header border-b border-white/10 pb-6">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">
-              <CreditCard className="size-4" aria-hidden="true" />{' '}
-              {t('billingPage.section')}
-            </div>
-            <h1 className="mt-2 text-2xl font-heading font-bold tracking-tight sm:text-4xl">
-              {t('billingPage.title')}
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
-              {t('billingPage.description')}
-            </p>
-          </div>
-          <Button
-            asChild
-            variant="outline"
-            className="min-h-11 w-full border-white/10 bg-white/5 text-zinc-100 hover:bg-white/10 sm:w-auto"
-          >
-            <Link href="/dashboard/settings">
-              <ArrowLeft className="mr-2 size-4" />
-              {t('billingPage.settings')}
-            </Link>
-          </Button>
-        </header>
+        <ManagementPageHeader
+          icon={CreditCard}
+          eyebrow={t('billingPage.section')}
+          title={t('billingPage.title')}
+          description={t('billingPage.description')}
+          accentClassName="border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+          actions={
+            <Button
+              asChild
+              variant="outline"
+              className="min-h-11 w-full border-white/10 bg-white/5 text-zinc-100 hover:bg-white/10 sm:w-auto"
+            >
+              <Link href="/dashboard/settings">{t('billingPage.settings')}</Link>
+            </Button>
+          }
+        />
         <section
           className="grid gap-3 sm:grid-cols-2"
           aria-label={t('billingPage.billingLabel')}
@@ -97,6 +90,6 @@ export default function BillingPage() {
         </section>
         <BillingHub />
       </div>
-    </main>
+    </div>
   );
 }
