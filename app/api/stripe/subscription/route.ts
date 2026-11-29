@@ -14,6 +14,7 @@ export const runtime = 'nodejs';
 
 const STRIPE_RECONCILIATION_CACHE_TTL_MS = 5 * 60_000;
 const recentStripeReconciliations = new Map<string, number>();
+const recentStripeAccountRecoveryChecks = new Map<string, number>();
 const inFlightStripeReconciliations = new Map<
   string,
   Promise<SubscriptionRecord | null>
@@ -327,68 +328,95 @@ async function GET__unobserved(request: Request) {
     }
 
     if (!subscription) {
-      const account =
-        await BarbershopStripeService.getBillingAccount(barbershopId);
-      if (account?.stripe_customer_id) {
-        const subscriptions = await getStripeClient().subscriptions.list({
-          customer: account.stripe_customer_id,
-          status: 'all',
-          limit: 20,
-        });
-        const latest = [...subscriptions.data]
-          .sort((a, b) => b.created - a.created)
-          .find((item) =>
-            [
-              'active',
-              'trialing',
-              'past_due',
-              'unpaid',
-              'incomplete',
-              'canceled',
-            ].includes(item.status),
-          );
-        if (latest) {
-          await BarbershopStripeService.syncFromStripe(
-            barbershopId,
-            account.billing_owner_user_id ?? userId,
-            latest,
-          );
-          subscription = await BarbershopStripeService.reconcileSubscription(
-            barbershopId,
-            await BarbershopStripeService.getSubscriptionForBarbershop(
-              barbershopId,
-            ),
-          );
+      const checkedAt = recentStripeAccountRecoveryChecks.get(barbershopId);
+      const shouldRecoverFromStripe =
+        Boolean(checkoutSessionId) ||
+        checkedAt === undefined ||
+        Date.now() - checkedAt >= STRIPE_RECONCILIATION_CACHE_TTL_MS;
+
+      if (shouldRecoverFromStripe) {
+        // Legacy Stripe customer discovery is a fallback, not the primary
+        // subscription source. Avoid repeating expensive list calls on every
+        // pricing-page visit; explicit checkout callbacks always bypass the cache.
+        if (!checkoutSessionId) {
+          recentStripeAccountRecoveryChecks.set(barbershopId, Date.now());
+          while (recentStripeAccountRecoveryChecks.size > 500) {
+            const oldestKey = recentStripeAccountRecoveryChecks.keys().next().value;
+            if (oldestKey === undefined) break;
+            recentStripeAccountRecoveryChecks.delete(oldestKey);
+          }
         }
-      } else {
-        const customers = await getStripeClient().customers.list({
-          email,
-          limit: 20,
-        });
-        const matchingCustomer = customers.data.find(
-          (customer) =>
-            !customer.deleted &&
-            (customer.metadata?.barbershop_id === barbershopId ||
-              customer.metadata?.billing_owner_user_id === userId ||
-              customer.metadata?.user_id === userId),
-        );
-        if (matchingCustomer) {
-          const { error } = await database
-            .from('barbershop_billing_accounts')
-            .upsert(
-              {
-                barbershop_id: barbershopId,
-                billing_owner_user_id: userId,
-                stripe_customer_id: matchingCustomer.id,
-                billing_email: email,
-              },
-              { onConflict: 'barbershop_id' },
+
+        try {
+          const account =
+            await BarbershopStripeService.getBillingAccount(barbershopId);
+          if (account?.stripe_customer_id) {
+            const subscriptions = await getStripeClient().subscriptions.list({
+              customer: account.stripe_customer_id,
+              status: 'all',
+              limit: 20,
+            });
+            const latest = [...subscriptions.data]
+              .sort((a, b) => b.created - a.created)
+              .find((item) =>
+                [
+                  'active',
+                  'trialing',
+                  'past_due',
+                  'unpaid',
+                  'incomplete',
+                  'canceled',
+                ].includes(item.status),
+              );
+            if (latest) {
+              await BarbershopStripeService.syncFromStripe(
+                barbershopId,
+                account.billing_owner_user_id ?? userId,
+                latest,
+              );
+              // syncFromStripe persisted the Stripe response we just fetched;
+              // a second retrieve here would repeat the same remote work.
+              subscription =
+                await BarbershopStripeService.getSubscriptionForBarbershop(
+                  barbershopId,
+                );
+            }
+          } else {
+            const customers = await getStripeClient().customers.list({
+              email,
+              limit: 20,
+            });
+            const matchingCustomer = customers.data.find(
+              (customer) =>
+                !customer.deleted &&
+                (customer.metadata?.barbershop_id === barbershopId ||
+                  customer.metadata?.billing_owner_user_id === userId ||
+                  customer.metadata?.user_id === userId),
             );
-          if (error)
-            throw new BillingError(
-              'Could not recover the Stripe billing account.',
-              'DB_WRITE_FAILED',
-            );
+            if (matchingCustomer) {
+              const { error } = await database
+                .from('barbershop_billing_accounts')
+                .upsert(
+                  {
+                    barbershop_id: barbershopId,
+                    billing_owner_user_id: userId,
+                    stripe_customer_id: matchingCustomer.id,
+                    billing_email: email,
+                  },
+                  { onConflict: 'barbershop_id' },
+                );
+              if (error)
+                throw new BillingError(
+                  'Could not recover the Stripe billing account.',
+                  'DB_WRITE_FAILED',
+                );
+            }
+          }
+        } catch (error) {
+          if (!checkoutSessionId) {
+            recentStripeAccountRecoveryChecks.delete(barbershopId);
+          }
+          throw error;
         }
       }
     }
