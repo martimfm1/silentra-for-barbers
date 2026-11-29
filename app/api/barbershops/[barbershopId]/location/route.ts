@@ -1,4 +1,5 @@
 import { withApiObservability } from '@/lib/observability/api';
+import { getCurrentUser } from '@/lib/auth';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { isRecord, normalizeText } from '@/lib/validation';
@@ -24,11 +25,8 @@ async function PATCH__unobserved(
   const { barbershopId } = await context.params;
 
   try {
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-    if (authError || !user)
+    const user = await getCurrentUser(request);
+    if (!user)
       return NextResponse.json({ error: 'Não autorizado.' }, { status: 401 });
 
     const body: unknown = await request.json();
