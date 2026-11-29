@@ -56,9 +56,7 @@ export function getManualPrice(
   interval: ManualBillingInterval = 'month',
 ): ManualPrice | null {
   const configured = resolveEnvironmentPrice(plan, interval);
-  const fallback = defaultManualPrice(plan, interval);
-  const unitAmount = configured ?? fallback;
-  if (unitAmount === null) return null;
+  const unitAmount = configured ?? defaultManualPrice(plan, interval);
 
   return {
     plan,
