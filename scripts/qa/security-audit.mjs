@@ -724,7 +724,7 @@ const routeSecurityChecks = [
   {
     file: 'app/api/stripe/subscription/route.ts',
     markers: [
-      'sessionUserId !== user.id',
+      'sessionUserId !== userId',
       'expectedCustomerId !== sessionCustomerId',
       'stripeSubscriptionCustomerId !== sessionCustomerId',
       'previousCustomerId !== sessionCustomerId',
