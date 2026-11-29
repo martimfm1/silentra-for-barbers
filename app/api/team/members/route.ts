@@ -1,4 +1,5 @@
 import { withApiObservability } from '@/lib/observability/api';
+import { getCurrentUser } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
@@ -220,11 +221,8 @@ async function GET__unobserved(request: Request) {
 
 async function PATCH__unobserved(request: Request) {
   const supabase = await createRequestClient(request);
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-  if (authError || !user)
+  const user = await getCurrentUser(request);
+  if (!user)
     return NextResponse.json({ error: 'Nao autorizado' }, { status: 401 });
   const body = await request.json().catch(() => ({}));
   if (typeof body?.userId !== 'string' || typeof body?.role !== 'string')
