@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, ChevronRight, Home } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { PwaInstallButton } from '@/components/pwa-install-button';
@@ -27,7 +28,52 @@ const routeLabels: Record<string, { pt: string; en: string }> = {
   booking: { pt: 'Marcações', en: 'Bookings' },
 };
 
+type RealtimeConnectionStatus =
+  | 'connecting'
+  | 'connected'
+  | 'reconnecting'
+  | 'offline';
+
+const realtimeStatusCopy = {
+  pt: {
+    connecting: 'A ligar',
+    connected: 'Sincronizado',
+    reconnecting: 'A sincronizar',
+    offline: 'Sem ligação',
+  },
+  en: {
+    connecting: 'Connecting',
+    connected: 'Synced',
+    reconnecting: 'Reconnecting',
+    offline: 'Offline',
+  },
+};
+
 export function DashboardTopBar() {
+  const [realtimeStatus, setRealtimeStatus] =
+    useState<RealtimeConnectionStatus>('connecting');
+
+  useEffect(() => {
+    const handleRealtimeStatus = (event: Event) => {
+      const state = (event as CustomEvent<{ state?: unknown }>).detail?.state;
+      if (
+        state === 'connecting' ||
+        state === 'connected' ||
+        state === 'reconnecting' ||
+        state === 'offline'
+      ) {
+        setRealtimeStatus(state);
+      }
+    };
+
+    window.addEventListener('silentra:realtime-status', handleRealtimeStatus);
+    return () =>
+      window.removeEventListener(
+        'silentra:realtime-status',
+        handleRealtimeStatus,
+      );
+  }, []);
+
   const pathname = usePathname();
   const { t, locale } = useLanguage();
   const segments = pathname.split('/').filter(Boolean).slice(1);
@@ -73,6 +119,35 @@ export function DashboardTopBar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
+          <div
+            role="status"
+            aria-live="polite"
+            aria-label={
+              realtimeStatusCopy[locale === 'en' ? 'en' : 'pt'][realtimeStatus]
+            }
+            title={realtimeStatusCopy[locale === 'en' ? 'en' : 'pt'][realtimeStatus]}
+            className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2 text-[10px] font-medium sm:px-2.5 sm:text-xs ${
+              realtimeStatus === 'connected'
+                ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-300'
+                : realtimeStatus === 'offline'
+                  ? 'border-rose-500/20 bg-rose-500/10 text-rose-300'
+                  : 'border-amber-500/20 bg-amber-500/10 text-amber-300'
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`size-1.5 shrink-0 rounded-full ${
+                realtimeStatus === 'connected'
+                  ? 'bg-emerald-400'
+                  : realtimeStatus === 'offline'
+                    ? 'bg-rose-400'
+                    : 'animate-pulse bg-amber-400'
+              }`}
+            />
+            <span className="hidden sm:inline">
+              {realtimeStatusCopy[locale === 'en' ? 'en' : 'pt'][realtimeStatus]}
+            </span>
+          </div>
           <PwaInstallButton locale={locale === 'en' ? 'en' : 'pt'} />
           <Link
             href="/"
