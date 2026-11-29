@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getStripeClient } from '@/lib/stripe/server';
 import { BarbershopStripeService } from '@/services/billing/barbershop-stripe.service';
-import { BillingError } from '@/types/stripe';
+import { BillingError, type SubscriptionRecord } from '@/types/stripe';
 import { billingErrorResponse } from '@/services/billing/http';
 import { PaymentModeService } from '@/services/billing/payment-mode.service';
 import { assertStripeBillingAvailableForUser } from '@/services/billing/payment-mode.service';
@@ -12,14 +12,80 @@ import { assertStripeBillingAvailableForUser } from '@/services/billing/payment-
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
+const STRIPE_RECONCILIATION_CACHE_TTL_MS = 5 * 60_000;
+const recentStripeReconciliations = new Map<string, number>();
+const inFlightStripeReconciliations = new Map<
+  string,
+  Promise<SubscriptionRecord | null>
+>();
+
+function markStripeReconciliation(cacheKey: string) {
+  const now = Date.now();
+  const cutoff = now - STRIPE_RECONCILIATION_CACHE_TTL_MS;
+  recentStripeReconciliations.set(cacheKey, now);
+  for (const [key, timestamp] of recentStripeReconciliations) {
+    if (timestamp < cutoff) recentStripeReconciliations.delete(key);
+  }
+  while (recentStripeReconciliations.size > 500) {
+    const oldestKey = recentStripeReconciliations.keys().next().value;
+    if (oldestKey === undefined) break;
+    recentStripeReconciliations.delete(oldestKey);
+  }
+}
+
+async function reconcileSubscriptionWithThrottle(
+  barbershopId: string,
+  subscription: SubscriptionRecord,
+): Promise<SubscriptionRecord | null> {
+  const cacheKey = `${subscription.id}:${subscription.updated_at || 'unknown'}`;
+  const now = Date.now();
+  const checkedAt = recentStripeReconciliations.get(cacheKey);
+  if (
+    checkedAt !== undefined &&
+    now - checkedAt < STRIPE_RECONCILIATION_CACHE_TTL_MS
+  ) {
+    return subscription;
+  }
+
+  const inFlight = inFlightStripeReconciliations.get(cacheKey);
+  if (inFlight) return inFlight;
+
+  const work = BarbershopStripeService.reconcileSubscription(
+    barbershopId,
+    subscription,
+    { timeoutMs: 6000 },
+  )
+    .then((result) => {
+      markStripeReconciliation(cacheKey);
+      return result;
+    })
+    .catch((error: unknown) => {
+      // Back off failed remote reads too; serve the persisted snapshot during
+      // provider incidents rather than retrying Stripe on every page refresh.
+      markStripeReconciliation(cacheKey);
+      throw error;
+    })
+    .finally(() => {
+      if (inFlightStripeReconciliations.get(cacheKey) === work) {
+        inFlightStripeReconciliations.delete(cacheKey);
+      }
+    });
+  inFlightStripeReconciliations.set(cacheKey, work);
+  return work;
+}
+
 async function GET__unobserved(request: Request) {
   try {
     const supabase = await createClient();
     const {
-      data: { user },
+      data: { claims },
       error: authError,
-    } = await supabase.auth.getUser();
-    if (authError || !user)
+    } = await supabase.auth.getClaims();
+    const userId =
+      !authError && typeof claims?.sub === 'string' ? claims.sub : null;
+    const claimEmail =
+      !authError && typeof claims?.email === 'string' ? claims.email : null;
+    if (!userId)
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401, headers: { 'Cache-Control': 'no-store' } },
@@ -29,7 +95,7 @@ async function GET__unobserved(request: Request) {
     const { data: userRow, error: userError } = await database
       .from('users')
       .select('barbershop_id, role, email')
-      .eq('id', user.id)
+      .eq('id', userId)
       .maybeSingle();
     if (userError)
       throw new BillingError(
@@ -40,7 +106,7 @@ async function GET__unobserved(request: Request) {
     const barbershopId = userRow?.barbershop_id ?? null;
     const isBillingOwner =
       String(userRow?.role ?? '').toLowerCase() === 'owner';
-    const email = String(userRow?.email ?? user.email ?? '')
+    const email = String(userRow?.email ?? claimEmail ?? '')
       .trim()
       .toLowerCase();
     if (!barbershopId) {
@@ -57,7 +123,7 @@ async function GET__unobserved(request: Request) {
       );
     }
 
-    await assertStripeBillingAvailableForUser(user.id);
+    await assertStripeBillingAvailableForUser(userId);
 
     const checkoutSessionId =
       new URL(request.url).searchParams.get('session_id')?.trim() || null;
@@ -82,10 +148,10 @@ async function GET__unobserved(request: Request) {
       const referenceId = session.client_reference_id;
 
       if (
-        sessionUserId !== user.id ||
+        sessionUserId !== userId ||
         (metadataBarbershopId && metadataBarbershopId !== barbershopId) ||
         !sessionCustomerId ||
-        (referenceId !== barbershopId && referenceId !== user.id)
+        (referenceId !== barbershopId && referenceId !== userId)
       ) {
         throw new BillingError(
           'Checkout session does not belong to this account.',
@@ -102,7 +168,7 @@ async function GET__unobserved(request: Request) {
         database
           .from('customers')
           .select('stripe_customer_id')
-          .eq('user_id', user.id)
+          .eq('user_id', userId)
           .maybeSingle(),
       ]);
 
@@ -167,7 +233,7 @@ async function GET__unobserved(request: Request) {
 
         await BarbershopStripeService.syncFromStripe(
           barbershopId,
-          user.id,
+          userId,
           stripeSubscription,
         );
 
@@ -190,7 +256,7 @@ async function GET__unobserved(request: Request) {
               (previous.metadata?.barbershop_id &&
                 previous.metadata.barbershop_id !== barbershopId) ||
               (previous.metadata?.user_id &&
-                previous.metadata.user_id !== user.id)
+                previous.metadata.user_id !== userId)
             ) {
               throw new BillingError(
                 'The previous subscription does not belong to this billing account.',
@@ -223,10 +289,42 @@ async function GET__unobserved(request: Request) {
       }
     }
 
-    let subscription = await BarbershopStripeService.reconcileSubscription(
-      barbershopId,
-      await BarbershopStripeService.getSubscriptionForBarbershop(barbershopId),
-    );
+    let subscription =
+      await BarbershopStripeService.getSubscriptionForBarbershop(barbershopId);
+
+    if (subscription?.payment_method === 'MANUAL') {
+      // Manual expiry is local-only and must continue to be reconciled on reads.
+      subscription = await BarbershopStripeService.reconcileSubscription(
+        barbershopId,
+        subscription,
+      );
+    } else if (
+      subscription?.stripe_subscription_id &&
+      !(subscription.plan_override && subscription.plan_override !== 'free') &&
+      subscription.status !== 'canceled'
+    ) {
+      const updatedAt = subscription.updated_at
+        ? Date.parse(subscription.updated_at)
+        : Number.NaN;
+      const isFresh =
+        Number.isFinite(updatedAt) &&
+        Date.now() - updatedAt < STRIPE_RECONCILIATION_CACHE_TTL_MS;
+      if (!isFresh) {
+        try {
+          subscription = await reconcileSubscriptionWithThrottle(
+            barbershopId,
+            subscription,
+          );
+        } catch (error) {
+          console.warn(
+            '[SUBSCRIPTION_RECONCILIATION_SKIPPED]',
+            error instanceof Error ? error.name : 'UNKNOWN',
+          );
+          // Subscription webhooks are the primary source of truth. Keep serving
+          // their persisted snapshot if Stripe is temporarily unavailable.
+        }
+      }
+    }
 
     if (!subscription) {
       const account =
@@ -252,7 +350,7 @@ async function GET__unobserved(request: Request) {
         if (latest) {
           await BarbershopStripeService.syncFromStripe(
             barbershopId,
-            account.billing_owner_user_id ?? user.id,
+            account.billing_owner_user_id ?? userId,
             latest,
           );
           subscription = await BarbershopStripeService.reconcileSubscription(
@@ -271,8 +369,8 @@ async function GET__unobserved(request: Request) {
           (customer) =>
             !customer.deleted &&
             (customer.metadata?.barbershop_id === barbershopId ||
-              customer.metadata?.billing_owner_user_id === user.id ||
-              customer.metadata?.user_id === user.id),
+              customer.metadata?.billing_owner_user_id === userId ||
+              customer.metadata?.user_id === userId),
         );
         if (matchingCustomer) {
           const { error } = await database
@@ -280,7 +378,7 @@ async function GET__unobserved(request: Request) {
             .upsert(
               {
                 barbershop_id: barbershopId,
-                billing_owner_user_id: user.id,
+                billing_owner_user_id: userId,
                 stripe_customer_id: matchingCustomer.id,
                 billing_email: email,
               },
@@ -296,7 +394,7 @@ async function GET__unobserved(request: Request) {
     }
 
     const paymentMode = await PaymentModeService.getPaymentMode();
-    const plan = await BarbershopStripeService.getEffectivePlan(user.id);
+    const plan = await BarbershopStripeService.getEffectivePlan(userId);
     const { data: assignment, error: assignmentError } = await database
       .from('barbershop_plan_assignments')
       .select('plan, expires_at')
