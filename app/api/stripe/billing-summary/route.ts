@@ -314,7 +314,7 @@ async function GET__unobserved() {
       subscription?.payment_method === 'MANUAL'
         ? ['active', 'trialing'].includes(subscription.status)
           ? (
-              await ManualPaymentService.getLatestPaidRequestForSubscription(
+              await ManualPaymentService.getLatestActivatedRequestForSubscription(
                 subscription.id,
               )
             )?.billing_interval ?? null
