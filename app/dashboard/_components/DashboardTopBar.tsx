@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ChevronRight, Home } from 'lucide-react';
+import { DashboardNotificationBell } from '@/app/dashboard/_components/DashboardNotificationBell';
 import { useLanguage } from '@/context/LanguageContext';
 import { PwaInstallButton } from '@/components/pwa-install-button';
 
@@ -26,6 +27,7 @@ const routeLabels: Record<string, { pt: string; en: string }> = {
   checkout: { pt: 'Checkout', en: 'Checkout' },
   'public-profile': { pt: 'Perfil público', en: 'Public profile' },
   booking: { pt: 'Marcações', en: 'Bookings' },
+  notificacoes: { pt: 'Notificações', en: 'Notifications' },
 };
 
 type RealtimeConnectionStatus =
@@ -119,6 +121,7 @@ export function DashboardTopBar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
+          <DashboardNotificationBell />
           <div
             role="status"
             aria-live="polite"
