@@ -1,7 +1,21 @@
 import assert from 'node:assert/strict';
-import { access, readFile } from 'node:fs/promises';
+import { access, readFile, readdir } from 'node:fs/promises';
 
 const read = (path) => readFile(path, 'utf8');
+
+async function collectDashboardPages(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const nested = await Promise.all(
+    entries.map(async (entry) => {
+      const filePath = \`\${directory}/\${entry.name}\`;
+      if (entry.isDirectory()) return collectDashboardPages(filePath);
+      return entry.isFile() && /^page\.(tsx|jsx)$/.test(entry.name)
+        ? [filePath]
+        : [];
+    }),
+  );
+  return nested.flat();
+}
 const [
   agendaLayoutSettings,
   publicProfileSettingsCard,
@@ -50,14 +64,9 @@ const [managementPageHeader, billingPage] = await Promise.all([
   read('app/dashboard/_components/shared/ManagementPageHeader.tsx'),
   read('app/dashboard/billing/page.tsx'),
 ]);
-const managementRouteSources = await Promise.all(
-  [
-    'app/dashboard/clientes/page.tsx',
-    'app/dashboard/servicos/page.tsx',
-    'app/dashboard/equipa/page.tsx',
-    'app/dashboard/qr-code/page.tsx',
-    'app/dashboard/billing/page.tsx',
-  ].map((file) => read(file)),
+const dashboardRoutePaths = await collectDashboardPages('app/dashboard');
+const dashboardRouteSources = await Promise.all(
+  dashboardRoutePaths.map((file) => read(file)),
 );
 const weeklyScheduleSettings = await read('components/dashboard/weekly-schedule-settings.tsx');
 
@@ -241,9 +250,20 @@ assert.match(managementPageHeader, /actions \? \(/);
 assert.match(billingPage, /ManagementPageHeader/);
 assert.match(billingPage, /billingPage\.settings/);
 
-// DashboardContent already owns the main landmark and route offset; page modules must not nest another main.
-for (const source of managementRouteSources) {
-  assert.doesNotMatch(source, /<main\b/);
+// DashboardContent owns the only main landmark for every dashboard route.
+assert.ok(dashboardRoutePaths.length >= 30, 'Expected all dashboard routes to be covered.');
+for (const source of dashboardRouteSources) {
+  assert.doesNotMatch(source, /<main\b/, 'Dashboard routes must use the shared main landmark.');
+}
+// Shared-header pages must not add another fixed top offset inside the dashboard content.
+for (const file of [
+  'app/dashboard/clientes/page.tsx',
+  'app/dashboard/servicos/page.tsx',
+  'app/dashboard/equipa/page.tsx',
+  'app/dashboard/qr-code/page.tsx',
+  'app/dashboard/billing/page.tsx',
+]) {
+  const source = await read(file);
   assert.doesNotMatch(source, /pt-16|pt-24|mt-8/);
 }
 
