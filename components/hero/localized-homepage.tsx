@@ -50,7 +50,7 @@ export function LocalizedHomepage() {
         freeNote: 'Plano Free com marcações ilimitadas',
         noCard: 'Sem cartão para começar',
         noAccount: 'Clientes reservam sem conta',
-        demoTitle: 'Exemplo de reserva online',
+        demoTitle: 'Exemplo ilustrativo de reserva',
         available: 'Pré-visualização',
         service: 'Serviço',
         time: 'Horário',
@@ -152,7 +152,7 @@ export function LocalizedHomepage() {
         freeNote: 'Unlimited bookings on Free',
         noCard: 'No card required',
         noAccount: 'Customers book without an account',
-        demoTitle: 'Example online booking',
+        demoTitle: 'Illustrative booking preview',
         available: 'Preview',
         service: 'Service',
         time: 'Time',
@@ -336,6 +336,7 @@ export function LocalizedHomepage() {
                     {copy.available}
                   </span>
                 </div>
+                <p className="mt-4 text-[11px] leading-5 text-zinc-600">{pt ? 'Exemplo visual. Cada barbearia configura os seus próprios serviços, preços e horários.' : 'Visual example. Each barbershop sets its own services, prices and availability.'}</p>
                 <div className="mt-5">
                   <div className="flex items-center justify-between">
                     <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
@@ -585,6 +586,26 @@ export function LocalizedHomepage() {
         </div>
       </section>
 
+      <section id="perguntas" className="border-y border-white/8 bg-white/[0.015]">
+        <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80">{pt ? 'Perguntas frequentes' : 'Frequently asked questions'}</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-white sm:text-4xl">{pt ? 'Sem letras pequenas naquilo que importa.' : 'No guesswork about the essentials.'}</h2>
+          <div className="mt-8 divide-y divide-white/10 border-y border-white/10">
+            {[
+              [pt ? 'A Silentra cobra comissão por marcação?' : 'Does Silentra charge a booking commission?', pt ? 'Não. A Silentra não cobra comissão por cada marcação.' : 'No. Silentra does not charge a commission on each booking.'],
+              [pt ? 'O cliente precisa de criar conta para marcar?' : 'Do customers need an account to book?', pt ? 'Não. Pode escolher o serviço e o horário na página pública da barbearia e reservar sem criar conta.' : 'No. Customers can choose a service and time on your public page and book without creating an account.'],
+              [pt ? 'Os lembretes são enviados por WhatsApp ou SMS?' : 'Are reminders sent by WhatsApp or SMS?', pt ? 'Atualmente, as confirmações e os lembretes automáticos são enviados por email. Não anunciamos lembretes por WhatsApp ou SMS como funcionalidade disponível.' : 'Currently, automatic confirmations and reminders are sent by email. We do not advertise WhatsApp or SMS reminders as an available feature.'],
+              [pt ? 'O que está incluído no Pro?' : 'What is included in Pro?', pt ? 'O Pro inclui ferramentas de gestão de clientes, estatísticas, fidelização com pontos e recompensas e automações, incluindo aniversários. O preço apresentado é 9,90 €/mês para até 5 barbeiros.' : 'Pro includes customer management, analytics, points and rewards loyalty, and automations including birthdays. The listed price is €9.90/month for up to 5 barbers.'],
+              [pt ? 'Posso começar sem pagar?' : 'Can I start for free?', pt ? 'Sim. O plano Free inclui marcações ilimitadas e não exige cartão para começar.' : 'Yes. The Free plan includes unlimited bookings and does not require a card to get started.'],
+            ].map(([question, answer]) => (
+              <details key={question} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-zinc-100 marker:hidden">{question}<ChevronRight className="size-4 shrink-0 text-zinc-500 transition-transform group-open:rotate-90" /></summary>
+                <p className="mt-3 max-w-3xl pr-8 text-sm leading-6 text-zinc-400">{answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
       <section className="border-y border-white/8 bg-white/[0.02]">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-16 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:py-20">
           <div className="max-w-2xl">
