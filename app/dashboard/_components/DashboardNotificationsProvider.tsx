@@ -35,6 +35,9 @@ type DashboardNotificationsContextValue = {
   notifications: DashboardNotification[];
   unreadCount: number;
   loading: boolean;
+  loadingMore: boolean;
+  hasMore: boolean;
+  loadMore: () => Promise<void>;
   refresh: () => Promise<void>;
   markAsRead: (notificationId: string) => Promise<void>;
   markAllAsRead: () => Promise<void>;
@@ -51,6 +54,8 @@ export function DashboardNotificationsProvider({
   const [userId, setUserId] = useState<string | null>(null);
   const [notifications, setNotifications] = useState<DashboardNotification[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -63,6 +68,7 @@ export function DashboardNotificationsProvider({
         .select('id,type,entity_id,metadata,created_at,read_at')
         .eq('recipient_user_id', userId)
         .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
         .limit(50),
       supabase
         .from('dashboard_notifications')
@@ -86,6 +92,7 @@ export function DashboardNotificationsProvider({
     }
 
     setNotifications((listResult.data ?? []) as DashboardNotification[]);
+    setHasMore((listResult.data?.length ?? 0) === 50);
     setUnreadCount(unreadResult.count ?? 0);
   }, [userId]);
 
@@ -151,6 +158,36 @@ export function DashboardNotificationsProvider({
     };
   }, [userId, refresh]);
 
+  const loadMore = useCallback(async () => {
+    if (!userId || !hasMore || loadingMore || notifications.length === 0) return;
+    const oldest = notifications[notifications.length - 1];
+    if (!oldest) return;
+
+    setLoadingMore(true);
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from('dashboard_notifications')
+      .select('id,type,entity_id,metadata,created_at,read_at')
+      .eq('recipient_user_id', userId)
+      .or(
+        `created_at.lt.${oldest.created_at},and(created_at.eq.${oldest.created_at},id.lt.${oldest.id})`,
+      )
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .limit(50);
+
+    if (error) {
+      console.error('[DASHBOARD_NOTIFICATIONS_MORE_FAILED]', error.message);
+      setLoadingMore(false);
+      return;
+    }
+
+    const nextPage = (data ?? []) as DashboardNotification[];
+    setNotifications((current) => [...current, ...nextPage]);
+    setHasMore(nextPage.length === 50);
+    setLoadingMore(false);
+  }, [userId, hasMore, loadingMore, notifications]);
+
   const markAsRead = useCallback(
     async (notificationId: string) => {
       if (!userId) return;
@@ -207,11 +244,14 @@ export function DashboardNotificationsProvider({
       notifications,
       unreadCount,
       loading,
+      loadingMore,
+      hasMore,
+      loadMore,
       refresh,
       markAsRead,
       markAllAsRead,
     }),
-    [notifications, unreadCount, loading, refresh, markAsRead, markAllAsRead],
+    [notifications, unreadCount, loading, loadingMore, hasMore, loadMore, refresh, markAsRead, markAllAsRead],
   );
 
   return (
