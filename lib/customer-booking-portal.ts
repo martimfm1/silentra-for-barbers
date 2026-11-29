@@ -326,3 +326,33 @@ export async function syncCustomerEmailAfterAuthChange(
     if (revokeError) throw revokeError;
   }
 }
+
+
+export async function revokeCustomerPortalSessionsForAuthUser(
+  authUserId: string,
+): Promise<void> {
+  const admin = createAdminClient();
+  const [{ data: knownEmails, error: emailError }, { data: linkedProfiles, error: profileError }] =
+    await Promise.all([
+      admin
+        .from('customer_account_emails')
+        .select('id')
+        .eq('auth_user_id', authUserId)
+        .limit(1),
+      admin
+        .from('users')
+        .select('id')
+        .eq('auth_user_id', authUserId)
+        .eq('role', 'client')
+        .limit(1),
+    ]);
+  if (emailError) throw emailError;
+  if (profileError) throw profileError;
+  if (!(knownEmails?.length || linkedProfiles?.length)) return;
+
+  const { error } = await admin
+    .from('booking_portal_sessions')
+    .delete()
+    .eq('auth_user_id', authUserId);
+  if (error) throw error;
+}
