@@ -27,7 +27,7 @@ assert.match(brevoWebhook, /constantTimeSecretMatch\(headerSecret/);
 assert.match(read('next.config.ts'), /object-src 'none'; base-uri 'self'/);
 
 const rateLimitMigration = read(
-  'supabase/migrations/20261128150000_harden_public_rate_limit_rls.sql',
+  'supabase/migrations/20261129135114_harden_public_rate_limit_rls.sql',
 );
 assert.match(rateLimitMigration, /enable row level security/i);
 assert.match(rateLimitMigration, /set search_path = ''/i);
