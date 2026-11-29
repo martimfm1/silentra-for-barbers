@@ -69,6 +69,11 @@ function notificationCopy(
         description: 'Um pagamento foi marcado como reembolsado.',
         action: 'Ver vendas',
       },
+      'payment.voided': {
+        title: 'Pagamento anulado',
+        description: 'Um pagamento foi anulado no ponto de venda.',
+        action: 'Ver vendas',
+      },
       'payment.updated': {
         title: 'Pré-pagamento atualizado',
         description:
@@ -122,6 +127,11 @@ function notificationCopy(
         description: 'A payment was marked as refunded.',
         action: 'View sales',
       },
+      'payment.voided': {
+        title: 'Payment voided',
+        description: 'A point-of-sale payment was voided.',
+        action: 'View sales',
+      },
       'payment.updated': {
         title: 'Prepayment updated',
         description:
@@ -150,7 +160,7 @@ function notificationCopy(
       ? '/dashboard/billing'
       : notification.type === 'review.received'
         ? '/dashboard'
-        : notification.type === 'payment.received' || notification.type === 'payment.refunded'
+        : notification.type === 'payment.received' || notification.type === 'payment.refunded' || notification.type === 'payment.voided'
           ? '/dashboard/pos'
           : notification.type === 'payment.updated' && notification.entity_id
             ? `/dashboard/agenda?appointment=${notification.entity_id}`
