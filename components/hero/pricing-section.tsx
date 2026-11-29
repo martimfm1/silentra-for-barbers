@@ -185,7 +185,7 @@ export function PricingSection({
   return (
     <section id="precos" className="space-y-8">
       {!loadingPrices && !pricesError && (
-        <div className="flex justify-start sm:justify-end">
+        <div className="flex flex-col items-start gap-2 sm:items-end">
           <div
             className="inline-flex rounded-xl border border-white/10 bg-white/[0.025] p-1"
             role="group"
@@ -217,6 +217,13 @@ export function PricingSection({
               {english ? 'Yearly' : 'Anual'}
             </button>
           </div>
+          {paymentMode === 'MANUAL' && billingInterval === 'year' ? (
+            <p className="max-w-md text-xs leading-5 text-zinc-500 sm:text-right">
+              {english
+                ? 'The annual total is paid upfront for 12 months. Manual subscriptions are not automatically renewed.'
+                : 'O total anual é pago antecipadamente e garante 12 meses de acesso. As subscrições manuais não são renovadas automaticamente.'}
+            </p>
+          ) : null}
         </div>
       )}
 

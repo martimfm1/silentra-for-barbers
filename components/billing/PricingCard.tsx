@@ -69,15 +69,34 @@ export function PricingCard({
     isAuthenticated,
     isBillingOwner,
     plan: currentPlan,
+    subscription,
+    billingInterval: currentBillingInterval,
     loading,
   } = useSubscription();
   const [confirmationOpen, setConfirmationOpen] = useState(false);
   const [isChangingPlan, setIsChangingPlan] = useState(false);
   const { checkout: beginCheckout, loading: checkoutLoading } = useCheckout();
-  const isCurrentPlan = useMemo(
-    () => isAuthenticated && currentPlan === tier,
-    [currentPlan, isAuthenticated, tier],
+  const isManualIntervalChange = Boolean(
+    isAuthenticated &&
+      currentPlan === tier &&
+      tier !== 'free' &&
+      subscription?.payment_method === 'MANUAL' &&
+      currentBillingInterval !== billingInterval,
   );
+  const isCurrentPlan = useMemo(() => {
+    if (!isAuthenticated || currentPlan !== tier) return false;
+    if (tier === 'free' || subscription?.payment_method !== 'MANUAL') {
+      return true;
+    }
+    return currentBillingInterval === billingInterval;
+  }, [
+    billingInterval,
+    currentBillingInterval,
+    currentPlan,
+    isAuthenticated,
+    subscription?.payment_method,
+    tier,
+  ]);
   const hasCurrentPaidPlan =
     isAuthenticated && currentPlan !== 'free' && Boolean(currentPlan);
   const isUpgrade =
@@ -201,7 +220,17 @@ export function PricingCard({
       };
     if (destination === 'plans')
       return {
-        label: english ? 'Switch to this plan' : 'Mudar para este plano',
+        label: isManualIntervalChange
+          ? billingInterval === 'year'
+            ? english
+              ? 'Switch to annual billing'
+              : 'Mudar para faturação anual'
+            : english
+              ? 'Switch to monthly billing'
+              : 'Mudar para faturação mensal'
+          : english
+            ? 'Switch to this plan'
+            : 'Mudar para este plano',
         disabled: false,
         variant: popular ? ('primary' as const) : ('outline' as const),
       };
@@ -218,13 +247,21 @@ export function PricingCard({
         variant: 'outline' as const,
       };
     return {
-      label: isUpgrade
-        ? english
-          ? 'Upgrade plan'
-          : 'Fazer upgrade'
-        : english
-          ? 'Switch to this plan'
-          : 'Mudar para este plano',
+      label: isManualIntervalChange
+        ? billingInterval === 'year'
+          ? english
+            ? 'Switch to annual billing'
+            : 'Mudar para faturação anual'
+          : english
+            ? 'Switch to monthly billing'
+            : 'Mudar para faturação mensal'
+        : isUpgrade
+          ? english
+            ? 'Upgrade plan'
+            : 'Fazer upgrade'
+          : english
+            ? 'Switch to this plan'
+            : 'Mudar para este plano',
       disabled: false,
       variant: popular ? ('primary' as const) : ('outline' as const),
     };
@@ -232,6 +269,7 @@ export function PricingCard({
     destination,
     hasCurrentPaidPlan,
     isAuthenticated,
+    isManualIntervalChange,
     isBillingOwner,
     isCurrentPlan,
     isMounted,

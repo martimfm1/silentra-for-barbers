@@ -365,6 +365,13 @@ export function ManualCheckout({
                 </div>
               </div>
             </div>
+            {interval === 'year' ? (
+              <p className="mt-2 rounded-xl border border-white/8 bg-black/20 px-3.5 py-3 text-xs leading-5 text-zinc-400">
+                {english
+                  ? 'The annual amount is paid upfront and covers 12 months. If this is a renewal, the new period starts when the current one ends. There is no automatic renewal or charge.'
+                  : 'O valor anual é pago antecipadamente e cobre 12 meses. Se for uma renovação, o novo período começa quando terminar o atual. Não existe renovação nem cobrança automática.'}
+              </p>
+            ) : null}
 
             <div className="mt-6 space-y-3 border-t border-white/8 pt-5">
               {copy.features.map((feature) => (

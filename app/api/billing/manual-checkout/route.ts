@@ -244,7 +244,32 @@ async function POST__unobserved(request: Request) {
       ['active', 'trialing'].includes(existing.data.status),
     );
 
-    const requestType = hasActivePaid ? 'CHANGE' : 'NEW';
+    let requestType: 'NEW' | 'RENEWAL' | 'CHANGE' = hasActivePaid
+      ? 'CHANGE'
+      : 'NEW';
+
+    if (
+      hasActivePaid &&
+      existing.data?.payment_method === 'MANUAL' &&
+      existing.data.plan === plan
+    ) {
+      const currentPaidRequest =
+        await ManualPaymentService.getLatestActivatedRequestForSubscription(
+          existing.data.id,
+        );
+
+      if (!currentPaidRequest || currentPaidRequest.plan !== existing.data.plan) {
+        throw new BillingError(
+          'Não foi possível confirmar o período da subscrição atual. Contacta o suporte antes de alterar a faturação.',
+          'DB_READ_FAILED',
+        );
+      }
+
+      requestType =
+        currentPaidRequest.billing_interval === intent.interval
+          ? 'CHANGE'
+          : 'RENEWAL';
+    }
 
     const row = await ManualPaymentService.createRequest({
       userId: user.id,

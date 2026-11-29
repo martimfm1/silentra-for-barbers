@@ -290,6 +290,32 @@ export class ManualPaymentService {
     return (data as ManualSubscriptionRequest | null) ?? null;
   }
 
+  static async getLatestActivatedRequestForSubscription(subscriptionId: string) {
+    if (!uuid(subscriptionId)) return null;
+    const { data, error } = await createAdminClient()
+      .from('subscription_requests')
+      .select('plan, billing_interval')
+      .eq('subscription_id', subscriptionId)
+      .in('status', ['PAID', 'TRIAL'])
+      .order('created_at', { ascending: false })
+      .order('paid_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error) {
+      throw new BillingError(
+        'Não foi possível confirmar o período da subscrição atual.',
+        'DB_READ_FAILED',
+        { subscriptionId },
+      );
+    }
+
+    return data as {
+      plan: Exclude<BillingPlan, 'free'>;
+      billing_interval: ManualBillingInterval;
+    } | null;
+  }
+
   /**
    * Redeems a validated zero-price TRIALPRO request. The database procedure
    * rechecks eligibility and activates the one-month grant atomically.
