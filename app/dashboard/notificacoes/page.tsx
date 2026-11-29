@@ -55,6 +55,16 @@ function notificationCopy(
           : 'Recebeste uma nova avaliação.',
         action: 'Ver avaliações',
       },
+      'payment.received': {
+        title: 'Pagamento recebido',
+        description: 'Foi registado um novo pagamento no ponto de venda.',
+        action: 'Ver vendas',
+      },
+      'payment.refunded': {
+        title: 'Pagamento reembolsado',
+        description: 'Um pagamento foi marcado como reembolsado.',
+        action: 'Ver vendas',
+      },
       'subscription.updated': {
         title: 'Plano atualizado',
         description: 'O estado do plano ou da subscrição foi atualizado.',
@@ -84,6 +94,16 @@ function notificationCopy(
           : 'You received a new review.',
         action: 'View reviews',
       },
+      'payment.received': {
+        title: 'Payment received',
+        description: 'A new point-of-sale payment was recorded.',
+        action: 'View sales',
+      },
+      'payment.refunded': {
+        title: 'Payment refunded',
+        description: 'A payment was marked as refunded.',
+        action: 'View sales',
+      },
       'subscription.updated': {
         title: 'Plan updated',
         description: 'Your plan or subscription status has changed.',
@@ -97,8 +117,10 @@ function notificationCopy(
     notification.type === 'subscription.updated'
       ? '/dashboard/billing'
       : notification.type === 'review.received'
-        ? '/dashboard/analytics'
-        : notification.entity_id
+        ? '/dashboard'
+        : notification.type === 'payment.received' || notification.type === 'payment.refunded'
+          ? '/dashboard/pos'
+          : notification.entity_id
           ? `/dashboard/agenda?appointment=${notification.entity_id}`
           : '/dashboard/agenda';
 
@@ -111,6 +133,7 @@ function NotificationIcon({ type }: { type: DashboardNotification['type'] }) {
   if (type === 'appointment.cancelled') return <CalendarX className={className} />;
   if (type === 'appointment.rescheduled') return <CalendarClock className={className} />;
   if (type === 'review.received') return <Star className={className} />;
+  if (type === 'payment.received' || type === 'payment.refunded') return <CreditCard className={className} />;
   return <CreditCard className={className} />;
 }
 
