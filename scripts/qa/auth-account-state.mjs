@@ -108,8 +108,23 @@ assert.match(loginRoute, /getAuthenticatorAssuranceLevel\(\)/);
 assert.match(loginRoute, /mfaRequired/);
 assert.match(supabaseProxy, /isMfaProtectedApi/);
 assert.match(supabaseProxy, /code: 'MFA_REQUIRED'/);
-assert.match(customerPortalPage, /não cria uma conta permanente/);
-assert.match(customerPortalPage, /não equivale a MFA/);
+const customerSessionRoute = read('app/api/customer-portal/session/route.ts');
+const customerIdentityMigration = read('supabase/migrations/20261129231000_customer_auth_identity_and_portal_sessions.sql');
+
+assert.match(otpRequest, /auth\.signInWithOtp\(/);
+assert.match(otpVerify, /auth\.verifyOtp\(/);
+assert.match(otpVerify, /mfaRequired/);
+assert.match(customerSessionRoute, /getCustomerAuthContext\(/);
+assert.match(customerSessionRoute, /MFA_REQUIRED/);
+assert.match(portalSecurity, /auth_user_id/);
+assert.match(portalSecurity, /customer_account_emails/);
+assert.match(portalSecurity, /!data\.auth_user_id/);
+assert.match(customerIdentityMigration, /ADD COLUMN IF NOT EXISTS auth_user_id/);
+assert.match(customerIdentityMigration, /customer_account_emails/);
+assert.match(customerIdentityMigration, /profile\.id = auth_user\.id/);
+assert.match(customerPortalPage, /AccountSecuritySettings/);
+assert.match(customerPortalPage, /api\/customer-portal\/security\/revoke-sessions/);
+assert.match(customerPortalPage, /MFA_REQUIRED/);
 
 console.log(
   '[AUTH_ACCOUNT_STATE_QA] login, registration, confirmation and enumeration protections verified',
