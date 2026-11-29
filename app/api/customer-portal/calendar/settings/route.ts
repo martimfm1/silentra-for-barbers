@@ -30,7 +30,7 @@ async function GET__unobserved(request: Request) {
   const { data, error } = await admin
     .from('customer_calendar_feeds')
     .select('version,enabled')
-    .eq('email', session.email)
+    .in('email', session.emails)
     .maybeSingle();
 
   if (error) {
@@ -63,7 +63,7 @@ async function POST__unobserved(request: Request) {
   const { data: current, error: readError } = await admin
     .from('customer_calendar_feeds')
     .select('version')
-    .eq('email', session.email)
+    .in('email', session.emails)
     .maybeSingle();
 
   if (readError) {
@@ -111,7 +111,7 @@ async function DELETE__unobserved(request: Request) {
   const { error } = await admin
     .from('customer_calendar_feeds')
     .delete()
-    .eq('email', session.email);
+    .in('email', session.emails);
 
   if (error) {
     console.error('[CUSTOMER_CALENDAR_SETTINGS_DELETE_ERROR]', error.code ?? 'UNKNOWN');
