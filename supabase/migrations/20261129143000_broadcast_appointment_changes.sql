@@ -25,7 +25,7 @@ create policy barbershop_appointments_broadcast_read
 -- Anonymous booking clients may only receive availability invalidations for
 -- active shops. The topic is private and there is deliberately no INSERT
 -- policy for anon/authenticated, so browsers cannot forge availability events.
-create or replace function public.is_public_booking_tenant(
+create or replace function private.is_public_booking_tenant(
   p_barbershop_id uuid
 )
 returns boolean
@@ -42,12 +42,13 @@ as $function$
   );
 $function$;
 
-revoke all on function public.is_public_booking_tenant(uuid)
-  from public, anon, authenticated;
-grant execute on function public.is_public_booking_tenant(uuid)
+grant usage on schema private to anon, authenticated;
+revoke all on function private.is_public_booking_tenant(uuid)
+  from public, anon, authenticated, service_role;
+grant execute on function private.is_public_booking_tenant(uuid)
   to anon, authenticated;
 
-comment on function public.is_public_booking_tenant(uuid) is
+comment on function private.is_public_booking_tenant(uuid) is
   'Read-only Realtime authorization helper: returns whether a barbershop has an active public booking shop.';
 
 drop policy if exists barbershop_public_availability_broadcast_read
@@ -62,7 +63,7 @@ create policy barbershop_public_availability_broadcast_read
       when extension = 'broadcast'
         and realtime.topic() ~
           '^barbershop:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:availability$'
-      then public.is_public_booking_tenant(
+      then private.is_public_booking_tenant(
         split_part(realtime.topic(), ':', 2)::uuid
       )
       else false
