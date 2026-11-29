@@ -1,20 +1,16 @@
 import { withApiObservability } from '@/lib/observability/api';
+import { getCurrentUser } from '@/lib/auth';
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getStripeClient } from '@/lib/stripe/server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-async function GET__unobserved() {
+async function GET__unobserved(request: Request) {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-    if (authError || !user)
+    const user = await getCurrentUser(request);
+    if (!user)
       return NextResponse.json({ applied: false }, { status: 401 });
 
     const database = createAdminClient();
