@@ -5,6 +5,22 @@ const read = (path) => readFileSync(path, 'utf8');
 const migration = read(
   'supabase/migrations/20261129143000_broadcast_appointment_changes.sql',
 );
+const schema = read('supabase/schema.sql');
+const appointmentTable = schema.match(
+  /CREATE TABLE IF NOT EXISTS "public"\."appointments" \(([\s\S]*?)\n\);/,
+)?.[1];
+assert.ok(appointmentTable, 'appointments table schema must be present in the schema snapshot');
+for (const column of ['id', 'barbershop_id', 'date_hour', 'status', 'professional_id', 'service_id']) {
+  assert.match(appointmentTable, new RegExp(`"\\${column}"\\s`), `appointments.${column} must exist`);
+}
+for (const unsupportedColumn of ['duration_minutes', 'buffer_minutes', 'payment_status', 'payment_expires_at']) {
+  assert.doesNotMatch(
+    migration,
+    new RegExp(`(?:old|new)\\.${unsupportedColumn}\\b`),
+    `Realtime trigger must not reference missing appointments.${unsupportedColumn}`,
+  );
+}
+
 const topicHelper = read('lib/realtime/topics.ts');
 const subscriptionHelper = read('lib/realtime/appointments.ts');
 const availabilityHelper = read('lib/realtime/availability.ts');
