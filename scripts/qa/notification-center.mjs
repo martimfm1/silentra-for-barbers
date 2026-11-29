@@ -110,4 +110,14 @@ assert.match(shell, /DashboardNotificationsProvider/);
 assert.match(topBar, /DashboardNotificationBell/);
 assert.match(sidebar, /dashboard\/notificacoes/);
 
-console.log('[NOTIFICATION_CENTER_QA] tenant-scoped inbox, private realtime, read state and dashboard UI verified');
+assert.match(provider, /presentToast/);
+assert.match(provider, /toast\(title/);
+assert.match(provider, /CalendarPlus/);
+assert.match(provider, /paymentStatus === 'awaiting_review'/);
+assert.match(provider, /toastPreferences\.enabled/);
+assert.match(provider, /updateToastPreferences/);
+assert.match(provider, /silentra:notification-toasts:/);
+assert.match(page, /Definições de notificações/);
+assert.match(page, /Notification settings/);
+assert.match(page, /toastPreferences\[key\]/);
+console.log('[NOTIFICATION_CENTER_QA] tenant-scoped inbox, private realtime, toast preferences, event-specific presentation and dashboard UI verified');
