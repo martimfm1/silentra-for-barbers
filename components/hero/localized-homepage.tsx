@@ -14,6 +14,7 @@ import {
   Gift,
   Mail,
   MapPin,
+  MessageCircle,
   QrCode,
   Scissors,
   ShieldCheck,
@@ -151,6 +152,8 @@ export function LocalizedHomepage() {
           'Organiza a agenda, automatiza lembretes e cria relações que fazem os clientes voltar.',
         finalBarber: 'Criar barbearia',
         finalCustomer: 'Ver planos',
+        whatsappLabel: 'Falar connosco no WhatsApp',
+        whatsappText: 'Tens dúvidas ou precisas de ajuda a configurar a tua barbearia? Estamos disponíveis por WhatsApp.',
       }
     : {
         eyebrow: 'Silentra for Barbers',
@@ -257,6 +260,8 @@ export function LocalizedHomepage() {
           'Organize your schedule, automate reminders and build relationships that bring customers back.',
         finalBarber: 'Create barbershop',
         finalCustomer: 'View plans',
+        whatsappLabel: 'Talk to us on WhatsApp',
+        whatsappText: 'Have questions or need help setting up your barbershop? Contact us on WhatsApp.',
       };
 
   const services = pt
@@ -577,7 +582,7 @@ export function LocalizedHomepage() {
               {copy.finalText}
             </p>
           </div>
-          <div className="grid gap-2 sm:flex">
+          <div className="grid gap-2 sm:flex sm:flex-wrap">
             <Link
               href="/registo"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-zinc-950"
@@ -592,6 +597,17 @@ export function LocalizedHomepage() {
               {copy.finalCustomer}
               <MapPin className="size-4" />
             </Link>
+            <a
+              href="https://wa.me/351963671355?text=Ol%C3%A1%2C%20gostava%20de%20saber%20mais%20sobre%20a%20Silentra%20for%20Barbers."
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={copy.whatsappLabel}
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-5 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-400/15"
+            >
+              <MessageCircle className="size-4" />
+              {copy.whatsappLabel}
+            </a>
+            <p className="text-xs leading-5 text-zinc-500 sm:basis-full">{copy.whatsappText}</p>
           </div>
         </div>
       </section>
