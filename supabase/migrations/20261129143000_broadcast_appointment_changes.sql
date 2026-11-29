@@ -102,11 +102,7 @@ begin
       old.date_hour is distinct from new.date_hour
       or old.status is distinct from new.status
       or old.professional_id is distinct from new.professional_id
-      or old.service_id is distinct from new.service_id
-      or old.duration_minutes is distinct from new.duration_minutes
-      or old.buffer_minutes is distinct from new.buffer_minutes
-      or old.payment_status is distinct from new.payment_status
-      or old.payment_expires_at is distinct from new.payment_expires_at;
+      or old.service_id is distinct from new.service_id;
   end if;
 
   begin
