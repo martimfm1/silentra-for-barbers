@@ -16,6 +16,7 @@ assert.match(migration, /public\.has_barbershop_permission\(/);
 assert.match(migration, /array\['agenda', 'appointments'\]::text\[\]/);
 assert.match(migration, /extension = 'broadcast'/);
 assert.match(migration, /realtime\.topic\(\)/);
+assert.match(migration, /case\s+when extension = 'broadcast'/i);
 assert.match(migration, /after insert or update or delete/i);
 assert.match(migration, /realtime\.send\(/);
 assert.match(migration, /private => true/);
