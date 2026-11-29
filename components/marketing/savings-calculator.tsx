@@ -11,8 +11,20 @@ export function SavingsCalculator() {
   const pt = locale === 'pt';
   const [currentMonthlyCost, setCurrentMonthlyCost] = useState('');
   const comparison = useMemo(() => {
-    const current = Number(currentMonthlyCost);
-    if (!currentMonthlyCost.trim() || !Number.isFinite(current) || current < 0) return null;
+    const normalizedCost = currentMonthlyCost.trim().replace(',', '.');
+    const hasValidDecimalFormat =
+      /^\d*(?:\.\d{0,2})?$/.test(normalizedCost) &&
+      /\d/.test(normalizedCost) &&
+      !normalizedCost.endsWith('.');
+    const current = Number(normalizedCost);
+
+    if (
+      !hasValidDecimalFormat ||
+      !Number.isFinite(current) ||
+      current < 0 ||
+      current > 100000
+    ) return null;
+
     const monthly = current - PRO_MONTHLY_PRICE;
     return { monthly, yearly: monthly * 12 };
   }, [currentMonthlyCost]);
@@ -33,7 +45,7 @@ export function SavingsCalculator() {
             {pt ? 'Introduz o valor mensal que aparece na tua fatura atual. Compara-o com o Pro da Silentra, sem estimativas escondidas.' : 'Enter the monthly amount on your current invoice. Compare it with Silentra Pro, with no hidden estimates.'}
           </p>
           <p className="mt-4 text-xs text-zinc-500">
-            {pt ? 'O cálculo usa o valor que introduzires e o preço mensal apresentado para o Pro. Não representa uma cotação de outros fornecedores.' : 'The calculation uses your input and the listed Pro monthly price. It is not a quote from another provider.'}
+            {pt ? 'O cálculo usa o valor que introduzires e o preço mensal apresentado para o Pro. Não representa uma cotação de outros fornecedores.' : 'The calculation uses your input and the listed Pro monthly price. It is not a quote from other providers.'}
           </p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-black/35 p-5 sm:p-6">
@@ -42,7 +54,7 @@ export function SavingsCalculator() {
           </label>
           <div className="mt-2 flex items-center rounded-xl border border-white/10 bg-white/[0.04] px-4 focus-within:border-emerald-300/40">
             <span className="text-sm text-zinc-500">€</span>
-            <input id="current-booking-cost" type="number" min="0" max="100000" step="0.01" inputMode="decimal" value={currentMonthlyCost} onChange={(event) => setCurrentMonthlyCost(event.target.value)} placeholder={pt ? 'Ex.: 39,90' : 'e.g. 39.90'} className="min-h-12 w-full bg-transparent px-3 text-lg font-semibold text-white outline-none placeholder:text-zinc-600" />
+            <input id="current-booking-cost" type="text" inputMode="decimal" autoComplete="off" maxLength={9} value={currentMonthlyCost} onChange={(event) => setCurrentMonthlyCost(event.target.value)} placeholder={pt ? 'Ex.: 39,90' : 'e.g. 39.90'} className="min-h-12 w-full bg-transparent px-3 text-lg font-semibold text-white outline-none placeholder:text-zinc-600" />
             <span className="text-xs text-zinc-500">{pt ? '/ mês' : '/ month'}</span>
           </div>
           <div className="mt-5 flex items-center justify-between border-t border-white/8 pt-4 text-sm">
