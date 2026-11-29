@@ -510,36 +510,36 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
   return (
     <DashboardNotificationsProvider>
       <div
-      className="silentra-dashboard-shell"
-      style={{ '--dashboard-accent': accentColor } as React.CSSProperties}
-    >
-      <style dangerouslySetInnerHTML={{ __html: dashboardSurfaceStyles }} />
-      <a
-        href="#dashboard-main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+        className="silentra-dashboard-shell"
+        style={{ '--dashboard-accent': accentColor } as React.CSSProperties}
       >
-        {t('common.skipToMain')}
-      </a>
-      <DashboardRealtimeBridge />
-      <DashboardTabMotionEnhancer />
-      {!isSettingsPage && <DashboardTopBar />}
-      <DashboardSidebar />
-      <DashboardCreateBookingDialog />
-      <div
-        className={`dashboard-content min-w-0 lg:pl-64 ${
-          isSettingsPage ? 'pt-0' : 'pt-16'
-        } ${isAgendaPage ? 'dashboard-agenda-content' : ''}`}
-      >
-        <DashboardPageTransition>
-          <main
-            id="dashboard-main-content"
-            tabIndex={-1}
-            className={`dashboard-page mx-auto max-w-[1600px] ${isAgendaPage ? 'dashboard-agenda-main p-0' : 'py-5 sm:py-7'}`}
-          >
-            {children}
-          </main>
-        </DashboardPageTransition>
-      </div>
+        <style dangerouslySetInnerHTML={{ __html: dashboardSurfaceStyles }} />
+        <a
+          href="#dashboard-main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+        >
+          {t('common.skipToMain')}
+        </a>
+        <DashboardRealtimeBridge />
+        <DashboardTabMotionEnhancer />
+        {!isSettingsPage && <DashboardTopBar />}
+        <DashboardSidebar />
+        <DashboardCreateBookingDialog />
+        <div
+          className={`dashboard-content min-w-0 lg:pl-64 ${
+            isSettingsPage ? 'pt-0' : 'pt-16'
+          } ${isAgendaPage ? 'dashboard-agenda-content' : ''}`}
+        >
+          <DashboardPageTransition>
+            <main
+              id="dashboard-main-content"
+              tabIndex={-1}
+              className={`dashboard-page mx-auto max-w-[1600px] ${isAgendaPage ? 'dashboard-agenda-main p-0' : 'py-5 sm:py-7'}`}
+            >
+              {children}
+            </main>
+          </DashboardPageTransition>
+        </div>
       </div>
     </DashboardNotificationsProvider>
   );
