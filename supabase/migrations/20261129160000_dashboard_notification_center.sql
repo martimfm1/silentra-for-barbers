@@ -1,0 +1,307 @@
+begin;
+
+create table if not exists public.dashboard_notifications (
+  id uuid primary key default gen_random_uuid(),
+  barbershop_id uuid not null references public.barbershops(id) on delete cascade,
+  recipient_user_id uuid not null references auth.users(id) on delete cascade,
+  type text not null check (type in (
+    'appointment.created',
+    'appointment.cancelled',
+    'appointment.rescheduled',
+    'review.received',
+    'subscription.updated'
+  )),
+  entity_id uuid,
+  metadata jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  read_at timestamptz
+);
+
+create index if not exists dashboard_notifications_recipient_created_idx
+  on public.dashboard_notifications (recipient_user_id, created_at desc);
+
+create index if not exists dashboard_notifications_unread_idx
+  on public.dashboard_notifications (recipient_user_id, created_at desc)
+  where read_at is null;
+
+alter table public.dashboard_notifications enable row level security;
+
+drop policy if exists dashboard_notifications_select_own
+  on public.dashboard_notifications;
+create policy dashboard_notifications_select_own
+  on public.dashboard_notifications
+  for select
+  to authenticated
+  using (
+    recipient_user_id = (select auth.uid())
+    and exists (
+      select 1
+      from public.users as profile
+      where profile.id = (select auth.uid())
+        and profile.barbershop_id = dashboard_notifications.barbershop_id
+        and profile.role <> 'client'
+    )
+  );
+
+drop policy if exists dashboard_notifications_update_own
+  on public.dashboard_notifications;
+create policy dashboard_notifications_update_own
+  on public.dashboard_notifications
+  for update
+  to authenticated
+  using (
+    recipient_user_id = (select auth.uid())
+    and exists (
+      select 1
+      from public.users as profile
+      where profile.id = (select auth.uid())
+        and profile.barbershop_id = dashboard_notifications.barbershop_id
+        and profile.role <> 'client'
+    )
+  )
+  with check (
+    recipient_user_id = (select auth.uid())
+    and exists (
+      select 1
+      from public.users as profile
+      where profile.id = (select auth.uid())
+        and profile.barbershop_id = dashboard_notifications.barbershop_id
+        and profile.role <> 'client'
+    )
+  );
+
+revoke all on public.dashboard_notifications from anon, authenticated;
+grant select on public.dashboard_notifications to authenticated;
+grant update (read_at) on public.dashboard_notifications to authenticated;
+
+-- Broadcast only an opaque notification invalidation to the recipient's
+-- private user channel. Clients never receive INSERT permission.
+drop policy if exists dashboard_notifications_realtime_read
+  on realtime.messages;
+create policy dashboard_notifications_realtime_read
+  on realtime.messages
+  for select
+  to authenticated
+  using (
+    case
+      when extension = 'broadcast'
+        and realtime.topic() ~
+          '^user:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:notifications$'
+      then split_part(realtime.topic(), ':', 2)::uuid = (select auth.uid())
+      else false
+    end
+  );
+
+create or replace function public.broadcast_dashboard_notification()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  begin
+    perform realtime.send(
+      payload => pg_catalog.jsonb_build_object(
+        'notificationId', new.id,
+        'type', new.type,
+        'entityId', new.entity_id,
+        'createdAt', new.created_at
+      ),
+      event => 'notification.created',
+      topic => 'user:' || new.recipient_user_id::text || ':notifications',
+      private => true
+    );
+  exception
+    when others then
+      raise warning
+        'Dashboard notification Realtime broadcast failed (SQLSTATE %)',
+        sqlstate;
+  end;
+
+  return null;
+end;
+$function$;
+
+revoke all on function public.broadcast_dashboard_notification()
+  from public, anon, authenticated, service_role;
+
+drop trigger if exists dashboard_notifications_broadcast
+  on public.dashboard_notifications;
+create trigger dashboard_notifications_broadcast
+after insert on public.dashboard_notifications
+for each row
+execute function public.broadcast_dashboard_notification();
+
+-- Appointment events are persisted independently of Realtime delivery.
+create or replace function public.create_appointment_dashboard_notifications()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_type text;
+  v_metadata jsonb;
+begin
+  if tg_op = 'INSERT' then
+    v_type := 'appointment.created';
+  elsif new.status is distinct from old.status
+    and pg_catalog.lower(new.status::text) in ('cancelled', 'canceled') then
+    v_type := 'appointment.cancelled';
+  elsif new.date_hour is distinct from old.date_hour then
+    v_type := 'appointment.rescheduled';
+  else
+    return new;
+  end if;
+
+  v_metadata := pg_catalog.jsonb_build_object(
+    'dateHour', new.date_hour,
+    'status', new.status::text
+  );
+
+  insert into public.dashboard_notifications (
+    barbershop_id, recipient_user_id, type, entity_id, metadata
+  )
+  select
+    new.barbershop_id,
+    profile.id,
+    v_type,
+    new.id,
+    v_metadata
+  from public.users as profile
+  where profile.barbershop_id = new.barbershop_id
+    and profile.role <> 'client'
+    and (
+      profile.role in ('owner', 'admin', 'manager')
+      or exists (
+        select 1
+        from public.staff_permissions as permission
+        where permission.barbershop_id = new.barbershop_id
+          and permission.user_id = profile.id
+          and permission.permission = 'appointments'
+          and permission.allowed = true
+      )
+    );
+
+  return new;
+end;
+$function$;
+
+revoke all on function public.create_appointment_dashboard_notifications()
+  from public, anon, authenticated, service_role;
+
+drop trigger if exists appointments_dashboard_notifications
+  on public.appointments;
+create trigger appointments_dashboard_notifications
+after insert or update of status, date_hour
+on public.appointments
+for each row
+execute function public.create_appointment_dashboard_notifications();
+
+-- Reviews are visible to the shop's management and staff with client access.
+create or replace function public.create_review_dashboard_notifications()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  insert into public.dashboard_notifications (
+    barbershop_id, recipient_user_id, type, entity_id, metadata
+  )
+  select
+    new.barbershop_id,
+    profile.id,
+    'review.received',
+    new.id,
+    pg_catalog.jsonb_build_object('rating', new.rating)
+  from public.users as profile
+  where profile.barbershop_id = new.barbershop_id
+    and profile.role <> 'client'
+    and (
+      profile.role in ('owner', 'admin', 'manager')
+      or exists (
+        select 1
+        from public.staff_permissions as permission
+        where permission.barbershop_id = new.barbershop_id
+          and permission.user_id = profile.id
+          and permission.permission = 'clients'
+          and permission.allowed = true
+      )
+    );
+
+  return new;
+end;
+$function$;
+
+revoke all on function public.create_review_dashboard_notifications()
+  from public, anon, authenticated, service_role;
+
+drop trigger if exists reviews_dashboard_notifications
+  on public.reviews;
+create trigger reviews_dashboard_notifications
+after insert on public.reviews
+for each row
+execute function public.create_review_dashboard_notifications();
+
+-- Subscription changes are sent only to the owner/admin account that owns
+-- the subscription. No Stripe identifiers or payment details are broadcast.
+create or replace function public.create_subscription_dashboard_notification()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_barbershop_id uuid;
+begin
+  if tg_op = 'UPDATE'
+    and new.plan is not distinct from old.plan
+    and new.status is not distinct from old.status
+    and new.current_period_end is not distinct from old.current_period_end
+    and new.cancel_at_period_end is not distinct from old.cancel_at_period_end then
+    return new;
+  end if;
+
+  select profile.barbershop_id
+    into v_barbershop_id
+  from public.users as profile
+  where profile.id = new.user_id
+    and profile.role in ('owner', 'admin')
+    and profile.barbershop_id is not null;
+
+  if v_barbershop_id is not null then
+    insert into public.dashboard_notifications (
+      barbershop_id, recipient_user_id, type, entity_id, metadata
+    ) values (
+      v_barbershop_id,
+      new.user_id,
+      'subscription.updated',
+      new.id,
+      pg_catalog.jsonb_build_object(
+        'plan', new.plan::text,
+        'status', new.status::text,
+        'cancelAtPeriodEnd', new.cancel_at_period_end
+      )
+    );
+  end if;
+
+  return new;
+end;
+$function$;
+
+revoke all on function public.create_subscription_dashboard_notification()
+  from public, anon, authenticated, service_role;
+
+drop trigger if exists subscriptions_dashboard_notifications
+  on public.subscriptions;
+create trigger subscriptions_dashboard_notifications
+after insert or update of plan, status, current_period_end, cancel_at_period_end
+on public.subscriptions
+for each row
+execute function public.create_subscription_dashboard_notification();
+
+comment on table public.dashboard_notifications is
+  'Persistent, tenant-scoped dashboard inbox. Rows are created by trusted database triggers; recipients may only read and mark their own notifications as read.';
+
+commit;
