@@ -207,6 +207,79 @@ $function$;
 revoke all on function private.user_has_barbershop_permission(uuid, uuid, text[])
   from public, anon, authenticated, service_role;
 
+-- RLS re-checks the recipient's current permission when reading history, so
+-- revoking a staff permission also revokes access to older notifications.
+create or replace function private.can_read_dashboard_notification(
+  p_barbershop_id uuid,
+  p_type text
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select case
+    when (select auth.uid()) is null or p_barbershop_id is null then false
+    when p_type like 'appointment.%' then
+      private.user_has_barbershop_permission(
+        (select auth.uid()),
+        p_barbershop_id,
+        array['agenda', 'appointments']::text[]
+      )
+    when p_type = 'review.received' then
+      private.user_has_barbershop_permission(
+        (select auth.uid()),
+        p_barbershop_id,
+        array['clients']::text[]
+      )
+    when p_type in ('payment.received', 'payment.refunded') then
+      private.user_has_barbershop_permission(
+        (select auth.uid()),
+        p_barbershop_id,
+        array['pos']::text[]
+      )
+    when p_type in ('payment.updated', 'subscription.updated') then
+      private.user_has_barbershop_permission(
+        (select auth.uid()),
+        p_barbershop_id,
+        array['billing']::text[]
+      )
+    else false
+  end;
+$function$;
+
+revoke all on function private.can_read_dashboard_notification(uuid, text)
+  from public, anon, authenticated, service_role;
+grant execute on function private.can_read_dashboard_notification(uuid, text)
+  to authenticated;
+
+drop policy if exists dashboard_notifications_select_own
+  on public.dashboard_notifications;
+create policy dashboard_notifications_select_own
+  on public.dashboard_notifications
+  for select
+  to authenticated
+  using (
+    recipient_user_id = (select auth.uid())
+    and private.can_read_dashboard_notification(barbershop_id, type)
+  );
+
+drop policy if exists dashboard_notifications_update_own
+  on public.dashboard_notifications;
+create policy dashboard_notifications_update_own
+  on public.dashboard_notifications
+  for update
+  to authenticated
+  using (
+    recipient_user_id = (select auth.uid())
+    and private.can_read_dashboard_notification(barbershop_id, type)
+  )
+  with check (
+    recipient_user_id = (select auth.uid())
+    and private.can_read_dashboard_notification(barbershop_id, type)
+  );
+
 -- Appointment events are persisted independently of Realtime delivery.
 create or replace function private.create_appointment_dashboard_notifications()
 returns trigger
