@@ -1,4 +1,5 @@
 import { withApiObservability } from '@/lib/observability/api';
+import { getCurrentUser } from '@/lib/auth';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { BarbershopStripeService } from '@/services/billing/barbershop-stripe.service';
@@ -8,14 +9,11 @@ import { billingErrorResponse } from '@/services/billing/http';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-async function GET__unobserved() {
+async function GET__unobserved(request: Request) {
   try {
-    const {
-      data: { user },
-      error,
-    } = await (await createClient()).auth.getUser();
+    const user = await getCurrentUser(request);
 
-    if (error || !user) {
+    if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
