@@ -43,9 +43,9 @@ function isAppointmentRealtimeEvent(value: unknown): value is AppointmentRealtim
  * authorized data after receiving an event instead of trusting event payloads
  * as complete appointment records.
  *
- * This helper intentionally uses a private channel. The corresponding
- * realtime.messages RLS policy and database broadcaster must be deployed
- * before a consumer starts using it.
+ * This helper intentionally uses a private channel. The matching
+ * realtime.messages RLS policy and database broadcaster are included in the
+ * same migration as this feature and must be deployed with the consumer.
  */
 export function subscribeToBarbershopAppointmentChanges({
   barbershopId,
