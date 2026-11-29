@@ -1,20 +1,21 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { readJsonObject } from '@/lib/security/request-validation';
-import { createAdminClient } from '@/lib/supabase/admin';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
-import {
-  generateSessionToken,
-  getSessionExpiry,
-  hashPortalToken,
-  hashPortalValue,
-  normalizePortalEmail,
-  setPortalCookie,
-} from '@/lib/customer-booking-portal';
+import { createClient as createServerSupabaseClient } from '@/lib/supabase/server';
+import { normalizePortalEmail } from '@/lib/customer-booking-portal';
 
 const VERIFY_EMAIL_LIMIT = 5;
 const VERIFY_IP_LIMIT = 30;
 const VERIFY_WINDOW_SECONDS = 10 * 60;
+
+function invalidCode(status = 401) {
+  return NextResponse.json(
+    { success: false, error: 'Código inválido ou expirado.' },
+    { status, headers: { 'Cache-Control': 'no-store' } },
+  );
+}
 
 async function POST__unobserved(request: Request) {
   try {
@@ -36,12 +37,7 @@ async function POST__unobserved(request: Request) {
         { status: 400, headers: { 'Cache-Control': 'no-store' } },
       );
     }
-    if (!email || !/^\d{6}$/.test(code)) {
-      return NextResponse.json(
-        { success: false, error: 'Código inválido ou expirado.' },
-        { status: 401, headers: { 'Cache-Control': 'no-store' } },
-      );
-    }
+    if (!email || !/^\d{6}$/.test(code)) return invalidCode();
 
     const [emailAllowed, ipAllowed] = await Promise.all([
       consumePublicRateLimit(
@@ -67,75 +63,85 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    const admin = createAdminClient();
-    const { data: verification, error } = await admin.rpc(
-      'verify_booking_portal_code',
-      {
-        p_email: email,
-        p_code_hash: hashPortalValue(code),
-      },
-    );
-    const result = Array.isArray(verification) ? verification[0] : verification;
+    if (clientPlatform === 'mobile') {
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      if (!url || !anonKey) {
+        return NextResponse.json(
+          { success: false, error: 'Autenticação temporariamente indisponível.' },
+          { status: 503, headers: { 'Cache-Control': 'no-store' } },
+        );
+      }
 
-    if (error) {
-      console.error(
-        '[CUSTOMER_PORTAL_VERIFY_RPC_ERROR]',
-        error.code ?? 'UNKNOWN',
-      );
-      return NextResponse.json(
-        { success: false, error: 'Não foi possível verificar o código.' },
-        { status: 503, headers: { 'Cache-Control': 'no-store' } },
-      );
-    }
-    if (!result?.ok) {
-      return NextResponse.json(
-        { success: false, error: 'Código inválido ou expirado.' },
-        {
-          status: 401,
-          headers: { 'Cache-Control': 'no-store' },
+      const supabase = createSupabaseClient(url, anonKey, {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false,
         },
+      });
+      const { data, error } = await supabase.auth.verifyOtp({
+        email,
+        token: code,
+        type: 'email',
+      });
+      if (error || !data.session || !data.user) return invalidCode();
+
+      const { error: sessionError } = await supabase.auth.setSession({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token,
+      });
+      if (sessionError) return invalidCode();
+
+      const { data: assurance, error: assuranceError } =
+        await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (assuranceError) {
+        console.error('[CUSTOMER_PORTAL_MFA_ASSURANCE_ERROR]', assuranceError.code ?? 'UNKNOWN');
+        return NextResponse.json(
+          { success: false, error: 'Não foi possível validar a segurança da sessão.' },
+          { status: 503, headers: { 'Cache-Control': 'no-store' } },
+        );
+      }
+
+      return NextResponse.json(
+        {
+          success: true,
+          email: data.user.email ?? email,
+          mfaRequired:
+            assurance.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2',
+          session: {
+            accessToken: data.session.access_token,
+            refreshToken: data.session.refresh_token,
+          },
+        },
+        { headers: { 'Cache-Control': 'no-store', Pragma: 'no-cache' } },
       );
     }
 
-    const token = generateSessionToken();
-    const expiresAt = getSessionExpiry();
-    const { error: revokeError } = await admin
-      .from('booking_portal_sessions')
-      .delete()
-      .eq('email', email)
-      .lt('expires_at', new Date().toISOString());
-    if (revokeError)
-      console.warn(
-        '[CUSTOMER_PORTAL_SESSION_CLEANUP_ERROR]',
-        revokeError.code ?? 'UNKNOWN',
-      );
+    const supabase = await createServerSupabaseClient();
+    const { data, error } = await supabase.auth.verifyOtp({
+      email,
+      token: code,
+      type: 'email',
+    });
+    if (error || !data.user) return invalidCode();
 
-    const { error: sessionError } = await admin
-      .from('booking_portal_sessions')
-      .insert({
-        email,
-        token_hash: hashPortalToken(token),
-        expires_at: expiresAt,
-      });
-    if (sessionError) {
-      console.error(
-        '[CUSTOMER_PORTAL_SESSION_ERROR]',
-        sessionError.code ?? 'UNKNOWN',
-      );
+    const { data: assurance, error: assuranceError } =
+      await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assuranceError) {
+      console.error('[CUSTOMER_PORTAL_MFA_ASSURANCE_ERROR]', assuranceError.code ?? 'UNKNOWN');
       return NextResponse.json(
-        { success: false, error: 'Não foi possível iniciar a sessão.' },
+        { success: false, error: 'Não foi possível validar a segurança da sessão.' },
         { status: 503, headers: { 'Cache-Control': 'no-store' } },
       );
     }
 
-    await setPortalCookie(token, expiresAt);
     return NextResponse.json(
       {
         success: true,
-        email,
-        ...(clientPlatform === 'mobile'
-          ? { sessionToken: token, expiresAt }
-          : {}),
+        email: data.user.email ?? email,
+        mfaRequired:
+          assurance.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2',
       },
       { headers: { 'Cache-Control': 'no-store', Pragma: 'no-cache' } },
     );
