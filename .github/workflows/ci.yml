@@ -87,6 +87,9 @@ jobs:
       - name: Security audit
         run: pnpm qa:security
 
+      - name: Realtime security contracts
+        run: pnpm qa:realtime
+
       - name: Security hardening follow-up contracts
         run: pnpm qa:security-hardening-followup
 
