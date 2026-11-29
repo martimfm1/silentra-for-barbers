@@ -5,6 +5,7 @@ import {
   getPortalSession,
 } from '@/lib/customer-booking-portal';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
 
 async function POST__unobserved(request: Request) {
   const session = await getPortalSession(request);
@@ -23,6 +24,8 @@ async function POST__unobserved(request: Request) {
     }
   }
   await clearPortalCookie();
+  const supabase = await createClient();
+  await supabase.auth.signOut({ scope: 'local' });
   return NextResponse.json(
     { success: true },
     { headers: { 'Cache-Control': 'no-store' } },
