@@ -2,8 +2,10 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { BarbershopProvider } from '@/context/BarbershopContext';
+import { BarbershopProvider, useBarbershop } from '@/context/BarbershopContext';
+import { subscribeToBarbershopAppointmentChanges } from '@/lib/realtime/appointments';
 import { DashboardTopBar } from '@/app/dashboard/_components/DashboardTopBar';
+import { DashboardNotificationsProvider } from '@/app/dashboard/_components/DashboardNotificationsProvider';
 import { DashboardSidebar } from '@/app/dashboard/_components/DashboardSidebar';
 import { DashboardCreateBookingDialog } from '@/app/dashboard/_components/DashboardCreateBookingDialog';
 import { Spotlight } from '@/components/aceternity/spotlight';
@@ -15,6 +17,68 @@ import {
   DashboardCustomizationProvider,
   useDashboardCustomization,
 } from '@/app/dashboard/_components/DashboardCustomization';
+
+function DashboardRealtimeBridge() {
+  const { barbershopId, loading } = useBarbershop();
+
+  useEffect(() => {
+    if (loading || !barbershopId) return;
+
+    let disposed = false;
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+    const publishRealtimeStatus = (state: 'connecting' | 'connected' | 'reconnecting' | 'offline') => {
+      window.dispatchEvent(
+        new CustomEvent('silentra:realtime-status', { detail: { state } }),
+      );
+    };
+    publishRealtimeStatus('connecting');
+
+    const scheduleAgendaRefresh = () => {
+      if (disposed) return;
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
+        window.dispatchEvent(new Event('silentra:appointments-updated'));
+      }, 120);
+    };
+    const subscription = subscribeToBarbershopAppointmentChanges({
+      barbershopId,
+      onEvent: scheduleAgendaRefresh,
+      onStatus: (status, error) => {
+        if (disposed) return;
+        if (status === 'SUBSCRIBED') {
+          publishRealtimeStatus('connected');
+          // A fresh subscription also covers reconnects. Refetch the source of
+          // truth so events missed while offline cannot leave stale UI behind.
+          scheduleAgendaRefresh();
+          return;
+        }
+        if (status === 'CLOSED') publishRealtimeStatus('offline');
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          publishRealtimeStatus('reconnecting');
+        }
+        if (
+          error ||
+          status === 'CHANNEL_ERROR' ||
+          status === 'TIMED_OUT' ||
+          status === 'CLOSED'
+        ) {
+          console.warn('[DASHBOARD_REALTIME_STATUS]', {
+            status,
+            message: error?.message,
+          });
+        }
+      },
+    });
+
+    return () => {
+      disposed = true;
+      if (refreshTimer) clearTimeout(refreshTimer);
+      void subscription.unsubscribe();
+    };
+  }, [barbershopId, loading]);
+
+  return null;
+}
 
 const dashboardSurfaceStyles = `
   /* The selected dashboard preset controls every shared semantic color token. */
@@ -444,37 +508,40 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
   }, [accentColor]);
 
   return (
-    <div
-      className="silentra-dashboard-shell"
-      style={{ '--dashboard-accent': accentColor } as React.CSSProperties}
-    >
-      <style dangerouslySetInnerHTML={{ __html: dashboardSurfaceStyles }} />
-      <a
-        href="#dashboard-main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-400"
-      >
-        {t('common.skipToMain')}
-      </a>
-      <DashboardTabMotionEnhancer />
-      {!isSettingsPage && <DashboardTopBar />}
-      <DashboardSidebar />
-      <DashboardCreateBookingDialog />
+    <DashboardNotificationsProvider>
       <div
-        className={`dashboard-content min-w-0 lg:pl-64 ${
-          isSettingsPage ? 'pt-0' : 'pt-16'
-        } ${isAgendaPage ? 'dashboard-agenda-content' : ''}`}
+        className="silentra-dashboard-shell"
+        style={{ '--dashboard-accent': accentColor } as React.CSSProperties}
       >
-        <DashboardPageTransition>
-          <main
-            id="dashboard-main-content"
-            tabIndex={-1}
-            className={`dashboard-page mx-auto max-w-[1600px] ${isAgendaPage ? 'dashboard-agenda-main p-0' : 'py-5 sm:py-7'}`}
-          >
-            {children}
-          </main>
-        </DashboardPageTransition>
+        <style dangerouslySetInnerHTML={{ __html: dashboardSurfaceStyles }} />
+        <a
+          href="#dashboard-main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+        >
+          {t('common.skipToMain')}
+        </a>
+        <DashboardRealtimeBridge />
+        <DashboardTabMotionEnhancer />
+        {!isSettingsPage && <DashboardTopBar />}
+        <DashboardSidebar />
+        <DashboardCreateBookingDialog />
+        <div
+          className={`dashboard-content min-w-0 lg:pl-64 ${
+            isSettingsPage ? 'pt-0' : 'pt-16'
+          } ${isAgendaPage ? 'dashboard-agenda-content' : ''}`}
+        >
+          <DashboardPageTransition>
+            <main
+              id="dashboard-main-content"
+              tabIndex={-1}
+              className={`dashboard-page mx-auto max-w-[1600px] ${isAgendaPage ? 'dashboard-agenda-main p-0' : 'py-5 sm:py-7'}`}
+            >
+              {children}
+            </main>
+          </DashboardPageTransition>
+        </div>
       </div>
-    </div>
+    </DashboardNotificationsProvider>
   );
 }
 

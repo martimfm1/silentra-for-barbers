@@ -524,7 +524,7 @@ assert.match(
 );
 assert.match(
   initialAgendaLoad,
-  /finally \{\s*setLoadingInitial\(false\)/,
+  /finally \{\s*(?:if \(requestId === requestSequenceRef\.current\) )?setLoadingInitial\(false\)/,
 );
 assert.doesNotMatch(
   initialAgendaLoad.slice(initialAgendaLoad.indexOf('catch (error)')),

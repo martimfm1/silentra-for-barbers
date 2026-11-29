@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = (path) => readFileSync(path, 'utf8');
+const migration = read(
+  'supabase/migrations/20261129160000_dashboard_notification_center.sql',
+);
+const provider = read(
+  'app/dashboard/_components/DashboardNotificationsProvider.tsx',
+);
+const realtime = read('lib/realtime/notifications.ts');
+const bell = read('app/dashboard/_components/DashboardNotificationBell.tsx');
+const page = read('app/dashboard/notificacoes/page.tsx');
+const shell = read('app/dashboard/dashboard-content.tsx');
+const topBar = read('app/dashboard/_components/DashboardTopBar.tsx');
+const sidebar = read('app/dashboard/_components/DashboardSidebar.tsx');
+
+assert.match(migration, /create table if not exists public\.dashboard_notifications/i);
+assert.match(migration, /recipient_user_id uuid not null references auth\.users/i);
+assert.match(migration, /barbershop_id uuid not null references public\.barbershops/i);
+assert.match(migration, /enable row level security/i);
+assert.match(migration, /dashboard_notifications_select_own[\s\S]*?recipient_user_id = \(select auth\.uid\(\)\)/i);
+assert.match(migration, /dashboard_notifications_update_own[\s\S]*?recipient_user_id = \(select auth\.uid\(\)\)/i);
+assert.match(migration, /profile\.barbershop_id = dashboard_notifications\.barbershop_id/i);
+assert.match(migration, /grant select on public\.dashboard_notifications to authenticated/i);
+assert.match(migration, /grant update \(read_at\) on public\.dashboard_notifications to authenticated/i);
+assert.match(migration, /revoke all on public\.dashboard_notifications from public, anon, authenticated, service_role/i);
+assert.doesNotMatch(migration, /grant insert on public\.dashboard_notifications/i);
+assert.doesNotMatch(migration, /grant delete on public\.dashboard_notifications/i);
+
+for (const event of [
+  'appointment.created',
+  'appointment.cancelled',
+  'appointment.rescheduled',
+  'review.received',
+  'payment.received',
+  'payment.refunded',
+  'payment.voided',
+  'payment.updated',
+  'subscription.updated',
+]) {
+  assert.ok(migration.includes(`'${event}'`), `Missing notification event ${event}`);
+  assert.ok(provider.includes(`'${event}'`), `Provider is missing ${event}`);
+  assert.ok(page.includes(`'${event}'`), `UI is missing ${event}`);
+}
+
+assert.match(migration, /after insert or update of read_at on public\.dashboard_notifications/i);
+assert.match(migration, /event => case when tg_op = 'INSERT' then 'notification\.created' else 'notification\.read' end/i);
+assert.match(migration, /realtime\.topic\(\)[\s\S]*?split_part\(realtime\.topic\(\), ':', 2\)::uuid = \(select auth\.uid\(\)\)/i);
+assert.match(migration, /topic => 'user:' \|\| new\.recipient_user_id::text \|\| ':notifications'/i);
+assert.match(migration, /private => true/i);
+assert.match(migration, /for select\s+to authenticated/i);
+assert.doesNotMatch(migration, /for insert\s+to authenticated/i);
+assert.match(migration, /create or replace function private\.create_appointment_dashboard_notifications/i);
+assert.match(migration, /create or replace function private\.create_review_dashboard_notifications/i);
+assert.match(migration, /create or replace function private\.create_payment_dashboard_notification/i);
+assert.match(migration, /create or replace function private\.create_subscription_dashboard_notification/i);
+assert.match(migration, /create or replace function private\.broadcast_dashboard_notification/i);
+assert.doesNotMatch(migration, /create or replace function public\.(?:broadcast_dashboard_notification|create_appointment_dashboard_notifications|create_review_dashboard_notifications|create_payment_dashboard_notification|create_subscription_dashboard_notification)/i);
+assert.match(migration, /create or replace function private\.user_has_barbershop_permission/i);
+assert.match(migration, /create or replace function private\.can_read_dashboard_notification/i);
+assert.match(migration, /grant execute on function private\.can_read_dashboard_notification\(uuid, text\)\s+to authenticated/i);
+assert.match(migration, /private\.can_read_dashboard_notification\(barbershop_id, type\)/i);
+assert.match(migration, /public\.barbershop_member_permissions/i);
+assert.match(migration, /permissions\.permissions ->> requested\.permission_key = 'true'/i);
+assert.match(migration, /legacy\.permission = any/i);
+assert.match(migration, /array\['agenda', 'appointments'\]::text\[\]/i);
+assert.match(migration, /array\['clients'\]::text\[\]/i);
+assert.match(migration, /array\['billing'\]::text\[\]/i);
+assert.match(migration, /array\['pos'\]::text\[\]/i);
+assert.match(migration, /p_type in \('payment\.received', 'payment\.refunded', 'payment\.voided'\)/i);
+assert.doesNotMatch(migration, /profile\.role in \('owner', 'admin', 'manager'\)/i);
+assert.match(migration, /new\.status::text/i);
+assert.match(migration, /new\.date_hour/i);
+assert.match(migration, /new\.rating/i);
+assert.match(migration, /new\.payment_method/i);
+assert.match(migration, /new\.payment_status/i);
+assert.match(migration, /new\.current_period_end/i);
+assert.match(migration, /set search_path = ''/i);
+
+assert.match(realtime, /config: \{ private: true \}/);
+assert.match(realtime, /notification\.created/);
+assert.match(realtime, /notification\.read/);
+assert.match(realtime, /isNotificationEvent/);
+assert.match(provider, /\.eq\('recipient_user_id', userId\)/);
+assert.match(provider, /\.limit\(50\)/);
+assert.match(provider, /loadMore/);
+assert.match(provider, /hasMore/);
+assert.match(provider, /created_at\.lt/);
+assert.match(page, /Carregar notificações anteriores/);
+assert.match(page, /Load older notifications/);
+assert.match(provider, /subscribeToDashboardNotifications/);
+assert.match(provider, /subscription\.unsubscribe\(\)/);
+assert.match(provider, /markAllAsRead/);
+assert.match(provider, /read_at: readAt/);
+assert.match(provider, /refreshTimerRef/);
+assert.match(bell, /unreadCount/);
+assert.match(bell, /99\+/);
+assert.match(page, /Marcar todas como lidas/);
+assert.match(page, /Mark all as read/);
+assert.match(page, /aria-pressed/);
+assert.match(shell, /DashboardNotificationsProvider/);
+assert.match(topBar, /DashboardNotificationBell/);
+assert.match(sidebar, /dashboard\/notificacoes/);
+
+console.log('[NOTIFICATION_CENTER_QA] tenant-scoped inbox, private realtime, read state and dashboard UI verified');

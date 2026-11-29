@@ -1,0 +1,413 @@
+'use client';
+
+import Link from 'next/link';
+import { useMemo, useState } from 'react';
+import {
+  Bell,
+  CalendarCheck,
+  CalendarClock,
+  CalendarX,
+  Check,
+  CheckCheck,
+  CreditCard,
+  MessageSquareText,
+  RefreshCw,
+  Star,
+} from 'lucide-react';
+import {
+  useDashboardNotifications,
+  type DashboardNotification,
+} from '@/app/dashboard/_components/DashboardNotificationsProvider';
+import { useLanguage } from '@/context/LanguageContext';
+
+type Filter = 'all' | 'unread';
+
+function notificationCopy(
+  notification: DashboardNotification,
+  locale: 'pt' | 'en',
+) {
+  const rating =
+    typeof notification.metadata.rating === 'number'
+      ? notification.metadata.rating
+      : null;
+  const paymentStatus =
+    typeof notification.metadata.paymentStatus === 'string'
+      ? notification.metadata.paymentStatus
+      : null;
+
+  const copy = {
+    pt: {
+      'appointment.created': {
+        title: 'Nova marcação',
+        description: 'Foi criada uma nova marcação na tua agenda.',
+        action: 'Ver agenda',
+      },
+      'appointment.cancelled': {
+        title: 'Marcação cancelada',
+        description: 'Uma marcação da tua agenda foi cancelada.',
+        action: 'Ver agenda',
+      },
+      'appointment.rescheduled': {
+        title: 'Marcação reagendada',
+        description: 'Uma marcação da tua agenda foi reagendada.',
+        action: 'Ver agenda',
+      },
+      'review.received': {
+        title: 'Nova avaliação',
+        description: rating
+          ? `Recebeste uma nova avaliação de ${rating} em 5 estrelas.`
+          : 'Recebeste uma nova avaliação.',
+        action: 'Abrir dashboard',
+      },
+      'payment.received': {
+        title: 'Pagamento recebido',
+        description: 'Foi registado um novo pagamento no ponto de venda.',
+        action: 'Ver vendas',
+      },
+      'payment.refunded': {
+        title: 'Pagamento reembolsado',
+        description: 'Um pagamento foi marcado como reembolsado.',
+        action: 'Ver vendas',
+      },
+      'payment.voided': {
+        title: 'Pagamento anulado',
+        description: 'Um pagamento foi anulado no ponto de venda.',
+        action: 'Ver vendas',
+      },
+      'payment.updated': {
+        title: 'Pré-pagamento atualizado',
+        description:
+          paymentStatus === 'awaiting_review'
+            ? 'Existe um pré-pagamento MB WAY à espera de validação.'
+            : paymentStatus === 'confirmed'
+              ? 'O pré-pagamento MB WAY foi confirmado.'
+              : paymentStatus === 'rejected'
+                ? 'O pré-pagamento MB WAY foi rejeitado.'
+                : paymentStatus === 'expired'
+                  ? 'O pré-pagamento MB WAY expirou.'
+                  : 'O estado de um pré-pagamento foi atualizado.',
+        action: 'Ver marcação',
+      },
+      'subscription.updated': {
+        title: 'Plano atualizado',
+        description: 'O estado do plano ou da subscrição foi atualizado.',
+        action: 'Ver plano',
+      },
+    },
+    en: {
+      'appointment.created': {
+        title: 'New appointment',
+        description: 'A new appointment was added to your calendar.',
+        action: 'View calendar',
+      },
+      'appointment.cancelled': {
+        title: 'Appointment cancelled',
+        description: 'An appointment in your calendar was cancelled.',
+        action: 'View calendar',
+      },
+      'appointment.rescheduled': {
+        title: 'Appointment rescheduled',
+        description: 'An appointment in your calendar was rescheduled.',
+        action: 'View calendar',
+      },
+      'review.received': {
+        title: 'New review',
+        description: rating
+          ? `You received a new ${rating}-out-of-5-star review.`
+          : 'You received a new review.',
+        action: 'Open dashboard',
+      },
+      'payment.received': {
+        title: 'Payment received',
+        description: 'A new point-of-sale payment was recorded.',
+        action: 'View sales',
+      },
+      'payment.refunded': {
+        title: 'Payment refunded',
+        description: 'A payment was marked as refunded.',
+        action: 'View sales',
+      },
+      'payment.voided': {
+        title: 'Payment voided',
+        description: 'A point-of-sale payment was voided.',
+        action: 'View sales',
+      },
+      'payment.updated': {
+        title: 'Prepayment updated',
+        description:
+          paymentStatus === 'awaiting_review'
+            ? 'An MB WAY prepayment is waiting for review.'
+            : paymentStatus === 'confirmed'
+              ? 'The MB WAY prepayment was confirmed.'
+              : paymentStatus === 'rejected'
+                ? 'The MB WAY prepayment was rejected.'
+                : paymentStatus === 'expired'
+                  ? 'The MB WAY prepayment expired.'
+                  : 'A prepayment status was updated.',
+        action: 'View appointment',
+      },
+      'subscription.updated': {
+        title: 'Plan updated',
+        description: 'Your plan or subscription status has changed.',
+        action: 'View plan',
+      },
+    },
+  } as const;
+
+  const text = copy[locale][notification.type];
+  const href =
+    notification.type === 'subscription.updated'
+      ? '/dashboard/billing'
+      : notification.type === 'review.received'
+        ? '/dashboard'
+        : notification.type === 'payment.received' || notification.type === 'payment.refunded' || notification.type === 'payment.voided'
+          ? '/dashboard/pos'
+          : notification.type === 'payment.updated' && notification.entity_id
+            ? `/dashboard/agenda?appointment=${notification.entity_id}`
+            : notification.entity_id
+          ? `/dashboard/agenda?appointment=${notification.entity_id}`
+          : '/dashboard/agenda';
+
+  return { ...text, href };
+}
+
+function NotificationIcon({ type }: { type: DashboardNotification['type'] }) {
+  const className = 'size-5';
+  if (type === 'appointment.created') return <CalendarCheck className={className} />;
+  if (type === 'appointment.cancelled') return <CalendarX className={className} />;
+  if (type === 'appointment.rescheduled') return <CalendarClock className={className} />;
+  if (type === 'review.received') return <Star className={className} />;
+  if (type === 'payment.received' || type === 'payment.refunded') return <CreditCard className={className} />;
+  return <CreditCard className={className} />;
+}
+
+export default function NotificationsPage() {
+  const { locale } = useLanguage();
+  const language = locale === 'en' ? 'en' : 'pt';
+  const {
+    notifications,
+    unreadCount,
+    loading,
+    loadingMore,
+    hasMore,
+    loadMore,
+    refresh,
+    markAsRead,
+    markAllAsRead,
+  } = useDashboardNotifications();
+  const [filter, setFilter] = useState<Filter>('all');
+
+  const visibleNotifications = useMemo(
+    () =>
+      filter === 'unread'
+        ? notifications.filter((notification) => !notification.read_at)
+        : notifications,
+    [filter, notifications],
+  );
+
+  const copy =
+    language === 'en'
+      ? {
+          eyebrow: 'INBOX',
+          title: 'Notifications',
+          description: 'Important activity from your barbershop, in one place.',
+          all: 'All',
+          unread: 'Unread',
+          markAll: 'Mark all as read',
+          empty: 'You are all caught up.',
+          emptyUnread: 'There are no unread notifications.',
+          loading: 'Loading notifications…',
+          refresh: 'Refresh',
+          loadMore: 'Load older notifications',
+          unreadLabel: 'Unread',
+          readLabel: 'Read',
+        }
+      : {
+          eyebrow: 'CENTRO DE NOTIFICAÇÕES',
+          title: 'Notificações',
+          description: 'A atividade importante da tua barbearia, num só lugar.',
+          all: 'Todas',
+          unread: 'Por ler',
+          markAll: 'Marcar todas como lidas',
+          empty: 'Está tudo em dia.',
+          emptyUnread: 'Não tens notificações por ler.',
+          loading: 'A carregar notificações…',
+          refresh: 'Atualizar',
+          loadMore: 'Carregar notificações anteriores',
+          unreadLabel: 'Por ler',
+          readLabel: 'Lida',
+        };
+
+  const formatDate = (value: string) =>
+    new Intl.DateTimeFormat(language === 'pt' ? 'pt-PT' : 'en-GB', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(new Date(value));
+
+  return (
+    <section className="mx-auto w-full max-w-4xl space-y-6 px-1 sm:px-2">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
+            {copy.eyebrow}
+          </p>
+          <div className="mt-2 flex items-center gap-3">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
+              <Bell className="size-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                {copy.title}
+              </h1>
+              <p className="mt-1 text-sm text-zinc-400">{copy.description}</p>
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void refresh()}
+            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-3 text-sm text-zinc-300 transition hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          >
+            <RefreshCw className="size-4" aria-hidden="true" />
+            {copy.refresh}
+          </button>
+          <button
+            type="button"
+            onClick={() => void markAllAsRead()}
+            disabled={unreadCount === 0}
+            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/10 px-3 text-sm font-medium text-emerald-200 transition hover:bg-emerald-400/15 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          >
+            <CheckCheck className="size-4" aria-hidden="true" />
+            <span className="hidden sm:inline">{copy.markAll}</span>
+            <span className="sm:hidden">{language === 'pt' ? 'Ler todas' : 'Read all'}</span>
+          </button>
+        </div>
+      </header>
+
+      <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] pb-3">
+        <div className="inline-flex rounded-xl border border-white/[0.08] bg-white/[0.025] p-1">
+          {(['all', 'unread'] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setFilter(value)}
+              aria-pressed={filter === value}
+              className={`min-h-9 rounded-lg px-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                filter === value
+                  ? 'bg-white/[0.09] text-white shadow-sm'
+                  : 'text-zinc-500 hover:text-zinc-200'
+              }`}
+            >
+              {value === 'all' ? copy.all : copy.unread}
+              {value === 'unread' && unreadCount > 0 ? (
+                <span className="ml-2 rounded-full bg-emerald-400/15 px-1.5 py-0.5 text-[10px] text-emerald-200">
+                  {unreadCount}
+                </span>
+              ) : null}
+            </button>
+          ))}
+        </div>
+        <span className="text-xs tabular-nums text-zinc-500">
+          {visibleNotifications.length} / {notifications.length}
+        </span>
+      </div>
+
+      {loading ? (
+        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] px-5 py-12 text-center text-sm text-zinc-400">
+          {copy.loading}
+        </div>
+      ) : visibleNotifications.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.015] px-5 py-14 text-center">
+          <span className="mx-auto grid size-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.035] text-zinc-400">
+            <MessageSquareText className="size-5" aria-hidden="true" />
+          </span>
+          <p className="mt-4 text-sm font-medium text-zinc-200">
+            {filter === 'unread' ? copy.emptyUnread : copy.empty}
+          </p>
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-zinc-950/30">
+          {visibleNotifications.map((notification) => {
+            const item = notificationCopy(notification, language);
+            const unread = !notification.read_at;
+            return (
+              <article
+                key={notification.id}
+                className={`relative flex min-w-0 gap-3 border-b border-white/[0.06] p-4 last:border-b-0 sm:gap-4 sm:p-5 ${
+                  unread ? 'bg-emerald-400/[0.035]' : ''
+                }`}
+              >
+                <span className={`mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl border ${
+                  unread
+                    ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300'
+                    : 'border-white/[0.08] bg-white/[0.035] text-zinc-500'
+                }`}>
+                  <NotificationIcon type={notification.type} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-sm font-semibold text-zinc-100">
+                      {item.title}
+                    </h2>
+                    {unread ? (
+                      <span className="rounded-full bg-emerald-400/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                        {copy.unreadLabel}
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="mt-1 text-sm leading-6 text-zinc-400">
+                    {item.description}
+                  </p>
+                  <p className="mt-2 text-xs text-zinc-600">
+                    {formatDate(notification.created_at)}
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <Link
+                      href={item.href}
+                      onClick={() => {
+                        if (unread) void markAsRead(notification.id);
+                      }}
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.035] px-3 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    >
+                      {item.action}
+                    </Link>
+                    {unread ? (
+                      <button
+                        type="button"
+                        onClick={() => void markAsRead(notification.id)}
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs text-zinc-500 transition hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      >
+                        <Check className="size-3.5" aria-hidden="true" />
+                        {language === 'pt' ? 'Marcar como lida' : 'Mark as read'}
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+                {unread ? (
+                  <span
+                    className="mt-2 size-2 shrink-0 rounded-full bg-emerald-400"
+                    aria-label={copy.unreadLabel}
+                  />
+                ) : null}
+              </article>
+            );
+          })}
+        </div>
+      )}
+      {!loading && hasMore ? (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => void loadMore()}
+            disabled={loadingMore}
+            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-4 text-sm text-zinc-300 transition hover:bg-white/[0.07] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          >
+            <RefreshCw className={`size-4 ${loadingMore ? 'animate-spin' : ''}`} aria-hidden="true" />
+            {copy.loadMore}
+          </button>
+        </div>
+      ) : null}
+    </section>
+  );
+}

@@ -16,6 +16,7 @@ import {
   Scissors,
   Briefcase,
   Headset,
+  Bell,
   QrCode,
   Globe2,
   MoreHorizontal,
@@ -117,6 +118,7 @@ const businessGrowthItems: SidebarItem[] = [
 ];
 
 const secondaryItems: SidebarItem[] = [
+  { href: '/dashboard/notificacoes', label: 'Notificações', icon: Bell },
   { href: '/dashboard/suporte', label: 'Suporte Silentra', icon: Headset },
   { href: '/dashboard/billing', label: 'Plano e pagamentos', icon: CreditCard },
   { href: '/dashboard/settings', label: 'Definições', icon: Settings },
@@ -138,6 +140,7 @@ const englishLabels: Record<string, string> = {
   'Validar recompensa': 'Validate reward',
   Vendas: 'Sales',
   'Site próprio': 'Website',
+  'Notificações': 'Notifications',
   'Suporte Silentra': 'Silentra Support',
   'Plano e pagamentos': 'Plan and billing',
   Definições: 'Settings',
