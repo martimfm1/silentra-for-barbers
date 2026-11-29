@@ -11,7 +11,7 @@ const appointmentTable = schema.match(
 )?.[1];
 assert.ok(appointmentTable, 'appointments table schema must be present in the schema snapshot');
 for (const column of ['id', 'barbershop_id', 'date_hour', 'status', 'professional_id', 'service_id']) {
-  assert.match(appointmentTable, new RegExp(`"\\${column}"\\s`), `appointments.${column} must exist`);
+  assert.match(appointmentTable, new RegExp(`"${column}"\\s`), `appointments.${column} must exist`);
 }
 for (const unsupportedColumn of ['duration_minutes', 'buffer_minutes', 'payment_status', 'payment_expires_at']) {
   assert.doesNotMatch(
