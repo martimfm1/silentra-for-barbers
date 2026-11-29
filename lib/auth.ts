@@ -1,5 +1,6 @@
 import { createClient as createServerSupabaseClient } from '@/lib/supabase/server';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { createAdminClient } from '@/lib/supabase/admin';
 
 /**
  * Resolves the authenticated user for API requests.
@@ -31,7 +32,29 @@ export async function getCurrentUser(req?: Request) {
         data: { user },
         error,
       } = await supabase.auth.getUser(token);
-      if (!error && user) return user;
+      if (!error && user) {
+        const [claimsResult, factorsResult] = await Promise.all([
+          supabase.auth.getClaims(token),
+          createAdminClient().auth.admin.mfa.listFactors({ userId: user.id }),
+        ]);
+
+        if (claimsResult.error || factorsResult.error) {
+          console.error('[AUTH_MFA_BEARER_ASSURANCE_ERROR]', {
+            claimsCode: claimsResult.error?.code ?? null,
+            factorsCode: factorsResult.error?.code ?? null,
+          });
+          return null;
+        }
+
+        const mfaEnabled = (factorsResult.data?.factors ?? []).some(
+          (factor) => factor.status === 'verified',
+        );
+        if (mfaEnabled && claimsResult.data?.claims?.aal !== 'aal2') {
+          return null;
+        }
+
+        return user;
+      }
     }
 
     // Normal Next.js dashboard requests authenticate through the SSR cookie.
@@ -41,6 +64,15 @@ export async function getCurrentUser(req?: Request) {
       error,
     } = await supabase.auth.getUser();
     if (error || !user) return null;
+
+    const { data: assurance, error: assuranceError } =
+      await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (
+      assuranceError ||
+      (assurance.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2')
+    ) {
+      return null;
+    }
 
     return user;
   } catch (error) {
