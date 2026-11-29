@@ -1,6 +1,6 @@
 import { withApiObservability } from '@/lib/observability/api';
+import { getCurrentUser } from '@/lib/auth';
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { BarbershopStripeService } from '@/services/billing/barbershop-stripe.service';
 
@@ -70,13 +70,9 @@ function fail(message: string, status: number) {
   );
 }
 
-async function getOwnerContext() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user)
+async function getOwnerContext(request?: Request) {
+  const user = await getCurrentUser(request);
+  if (!user)
     return { response: fail('Tens de iniciar sessão.', 401) } as const;
 
   const tenant = await BarbershopStripeService.getTenantContext(user.id);
@@ -136,9 +132,9 @@ async function getOwnerContext() {
   } as const;
 }
 
-async function GET__unobserved() {
+async function GET__unobserved(request: Request) {
   try {
-    const context = await getOwnerContext();
+    const context = await getOwnerContext(request);
     if ('response' in context) return context.response;
 
     if (!context.access.allowed) {
