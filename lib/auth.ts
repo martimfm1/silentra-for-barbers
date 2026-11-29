@@ -36,24 +36,27 @@ export async function getCurrentUser(req?: Request) {
         error,
       } = await supabase.auth.getUser(token);
       if (!error && user) {
-        const [claimsResult, factorsResult] = await Promise.all([
-          supabase.auth.getClaims(token),
-          createAdminClient().auth.admin.mfa.listFactors({ userId: user.id }),
-        ]);
+        const claimsResult = await supabase.auth.getClaims(token);
+        if (claimsResult.error) return null;
 
-        if (claimsResult.error || factorsResult.error) {
-          console.error('[AUTH_MFA_BEARER_ASSURANCE_ERROR]', {
-            claimsCode: claimsResult.error?.code ?? null,
-            factorsCode: factorsResult.error?.code ?? null,
+        // AAL2 proves a verified second factor for this token. Only AAL1
+        // sessions need the extra Auth Admin lookup to determine whether MFA
+        // is enabled for this identity.
+        if (claimsResult.data?.claims?.aal !== 'aal2') {
+          const factorsResult = await createAdminClient().auth.admin.mfa.listFactors({
+            userId: user.id,
           });
-          return null;
-        }
+          if (factorsResult.error) {
+            console.error('[AUTH_MFA_BEARER_FACTORS_ERROR]', {
+              code: factorsResult.error.code ?? 'UNKNOWN',
+            });
+            return null;
+          }
 
-        const mfaEnabled = (factorsResult.data?.factors ?? []).some(
-          (factor) => factor.status === 'verified',
-        );
-        if (mfaEnabled && claimsResult.data?.claims?.aal !== 'aal2') {
-          return null;
+          const mfaEnabled = (factorsResult.data?.factors ?? []).some(
+            (factor) => factor.status === 'verified',
+          );
+          if (mfaEnabled) return null;
         }
 
         return user;
