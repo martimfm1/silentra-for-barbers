@@ -141,7 +141,7 @@ export async function dispatchAppointmentAutomations(
           if (tokenError) throw tokenError;
 
           const siteUrl =
-            process.env.NEXT_PUBLIC_SITE_URL?.replace(/\\/$/, '') ||
+            process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ||
             'https://barbers.silentra.me';
           const reviewUrl = new URL(
             `/barbershops/${encodeURIComponent(reviewShop.slug)}/review/claim`,
