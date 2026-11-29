@@ -427,7 +427,7 @@ const requestValidationChecks = [
     markers: [
       'readJsonObject(request',
       "allowedKeys: ['email']",
-      'consume_public_rate_limit',
+      'consumePublicRateLimit',
       'normalizePortalEmail',
     ],
     label: 'Customer portal Supabase OTP request validation and rate limiting',
@@ -444,7 +444,7 @@ const requestValidationChecks = [
       "'Cache-Control': 'no-store'",
     ],
     label:
-      'Customer portal OTP verification supports secure mobile session tokens without changing web cookie login',
+      'Customer portal OTP verification is backed by Supabase Auth and checks the MFA assurance level',
   },
   {
     file: 'app/api/customer-portal/appointments/route.ts',
