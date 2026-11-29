@@ -205,6 +205,8 @@ assert.match(sidebar, /Navegação principal da dashboard/);
 assert.match(sidebar, /Criar marcação/);
 assert.match(sidebar, /primaryItems\.slice\(0, 2\)\.map\(renderItem\)/);
 assert.match(sidebar, /navigationGroups\.map\(\(group\) =>/);
+assert.equal((sidebar.match(/navigationGroups\.map\(\(group\) =>/g) ?? []).length, 2);
+assert.match(sidebar, /'Visão geral': 'Overview'/);
 assert.match(sidebar, /secondaryItems\.map\(renderItem\)/);
 assert.match(sidebar, /lg:hidden/);
 assert.match(dashboardShell, /lg:pl-64/);
