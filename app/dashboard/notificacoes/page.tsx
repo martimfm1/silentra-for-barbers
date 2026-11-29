@@ -325,7 +325,7 @@ export default function NotificationsPage() {
                 type="checkbox"
                 checked={toastPreferences[key]}
                 disabled={key !== 'enabled' && !toastPreferences.enabled}
-                onChange={(event) => updateToastPreferences({ [key]: event.target.checked })}
+                onChange={(event) => updateToastPreferences({ [key]: event.target.checked } as Parameters<typeof updateToastPreferences>[0])}
                 className="mt-0.5 size-4 shrink-0 accent-emerald-400"
               />
               <span className="min-w-0">
