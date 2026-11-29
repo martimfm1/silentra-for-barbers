@@ -28,6 +28,8 @@ const [
   apiHotPathMigration,
   supabaseProxy,
   idleCronDispatchMigration,
+  subscriptionApi,
+  pricingSection,
 ] = await Promise.all([
   read('next.config.ts'),
   read('app/layout.tsx'),
@@ -52,6 +54,8 @@ const [
   read('supabase/migrations/20261101181241_api_hot_path_optimizations.sql'),
   read('lib/supabase/proxy.ts'),
   read('supabase/migrations/20261129190000_optimize_idle_cron_dispatch.sql'),
+  read('app/api/stripe/subscription/route.ts'),
+  read('components/hero/localized-pricing-section.tsx'),
 ]);
 
 assert.match(
@@ -255,6 +259,43 @@ assert.match(
   idleCronDispatchMigration,
   /cron\.unschedule\('silentra-booking-waitlist-offers'\)[\s\S]*cron\.unschedule\('silentra-marketing'\)[\s\S]*cron\.unschedule\('silentra-booking-automation-outbox'/,
   'Cron rescheduling should replace existing jobs rather than duplicate them.',
+);
+
+
+assert.match(
+  subscriptionApi,
+  /supabase\.auth\.getClaims\(\)/,
+  'Billing subscription reads should verify JWT claims without fetching the full Auth user.',
+);
+assert.match(
+  subscriptionApi,
+  /STRIPE_RECONCILIATION_CACHE_TTL_MS\s*=\s*5\s*\*\s*60_000/,
+  'Stripe subscription reconciliation should have a bounded five-minute freshness window.',
+);
+assert.match(
+  subscriptionApi,
+  /reconcileSubscriptionWithThrottle/,
+  'Repeated subscription reads should share and throttle Stripe reconciliation.',
+);
+assert.match(
+  subscriptionApi,
+  /subscription\?\.payment_method === 'MANUAL'/,
+  'Manual subscriptions should keep their local expiry reconciliation path.',
+);
+assert.match(
+  subscriptionApi,
+  /checkoutSessionId[\s\S]*syncFromStripe/,
+  'An explicit checkout session should still be reconciled immediately.',
+);
+assert.match(
+  pricingSection,
+  /supabase\.auth\.getSession\(\)[\s\S]*if \(!session\?\.user\)/,
+  'The public pricing section should avoid billing API requests for anonymous visitors.',
+);
+assert.match(
+  pricingSection,
+  /fetch\('\/api\/stripe\/subscription'/,
+  'Authenticated pricing visitors should still load their billing context.',
 );
 
 console.log(
