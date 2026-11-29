@@ -671,7 +671,7 @@ export class ManualPaymentService {
         body: template.text,
         html: template.html,
         senderName: 'Silentra Billing',
-            senderPurpose: 'billing',
+        senderPurpose: 'billing',
       },
     );
 
@@ -774,7 +774,7 @@ export class ManualPaymentService {
         body: template.text,
         html: template.html,
         senderName: 'Silentra Billing',
-            senderPurpose: 'billing',
+        senderPurpose: 'billing',
       },
     );
 
@@ -1084,7 +1084,7 @@ export class ManualPaymentService {
           body: template.text,
           html: template.html,
           senderName: 'Silentra Billing',
-            senderPurpose: 'billing',
+          senderPurpose: 'billing',
         },
       );
 
