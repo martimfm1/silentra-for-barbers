@@ -487,7 +487,7 @@ export default function AnalyticsPage() {
 
   if (accessLoading) {
     return (
-      <main className="relative isolate min-w-0 space-y-5 overflow-hidden px-3 py-5 sm:px-6 lg:px-8">
+      <div className="relative isolate min-w-0 space-y-5 overflow-hidden px-3 py-5 sm:px-6 lg:px-8">
         <Skeleton className="h-24 w-full rounded-2xl" />
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           {Array.from({ length: 5 }).map((_, index) => (
@@ -495,13 +495,13 @@ export default function AnalyticsPage() {
           ))}
         </div>
         <Skeleton className="h-72 w-full rounded-2xl" />
-      </main>
+      </div>
     );
   }
 
   if (!allowed) {
     return (
-      <main className="relative isolate min-w-0 overflow-x-clip px-3 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="relative isolate min-w-0 overflow-x-clip px-3 py-6 sm:px-6 sm:py-8 lg:px-8">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
           <div className="absolute -left-24 top-8 size-72 rounded-full bg-primary/[0.12] blur-[110px]" />
           <div className="absolute right-[-7rem] top-[28rem] size-80 rounded-full bg-violet-500/[0.06] blur-[120px]" />
@@ -539,7 +539,7 @@ export default function AnalyticsPage() {
             </Card>
           </div>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -548,7 +548,7 @@ export default function AnalyticsPage() {
   );
 
   return (
-    <main className="relative isolate min-w-0 overflow-x-clip px-3 py-4 text-foreground sm:px-5 sm:py-6 lg:px-8 lg:py-8">
+    <div className="relative isolate min-w-0 overflow-x-clip px-3 py-4 text-foreground sm:px-5 sm:py-6 lg:px-8 lg:py-8">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute -left-28 top-10 size-80 rounded-full bg-primary/[0.12] blur-[110px]" />
         <div className="absolute right-[-8rem] top-[34rem] size-96 rounded-full bg-cyan-500/[0.07] blur-[130px]" />
@@ -1548,7 +1548,7 @@ export default function AnalyticsPage() {
           </p>
         ) : null}
       </div>
-    </main>
+    </div>
   );
 }
 
