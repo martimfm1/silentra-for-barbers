@@ -57,6 +57,9 @@ assert.match(migration, /create or replace function private\.create_subscription
 assert.match(migration, /create or replace function private\.broadcast_dashboard_notification/i);
 assert.doesNotMatch(migration, /create or replace function public\.(?:broadcast_dashboard_notification|create_appointment_dashboard_notifications|create_review_dashboard_notifications|create_payment_dashboard_notification|create_subscription_dashboard_notification)/i);
 assert.match(migration, /create or replace function private\.user_has_barbershop_permission/i);
+assert.match(migration, /create or replace function private\.can_read_dashboard_notification/i);
+assert.match(migration, /grant execute on function private\.can_read_dashboard_notification\(uuid, text\)\s+to authenticated/i);
+assert.match(migration, /private\.can_read_dashboard_notification\(barbershop_id, type\)/i);
 assert.match(migration, /public\.barbershop_member_permissions/i);
 assert.match(migration, /permissions\.permissions ->> requested\.permission_key = 'true'/i);
 assert.match(migration, /legacy\.permission = any/i);
