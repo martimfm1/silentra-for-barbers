@@ -201,7 +201,7 @@ export default function ClientesPage() {
   const totalPages = Math.max(1, Math.ceil(totalClients / CLIENTS_PAGE_SIZE));
 
   return (
-    <main className="min-h-screen bg-zinc-950 p-4 pt-16 text-zinc-100 sm:p-6 sm:pt-16 lg:p-8 lg:pt-16">
+    <div className="w-full min-w-0">
       <div className="mx-auto max-w-7xl space-y-6">
         <ManagementPageHeader
           icon={Users}
@@ -286,7 +286,7 @@ export default function ClientesPage() {
           loading={loadingClients}
         />
       </div>
-    </main>
+    </div>
   );
 }
 
