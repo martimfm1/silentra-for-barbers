@@ -94,7 +94,7 @@ create policy dashboard_notifications_realtime_read
     end
   );
 
-create or replace function public.broadcast_dashboard_notification()
+create or replace function private.broadcast_dashboard_notification()
 returns trigger
 language plpgsql
 security definer
@@ -125,7 +125,7 @@ begin
 end;
 $function$;
 
-revoke all on function public.broadcast_dashboard_notification()
+revoke all on function private.broadcast_dashboard_notification()
   from public, anon, authenticated, service_role;
 
 drop trigger if exists dashboard_notifications_broadcast
@@ -133,10 +133,10 @@ drop trigger if exists dashboard_notifications_broadcast
 create trigger dashboard_notifications_broadcast
 after insert or update of read_at on public.dashboard_notifications
 for each row
-execute function public.broadcast_dashboard_notification();
+execute function private.broadcast_dashboard_notification();
 
 -- Appointment events are persisted independently of Realtime delivery.
-create or replace function public.create_appointment_dashboard_notifications()
+create or replace function private.create_appointment_dashboard_notifications()
 returns trigger
 language plpgsql
 security definer
@@ -190,7 +190,7 @@ begin
 end;
 $function$;
 
-revoke all on function public.create_appointment_dashboard_notifications()
+revoke all on function private.create_appointment_dashboard_notifications()
   from public, anon, authenticated, service_role;
 
 drop trigger if exists appointments_dashboard_notifications
@@ -199,10 +199,10 @@ create trigger appointments_dashboard_notifications
 after insert or update of status, date_hour
 on public.appointments
 for each row
-execute function public.create_appointment_dashboard_notifications();
+execute function private.create_appointment_dashboard_notifications();
 
 -- Reviews are visible to the shop's management and staff with client access.
-create or replace function public.create_review_dashboard_notifications()
+create or replace function private.create_review_dashboard_notifications()
 returns trigger
 language plpgsql
 security definer
@@ -237,7 +237,7 @@ begin
 end;
 $function$;
 
-revoke all on function public.create_review_dashboard_notifications()
+revoke all on function private.create_review_dashboard_notifications()
   from public, anon, authenticated, service_role;
 
 drop trigger if exists reviews_dashboard_notifications
@@ -245,11 +245,11 @@ drop trigger if exists reviews_dashboard_notifications
 create trigger reviews_dashboard_notifications
 after insert on public.reviews
 for each row
-execute function public.create_review_dashboard_notifications();
+execute function private.create_review_dashboard_notifications();
 
 
 -- POS payment lifecycle notifications use the existing transaction model.
-create or replace function public.create_payment_dashboard_notification()
+create or replace function private.create_payment_dashboard_notification()
 returns trigger
 language plpgsql
 security definer
@@ -296,7 +296,7 @@ begin
 end;
 $function$;
 
-revoke all on function public.create_payment_dashboard_notification()
+revoke all on function private.create_payment_dashboard_notification()
   from public, anon, authenticated, service_role;
 
 drop trigger if exists pos_transactions_dashboard_notifications
@@ -305,11 +305,11 @@ create trigger pos_transactions_dashboard_notifications
 after insert or update of status
 on public.pos_transactions
 for each row
-execute function public.create_payment_dashboard_notification();
+execute function private.create_payment_dashboard_notification();
 
 -- Subscription changes are sent only to the owner/admin account that owns
 -- the subscription. No Stripe identifiers or payment details are broadcast.
-create or replace function public.create_subscription_dashboard_notification()
+create or replace function private.create_subscription_dashboard_notification()
 returns trigger
 language plpgsql
 security definer
@@ -354,7 +354,7 @@ begin
 end;
 $function$;
 
-revoke all on function public.create_subscription_dashboard_notification()
+revoke all on function private.create_subscription_dashboard_notification()
   from public, anon, authenticated, service_role;
 
 drop trigger if exists subscriptions_dashboard_notifications
@@ -363,7 +363,7 @@ create trigger subscriptions_dashboard_notifications
 after update of plan, status, current_period_end, cancel_at_period_end
 on public.subscriptions
 for each row
-execute function public.create_subscription_dashboard_notification();
+execute function private.create_subscription_dashboard_notification();
 
 comment on table public.dashboard_notifications is
   'Persistent, tenant-scoped dashboard inbox. Rows are created by trusted database triggers; recipients may only read and mark their own notifications as read.';
