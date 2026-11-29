@@ -44,6 +44,16 @@ function MapBoundsController({
   const map = useMap();
 
   useEffect(() => {
+    return () => {
+      // Stop any pending Leaflet pan/zoom work before React-Leaflet removes
+      // the map pane. This avoids late transition callbacks touching a
+      // detached pane on mobile Safari/Firefox iOS.
+      map.stop();
+      map.closePopup();
+    };
+  }, [map]);
+
+  useEffect(() => {
     const validShops = shops.filter(
       (shop) => Number.isFinite(shop.lat) && Number.isFinite(shop.lng),
     );
@@ -56,12 +66,12 @@ function MapBoundsController({
 
     if (points.length === 0) return;
     if (points.length === 1) {
-      map.setView(points[0], userLocation ? 14 : 13, { animate: true });
+      map.setView(points[0], userLocation ? 14 : 13, { animate: false });
       return;
     }
 
     const bounds = L.latLngBounds(points);
-    map.fitBounds(bounds, { padding: [48, 48], maxZoom: 15, animate: true });
+    map.fitBounds(bounds, { padding: [48, 48], maxZoom: 15, animate: false });
   }, [shops, userLocation, map]);
 
   return null;
@@ -137,6 +147,9 @@ export default function MapInner({
           center={defaultCenter}
           zoom={12}
           scrollWheelZoom
+          zoomAnimation={false}
+          fadeAnimation={false}
+          markerZoomAnimation={false}
           keyboard
           attributionControl={false}
           className="h-full w-full rounded-3xl"
