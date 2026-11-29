@@ -30,7 +30,6 @@ Repository reviewed against `main` on 2026-11-29.
 - `lib/realtime/appointments.ts` provides the staff private Broadcast subscription helper and validates the minimal event contract.
 - `lib/realtime/availability.ts` provides a private read-only subscription for public booking clients; `BookingDrawerCanonical` clears its slot cache and refetches availability after an event or reconnect.
 - `supabase/migrations/20261129143000_broadcast_appointment_changes.sql` adds the staff private-channel policy, read-only anonymous availability policy and a database trigger. Staff receive a minimal appointment invalidation; public booking clients receive only `changedAt`. Broadcast failures are best-effort and cannot roll back a booking write.
-- `lib/realtime/availability.ts` and `BookingDrawerCanonical` subscribe to the read-only availability topic while the booking drawer is open, invalidate the local slot cache and refetch server availability after events or reconnects.
 - `DashboardRealtimeBridge` subscribes once inside the authenticated dashboard shell, coalesces bursts of events and publishes connection state. The agenda refetches through its authorized service without showing the initial-load skeleton; a request sequence guard ignores stale responses. `DashboardTopBar` displays a discreet connected/reconnecting/offline indicator.
 
 ## Next implementation steps
@@ -39,7 +38,8 @@ Repository reviewed against `main` on 2026-11-29.
 2. Add automated database-level tests proving that staff with agenda permission can join only their own tenant topic and users without permission cannot subscribe.
 3. Validate anonymous read-only availability authorization and ensure no browser role can publish to the topic.
 4. Audit the existing push notification UX and decide whether an in-app notification inbox is actually required.
-5. Add a visible connection indicator and exercise reconnect/resync behavior before production rollout.
+5. Exercise reconnect/resync behavior and verify the dashboard connection indicator across offline/recovery transitions before production rollout.
+6. Confirm actual Supabase Realtime quotas and measure message/connection usage before enabling the feature for more tenants.
 
 ## Supabase documentation checked
 
