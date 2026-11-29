@@ -24,19 +24,23 @@ function DashboardRealtimeBridge() {
     if (loading || !barbershopId) return;
 
     let disposed = false;
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleAgendaRefresh = () => {
+      if (disposed) return;
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
+        window.dispatchEvent(new Event('silentra:appointments-updated'));
+      }, 120);
+    };
     const subscription = subscribeToBarbershopAppointmentChanges({
       barbershopId,
-      onEvent: () => {
-        if (!disposed) {
-          window.dispatchEvent(new Event('silentra:appointments-updated'));
-        }
-      },
+      onEvent: scheduleAgendaRefresh,
       onStatus: (status, error) => {
         if (disposed) return;
         if (status === 'SUBSCRIBED') {
           // A fresh subscription also covers reconnects. Refetch the source of
           // truth so events missed while offline cannot leave stale UI behind.
-          window.dispatchEvent(new Event('silentra:appointments-updated'));
+          scheduleAgendaRefresh();
           return;
         }
         if (
@@ -55,6 +59,7 @@ function DashboardRealtimeBridge() {
 
     return () => {
       disposed = true;
+      if (refreshTimer) clearTimeout(refreshTimer);
       void subscription.unsubscribe();
     };
   }, [barbershopId, loading]);
