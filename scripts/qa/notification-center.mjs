@@ -114,7 +114,7 @@ assert.match(provider, /presentToast/);
 assert.match(provider, /toast\(title/);
 assert.match(provider, /CalendarPlus/);
 assert.match(provider, /paymentStatus === 'awaiting_review'/);
-assert.match(provider, /toastPreferences\.enabled/);
+assert.match(provider, /toastPreferencesRef\.current\.enabled/);
 assert.match(provider, /updateToastPreferences/);
 assert.match(provider, /silentra:notification-toasts:/);
 assert.match(page, /Definições de notificações/);
