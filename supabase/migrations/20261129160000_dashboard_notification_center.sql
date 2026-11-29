@@ -217,13 +217,17 @@ as $function$
 declare
   v_type text;
   v_metadata jsonb;
+  v_notify_payment boolean := false;
 begin
-  if tg_op = 'INSERT' and new.payment_status = 'awaiting_review'
-    or (
-      tg_op = 'UPDATE'
-      and old.payment_status is distinct from new.payment_status
-      and new.payment_status is not null
-    ) then
+  if tg_op = 'INSERT' then
+    v_notify_payment := new.payment_status = 'awaiting_review';
+  elsif tg_op = 'UPDATE' then
+    v_notify_payment :=
+      old.payment_status is distinct from new.payment_status
+      and new.payment_status is not null;
+  end if;
+
+  if v_notify_payment then
     insert into public.dashboard_notifications (
       barbershop_id, recipient_user_id, type, entity_id, metadata
     )
@@ -347,12 +351,19 @@ as $function$
 declare
   v_type text;
 begin
-  if tg_op = 'INSERT' and pg_catalog.lower(new.status) = 'completed' then
-    v_type := 'payment.received';
-  elsif tg_op = 'UPDATE'
-    and new.status is distinct from old.status
-    and pg_catalog.lower(new.status) = 'refunded' then
-    v_type := 'payment.refunded';
+  if tg_op = 'INSERT' then
+    if pg_catalog.lower(new.status) = 'completed' then
+      v_type := 'payment.received';
+    else
+      return new;
+    end if;
+  elsif tg_op = 'UPDATE' then
+    if new.status is distinct from old.status
+      and pg_catalog.lower(new.status) = 'refunded' then
+      v_type := 'payment.refunded';
+    else
+      return new;
+    end if;
   else
     return new;
   end if;
