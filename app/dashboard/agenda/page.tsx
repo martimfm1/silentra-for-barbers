@@ -107,9 +107,9 @@ export default function AgendaPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [todayOnly, setTodayOnly] = useState(false);
 
-  const fetchInitialData = useCallback(async () => {
+  const fetchInitialData = useCallback(async (options?: { silent?: boolean }) => {
     if (!barbershopId) return;
-    setLoadingInitial(true);
+    if (!options?.silent) setLoadingInitial(true);
     try {
       const [appointmentsRes, servicesRes, professionalsRes, clientsRes] =
         await Promise.all([
@@ -133,7 +133,7 @@ export default function AgendaPage() {
       setAgendaLoadError(t('agenda.loadingError'));
       toast.error(t('agenda.loadingError'));
     } finally {
-      setLoadingInitial(false);
+      if (!options?.silent) setLoadingInitial(false);
     }
   }, [barbershopId, t]);
 
@@ -212,7 +212,7 @@ export default function AgendaPage() {
 
   useEffect(() => {
     const refreshAppointments = () => {
-      void fetchInitialData();
+      void fetchInitialData({ silent: true });
     };
     window.addEventListener(
       'silentra:appointments-updated',
