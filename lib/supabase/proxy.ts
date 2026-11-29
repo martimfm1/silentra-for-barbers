@@ -100,7 +100,7 @@ export async function proxySupabase(request: NextRequest) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 
-  if (userId && (pathname.startsWith('/dashboard') || pathname.startsWith('/onboarding') || isMfaProtectedApi)) {
+  if (userId && (pathname.startsWith('/dashboard') || pathname.startsWith('/onboarding') || pathname.startsWith('/silentra-admin') || isMfaProtectedApi)) {
     const { data: assurance, error: assuranceError } =
       await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
 

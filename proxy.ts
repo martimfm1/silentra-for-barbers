@@ -18,6 +18,7 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     '/dashboard/:path*',
+    '/silentra-admin/:path*',
     '/onboarding/:path*',
     '/api/barbershops/:path*',
     '/api/billing/:path*',
