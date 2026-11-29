@@ -1,4 +1,5 @@
 import { withApiObservability } from '@/lib/observability/api';
+import { getCurrentUser } from '@/lib/auth';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { BillingService } from '@/services/billing/billing.service';
@@ -14,12 +15,9 @@ async function POST__unobserved(request: Request) {
   try {
     assertSameOrigin(request);
 
-    const {
-      data: { user },
-      error,
-    } = await (await createClient()).auth.getUser();
+    const user = await getCurrentUser(request);
 
-    if (error || !user?.email) {
+    if (!user?.email) {
       return NextResponse.json(
         { error: 'Não tens sessão iniciada.' },
         { status: 401 },
