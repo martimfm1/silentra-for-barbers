@@ -243,6 +243,22 @@ assert.doesNotMatch(
 );
 
 assert.match(topBar, /lg:left-64/);
+for (const segment of [
+  'espera',
+  'ferramentas',
+  'marketing',
+  'comunicacao',
+  'mensagens',
+  'birthdays',
+  'points',
+  'validate',
+  'loja',
+  'overview',
+  'pedidos',
+  'produtos',
+]) {
+  assert.match(topBar, new RegExp(`\\\\b${segment}: \\\\{ pt:`), `Missing dashboard route label: ${segment}`);
+}
 
 // Shared management headers must not duplicate the overview navigation already in the top bar.
 assert.doesNotMatch(managementPageHeader, /Voltar ao painel|ArrowLeft|next\/link/);
