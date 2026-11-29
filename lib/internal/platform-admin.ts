@@ -13,6 +13,15 @@ export async function getPlatformAdminContext() {
 
   if (!user) return null;
 
+  const { data: assurance, error: assuranceError } =
+    await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (
+    assuranceError ||
+    (assurance.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2')
+  ) {
+    return null;
+  }
+
   const allowedUserId = process.env.SILENTRA_PLATFORM_ADMIN_USER_ID?.trim();
   const allowedEmail = normalized(process.env.SILENTRA_PLATFORM_ADMIN_EMAIL);
 
