@@ -716,7 +716,7 @@ const law13GrowthDashboard = read('app/dashboard/page.tsx');
 const law13GrowthPortuguese = read('app/locales/pt.ts');
 const law13GrowthEnglish = read('app/locales/en.ts');
 const law13GrowthApi = read('app/api/dashboard/growth-recommendations/route.ts');
-const law13GrowthMigration = read('supabase/migrations/20261129211500_growth_recommendation_completion.sql');
+const law13GrowthMigration = read('supabase/migrations/20261129215715_growth_recommendation_completion.sql');
 assert.ok(law13GrowthDashboard.includes('const growthRecommendations: GrowthRecommendation[]'));
 assert.ok(law13GrowthDashboard.includes('upcomingAppointments.length > 0'));
 assert.ok(law13GrowthDashboard.includes('clientsMissingEmailCount > 0'));
