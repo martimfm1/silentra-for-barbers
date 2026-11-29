@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { BarbershopProvider, useBarbershop } from '@/context/BarbershopContext';
 import { subscribeToBarbershopAppointmentChanges } from '@/lib/realtime/appointments';
 import { DashboardTopBar } from '@/app/dashboard/_components/DashboardTopBar';
+import { DashboardNotificationsProvider } from '@/app/dashboard/_components/DashboardNotificationsProvider';
 import { DashboardSidebar } from '@/app/dashboard/_components/DashboardSidebar';
 import { DashboardCreateBookingDialog } from '@/app/dashboard/_components/DashboardCreateBookingDialog';
 import { Spotlight } from '@/components/aceternity/spotlight';
@@ -507,6 +508,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
   }, [accentColor]);
 
   return (
+    <DashboardNotificationsProvider>
     <div
       className="silentra-dashboard-shell"
       style={{ '--dashboard-accent': accentColor } as React.CSSProperties}
@@ -539,6 +541,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
         </DashboardPageTransition>
       </div>
     </div>
+    </DashboardNotificationsProvider>
   );
 }
 
