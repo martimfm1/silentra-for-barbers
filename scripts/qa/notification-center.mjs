@@ -64,7 +64,7 @@ assert.match(migration, /create or replace function private\.user_has_barbershop
 assert.match(migration, /create or replace function private\.can_read_dashboard_notification/i);
 assert.match(migration, /dashboard_notifications_recipient_created_idx/i);
 assert.match(hardeningMigration, /create or replace function private\.is_public_booking_tenant/i);
-assert.match(hardeningMigration, /drop function public\.is_public_booking_tenant\(uuid\)/i);
+assert.match(hardeningMigration, /drop function (?:if exists )?public\.is_public_booking_tenant\(uuid\)/i);
 assert.match(hardeningMigration, /dashboard_notifications_barbershop_idx/i);
 assert.match(migration, /grant execute on function private\.can_read_dashboard_notification\(uuid, text\)\s+to authenticated/i);
 assert.match(migration, /private\.can_read_dashboard_notification\(barbershop_id, type\)/i);
