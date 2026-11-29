@@ -41,6 +41,48 @@ export async function proxySupabase(request: NextRequest) {
     typeof claims?.sub === 'string' ? claims.sub : null;
   const { pathname } = request.nextUrl;
 
+  const exactMfaProtectedApiRoutes = new Set([
+    '/api/crm/segments',
+    '/api/navigation/context',
+    '/api/notifications/email',
+    '/api/notifications/push',
+    '/api/calendar/feed/settings',
+    '/api/periodic-reports',
+    '/api/messages/birthdays',
+    '/api/onboarding/create',
+    '/api/onboarding/draft',
+    '/api/onboarding/join-v2',
+    '/api/stripe/cancel',
+    '/api/stripe/resume',
+    '/api/stripe/invoices',
+    '/api/stripe/update-plan',
+    '/api/stripe/setup-intent',
+    '/api/stripe/payment-methods',
+    '/api/stripe/customer-portal',
+    '/api/stripe/trial-eligibility',
+    '/api/stripe/checkout-intent',
+    '/api/stripe/checkout-promotion',
+    '/api/stripe/finalize-plan-change',
+    '/api/stripe/billing-summary',
+    '/api/stripe/checkout-complete',
+  ]);
+  const mfaProtectedApiPrefixes = [
+    '/api/barbershops/',
+    '/api/billing/',
+    '/api/team/',
+    '/api/appointments/',
+    '/api/analytics/',
+    '/api/automations/',
+    '/api/enterprise/',
+    '/api/dashboard/',
+    '/api/_silentra-admin/',
+    '/api/crm/clients/',
+    '/api/marketplace/manage/',
+  ];
+  const isMfaProtectedApi =
+    exactMfaProtectedApiRoutes.has(pathname) ||
+    mfaProtectedApiPrefixes.some((prefix) => pathname.startsWith(prefix));
+
   if (!userId && pathname.startsWith('/onboarding')) {
     // Preserve invite tokens when an unauthenticated recipient is sent to login.
     // handleLogin validates this as a same-origin relative path before navigating.
@@ -54,6 +96,44 @@ export async function proxySupabase(request: NextRequest) {
 
   if (!userId && pathname.startsWith('/dashboard')) {
     return NextResponse.redirect(new URL('/login', request.url));
+  }
+
+  if (userId && (pathname.startsWith('/dashboard') || pathname.startsWith('/onboarding') || isMfaProtectedApi)) {
+    const { data: assurance, error: assuranceError } =
+      await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
+    if (assuranceError) {
+      console.error('[AUTH_PROXY_MFA_ASSURANCE_ERROR]', assuranceError.code ?? 'UNKNOWN');
+      if (isMfaProtectedApi) {
+        const denied = NextResponse.json(
+          { code: 'MFA_CHECK_FAILED', error: 'Não foi possível validar a segurança desta sessão.' },
+          { status: 503, headers: { 'Cache-Control': 'no-store' } },
+        );
+        response.cookies.getAll().forEach((cookie) => denied.cookies.set(cookie));
+        return denied;
+      }
+      const loginUrl = new URL('/login', request.url);
+      loginUrl.searchParams.set('error', 'Não foi possível validar a segurança da sessão.');
+      const redirectResponse = NextResponse.redirect(loginUrl);
+      response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
+      return redirectResponse;
+    }
+
+    if (assurance.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2') {
+      if (isMfaProtectedApi) {
+        const denied = NextResponse.json(
+          { code: 'MFA_REQUIRED', error: 'Conclui a verificação de dois fatores antes de continuar.' },
+          { status: 403, headers: { 'Cache-Control': 'no-store' } },
+        );
+        response.cookies.getAll().forEach((cookie) => denied.cookies.set(cookie));
+        return denied;
+      }
+      const mfaUrl = new URL('/auth/mfa', request.url);
+      mfaUrl.searchParams.set('next', pathname + request.nextUrl.search);
+      const redirectResponse = NextResponse.redirect(mfaUrl);
+      response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
+      return redirectResponse;
+    }
   }
 
   if (userId) {
