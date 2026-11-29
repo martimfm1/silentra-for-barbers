@@ -65,6 +65,7 @@ const manualCheckoutRoute = read('app/api/billing/manual-checkout/route.ts');
 const manualCheckoutUi = read('components/billing/manual-checkout.tsx');
 const pricingSection = read('components/hero/pricing-section.tsx');
 const billingSummary = read('app/api/stripe/billing-summary/route.ts');
+const pricingCardSource = read('components/billing/PricingCard.tsx');
 
 const checks = [
   [
@@ -106,6 +107,20 @@ const checks = [
     subscribeRoute.includes('createCheckoutIntent(') &&
       subscribeRoute.includes('plan,\n        interval,') &&
       manualCheckoutRoute.includes('billingInterval: intent.interval'),
+  ],
+  [
+    'Existing manual subscribers can select a different interval on the same plan',
+    pricingCardSource.includes('subscription?.payment_method !== \'MANUAL\'') &&
+      pricingCardSource.includes('currentBillingInterval === billingInterval') &&
+      manualCheckoutRoute.includes('getLatestPaidRequestForSubscription') &&
+      manualCheckoutRoute.includes("currentPaidRequest.billing_interval === intent.interval"),
+  ],
+  [
+    'Manual interval changes are scheduled as renewals instead of replacing paid time',
+    manualCheckoutRoute.includes("? 'CHANGE'") &&
+      manualCheckoutRoute.includes(": 'RENEWAL'") &&
+      renewalMigration.includes("v_request.request_type = 'RENEWAL'") &&
+      renewalMigration.includes('v_start := v_subscription.current_period_end'),
   ],
   [
     'Manual annual activation grants a full year and preserves the request interval',
