@@ -35,5 +35,8 @@ assert.match(architecture, /Realtime events are invalidation hints/i);
 assert.match(dashboardShell, /DashboardRealtimeBridge/);
 assert.match(dashboardShell, /subscribeToBarbershopAppointmentChanges/);
 assert.match(dashboardShell, /silentra:appointments-updated/);
+assert.match(dashboardShell, /setTimeout\(/);
+assert.match(dashboardShell, /clearTimeout\(refreshTimer\)/);
+assert.match(read('app/dashboard/agenda/page.tsx'), /fetchInitialData\(\{ silent: true \}\)/);
 
 console.log('[REALTIME_QA] private tenant authorization and minimal appointment broadcasts verified');
