@@ -19,23 +19,24 @@ Repository reviewed against `main` on 2026-11-29.
 2. Use private Broadcast channels for staff dashboard updates, with topics following `barbershop:<uuid>:appointments`.
 3. Never broadcast full appointment rows. Appointment records can contain customer names, phone numbers, emails and other private data. Broadcast only `appointmentId`, `operation` and `occurredAt`.
 4. The tenant ID in a topic is not authorization. Private-channel access must be enforced by RLS on `realtime.messages`, using the authenticated user's actual tenant membership and agenda permission.
-5. Public booking availability needs a separate authorization design. Supabase public channels allow any client with the anon key to subscribe and publish, so a plain public channel would allow forged invalidation traffic. Private channels require an authorized JWT and RLS. The current public booking flow is anonymous, so do not enable a public availability subscription until a safe read-only guest authorization/fanout model is designed. Never expose appointment IDs, customer data, or raw appointment changes to anonymous subscribers.
+5. Public booking availability uses a private channel with a narrowly scoped RLS SELECT policy for `anon` and `authenticated`. A database helper only permits active public booking tenants; there is deliberately no INSERT policy, so visitors can receive invalidations but cannot forge them. The public payload contains only `changedAt`, never appointment IDs, customer data or raw appointment changes.
 6. Do not add a generic in-app notification inbox as part of the transport layer. Audit the product requirement and persistence model first.
 7. Do not introduce Presence, chat, a custom WebSocket server, or real-time analytics in this initiative.
-8. Do not solve anonymous availability by opening a writable public Broadcast channel. Evaluate a short-lived, read-only guest authorization mechanism or another controlled fanout approach first.
+8. Do not solve anonymous availability by opening a writable public Broadcast channel. Use the private read-only anonymous policy above; keep public-channel access disabled for these topics.
 
 ## Current implementation in this branch
 
 - `lib/realtime/topics.ts` validates tenant IDs and centralizes the staff appointments topic.
 - `lib/realtime/appointments.ts` provides a private Broadcast subscription helper and validates the minimal event contract.
-- `supabase/migrations/20261129143000_broadcast_appointment_changes.sql` adds the private-channel read policy and a database trigger that emits only the minimal invalidation payload. The trigger is best-effort so a Realtime outage cannot roll back a booking write.
+- `supabase/migrations/20261129143000_broadcast_appointment_changes.sql` adds the staff private-channel policy, read-only anonymous availability policy and a database trigger. Staff receive a minimal appointment invalidation; public booking clients receive only `changedAt`. Broadcast failures are best-effort and cannot roll back a booking write.
+- `lib/realtime/availability.ts` and `BookingDrawerCanonical` subscribe to the read-only availability topic while the booking drawer is open, invalidate the local slot cache and refetch server availability after events or reconnects.
 - `DashboardRealtimeBridge` subscribes once inside the authenticated dashboard shell and coalesces bursts of events before dispatching the existing `silentra:appointments-updated` event. The agenda listens to this event and refetches through its authorized service without showing the initial-load skeleton.
 
 ## Next implementation steps
 
 1. Validate the migration against a disposable/local Supabase database and verify that the trigger works for authenticated and service-role writes.
 2. Add automated database-level tests proving that staff with agenda permission can join only their own tenant topic and users without permission cannot subscribe.
-3. Design a privacy-safe public availability invalidation topic and subscribe the public booking flow.
+3. Validate anonymous read-only availability authorization and ensure no browser role can publish to the topic.
 4. Audit the existing push notification UX and decide whether an in-app notification inbox is actually required.
 5. Add a visible connection indicator and exercise reconnect/resync behavior before production rollout.
 
