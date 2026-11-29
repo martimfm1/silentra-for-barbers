@@ -47,10 +47,46 @@ import {
   Headset,
   ArrowRight,
   CheckCircle2,
+  Star,
+  BellRing,
+  TrendingUp,
+  MapPin,
 } from 'lucide-react';
 import { PLAN_NAMES } from '@/lib/billing/plan-features';
 import { useDashboardCustomization } from '@/app/dashboard/_components/DashboardCustomization';
 import { DashboardClosingReports } from '@/components/dashboard/periodic-business-reports';
+
+type GrowthRecommendationKey =
+  | 'online-booking'
+  | 'reminders'
+  | 'customer-contacts'
+  | 'share-page'
+  | 'service-menu'
+  | 'auto-confirm'
+  | 'marketplace'
+  | 'team-capacity';
+
+const GROWTH_RECOMMENDATION_KEYS: GrowthRecommendationKey[] = [
+  'online-booking',
+  'reminders',
+  'customer-contacts',
+  'share-page',
+  'service-menu',
+  'auto-confirm',
+  'marketplace',
+  'team-capacity',
+];
+
+type GrowthRecommendation = {
+  key: GrowthRecommendationKey;
+  priority: number;
+  title: string;
+  description: string;
+  action: string;
+  href: string;
+  icon: typeof Clock;
+  isShare?: boolean;
+};
 
 type PublicProfileSetup = {
   slug: string | null;
@@ -114,6 +150,12 @@ export default function DashboardPage() {
     useState<BarbershopConfigPayload | null>(null);
   const [setupPublicProfile, setSetupPublicProfile] =
     useState<PublicProfileSetup | null>(null);
+  const [completedGrowthKeys, setCompletedGrowthKeys] = useState<
+    GrowthRecommendationKey[]
+  >([]);
+  const [loadingGrowthKeys, setLoadingGrowthKeys] = useState(true);
+  const [savingGrowthKey, setSavingGrowthKey] =
+    useState<GrowthRecommendationKey | null>(null);
 
   const fetchInitialData = useCallback(async () => {
     if (!barbershopId) {
@@ -347,6 +389,57 @@ export default function DashboardPage() {
   }, [barbershopId, isLoadingBarbershop]);
 
   useEffect(() => {
+    if (isLoadingBarbershop) return;
+    if (!barbershopId) {
+      setCompletedGrowthKeys([]);
+      setLoadingGrowthKeys(false);
+      return;
+    }
+
+    let cancelled = false;
+    async function loadCompletedGrowthRecommendations() {
+      setLoadingGrowthKeys(true);
+      setCompletedGrowthKeys([]);
+      try {
+        const response = await fetch('/api/dashboard/growth-recommendations', {
+          cache: 'no-store',
+          credentials: 'same-origin',
+        });
+        if (!response.ok) throw new Error('GROWTH_RECOMMENDATIONS_LOAD_FAILED');
+        const payload: unknown = await response.json().catch(() => null);
+        if (
+          !payload ||
+          typeof payload !== 'object' ||
+          !('data' in payload) ||
+          !payload.data ||
+          typeof payload.data !== 'object' ||
+          !('completedKeys' in payload.data) ||
+          !Array.isArray(payload.data.completedKeys)
+        ) {
+          throw new Error('GROWTH_RECOMMENDATIONS_INVALID_RESPONSE');
+        }
+
+        const validKeys = payload.data.completedKeys.filter(
+          (key): key is GrowthRecommendationKey =>
+            typeof key === 'string' &&
+            GROWTH_RECOMMENDATION_KEYS.includes(key as GrowthRecommendationKey),
+        );
+        if (!cancelled) setCompletedGrowthKeys(validKeys);
+      } catch (error) {
+        console.warn('[Dashboard Growth Recommendations Load Error]:', error);
+        if (!cancelled) setCompletedGrowthKeys([]);
+      } finally {
+        if (!cancelled) setLoadingGrowthKeys(false);
+      }
+    }
+
+    void loadCompletedGrowthRecommendations();
+    return () => {
+      cancelled = true;
+    };
+  }, [barbershopId, isLoadingBarbershop]);
+
+  useEffect(() => {
     let cancelled = false;
     void authService.getCurrentUser().then(({ data }) => {
       if (cancelled || !data) return;
@@ -501,32 +594,207 @@ export default function DashboardPage() {
   const clientsMissingEmailCount = clients.filter(
     (client) => clientsWithBookings.has(client.id) && !client.email?.trim(),
   ).length;
-  const growthSuggestion =
-    loadingInitial || loadingSetupData || !hasLoadedDashboardData || nextSetupStep
-      ? null
-      : (plan === 'pro' || plan === 'enterprise') &&
-          upcomingAppointments.length > 0 &&
-          setupBarbershopConfig?.auto_reminders !== true
-        ? 'reminders'
-        : publicPageReadyForGrowth &&
-            completedAppointmentCount > 0 &&
-            clientsMissingEmailCount > 0
-          ? 'reviews'
-          : publicPageReadyForGrowth &&
-              nonCancelledBookings.length > 0 &&
-              nonCancelledBookings.length <= 5
-            ? 'share'
-            : null;
-  const GrowthSuggestionIcon =
-    growthSuggestion === 'reminders'
-      ? Clock
-      : growthSuggestion === 'reviews'
-        ? Users
-        : Globe;
-  const growthSuggestionHref =
-    growthSuggestion === 'reminders'
-      ? '/dashboard/settings#settings-rules'
-      : '/dashboard/clientes';
+  const activeServicesCount = services.filter(
+    (service) => service.is_active !== false,
+  ).length;
+  const activeProfessionalsCount = professionals.filter(
+    (professional) => professional.active !== false,
+  ).length;
+  const now = new Date();
+  const appointmentsThisMonthCount = nonCancelledBookings.filter((appointment) => {
+    const date = new Date(appointment.date_hour);
+    return (
+      Number.isFinite(date.getTime()) &&
+      date.getFullYear() === now.getFullYear() &&
+      date.getMonth() === now.getMonth()
+    );
+  }).length;
+  const publicProfileReachableForGrowth = Boolean(
+    publicSlugForGrowth &&
+      setupPublicProfile?.public_profile_enabled === true &&
+      setupPublicProfile.publicPageReachable,
+  );
+  const growthRecommendations: GrowthRecommendation[] = (() => {
+    if (
+      loadingInitial ||
+      loadingSetupData ||
+      loadingGrowthKeys ||
+      !hasLoadedDashboardData ||
+      nextSetupStep
+    ) {
+      return [];
+    }
+
+    const suggestions: GrowthRecommendation[] = [];
+    const isPaidPlan = plan === 'pro' || plan === 'enterprise';
+
+    if (
+      publicProfileReachableForGrowth &&
+      setupBarbershopConfig?.allow_online_bookings === false
+    ) {
+      suggestions.push({
+        key: 'online-booking',
+        priority: 100,
+        title: t('dashboard.growthOnlineBookingTitle'),
+        description: t('dashboard.growthOnlineBookingDescription'),
+        action: t('dashboard.growthOnlineBookingAction'),
+        href: '/dashboard/settings#settings-rules',
+        icon: CalendarCheck,
+      });
+    }
+
+    if (
+      isPaidPlan &&
+      upcomingAppointments.length > 0 &&
+      setupBarbershopConfig?.auto_reminders !== true
+    ) {
+      suggestions.push({
+        key: 'reminders',
+        priority: 95,
+        title: t('dashboard.growthReminderTitle'),
+        description: t('dashboard.growthReminderDescription', {
+          count: upcomingAppointments.length,
+        }),
+        action: t('dashboard.growthReminderAction'),
+        href: '/dashboard/settings#settings-rules',
+        icon: BellRing,
+      });
+    }
+
+    if (
+      publicPageReadyForGrowth &&
+      completedAppointmentCount > 0 &&
+      clientsMissingEmailCount > 0
+    ) {
+      suggestions.push({
+        key: 'customer-contacts',
+        priority: 90,
+        title: t('dashboard.growthReviewsTitle'),
+        description: t('dashboard.growthReviewsDescription', {
+          count: clientsMissingEmailCount,
+        }),
+        action: t('dashboard.growthReviewsAction'),
+        href: '/dashboard/clientes',
+        icon: Users,
+      });
+    }
+
+    if (
+      completedAppointmentCount >= 5 &&
+      activeServicesCount === 1
+    ) {
+      suggestions.push({
+        key: 'service-menu',
+        priority: 70,
+        title: t('dashboard.growthServicesTitle'),
+        description: t('dashboard.growthServicesDescription', {
+          count: completedAppointmentCount,
+        }),
+        action: t('dashboard.growthServicesAction'),
+        href: '/dashboard/servicos',
+        icon: Scissors,
+      });
+    }
+
+    if (
+      isPaidPlan &&
+      completedAppointmentCount >= 10 &&
+      setupBarbershopConfig?.auto_confirm_bookings !== true
+    ) {
+      suggestions.push({
+        key: 'auto-confirm',
+        priority: 65,
+        title: t('dashboard.growthAutoConfirmTitle'),
+        description: t('dashboard.growthAutoConfirmDescription', {
+          count: completedAppointmentCount,
+        }),
+        action: t('dashboard.growthAutoConfirmAction'),
+        href: '/dashboard/settings#settings-rules',
+        icon: Zap,
+      });
+    }
+
+    if (
+      isPaidPlan &&
+      publicPageReadyForGrowth &&
+      setupBarbershopConfig?.is_public_in_directory === false &&
+      nonCancelledBookings.length >= 5
+    ) {
+      suggestions.push({
+        key: 'marketplace',
+        priority: 55,
+        title: t('dashboard.growthMarketplaceTitle'),
+        description: t('dashboard.growthMarketplaceDescription'),
+        action: t('dashboard.growthMarketplaceAction'),
+        href: '/dashboard/settings/public-profile',
+        icon: MapPin,
+      });
+    }
+
+    if (
+      publicPageReadyForGrowth &&
+      nonCancelledBookings.length > 0 &&
+      nonCancelledBookings.length <= 10
+    ) {
+      suggestions.push({
+        key: 'share-page',
+        priority: 45,
+        title: t('dashboard.growthShareTitle'),
+        description: t('dashboard.growthShareDescription'),
+        action: t('dashboard.growthShareAction'),
+        href: `/barbershops/${encodeURIComponent(publicSlugForGrowth)}`,
+        icon: Globe,
+        isShare: true,
+      });
+    }
+
+    if (
+      appointmentsThisMonthCount >= 20 &&
+      activeProfessionalsCount <= 1
+    ) {
+      suggestions.push({
+        key: 'team-capacity',
+        priority: 35,
+        title: t('dashboard.growthTeamTitle'),
+        description: t('dashboard.growthTeamDescription', {
+          count: appointmentsThisMonthCount,
+        }),
+        action: t('dashboard.growthTeamAction'),
+        href: '/dashboard/equipa',
+        icon: TrendingUp,
+      });
+    }
+
+    return suggestions
+      .filter((suggestion) => !completedGrowthKeys.includes(suggestion.key))
+      .sort((a, b) => b.priority - a.priority)
+      .slice(0, 4);
+  })();
+
+  const handleCompleteGrowthRecommendation = useCallback(
+    async (key: GrowthRecommendationKey) => {
+      if (!barbershopId || savingGrowthKey) return;
+      setSavingGrowthKey(key);
+      try {
+        const response = await fetch('/api/dashboard/growth-recommendations', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key }),
+        });
+        if (!response.ok) throw new Error('GROWTH_RECOMMENDATION_SAVE_FAILED');
+        setCompletedGrowthKeys((current) =>
+          current.includes(key) ? current : [...current, key],
+        );
+        toast.success(t('dashboard.growthCompleteSuccess'));
+      } catch {
+        toast.error(t('dashboard.growthCompleteFailed'));
+      } finally {
+        setSavingGrowthKey(null);
+      }
+    },
+    [barbershopId, savingGrowthKey, t],
+  );
 
   const handleCopyPublicPageLink = useCallback(async () => {
     if (!publicSlugForGrowth) return;
@@ -791,72 +1059,103 @@ export default function DashboardPage() {
             </section>
           )}
 
-          {growthSuggestion && (
+          {growthRecommendations.length > 0 && (
             <section
-              className="mb-5 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5"
-              aria-labelledby="growth-suggestion-title"
+              className="mb-6 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5"
+              aria-labelledby="growth-recommendations-title"
             >
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex min-w-0 items-start gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-300">
-                    <GrowthSuggestionIcon className="size-5" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
-                      {t('dashboard.growthEyebrow')}
-                    </p>
-                    <h2
-                      id="growth-suggestion-title"
-                      className="mt-1 text-sm font-semibold text-zinc-100 sm:text-base"
-                    >
-                      {growthSuggestion === 'reminders'
-                        ? t('dashboard.growthReminderTitle')
-                        : growthSuggestion === 'reviews'
-                          ? t('dashboard.growthReviewsTitle')
-                          : t('dashboard.growthShareTitle')}
-                    </h2>
-                    <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-400 sm:text-sm">
-                      {growthSuggestion === 'reminders'
-                        ? t('dashboard.growthReminderDescription', {
-                            count: upcomingAppointments.length,
-                          })
-                        : growthSuggestion === 'reviews'
-                          ? t('dashboard.growthReviewsDescription', {
-                              count: clientsMissingEmailCount,
-                            })
-                          : t('dashboard.growthShareDescription')}
-                    </p>
-                  </div>
-                </div>
-                {growthSuggestion === 'share' ? (
-                  <div className="flex shrink-0 flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void handleCopyPublicPageLink()}
-                      className="inline-flex min-h-10 items-center justify-center rounded-xl bg-zinc-50 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                    >
-                      {t('dashboard.growthShareAction')}
-                    </button>
-                    <Link
-                      href={`/barbershops/${encodeURIComponent(publicSlugForGrowth)}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex min-h-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.035] px-4 py-2 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                    >
-                      {t('dashboard.growthShareOpen')}
-                    </Link>
-                  </div>
-                ) : (
-                  <Link
-                    href={growthSuggestionHref}
-                    className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-zinc-100 transition hover:border-white/20 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
+                    {t('dashboard.growthEyebrow')}
+                  </p>
+                  <h2
+                    id="growth-recommendations-title"
+                    className="mt-1 text-base font-semibold tracking-tight text-zinc-100 sm:text-lg"
                   >
-                    {growthSuggestion === 'reminders'
-                      ? t('dashboard.growthReminderAction')
-                      : t('dashboard.growthReviewsAction')}
-                    <ArrowRight className="size-4" aria-hidden="true" />
-                  </Link>
-                )}
+                    {t('dashboard.growthPanelTitle')}
+                  </h2>
+                  <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-400 sm:text-sm">
+                    {t('dashboard.growthPanelDescription', {
+                      count: growthRecommendations.length,
+                    })}
+                  </p>
+                </div>
+                <span className="text-xs font-medium text-zinc-500">
+                  {growthRecommendations.length} {t('dashboard.growthOpportunities')}
+                </span>
+              </div>
+
+              <div className="grid gap-3 md:grid-cols-2">
+                {growthRecommendations.map((recommendation) => {
+                  const Icon = recommendation.icon;
+                  const isSaving = savingGrowthKey === recommendation.key;
+                  return (
+                    <article
+                      key={recommendation.key}
+                      className="flex min-w-0 flex-col justify-between rounded-xl border border-white/[0.08] bg-black/10 p-4 transition-colors hover:border-white/15"
+                    >
+                      <div className="flex min-w-0 items-start gap-3">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-300">
+                          <Icon className="size-4" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-semibold leading-5 text-zinc-100">
+                            {recommendation.title}
+                          </h3>
+                          <p className="mt-1 text-xs leading-5 text-zinc-400">
+                            {recommendation.description}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                        {recommendation.isShare ? (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => void handleCopyPublicPageLink()}
+                              className="inline-flex min-h-9 items-center justify-center rounded-lg bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                            >
+                              {recommendation.action}
+                            </button>
+                            <Link
+                              href={recommendation.href}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex min-h-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.035] px-3 py-2 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                            >
+                              {t('dashboard.growthShareOpen')}
+                            </Link>
+                          </div>
+                        ) : (
+                          <Link
+                            href={recommendation.href}
+                            className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-zinc-100 transition hover:border-white/20 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                          >
+                            {recommendation.action}
+                            <ArrowRight className="size-4" aria-hidden="true" />
+                          </Link>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void handleCompleteGrowthRecommendation(recommendation.key)
+                          }
+                          disabled={isSaving || savingGrowthKey !== null}
+                          className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-400 transition hover:bg-white/[0.06] hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-50"
+                          aria-label={t('dashboard.growthCompleteAction')}
+                        >
+                          <CheckCircle2 className="size-4" aria-hidden="true" />
+                          {isSaving
+                            ? t('dashboard.growthCompleting')
+                            : t('dashboard.growthCompleteAction')}
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             </section>
           )}
