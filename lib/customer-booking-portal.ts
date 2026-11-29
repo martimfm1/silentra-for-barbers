@@ -133,8 +133,8 @@ export { COOKIE_NAME, CODE_TTL_MS };
 export type CustomerAuthContext = {
   userId: string;
   email: string;
-  currentLevel: 'aal1' | 'aal2' | null;
-  nextLevel: 'aal1' | 'aal2' | null;
+  currentLevel: string | null;
+  nextLevel: string | null;
 };
 
 function isSupabaseJwt(value: string): boolean {
