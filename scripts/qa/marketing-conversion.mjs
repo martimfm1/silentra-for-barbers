@@ -11,7 +11,7 @@ assert.match(homepage, /SavingsCalculator/);
 assert.match(homepage, /A Silentra não cobra comissão por marcação/);
 assert.match(homepage, /Silentra does not charge a commission on bookings/);
 assert.match(homepage, /até 5 barbeiros/);
-assert.match(homepage, /wa\.me\/351963671355/);
+assert.match(homepage, /wa\\.me\\/351963671355/);
 assert.match(homepage, /whatsappLabel/);
 assert.match(homepage, /noopener noreferrer/);
 assert.match(homepage, /up to 5 barbers/);
@@ -23,15 +23,19 @@ assert.match(homepage, /Exemplo visual/);
 assert.doesNotMatch(homepage, /Marketplace de barbearias/);
 assert.doesNotMatch(homepage, /Barbershop marketplace/);
 
-assert.match(calculator, /PRO_MONTHLY_PRICE = 9\.9/);
+assert.match(calculator, /PRO_MONTHLY_PRICE = 9\\.9/);
 assert.match(calculator, /current-booking-cost/);
-assert.match(calculator, /comparison\.yearly/);
+assert.match(calculator, /comparison\\.yearly/);
 assert.match(calculator, /aria-live="polite"/);
 assert.match(calculator, /Não representa uma cotação de outros fornecedores/);
+assert.match(calculator, /type="text" inputMode="decimal"/);
+assert.ok(calculator.includes("currentMonthlyCost.trim().replace(',', '.')"));
+assert.match(calculator, /hasValidDecimalFormat/);
+assert.match(calculator, /current > 100000/);
 assert.doesNotMatch(calculator, /Booksy.*[0-9]+[,.][0-9]{2}/);
 assert.doesNotMatch(calculator, /Fresha.*[0-9]+[,.][0-9]{2}/);
 
 assert.match(metadata, /Sem comissões por marcação/);
 assert.match(metadata, /9,90 €/);
 
-console.log('[MARKETING_CONVERSION_QA] positioning, marketplace restraint, pricing calculator and SEO metadata passed');
+console.log('[MARKETING_CONVERSION_QA] positioning, marketplace restraint, decimal-comma calculator and SEO metadata passed');
