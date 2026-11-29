@@ -121,7 +121,15 @@ const copy = {
   },
 } as const;
 
-export function AccountSecuritySettings({ locale }: { locale: Locale }) {
+export function AccountSecuritySettings({
+  locale,
+  requireCurrentPassword = false,
+  onSecurityChanged,
+}: {
+  locale: Locale;
+  requireCurrentPassword?: boolean;
+  onSecurityChanged?: () => Promise<void>;
+}) {
   const t = copy[locale];
   const [loading, setLoading] = useState(true);
   const [currentEmail, setCurrentEmail] = useState('');
@@ -184,9 +192,11 @@ export function AccountSecuritySettings({ locale }: { locale: Locale }) {
     setBusy('email');
     try {
       const supabase = createClient();
+      const callback = new URL('/api/auth/callback', window.location.origin);
+      callback.searchParams.set('next', '/email-confirmed');
       const { error } = await supabase.auth.updateUser(
         { email: value },
-        { emailRedirectTo: window.location.origin + '/email-confirmed' },
+        { emailRedirectTo: callback.toString() },
       );
       if (error) throw error;
       setNewEmail('');
@@ -214,13 +224,14 @@ export function AccountSecuritySettings({ locale }: { locale: Locale }) {
       const supabase = createClient();
       const attributes = {
         password: newPassword,
-        current_password: currentPassword,
+        ...(currentPassword ? { current_password: currentPassword } : {}),
       } as Parameters<typeof supabase.auth.updateUser>[0];
       const { error } = await supabase.auth.updateUser(attributes);
       if (error) throw error;
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
+      await onSecurityChanged?.();
       toast.success(t.passwordSuccess);
     } catch (error) {
       console.error('[ACCOUNT_PASSWORD_CHANGE_ERROR]', error);
@@ -295,6 +306,7 @@ export function AccountSecuritySettings({ locale }: { locale: Locale }) {
       setSecret(null);
       setEnrollmentCode('');
       await refresh();
+      await onSecurityChanged?.();
       toast.success(t.mfaEnabledSuccess);
     } catch (error) {
       console.error('[ACCOUNT_MFA_VERIFY_ERROR]', error);
@@ -325,6 +337,7 @@ export function AccountSecuritySettings({ locale }: { locale: Locale }) {
       if (error) throw error;
       setRemovalCode('');
       await refresh();
+      await onSecurityChanged?.();
       toast.success(t.mfaDisabledSuccess);
     } catch (error) {
       console.error('[ACCOUNT_MFA_UNENROLL_ERROR]', error);
@@ -452,7 +465,7 @@ export function AccountSecuritySettings({ locale }: { locale: Locale }) {
               <Input
                 type="password"
                 autoComplete="current-password"
-                required
+                required={requireCurrentPassword}
                 value={currentPassword}
                 onChange={(event) => setCurrentPassword(event.target.value)}
                 className="min-h-11 rounded-xl border-white/10 bg-white/[0.04]"
