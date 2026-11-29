@@ -107,6 +107,16 @@ export function MfaChallenge({ nextPath }: { nextPath: string }) {
       if (assurance.error || assurance.data.currentLevel !== 'aal2') {
         throw new Error('A verificação adicional não foi concluída.');
       }
+      if (nextPath === '/my-bookings') {
+        const sessionResponse = await fetch('/api/customer-portal/session', {
+          method: 'POST',
+          cache: 'no-store',
+        });
+        const sessionData = await sessionResponse.json().catch(() => ({}));
+        if (!sessionResponse.ok) {
+          throw new Error(sessionData.error || 'Não foi possível iniciar a sessão do portal.');
+        }
+      }
       router.replace(nextPath);
       router.refresh();
     } catch (cause) {
