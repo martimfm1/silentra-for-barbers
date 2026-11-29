@@ -14,7 +14,7 @@ const dashboardShell = read('app/dashboard/dashboard-content.tsx');
 
 assert.match(migration, /on realtime\.messages/i);
 assert.match(migration, /for select\s+to authenticated/i);
-assert.match(migration, /public\.has_barbershop_permission\(/);
+assert.match(migration, /private\.has_barbershop_permission\(/);
 assert.match(migration, /array\['agenda', 'appointments'\]::text\[\]/);
 assert.match(migration, /extension = 'broadcast'/);
 assert.match(migration, /realtime\.topic\(\)/);
