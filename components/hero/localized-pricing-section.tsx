@@ -49,12 +49,14 @@ export function LocalizedPricingSection() {
         const response = await fetch('/api/stripe/subscription', {
           cache: 'no-store',
         });
+        if (!active) return;
         if (response.status === 401) {
           setBilling(null);
           return;
         }
 
         const payload = await response.json().catch(() => null);
+        if (!active) return;
         if (!response.ok || !payload) {
           setBilling(null);
           return;
