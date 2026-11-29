@@ -16,7 +16,10 @@ export async function getCurrentUser(req?: Request) {
   try {
     const authHeader = req?.headers.get('Authorization');
 
-    if (authHeader?.startsWith('Bearer ')) {
+    if (authHeader) {
+      // Never downgrade to a different cookie identity when a caller supplied
+      // an invalid Bearer token. The presented credential is authoritative.
+      if (!authHeader.startsWith('Bearer ')) return null;
       const token = authHeader.slice('Bearer '.length).trim();
       if (!token) return null;
 
@@ -55,6 +58,8 @@ export async function getCurrentUser(req?: Request) {
 
         return user;
       }
+
+      return null;
     }
 
     // Normal Next.js dashboard requests authenticate through the SSR cookie.
