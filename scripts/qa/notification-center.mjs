@@ -24,7 +24,7 @@ assert.match(migration, /dashboard_notifications_update_own[\s\S]*?recipient_use
 assert.match(migration, /profile\.barbershop_id = dashboard_notifications\.barbershop_id/i);
 assert.match(migration, /grant select on public\.dashboard_notifications to authenticated/i);
 assert.match(migration, /grant update \(read_at\) on public\.dashboard_notifications to authenticated/i);
-assert.match(migration, /revoke all on public\.dashboard_notifications from public, anon, authenticated/i);
+assert.match(migration, /revoke all on public\.dashboard_notifications from public, anon, authenticated, service_role/i);
 assert.doesNotMatch(migration, /grant insert on public\.dashboard_notifications/i);
 assert.doesNotMatch(migration, /grant delete on public\.dashboard_notifications/i);
 
