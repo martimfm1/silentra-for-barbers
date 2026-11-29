@@ -111,7 +111,7 @@ const FEATURE_LABELS_EN: Record<ComparisonFeatureKey, string> = {
   manual_mbway_prepayment: 'Manual MB WAY prepayment',
   advanced_crm: 'Advanced CRM',
   advanced_analytics: 'Advanced analytics',
-  automated_reminders: 'Automated reminders',
+  automated_reminders: 'Automated email reminders',
   automated_followups: 'Automated follow-ups',
   marketing_campaigns: 'Email automations',
   customer_segments: 'Customer segments',
@@ -201,8 +201,8 @@ export function PlanComparison() {
         </h2>
         <p className="mt-3 text-sm leading-6 text-zinc-400 sm:text-base">
           {english
-            ? 'Free covers everyday bookings. Pro adds growth and automation tools; Enterprise unlocks advanced operations, multiple locations and automatic waitlist recovery.'
-            : 'O Free cobre as marcações do dia a dia. O Pro acrescenta ferramentas de crescimento e automação; o Enterprise desbloqueia operações avançadas, várias localizações e recuperação automática de vagas através da lista de espera.'}
+            ? 'Free covers everyday bookings. Pro adds customer loyalty, advanced insights and email automation; Enterprise unlocks larger operations, multiple locations and automatic waitlist recovery.'
+            : 'O Free cobre as marcações do dia a dia. O Pro acrescenta fidelização, conhecimento da clientela e automações por email; o Enterprise desbloqueia operações maiores, várias localizações e recuperação automática de vagas através da lista de espera.'}
         </p>
       </div>
 

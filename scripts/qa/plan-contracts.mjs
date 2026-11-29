@@ -25,6 +25,10 @@ const pricingCardsSource = fs.readFileSync(
   path.join(root, 'components', 'hero', 'pricing-section.tsx'),
   'utf8',
 );
+const plansPageSource = fs.readFileSync(
+  path.join(root, 'app', 'plans', 'page.tsx'),
+  'utf8',
+);
 const directoryDefaultsMigration = fs.readFileSync(
   path.join(
     root,
@@ -114,8 +118,38 @@ assert.match(
 );
 assert.match(
   pricingCardsSource,
-  /Pré-pagamento manual MB WAY e controlo de visibilidade no diretório/,
-  'O cartão Pro deve refletir as funcionalidades Pro atuais.',
+  /Automações de email e pré-pagamento manual MB WAY/,
+  'O cartão Pro deve apresentar o pré-pagamento manual MB WAY.',
+);
+assert.match(
+  pricingCardsSource,
+  /Controlo de visibilidade no diretório/,
+  'O cartão Pro deve apresentar o controlo de visibilidade no diretório.',
+);
+assert.match(
+  pricingCardsSource,
+  /Lembretes automáticos por email/,
+  'O cartão Pro deve identificar os lembretes por email.',
+);
+assert.match(
+  plansPageSource,
+  /A Silentra não cobra comissão por cada marcação, em nenhum plano/,
+  'A página de planos deve explicar que não existe comissão por marcação.',
+);
+assert.match(
+  plansPageSource,
+  /reservar sem criar conta/,
+  'A página de planos deve explicar que os clientes não precisam de conta.',
+);
+assert.match(
+  plansPageSource,
+  /Não disponibilizamos lembretes por WhatsApp ou SMS/,
+  'A página de planos não deve prometer canais de lembrete indisponíveis.',
+);
+assert.match(
+  plansPageSource,
+  /O Free inclui 1 barbeiro, o Pro inclui até 5 barbeiros e o Enterprise permite barbeiros ilimitados/,
+  'A página de planos deve refletir os limites de equipa reais.',
 );
 assert.match(
   waitlistPageSource,

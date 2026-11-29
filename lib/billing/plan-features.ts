@@ -198,7 +198,7 @@ export const FEATURE_LABELS: Record<
   manual_mbway_prepayment: 'Pré-pagamento MB WAY',
   advanced_crm: 'CRM avançado',
   advanced_analytics: 'Analytics avançado',
-  automated_reminders: 'Lembretes automáticos',
+  automated_reminders: 'Lembretes automáticos por email',
   automated_followups: 'Follow-ups automáticos',
   marketing_campaigns: 'Automações de email',
   customer_segments: 'Segmentos de clientes',

@@ -26,17 +26,21 @@ type BillingPrice = {
 const HERO_FEATURES = {
   free: [
     'Marcações, clientes e serviços ilimitados',
-    'Reservas online, página pública e QR code',
-    'Agenda, dashboard e histórico essenciais',
+    'Reservas online sem conta para os clientes',
+    'Página pública, link de reserva e QR code',
+    'Agenda, disponibilidade e histórico essencial',
     'Notificações operacionais essenciais',
     '1 barbeiro e 1 localização',
   ],
   pro: [
-    'Até 5 barbeiros e gestão de equipa',
-    'CRM avançado, histórico e segmentos de clientes',
-    'Fidelização, follow-ups e lembretes automáticos',
-    'Analytics, relatórios avançados e automações de email',
-    'Pré-pagamento manual MB WAY e controlo de visibilidade no diretório',
+    'Até 5 barbeiros, com gestão de equipa',
+    'CRM e histórico avançado de clientes',
+    'Fidelização com pontos e recompensas',
+    'Aniversários e follow-ups automáticos',
+    'Lembretes automáticos por email',
+    'Analytics e relatórios avançados',
+    'Automações de email e pré-pagamento manual MB WAY',
+    'Controlo de visibilidade no diretório',
   ],
   enterprise: [
     'Barbeiros e localizações ilimitados',
@@ -51,17 +55,21 @@ const HERO_FEATURES = {
 const HERO_FEATURES_EN = {
   free: [
     'Unlimited bookings, customers and services',
-    'Online booking, public booking page and QR code',
-    'Essential schedule, dashboard and customer history',
+    'Online bookings without a customer account',
+    'Public page, booking link and QR code',
+    'Schedule, availability and essential customer history',
     'Essential operational notifications',
     '1 barber and 1 location',
   ],
   pro: [
-    'Up to 5 barbers and team management',
-    'Advanced CRM, customer history and segments',
-    'Loyalty programme, follow-ups and automated reminders',
-    'Analytics, advanced reports and email automations',
-    'Manual MB WAY prepayment and directory visibility controls',
+    'Up to 5 barbers, with team management',
+    'Advanced CRM and customer history',
+    'Points and rewards loyalty programme',
+    'Automated birthdays and follow-ups',
+    'Automated email reminders',
+    'Advanced analytics and reports',
+    'Email automations and manual MB WAY prepayment',
+    'Public directory visibility controls',
   ],
   enterprise: [
     'Unlimited barbers and locations',
@@ -85,16 +93,16 @@ export function PricingSection({
   const featureCopy = english ? HERO_FEATURES_EN : HERO_FEATURES;
   const descriptions = english
     ? {
-        free: 'Start with online bookings, a complete schedule and the essentials for daily management.',
-        pro: 'For teams of up to 5 barbers that need advanced CRM, loyalty, analytics and automation.',
+        free: 'Start taking online bookings and organize your daily work, with no card required.',
+        pro: 'For independent barbershops with teams of up to 5 barbers that want loyalty, customer insight and email automation.',
         enterprise:
-          'For growing operations with unlimited professionals and locations, advanced tools and a professional online presence.',
+          'For larger teams and multi-location operations that need centralized management and advanced tools.',
       }
     : {
-        free: 'Começa com reservas online, agenda completa e as ferramentas essenciais para gerir o dia a dia.',
-        pro: 'Para equipas até 5 profissionais que precisam de CRM avançado, fidelização, analytics e automações.',
+        free: 'Começa a receber reservas online e organiza o dia a dia, sem precisares de cartão.',
+        pro: 'Para barbearias independentes com equipas até 5 barbeiros que querem fidelizar clientes, conhecer melhor a clientela e automatizar emails.',
         enterprise:
-          'Para operações com profissionais e localizações ilimitados, ferramentas avançadas e presença online profissional.',
+          'Para equipas maiores e operações com várias localizações que precisam de gestão centralizada e ferramentas avançadas.',
       };
   const [prices, setPrices] = useState<BillingPrice[]>([]);
   const [paymentMode, setPaymentMode] = useState<'MANUAL' | 'STRIPE'>('MANUAL');

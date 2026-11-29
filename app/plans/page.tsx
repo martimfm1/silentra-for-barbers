@@ -6,16 +6,16 @@ import { PricingSection } from '@/components/hero/pricing-section';
 import { PlanComparison } from '@/components/billing/plan-comparison';
 
 export const metadata: Metadata = {
-  title: 'Preços e Planos do Software para Barbearias',
+  title: 'Planos para Barbearias | Preços Transparentes | Silentra for Barbers',
   description:
-    'Compara preços, funcionalidades e limites dos planos da Silentra for Barbers e escolhe o software certo para a tua barbearia.',
+    'Compara os planos da Silentra for Barbers: começa grátis, recebe marcações sem comissão e escolhe as ferramentas certas para a tua equipa.',
   alternates: {
     canonical: 'https://barbers.silentra.me/plans',
   },
   openGraph: {
-    title: 'Preços e Planos para Barbearias | Silentra for Barbers',
+    title: 'Planos para Barbearias | Silentra for Barbers',
     description:
-      'Compara os planos e funcionalidades do software de gestão para barbearias da Silentra for Barbers.',
+      'Planos transparentes para barbearias: reservas sem conta, sem comissão por marcação e ferramentas para fazer os clientes voltar.',
     url: 'https://barbers.silentra.me/plans',
     siteName: 'Silentra for Barbers',
     locale: 'pt_PT',
@@ -24,6 +24,26 @@ export const metadata: Metadata = {
 };
 
 const faqs = [
+  [
+    'A Silentra cobra comissão por marcação?',
+    'Não. A Silentra não cobra comissão por cada marcação, em nenhum plano.',
+  ],
+  [
+    'Os clientes precisam de criar conta para marcar?',
+    'Não. Podem abrir a página pública da barbearia através do link ou QR code, escolher o serviço e o horário e reservar sem criar conta.',
+  ],
+  [
+    'Que tipo de lembretes está disponível?',
+    'As confirmações e os lembretes automáticos são enviados por email. Não disponibilizamos lembretes por WhatsApp ou SMS.',
+  ],
+  [
+    'Quantos barbeiros estão incluídos em cada plano?',
+    'O Free inclui 1 barbeiro, o Pro inclui até 5 barbeiros e o Enterprise permite barbeiros ilimitados.',
+  ],
+  [
+    'O que está incluído no Pro?',
+    'O Pro acrescenta CRM e gestão avançada de clientes, estatísticas e relatórios, fidelização com pontos e recompensas, aniversários e follow-ups automáticos e lembretes por email.',
+  ],
   [
     'Posso mudar de plano quando quiser?',
     'Sim. A escolha do plano e o checkout são feitos nesta página. Depois podes gerir o cancelamento na faturação.',
@@ -47,6 +67,26 @@ const faqs = [
 ] as const;
 
 const englishFaqs = [
+  [
+    'Does Silentra charge a booking commission?',
+    'No. Silentra does not charge a commission on bookings, on any plan.',
+  ],
+  [
+    'Do customers need an account to book?',
+    'No. They can open the barbershop public page through its link or QR code, choose a service and time, and book without creating an account.',
+  ],
+  [
+    'Which reminder channels are available?',
+    'Automatic confirmations and reminders are sent by email. WhatsApp and SMS reminders are not currently available.',
+  ],
+  [
+    'How many barbers are included in each plan?',
+    'Free includes 1 barber, Pro includes up to 5 barbers, and Enterprise allows unlimited barbers.',
+  ],
+  [
+    'What is included in Pro?',
+    'Pro adds advanced CRM and customer management, analytics and reports, points and rewards loyalty, automated birthdays and follow-ups, and email reminders.',
+  ],
   [
     'Can I change plans whenever I want?',
     'Yes. Choose your plan and check out on this page. You can manage cancellation later in billing.',
@@ -101,17 +141,17 @@ export default async function PlansPage() {
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-200">
               <ShieldCheck className="size-3.5" aria-hidden="true" />
-              {english ? 'Silentra plans' : 'Planos Silentra'}
+              {english ? 'Plans for independent barbershops' : 'Planos para barbearias independentes'}
             </span>
             <h1 className="mt-5 text-[2.45rem] font-semibold leading-[1] tracking-[-0.055em] sm:text-5xl">
               {english
-                ? 'One platform for your barbershop.'
-                : 'Tudo o que a tua barbearia precisa, num só lugar.'}
+                ? 'Less time answering messages. More time running your barbershop.'
+                : 'Menos mensagens. Mais tempo para a tua barbearia.'}
             </h1>
             <p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-400 sm:text-base">
               {english
-                ? 'Manage appointments, customers, your team and growth tools. Compare what each plan unlocks before choosing.'
-                : 'Gere marcações, clientes, equipa e ferramentas de crescimento. Compara o que cada plano desbloqueia antes de escolher.'}
+                ? 'Give customers a link to book without an account. Keep your schedule, customer history and loyalty tools organized in one place.'
+                : 'Dá aos clientes um link ou QR code para marcarem sem criar conta. Mantém a agenda, o histórico de clientes e a fidelização organizados num só lugar.'}
             </p>
             <div className="mt-6 grid gap-2 text-xs text-zinc-500 sm:flex sm:flex-wrap sm:gap-x-5">
               <span className="inline-flex items-center gap-2">
@@ -123,17 +163,35 @@ export default async function PlansPage() {
               <span className="inline-flex items-center gap-2">
                 <CheckCircle2 className="size-3.5 text-emerald-300" />
                 {english
-                  ? 'Pro offer for eligible new users'
-                  : 'Oferta Pro para novos utilizadores elegíveis'}
+                  ? 'No commission on bookings'
+                  : 'Sem comissão por marcação'}
               </span>
               <span className="inline-flex items-center gap-2">
                 <CheckCircle2 className="size-3.5 text-emerald-300" />
                 {english
-                  ? 'The plan belongs to the barbershop'
-                  : 'Plano pertence à barbearia'}
+                  ? 'Customers book without an account'
+                  : 'Clientes reservam sem conta'}
               </span>
             </div>
           </div>
+        </section>
+
+        <section className="mt-4 grid gap-3 sm:grid-cols-3" aria-label={english ? 'Silentra pricing highlights' : 'Destaques dos planos Silentra'}>
+          <article className="glassmorphism rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.035] p-4 sm:p-5">
+            <ShieldCheck className="size-5 text-emerald-300" aria-hidden="true" />
+            <h2 className="mt-3 text-sm font-semibold text-zinc-100">{english ? '0% booking commission' : '0% de comissão'}</h2>
+            <p className="mt-1 text-xs leading-5 text-zinc-500">{english ? 'Keep what you earn. Silentra does not charge a fee per booking.' : 'Ficas com o valor do teu trabalho. A Silentra não cobra uma taxa por marcação.'}</p>
+          </article>
+          <article className="glassmorphism rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+            <CheckCircle2 className="size-5 text-emerald-300" aria-hidden="true" />
+            <h2 className="mt-3 text-sm font-semibold text-zinc-100">{english ? 'Frictionless booking' : 'Reservas sem complicações'}</h2>
+            <p className="mt-1 text-xs leading-5 text-zinc-500">{english ? 'Customers book from your public link or QR code, without creating an account.' : 'Os clientes marcam através do teu link público ou QR code, sem criar conta.'}</p>
+          </article>
+          <article className="glassmorphism rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+            <CheckCircle2 className="size-5 text-emerald-300" aria-hidden="true" />
+            <h2 className="mt-3 text-sm font-semibold text-zinc-100">{english ? 'A clear plan for every stage' : 'Um plano para cada fase'}</h2>
+            <p className="mt-1 text-xs leading-5 text-zinc-500">{english ? 'Start with Free, move to Pro for up to 5 barbers, or choose Enterprise for larger teams.' : 'Começa com o Free, passa ao Pro para até 5 barbeiros ou escolhe Enterprise para equipas maiores.'}</p>
+          </article>
         </section>
 
         <section className="mt-8 sm:mt-12">
