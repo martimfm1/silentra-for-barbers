@@ -136,8 +136,13 @@ export function DashboardNotificationsProvider({ children }: { children: React.R
   const [toastPreferences, setToastPreferences] = useState(DEFAULT_TOAST_PREFERENCES);
   const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const refreshSequenceRef = useRef(0);
+  const toastPreferencesRef = useRef(toastPreferences);
+  const localeRef = useRef(locale);
   const hydratedRef = useRef(false);
   const seenIdsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => { toastPreferencesRef.current = toastPreferences; }, [toastPreferences]);
+  useEffect(() => { localeRef.current = locale; }, [locale]);
 
   const refresh = useCallback(async (options?: { notify?: boolean }) => {
     if (!userId) return;
@@ -156,11 +161,11 @@ export function DashboardNotificationsProvider({ children }: { children: React.R
     }
     if (unreadResult.error) console.error('[DASHBOARD_NOTIFICATIONS_COUNT_FAILED]', unreadResult.error.message);
     const next = (listResult.data ?? []) as DashboardNotification[];
-    if (options?.notify && hydratedRef.current && toastPreferences.enabled) {
+    if (options?.notify && hydratedRef.current && toastPreferencesRef.current.enabled) {
       const fresh = next.filter((item) => !seenIdsRef.current.has(item.id)).reverse();
-      for (const item of fresh) {
-        seenIdsRef.current.add(item.id);
-        if (toastPreferences[category(item.type)]) presentToast(item, locale === 'en' ? 'en' : 'pt');
+      fresh.forEach((item) => seenIdsRef.current.add(item.id));
+      for (const item of fresh.slice(-3)) {
+        if (toastPreferencesRef.current[category(item.type)]) presentToast(item, localeRef.current === 'en' ? 'en' : 'pt');
       }
     } else {
       next.forEach((item) => seenIdsRef.current.add(item.id));
@@ -169,7 +174,7 @@ export function DashboardNotificationsProvider({ children }: { children: React.R
     setNotifications(next);
     setHasMore(next.length === 50);
     setUnreadCount(unreadResult.count ?? 0);
-  }, [userId, toastPreferences, locale]);
+  }, [userId]);
 
   useEffect(() => {
     if (!userId) return;
