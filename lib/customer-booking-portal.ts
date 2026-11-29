@@ -248,7 +248,7 @@ export async function linkCustomerAuthIdentity(
       email,
       is_current: true,
     });
-    if (error && error.code !== '23505') throw error;
+    if (error) throw error;
   }
 }
 
