@@ -279,6 +279,16 @@ assert.match(
 );
 assert.match(
   subscriptionApi,
+  /recentStripeAccountRecoveryChecks/,
+  'Legacy Stripe customer discovery should be throttled when no local subscription exists.',
+);
+assert.match(
+  subscriptionApi,
+  /syncFromStripe[\s\S]*getSubscriptionForBarbershop/,
+  'Legacy subscription recovery should reuse the Stripe response already fetched instead of retrieving it again.',
+);
+assert.match(
+  subscriptionApi,
   /subscription\?\.payment_method === 'MANUAL'/,
   'Manual subscriptions should keep their local expiry reconciliation path.',
 );
