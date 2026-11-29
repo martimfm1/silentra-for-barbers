@@ -78,6 +78,50 @@ export const en = {
     setupPublicPage: 'Activate the public page',
     setupNextStep: 'Complete the next step to start accepting bookings.',
     growthEyebrow: 'Next growth step',
+    growthPanelTitle: 'Recommendations for your barbershop',
+    growthPanelDescription:
+      '{count} recommendations tailored to your activity and business growth.',
+    growthOpportunities: 'opportunities',
+    growthCompleteAction: 'Mark as done',
+    growthCompleting: 'Saving…',
+    growthCompleteSuccess: 'Recommendation completed.',
+    growthCompleteFailed: 'Could not save this recommendation. Please try again.',
+    growthOnlineBookingTitle: 'Start accepting online bookings',
+    growthOnlineBookingDescription:
+      'Your public page is already reachable. Enable online bookings so customers can choose a time without contacting you first.',
+    growthOnlineBookingAction: 'Enable bookings',
+    growthReminderTitle: 'Prepare customers for upcoming bookings',
+    growthReminderDescription:
+      '{count} upcoming bookings are on your calendar. Enable automatic reminders to notify customers before their visit.',
+    growthReminderAction: 'Enable reminders',
+    growthReviewsTitle: 'Complete your customer contact details',
+    growthReviewsDescription:
+      '{count} customers with bookings do not have an email saved. Add contact details so they can receive review requests after future visits.',
+    growthReviewsAction: 'Update customers',
+    growthServicesTitle: 'Give customers more choice',
+    growthServicesDescription:
+      'You have completed {count} appointments and currently offer one active service. Add options for different customer needs.',
+    growthServicesAction: 'Manage services',
+    growthAutoConfirmTitle: 'Reduce repetitive calendar work',
+    growthAutoConfirmDescription:
+      'With {count} completed appointments, automatic confirmation can save you steps on every new booking.',
+    growthAutoConfirmAction: 'Configure confirmations',
+    growthMarketplaceTitle: 'Grow your directory presence',
+    growthMarketplaceDescription:
+      'Your public page is already receiving bookings. Make your barbershop visible in the directory to reach new customers.',
+    growthMarketplaceAction: 'Manage visibility',
+    growthShareTitle: 'Share your page and reach more customers',
+    growthShareDescription:
+      'Your page is active and you have received your first bookings. Share the link on social media and with your customers.',
+    growthShareAction: 'Copy link',
+    growthShareOpen: 'View page',
+    growthShareCopied: 'Public page link copied.',
+    growthShareCopyFailed:
+      'Could not copy the link. Check your browser permissions.',
+    growthTeamTitle: 'Prepare your team for demand',
+    growthTeamDescription:
+      'You received {count} bookings this month with a small team. Consider adding another professional to increase availability.',
+    growthTeamAction: 'Manage team',
     growthReminderTitle: 'Prepare customers for upcoming bookings',
     growthReminderDescription:
       '{count} upcoming bookings are on your calendar. Enable automatic reminders to notify customers before their visit.',
