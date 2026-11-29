@@ -56,12 +56,12 @@ function MapBoundsController({
 
     if (points.length === 0) return;
     if (points.length === 1) {
-      map.setView(points[0], userLocation ? 14 : 13, { animate: true });
+      map.setView(points[0], userLocation ? 14 : 13, { animate: false });
       return;
     }
 
     const bounds = L.latLngBounds(points);
-    map.fitBounds(bounds, { padding: [48, 48], maxZoom: 15, animate: true });
+    map.fitBounds(bounds, { padding: [48, 48], maxZoom: 15, animate: false });
   }, [shops, userLocation, map]);
 
   return null;
@@ -137,6 +137,9 @@ export default function MapInner({
           center={defaultCenter}
           zoom={12}
           scrollWheelZoom
+          zoomAnimation={false}
+          fadeAnimation={false}
+          markerZoomAnimation={false}
           keyboard
           attributionControl={false}
           className="h-full w-full rounded-3xl"
