@@ -16,6 +16,19 @@ async function collectDashboardPages(directory) {
   );
   return nested.flat();
 }
+async function collectDashboardUiFiles(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const nested = await Promise.all(
+    entries.map(async (entry) => {
+      const filePath = directory + '/' + entry.name;
+      if (entry.isDirectory()) return collectDashboardUiFiles(filePath);
+      return entry.isFile() && /\\.(tsx|jsx)$/.test(entry.name)
+        ? [filePath]
+        : [];
+    }),
+  );
+  return nested.flat();
+}
 const [
   agendaLayoutSettings,
   publicProfileSettingsCard,
@@ -67,6 +80,12 @@ const [managementPageHeader, billingPage] = await Promise.all([
 const dashboardRoutePaths = await collectDashboardPages('app/dashboard');
 const dashboardRouteSources = await Promise.all(
   dashboardRoutePaths.map((file) => read(file)),
+);
+const dashboardUiPaths = await collectDashboardUiFiles('app/dashboard');
+const dashboardUiSources = await Promise.all(
+  dashboardUiPaths
+    .filter((file) => file !== 'app/dashboard/dashboard-content.tsx')
+    .map((file) => read(file)),
 );
 const weeklyScheduleSettings = await read('components/dashboard/weekly-schedule-settings.tsx');
 
@@ -266,10 +285,11 @@ assert.match(managementPageHeader, /actions \? \(/);
 assert.match(billingPage, /ManagementPageHeader/);
 assert.match(billingPage, /billingPage\.settings/);
 
-// DashboardContent owns the only main landmark for every dashboard route.
+// DashboardContent owns the only main landmark. Route pages and their UI modules must not nest another one.
 assert.ok(dashboardRoutePaths.length >= 30, 'Expected all dashboard routes to be covered.');
-for (const source of dashboardRouteSources) {
-  assert.doesNotMatch(source, /<main\b/, 'Dashboard routes must use the shared main landmark.');
+assert.ok(dashboardUiPaths.length >= 80, 'Expected a full dashboard UI source audit.');
+for (const source of dashboardUiSources) {
+  assert.doesNotMatch(source, /<main\b/, 'Dashboard UI modules must use the shared main landmark.');
 }
 // Shared-header pages must not add another fixed top offset inside the dashboard content.
 for (const file of [
