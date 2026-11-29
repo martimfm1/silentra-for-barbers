@@ -1,6 +1,6 @@
 import { withApiObservability } from '@/lib/observability/api';
+import { getCurrentUser } from '@/lib/auth';
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getStripeClient } from '@/lib/stripe/server';
 import { BarbershopStripeService } from '@/services/billing/barbershop-stripe.service';
@@ -77,14 +77,9 @@ async function reconcileSubscriptionWithThrottle(
 
 async function GET__unobserved(request: Request) {
   try {
-    const supabase = await createClient();
-    const { data: claimsData, error: authError } =
-      await supabase.auth.getClaims();
-    const claims = authError ? null : claimsData?.claims;
-    const userId =
-      typeof claims?.sub === 'string' ? claims.sub : null;
-    const claimEmail =
-      typeof claims?.email === 'string' ? claims.email : null;
+    const user = await getCurrentUser(request);
+    const userId = user?.id ?? null;
+    const claimEmail = user?.email ?? null;
     if (!userId)
       return NextResponse.json(
         { error: 'Unauthorized' },
