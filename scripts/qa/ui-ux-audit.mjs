@@ -22,7 +22,7 @@ async function collectDashboardUiFiles(directory) {
     entries.map(async (entry) => {
       const filePath = directory + '/' + entry.name;
       if (entry.isDirectory()) return collectDashboardUiFiles(filePath);
-      return entry.isFile() && /\\.(tsx|jsx)$/.test(entry.name)
+      return entry.isFile() && /\.(tsx|jsx)$/.test(entry.name)
         ? [filePath]
         : [];
     }),
