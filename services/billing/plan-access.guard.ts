@@ -29,11 +29,21 @@ export async function getAccessPlanForRequest(
     const user = await getCurrentUser(request);
     userId = user?.id ?? null;
   } else {
+    const supabase = await createClient();
     const {
       data: { user },
       error,
-    } = await (await createClient()).auth.getUser();
-    if (!error && user) userId = user.id;
+    } = await supabase.auth.getUser();
+    if (!error && user) {
+      const { data: assurance, error: assuranceError } =
+        await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (
+        !assuranceError &&
+        !(assurance.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2')
+      ) {
+        userId = user.id;
+      }
+    }
   }
 
   if (!userId) return { ok: false, status: 401 };
