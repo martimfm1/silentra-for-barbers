@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowRight, Check, Crown, Loader2, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
+import { createClient } from '@/lib/supabase/client';
 
 type PlanKey = 'free' | 'pro' | 'enterprise';
 
@@ -30,27 +31,49 @@ export function LocalizedPricingSection() {
   useEffect(() => {
     let active = true;
 
-    fetch('/api/stripe/subscription', { cache: 'no-store' })
-      .then(async (response) => {
-        if (response.status === 401) return null;
+    async function loadBillingContext() {
+      try {
+        // Public visitors do not need a billing lookup. Read the local session
+        // first so anonymous page views never invoke the authenticated API.
+        const supabase = createClient();
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        if (!active) return;
+        if (!session?.user) {
+          setBilling(null);
+          return;
+        }
+
+        const response = await fetch('/api/stripe/subscription', {
+          cache: 'no-store',
+        });
+        if (response.status === 401) {
+          setBilling(null);
+          return;
+        }
+
         const payload = await response.json().catch(() => null);
-        if (!response.ok || !payload) return null;
-        return {
+        if (!response.ok || !payload) {
+          setBilling(null);
+          return;
+        }
+
+        setBilling({
           plan: (payload.plan === 'pro' || payload.plan === 'enterprise'
             ? payload.plan
             : 'free') as PlanKey,
           isBillingOwner: payload.isBillingOwner === true,
-        } satisfies BillingContext;
-      })
-      .then((context) => {
-        if (active) setBilling(context);
-      })
-      .catch(() => {
+        });
+      } catch {
         if (active) setBilling(null);
-      })
-      .finally(() => {
+      } finally {
         if (active) setBillingLoading(false);
-      });
+      }
+    }
+
+    void loadBillingContext();
 
     return () => {
       active = false;
