@@ -124,10 +124,12 @@ const copy = {
 export function AccountSecuritySettings({
   locale,
   requireCurrentPassword = false,
+  emailConfirmationNextPath = '/email-confirmed',
   onSecurityChanged,
 }: {
   locale: Locale;
   requireCurrentPassword?: boolean;
+  emailConfirmationNextPath?: string;
   onSecurityChanged?: () => Promise<void>;
 }) {
   const t = copy[locale];
@@ -193,7 +195,7 @@ export function AccountSecuritySettings({
     try {
       const supabase = createClient();
       const callback = new URL('/api/auth/callback', window.location.origin);
-      callback.searchParams.set('next', '/email-confirmed');
+      callback.searchParams.set('next', emailConfirmationNextPath);
       const { error } = await supabase.auth.updateUser(
         { email: value },
         { emailRedirectTo: callback.toString() },
