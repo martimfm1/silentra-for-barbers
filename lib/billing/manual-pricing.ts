@@ -20,12 +20,22 @@ const ENV_PRICE_KEYS = {
   },
 } as const;
 
-const DEFAULT_MANUAL_PRICES: Partial<
-  Record<'pro' | 'enterprise', Partial<Record<ManualBillingInterval, number>>>
-> = {
-  pro: { month: 9.9 },
-  enterprise: { month: 29.9 },
+const DEFAULT_MANUAL_MONTHLY_PRICES: Record<'pro' | 'enterprise', number> = {
+  pro: 9.9,
+  enterprise: 29.9,
 };
+
+function defaultManualPrice(
+  plan: 'pro' | 'enterprise',
+  interval: ManualBillingInterval,
+): number {
+  const monthly =
+    resolveEnvironmentPrice(plan, 'month') ??
+    DEFAULT_MANUAL_MONTHLY_PRICES[plan];
+
+  // Annual manual billing is paid upfront and covers 12 months.
+  return interval === 'year' ? Number((monthly * 12).toFixed(2)) : monthly;
+}
 
 function resolveEnvironmentPrice(
   plan: 'pro' | 'enterprise',
@@ -46,8 +56,8 @@ export function getManualPrice(
   interval: ManualBillingInterval = 'month',
 ): ManualPrice | null {
   const configured = resolveEnvironmentPrice(plan, interval);
-  const fallback = DEFAULT_MANUAL_PRICES[plan]?.[interval];
-  const unitAmount = configured ?? fallback ?? null;
+  const fallback = defaultManualPrice(plan, interval);
+  const unitAmount = configured ?? fallback;
   if (unitAmount === null) return null;
 
   return {
