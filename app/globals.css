@@ -631,6 +631,21 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
     max-height: calc(100dvh - 2rem);
   }
 }
+[data-sonner-toast].silentra-notification-toast {
+  border-color: rgb(255 255 255 / 0.11) !important;
+  background:
+    linear-gradient(145deg, rgb(39 39 42 / 0.97), rgb(24 24 27 / 0.96)) !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.055),
+    0 18px 48px rgb(0 0 0 / 0.32) !important;
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+}
+[data-sonner-toast].silentra-notification-toast [data-icon] {
+  width: 2.4rem;
+  height: 2.4rem;
+  background: rgb(255 255 255 / 0.025);
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -25,54 +25,78 @@ function DashboardRealtimeBridge() {
     if (loading || !barbershopId) return;
 
     let disposed = false;
+    let realtimeConnected = false;
     let refreshTimer: ReturnType<typeof setTimeout> | null = null;
     const publishRealtimeStatus = (state: 'connecting' | 'connected' | 'reconnecting' | 'offline') => {
-      window.dispatchEvent(
-        new CustomEvent('silentra:realtime-status', { detail: { state } }),
-      );
+      window.dispatchEvent(new CustomEvent('silentra:realtime-status', { detail: { state } }));
     };
-    publishRealtimeStatus('connecting');
-
     const scheduleAgendaRefresh = () => {
       if (disposed) return;
       if (refreshTimer) clearTimeout(refreshTimer);
       refreshTimer = setTimeout(() => {
-        window.dispatchEvent(new Event('silentra:appointments-updated'));
-      }, 120);
+        refreshTimer = null;
+        if (!disposed) window.dispatchEvent(new Event('silentra:appointments-updated'));
+      }, 160);
     };
+
+    publishRealtimeStatus(navigator.onLine ? 'connecting' : 'offline');
     const subscription = subscribeToBarbershopAppointmentChanges({
       barbershopId,
       onEvent: scheduleAgendaRefresh,
       onStatus: (status, error) => {
         if (disposed) return;
         if (status === 'SUBSCRIBED') {
+          realtimeConnected = true;
           publishRealtimeStatus('connected');
-          // A fresh subscription also covers reconnects. Refetch the source of
-          // truth so events missed while offline cannot leave stale UI behind.
+          // Refetch after every join/rejoin: events sent while disconnected are not replayed.
           scheduleAgendaRefresh();
           return;
         }
-        if (status === 'CLOSED') publishRealtimeStatus('offline');
-        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-          publishRealtimeStatus('reconnecting');
+        if (status === 'CLOSED') {
+          realtimeConnected = false;
+          publishRealtimeStatus(navigator.onLine ? 'reconnecting' : 'offline');
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          realtimeConnected = false;
+          publishRealtimeStatus(navigator.onLine ? 'reconnecting' : 'offline');
         }
-        if (
-          error ||
-          status === 'CHANNEL_ERROR' ||
-          status === 'TIMED_OUT' ||
-          status === 'CLOSED'
-        ) {
-          console.warn('[DASHBOARD_REALTIME_STATUS]', {
-            status,
-            message: error?.message,
-          });
+        if (error || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          console.warn('[DASHBOARD_REALTIME_STATUS]', { status, message: error?.message });
         }
       },
     });
 
+    // Realtime reconnects automatically. This low-frequency fallback only runs while
+    // the socket is unavailable, and only while the dashboard tab is visible.
+    const fallbackSync = window.setInterval(() => {
+      if (!disposed && !realtimeConnected && navigator.onLine && document.visibilityState === 'visible') {
+        scheduleAgendaRefresh();
+      }
+    }, 20000);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') scheduleAgendaRefresh();
+    };
+    const handleOnline = () => {
+      realtimeConnected = false;
+      publishRealtimeStatus('reconnecting');
+      scheduleAgendaRefresh();
+    };
+    const handleOffline = () => {
+      realtimeConnected = false;
+      publishRealtimeStatus('offline');
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
     return () => {
       disposed = true;
       if (refreshTimer) clearTimeout(refreshTimer);
+      window.clearInterval(fallbackSync);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
       void subscription.unsubscribe();
     };
   }, [barbershopId, loading]);

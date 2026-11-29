@@ -135,7 +135,7 @@ export default function AgendaPage() {
       if (requestId !== requestSequenceRef.current) return;
       console.error('[Agenda Sync Error]:', error);
       setAgendaLoadError(t('agenda.loadingError'));
-      toast.error(t('agenda.loadingError'));
+      if (!options?.silent) toast.error(t('agenda.loadingError'));
     } finally {
       if (requestId === requestSequenceRef.current) setLoadingInitial(false);
     }
