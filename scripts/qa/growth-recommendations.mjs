@@ -5,7 +5,7 @@ const read = (path) => readFileSync(path, 'utf8');
 const dashboard = read('app/dashboard/page.tsx');
 const api = read('app/api/dashboard/growth-recommendations/route.ts');
 const migration = read(
-  'supabase/migrations/20261129211500_growth_recommendation_completion.sql',
+  'supabase/migrations/20261129215715_growth_recommendation_completion.sql',
 );
 const pt = read('app/locales/pt.ts');
 const en = read('app/locales/en.ts');
