@@ -1,0 +1,48 @@
+# Silentra Realtime architecture
+
+## Audit snapshot
+
+Repository reviewed against `main` on 2026-11-29.
+
+- Supabase Realtime is enabled in the local Supabase configuration (`supabase/config.toml`).
+- The application already depends on `@supabase/supabase-js` `^2.107.0` and creates a singleton browser client in `lib/supabase/client.ts`.
+- No application-level Realtime channel subscriptions or Broadcast handlers were found in the repository search at audit time.
+- The dashboard agenda loads appointments through `appointmentService.getAll(barbershopId)` and refreshes through the local `silentra:appointments-updated` browser event.
+- Manual dashboard appointment creation uses the authenticated browser Supabase client. Public booking is handled through `app/api/bookings/route.ts` and server-side privileged database operations. Staff cancel, reschedule and complete operations have dedicated API routes.
+- Appointment rows are tenant-scoped. Existing migrations define `public.has_barbershop_permission(uuid, text[])` and use it in appointment RLS policies.
+- The existing notification modules are delivery providers (email, SMS and web push). The dashboard shell/sidebar inspected during this audit does not expose a persistent in-app notification inbox. Therefore, the Realtime notification phase must first decide whether to add an inbox or limit the initial scope to updating existing push/delivery state; it must not assume a notifications table already exists.
+- Appointment creation, updates and cancellations have several entry points. Database-originated invalidation events are preferable to publishing from individual UI handlers, because they cover both browser writes and server-side writes.
+
+## Decisions
+
+1. PostgreSQL remains the source of truth. Realtime events are invalidation hints; clients refetch authorized data after receiving them.
+2. Use private Broadcast channels for staff dashboard updates, with topics following `barbershop:<uuid>:appointments`.
+3. Never broadcast full appointment rows. Appointment records can contain customer names, phone numbers, emails and other private data. Broadcast only `appointmentId`, `operation` and `occurredAt`.
+4. The tenant ID in a topic is not authorization. Private-channel access must be enforced by RLS on `realtime.messages`, using the authenticated user's actual tenant membership and agenda permission.
+5. Public booking availability needs a separate design. Do not expose appointment IDs, customer data, or raw appointment changes to anonymous subscribers. A public event should only invalidate/reload the shop's availability.
+6. Do not add a generic in-app notification inbox as part of the transport layer. Audit the product requirement and persistence model first.
+7. Do not introduce Presence, chat, a custom WebSocket server, or real-time analytics in this initiative.
+
+## Current implementation in this branch
+
+- `lib/realtime/topics.ts` validates tenant IDs and centralizes the staff appointments topic.
+- `lib/realtime/appointments.ts` provides a private Broadcast subscription helper and validates the minimal event contract.
+- The helper is deliberately not wired into the UI yet. It must not be used until the matching private-channel RLS policy and database broadcaster migration are reviewed, tested and deployed together.
+
+## Next implementation steps
+
+1. Add and test the private-channel RLS policy for staff appointment topics.
+2. Add a database trigger that emits only the minimal invalidation payload after appointment writes. Review function privileges and trigger behavior for both authenticated writes and service-role writes.
+3. Subscribe the dashboard agenda and refetch through its existing data service.
+4. Design a privacy-safe public availability invalidation topic and subscribe the public booking flow.
+5. Audit the existing push notification UX and decide whether an in-app notification inbox is actually required.
+6. Add reconnect/resync behavior and automated tenant-isolation tests before production rollout.
+
+## Supabase documentation checked
+
+- [Broadcast](https://supabase.com/docs/guides/realtime/broadcast)
+- [Realtime Authorization](https://supabase.com/docs/guides/realtime/authorization)
+- [Subscribing to Database Changes](https://supabase.com/docs/guides/realtime/subscribing-to-database-changes)
+- [Using Realtime with Next.js](https://supabase.com/docs/guides/realtime/realtime-with-nextjs)
+
+Supabase currently recommends Broadcast over Postgres Changes for scalability and security. Private channels require authorization policies on `realtime.messages`; the project setting that allows public channel access must also be considered during rollout.
