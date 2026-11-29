@@ -13,7 +13,9 @@ function sanitizeMfaDestination(value: string | undefined): string {
     const target = new URL(value, 'https://silentra.invalid');
     if (
       target.origin !== 'https://silentra.invalid' ||
-      (target.pathname !== '/dashboard' && !target.pathname.startsWith('/dashboard/'))
+      (target.pathname !== '/dashboard' &&
+        !target.pathname.startsWith('/dashboard/') &&
+        target.pathname !== '/my-bookings')
     ) {
       return '/dashboard';
     }
