@@ -15,6 +15,11 @@ assert.match(homepage, /wa\.me\/351963671355/);
 assert.match(homepage, /whatsappLabel/);
 assert.match(homepage, /noopener noreferrer/);
 assert.match(homepage, /up to 5 barbers/);
+assert.match(homepage, /Passa menos tempo a responder a mensagens/);
+assert.match(homepage, /Aniversários automáticos no Pro/);
+assert.match(homepage, /Os lembretes são enviados por WhatsApp ou SMS/);
+assert.match(homepage, /Não anunciamos lembretes por WhatsApp ou SMS/);
+assert.match(homepage, /Exemplo visual/);
 assert.doesNotMatch(homepage, /Marketplace de barbearias/);
 assert.doesNotMatch(homepage, /Barbershop marketplace/);
 
