@@ -59,7 +59,7 @@ export function LocalizedHomepage() {
         bookingFlow: 'O cliente escolhe. Tu recebes a marcação.',
         customerTitle: 'Menos mensagens. Mais tempo para cortar.',
         customerText:
-          'Partilha o teu link ou QR code na bio, no balcão ou no WhatsApp. O cliente escolhe o serviço e o horário e faz a marcação sem criar conta. Tu deixas de interromper o trabalho para combinar cada hora.
+          'Partilha o teu link ou QR code na bio, no balcão ou no WhatsApp. O cliente escolhe o serviço e o horário e faz a marcação sem criar conta. Tu deixas de interromper o trabalho para combinar cada hora.',
         explore: 'Criar a minha barbearia',
         customerItems: [
           'Link de reserva próprio',
