@@ -78,22 +78,50 @@ export const pt = {
     setupNextStep:
       'Só falta completar o próximo passo para começares a aceitar marcações.',
     growthEyebrow: 'Próximo passo de crescimento',
+    growthPanelTitle: 'Recomendações para a tua barbearia',
+    growthPanelDescription:
+      '{count} recomendações ajustadas à atividade e à evolução do teu negócio.',
+    growthOpportunities: 'oportunidades',
+    growthCompleteAction: 'Concluir',
+    growthCompleting: 'A guardar…',
+    growthCompleteSuccess: 'Recomendação concluída.',
+    growthCompleteFailed: 'Não foi possível guardar a recomendação. Tenta novamente.',
+    growthOnlineBookingTitle: 'Começa a aceitar marcações online',
+    growthOnlineBookingDescription:
+      'A tua página pública já está acessível. Ativa as marcações online para os clientes escolherem um horário sem te contactar primeiro.',
+    growthOnlineBookingAction: 'Ativar marcações',
     growthReminderTitle: 'Prepara os clientes para as próximas marcações',
     growthReminderDescription:
       '{count} marcações futuras estão na agenda. Ativa os lembretes automáticos para avisar os clientes antes do atendimento.',
     growthReminderAction: 'Ativar lembretes',
-    growthReviewsTitle: 'Não percas futuros pedidos de avaliação',
+    growthReviewsTitle: 'Completa os contactos dos teus clientes',
     growthReviewsDescription:
-      '{count} clientes com marcações ainda não têm email na ficha. Completa os contactos para poderem receber pedidos de avaliação após os próximos atendimentos.',
+      '{count} clientes com marcações ainda não têm email na ficha. Adiciona os contactos para poderem receber pedidos de avaliação após os próximos atendimentos.',
     growthReviewsAction: 'Atualizar clientes',
-    growthShareTitle: 'A tua página pública pode trazer mais marcações',
+    growthServicesTitle: 'Dá mais escolha aos teus clientes',
+    growthServicesDescription:
+      'Já concluíste {count} atendimentos e tens apenas um serviço ativo. Acrescenta opções para responder a diferentes necessidades.',
+    growthServicesAction: 'Gerir serviços',
+    growthAutoConfirmTitle: 'Reduz tarefas repetitivas na agenda',
+    growthAutoConfirmDescription:
+      'Com {count} atendimentos concluídos, a confirmação automática pode poupar-te passos em cada nova marcação.',
+    growthAutoConfirmAction: 'Configurar confirmações',
+    growthMarketplaceTitle: 'Aumenta a tua presença no diretório',
+    growthMarketplaceDescription:
+      'A tua página já recebe marcações. Torna a barbearia visível no diretório para chegares a pessoas que ainda não te conhecem.',
+    growthMarketplaceAction: 'Gerir visibilidade',
+    growthShareTitle: 'Partilha a tua página e chega a mais clientes',
     growthShareDescription:
-      'A página está ativa e já tens as primeiras marcações. Partilha o link para chegar a mais clientes.',
+      'A página está ativa e já recebeste as primeiras marcações. Partilha o link nas redes sociais e junto dos teus clientes.',
     growthShareAction: 'Copiar link',
     growthShareOpen: 'Ver página',
     growthShareCopied: 'Link da página pública copiado.',
     growthShareCopyFailed:
       'Não foi possível copiar o link. Verifica as permissões do navegador.',
+    growthTeamTitle: 'Prepara a equipa para a procura',
+    growthTeamDescription:
+      'Registaste {count} marcações este mês com uma equipa reduzida. Considera adicionar outro profissional para aumentar a disponibilidade.',
+    growthTeamAction: 'Gerir equipa',
     quickActions: 'Ações rápidas',
     nextAppointment: 'Próxima marcação',
     service: 'Serviço',

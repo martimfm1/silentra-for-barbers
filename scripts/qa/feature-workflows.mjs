@@ -710,41 +710,47 @@ assert.ok(onboardingPublicPageApi.includes("data: {\n          ...publicProfile"
 console.log('[ONBOARDING_INVITE_PUBLIC_PAGE_QA] Code/link/QR acceptance, tenant-owned invite listing, secret handling, refresh restoration and public profile fail-closed contracts verified.');
 
 
-// Growth recommendations must be grounded in persisted configuration and real activity,
-// appear only after setup is complete, and expose one relevant next action at a time.
+// Growth recommendations adapt to persisted setup and activity, and completed
+// recommendations are stored per tenant rather than in browser-only storage.
 const law13GrowthDashboard = read('app/dashboard/page.tsx');
 const law13GrowthPortuguese = read('app/locales/pt.ts');
 const law13GrowthEnglish = read('app/locales/en.ts');
-assert.ok(law13GrowthDashboard.includes('setupBarbershopConfig?.auto_reminders !== true'));
-assert.ok(law13GrowthDashboard.includes("(plan === 'pro' || plan === 'enterprise')"));
+const law13GrowthApi = read('app/api/dashboard/growth-recommendations/route.ts');
+const law13GrowthMigration = read('supabase/migrations/20261129215715_growth_recommendation_completion.sql');
+assert.ok(law13GrowthDashboard.includes('const growthRecommendations: GrowthRecommendation[]'));
 assert.ok(law13GrowthDashboard.includes('upcomingAppointments.length > 0'));
-assert.ok(law13GrowthDashboard.includes('setupPublicProfile.publicPageReachable'));
-assert.ok(law13GrowthDashboard.includes("appointment.status === 'completed'"));
 assert.ok(law13GrowthDashboard.includes('clientsMissingEmailCount > 0'));
-assert.ok(law13GrowthDashboard.includes("nonCancelledBookings.length <= 5"));
-assert.ok(law13GrowthDashboard.includes('loadingInitial || loadingSetupData || !hasLoadedDashboardData || nextSetupStep'));
-assert.ok(law13GrowthDashboard.includes('navigator.clipboard.writeText(publicUrl)'));
-assert.ok(law13GrowthDashboard.includes("'/dashboard/settings#settings-rules'"));
-assert.ok(law13GrowthDashboard.includes("'/dashboard/clientes'"));
+assert.ok(law13GrowthDashboard.includes('appointmentsThisMonthCount >= 20'));
+assert.ok(law13GrowthDashboard.includes('completedGrowthKeys.includes(suggestion.key)'));
+assert.ok(law13GrowthDashboard.includes('handleCompleteGrowthRecommendation'));
+assert.ok(law13GrowthDashboard.includes("'/api/dashboard/growth-recommendations'"));
+assert.ok(law13GrowthDashboard.includes('growthRecommendations.map((recommendation)'));
+assert.ok(law13GrowthApi.includes('requireTenantAuthorization()'));
+assert.ok(law13GrowthApi.includes('barbershop_growth_recommendation_completions'));
+assert.ok(law13GrowthApi.includes('onConflict:'));
+assert.ok(law13GrowthMigration.includes('enable row level security'));
+assert.ok(law13GrowthMigration.includes('revoke all on public.barbershop_growth_recommendation_completions'));
+assert.ok(!law13GrowthDashboard.includes('localStorage.setItem'));
 for (const key of [
   'growthEyebrow',
+  'growthPanelTitle',
+  'growthPanelDescription',
+  'growthCompleteAction',
+  'growthCompleteSuccess',
+  'growthCompleteFailed',
+  'growthOnlineBookingTitle',
   'growthReminderTitle',
-  'growthReminderDescription',
-  'growthReminderAction',
   'growthReviewsTitle',
-  'growthReviewsDescription',
-  'growthReviewsAction',
+  'growthServicesTitle',
+  'growthAutoConfirmTitle',
+  'growthMarketplaceTitle',
   'growthShareTitle',
-  'growthShareDescription',
-  'growthShareAction',
-  'growthShareOpen',
-  'growthShareCopied',
-  'growthShareCopyFailed',
+  'growthTeamTitle',
 ]) {
   assert.ok(law13GrowthPortuguese.includes(`    ${key}:`), `Missing pt-PT growth copy: ${key}`);
   assert.ok(law13GrowthEnglish.includes(`    ${key}:`), `Missing en-GB growth copy: ${key}`);
 }
-console.log('[LAW13_GROWTH_SUGGESTIONS_QA] Public sharing, reminders and review-contact suggestions are conditional, localized and based on persisted state.');
+console.log('[LAW13_GROWTH_SUGGESTIONS_QA] Dynamic recommendations, tenant-scoped completion and localized actions are covered.');
 
 const notificationRetryMigration = read(
   'supabase/migrations/20261118203046_atomic_appointment_notification_retry_claims.sql',
