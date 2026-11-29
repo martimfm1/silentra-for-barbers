@@ -8,6 +8,7 @@ export type DashboardNotificationRealtimeEvent = {
   type: string;
   entityId: string | null;
   createdAt: string;
+  readAt?: string | null;
 };
 
 type SubscribeOptions = {
@@ -31,7 +32,10 @@ function isNotificationEvent(
     (payload.entityId === null ||
       (typeof payload.entityId === 'string' && UUID_PATTERN.test(payload.entityId))) &&
     typeof payload.createdAt === 'string' &&
-    Number.isFinite(Date.parse(payload.createdAt))
+    Number.isFinite(Date.parse(payload.createdAt)) &&
+    (payload.readAt === undefined ||
+      payload.readAt === null ||
+      (typeof payload.readAt === 'string' && Number.isFinite(Date.parse(payload.readAt))))
   );
 }
 
@@ -53,6 +57,10 @@ export function subscribeToDashboardNotifications({
       config: { private: true },
     })
     .on('broadcast', { event: 'notification.created' }, (message) => {
+      if (!isNotificationEvent(message.payload)) return;
+      onEvent(message.payload);
+    })
+    .on('broadcast', { event: 'notification.read' }, (message) => {
       if (!isNotificationEvent(message.payload)) return;
       onEvent(message.payload);
     })
