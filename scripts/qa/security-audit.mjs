@@ -732,6 +732,91 @@ const routeSecurityChecks = [
     label: 'Checkout Session ownership binding',
   },
   {
+    file: 'lib/auth.ts',
+    markers: [
+      'createAdminClient().auth.admin.mfa.listFactors({ userId: user.id })',
+      "factor.status === 'verified'",
+      "claimsResult.data?.claims?.aal !== 'aal2'",
+      'supabase.auth.mfa.getAuthenticatorAssuranceLevel()',
+      "assurance.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2'",
+    ],
+    label: 'Bearer and cookie auth reject MFA-enabled sessions until AAL2 is verified',
+  },
+  {
+    file: 'lib/security/tenant-guard.ts',
+    markers: [
+      'supabase.auth.mfa.getAuthenticatorAssuranceLevel()',
+      "'MFA_ASSURANCE_CHECK_FAILED'",
+      "'MFA_REQUIRED'",
+      'if (options.allowPublicTenant)',
+    ],
+    label: 'Authenticated tenant guard requires MFA while preserving explicit public-tenant mode',
+  },
+  {
+    file: 'services/billing/api-guard.ts',
+    markers: [
+      'supabase.auth.mfa.getAuthenticatorAssuranceLevel()',
+      "code: 'MFA_REQUIRED'",
+    ],
+    label: 'Plan feature API guard requires MFA assurance',
+  },
+  {
+    file: 'lib/internal/platform-admin.ts',
+    markers: [
+      'supabase.auth.mfa.getAuthenticatorAssuranceLevel()',
+      "assurance.currentLevel !== 'aal2'",
+    ],
+    label: 'Platform admin context requires MFA assurance',
+  },
+  {
+    file: 'services/billing/plan-access.guard.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'supabase.auth.mfa.getAuthenticatorAssuranceLevel()',
+      "assurance.currentLevel !== 'aal2'",
+    ],
+    label: 'Shared plan/module guard enforces MFA for request and cookie sessions',
+  },
+  {
+    file: 'lib/supabase/proxy.ts',
+    markers: [
+      'exactMfaProtectedApiRoutes',
+      'mfaProtectedApiPrefixes',
+      'isMfaProtectedApi',
+      "code: 'MFA_REQUIRED'",
+      "code: 'MFA_CHECK_FAILED'",
+    ],
+    label: 'Cookie-auth private API routes require AAL2 without blanket-blocking public routes',
+  },
+  {
+    file: 'proxy.ts',
+    markers: [
+      "'/api/billing/:path*'",
+      "'/api/team/:path*'",
+      "'/api/appointments/:path*'",
+      "'/api/stripe/cancel'",
+      "'/api/onboarding/join'",
+    ],
+    label: 'Private API matcher explicitly excludes broad public API and webhook namespaces',
+  },
+  {
+    file: 'supabase/migrations/20261129234000_enforce_mfa_assurance_for_authenticated_rls.sql',
+    markers: [
+      'private.current_session_meets_mfa_assurance()',
+      'SECURITY DEFINER',
+      "SET search_path = ''",
+      "factor.status::text = 'verified'",
+      "auth.jwt() ->> 'aal', '') = 'aal2'",
+      'AS RESTRICTIVE',
+      'TO authenticated',
+      "'public'",
+      "'appointments'",
+      "'users'",
+      "'subscriptions'",
+    ],
+    label: 'RLS enforces AAL2 for verified MFA factors only and preserves existing access for other users',
+  },
+  {
     file: 'lib/security/public-rate-limit.ts',
     markers: ['isIP(real)', 'filter((value) => isIP(value))', '.at(-1)'],
     label: 'Spoof-resistant client IP rate limiting',
