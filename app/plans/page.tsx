@@ -57,6 +57,10 @@ const faqs = [
     'O método disponível é indicado antes de confirmares. No modo manual, recebes as instruções ou o link de pagamento depois de o pedido ser analisado; quando a Stripe está ativa, o pagamento é concluído no checkout seguro.',
   ],
   [
+    'Como funciona a subscrição anual no modo manual?',
+    'O valor anual é pago antecipadamente. Após a confirmação do pagamento, o plano fica ativo durante 12 meses. Não há cobranças nem renovação automáticas; a renovação é tratada através de um novo pedido manual.',
+  ],
+  [
     'O Enterprise inclui uma landing page e domínio?',
     'Sim. A subscrição Enterprise inclui a landing page e um endereço público no domínio barbers.silentra.me. Se também quiseres um site próprio personalizado, a ativação custa 50 € uma única vez, sem mensalidade adicional. A Silentra confirma o nome e publica depois da aprovação e confirmação do pagamento.',
   ],
@@ -98,6 +102,10 @@ const englishFaqs = [
   [
     'How are payments handled?',
     'The available payment method is shown before you confirm. With manual billing, Silentra reviews your request and sends payment instructions or a link; when Stripe is enabled, payment is completed in secure checkout.',
+  ],
+  [
+    'How does annual billing work in manual mode?',
+    'The annual amount is paid upfront. After payment confirmation, the plan stays active for 12 months. There are no automatic charges or renewals; renewal is handled through a new manual request.',
   ],
   [
     'Does Enterprise include a landing page and domain?',
