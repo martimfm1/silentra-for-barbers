@@ -1,4 +1,6 @@
+import { createHash, randomBytes } from 'node:crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { sendBookingReviewRequestEmail } from '@/lib/brevo/review-email';
 import { sendBrevoEmail } from '@/lib/email/brevo';
 import { dispatchMarketingEvent } from '@/lib/marketing/dispatcher';
 import { isReviewRequestContent } from '@/lib/reviews/is-review-request';
@@ -69,11 +71,12 @@ export async function dispatchAppointmentAutomations(
     if (clientId) {
       const { data: client } = await admin
         .from('users')
-        .select('name_complete')
+        .select('name_complete,email')
         .eq('id', clientId)
         .eq('barbershop_id', event.barbershopId)
         .maybeSingle();
       name = name || client?.name_complete?.trim() || 'Cliente';
+      email = email || client?.email?.trim().toLowerCase() || '';
     } else {
       const { data: appointment } = await admin
         .from('appointments')
@@ -89,6 +92,83 @@ export async function dispatchAppointmentAutomations(
     let hadFailure = false;
 
     name = name || 'Cliente';
+
+    // Automatic completion must use the same single-use review invitation flow
+    // as manual completion. Review campaigns/rules are intentionally skipped below.
+    if (trigger === 'booking_completed' && email) {
+      const [{ data: appointment }, { data: reviewShop }] = await Promise.all([
+        admin
+          .from('appointments')
+          .select('manual_email,manual_name,services(name)')
+          .eq('id', event.appointmentId)
+          .eq('barbershop_id', event.barbershopId)
+          .maybeSingle(),
+        admin
+          .from('shops')
+          .select('id,slug,name')
+          .eq('barbershop_id', event.barbershopId)
+          .eq('is_active', true)
+          .limit(1)
+          .maybeSingle(),
+      ]);
+
+      email = email || appointment?.manual_email?.trim().toLowerCase() || '';
+      name = name || appointment?.manual_name?.trim() || 'Cliente';
+      const serviceRelation = Array.isArray(appointment?.services)
+        ? appointment.services[0]
+        : appointment?.services;
+
+      if (email && reviewShop?.id && reviewShop.slug) {
+        const { data: existingToken, error: existingTokenError } = await admin
+          .from('review_submission_tokens')
+          .select('id')
+          .eq('appointment_id', event.appointmentId)
+          .limit(1)
+          .maybeSingle();
+        if (existingTokenError) throw existingTokenError;
+
+        if (!existingToken) {
+          const rawToken = randomBytes(32).toString('base64url');
+          const tokenHash = createHash('sha256').update(rawToken).digest('hex');
+          const { error: tokenError } = await admin
+            .from('review_submission_tokens')
+            .insert({
+              appointment_id: event.appointmentId,
+              shop_id: reviewShop.id,
+              token_hash: tokenHash,
+              expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+            });
+          if (tokenError) throw tokenError;
+
+          const siteUrl =
+            process.env.NEXT_PUBLIC_SITE_URL?.replace(/\\/$/, '') ||
+            'https://barbers.silentra.me';
+          const reviewUrl = new URL(
+            `/barbershops/${encodeURIComponent(reviewShop.slug)}/review/claim`,
+            siteUrl,
+          );
+          reviewUrl.searchParams.set('token', rawToken);
+
+          const emailResult = await sendBookingReviewRequestEmail({
+            to: email,
+            clientName: name,
+            serviceName: event.serviceName || serviceRelation?.name || 'o teu atendimento',
+            barbershopName: reviewShop.name || shop?.name || 'a barbearia',
+            reviewUrl: reviewUrl.toString(),
+          });
+
+          if (!emailResult.success) {
+            // Let the outbox retry create a fresh invitation after transient failures.
+            const { error: cleanupError } = await admin
+              .from('review_submission_tokens')
+              .delete()
+              .eq('token_hash', tokenHash);
+            if (cleanupError) throw cleanupError;
+            throw new Error(emailResult.error || 'Failed to send booking review email');
+          }
+        }
+      }
+    }
 
     for (const rule of rules ?? []) {
       const action = Array.isArray(rule.actions)
