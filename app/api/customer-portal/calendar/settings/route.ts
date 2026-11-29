@@ -29,8 +29,10 @@ async function GET__unobserved(request: Request) {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from('customer_calendar_feeds')
-    .select('version,enabled')
+    .select('email,version,enabled,updated_at')
     .in('email', session.emails)
+    .order('updated_at', { ascending: false })
+    .limit(1)
     .maybeSingle();
 
   if (error) {
@@ -40,7 +42,7 @@ async function GET__unobserved(request: Request) {
 
   const enabled = data?.enabled === true;
   const token = enabled
-    ? createCustomerCalendarFeedToken(session.email, Number(data?.version ?? 1))
+    ? createCustomerCalendarFeedToken(data?.email ?? session.email, Number(data?.version ?? 1))
     : null;
 
   return NextResponse.json(
@@ -62,8 +64,10 @@ async function POST__unobserved(request: Request) {
   const admin = createAdminClient();
   const { data: current, error: readError } = await admin
     .from('customer_calendar_feeds')
-    .select('version')
+    .select('email,version,updated_at')
     .in('email', session.emails)
+    .order('updated_at', { ascending: false })
+    .limit(1)
     .maybeSingle();
 
   if (readError) {
@@ -71,13 +75,14 @@ async function POST__unobserved(request: Request) {
     return responseError('Não foi possível gerar o link do calendário.', 503);
   }
 
+  const feedEmail = current?.email ?? session.email;
   const version = Math.max(0, Number(current?.version ?? 0)) + 1;
-  const token = createCustomerCalendarFeedToken(session.email, version);
+  const token = createCustomerCalendarFeedToken(feedEmail, version);
   const { error: saveError } = await admin
     .from('customer_calendar_feeds')
     .upsert(
       {
-        email: session.email,
+        email: feedEmail,
         token_hash: hashPortalToken(token),
         version,
         enabled: true,
