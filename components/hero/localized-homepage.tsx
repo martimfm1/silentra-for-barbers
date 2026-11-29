@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { TrackedMarketingLink } from '@/components/marketing/tracked-marketing-link';
+import { SavingsCalculator } from '@/components/marketing/savings-calculator';
 import { useLanguage } from '@/context/LanguageContext';
 import {
   ArrowRight,
@@ -42,7 +43,7 @@ export function LocalizedHomepage() {
         eyebrow: 'Silentra for Barbers',
         heroTitle: 'A barbearia inteira. Num só lugar.',
         heroText:
-          'Marcações, clientes, equipa, fidelização e crescimento numa plataforma simples para quem reserva e poderosa para quem gere.',
+          'Agenda online, lembretes por email e fidelização para barbearias. Sem comissões por marcação. Pro por 9,90 €/mês para até 5 barbeiros.',
         barberCta: 'Criar barbearia grátis',
         customerCta: 'Encontrar uma barbearia',
         freeNote: 'Plano Free disponível',
@@ -155,7 +156,7 @@ export function LocalizedHomepage() {
         eyebrow: 'Silentra for Barbers',
         heroTitle: 'Your whole barbershop. One place.',
         heroText:
-          'Bookings, customers, team, loyalty and growth in one platform — simple for the person booking, powerful for the person running the shop.',
+          'Online scheduling, email reminders and loyalty for barbershops. No booking commissions. Pro for €9.90/month for up to 5 barbers.',
         barberCta: 'Create a free barbershop',
         customerCta: 'Find a barbershop',
         freeNote: 'Free plan available',
@@ -470,6 +471,8 @@ export function LocalizedHomepage() {
           </div>
         </div>
       </section>
+
+      <SavingsCalculator />
 
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
         <div className="max-w-3xl">
