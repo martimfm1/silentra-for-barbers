@@ -5,6 +5,9 @@ const read = (path) => readFileSync(path, 'utf8');
 const migration = read(
   'supabase/migrations/20261129160000_dashboard_notification_center.sql',
 );
+const hardeningMigration = read(
+  'supabase/migrations/20261129164500_harden_realtime_public_booking_helper.sql',
+);
 const provider = read(
   'app/dashboard/_components/DashboardNotificationsProvider.tsx',
 );
@@ -59,6 +62,10 @@ assert.match(migration, /create or replace function private\.broadcast_dashboard
 assert.doesNotMatch(migration, /create or replace function public\.(?:broadcast_dashboard_notification|create_appointment_dashboard_notifications|create_review_dashboard_notifications|create_payment_dashboard_notification|create_subscription_dashboard_notification)/i);
 assert.match(migration, /create or replace function private\.user_has_barbershop_permission/i);
 assert.match(migration, /create or replace function private\.can_read_dashboard_notification/i);
+assert.match(migration, /dashboard_notifications_recipient_created_idx/i);
+assert.match(hardeningMigration, /create or replace function private\.is_public_booking_tenant/i);
+assert.match(hardeningMigration, /drop function public\.is_public_booking_tenant\(uuid\)/i);
+assert.match(hardeningMigration, /dashboard_notifications_barbershop_idx/i);
 assert.match(migration, /grant execute on function private\.can_read_dashboard_notification\(uuid, text\)\s+to authenticated/i);
 assert.match(migration, /private\.can_read_dashboard_notification\(barbershop_id, type\)/i);
 assert.match(migration, /public\.barbershop_member_permissions/i);
