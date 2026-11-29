@@ -191,7 +191,7 @@ export default function SalesOverviewPage() {
 
   if (!allowed) {
     return (
-      <main className="min-h-screen px-4 py-16">
+      <div className="min-h-screen px-4 py-16">
         <div className="mx-auto max-w-xl">
           <Card>
             <CardContent className="flex flex-col items-center gap-4 py-16 text-center">
@@ -211,7 +211,7 @@ export default function SalesOverviewPage() {
             </CardContent>
           </Card>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -221,7 +221,7 @@ export default function SalesOverviewPage() {
 
   if (loadError && !hasLoadedTransactions) {
     return (
-      <main className="min-h-screen px-4 py-16">
+      <div className="min-h-screen px-4 py-16">
         <div className="mx-auto max-w-xl">
           <Card className="border-amber-300/20 bg-amber-300/[0.04]">
             <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
@@ -237,12 +237,12 @@ export default function SalesOverviewPage() {
             </CardContent>
           </Card>
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="min-h-screen px-4 py-8 text-foreground sm:px-6 lg:px-8">
+    <div className="min-h-screen px-4 py-8 text-foreground sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-7">
         {loadError && hasLoadedTransactions && (
           <div
@@ -540,6 +540,6 @@ export default function SalesOverviewPage() {
           </CardContent>
         </Card>
       </div>
-    </main>
+    </div>
   );
 }
