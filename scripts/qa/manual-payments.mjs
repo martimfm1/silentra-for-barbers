@@ -59,6 +59,12 @@ const billingEmailTemplates = read('services/billing/email-templates.ts');
 const billingHistory = read('app/api/billing/history/route.ts');
 const billingHub = read('components/billing/BillingHub.tsx');
 const brevo = read('lib/email/brevo.ts');
+const manualPricing = read('lib/billing/manual-pricing.ts');
+const subscribeRoute = read('app/api/billing/subscribe/route.ts');
+const manualCheckoutRoute = read('app/api/billing/manual-checkout/route.ts');
+const manualCheckoutUi = read('components/billing/manual-checkout.tsx');
+const pricingSection = read('components/hero/pricing-section.tsx');
+const billingSummary = read('app/api/stripe/billing-summary/route.ts');
 
 const checks = [
   [
@@ -88,6 +94,35 @@ const checks = [
   [
     'Manual price is server resolved',
     manualService.includes('getManualPrice(input.plan, interval)'),
+  ],
+  [
+    'Manual annual prices are available by default at 12 times the resolved monthly price',
+    manualPricing.includes("interval === 'year' ? Number((monthly * 12).toFixed(2)) : monthly") &&
+      manualPricing.includes("year: 'MANUAL_PRICE_PRO_YEARLY_EUR'") &&
+      manualPricing.includes("year: 'MANUAL_PRICE_ENTERPRISE_YEARLY_EUR'"),
+  ],
+  [
+    'Manual annual checkout keeps the signed year interval from plan selection',
+    subscribeRoute.includes('createCheckoutIntent(') &&
+      subscribeRoute.includes('plan,\n        interval,') &&
+      manualCheckoutRoute.includes('billingInterval: intent.interval'),
+  ],
+  [
+    'Manual annual activation grants a full year and preserves the request interval',
+    renewalMigration.includes("when 'year' then v_start + interval '1 year'") &&
+      renewalMigration.includes('billing_interval'),
+  ],
+  [
+    'Manual annual pricing is visible and disclosed as paid upfront without automatic renewal',
+    pricingSection.includes('O total anual é pago antecipadamente') &&
+      manualCheckoutUi.includes('durante 12 meses') &&
+      manualCheckoutUi.includes('Não existe renovação nem cobrança automática'),
+  ],
+  [
+    'Billing summary exposes the manual annual interval for dashboard display',
+    billingSummary.includes("manualRequest?.billing_interval ?? null") &&
+      billingHub.includes('Faturação anual') &&
+      billingHub.includes('Acesso até'),
   ],
   [
     'Manual mode never enters Stripe creation branch',
