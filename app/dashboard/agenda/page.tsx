@@ -487,7 +487,7 @@ export default function AgendaPage() {
   };
 
   return (
-    <main className="silentra-page-shell dashboard-page dashboard-agenda-page">
+    <div className="silentra-page-shell dashboard-page dashboard-agenda-page">
       <div className="silentra-page-grid" aria-hidden="true" />
       <div className="relative z-10 mx-auto w-full max-w-[100rem]">
         <header className="mb-5 flex flex-col gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4 sm:mb-6 sm:flex-row sm:items-end sm:justify-between sm:p-6">
@@ -917,6 +917,6 @@ export default function AgendaPage() {
           if (!open) setSelectedAppointment(null);
         }}
       />
-    </main>
+    </div>
   );
 }
