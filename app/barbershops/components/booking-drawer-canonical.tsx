@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
+import { subscribeToBarbershopAvailabilityChanges } from '@/lib/realtime/availability';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -191,6 +192,52 @@ export function BookingDrawerCanonical({
     new Map<string, { data: MarketplaceBookingResponse; timestamp: number }>(),
   );
   const scrollAreaRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen || !shop?.barbershop_id) return;
+
+    let disposed = false;
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleAvailabilityRefresh = () => {
+      if (disposed) return;
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
+        cacheRef.current.clear();
+        setRetryKey((current) => current + 1);
+      }, 120);
+    };
+
+    const subscription = subscribeToBarbershopAvailabilityChanges({
+      barbershopId: shop.barbershop_id,
+      onEvent: scheduleAvailabilityRefresh,
+      onStatus: (status, error) => {
+        if (disposed) return;
+        if (status === 'SUBSCRIBED') {
+          // Initial join and reconnect both revalidate all currently visible
+          // booking data against the server's current availability.
+          scheduleAvailabilityRefresh();
+          return;
+        }
+        if (
+          error ||
+          status === 'CHANNEL_ERROR' ||
+          status === 'TIMED_OUT' ||
+          status === 'CLOSED'
+        ) {
+          console.warn('[PUBLIC_BOOKING_REALTIME_STATUS]', {
+            status,
+            message: error?.message,
+          });
+        }
+      },
+    });
+
+    return () => {
+      disposed = true;
+      if (refreshTimer) clearTimeout(refreshTimer);
+      void subscription.unsubscribe();
+    };
+  }, [isOpen, shop?.barbershop_id]);
 
   useEffect(() => {
     if (!isOpen) return;
