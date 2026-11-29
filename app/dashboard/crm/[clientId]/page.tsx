@@ -129,10 +129,10 @@ export default function CRMClientPage({ params }: Props) {
     }
   }
 
-  if (billingLoading) return <main className="min-h-screen bg-background" />;
+  if (billingLoading) return <div className="min-h-screen bg-background" />;
   if (!allowed)
     return (
-      <main className="min-h-screen bg-background px-4 py-24">
+      <div className="min-h-screen bg-background px-4 py-24">
         <Card className="mx-auto max-w-2xl border-white/10 bg-white/[0.03]">
           <CardContent className="flex flex-col items-center gap-5 py-16 text-center">
             <Lock className="h-8 w-8 text-primary" />
@@ -146,17 +146,17 @@ export default function CRMClientPage({ params }: Props) {
             </Button>
           </CardContent>
         </Card>
-      </main>
+      </div>
     );
   if (loading || !client)
     return (
-      <main className="min-h-screen bg-background px-4 py-24 text-center text-muted-foreground">
+      <div className="min-h-screen bg-background px-4 py-24 text-center text-muted-foreground">
         {t('crmDetail.loadingClient')}
-      </main>
+      </div>
     );
 
   return (
-    <main className="min-h-screen bg-background px-4 py-20 text-foreground sm:px-8">
+    <div className="min-h-screen bg-background px-4 py-20 text-foreground sm:px-8">
       <div className="mx-auto max-w-6xl space-y-6">
         <Button variant="ghost" asChild>
           <Link href="/dashboard/crm">
@@ -305,6 +305,6 @@ export default function CRMClientPage({ params }: Props) {
           </Card>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
