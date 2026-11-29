@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarDays,
   CalendarOff,
@@ -106,9 +106,11 @@ export default function AgendaPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [todayOnly, setTodayOnly] = useState(false);
+  const requestSequenceRef = useRef(0);
 
   const fetchInitialData = useCallback(async (options?: { silent?: boolean }) => {
     if (!barbershopId) return;
+    const requestId = ++requestSequenceRef.current;
     if (!options?.silent) setLoadingInitial(true);
     try {
       const [appointmentsRes, servicesRes, professionalsRes, clientsRes] =
@@ -118,6 +120,7 @@ export default function AgendaPage() {
           professionalService.getAll(barbershopId),
           appointmentService.getClients(barbershopId),
         ]);
+      if (requestId !== requestSequenceRef.current) return;
       if (appointmentsRes.error) throw appointmentsRes.error;
       if (servicesRes.error) throw servicesRes.error;
       if (professionalsRes.error) throw professionalsRes.error;
@@ -129,11 +132,12 @@ export default function AgendaPage() {
       setHasLoadedInitialData(true);
       setAgendaLoadError(null);
     } catch (error) {
+      if (requestId !== requestSequenceRef.current) return;
       console.error('[Agenda Sync Error]:', error);
       setAgendaLoadError(t('agenda.loadingError'));
       toast.error(t('agenda.loadingError'));
     } finally {
-      if (!options?.silent) setLoadingInitial(false);
+      if (requestId === requestSequenceRef.current) setLoadingInitial(false);
     }
   }, [barbershopId, t]);
 
