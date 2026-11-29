@@ -45,7 +45,7 @@ export function LocalizedHomepage() {
         heroText:
           'Agenda online, lembretes por email e fidelização para barbearias. Sem comissões por marcação. Pro por 9,90 €/mês para até 5 barbeiros.',
         barberCta: 'Criar barbearia grátis',
-        customerCta: 'Encontrar uma barbearia',
+        customerCta: 'Ver funcionalidades',
         freeNote: 'Plano Free disponível',
         noCard: 'Sem cartão para começar',
         noAccount: 'Clientes podem reservar sem conta',
@@ -57,12 +57,12 @@ export function LocalizedHomepage() {
         book: 'Reservar',
         shop: 'Barbearia Silentra',
         bookingFlow: 'Escolhe. Reserva. Recebe confirmação.',
-        customerTitle: 'Para clientes: menos fricção.',
+        customerTitle: 'Para os teus clientes: reservar sem complicações.',
         customerText:
-          'Encontra uma barbearia, vê serviços, horários, avaliações e localização. Reserva pelo browser e gere as tuas marcações por email.',
-        explore: 'Explorar barbearias',
+          'Partilha o teu link ou QR code. Os clientes escolhem o serviço e o horário, reservam sem criar conta e recebem confirmação e lembretes por email.',
+        explore: 'Criar a minha barbearia',
         customerItems: [
-          'Marketplace de barbearias',
+          'Link de reserva próprio',
           'Página pública com serviços e equipa',
           'Reservas sem criar conta',
           'Confirmações e lembretes por email',
@@ -148,9 +148,9 @@ export function LocalizedHomepage() {
           'Não precisas de escolher entre simplicidade para o cliente e controlo para a barbearia. A Silentra foi desenhada para os dois.',
         finalTitle: 'Menos tarefas. Mais clientes a voltar.',
         finalText:
-          'Cria a tua barbearia gratuitamente ou encontra a próxima marcação.',
+          'Organiza a agenda, automatiza lembretes e cria relações que fazem os clientes voltar.',
         finalBarber: 'Criar barbearia',
-        finalCustomer: 'Encontrar barbearia',
+        finalCustomer: 'Ver planos',
       }
     : {
         eyebrow: 'Silentra for Barbers',
@@ -172,10 +172,10 @@ export function LocalizedHomepage() {
         bookingFlow: 'Choose. Book. Get confirmation.',
         customerTitle: 'For customers: less friction.',
         customerText:
-          'Find a barbershop, browse services, times, reviews and location. Book in the browser and manage appointments by email.',
-        explore: 'Explore barbershops',
+          'Share your booking link or QR code. Customers choose a service and time, book without an account and receive email confirmations and reminders.',
+        explore: 'Create my barbershop',
         customerItems: [
-          'Barbershop marketplace',
+          'Direct booking link',
           'Public page with services and team',
           'Book without an account',
           'Email confirmations and reminders',
@@ -254,9 +254,9 @@ export function LocalizedHomepage() {
           'You should not have to choose between customer simplicity and operational control. Silentra is designed for both.',
         finalTitle: 'Less admin. More customers coming back.',
         finalText:
-          'Create your barbershop for free or find your next appointment.',
+          'Organize your schedule, automate reminders and build relationships that bring customers back.',
         finalBarber: 'Create barbershop',
-        finalCustomer: 'Find a barbershop',
+        finalCustomer: 'View plans',
       };
 
   const services = pt
@@ -298,7 +298,7 @@ export function LocalizedHomepage() {
                 <ArrowRight className="size-4" />
               </TrackedMarketingLink>
               <Link
-                href="/barbershops"
+                href="#howitworks"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 text-sm font-semibold text-zinc-100 transition hover:border-white/20 hover:bg-white/[0.07]"
               >
                 {copy.customerCta}
@@ -422,7 +422,7 @@ export function LocalizedHomepage() {
               {copy.customerText}
             </p>
             <Link
-              href="/barbershops"
+              href="/registo"
               className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-zinc-300"
             >
               {copy.explore}
@@ -586,7 +586,7 @@ export function LocalizedHomepage() {
               <ArrowRight className="size-4" />
             </Link>
             <Link
-              href="/barbershops"
+              href="#planos"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 text-sm font-semibold text-white"
             >
               {copy.finalCustomer}
