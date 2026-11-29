@@ -28,7 +28,7 @@ Repository reviewed against `main` on 2026-11-29.
 - `lib/realtime/topics.ts` validates tenant IDs and centralizes the staff appointments topic.
 - `lib/realtime/appointments.ts` provides a private Broadcast subscription helper and validates the minimal event contract.
 - `supabase/migrations/20261129143000_broadcast_appointment_changes.sql` adds the private-channel read policy and a database trigger that emits only the minimal invalidation payload. The trigger is best-effort so a Realtime outage cannot roll back a booking write.
-- `DashboardRealtimeBridge` subscribes once inside the authenticated dashboard shell and dispatches the existing `silentra:appointments-updated` event. The agenda already listens to this event and refetches through its authorized service.
+- `DashboardRealtimeBridge` subscribes once inside the authenticated dashboard shell and coalesces bursts of events before dispatching the existing `silentra:appointments-updated` event. The agenda listens to this event and refetches through its authorized service without showing the initial-load skeleton.
 
 ## Next implementation steps
 
