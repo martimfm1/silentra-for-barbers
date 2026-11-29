@@ -43,7 +43,7 @@ export function LocalizedHomepage() {
         eyebrow: 'Silentra for Barbers',
         heroTitle: 'A barbearia inteira. Num só lugar.',
         heroText:
-          'Agenda online, lembretes por email e fidelização para barbearias. Sem comissões por marcação. Pro por 9,90 €/mês para até 5 barbeiros.',
+          'Agenda online, lembretes por email e fidelização para barbearias. A Silentra não cobra comissão por marcação. Pro por 9,90 €/mês para até 5 barbeiros.',
         barberCta: 'Criar barbearia grátis',
         customerCta: 'Ver funcionalidades',
         freeNote: 'Plano Free disponível',
@@ -156,7 +156,7 @@ export function LocalizedHomepage() {
         eyebrow: 'Silentra for Barbers',
         heroTitle: 'Your whole barbershop. One place.',
         heroText:
-          'Online scheduling, email reminders and loyalty for barbershops. No booking commissions. Pro for €9.90/month for up to 5 barbers.',
+          'Online scheduling, email reminders and loyalty for barbershops. Silentra does not charge a commission on bookings. Pro for €9.90/month for up to 5 barbers.',
         barberCta: 'Create a free barbershop',
         customerCta: 'See features',
         freeNote: 'Free plan available',
