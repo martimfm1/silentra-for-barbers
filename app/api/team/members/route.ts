@@ -282,11 +282,8 @@ async function PATCH__unobserved(request: Request) {
 
 async function DELETE__unobserved(request: Request) {
   const supabase = await createRequestClient(request);
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-  if (authError || !user)
+  const user = await getCurrentUser(request);
+  if (!user)
     return NextResponse.json({ error: 'Nao autorizado' }, { status: 401 });
   const body = await request.json().catch(() => ({}));
   if (typeof body?.userId !== 'string')
