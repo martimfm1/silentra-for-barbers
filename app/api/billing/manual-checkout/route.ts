@@ -254,7 +254,7 @@ async function POST__unobserved(request: Request) {
       existing.data.plan === plan
     ) {
       const currentPaidRequest =
-        await ManualPaymentService.getLatestPaidRequestForSubscription(
+        await ManualPaymentService.getLatestActivatedRequestForSubscription(
           existing.data.id,
         );
 
