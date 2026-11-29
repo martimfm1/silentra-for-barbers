@@ -50,24 +50,42 @@ export function DashboardNotificationsProvider({
   const [userId, setUserId] = useState<string | null>(null);
   const [notifications, setNotifications] = useState<DashboardNotification[]>([]);
   const [loading, setLoading] = useState(true);
+  const [unreadCount, setUnreadCount] = useState(0);
   const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const refresh = useCallback(async () => {
     if (!userId) return;
     const supabase = createClient();
-    const { data, error } = await supabase
-      .from('dashboard_notifications')
-      .select('id,type,entity_id,metadata,created_at,read_at')
-      .eq('recipient_user_id', userId)
-      .order('created_at', { ascending: false })
-      .limit(50);
+    const [listResult, unreadResult] = await Promise.all([
+      supabase
+        .from('dashboard_notifications')
+        .select('id,type,entity_id,metadata,created_at,read_at')
+        .eq('recipient_user_id', userId)
+        .order('created_at', { ascending: false })
+        .limit(50),
+      supabase
+        .from('dashboard_notifications')
+        .select('id', { count: 'exact', head: true })
+        .eq('recipient_user_id', userId)
+        .is('read_at', null),
+    ]);
 
-    if (error) {
-      console.error('[DASHBOARD_NOTIFICATIONS_LOAD_FAILED]', error.message);
+    if (listResult.error) {
+      console.error(
+        '[DASHBOARD_NOTIFICATIONS_LOAD_FAILED]',
+        listResult.error.message,
+      );
       return;
     }
+    if (unreadResult.error) {
+      console.error(
+        '[DASHBOARD_NOTIFICATIONS_COUNT_FAILED]',
+        unreadResult.error.message,
+      );
+    }
 
-    setNotifications((data ?? []) as DashboardNotification[]);
+    setNotifications((listResult.data ?? []) as DashboardNotification[]);
+    setUnreadCount(unreadResult.count ?? 0);
   }, [userId]);
 
   useEffect(() => {
@@ -79,6 +97,7 @@ export function DashboardNotificationsProvider({
       if (error || !data.user) {
         setUserId(null);
         setNotifications([]);
+        setUnreadCount(0);
         setLoading(false);
         return;
       }
@@ -134,6 +153,10 @@ export function DashboardNotificationsProvider({
   const markAsRead = useCallback(
     async (notificationId: string) => {
       if (!userId) return;
+      const wasUnread = notifications.some(
+        (notification) =>
+          notification.id === notificationId && notification.read_at === null,
+      );
       const readAt = new Date().toISOString();
       const supabase = createClient();
       const { error } = await supabase
@@ -151,8 +174,9 @@ export function DashboardNotificationsProvider({
           item.id === notificationId ? { ...item, read_at: readAt } : item,
         ),
       );
+      if (wasUnread) setUnreadCount((current) => Math.max(0, current - 1));
     },
-    [userId],
+    [userId, notifications],
   );
 
   const markAllAsRead = useCallback(async () => {
@@ -174,21 +198,19 @@ export function DashboardNotificationsProvider({
         item.read_at ? item : { ...item, read_at: readAt },
       ),
     );
+    setUnreadCount(0);
   }, [userId]);
 
   const value = useMemo(
     () => ({
       notifications,
-      unreadCount: notifications.reduce(
-        (count, notification) => count + (notification.read_at ? 0 : 1),
-        0,
-      ),
+      unreadCount,
       loading,
       refresh,
       markAsRead,
       markAllAsRead,
     }),
-    [notifications, loading, refresh, markAsRead, markAllAsRead],
+    [notifications, unreadCount, loading, refresh, markAsRead, markAllAsRead],
   );
 
   return (
