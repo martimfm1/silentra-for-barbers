@@ -1,3 +1,5 @@
+import { sendBrevoEmail } from '@/lib/email/brevo';
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -23,15 +25,6 @@ export class CustomerPortalEmailError extends Error {
 }
 
 export async function sendCustomerPortalCodeEmail(email: string, code: string) {
-  const apiKey = process.env.BREVO_API_KEY;
-  const senderEmail = process.env.SENDER_EMAIL;
-  if (!apiKey || !senderEmail) {
-    throw new CustomerPortalEmailError(
-      null,
-      'Customer portal email configuration is missing.',
-    );
-  }
-
   const safeCode = escapeHtml(code);
   const htmlContent = `
     <div style="font-family:Arial,sans-serif;background:#0c0c0e;color:#f4f4f5;padding:32px 16px;">
@@ -45,27 +38,19 @@ export async function sendCustomerPortalCodeEmail(email: string, code: string) {
       </div>
     </div>`;
 
-  let response: Response;
-  try {
-    response = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
-      headers: {
-        accept: 'application/json',
-        'content-type': 'application/json',
-        'api-key': apiKey,
-      },
-      body: JSON.stringify({
-        sender: { name: 'Silentra', email: senderEmail },
-        to: [{ email }],
-        subject: 'Código para aceder às tuas marcações — Silentra',
-        htmlContent,
-      }),
-    });
-  } catch {
-    throw new CustomerPortalEmailError(null);
-  }
 
-  if (!response.ok) {
-    throw new CustomerPortalEmailError(response.status);
+  const result = await sendBrevoEmail({
+    to: email,
+    subject: 'Código para aceder às tuas marcações — Silentra',
+    htmlContent,
+    senderPurpose: 'transactional',
+    senderName: 'Silentra',
+  });
+  if (!result.success) {
+    const status = /^BREVO_HTTP_(\d+)$/.exec(result.errorCode)?.[1];
+    throw new CustomerPortalEmailError(
+      status ? Number(status) : null,
+      result.error,
+    );
   }
 }

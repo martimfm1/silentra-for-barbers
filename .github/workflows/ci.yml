@@ -111,6 +111,9 @@ jobs:
       - name: Barber booking email contracts
         run: pnpm qa:barber-booking-email
 
+      - name: Unified email sender routing contracts
+        run: pnpm qa:email-senders
+
       - name: Subscription expiry email reminder contracts
         run: pnpm qa:subscription-expiry
 

@@ -2,6 +2,7 @@ import {
   createCalendarToken,
   getPublicAppUrl,
 } from '@/lib/email/calendar-link';
+import { sendBrevoEmail } from '@/lib/email/brevo';
 
 export interface BookingEmailPayload {
   to: string;
@@ -83,19 +84,6 @@ function buildCalendarLinks(
 export async function sendBookingConfirmationEmail(
   payload: BookingEmailPayload,
 ): Promise<SendEmailResponse> {
-  const apiKey = process.env.BREVO_API_KEY;
-  const senderEmail = process.env.SENDER_EMAIL ?? process.env.BREVO_FROM_EMAIL;
-
-  if (!apiKey || !senderEmail) {
-    console.error(
-      '[BREVO_ERROR] Variáveis BREVO_API_KEY ou SENDER_EMAIL ausentes.',
-    );
-    return {
-      success: false,
-      error: 'Configuração do servidor de e-mail incompleta.',
-    };
-  }
-
   const safeClientName = escapeHtml(payload.clientName);
   const safeServiceName = escapeHtml(payload.serviceName);
   const safeBarbershopName = escapeHtml(payload.barbershopName);
@@ -229,42 +217,16 @@ ${isPending ? '' : `<p style="font-size:13px;font-weight:700;color:#fff;margin:0
 <p style="font-size:12px;line-height:1.6;color:#71717a;margin:20px 0 0;">${copy.footer}</p>
 </div></body></html>`;
 
-  try {
-    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
-      headers: {
-        accept: 'application/json',
-        'content-type': 'application/json',
-        'api-key': apiKey,
-      },
-      body: JSON.stringify({
-        sender: { name: payload.barbershopName, email: senderEmail },
-        to: [{ email: payload.to, name: payload.clientName }],
-        subject: copy.subject,
-        htmlContent,
-        textContent: `${copy.textTitle}\n${copy.manageBooking}: ${customerPortalUrl}\n${payload.serviceName}\n${formattedPrice ? `${copy.price}: ${formattedPrice}\n` : ''}${formattedDate} ${copy.textAt} ${payload.time}\n${payload.barbershopName}\n${payload.barbershopAddress}${recurringCopy ? `\n${recurringCopy}` : ''}\n${isPending ? '' : `Google Calendar: ${google}\nApple Calendar: ${apple}\n`}Google Maps: ${googleMaps}\nApple Maps: ${appleMaps}`,
-      }),
-    });
-    const data = (await response.json()) as {
-      messageId?: string;
-      message?: string;
-    };
-    if (!response.ok) {
-      console.error('[BREVO_API_ERROR]', data);
-      return {
-        success: false,
-        error: data.message || 'Falha ao enviar o email.',
-      };
-    }
-    return { success: true, messageId: data.messageId };
-  } catch (error) {
-    console.error('[BREVO_FETCH_ERROR]', error);
-    return {
-      success: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : 'Erro ao comunicar com o Brevo.',
-    };
-  }
+  const result = await sendBrevoEmail({
+    to: payload.to,
+    toName: payload.clientName,
+    subject: copy.subject,
+    htmlContent,
+    textContent: `${copy.textTitle}\n${copy.manageBooking}: ${customerPortalUrl}\n${payload.serviceName}\n${formattedPrice ? `${copy.price}: ${formattedPrice}\n` : ''}${formattedDate} ${copy.textAt} ${payload.time}\n${payload.barbershopName}\n${payload.barbershopAddress}${recurringCopy ? `\n${recurringCopy}` : ''}\n${isPending ? '' : `Google Calendar: ${google}\nApple Calendar: ${apple}\n`}Google Maps: ${googleMaps}\nApple Maps: ${appleMaps}`,
+    senderPurpose: 'transactional',
+    senderName: payload.barbershopName,
+  });
+  return result.success
+    ? result
+    : { success: false, error: result.error };
 }

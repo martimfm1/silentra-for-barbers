@@ -284,6 +284,7 @@ export async function deliverSupportEmailNotification(
     subject: `[Silentra Support] ${title}`,
     htmlContent,
     senderName: 'Silentra Support',
+    senderPurpose: 'support',
   });
 
   if (delivery.success) {

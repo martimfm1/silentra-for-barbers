@@ -1,3 +1,5 @@
+import { sendBrevoEmail } from '@/lib/email/brevo';
+
 export interface BookingReviewRequestEmailPayload {
   to: string;
   clientName: string;
@@ -22,18 +24,6 @@ function escapeHtml(value: string): string {
 export async function sendBookingReviewRequestEmail(
   payload: BookingReviewRequestEmailPayload,
 ): Promise<ReviewEmailResponse> {
-  const apiKey = process.env.BREVO_API_KEY;
-  const senderEmail = process.env.SENDER_EMAIL ?? process.env.BREVO_FROM_EMAIL;
-  if (!apiKey || !senderEmail) {
-    console.error(
-      '[BREVO_REVIEW_ERROR] Variáveis BREVO_API_KEY ou SENDER_EMAIL ausentes.',
-    );
-    return {
-      success: false,
-      error: 'Configuração do servidor de e-mail incompleta.',
-    };
-  }
-
   const safeClientName = escapeHtml(payload.clientName);
   const safeServiceName = escapeHtml(payload.serviceName);
   const safeBarbershopName = escapeHtml(payload.barbershopName);
@@ -100,42 +90,18 @@ export async function sendBookingReviewRequestEmail(
 </body></html>`;
   const textContent = `${copy.textTitle}\n\n${payload.clientName},\n\n${isEnglish ? 'Service' : 'Serviço'}: ${payload.serviceName}\n\n${copy.prompt}\n${payload.reviewUrl}\n\n${copy.footer}\n\n${payload.barbershopName}`;
 
-  try {
-    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
-      headers: {
-        accept: 'application/json',
-        'content-type': 'application/json',
-        'api-key': apiKey,
-      },
-      body: JSON.stringify({
-        sender: { name: payload.barbershopName, email: senderEmail },
-        to: [{ email: payload.to, name: payload.clientName }],
-        subject: copy.subject,
-        htmlContent,
-        textContent,
-      }),
-    });
-    const data = (await response.json()) as {
-      messageId?: string;
-      message?: string;
-    };
-    if (!response.ok) {
-      console.error('[BREVO_REVIEW_API_ERROR]', data);
-      return {
-        success: false,
-        error: data.message || 'Falha ao enviar o pedido de avaliação.',
-      };
-    }
-    return { success: true, messageId: data.messageId };
-  } catch (error) {
-    console.error('[BREVO_REVIEW_FETCH_ERROR]', error);
-    return {
-      success: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : 'Erro ao comunicar com a API do Brevo.',
-    };
+  const result = await sendBrevoEmail({
+    to: payload.to,
+    toName: payload.clientName,
+    subject: copy.subject,
+    htmlContent,
+    textContent,
+    senderPurpose: 'transactional',
+    senderName: payload.barbershopName,
+  });
+  if (!result.success) {
+    console.error('[BREVO_REVIEW_SEND_ERROR]', result.errorCode);
+    return { success: false, error: result.error };
   }
+  return { success: true, messageId: result.messageId };
 }

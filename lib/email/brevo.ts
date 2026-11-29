@@ -1,13 +1,85 @@
 export type EmailAttachment = { content: string; name: string };
+export type EmailSenderPurpose = 'transactional' | 'support' | 'billing';
+export type EmailReplyTo = { email: string; name?: string };
 export type EmailSendResult =
   | { success: true; messageId?: string }
   | { success: false; error: string; errorCode: string };
 
-function getBrevoConfig() {
-  const apiKey = process.env.BREVO_API_KEY;
-  const senderEmail = process.env.SENDER_EMAIL ?? process.env.BREVO_FROM_EMAIL;
-  if (!apiKey || !senderEmail) throw new Error('Brevo is not configured.');
-  return { apiKey, senderEmail };
+type BrevoSenderConfig = {
+  apiKey: string;
+  senderEmail: string;
+  replyTo: EmailReplyTo;
+  senderName: string;
+};
+
+const DEFAULT_SENDERS: Record<
+  EmailSenderPurpose,
+  { email: string; name: string; replyTo: EmailReplyTo }
+> = {
+  transactional: {
+    email: 'noreply@silentra.me',
+    name: 'Silentra',
+    replyTo: { email: 'support@silentra.me', name: 'Silentra Support' },
+  },
+  support: {
+    email: 'support@silentra.me',
+    name: 'Silentra Support',
+    replyTo: { email: 'support@silentra.me', name: 'Silentra Support' },
+  },
+  billing: {
+    email: 'billing@silentra.me',
+    name: 'Silentra Billing',
+    replyTo: { email: 'billing@silentra.me', name: 'Silentra Billing' },
+  },
+};
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function getBrevoConfig(
+  purpose: EmailSenderPurpose = 'transactional',
+): BrevoSenderConfig {
+  const defaults = DEFAULT_SENDERS[purpose];
+  const apiKey = process.env.BREVO_API_KEY?.trim();
+  const senderEnvironmentVariable =
+    purpose === 'transactional'
+      ? 'BREVO_TRANSACTIONAL_FROM_EMAIL'
+      : purpose === 'support'
+        ? 'BREVO_SUPPORT_FROM_EMAIL'
+        : 'BREVO_BILLING_FROM_EMAIL';
+  const replyToEnvironmentVariable =
+    purpose === 'billing'
+      ? 'BREVO_BILLING_REPLY_TO_EMAIL'
+      : 'BREVO_SUPPORT_REPLY_TO_EMAIL';
+  const senderEmail =
+    process.env[senderEnvironmentVariable]?.trim() || defaults.email;
+  const replyToEmail =
+    process.env[replyToEnvironmentVariable]?.trim() || defaults.replyTo.email;
+
+  if (
+    !apiKey ||
+    !EMAIL_PATTERN.test(senderEmail) ||
+    !EMAIL_PATTERN.test(replyToEmail)
+  ) {
+    throw new Error('Brevo email configuration is invalid or incomplete.');
+  }
+
+  return {
+    apiKey,
+    senderEmail,
+    replyTo: { email: replyToEmail, name: defaults.replyTo.name },
+    senderName: defaults.name,
+  };
+}
+
+export function isBrevoEmailConfigured(
+  purpose: EmailSenderPurpose = 'transactional',
+): boolean {
+  try {
+    getBrevoConfig(purpose);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function sanitizeSenderName(name: string) {
@@ -25,25 +97,47 @@ export async function sendBrevoEmail(input: {
   toName?: string;
   subject: string;
   htmlContent: string;
+  textContent?: string;
   senderName?: string;
+  senderPurpose?: EmailSenderPurpose;
+  replyTo?: string | EmailReplyTo;
   attachments?: EmailAttachment[];
   contactPixelTrackingConsent?: boolean;
 }): Promise<EmailSendResult> {
-  if (!input.to || !input.subject || !input.htmlContent)
+  if (
+    !input.to ||
+    !EMAIL_PATTERN.test(input.to.trim()) ||
+    !input.subject ||
+    !input.htmlContent
+  ) {
     return {
       success: false,
       error: 'Email recipient, subject and content are required.',
       errorCode: 'EMAIL_INPUT_INVALID',
     };
+  }
 
-  let config: ReturnType<typeof getBrevoConfig>;
+  const purpose = input.senderPurpose ?? 'transactional';
+  let config: BrevoSenderConfig;
   try {
-    config = getBrevoConfig();
+    config = getBrevoConfig(purpose);
   } catch {
     return {
       success: false,
       error: 'Brevo is not configured.',
       errorCode: 'BREVO_CONFIGURATION_MISSING',
+    };
+  }
+
+  const replyTo =
+    typeof input.replyTo === 'string'
+      ? { email: input.replyTo, name: config.replyTo.name }
+      : (input.replyTo ?? config.replyTo);
+  if (!EMAIL_PATTERN.test(replyTo.email.trim())) {
+    return {
+      success: false,
+      error: 'Reply-to email address is invalid.',
+      errorCode: 'EMAIL_INPUT_INVALID',
     };
   }
 
@@ -58,13 +152,21 @@ export async function sendBrevoEmail(input: {
       body: JSON.stringify({
         sender: {
           name: sanitizeSenderName(
-            input.senderName ?? process.env.BREVO_FROM_NAME ?? 'Silentra',
+            input.senderName ??
+              process.env.BREVO_FROM_NAME ??
+              config.senderName,
           ),
           email: config.senderEmail,
         },
+        replyTo: {
+          email: replyTo.email.trim(),
+          ...(replyTo.name
+            ? { name: sanitizeSenderName(replyTo.name) }
+            : {}),
+        },
         to: [
           {
-            email: input.to,
+            email: input.to.trim(),
             ...(input.toName ? { name: input.toName } : {}),
             ...(input.contactPixelTrackingConsent === undefined
               ? {}
@@ -76,11 +178,12 @@ export async function sendBrevoEmail(input: {
         ],
         subject: input.subject,
         htmlContent: input.htmlContent,
+        ...(input.textContent ? { textContent: input.textContent } : {}),
         ...(input.attachments?.length
           ? {
-              attachment: input.attachments.map((a) => ({
-                content: a.content,
-                name: a.name,
+              attachment: input.attachments.map((attachment) => ({
+                content: attachment.content,
+                name: attachment.name,
               })),
             }
           : {}),

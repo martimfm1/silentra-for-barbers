@@ -1,4 +1,5 @@
 import { withApiObservability } from '@/lib/observability/api';
+import { isBrevoEmailConfigured } from '@/lib/email/brevo';
 import { NextResponse } from 'next/server';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -63,10 +64,9 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    if (!process.env.BREVO_API_KEY || !process.env.SENDER_EMAIL) {
+    if (!isBrevoEmailConfigured('transactional')) {
       logOtpError('email_configuration_missing', {
         hasBrevoApiKey: Boolean(process.env.BREVO_API_KEY),
-        hasSenderEmail: Boolean(process.env.SENDER_EMAIL),
       });
       return NextResponse.json(
         {

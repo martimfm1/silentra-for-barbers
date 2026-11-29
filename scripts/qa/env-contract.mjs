@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [envCheck, packageJson, workflow] = await Promise.all([
+const [envCheck, packageJson, workflow, emailTransport] = await Promise.all([
   readFile('scripts/qa/env-check.mjs', 'utf8'),
   readFile('package.json', 'utf8').then(JSON.parse),
   readFile('.github/workflows/ci.yml', 'utf8'),
+  readFile('lib/email/brevo.ts', 'utf8'),
 ]);
 
 const requiredVariables = [
@@ -30,7 +31,10 @@ for (const name of requiredVariables) {
   );
 }
 assert.match(envCheck, /configuredAppUrl[\s\S]*NEXT_PUBLIC_SITE_URL/);
-assert.match(envCheck, /configuredEmailSender[\s\S]*BREVO_FROM_EMAIL/);
+assert.match(emailTransport, /noreply@silentra\.me/);
+assert.match(emailTransport, /support@silentra\.me/);
+assert.match(emailTransport, /billing@silentra\.me/);
+assert.match(emailTransport, /BREVO_TRANSACTIONAL_FROM_EMAIL/);
 assert.match(envCheck, /placeholderPatterns[\s\S]*placeholders\.push/);
 assert.match(envCheck, /weakSecrets\.push/);
 assert.match(envCheck, /unsafePublicSecrets\.push/);
