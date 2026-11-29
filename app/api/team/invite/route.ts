@@ -180,12 +180,9 @@ async function GET__unobserved(request: Request) {
 async function DELETE__unobserved(request: Request) {
   try {
     const supabase = await createRequestClient(request);
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
+    const user = await getCurrentUser(request);
 
-    if (authError || !user) {
+    if (!user) {
       return NextResponse.json({ error: 'Não autorizado.' }, { status: 401 });
     }
 
