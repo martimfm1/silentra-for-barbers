@@ -136,6 +136,77 @@ after insert or update of read_at on public.dashboard_notifications
 for each row
 execute function private.broadcast_dashboard_notification();
 
+-- Evaluate a target recipient's current tenant permissions. This mirrors
+-- private.has_barbershop_permission without relying on auth.uid(), because
+-- trusted database triggers fan out notifications to multiple staff users.
+create or replace function private.user_has_barbershop_permission(
+  p_user_id uuid,
+  p_barbershop_id uuid,
+  p_permission_keys text[]
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select
+    exists (
+      select 1
+      from public.users as actor
+      where actor.id = p_user_id
+        and actor.barbershop_id = p_barbershop_id
+        and pg_catalog.lower(coalesce(actor.role, '')) = 'owner'
+    )
+    or exists (
+      select 1
+      from public.users as actor
+      join public.barbershop_member_permissions as permissions
+        on permissions.user_id = actor.id
+       and permissions.barbershop_id = actor.barbershop_id
+      where actor.id = p_user_id
+        and actor.barbershop_id = p_barbershop_id
+        and pg_catalog.lower(coalesce(actor.role, '')) in (
+          'admin', 'manager', 'barber', 'receptionist', 'staff'
+        )
+        and exists (
+          select 1
+          from pg_catalog.unnest(
+            coalesce(p_permission_keys, array[]::text[])
+          ) as requested(permission_key)
+          where permissions.permissions ->> requested.permission_key = 'true'
+        )
+    )
+    or exists (
+      select 1
+      from public.users as actor
+      where actor.id = p_user_id
+        and actor.barbershop_id = p_barbershop_id
+        and pg_catalog.lower(coalesce(actor.role, '')) in (
+          'admin', 'manager', 'barber', 'receptionist', 'staff'
+        )
+        and not exists (
+          select 1
+          from public.barbershop_member_permissions as permissions
+          where permissions.user_id = actor.id
+            and permissions.barbershop_id = actor.barbershop_id
+        )
+        and exists (
+          select 1
+          from public.staff_permissions as legacy
+          where legacy.user_id = actor.id
+            and legacy.barbershop_id = actor.barbershop_id
+            and legacy.permission = any(
+              coalesce(p_permission_keys, array[]::text[])
+            )
+            and legacy.allowed = true
+        )
+    );
+$function$;
+
+revoke all on function private.user_has_barbershop_permission(uuid, uuid, text[])
+  from public, anon, authenticated, service_role;
+
 -- Appointment events are persisted independently of Realtime delivery.
 create or replace function private.create_appointment_dashboard_notifications()
 returns trigger
@@ -167,17 +238,10 @@ begin
       )
     from public.users as profile
     where profile.barbershop_id = new.barbershop_id
-      and profile.role <> 'client'
-      and (
-        profile.role in ('owner', 'admin', 'manager')
-        or exists (
-          select 1
-          from public.staff_permissions as permission
-          where permission.barbershop_id = new.barbershop_id
-            and permission.user_id = profile.id
-            and permission.permission = 'billing'
-            and permission.allowed = true
-        )
+      and private.user_has_barbershop_permission(
+        profile.id,
+        new.barbershop_id,
+        array['billing']::text[]
       );
   end if;
 
@@ -212,17 +276,10 @@ begin
     v_metadata
   from public.users as profile
   where profile.barbershop_id = new.barbershop_id
-    and profile.role <> 'client'
-    and (
-      profile.role in ('owner', 'admin', 'manager')
-      or exists (
-        select 1
-        from public.staff_permissions as permission
-        where permission.barbershop_id = new.barbershop_id
-          and permission.user_id = profile.id
-          and permission.permission = 'appointments'
-          and permission.allowed = true
-      )
+    and private.user_has_barbershop_permission(
+      profile.id,
+      new.barbershop_id,
+      array['agenda', 'appointments']::text[]
     );
 
   return new;
@@ -259,17 +316,10 @@ begin
     pg_catalog.jsonb_build_object('rating', new.rating)
   from public.users as profile
   where profile.barbershop_id = new.barbershop_id
-    and profile.role <> 'client'
-    and (
-      profile.role in ('owner', 'admin', 'manager')
-      or exists (
-        select 1
-        from public.staff_permissions as permission
-        where permission.barbershop_id = new.barbershop_id
-          and permission.user_id = profile.id
-          and permission.permission = 'clients'
-          and permission.allowed = true
-      )
+    and private.user_has_barbershop_permission(
+      profile.id,
+      new.barbershop_id,
+      array['clients']::text[]
     );
 
   return new;
@@ -318,17 +368,10 @@ begin
     pg_catalog.jsonb_build_object('paymentMethod', new.payment_method)
   from public.users as profile
   where profile.barbershop_id = new.barbershop_id
-    and profile.role <> 'client'
-    and (
-      profile.role in ('owner', 'admin', 'manager')
-      or exists (
-        select 1
-        from public.staff_permissions as permission
-        where permission.barbershop_id = new.barbershop_id
-          and permission.user_id = profile.id
-          and permission.permission = 'pos'
-          and permission.allowed = true
-      )
+    and private.user_has_barbershop_permission(
+      profile.id,
+      new.barbershop_id,
+      array['pos']::text[]
     );
 
   return new;
@@ -370,15 +413,20 @@ begin
     into v_barbershop_id
   from public.users as profile
   where profile.id = new.user_id
-    and profile.role in ('owner', 'admin')
-    and profile.barbershop_id is not null;
+    and profile.barbershop_id is not null
+    and private.user_has_barbershop_permission(
+      profile.id,
+      profile.barbershop_id,
+      array['billing']::text[]
+    );
 
   if v_barbershop_id is not null then
     insert into public.dashboard_notifications (
       barbershop_id, recipient_user_id, type, entity_id, metadata
-    ) values (
+    )
+    select
       v_barbershop_id,
-      new.user_id,
+      profile.id,
       'subscription.updated',
       new.id,
       pg_catalog.jsonb_build_object(
@@ -386,7 +434,13 @@ begin
         'status', new.status::text,
         'cancelAtPeriodEnd', new.cancel_at_period_end
       )
-    );
+    from public.users as profile
+    where profile.barbershop_id = v_barbershop_id
+      and private.user_has_barbershop_permission(
+        profile.id,
+        v_barbershop_id,
+        array['billing']::text[]
+      );
   end if;
 
   return new;
