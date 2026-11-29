@@ -19,6 +19,7 @@ export type DashboardNotificationType =
   | 'review.received'
   | 'payment.received'
   | 'payment.refunded'
+  | 'payment.voided'
   | 'payment.updated'
   | 'subscription.updated';
 
