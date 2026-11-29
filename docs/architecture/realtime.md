@@ -31,7 +31,7 @@ Repository reviewed against `main` on 2026-11-29.
 - `lib/realtime/availability.ts` provides a private read-only subscription for public booking clients; `BookingDrawerCanonical` clears its slot cache and refetches availability after an event or reconnect.
 - `supabase/migrations/20261129143000_broadcast_appointment_changes.sql` adds the staff private-channel policy, read-only anonymous availability policy and a database trigger. Staff receive a minimal appointment invalidation; public booking clients receive only `changedAt`. Broadcast failures are best-effort and cannot roll back a booking write.
 - `lib/realtime/availability.ts` and `BookingDrawerCanonical` subscribe to the read-only availability topic while the booking drawer is open, invalidate the local slot cache and refetch server availability after events or reconnects.
-- `DashboardRealtimeBridge` subscribes once inside the authenticated dashboard shell and coalesces bursts of events before dispatching the existing `silentra:appointments-updated` event. The agenda listens to this event and refetches through its authorized service without showing the initial-load skeleton.
+- `DashboardRealtimeBridge` subscribes once inside the authenticated dashboard shell and coalesces bursts of events before dispatching the existing `silentra:appointments-updated` event. The agenda listens to this event and refetches through its authorized service without showing the initial-load skeleton. A request sequence guard ignores stale responses when multiple refreshes overlap.
 
 ## Next implementation steps
 
