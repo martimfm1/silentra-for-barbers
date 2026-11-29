@@ -199,6 +199,20 @@ export async function linkCustomerAuthIdentity(
 ): Promise<void> {
   const email = verifiedEmail.trim().toLowerCase();
   const admin = createAdminClient();
+
+  // Reserve verified addresses before linking any legacy profile. Otherwise a
+  // reused address could partially claim historical client rows before the
+  // unique alias constraint rejects the second identity.
+  const { data: emailOwner, error: ownerError } = await admin
+    .from('customer_account_emails')
+    .select('auth_user_id')
+    .eq('email', email)
+    .maybeSingle();
+  if (ownerError) throw ownerError;
+  if (emailOwner && emailOwner.auth_user_id !== authUserId) {
+    throw new Error('Este endereço de email já está associado a outra conta.');
+  }
+
   const escapedEmail = escapeLikePattern(email);
   const { data: profiles, error: profileError } = await admin
     .from('users')
