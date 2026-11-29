@@ -208,7 +208,8 @@ export function DashboardSkeleton({
   variant?: DashboardSkeletonVariant;
 }) {
   return (
-    <main
+    <div
+      role="status"
       className="min-h-screen bg-background px-3 pb-10 pt-6 text-foreground sm:px-5 md:px-8 md:pt-8"
       aria-busy="true"
       aria-label="A carregar a dashboard"
@@ -221,6 +222,6 @@ export function DashboardSkeleton({
         <MetricsSkeleton />
         <ContentSkeleton variant={variant} />
       </div>
-    </main>
+    </div>
   );
 }
