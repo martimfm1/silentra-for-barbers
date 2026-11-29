@@ -1,15 +1,9 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { readJsonObject } from '@/lib/security/request-validation';
-import { createAdminClient } from '@/lib/supabase/admin';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
-import {
-  generateVerificationCode,
-  getVerificationExpiry,
-  hashPortalValue,
-  normalizePortalEmail,
-} from '@/lib/customer-booking-portal';
-import { sendCustomerPortalCodeEmail } from '@/lib/brevo/customer-booking-portal';
+import { normalizePortalEmail } from '@/lib/customer-booking-portal';
+import { createClient } from '@/lib/supabase/server';
 
 const REQUEST_LIMIT = 3;
 const REQUEST_WINDOW_SECONDS = 10 * 60;
@@ -35,7 +29,6 @@ async function POST__unobserved(request: Request) {
     const email = normalizePortalEmail(bodyResult.value.email);
     if (!email) return genericResponse;
 
-    // Each bucket is persisted through the consume_public_rate_limit RPC.
     const [emailAllowed, ipAllowed, cooldownAllowed] = await Promise.all([
       consumePublicRateLimit(
         request, 'customer-portal-request-email', email,
@@ -51,56 +44,27 @@ async function POST__unobserved(request: Request) {
       ),
     ]);
 
-    // Keep responses indistinguishable for eligible and ineligible addresses.
     if (!emailAllowed || !ipAllowed || !cooldownAllowed) return genericResponse;
 
-    const admin = createAdminClient();
-    const code = generateVerificationCode();
+    // Supabase Auth now owns the OTP and session. This replaces the legacy
+    // app-managed code table, which could not participate in MFA/AAL checks.
+    const supabase = await createClient();
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        shouldCreateUser: true,
+        data: { account_origin: 'customer_portal' },
+      },
+    });
 
-    const { error: cleanupError } = await admin
-      .from('booking_portal_verifications')
-      .delete()
-      .eq('email', email)
-      .is('consumed_at', null);
-    if (cleanupError) {
-      console.error(
-        '[CUSTOMER_PORTAL_VERIFICATION_CLEANUP_ERROR]',
-        cleanupError.code ?? 'UNKNOWN',
-      );
-      return genericResponse;
-    }
-
-    const { error: insertError } = await admin
-      .from('booking_portal_verifications')
-      .insert({
-        email,
-        code_hash: hashPortalValue(code),
-        expires_at: getVerificationExpiry(),
+    if (error) {
+      console.warn('[CUSTOMER_PORTAL_AUTH_OTP_REJECTED]', {
+        code: error.code,
+        status: error.status,
       });
-
-    if (insertError) {
-      console.error(
-        '[CUSTOMER_PORTAL_CODE_INSERT_ERROR]',
-        insertError.code ?? 'UNKNOWN',
-      );
-      return genericResponse;
     }
 
-    try {
-      await sendCustomerPortalCodeEmail(email, code);
-    } catch (error) {
-      console.error(
-        '[CUSTOMER_PORTAL_EMAIL_ERROR]',
-        error instanceof Error ? error.name : 'unknown',
-      );
-      await admin
-        .from('booking_portal_verifications')
-        .delete()
-        .eq('email', email)
-        .is('consumed_at', null);
-      return genericResponse;
-    }
-
+    // Keep responses indistinguishable for unknown, existing and rate-limited emails.
     return genericResponse;
   } catch (error) {
     console.error(
