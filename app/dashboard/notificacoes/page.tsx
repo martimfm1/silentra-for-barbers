@@ -178,6 +178,9 @@ export default function NotificationsPage() {
     notifications,
     unreadCount,
     loading,
+    loadingMore,
+    hasMore,
+    loadMore,
     refresh,
     markAsRead,
     markAllAsRead,
@@ -205,6 +208,7 @@ export default function NotificationsPage() {
           emptyUnread: 'There are no unread notifications.',
           loading: 'Loading notifications…',
           refresh: 'Refresh',
+          loadMore: 'Load older notifications',
           unreadLabel: 'Unread',
           readLabel: 'Read',
         }
@@ -219,6 +223,7 @@ export default function NotificationsPage() {
           emptyUnread: 'Não tens notificações por ler.',
           loading: 'A carregar notificações…',
           refresh: 'Atualizar',
+          loadMore: 'Carregar notificações anteriores',
           unreadLabel: 'Por ler',
           readLabel: 'Lida',
         };
@@ -380,6 +385,19 @@ export default function NotificationsPage() {
           })}
         </div>
       )}
+      {!loading && hasMore ? (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => void loadMore()}
+            disabled={loadingMore}
+            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-4 text-sm text-zinc-300 transition hover:bg-white/[0.07] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          >
+            <RefreshCw className={`size-4 ${loadingMore ? 'animate-spin' : ''}`} aria-hidden="true" />
+            {copy.loadMore}
+          </button>
+        </div>
+      ) : null}
     </section>
   );
 }
