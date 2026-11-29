@@ -46,6 +46,18 @@ const [
   read('app/dashboard/_components/DashboardCreateBookingDialog.tsx'),
 ]);
 const settingsPushNotifications = await read('components/dashboard/settings-push-notifications-panel.tsx');
+const [managementPageHeader, billingPage] = await Promise.all([
+  read('app/dashboard/_components/shared/ManagementPageHeader.tsx'),
+  read('app/dashboard/billing/page.tsx'),
+]);
+const managementRouteSources = await Promise.all(
+  [
+    'app/dashboard/clientes/page.tsx',
+    'app/dashboard/servicos/page.tsx',
+    'app/dashboard/equipa/page.tsx',
+    'app/dashboard/qr-code/page.tsx',
+  ].map((file) => read(file)),
+);
 const weeklyScheduleSettings = await read('components/dashboard/weekly-schedule-settings.tsx');
 
 const confirmationTargets = await Promise.all(
@@ -127,8 +139,13 @@ assert.doesNotMatch(globalBookingDialog, /pathname\.startsWith\('\/dashboard\/ag
 assert.match(globalBookingDialog, /silentra:appointments-updated/);
 assert.match(sidebar, /primaryItems\.slice\(2\)\.map\(renderDockItem\)/);
 assert.match(sidebar, /silentra:open-create-booking/);
-assert.match(sidebar, /managementItems\.map\(renderItem\)/);
-assert.match(sidebar, /'Gestão', 'Management'/);
+assert.match(sidebar, /const navigationGroups = \[/);
+assert.match(sidebar, /titlePt: 'Gestão',\s*titleEn: 'Management'/);
+assert.match(sidebar, /titlePt: 'Relacionamento',\s*titleEn: 'Customer relationships'/);
+assert.match(sidebar, /titlePt: 'Crescimento',\s*titleEn: 'Business growth'/);
+assert.match(sidebar, /navigationGroups\.flatMap\(\(group\) => group\.items\)/);
+assert.match(sidebar, /navigationGroups\.map\(\(group\) =>/);
+assert.match(sidebar, /group\.items\.map\(renderItem\)/);
 assert.match(agendaPage, /silentra:appointments-updated/);
 assert.match(agendaPage, /window\.dispatchEvent\(new Event\('silentra:open-create-booking'\)\)/);
 assert.doesNotMatch(agendaPage, /window\.addEventListener\('silentra:open-create-booking'/);
@@ -186,7 +203,7 @@ assert.match(sidebar, /hidden w-64 flex-col[\s\S]*?lg:flex/);
 assert.match(sidebar, /Navegação principal da dashboard/);
 assert.match(sidebar, /Criar marcação/);
 assert.match(sidebar, /primaryItems\.slice\(0, 2\)\.map\(renderItem\)/);
-assert.match(sidebar, /managementItems\.map\(renderItem\)/);
+assert.match(sidebar, /navigationGroups\.map\(\(group\) =>/);
 assert.match(sidebar, /secondaryItems\.map\(renderItem\)/);
 assert.match(sidebar, /lg:hidden/);
 assert.match(dashboardShell, /lg:pl-64/);
@@ -214,6 +231,18 @@ assert.doesNotMatch(
 );
 
 assert.match(topBar, /lg:left-64/);
+
+// Shared management headers must not duplicate the overview navigation already in the top bar.
+assert.doesNotMatch(managementPageHeader, /Voltar ao painel|ArrowLeft|next\/link/);
+assert.match(managementPageHeader, /actions \? \(/);
+assert.match(billingPage, /ManagementPageHeader/);
+assert.match(billingPage, /billingPage\.settings/);
+
+// DashboardContent already owns the main landmark and route offset; page modules must not nest another main.
+for (const source of managementRouteSources) {
+  assert.doesNotMatch(source, /<main\\b/);
+  assert.doesNotMatch(source, /pt-16|pt-24|mt-8/);
+}
 
 // Settings stay on one page: no category switcher, modal editor, or shortcut step.
 assert.doesNotMatch(
