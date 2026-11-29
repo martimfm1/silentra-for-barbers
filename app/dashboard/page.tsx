@@ -47,7 +47,7 @@ import {
   Headset,
   ArrowRight,
   CheckCircle2,
-  Star,
+  CalendarCheck,
   BellRing,
   TrendingUp,
   MapPin,
