@@ -262,7 +262,7 @@ export default function MarketplaceOrdersPage() {
   }
 
   return (
-    <main className="min-h-screen overflow-x-clip px-4 py-6 text-zinc-100 sm:px-6 lg:px-8">
+    <div className="min-h-screen overflow-x-clip px-4 py-6 text-zinc-100 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
         <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
@@ -591,7 +591,7 @@ export default function MarketplaceOrdersPage() {
       </div>
 
 
-    </main>
+    </div>
   );
 }
 
