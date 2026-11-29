@@ -25,6 +25,13 @@ function DashboardRealtimeBridge() {
 
     let disposed = false;
     let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+    const publishRealtimeStatus = (state: 'connecting' | 'connected' | 'reconnecting' | 'offline') => {
+      window.dispatchEvent(
+        new CustomEvent('silentra:realtime-status', { detail: { state } }),
+      );
+    };
+    publishRealtimeStatus('connecting');
+
     const scheduleAgendaRefresh = () => {
       if (disposed) return;
       if (refreshTimer) clearTimeout(refreshTimer);
@@ -38,10 +45,15 @@ function DashboardRealtimeBridge() {
       onStatus: (status, error) => {
         if (disposed) return;
         if (status === 'SUBSCRIBED') {
+          publishRealtimeStatus('connected');
           // A fresh subscription also covers reconnects. Refetch the source of
           // truth so events missed while offline cannot leave stale UI behind.
           scheduleAgendaRefresh();
           return;
+        }
+        if (status === 'CLOSED') publishRealtimeStatus('offline');
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          publishRealtimeStatus('reconnecting');
         }
         if (
           error ||
