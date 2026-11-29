@@ -44,6 +44,16 @@ function MapBoundsController({
   const map = useMap();
 
   useEffect(() => {
+    return () => {
+      // Stop any pending Leaflet pan/zoom work before React-Leaflet removes
+      // the map pane. This avoids late transition callbacks touching a
+      // detached pane on mobile Safari/Firefox iOS.
+      map.stop();
+      map.closePopup();
+    };
+  }, [map]);
+
+  useEffect(() => {
     const validShops = shops.filter(
       (shop) => Number.isFinite(shop.lat) && Number.isFinite(shop.lng),
     );
