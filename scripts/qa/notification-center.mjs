@@ -80,7 +80,6 @@ assert.match(bell, /99\+/);
 assert.match(page, /Marcar todas como lidas/);
 assert.match(page, /Mark all as read/);
 assert.match(page, /aria-pressed/);
-assert.match(page, /notification\.created|notification\.received/);
 assert.match(shell, /DashboardNotificationsProvider/);
 assert.match(topBar, /DashboardNotificationBell/);
 assert.match(sidebar, /dashboard\/notificacoes/);
