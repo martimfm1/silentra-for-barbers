@@ -27,16 +27,16 @@ Repository reviewed against `main` on 2026-11-29.
 
 - `lib/realtime/topics.ts` validates tenant IDs and centralizes the staff appointments topic.
 - `lib/realtime/appointments.ts` provides a private Broadcast subscription helper and validates the minimal event contract.
-- The helper is deliberately not wired into the UI yet. It must not be used until the matching private-channel RLS policy and database broadcaster migration are reviewed, tested and deployed together.
+- `supabase/migrations/20261129143000_broadcast_appointment_changes.sql` adds the private-channel read policy and a database trigger that emits only the minimal invalidation payload. The trigger is best-effort so a Realtime outage cannot roll back a booking write.
+- `DashboardRealtimeBridge` subscribes once inside the authenticated dashboard shell and dispatches the existing `silentra:appointments-updated` event. The agenda already listens to this event and refetches through its authorized service.
 
 ## Next implementation steps
 
-1. Add and test the private-channel RLS policy for staff appointment topics.
-2. Add a database trigger that emits only the minimal invalidation payload after appointment writes. Review function privileges and trigger behavior for both authenticated writes and service-role writes.
-3. Subscribe the dashboard agenda and refetch through its existing data service.
-4. Design a privacy-safe public availability invalidation topic and subscribe the public booking flow.
-5. Audit the existing push notification UX and decide whether an in-app notification inbox is actually required.
-6. Add reconnect/resync behavior and automated tenant-isolation tests before production rollout.
+1. Validate the migration against a disposable/local Supabase database and verify that the trigger works for authenticated and service-role writes.
+2. Add automated database-level tests proving that staff with agenda permission can join only their own tenant topic and users without permission cannot subscribe.
+3. Design a privacy-safe public availability invalidation topic and subscribe the public booking flow.
+4. Audit the existing push notification UX and decide whether an in-app notification inbox is actually required.
+5. Add a visible connection indicator and exercise reconnect/resync behavior before production rollout.
 
 ## Supabase documentation checked
 
