@@ -56,6 +56,7 @@ const managementRouteSources = await Promise.all(
     'app/dashboard/servicos/page.tsx',
     'app/dashboard/equipa/page.tsx',
     'app/dashboard/qr-code/page.tsx',
+    'app/dashboard/billing/page.tsx',
   ].map((file) => read(file)),
 );
 const weeklyScheduleSettings = await read('components/dashboard/weekly-schedule-settings.tsx');
@@ -240,7 +241,7 @@ assert.match(billingPage, /billingPage\.settings/);
 
 // DashboardContent already owns the main landmark and route offset; page modules must not nest another main.
 for (const source of managementRouteSources) {
-  assert.doesNotMatch(source, /<main\\b/);
+  assert.doesNotMatch(source, /<main\b/);
   assert.doesNotMatch(source, /pt-16|pt-24|mt-8/);
 }
 
