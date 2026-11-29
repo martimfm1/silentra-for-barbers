@@ -437,10 +437,10 @@ const requestValidationChecks = [
     markers: [
       'readJsonObject(request',
       "allowedKeys: ['email', 'code', 'clientPlatform']",
-      'verify_booking_portal_code',
       'normalizePortalEmail',
       "bodyResult.value.clientPlatform ?? 'web'",
-      "clientPlatform === 'mobile' ? { sessionToken: token, expiresAt }",
+      "auth.verifyOtp({",
+      'mfaRequired',
       "'Cache-Control': 'no-store'",
     ],
     label:
