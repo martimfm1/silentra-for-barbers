@@ -279,7 +279,7 @@ export default function NotificationsPage() {
         </div>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-zinc-950/30">
-          {visibleNotifications.map((notification, index) => {
+          {visibleNotifications.map((notification) => {
             const item = notificationCopy(notification, language);
             const unread = !notification.read_at;
             return (
