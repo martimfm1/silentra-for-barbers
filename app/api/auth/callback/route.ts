@@ -3,6 +3,7 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { sanitizeInviteRedirect } from '@/lib/auth/email-confirmation';
+import { syncCustomerEmailAfterAuthChange } from '@/lib/customer-booking-portal';
 
 function getSafeNext(value: string | null): string {
   if (value === '/email-confirmed' || value === '/reset-password') return value;
@@ -41,6 +42,20 @@ async function GET__unobserved(request: Request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      if (!userError && userData.user?.email) {
+        try {
+          await syncCustomerEmailAfterAuthChange(
+            userData.user.id,
+            userData.user.email,
+          );
+        } catch (syncError) {
+          console.error(
+            '[CUSTOMER_AUTH_EMAIL_SYNC_ERROR]',
+            syncError instanceof Error ? syncError.name : 'unknown',
+          );
+        }
+      }
       return NextResponse.redirect(new URL(next, origin));
     }
 
