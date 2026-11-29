@@ -257,7 +257,7 @@ for (const segment of [
   'pedidos',
   'produtos',
 ]) {
-  assert.match(topBar, new RegExp(`\\\\b${segment}: \\\\{ pt:`), `Missing dashboard route label: ${segment}`);
+  assert.ok(topBar.includes(`${segment}: { pt:`), `Missing dashboard route label: ${segment}`);
 }
 
 // Shared management headers must not duplicate the overview navigation already in the top bar.
