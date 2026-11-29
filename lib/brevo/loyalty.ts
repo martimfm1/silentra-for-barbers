@@ -1,4 +1,5 @@
 import { getPublicAppUrl } from '@/lib/email/calendar-link';
+import { sendBrevoEmail as sendTransactionalBrevoEmail } from '@/lib/email/brevo';
 
 function escapeHtml(value: string): string {
   return value
@@ -32,44 +33,20 @@ async function sendBrevoEmail(input: {
   htmlContent: string;
   textContent?: string;
 }) {
-  const apiKey = process.env.BREVO_API_KEY;
-  const senderEmail = process.env.SENDER_EMAIL;
-  if (!apiKey || !senderEmail)
+  const result = await sendTransactionalBrevoEmail({
+    to: input.email,
+    subject: input.subject,
+    htmlContent: input.htmlContent,
+    textContent: input.textContent,
+    senderPurpose: 'transactional',
+    senderName: 'Silentra',
+  });
+  if (!result.success) {
+    const status = /^BREVO_HTTP_(\d+)$/.exec(result.errorCode)?.[1];
     throw new LoyaltyEmailDeliveryError(
-      null,
-      'Loyalty email configuration is missing.',
+      status ? Number(status) : null,
+      result.error,
     );
-
-  let response: Response;
-  try {
-    response = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
-      headers: {
-        accept: 'application/json',
-        'content-type': 'application/json',
-        'api-key': apiKey,
-      },
-      body: JSON.stringify({
-        sender: { name: 'Silentra', email: senderEmail },
-        to: [{ email: input.email }],
-        subject: input.subject,
-        htmlContent: input.htmlContent,
-        ...(input.textContent ? { textContent: input.textContent } : {}),
-      }),
-    });
-  } catch {
-    throw new LoyaltyEmailDeliveryError(null);
-  }
-
-  if (!response.ok) {
-    let message = 'Loyalty email delivery failed.';
-    try {
-      const data = (await response.json()) as { message?: string };
-      message = data.message || message;
-    } catch {
-      // Ignore invalid provider response bodies.
-    }
-    throw new LoyaltyEmailDeliveryError(response.status, message);
   }
 }
 

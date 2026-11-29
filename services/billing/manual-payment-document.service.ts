@@ -70,7 +70,8 @@ export class ManualPaymentDocumentService {
         subject: `Comprovativo de pagamento ${document.document_number} — Silentra`,
         body: t.text,
         html: t.html,
-        senderName: 'Silentra',
+        senderName: 'Silentra Billing',
+        senderPurpose: 'billing',
         attachments: [
           {
             content: pdf.toString('base64'),

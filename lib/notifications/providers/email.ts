@@ -34,6 +34,7 @@ export async function sendEmail(
     subject: message.subject,
     htmlContent: message.html ?? message.body.replace(/\n/g, '<br />'),
     senderName: message.senderName,
+    senderPurpose: message.senderPurpose,
     attachments: message.attachments,
   });
   return result.success

@@ -415,7 +415,8 @@ export class ManualPaymentService {
             subject: 'O teu mês grátis do Barbers Pro começou — Silentra',
             body: template.text,
             html: template.html,
-            senderName: 'Silentra',
+            senderName: 'Silentra Billing',
+            senderPurpose: 'billing',
           },
         );
         emailSent = result.success;
@@ -669,7 +670,8 @@ export class ManualPaymentService {
         subject: 'Novo pedido de subscrição — Silentra',
         body: template.text,
         html: template.html,
-        senderName: 'Silentra',
+        senderName: 'Silentra Billing',
+        senderPurpose: 'billing',
       },
     );
 
@@ -771,7 +773,8 @@ export class ManualPaymentService {
         subject: 'Pagamento da tua subscrição Silentra',
         body: template.text,
         html: template.html,
-        senderName: 'Silentra',
+        senderName: 'Silentra Billing',
+        senderPurpose: 'billing',
       },
     );
 
@@ -986,7 +989,8 @@ export class ManualPaymentService {
                 getBillingEmailBaseUrl(),
               ).toString(),
             }).html,
-            senderName: 'Silentra',
+            senderName: 'Silentra Billing',
+            senderPurpose: 'billing',
           },
         );
         emailSent = result.success;
@@ -1079,7 +1083,8 @@ export class ManualPaymentService {
           subject: 'Atualização sobre o teu pedido Silentra',
           body: template.text,
           html: template.html,
-          senderName: 'Silentra',
+          senderName: 'Silentra Billing',
+          senderPurpose: 'billing',
         },
       );
 

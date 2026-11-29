@@ -2,6 +2,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { getAuthCallbackUrl } from '@/lib/auth/email-confirmation';
+import { sendBrevoEmail } from '@/lib/email/brevo';
 
 function isValidRecoveryEmail(email: string) {
   if (!email || email.length > 254) return false;
@@ -77,9 +78,7 @@ async function POST__unobserved(request: Request) {
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const apiKey = process.env.BREVO_API_KEY;
-    const senderEmail = process.env.SENDER_EMAIL;
-    if (!supabaseUrl || !serviceRoleKey || !apiKey || !senderEmail) {
+    if (!supabaseUrl || !serviceRoleKey || !process.env.BREVO_API_KEY) {
       console.error(
         '[AUTH_RECOVERY_CONFIG_ERROR] Missing required server configuration.',
       );
@@ -109,29 +108,22 @@ async function POST__unobserved(request: Request) {
       return genericSuccessResponse();
     }
 
-    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
-      headers: {
-        accept: 'application/json',
-        'content-type': 'application/json',
-        'api-key': apiKey,
-      },
-      body: JSON.stringify({
-        sender: { name: 'Suporte', email: senderEmail },
-        to: [{ email }],
-        subject: 'Redefinir a tua palavra-passe',
-        htmlContent: `<div style="background:#09090b;color:#f4f4f5;padding:32px;font-family:sans-serif;border-radius:12px;max-width:480px;margin:0 auto"><h2>Redefinir palavra-passe</h2><p style="color:#a1a1aa;font-size:14px">Recebemos um pedido para alterar a tua palavra-passe. Clica no botÃ£o abaixo para prosseguir:</p><a href="${escapeHtmlAttribute(data.properties.action_link)}" style="background:#fff;color:#09090b;padding:12px 24px;border-radius:99px;font-weight:bold;text-decoration:none;display:inline-block;margin:16px 0;font-size:13px">Redefinir palavra-passe</a><p style="color:#71717a;font-size:12px;margin-bottom:0">Se nÃ£o solicitaste esta alteraÃ§Ã£o, podes ignorar esta mensagem.</p></div>`,
-      }),
+    const delivery = await sendBrevoEmail({
+      to: email,
+      subject: 'Redefinir a tua palavra-passe',
+      htmlContent: `<div style="background:#09090b;color:#f4f4f5;padding:32px;font-family:sans-serif;border-radius:12px;max-width:480px;margin:0 auto"><h2>Redefinir palavra-passe</h2><p style="color:#a1a1aa;font-size:14px">Recebemos um pedido para alterar a tua palavra-passe. Clica no botão abaixo para prosseguir:</p><a href="${escapeHtmlAttribute(data.properties.action_link)}" style="background:#fff;color:#09090b;padding:12px 24px;border-radius:99px;font-weight:bold;text-decoration:none;display:inline-block;margin:16px 0;font-size:13px">Redefinir palavra-passe</a><p style="color:#71717a;font-size:12px;margin-bottom:0">Se não solicitaste esta alteração, podes ignorar este email.</p></div>`,
+      senderPurpose: 'transactional',
+      senderName: 'Silentra',
     });
 
-    if (!response.ok) {
+    if (!delivery.success) {
       console.error('[AUTH_RECOVERY_EMAIL_REJECTED]', {
-        status: response.status,
+        errorCode: delivery.errorCode,
       });
       return NextResponse.json(
         {
           error:
-            'NÃ£o foi possÃ­vel enviar o email de recuperaÃ§Ã£o. Tenta novamente.',
+            'Não foi possível enviar o email de recuperação. Tenta novamente.',
         },
         { status: 502 },
       );
