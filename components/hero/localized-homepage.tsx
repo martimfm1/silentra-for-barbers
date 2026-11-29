@@ -158,7 +158,7 @@ export function LocalizedHomepage() {
         heroText:
           'Online scheduling, email reminders and loyalty for barbershops. No booking commissions. Pro for €9.90/month for up to 5 barbers.',
         barberCta: 'Create a free barbershop',
-        customerCta: 'Find a barbershop',
+        customerCta: 'See features',
         freeNote: 'Free plan available',
         noCard: 'No card required',
         noAccount: 'Customers can book without an account',
@@ -170,7 +170,7 @@ export function LocalizedHomepage() {
         book: 'Book',
         shop: 'Silentra Barbershop',
         bookingFlow: 'Choose. Book. Get confirmation.',
-        customerTitle: 'For customers: less friction.',
+        customerTitle: 'For your customers: simple booking.',
         customerText:
           'Share your booking link or QR code. Customers choose a service and time, book without an account and receive email confirmations and reminders.',
         explore: 'Create my barbershop',
