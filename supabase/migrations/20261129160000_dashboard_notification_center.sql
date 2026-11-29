@@ -234,7 +234,7 @@ as $function$
         p_barbershop_id,
         array['clients']::text[]
       )
-    when p_type in ('payment.received', 'payment.refunded') then
+    when p_type in ('payment.received', 'payment.refunded', 'payment.voided') then
       private.user_has_barbershop_permission(
         (select auth.uid()),
         p_barbershop_id,
