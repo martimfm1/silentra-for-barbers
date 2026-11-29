@@ -49,6 +49,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS customer_account_emails_one_current_uidx
   ON public.customer_account_emails (auth_user_id)
   WHERE is_current = true;
 
+-- A verified address can belong to only one customer identity, including
+-- previous addresses. This prevents a recycled email from inheriting another
+-- customer's old manual bookings or profile history.
+CREATE UNIQUE INDEX IF NOT EXISTS customer_account_emails_email_global_uidx
+  ON public.customer_account_emails (lower(trim(email)));
+
 CREATE INDEX IF NOT EXISTS customer_account_emails_lookup_email_idx
   ON public.customer_account_emails (lower(trim(email)));
 
