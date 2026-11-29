@@ -6,7 +6,7 @@ import { sanitizeInviteRedirect } from '@/lib/auth/email-confirmation';
 import { syncCustomerEmailAfterAuthChange } from '@/lib/customer-booking-portal';
 
 function getSafeNext(value: string | null): string {
-  if (value === '/email-confirmed' || value === '/reset-password') return value;
+  if (value === '/email-confirmed' || value === '/reset-password' || value === '/my-bookings') return value;
   return sanitizeInviteRedirect(value) ?? '/email-confirmed';
 }
 
