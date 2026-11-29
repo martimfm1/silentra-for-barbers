@@ -10,7 +10,6 @@ import {
   CalendarDays,
   Check,
   ChevronRight,
-  Clock3,
   Gift,
   Mail,
   MapPin,
