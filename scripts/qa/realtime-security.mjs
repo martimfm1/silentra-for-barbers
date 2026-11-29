@@ -8,6 +8,7 @@ const migration = read(
 const topicHelper = read('lib/realtime/topics.ts');
 const subscriptionHelper = read('lib/realtime/appointments.ts');
 const architecture = read('docs/architecture/realtime.md');
+const dashboardShell = read('app/dashboard/dashboard-content.tsx');
 
 assert.match(migration, /on realtime\.messages/i);
 assert.match(migration, /for select\s+to authenticated/i);
@@ -31,5 +32,8 @@ assert.match(subscriptionHelper, /appointment\.changed/);
 assert.match(subscriptionHelper, /isAppointmentRealtimeEvent/);
 assert.match(architecture, /PostgreSQL remains the source of truth/i);
 assert.match(architecture, /Realtime events are invalidation hints/i);
+assert.match(dashboardShell, /DashboardRealtimeBridge/);
+assert.match(dashboardShell, /subscribeToBarbershopAppointmentChanges/);
+assert.match(dashboardShell, /silentra:appointments-updated/);
 
 console.log('[REALTIME_QA] private tenant authorization and minimal appointment broadcasts verified');
