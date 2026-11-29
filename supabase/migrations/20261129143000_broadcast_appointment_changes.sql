@@ -14,7 +14,7 @@ create policy barbershop_appointments_broadcast_read
       when extension = 'broadcast'
         and realtime.topic() ~
           '^barbershop:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:appointments$'
-      then public.has_barbershop_permission(
+      then private.has_barbershop_permission(
         split_part(realtime.topic(), ':', 2)::uuid,
         array['agenda', 'appointments']::text[]
       )
