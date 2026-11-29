@@ -72,7 +72,7 @@ create policy dashboard_notifications_update_own
     )
   );
 
-revoke all on public.dashboard_notifications from anon, authenticated;
+revoke all on public.dashboard_notifications from public, anon, authenticated;
 grant select on public.dashboard_notifications to authenticated;
 grant update (read_at) on public.dashboard_notifications to authenticated;
 
