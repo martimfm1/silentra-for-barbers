@@ -1,7 +1,6 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { getCurrentUser } from '@/lib/auth';
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
 import { BarbershopStripeService } from '@/services/billing/barbershop-stripe.service';
 import { assertStripeBillingAvailableForUser } from '@/services/billing/payment-mode.service';
 import { billingErrorResponse } from '@/services/billing/http';
