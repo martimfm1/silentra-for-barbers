@@ -1,0 +1,198 @@
+'use client';
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import { createClient } from '@/lib/supabase/client';
+import { subscribeToDashboardNotifications } from '@/lib/realtime/notifications';
+
+export type DashboardNotificationType =
+  | 'appointment.created'
+  | 'appointment.cancelled'
+  | 'appointment.rescheduled'
+  | 'review.received'
+  | 'subscription.updated';
+
+export type DashboardNotification = {
+  id: string;
+  type: DashboardNotificationType;
+  entity_id: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  read_at: string | null;
+};
+
+type DashboardNotificationsContextValue = {
+  notifications: DashboardNotification[];
+  unreadCount: number;
+  loading: boolean;
+  refresh: () => Promise<void>;
+  markAsRead: (notificationId: string) => Promise<void>;
+  markAllAsRead: () => Promise<void>;
+};
+
+const DashboardNotificationsContext =
+  createContext<DashboardNotificationsContextValue | null>(null);
+
+export function DashboardNotificationsProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const [userId, setUserId] = useState<string | null>(null);
+  const [notifications, setNotifications] = useState<DashboardNotification[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const refresh = useCallback(async () => {
+    if (!userId) return;
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from('dashboard_notifications')
+      .select('id,type,entity_id,metadata,created_at,read_at')
+      .eq('recipient_user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(50);
+
+    if (error) {
+      console.error('[DASHBOARD_NOTIFICATIONS_LOAD_FAILED]', error.message);
+      return;
+    }
+
+    setNotifications((data ?? []) as DashboardNotification[]);
+  }, [userId]);
+
+  useEffect(() => {
+    let active = true;
+    const supabase = createClient();
+
+    void supabase.auth.getUser().then(({ data, error }) => {
+      if (!active) return;
+      if (error || !data.user) {
+        setUserId(null);
+        setNotifications([]);
+        setLoading(false);
+        return;
+      }
+      setUserId(data.user.id);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    setLoading(true);
+
+    const load = async () => {
+      if (!active) return;
+      await refresh();
+      if (active) setLoading(false);
+    };
+
+    void load();
+    const subscription = subscribeToDashboardNotifications({
+      userId,
+      onEvent: () => {
+        if (active) void refresh();
+      },
+      onStatus: (status) => {
+        if (active && status === 'SUBSCRIBED') void refresh();
+      },
+    });
+
+    const handleFocus = () => {
+      if (document.visibilityState === 'visible') void refresh();
+    };
+    document.addEventListener('visibilitychange', handleFocus);
+
+    return () => {
+      active = false;
+      document.removeEventListener('visibilitychange', handleFocus);
+      void subscription.unsubscribe();
+    };
+  }, [userId, refresh]);
+
+  const markAsRead = useCallback(
+    async (notificationId: string) => {
+      if (!userId) return;
+      const readAt = new Date().toISOString();
+      const supabase = createClient();
+      const { error } = await supabase
+        .from('dashboard_notifications')
+        .update({ read_at: readAt })
+        .eq('id', notificationId)
+        .eq('recipient_user_id', userId);
+
+      if (error) {
+        console.error('[DASHBOARD_NOTIFICATION_READ_FAILED]', error.message);
+        return;
+      }
+      setNotifications((current) =>
+        current.map((item) =>
+          item.id === notificationId ? { ...item, read_at: readAt } : item,
+        ),
+      );
+    },
+    [userId],
+  );
+
+  const markAllAsRead = useCallback(async () => {
+    if (!userId) return;
+    const readAt = new Date().toISOString();
+    const supabase = createClient();
+    const { error } = await supabase
+      .from('dashboard_notifications')
+      .update({ read_at: readAt })
+      .eq('recipient_user_id', userId)
+      .is('read_at', null);
+
+    if (error) {
+      console.error('[DASHBOARD_NOTIFICATIONS_READ_ALL_FAILED]', error.message);
+      return;
+    }
+    setNotifications((current) =>
+      current.map((item) =>
+        item.read_at ? item : { ...item, read_at: readAt },
+      ),
+    );
+  }, [userId]);
+
+  const value = useMemo(
+    () => ({
+      notifications,
+      unreadCount: notifications.reduce(
+        (count, notification) => count + (notification.read_at ? 0 : 1),
+        0,
+      ),
+      loading,
+      refresh,
+      markAsRead,
+      markAllAsRead,
+    }),
+    [notifications, loading, refresh, markAsRead, markAllAsRead],
+  );
+
+  return (
+    <DashboardNotificationsContext.Provider value={value}>
+      {children}
+    </DashboardNotificationsContext.Provider>
+  );
+}
+
+export function useDashboardNotifications() {
+  const context = useContext(DashboardNotificationsContext);
+  if (!context) {
+    throw new Error(
+      'useDashboardNotifications deve ser usado dentro do DashboardNotificationsProvider',
+    );
+  }
+  return context;
+}
