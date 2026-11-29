@@ -131,10 +131,10 @@ export default function CRMPage() {
     [clients.length],
   );
 
-  if (billingLoading) return <main className="min-h-screen bg-background" />;
+  if (billingLoading) return <div className="min-h-screen bg-background" />;
   if (!allowed)
     return (
-      <main className="min-h-screen bg-background px-4 py-24 text-foreground">
+      <div className="min-h-screen bg-background px-4 py-24 text-foreground">
         <div className="mx-auto max-w-2xl">
           <Card className="border-white/10 bg-white/[0.03]">
             <CardContent className="flex flex-col items-center gap-5 py-16 text-center">
@@ -154,11 +154,11 @@ export default function CRMPage() {
             </CardContent>
           </Card>
         </div>
-      </main>
+      </div>
     );
 
   return (
-    <main className="min-h-screen bg-background px-4 py-20 text-foreground sm:px-8">
+    <div className="min-h-screen bg-background px-4 py-20 text-foreground sm:px-8">
       <div className="mx-auto max-w-7xl space-y-8">
         <header className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
@@ -350,6 +350,6 @@ export default function CRMPage() {
           </Card>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
