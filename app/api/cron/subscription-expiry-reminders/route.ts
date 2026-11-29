@@ -206,7 +206,8 @@ async function processEvent(
       subject,
       body: template.text,
       html: template.html,
-      senderName: 'Silentra',
+      senderName: 'Silentra Billing',
+      senderPurpose: 'billing',
     },
   );
 

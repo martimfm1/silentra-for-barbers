@@ -14,11 +14,12 @@ const paths = [
   'services/support/support-chat.service.ts',
   'services/billing/manual-payment.service.ts',
   'services/billing/manual-payment-document.service.ts',
+  'app/api/cron/subscription-expiry-reminders/route.ts',
   'lib/notifications/types.ts',
   'lib/notifications/providers/email.ts',
 ];
 const files = await Promise.all(paths.map((path) => readFile(path, 'utf8')));
-const [transport, booking, review, loyalty, portal, deletion, recovery, loyaltyRoute, deletionRoute, support, billing, receipt, notificationTypes, notificationProvider] = files;
+const [transport, booking, review, loyalty, portal, deletion, recovery, loyaltyRoute, deletionRoute, support, billing, receipt, expiryReminders, notificationTypes, notificationProvider] = files;
 
 assert.match(transport, /BREVO_TRANSACTIONAL_FROM_EMAIL/);
 assert.match(transport, /noreply@silentra\.me/);
@@ -49,6 +50,7 @@ assert.equal(
   'Every manual billing notification must use the billing sender.',
 );
 assert.match(receipt, /senderPurpose: 'billing'/);
+assert.match(expiryReminders, /senderPurpose: 'billing'/);
 assert.match(recovery, /senderPurpose: 'transactional'/);
 assert.match(loyaltyRoute, /isBrevoEmailConfigured\('transactional'\)/);
 assert.match(deletionRoute, /isBrevoEmailConfigured\('transactional'\)/);
