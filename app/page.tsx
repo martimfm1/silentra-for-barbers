@@ -7,7 +7,7 @@ import { LocalizedPricingSection } from '@/components/hero/localized-pricing-sec
 export const metadata: Metadata = {
   title: 'Software para Barbearias | Agenda, Fidelização e Clientes — Silentra',
   description:
-    'Agenda online, lembretes por email e fidelização para barbearias em Portugal. Sem comissões por marcação. Pro por 9,90 €/mês até 5 barbeiros. Começa grátis.',
+    'Agenda online, lembretes por email e fidelização para barbearias em Portugal. A Silentra não cobra comissão por marcação. Pro por 9,90 €/mês até 5 barbeiros. Começa grátis.',
   alternates: {
     canonical: 'https://barbers.silentra.me/',
   },
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     title:
       'Software para Barbearias | Agenda e Fidelização — Silentra',
     description:
-      'Agenda online, lembretes por email e fidelização para barbearias. Sem comissões por marcação. Pro por 9,90 €/mês até 5 barbeiros.',
+      'Agenda online, lembretes por email e fidelização para barbearias. A Silentra não cobra comissão por marcação. Pro por 9,90 €/mês até 5 barbeiros.',
     url: 'https://barbers.silentra.me/',
     siteName: 'Silentra for Barbers',
     locale: 'pt_PT',
