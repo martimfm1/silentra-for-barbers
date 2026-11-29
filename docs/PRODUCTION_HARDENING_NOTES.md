@@ -321,5 +321,5 @@ Não marcar os itens dependentes de validação/configuração como concluídos 
 - [x] A migration do repositório foi renomeada para o timestamp efetivamente registado em produção, evitando nova aplicação acidental.
 - [ ] A reconciliação integral das restantes diferenças históricas de migrations continua pendente; não alterar timestamps em lote sem comparar cada SQL aplicado.
 - [ ] Leaked Password Protection requer upgrade/configuração Supabase Pro.
-- [ ] Sentry source maps requer `SENTRY_AUTH_TOKEN` configurado privadamente no Vercel.
+- [ ] `SENTRY_AUTH_TOKEN` está presente no ambiente de produção Vercel; falta confirmar nos logs de build um upload de source maps/releases bem-sucedido.
 - [ ] PITR, E2E multi-tenant com fixtures e validação dos secrets dos cron jobs requerem ambiente/acessos adicionais.
