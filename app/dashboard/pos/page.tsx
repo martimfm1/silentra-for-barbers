@@ -419,10 +419,10 @@ export default function POSPage() {
     }
   }
 
-  if (billingLoading) return <main className="min-h-screen" />;
+  if (billingLoading) return <div className="min-h-screen" />;
   if (!allowed)
     return (
-      <main className="min-h-screen px-4 py-24">
+      <div className="min-h-screen px-4 py-24">
         <div className="mx-auto max-w-xl">
           <Card>
             <CardContent className="flex flex-col items-center gap-5 py-16 text-center">
@@ -440,11 +440,11 @@ export default function POSPage() {
             </CardContent>
           </Card>
         </div>
-      </main>
+      </div>
     );
 
   return (
-    <main className="min-h-screen px-4 py-12 text-foreground sm:px-8">
+    <div className="min-h-screen px-4 py-12 text-foreground sm:px-8">
       <div className="mx-auto max-w-7xl space-y-8">
         <header className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
@@ -813,6 +813,6 @@ export default function POSPage() {
           </CardContent>
         </Card>
       </div>
-    </main>
+    </div>
   );
 }
