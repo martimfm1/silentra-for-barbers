@@ -482,7 +482,7 @@ export default function POSStorePage() {
 
   if (!allowed) {
     return (
-      <main className="min-h-screen bg-zinc-950 px-4 py-16 text-zinc-100">
+      <div className="min-h-screen bg-zinc-950 px-4 py-16 text-zinc-100">
         <Card>
           <CardContent className="py-16 text-center">
             <Package className="mx-auto size-8 text-emerald-400" />
@@ -507,12 +507,12 @@ export default function POSStorePage() {
             </Button>
           </CardContent>
         </Card>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-zinc-950 px-4 py-8 text-zinc-100 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-zinc-950 px-4 py-8 text-zinc-100 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-7">
         <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -1313,6 +1313,6 @@ export default function POSStorePage() {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }
