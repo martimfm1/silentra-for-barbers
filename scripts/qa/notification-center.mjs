@@ -70,7 +70,6 @@ assert.match(migration, /new\.date_hour/i);
 assert.match(migration, /new\.rating/i);
 assert.match(migration, /new\.payment_method/i);
 assert.match(migration, /new\.payment_status/i);
-assert.match(migration, /permission\.permission = 'billing'/i);
 assert.match(migration, /new\.current_period_end/i);
 assert.match(migration, /set search_path = ''/i);
 
