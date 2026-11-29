@@ -309,14 +309,16 @@ export async function syncCustomerEmailAfterAuthChange(
   const previousCurrentEmail = knownEmails?.find((row) => row.is_current)?.email ?? null;
   await linkCustomerAuthIdentity(authUserId, email);
 
-  if (previousCurrentEmail && previousCurrentEmail.toLowerCase() !== email) {
+  if (linkedProfiles?.length && previousCurrentEmail?.toLowerCase() !== email) {
     const { error: profileUpdateError } = await admin
       .from('users')
       .update({ email })
       .eq('auth_user_id', authUserId)
       .eq('role', 'client');
     if (profileUpdateError) throw profileUpdateError;
+  }
 
+  if (previousCurrentEmail && previousCurrentEmail.toLowerCase() !== email) {
     // Portal sessions are independent bearer tokens. Revoke them when account
     // credentials change so an old device cannot keep using the previous email.
     const { error: revokeError } = await admin
