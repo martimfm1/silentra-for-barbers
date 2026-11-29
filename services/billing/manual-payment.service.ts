@@ -290,13 +290,13 @@ export class ManualPaymentService {
     return (data as ManualSubscriptionRequest | null) ?? null;
   }
 
-  static async getLatestPaidRequestForSubscription(subscriptionId: string) {
+  static async getLatestActivatedRequestForSubscription(subscriptionId: string) {
     if (!uuid(subscriptionId)) return null;
     const { data, error } = await createAdminClient()
       .from('subscription_requests')
       .select('plan, billing_interval')
       .eq('subscription_id', subscriptionId)
-      .eq('status', 'PAID')
+      .in('status', ['PAID', 'TRIAL'])
       .order('paid_at', { ascending: false })
       .order('created_at', { ascending: false })
       .limit(1)
