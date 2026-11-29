@@ -105,9 +105,10 @@ begin
         'notificationId', new.id,
         'type', new.type,
         'entityId', new.entity_id,
-        'createdAt', new.created_at
+        'createdAt', new.created_at,
+        'readAt', new.read_at
       ),
-      event => 'notification.created',
+      event => case when tg_op = 'INSERT' then 'notification.created' else 'notification.read' end,
       topic => 'user:' || new.recipient_user_id::text || ':notifications',
       private => true
     );
@@ -128,7 +129,7 @@ revoke all on function public.broadcast_dashboard_notification()
 drop trigger if exists dashboard_notifications_broadcast
   on public.dashboard_notifications;
 create trigger dashboard_notifications_broadcast
-after insert on public.dashboard_notifications
+after insert or update of read_at on public.dashboard_notifications
 for each row
 execute function public.broadcast_dashboard_notification();
 
@@ -255,12 +256,13 @@ as $function$
 declare
   v_barbershop_id uuid;
 begin
-  if tg_op = 'UPDATE'
-    and new.plan is not distinct from old.plan
-    and new.status is not distinct from old.status
-    and new.current_period_end is not distinct from old.current_period_end
-    and new.cancel_at_period_end is not distinct from old.cancel_at_period_end then
-    return new;
+  if tg_op = 'UPDATE' then
+    if new.plan is not distinct from old.plan
+      and new.status is not distinct from old.status
+      and new.current_period_end is not distinct from old.current_period_end
+      and new.cancel_at_period_end is not distinct from old.cancel_at_period_end then
+      return new;
+    end if;
   end if;
 
   select profile.barbershop_id
@@ -296,7 +298,7 @@ revoke all on function public.create_subscription_dashboard_notification()
 drop trigger if exists subscriptions_dashboard_notifications
   on public.subscriptions;
 create trigger subscriptions_dashboard_notifications
-after insert or update of plan, status, current_period_end, cancel_at_period_end
+after update of plan, status, current_period_end, cancel_at_period_end
 on public.subscriptions
 for each row
 execute function public.create_subscription_dashboard_notification();
