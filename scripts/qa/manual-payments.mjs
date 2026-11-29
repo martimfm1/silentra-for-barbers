@@ -135,7 +135,8 @@ const checks = [
   ],
   [
     'Billing summary exposes the manual annual interval for dashboard display',
-    billingSummary.includes("manualRequest?.billing_interval ?? null") &&
+    billingSummary.includes('getLatestPaidRequestForSubscription') &&
+      billingSummary.includes("manualRequest?.billing_interval ?? null") &&
       billingHub.includes('Faturação anual') &&
       billingHub.includes('Acesso até'),
   ],
