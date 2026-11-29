@@ -90,6 +90,9 @@ jobs:
       - name: Realtime security contracts
         run: pnpm qa:realtime
 
+      - name: Notification center security and UX contracts
+        run: pnpm qa:notification-center
+
       - name: Security hardening follow-up contracts
         run: pnpm qa:security-hardening-followup
 
