@@ -214,7 +214,7 @@ export function AccountSecuritySettings({ locale }: { locale: Locale }) {
       const supabase = createClient();
       const attributes = {
         password: newPassword,
-        ...(currentPassword ? { current_password: currentPassword } : {}),
+        current_password: currentPassword,
       } as Parameters<typeof supabase.auth.updateUser>[0];
       const { error } = await supabase.auth.updateUser(attributes);
       if (error) throw error;
