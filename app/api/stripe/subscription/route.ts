@@ -78,14 +78,13 @@ async function reconcileSubscriptionWithThrottle(
 async function GET__unobserved(request: Request) {
   try {
     const supabase = await createClient();
-    const {
-      data: { claims },
-      error: authError,
-    } = await supabase.auth.getClaims();
+    const { data: claimsData, error: authError } =
+      await supabase.auth.getClaims();
+    const claims = authError ? null : claimsData?.claims;
     const userId =
-      !authError && typeof claims?.sub === 'string' ? claims.sub : null;
+      typeof claims?.sub === 'string' ? claims.sub : null;
     const claimEmail =
-      !authError && typeof claims?.email === 'string' ? claims.email : null;
+      typeof claims?.email === 'string' ? claims.email : null;
     if (!userId)
       return NextResponse.json(
         { error: 'Unauthorized' },
