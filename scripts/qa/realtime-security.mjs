@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = (path) => readFileSync(path, 'utf8');
+const migration = read(
+  'supabase/migrations/20261129143000_broadcast_appointment_changes.sql',
+);
+const topicHelper = read('lib/realtime/topics.ts');
+const subscriptionHelper = read('lib/realtime/appointments.ts');
+const architecture = read('docs/architecture/realtime.md');
+
+assert.match(migration, /on realtime\.messages/i);
+assert.match(migration, /for select\s+to authenticated/i);
+assert.match(migration, /public\.has_barbershop_permission\(/);
+assert.match(migration, /array\['agenda', 'appointments'\]::text\[\]/);
+assert.match(migration, /extension = 'broadcast'/);
+assert.match(migration, /realtime\.topic\(\)/);
+assert.match(migration, /after insert or update or delete/i);
+assert.match(migration, /realtime\.send\(/);
+assert.match(migration, /private => true/);
+assert.match(migration, /'appointmentId'/);
+assert.match(migration, /'operation'/);
+assert.match(migration, /'occurredAt'/);
+assert.doesNotMatch(migration, /to_jsonb\(new\)|row_to_json\(new\)/i);
+assert.match(migration, /set search_path = ''/);
+assert.match(migration, /revoke all on function public\.broadcast_appointment_invalidation\(\)/i);
+assert.match(migration, /when others then[\s\S]*raise warning/i);
+assert.match(topicHelper, /barbershop:\$\{barbershopId\}:appointments/);
+assert.match(subscriptionHelper, /config: \{ private: true \}/);
+assert.match(subscriptionHelper, /appointment\.changed/);
+assert.match(subscriptionHelper, /isAppointmentRealtimeEvent/);
+assert.match(architecture, /PostgreSQL remains the source of truth/i);
+assert.match(architecture, /payloads as invalidation hints/i);
+
+console.log('[REALTIME_QA] private tenant authorization and minimal appointment broadcasts verified');
