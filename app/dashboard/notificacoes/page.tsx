@@ -53,7 +53,7 @@ function notificationCopy(
         description: rating
           ? `Recebeste uma nova avaliação de ${rating} em 5 estrelas.`
           : 'Recebeste uma nova avaliação.',
-        action: 'Ver avaliações',
+        action: 'Abrir dashboard',
       },
       'payment.received': {
         title: 'Pagamento recebido',
@@ -92,7 +92,7 @@ function notificationCopy(
         description: rating
           ? `You received a new ${rating}-out-of-5-star review.`
           : 'You received a new review.',
-        action: 'View reviews',
+        action: 'Open dashboard',
       },
       'payment.received': {
         title: 'Payment received',
