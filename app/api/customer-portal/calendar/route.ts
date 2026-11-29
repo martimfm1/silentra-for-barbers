@@ -78,31 +78,74 @@ async function GET__unobserved(request: Request) {
     if (feedError || !feedRecord || feedRecord.enabled !== true) return notFound();
 
     const email = String(feedRecord.email).trim().toLowerCase();
+    const identityLookup = await admin
+      .from('customer_account_emails')
+      .select('auth_user_id')
+      .eq('email', email)
+      .limit(1)
+      .maybeSingle();
+    if (identityLookup.error) {
+      console.error('[CUSTOMER_CALENDAR_IDENTITY_LOOKUP_ERROR]', identityLookup.error.code ?? 'UNKNOWN');
+      return notFound();
+    }
+
+    const authUserId = identityLookup.data?.auth_user_id ?? null;
+    const aliasLookup = authUserId
+      ? await admin
+          .from('customer_account_emails')
+          .select('email')
+          .eq('auth_user_id', authUserId)
+      : { data: [], error: null };
+    if (aliasLookup.error) {
+      console.error('[CUSTOMER_CALENDAR_EMAIL_ALIAS_LOOKUP_ERROR]', aliasLookup.error.code ?? 'UNKNOWN');
+      return new NextResponse('Calendar temporarily unavailable.', {
+        status: 503,
+        headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' },
+      });
+    }
+    const emails = Array.from(
+      new Set(
+        [email, ...(aliasLookup.data ?? []).map((row) => row.email)]
+          .filter((value): value is string => typeof value === 'string')
+          .map((value) => value.trim().toLowerCase())
+          .filter(Boolean),
+      ),
+    );
+
     const now = new Date();
     const from = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
     const until = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
 
-    const [manualResult, userResult] = await Promise.all([
+    const [manualResult, userEmailResult, userIdentityResult] = await Promise.all([
       admin
         .from('appointments')
         .select('id,date_hour,duration_minutes,status,client_id,services(name),barbershops(name,address)')
-        .eq('manual_email', email)
+        .in('manual_email', emails)
         .in('status', ['pending', 'scheduled', 'cancelled'])
         .gte('date_hour', from.toISOString())
         .lte('date_hour', until.toISOString())
         .order('date_hour', { ascending: true }),
-      admin.from('users').select('id').eq('email', email),
+      admin.from('users').select('id').in('email', emails),
+      authUserId
+        ? admin.from('users').select('id').eq('auth_user_id', authUserId)
+        : Promise.resolve({ data: [], error: null }),
     ]);
 
-    if (manualResult.error || userResult.error) {
-      console.error('[CUSTOMER_CALENDAR_APPOINTMENTS_LOOKUP_ERROR]', manualResult.error?.code ?? userResult.error?.code ?? 'UNKNOWN');
+    if (manualResult.error || userEmailResult.error || userIdentityResult.error) {
+      console.error('[CUSTOMER_CALENDAR_APPOINTMENTS_LOOKUP_ERROR]', manualResult.error?.code ?? userEmailResult.error?.code ?? userIdentityResult.error?.code ?? 'UNKNOWN');
       return new NextResponse('Calendar temporarily unavailable.', {
         status: 503,
         headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' },
       });
     }
 
-    const clientIds = (userResult.data ?? []).map((row) => row.id).filter(Boolean);
+    const clientIds = Array.from(
+      new Set(
+        [...(userEmailResult.data ?? []), ...(userIdentityResult.data ?? [])]
+          .map((row) => row.id)
+          .filter((id): id is string => Boolean(id)),
+      ),
+    );
     let linkedAppointments: FeedAppointment[] = [];
     if (clientIds.length > 0) {
       const linkedResult = await admin
