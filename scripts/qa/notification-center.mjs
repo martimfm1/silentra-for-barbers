@@ -68,6 +68,7 @@ assert.match(migration, /array\['agenda', 'appointments'\]::text\[\]/i);
 assert.match(migration, /array\['clients'\]::text\[\]/i);
 assert.match(migration, /array\['billing'\]::text\[\]/i);
 assert.match(migration, /array\['pos'\]::text\[\]/i);
+assert.match(migration, /p_type in \('payment\.received', 'payment\.refunded', 'payment\.voided'\)/i);
 assert.doesNotMatch(migration, /profile\.role in \('owner', 'admin', 'manager'\)/i);
 assert.match(migration, /new\.status::text/i);
 assert.match(migration, /new\.date_hour/i);
