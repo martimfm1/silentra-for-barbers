@@ -11,6 +11,7 @@ create table if not exists public.dashboard_notifications (
     'review.received',
     'payment.received',
     'payment.refunded',
+    'payment.updated',
     'subscription.updated'
   )),
   entity_id uuid,
@@ -146,6 +147,40 @@ declare
   v_type text;
   v_metadata jsonb;
 begin
+  if tg_op = 'INSERT' and new.payment_status = 'awaiting_review'
+    or (
+      tg_op = 'UPDATE'
+      and old.payment_status is distinct from new.payment_status
+      and new.payment_status is not null
+    ) then
+    insert into public.dashboard_notifications (
+      barbershop_id, recipient_user_id, type, entity_id, metadata
+    )
+    select
+      new.barbershop_id,
+      profile.id,
+      'payment.updated',
+      new.id,
+      pg_catalog.jsonb_build_object(
+        'paymentStatus', new.payment_status,
+        'paymentAmount', new.payment_amount
+      )
+    from public.users as profile
+    where profile.barbershop_id = new.barbershop_id
+      and profile.role <> 'client'
+      and (
+        profile.role in ('owner', 'admin', 'manager')
+        or exists (
+          select 1
+          from public.staff_permissions as permission
+          where permission.barbershop_id = new.barbershop_id
+            and permission.user_id = profile.id
+            and permission.permission = 'billing'
+            and permission.allowed = true
+        )
+      );
+  end if;
+
   if tg_op = 'INSERT' then
     v_type := 'appointment.created';
   elsif new.status is distinct from old.status
@@ -154,6 +189,10 @@ begin
   elsif new.date_hour is distinct from old.date_hour then
     v_type := 'appointment.rescheduled';
   else
+    v_type := null;
+  end if;
+
+  if v_type is null then
     return new;
   end if;
 
@@ -196,7 +235,7 @@ revoke all on function private.create_appointment_dashboard_notifications()
 drop trigger if exists appointments_dashboard_notifications
   on public.appointments;
 create trigger appointments_dashboard_notifications
-after insert or update of status, date_hour
+after insert or update of status, date_hour, payment_status, payment_expires_at
 on public.appointments
 for each row
 execute function private.create_appointment_dashboard_notifications();
