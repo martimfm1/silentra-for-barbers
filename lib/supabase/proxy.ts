@@ -34,12 +34,11 @@ export async function proxySupabase(request: NextRequest) {
 
   // getClaims verifies the access-token signature and avoids a separate
   // Auth user lookup on projects using asymmetric JWT signing keys.
-  const {
-    data: { claims },
-    error: claimsError,
-  } = await supabase.auth.getClaims();
+  const { data: claimsData, error: claimsError } =
+    await supabase.auth.getClaims();
+  const claims = claimsError ? null : claimsData?.claims;
   const userId =
-    !claimsError && typeof claims?.sub === 'string' ? claims.sub : null;
+    typeof claims?.sub === 'string' ? claims.sub : null;
   const { pathname } = request.nextUrl;
 
   if (!userId && pathname.startsWith('/onboarding')) {
