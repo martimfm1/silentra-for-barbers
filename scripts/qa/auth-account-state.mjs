@@ -121,7 +121,7 @@ assert.match(portalSecurity, /customer_account_emails/);
 assert.match(portalSecurity, /!data\.auth_user_id/);
 assert.match(customerIdentityMigration, /ADD COLUMN IF NOT EXISTS auth_user_id/);
 assert.match(customerIdentityMigration, /customer_account_emails/);
-assert.match(customerIdentityMigration, /profile\.id = auth_user\.id/);
+assert.match(customerIdentityMigration, /auth_user\.id = profile\.id/);
 assert.match(customerPortalPage, /AccountSecuritySettings/);
 assert.match(customerPortalPage, /api\/customer-portal\/security\/revoke-sessions/);
 assert.match(customerPortalPage, /MFA_REQUIRED/);
