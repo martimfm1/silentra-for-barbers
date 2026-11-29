@@ -413,7 +413,7 @@ export default function SupportPage() {
   );
 
   return (
-    <main className="min-h-screen bg-background px-4 py-8 text-foreground sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-background px-4 py-8 text-foreground sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl space-y-7">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-3xl">
@@ -1036,6 +1036,6 @@ export default function SupportPage() {
           </aside>
         </section>
       </div>
-    </main>
+    </div>
   );
 }
