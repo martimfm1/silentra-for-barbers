@@ -509,7 +509,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
 
   return (
     <DashboardNotificationsProvider>
-    <div
+      <div
       className="silentra-dashboard-shell"
       style={{ '--dashboard-accent': accentColor } as React.CSSProperties}
     >
@@ -540,7 +540,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
           </main>
         </DashboardPageTransition>
       </div>
-    </div>
+      </div>
     </DashboardNotificationsProvider>
   );
 }
