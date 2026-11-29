@@ -365,6 +365,13 @@ export function ManualCheckout({
                 </div>
               </div>
             </div>
+            {interval === 'year' ? (
+              <p className="mt-2 rounded-xl border border-white/8 bg-black/20 px-3.5 py-3 text-xs leading-5 text-zinc-400">
+                {english
+                  ? 'The annual amount is paid upfront. After payment confirmation, your plan stays active for 12 months. There is no automatic renewal or charge.'
+                  : 'O valor anual é pago antecipadamente. Após a confirmação do pagamento, o plano fica ativo durante 12 meses. Não existe renovação nem cobrança automática.'}
+              </p>
+            ) : null}
 
             <div className="mt-6 space-y-3 border-t border-white/8 pt-5">
               {copy.features.map((feature) => (
