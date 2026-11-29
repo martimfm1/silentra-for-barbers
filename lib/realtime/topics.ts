@@ -16,3 +16,12 @@ export function getBarbershopAppointmentsTopic(barbershopId: string): string {
   assertUuid(barbershopId, 'barbershop ID');
   return `barbershop:${barbershopId}:appointments`;
 }
+
+/**
+ * Private read-only channel for anonymous and authenticated booking clients.
+ * RLS grants SELECT only for active public booking tenants.
+ */
+export function getBarbershopAvailabilityTopic(barbershopId: string): string {
+  assertUuid(barbershopId, 'barbershop ID');
+  return `barbershop:${barbershopId}:availability`;
+}
