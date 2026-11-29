@@ -407,7 +407,7 @@ export function LocalizedHomepage() {
           {[
             {
               title: pt ? '0% de comissão' : '0% commission',
-              text: pt ? 'A Silentra não fica com uma parte de cada marcação.' : 'Silentra does not take a cut from each booking.',
+              text: pt ? 'A Silentra não cobra comissão por marcação.' : 'Silentra does not charge a commission on bookings.',
               icon: ShieldCheck,
             },
             {
