@@ -1,4 +1,5 @@
 import { withApiObservability } from '@/lib/observability/api';
+import { getCurrentUser } from '@/lib/auth';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -44,14 +45,10 @@ function isValidHttpsUrl(value: string | null): boolean {
   }
 }
 
-async function GET__unobserved() {
+async function GET__unobserved(request: Request) {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser();
-    if (error || !user) return jsonError('Não autenticado.', 401);
+    const user = await getCurrentUser(request);
+    if (!user) return jsonError('Não autenticado.', 401);
     const tenant = await BarbershopStripeService.getTenantContext(user.id);
     const plan = await BarbershopStripeService.getEffectivePlan(user.id);
     const database = createAdminClient();
@@ -93,7 +90,7 @@ async function PATCH__unobserved(request: Request) {
       data: { user },
       error,
     } = await supabase.auth.getUser();
-    if (error || !user) return jsonError('Não autenticado.', 401);
+    if (!user) return jsonError('Não autenticado.', 401);
     const tenant = await BarbershopStripeService.getTenantContext(user.id);
     const plan = await BarbershopStripeService.getEffectivePlan(user.id);
     const canCustomizeSlug = planSupportsCustomSlug(plan);
