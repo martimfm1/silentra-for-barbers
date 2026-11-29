@@ -35,6 +35,7 @@ for (const event of [
   'review.received',
   'payment.received',
   'payment.refunded',
+  'payment.updated',
   'subscription.updated',
 ]) {
   assert.ok(migration.includes(`'${event}'`), `Missing notification event ${event}`);
@@ -66,6 +67,8 @@ assert.match(migration, /new\.status::text/i);
 assert.match(migration, /new\.date_hour/i);
 assert.match(migration, /new\.rating/i);
 assert.match(migration, /new\.payment_method/i);
+assert.match(migration, /new\.payment_status/i);
+assert.match(migration, /permission\.permission = 'billing'/i);
 assert.match(migration, /new\.current_period_end/i);
 assert.match(migration, /set search_path = ''/i);
 
