@@ -157,7 +157,6 @@ const englishLabels: Record<string, string> = {
   Clientes: 'Clients',
   Serviços: 'Services',
   Equipa: 'Team',
-  'Visão geral': 'Overview',
   'Automações de clientes': 'Customer automations',
   'QR Code': 'QR code',
   'Lista de espera': 'Waitlist',
