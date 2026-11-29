@@ -22,12 +22,13 @@ Repository reviewed against `main` on 2026-11-29.
 5. Public booking availability uses a private channel with a narrowly scoped RLS SELECT policy for `anon` and `authenticated`. A database helper only permits active public booking tenants; there is deliberately no INSERT policy, so visitors can receive invalidations but cannot forge them. The public payload contains only `changedAt`, never appointment IDs, customer data or raw appointment changes.
 6. Do not add a generic in-app notification inbox as part of the transport layer. Audit the product requirement and persistence model first.
 7. Do not introduce Presence, chat, a custom WebSocket server, or real-time analytics in this initiative.
-8. Do not solve anonymous availability by opening a writable public Broadcast channel. Use the private read-only anonymous policy above; keep public-channel access disabled for these topics.
+8. Do not solve anonymous availability by opening a writable public Broadcast channel. Use the private read-only anonymous policy above and require `config.private: true`; never expose a writable public availability topic.
 
 ## Current implementation in this branch
 
-- `lib/realtime/topics.ts` validates tenant IDs and centralizes the staff appointments topic.
-- `lib/realtime/appointments.ts` provides a private Broadcast subscription helper and validates the minimal event contract.
+- `lib/realtime/topics.ts` validates tenant IDs and centralizes staff appointments and public availability topics.
+- `lib/realtime/appointments.ts` provides the staff private Broadcast subscription helper and validates the minimal event contract.
+- `lib/realtime/availability.ts` provides a private read-only subscription for public booking clients; `BookingDrawerCanonical` clears its slot cache and refetches availability after an event or reconnect.
 - `supabase/migrations/20261129143000_broadcast_appointment_changes.sql` adds the staff private-channel policy, read-only anonymous availability policy and a database trigger. Staff receive a minimal appointment invalidation; public booking clients receive only `changedAt`. Broadcast failures are best-effort and cannot roll back a booking write.
 - `lib/realtime/availability.ts` and `BookingDrawerCanonical` subscribe to the read-only availability topic while the booking drawer is open, invalidate the local slot cache and refetch server availability after events or reconnects.
 - `DashboardRealtimeBridge` subscribes once inside the authenticated dashboard shell and coalesces bursts of events before dispatching the existing `silentra:appointments-updated` event. The agenda listens to this event and refetches through its authorized service without showing the initial-load skeleton.
