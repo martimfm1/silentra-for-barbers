@@ -152,7 +152,7 @@ const navigationGroups = [
 }>;
 
 const englishLabels: Record<string, string> = {
-  Início: 'Home',
+  'Visão geral': 'Overview',
   Agenda: 'Appointments',
   Clientes: 'Clients',
   Serviços: 'Services',
