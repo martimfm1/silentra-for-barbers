@@ -9,7 +9,7 @@ Repository reviewed against `main` on 2026-11-29.
 - No application-level Realtime channel subscriptions or Broadcast handlers were found in the repository search at audit time.
 - The dashboard agenda loads appointments through `appointmentService.getAll(barbershopId)` and refreshes through the local `silentra:appointments-updated` browser event.
 - Manual dashboard appointment creation uses the authenticated browser Supabase client. Public booking is handled through `app/api/bookings/route.ts` and server-side privileged database operations. Staff cancel, reschedule and complete operations have dedicated API routes.
-- Appointment rows are tenant-scoped. Existing migrations define `public.has_barbershop_permission(uuid, text[])` and use it in appointment RLS policies.
+- Appointment rows are tenant-scoped. Existing migrations define `private.has_barbershop_permission(uuid, text[])` and use it in appointment RLS policies.
 - The existing notification modules are delivery providers (email, SMS and web push). The dashboard shell/sidebar inspected during this audit does not expose a persistent in-app notification inbox. Therefore, the Realtime notification phase must first decide whether to add an inbox or limit the initial scope to updating existing push/delivery state; it must not assume a notifications table already exists.
 - Appointment creation, updates and cancellations have several entry points. Database-originated invalidation events are preferable to publishing from individual UI handlers, because they cover both browser writes and server-side writes.
 
