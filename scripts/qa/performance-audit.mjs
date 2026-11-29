@@ -26,6 +26,8 @@ const [
   planAccessGuard,
   subscriptionService,
   apiHotPathMigration,
+  supabaseProxy,
+  idleCronDispatchMigration,
 ] = await Promise.all([
   read('next.config.ts'),
   read('app/layout.tsx'),
@@ -48,6 +50,8 @@ const [
   read('services/billing/plan-access.guard.ts'),
   read('services/billing/subscription.service.ts'),
   read('supabase/migrations/20261101181241_api_hot_path_optimizations.sql'),
+  read('lib/supabase/proxy.ts'),
+  read('supabase/migrations/20261129190000_optimize_idle_cron_dispatch.sql'),
 ]);
 
 assert.match(
@@ -219,6 +223,38 @@ assert.match(
   apiHotPathMigration,
   /revoke all on function public\.get_module_access_context\(uuid, text\[\]\)/i,
   'The combined resolver must not be executable by public or authenticated roles.',
+);
+
+
+assert.match(
+  supabaseProxy,
+  /supabase\.auth\.getClaims\(\)/,
+  'The request proxy should verify sessions with getClaims.',
+);
+assert.doesNotMatch(
+  supabaseProxy,
+  /supabase\.auth\.getUser\(\)/,
+  'The request proxy should not perform an extra Auth user lookup.',
+);
+assert.match(
+  idleCronDispatchMigration,
+  /silentra-booking-waitlist-offers[\s\S]*booking_waitlist_vacancies[\s\S]*workload\.ready/,
+  'Waitlist cron should only invoke Vercel when a vacancy is ready or requires recovery.',
+);
+assert.match(
+  idleCronDispatchMigration,
+  /silentra-marketing[\s\S]*marketing_campaign_recipients[\s\S]*marketing_campaigns[\s\S]*workload\.ready/,
+  'Marketing cron should only invoke Vercel when a queued recipient or due campaign exists.',
+);
+assert.match(
+  idleCronDispatchMigration,
+  /silentra-booking-automation-outbox[\s\S]*booking_automation_outbox[\s\S]*workload\.ready/,
+  'Booking automation cron should only invoke Vercel when the outbox needs processing.',
+);
+assert.match(
+  idleCronDispatchMigration,
+  /cron\.unschedule\('silentra-booking-waitlist-offers'\)[\s\S]*cron\.unschedule\('silentra-marketing'\)[\s\S]*cron\.unschedule\('silentra-booking-automation-outbox'/,
+  'Cron rescheduling should replace existing jobs rather than duplicate them.',
 );
 
 console.log(
