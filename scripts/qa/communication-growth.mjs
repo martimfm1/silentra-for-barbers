@@ -42,8 +42,8 @@ assert.doesNotMatch(
   /Ferramentas e crescimento|Tools & growth|toolsOverviewItems|dashboard[/]ferramentas/,
   'The tools and growth overview must not appear in dashboard navigation.',
 );
-assert.match(sidebar, /Experiência do cliente/);
-assert.match(sidebar, /Vendas e presença digital/);
+assert.match(sidebar, /titlePt: 'Relacionamento'/);
+assert.match(sidebar, /titlePt: 'Crescimento'/);
 assert.doesNotMatch(
   sidebar,
   /communicationItems|dashboard\/comunicacao|dashboard\/mensagens|dashboard\/marketing/,

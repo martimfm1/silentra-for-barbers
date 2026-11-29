@@ -11,7 +11,7 @@ export default function LoyaltyPointsPage() {
   const { t } = useLanguage();
 
   return (
-    <main className="min-h-screen bg-background px-4 py-7 text-foreground sm:px-6 sm:py-10">
+    <div className="min-h-screen bg-background px-4 py-7 text-foreground sm:px-6 sm:py-10">
       <div className="mx-auto max-w-5xl space-y-7">
         <header className="space-y-4 border-b border-white/10 pb-6">
           <Link
@@ -63,6 +63,6 @@ export default function LoyaltyPointsPage() {
 
         <EarningRulesCard />
       </div>
-    </main>
+    </div>
   );
 }

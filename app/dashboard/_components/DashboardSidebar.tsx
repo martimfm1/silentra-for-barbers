@@ -51,7 +51,7 @@ interface SidebarItem {
 }
 
 const primaryItems: SidebarItem[] = [
-  { href: '/dashboard', label: 'Início', icon: LayoutDashboard },
+  { href: '/dashboard', label: 'Visão geral', icon: LayoutDashboard },
   { href: '/dashboard/agenda', label: 'Agenda', icon: CalendarDays },
   {
     href: '/dashboard/analytics',
@@ -124,13 +124,39 @@ const secondaryItems: SidebarItem[] = [
   { href: '/dashboard/settings', label: 'Definições', icon: Settings },
 ];
 
+// One information architecture powers desktop navigation and the mobile More sheet.
+const navigationGroups = [
+  {
+    id: 'management',
+    titlePt: 'Gestão',
+    titleEn: 'Management',
+    items: [...managementItems, ...teamItems],
+  },
+  {
+    id: 'relationships',
+    titlePt: 'Relacionamento',
+    titleEn: 'Customer relationships',
+    items: [...automationItems, ...customerExperienceItems],
+  },
+  {
+    id: 'growth',
+    titlePt: 'Crescimento',
+    titleEn: 'Business growth',
+    items: businessGrowthItems,
+  },
+] satisfies Array<{
+  id: string;
+  titlePt: string;
+  titleEn: string;
+  items: SidebarItem[];
+}>;
+
 const englishLabels: Record<string, string> = {
-  Início: 'Home',
+  'Visão geral': 'Overview',
   Agenda: 'Appointments',
   Clientes: 'Clients',
   Serviços: 'Services',
   Equipa: 'Team',
-  'Visão geral': 'Overview',
   'Automações de clientes': 'Customer automations',
   'QR Code': 'QR code',
   'Lista de espera': 'Waitlist',
@@ -262,11 +288,7 @@ export function DashboardSidebar() {
       item.href !== '/dashboard/loyalty' &&
       pathname.startsWith(`${item.href}/`));
   const moreItems = [
-    ...managementItems,
-    ...teamItems,
-    ...automationItems,
-    ...customerExperienceItems,
-    ...businessGrowthItems,
+    ...navigationGroups.flatMap((group) => group.items),
     ...secondaryItems,
   ];
   const moreActive = moreItems.some(isActive);
@@ -481,34 +503,12 @@ export function DashboardSidebar() {
                 {primaryItems.slice(2).map(renderItem)}
               </div>
             </section>
-            <section>
-              {sectionTitle('Gestão', 'Management')}
-              <div className="grid gap-1">
-                {managementItems.map(renderItem)}
-                {teamItems.map(renderItem)}
-              </div>
-            </section>
-            <section>
-              {sectionTitle('Automações', 'Automations')}
-              <div className="grid gap-1">
-                {automationItems.map(renderItem)}
-              </div>
-            </section>
-            <section>
-              {sectionTitle('Experiência do cliente', 'Customer experience')}
-              <div className="grid gap-1">
-                {customerExperienceItems.map(renderItem)}
-              </div>
-            </section>
-            <section>
-              {sectionTitle(
-                'Vendas e presença digital',
-                'Sales & online presence',
-              )}
-              <div className="grid gap-1">
-                {businessGrowthItems.map(renderItem)}
-              </div>
-            </section>
+            {navigationGroups.map((group) => (
+              <section key={group.id}>
+                {sectionTitle(group.titlePt, group.titleEn)}
+                <div className="grid gap-1">{group.items.map(renderItem)}</div>
+              </section>
+            ))}
           </nav>
         </div>
 
@@ -691,48 +691,18 @@ export function DashboardSidebar() {
               </div>
 
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5">
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  <section>
-                    {sectionTitle('Gestão', 'Management')}
-                    <div className="grid gap-1.5">
-                      {managementItems.map(renderItem)}
-                    </div>
-                    <div className="mt-5">
-                      {sectionTitle('Equipa', 'Team')}
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  {navigationGroups.map((group) => (
+                    <section key={group.id} className="min-w-0">
+                      {sectionTitle(group.titlePt, group.titleEn)}
                       <div className="grid gap-1.5">
-                        {teamItems.map(renderItem)}
+                        {group.items.map(renderItem)}
                       </div>
-                    </div>
-                    <div className="mt-5">
-                      {sectionTitle('Automações', 'Automations')}
-                      <div className="grid gap-1.5">
-                        {automationItems.map(renderItem)}
-                      </div>
-                    </div>
-                  </section>
-                  <section>
-                    {sectionTitle(
-                      'Experiência do cliente',
-                      'Customer experience',
-                    )}
-                    <div className="grid gap-1.5">
-                      {customerExperienceItems.map(renderItem)}
-                    </div>
-                  </section>
-                  <section>
-                    {sectionTitle(
-                      'Vendas e presença digital',
-                      'Sales & online presence',
-                    )}
-                    <div className="grid gap-1.5">
-                      {businessGrowthItems.map(renderItem)}
-                    </div>
-                    <div className="mt-5">
-                      {sectionTitle('Conta e ajuda', 'Account & support')}
-                      <div className="grid gap-1.5">
-                        {secondaryItems.map(renderItem)}
-                      </div>
-                    </div>
+                    </section>
+                  ))}
+                  <section className="min-w-0">
+                    {sectionTitle('Conta e ajuda', 'Account & support')}
+                    <div className="grid gap-1.5">{secondaryItems.map(renderItem)}</div>
                   </section>
                 </div>
               </div>

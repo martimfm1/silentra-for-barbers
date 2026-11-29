@@ -292,7 +292,7 @@ export default function CustomWebsiteDashboardPage() {
 
   if (loadError && access === null) {
     return (
-      <main className="dashboard-page mx-auto w-full max-w-5xl p-4 sm:p-8">
+      <div className="dashboard-page mx-auto w-full max-w-5xl p-4 sm:p-8">
         <Link
           href="/dashboard"
           className="mb-6 inline-flex min-h-10 items-center gap-2 text-sm text-zinc-400 hover:text-white"
@@ -323,7 +323,7 @@ export default function CustomWebsiteDashboardPage() {
             {pt ? 'Tentar novamente' : 'Try again'}
           </Button>
         </section>
-      </main>
+      </div>
     );
   }
 
@@ -333,7 +333,7 @@ export default function CustomWebsiteDashboardPage() {
       { style: 'currency', currency: 'EUR' },
     );
     return (
-      <main className="dashboard-page mx-auto w-full max-w-5xl p-4 sm:p-8">
+      <div className="dashboard-page mx-auto w-full max-w-5xl p-4 sm:p-8">
         <Link
           href="/dashboard/billing"
           className="mb-6 inline-flex min-h-10 items-center gap-2 text-sm text-zinc-400 hover:text-white"
@@ -380,12 +380,12 @@ export default function CustomWebsiteDashboardPage() {
               : 'After payment is confirmed, an administrator can grant access without changing your subscription plan.'}
           </p>
         </section>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="dashboard-page mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-8">
+    <div className="dashboard-page mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-8">
       {loadError && access !== null && (
         <section
           role="alert"
@@ -632,6 +632,6 @@ export default function CustomWebsiteDashboardPage() {
           ))}
         </section>
       )}
-    </main>
+    </div>
   );
 }

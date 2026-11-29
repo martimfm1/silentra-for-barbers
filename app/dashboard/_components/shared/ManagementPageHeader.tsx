@@ -1,6 +1,3 @@
-import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -45,15 +42,11 @@ export function ManagementPageHeader({
         </p>
       </div>
 
-      <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-        {actions}
-        <Button asChild variant="outline" className="w-full sm:w-auto">
-          <Link href="/dashboard">
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            <span>Voltar ao painel</span>
-          </Link>
-        </Button>
-      </div>
+      {actions ? (
+        <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+          {actions}
+        </div>
+      ) : null}
     </header>
   );
 }

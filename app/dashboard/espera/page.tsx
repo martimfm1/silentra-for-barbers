@@ -204,7 +204,7 @@ export default function WaitlistPage() {
 
   if (!planLoading && !canAccessWaitlist) {
     return (
-      <main className="silentra-page-shell dashboard-page">
+      <div className="silentra-page-shell dashboard-page">
         <div className="silentra-page-grid" aria-hidden="true" />
         <div className="relative z-10 mx-auto flex min-h-[65vh] w-full max-w-3xl items-center justify-center px-3 py-10 sm:px-5">
           <section className="w-full rounded-3xl border border-white/10 bg-zinc-950/75 p-7 text-center shadow-2xl backdrop-blur-xl sm:p-10">
@@ -234,12 +234,12 @@ export default function WaitlistPage() {
             </Link>
           </section>
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="silentra-page-shell dashboard-page">
+    <div className="silentra-page-shell dashboard-page">
       <div className="silentra-page-grid" aria-hidden="true" />
       <div className="relative z-10 mx-auto w-full max-w-[100rem] px-3 py-5 sm:px-5 sm:py-8 lg:px-8 lg:py-10">
         <header className="mb-5 flex flex-col gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4 sm:flex-row sm:items-end sm:justify-between sm:p-6">
@@ -517,6 +517,6 @@ export default function WaitlistPage() {
           )}
         </section>
       </div>
-    </main>
+    </div>
   );
 }

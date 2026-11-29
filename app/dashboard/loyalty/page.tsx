@@ -417,16 +417,16 @@ export default function LoyaltyPage() {
 
   if (accessLoading)
     return (
-      <main className="min-h-screen bg-background">
+      <div className="min-h-screen bg-background">
         <span className="sr-announcer" aria-live="polite">
           {t('loyaltyPage.statusLoading')}
         </span>
-      </main>
+      </div>
     );
 
   if (!allowed)
     return (
-      <main id="main-content" className="min-h-screen bg-background px-4 py-20">
+      <div id="main-content" className="min-h-screen bg-background px-4 py-20">
         <div className="mx-auto max-w-xl" id="loyalty-content">
           <Card>
             <CardContent className="flex flex-col items-center gap-4 py-14 text-center">
@@ -445,11 +445,11 @@ export default function LoyaltyPage() {
             </CardContent>
           </Card>
         </div>
-      </main>
+      </div>
     );
 
   return (
-    <main
+    <div
       id="main-content"
       className="min-h-screen bg-background px-4 py-7 text-foreground sm:px-6 sm:py-10"
     >
@@ -970,7 +970,7 @@ export default function LoyaltyPage() {
           )}
         </section>
       </div>
-    </main>
+    </div>
   );
 }
 

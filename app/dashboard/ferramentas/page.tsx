@@ -315,7 +315,7 @@ export default function ToolsGrowthPage() {
 
   if (loading) {
     return (
-      <main
+      <div
         className="dashboard-page min-h-screen px-4 pb-28 pt-8 sm:px-6 lg:px-8"
         aria-busy="true"
       >
@@ -327,12 +327,12 @@ export default function ToolsGrowthPage() {
             <div className="h-52 animate-pulse rounded-2xl bg-white/[.025]" />
           </div>
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="dashboard-page min-h-screen px-3 pb-28 pt-5 text-foreground sm:px-6 sm:pt-8 lg:px-8">
+    <div className="dashboard-page min-h-screen px-3 pb-28 pt-5 text-foreground sm:px-6 sm:pt-8 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-8 sm:space-y-10">
         <header className="relative isolate overflow-hidden rounded-3xl border border-white/[.09] bg-[radial-gradient(ellipse_at_top_right,rgba(56,189,248,.12),transparent_46%),radial-gradient(ellipse_at_bottom_left,rgba(52,211,153,.07),transparent_48%),linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,.012))] p-5 shadow-[0_24px_80px_rgba(0,0,0,.18)] sm:p-8 lg:p-10">
           <div className="pointer-events-none absolute -right-20 -top-24 -z-10 size-80 rounded-full bg-sky-300/[.07] blur-3xl" />
@@ -665,6 +665,6 @@ export default function ToolsGrowthPage() {
           </Link>
         </footer>
       </div>
-    </main>
+    </div>
   );
 }

@@ -667,7 +667,8 @@ export default function SettingsPageOrganized() {
       : null;
   if (loading || planLoading)
     return (
-      <main
+      <div
+        role="status"
         className="settings-page min-h-screen bg-transparent px-4 py-6 text-zinc-50"
         aria-busy="true"
         aria-label={t('settingsPage.title')}
@@ -694,11 +695,11 @@ export default function SettingsPageOrganized() {
             ))}
           </div>
         </div>
-      </main>
+      </div>
     );
   if (loadError && !initial && !loading && !planLoading)
     return (
-      <main className="settings-page min-h-screen bg-transparent px-4 py-8 text-zinc-50">
+      <div className="settings-page min-h-screen bg-transparent px-4 py-8 text-zinc-50">
         <div className="mx-auto flex max-w-xl flex-col items-center gap-4 rounded-2xl border border-amber-300/20 bg-amber-300/[0.04] px-5 py-12 text-center">
           <div role="alert" className="flex flex-col items-center gap-2">
             <AlertTriangle className="size-7 text-amber-200" aria-hidden="true" />
@@ -710,11 +711,11 @@ export default function SettingsPageOrganized() {
             {t('common.retry')}
           </Button>
         </div>
-      </main>
+      </div>
     );
 
   return (
-    <main className="settings-page min-h-screen bg-transparent text-zinc-50">
+    <div className="settings-page min-h-screen bg-transparent text-zinc-50">
       <div className="mx-auto max-w-7xl px-4 pb-28 pt-4 sm:px-6 lg:px-8">
         {loadError && initial && (
           <div
@@ -1718,6 +1719,6 @@ export default function SettingsPageOrganized() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </main>
+    </div>
   );
 }

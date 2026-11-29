@@ -905,7 +905,7 @@ export default function DashboardPage() {
     (!barbershopId && dashboardDataBarbershopId !== null)
   ) {
     return (
-      <main className="min-h-screen space-y-4 p-4 pt-20" aria-busy="true">
+      <div className="min-h-screen space-y-4 p-4 pt-20" aria-busy="true">
         <Skeleton className="h-24 w-full rounded-2xl bg-white/10" />
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, index) => (
@@ -913,13 +913,13 @@ export default function DashboardPage() {
           ))}
         </div>
         <Skeleton className="h-72 w-full rounded-2xl bg-white/10" />
-      </main>
+      </div>
     );
   }
 
   return (
     <TooltipProvider>
-      <main
+      <div
         className="relative min-h-screen overflow-hidden pb-5 pt-16 text-foreground"
         style={
           {
@@ -1583,7 +1583,7 @@ export default function DashboardPage() {
             </section>
           )}
         </div>
-      </main>
+      </div>
     </TooltipProvider>
   );
 }

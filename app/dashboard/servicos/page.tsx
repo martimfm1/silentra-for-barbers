@@ -70,7 +70,7 @@ export default function ServicosPage() {
   } = useServices(barbershopId, fetchServices);
 
   return (
-    <main className="min-h-screen bg-zinc-950 p-4 pt-16 text-zinc-100 sm:p-6 sm:pt-16 lg:p-8 lg:pt-16">
+    <div className="w-full min-w-0">
       <div className="mx-auto max-w-7xl space-y-6">
         <ManagementPageHeader
           icon={Scissors}
@@ -131,7 +131,7 @@ export default function ServicosPage() {
           loadingService={loadingService}
         />
       </div>
-    </main>
+    </div>
   );
 }
 

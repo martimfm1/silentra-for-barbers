@@ -418,7 +418,7 @@ export default function MarketplaceProductsPage() {
 
   if (accessLoading || loading)
     return (
-      <main className="min-h-screen bg-zinc-950 p-6 text-zinc-100">
+      <div className="min-h-screen bg-zinc-950 p-6 text-zinc-100">
         <div className="mx-auto max-w-6xl animate-pulse space-y-4">
           <div className="h-20 rounded-2xl bg-white/5" />
           <div className="h-28 rounded-2xl bg-white/5" />
@@ -428,11 +428,11 @@ export default function MarketplaceProductsPage() {
             ))}
           </div>
         </div>
-      </main>
+      </div>
     );
   if (!allowed)
     return (
-      <main className="min-h-screen bg-zinc-950 p-6 text-zinc-100">
+      <div className="min-h-screen bg-zinc-950 p-6 text-zinc-100">
         <div className="mx-auto max-w-xl rounded-3xl border border-white/10 bg-white/[0.03] p-10 text-center">
           <Package className="mx-auto size-8 text-emerald-300" />
           <h1 className="mt-4 text-2xl font-semibold">
@@ -455,7 +455,7 @@ export default function MarketplaceProductsPage() {
             </Link>
           </Button>
         </div>
-      </main>
+      </div>
     );
 
   const published = products.filter(
@@ -471,7 +471,7 @@ export default function MarketplaceProductsPage() {
   );
 
   return (
-    <main className="min-h-screen px-4 py-8 text-zinc-100 sm:px-6 lg:px-8">
+    <div className="min-h-screen px-4 py-8 text-zinc-100 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
         <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -1173,7 +1173,7 @@ export default function MarketplaceProductsPage() {
           )}
         </section>
       </div>
-    </main>
+    </div>
   );
 }
 

@@ -221,7 +221,7 @@ export default function QrCodePage() {
     if (image.complete) page.setTimeout(printPage, 0);
   };
   return (
-    <main className="dashboard-page py-6 sm:py-8 mt-8">
+    <div className="w-full min-w-0">
       <div className="mx-auto max-w-6xl space-y-6">
         <ManagementPageHeader
           icon={QrCode}
@@ -416,6 +416,6 @@ export default function QrCodePage() {
           </>
         )}
       </div>
-    </main>
+    </div>
   );
 }

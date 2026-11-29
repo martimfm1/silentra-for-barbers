@@ -208,7 +208,7 @@ export default function LoyaltyValidationPage() {
   const maskedEmail = result?.memberEmail ? maskEmail(result.memberEmail) : '';
 
   return (
-    <main
+    <div
       id="main-content"
       className="min-h-screen bg-zinc-950 px-4 py-7 text-zinc-100 sm:px-6 sm:py-10"
     >
@@ -420,6 +420,6 @@ export default function LoyaltyValidationPage() {
           </section>
         )}
       </div>
-    </main>
+    </div>
   );
 }

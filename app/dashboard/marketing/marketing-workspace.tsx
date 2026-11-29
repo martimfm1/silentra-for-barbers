@@ -604,10 +604,10 @@ export function MarketingWorkspace({
     }
   }
 
-  if (accessLoading) return <main className="min-h-screen" aria-busy="true" />;
+  if (accessLoading) return <div role="status" className="min-h-screen" aria-busy="true" />;
   if (!allowed)
     return (
-      <main className="min-h-screen px-4 py-20 sm:px-8">
+      <div className="min-h-screen px-4 py-20 sm:px-8">
         <Card className="mx-auto max-w-xl border-white/10 bg-white/[0.02]">
           <CardContent className="flex flex-col items-center gap-4 py-16 text-center">
             <Sparkles className="size-8 text-primary" aria-hidden="true" />
@@ -622,11 +622,11 @@ export function MarketingWorkspace({
             </Button>
           </CardContent>
         </Card>
-      </main>
+      </div>
     );
 
   return (
-    <main
+    <div
       className="min-h-screen px-4 py-6 text-foreground sm:px-8 sm:py-8"
       aria-labelledby="marketing-title"
     >
@@ -1829,6 +1829,6 @@ export function MarketingWorkspace({
           </form>
         </DialogContent>
       </Dialog>
-    </main>
+    </div>
   );
 }

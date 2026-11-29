@@ -295,10 +295,22 @@ export default function EquipaPage() {
       currentTeamSeats.used >= currentTeamSeats.limit,
   );
 
-  if (isLoadingPlan || isLoadingBarbershop) return <main className="min-h-screen bg-zinc-950" aria-busy="true" />;
+  if (isLoadingPlan || isLoadingBarbershop) {
+    return (
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label={t('common.loading')}
+        className="flex min-h-[40vh] items-center justify-center"
+      >
+        <Spinner />
+        <span className="sr-only">{t('common.loading')}</span>
+      </div>
+    );
+  }
 
   return (
-    <main className="min-h-screen bg-zinc-950 p-4 pt-16 text-zinc-100 sm:p-6 sm:pt-16 lg:p-8 lg:pt-16">
+    <div className="w-full min-w-0">
       <div className="mx-auto max-w-7xl space-y-6">
         <ManagementPageHeader
           icon={Briefcase}
@@ -597,6 +609,6 @@ export default function EquipaPage() {
           </>
         )}
       </div>
-    </main>
+    </div>
   );
 }

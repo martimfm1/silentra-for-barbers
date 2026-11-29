@@ -1,7 +1,34 @@
 import assert from 'node:assert/strict';
-import { access, readFile } from 'node:fs/promises';
+import { access, readFile, readdir } from 'node:fs/promises';
 
 const read = (path) => readFile(path, 'utf8');
+
+async function collectDashboardPages(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const nested = await Promise.all(
+    entries.map(async (entry) => {
+      const filePath = directory + '/' + entry.name;
+      if (entry.isDirectory()) return collectDashboardPages(filePath);
+      return entry.isFile() && /^page\.(tsx|jsx)$/.test(entry.name)
+        ? [filePath]
+        : [];
+    }),
+  );
+  return nested.flat();
+}
+async function collectDashboardUiFiles(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const nested = await Promise.all(
+    entries.map(async (entry) => {
+      const filePath = directory + '/' + entry.name;
+      if (entry.isDirectory()) return collectDashboardUiFiles(filePath);
+      return entry.isFile() && /\.(tsx|jsx)$/.test(entry.name)
+        ? [filePath]
+        : [];
+    }),
+  );
+  return nested.flat();
+}
 const [
   agendaLayoutSettings,
   publicProfileSettingsCard,
@@ -46,6 +73,17 @@ const [
   read('app/dashboard/_components/DashboardCreateBookingDialog.tsx'),
 ]);
 const settingsPushNotifications = await read('components/dashboard/settings-push-notifications-panel.tsx');
+const [managementPageHeader, billingPage] = await Promise.all([
+  read('app/dashboard/_components/shared/ManagementPageHeader.tsx'),
+  read('app/dashboard/billing/page.tsx'),
+]);
+const dashboardRoutePaths = await collectDashboardPages('app/dashboard');
+const dashboardUiPaths = await collectDashboardUiFiles('app/dashboard');
+const dashboardUiSources = await Promise.all(
+  dashboardUiPaths
+    .filter((file) => file !== 'app/dashboard/dashboard-content.tsx')
+    .map((file) => read(file)),
+);
 const weeklyScheduleSettings = await read('components/dashboard/weekly-schedule-settings.tsx');
 
 const confirmationTargets = await Promise.all(
@@ -127,8 +165,13 @@ assert.doesNotMatch(globalBookingDialog, /pathname\.startsWith\('\/dashboard\/ag
 assert.match(globalBookingDialog, /silentra:appointments-updated/);
 assert.match(sidebar, /primaryItems\.slice\(2\)\.map\(renderDockItem\)/);
 assert.match(sidebar, /silentra:open-create-booking/);
-assert.match(sidebar, /managementItems\.map\(renderItem\)/);
-assert.match(sidebar, /'Gestão', 'Management'/);
+assert.match(sidebar, /const navigationGroups = \[/);
+assert.match(sidebar, /titlePt: 'Gestão',\s*titleEn: 'Management'/);
+assert.match(sidebar, /titlePt: 'Relacionamento',\s*titleEn: 'Customer relationships'/);
+assert.match(sidebar, /titlePt: 'Crescimento',\s*titleEn: 'Business growth'/);
+assert.match(sidebar, /navigationGroups\.flatMap\(\(group\) => group\.items\)/);
+assert.match(sidebar, /navigationGroups\.map\(\(group\) =>/);
+assert.match(sidebar, /group\.items\.map\(renderItem\)/);
 assert.match(agendaPage, /silentra:appointments-updated/);
 assert.match(agendaPage, /window\.dispatchEvent\(new Event\('silentra:open-create-booking'\)\)/);
 assert.doesNotMatch(agendaPage, /window\.addEventListener\('silentra:open-create-booking'/);
@@ -186,7 +229,9 @@ assert.match(sidebar, /hidden w-64 flex-col[\s\S]*?lg:flex/);
 assert.match(sidebar, /Navegação principal da dashboard/);
 assert.match(sidebar, /Criar marcação/);
 assert.match(sidebar, /primaryItems\.slice\(0, 2\)\.map\(renderItem\)/);
-assert.match(sidebar, /managementItems\.map\(renderItem\)/);
+assert.match(sidebar, /navigationGroups\.map\(\(group\) =>/);
+assert.equal((sidebar.match(/navigationGroups\.map\(\(group\) =>/g) ?? []).length, 2);
+assert.match(sidebar, /'Visão geral': 'Overview'/);
 assert.match(sidebar, /secondaryItems\.map\(renderItem\)/);
 assert.match(sidebar, /lg:hidden/);
 assert.match(dashboardShell, /lg:pl-64/);
@@ -214,6 +259,46 @@ assert.doesNotMatch(
 );
 
 assert.match(topBar, /lg:left-64/);
+for (const segment of [
+  'espera',
+  'ferramentas',
+  'marketing',
+  'comunicacao',
+  'mensagens',
+  'birthdays',
+  'points',
+  'validate',
+  'loja',
+  'overview',
+  'pedidos',
+  'produtos',
+]) {
+  assert.ok(topBar.includes(`${segment}: { pt:`), `Missing dashboard route label: ${segment}`);
+}
+
+// Shared management headers must not duplicate the overview navigation already in the top bar.
+assert.doesNotMatch(managementPageHeader, /Voltar ao painel|ArrowLeft|next\/link/);
+assert.match(managementPageHeader, /actions \? \(/);
+assert.match(billingPage, /ManagementPageHeader/);
+assert.match(billingPage, /billingPage\.settings/);
+
+// DashboardContent owns the only main landmark. Route pages and their UI modules must not nest another one.
+assert.ok(dashboardRoutePaths.length >= 30, 'Expected all dashboard routes to be covered.');
+assert.ok(dashboardUiPaths.length >= 80, 'Expected a full dashboard UI source audit.');
+for (const source of dashboardUiSources) {
+  assert.doesNotMatch(source, /<main\b/, 'Dashboard UI modules must use the shared main landmark.');
+}
+// Shared-header pages must not add another fixed top offset inside the dashboard content.
+for (const file of [
+  'app/dashboard/clientes/page.tsx',
+  'app/dashboard/servicos/page.tsx',
+  'app/dashboard/equipa/page.tsx',
+  'app/dashboard/qr-code/page.tsx',
+  'app/dashboard/billing/page.tsx',
+]) {
+  const source = await read(file);
+  assert.doesNotMatch(source, /pt-16|pt-24|mt-8/);
+}
 
 // Settings stay on one page: no category switcher, modal editor, or shortcut step.
 assert.doesNotMatch(
