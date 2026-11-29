@@ -68,25 +68,30 @@ export async function dispatchAppointmentAutomations(
     let name = event.manualName?.trim() ?? '';
     let clientId = event.clientId ?? null;
 
+    // The appointment's stored contact address is the delivery source of
+    // truth. A linked CRM profile may have an old or unrelated email address;
+    // never silently substitute users.email for the address on this booking.
+    const { data: appointment, error: appointmentError } = await admin
+      .from('appointments')
+      .select('client_id,manual_email,manual_name')
+      .eq('id', event.appointmentId)
+      .eq('barbershop_id', event.barbershopId)
+      .maybeSingle();
+    if (appointmentError) throw appointmentError;
+
+    clientId = clientId ?? appointment?.client_id ?? null;
+    email = email || appointment?.manual_email?.trim().toLowerCase() || '';
+    name = name || appointment?.manual_name?.trim() || '';
+
     if (clientId) {
-      const { data: client } = await admin
+      const { data: client, error: clientError } = await admin
         .from('users')
-        .select('name_complete,email')
+        .select('name_complete')
         .eq('id', clientId)
         .eq('barbershop_id', event.barbershopId)
         .maybeSingle();
+      if (clientError) throw clientError;
       name = name || client?.name_complete?.trim() || 'Cliente';
-      email = email || client?.email?.trim().toLowerCase() || '';
-    } else {
-      const { data: appointment } = await admin
-        .from('appointments')
-        .select('client_id,manual_email,manual_name')
-        .eq('id', event.appointmentId)
-        .eq('barbershop_id', event.barbershopId)
-        .maybeSingle();
-      clientId = appointment?.client_id ?? null;
-      email = email || appointment?.manual_email?.trim().toLowerCase() || '';
-      name = name || appointment?.manual_name?.trim() || 'Cliente';
     }
 
     let hadFailure = false;
