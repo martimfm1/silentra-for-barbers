@@ -30,7 +30,7 @@ alter table public.barbershop_growth_recommendation_completions
 -- Reads and writes go through the authenticated tenant-guarded API route.
 -- No browser role can query or mutate this table directly.
 revoke all on public.barbershop_growth_recommendation_completions
-  from public, anon, authenticated;
+  from public, anon, authenticated, service_role;
 grant select, insert on public.barbershop_growth_recommendation_completions
   to service_role;
 
