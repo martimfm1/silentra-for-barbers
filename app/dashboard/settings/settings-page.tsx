@@ -57,6 +57,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { Switch } from '@/components/ui/switch';
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import { SettingsPushNotificationsPanel } from '@/components/dashboard/settings-push-notifications-panel';
+import { AccountSecuritySettings } from '@/components/account/account-security-settings';
 import {
   AgendaViewSettings,
   readAgendaViewPreference,
@@ -1529,11 +1530,12 @@ export default function SettingsPageOrganized() {
       </span>
     </span>
     <span className="flex shrink-0 items-center gap-2">
-      <span className="account-security-count">{locale === 'en' ? '3 areas' : '3 áreas'}</span>
+      <span className="account-security-count">{locale === 'en' ? '4 areas' : '4 áreas'}</span>
       <ChevronDown className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
     </span>
   </summary>
   <div className="settings-accordion-content space-y-3">
+    <AccountSecuritySettings locale={locale} />
     <section id="settings-account" className="settings-account-security-panel">
       <Card className={CARD_CLASS}>
         <CardContent className="flex flex-col gap-4 p-0 sm:flex-row sm:items-center sm:justify-between">

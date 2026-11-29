@@ -90,9 +90,22 @@ async function POST__unobserved(request: Request) {
       );
     }
 
+    const { data: assurance, error: assuranceError } =
+      await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assuranceError) {
+      console.error('[LOGIN_MFA_ASSURANCE_ERROR]', assuranceError.code ?? 'UNKNOWN');
+      return NextResponse.json(
+        { error: 'Não foi possível validar a segurança desta sessão. Tenta novamente.' },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+    const mfaRequired =
+      assurance.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2';
+
     return NextResponse.json(
       {
         success: true,
+        mfaRequired,
         user: profile
           ? {
               ...profile,

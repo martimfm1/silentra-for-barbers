@@ -56,6 +56,26 @@ export async function proxySupabase(request: NextRequest) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 
+  if (userId && (pathname.startsWith('/dashboard') || pathname.startsWith('/onboarding'))) {
+    const { data: assurance, error: assuranceError } =
+      await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assuranceError) {
+      console.error('[AUTH_PROXY_MFA_ASSURANCE_ERROR]', assuranceError.code ?? 'UNKNOWN');
+      const loginUrl = new URL('/login', request.url);
+      loginUrl.searchParams.set('error', 'Não foi possível validar a segurança da sessão.');
+      const redirectResponse = NextResponse.redirect(loginUrl);
+      response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
+      return redirectResponse;
+    }
+    if (assurance.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2') {
+      const mfaUrl = new URL('/auth/mfa', request.url);
+      mfaUrl.searchParams.set('next', pathname + request.nextUrl.search);
+      const redirectResponse = NextResponse.redirect(mfaUrl);
+      response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
+      return redirectResponse;
+    }
+  }
+
   if (userId) {
     // Use the authenticated SSR client directly. Do not import browser-only DB
     // helpers into the request proxy because they cannot resolve this session.

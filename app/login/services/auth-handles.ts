@@ -60,6 +60,7 @@ interface LoginResponse {
   code?: 'EMAIL_NOT_CONFIRMED' | 'INVALID_CREDENTIALS';
   session?: { access_token: string; refresh_token: string };
   user?: { barbershopId?: string | null };
+  mfaRequired?: boolean;
 }
 
 export async function handleLogin({
@@ -130,13 +131,12 @@ export async function handleLogin({
       }
     }
 
-    if (safeNext) {
-      router.push(safeNext);
-    } else if (!result.user?.barbershopId) {
-      router.push('/onboarding');
-    } else {
-      router.push('/dashboard');
+    const destination = safeNext ?? (!result.user?.barbershopId ? '/onboarding' : '/dashboard');
+    if (result.mfaRequired) {
+      router.push('/auth/mfa?next=' + encodeURIComponent(destination));
+      return;
     }
+    router.push(destination);
   } catch (error: unknown) {
     const targetError =
       error instanceof Error
