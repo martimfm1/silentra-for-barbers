@@ -279,7 +279,6 @@ export function PricingCard({
     checkoutLoading,
     billingInterval,
     locale,
-    isManualIntervalChange,
   ]);
 
   const isActivePaidPlan =
