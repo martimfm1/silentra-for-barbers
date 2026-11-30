@@ -41,6 +41,63 @@ export async function proxySupabase(request: NextRequest) {
     typeof claims?.sub === 'string' ? claims.sub : null;
   const { pathname } = request.nextUrl;
 
+  const exactMfaProtectedApiRoutes = new Set([
+    '/api/stripe/subscription',
+    '/api/support/conversations',
+    '/api/modules/access',
+    '/api/crm/tags',
+    '/api/crm/clients',
+    '/api/analytics',
+    '/api/appointments',
+    '/api/crm/segments',
+    '/api/navigation/context',
+    '/api/notifications/email',
+    '/api/notifications/push',
+    '/api/calendar/feed/settings',
+    '/api/periodic-reports',
+    '/api/messages/birthdays',
+    '/api/onboarding/create',
+    '/api/onboarding/draft',
+    '/api/onboarding/join-v2',
+    '/api/stripe/cancel',
+    '/api/stripe/resume',
+    '/api/stripe/invoices',
+    '/api/stripe/update-plan',
+    '/api/stripe/setup-intent',
+    '/api/stripe/payment-methods',
+    '/api/stripe/customer-portal',
+    '/api/stripe/trial-eligibility',
+    '/api/stripe/checkout-intent',
+    '/api/stripe/checkout-promotion',
+    '/api/stripe/finalize-plan-change',
+    '/api/stripe/billing-summary',
+    '/api/stripe/checkout-complete',
+    '/api/stripe/embedded-checkout',
+  ]);
+  const mfaProtectedApiPrefixes = [
+    '/api/barbershops/',
+    '/api/billing/',
+    '/api/team/',
+    '/api/appointments/',
+    '/api/analytics/',
+    '/api/automations/',
+    '/api/enterprise/',
+    '/api/dashboard/',
+    '/api/_silentra-admin/',
+    '/api/crm/clients/',
+    '/api/marketplace/manage/',
+    '/api/notifications/push/',
+    '/api/silentra-admin/',
+  ];
+  const isMarketplaceOrderManagementApi =
+    (pathname === '/api/marketplace/orders' && request.method !== 'POST') ||
+    (pathname.startsWith('/api/marketplace/orders/') &&
+      !pathname.startsWith('/api/marketplace/orders/track'));
+  const isMfaProtectedApi =
+    exactMfaProtectedApiRoutes.has(pathname) ||
+    mfaProtectedApiPrefixes.some((prefix) => pathname.startsWith(prefix)) ||
+    isMarketplaceOrderManagementApi;
+
   if (!userId && pathname.startsWith('/onboarding')) {
     // Preserve invite tokens when an unauthenticated recipient is sent to login.
     // handleLogin validates this as a same-origin relative path before navigating.
@@ -52,19 +109,14 @@ export async function proxySupabase(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (!userId && pathname.startsWith('/dashboard')) {
+  if (!userId && (pathname.startsWith('/dashboard') || pathname.startsWith('/silentra-admin'))) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 
-  const isMfaProtectedApi = pathname.startsWith('/api/barbershops/');
-  if (
-    userId &&
-    (pathname.startsWith('/dashboard') ||
-      pathname.startsWith('/onboarding') ||
-      isMfaProtectedApi)
-  ) {
+  if (userId && (pathname.startsWith('/dashboard') || pathname.startsWith('/onboarding') || pathname.startsWith('/silentra-admin') || isMfaProtectedApi)) {
     const { data: assurance, error: assuranceError } =
       await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
     if (assuranceError) {
       console.error('[AUTH_PROXY_MFA_ASSURANCE_ERROR]', assuranceError.code ?? 'UNKNOWN');
       if (isMfaProtectedApi) {
@@ -81,6 +133,7 @@ export async function proxySupabase(request: NextRequest) {
       response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
       return redirectResponse;
     }
+
     if (assurance.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2') {
       if (isMfaProtectedApi) {
         const denied = NextResponse.json(
