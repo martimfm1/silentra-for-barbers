@@ -85,7 +85,7 @@ export function MfaChallenge({ nextPath }: { nextPath: string }) {
 
   async function verify(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!clientRef.current || !factorId || !challengeId || !/^\\d{6}$/.test(code.trim())) {
+    if (!clientRef.current || !factorId || !challengeId || !/^\d{6}$/.test(code.trim())) {
       setError('Introduz o código de 6 dígitos da tua aplicação autenticadora.');
       return;
     }
@@ -154,7 +154,7 @@ export function MfaChallenge({ nextPath }: { nextPath: string }) {
                     <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-300/10 text-emerald-200"><KeyRound className="size-4" /></span>
                     <div><p className="text-sm font-semibold text-zinc-100">Código de verificação</p><p className="mt-0.5 text-xs text-zinc-500">O código muda automaticamente a cada 30 segundos.</p></div>
                   </div>
-                  <Input value={code} onChange={(event) => setCode(event.target.value.replace(/\\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6} placeholder="000000" aria-label="Código de verificação de 6 dígitos" className="h-16 rounded-xl border-white/10 bg-black/20 text-center text-2xl font-semibold tracking-[0.65em] tabular-nums placeholder:tracking-[0.65em]" />
+                  <Input value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6} placeholder="000000" aria-label="Código de verificação de 6 dígitos" className="h-16 rounded-xl border-white/10 bg-black/20 text-center text-2xl font-semibold tracking-[0.65em] tabular-nums placeholder:tracking-[0.65em]" />
                   {error ? <p role="alert" className="mt-3 rounded-xl border border-rose-400/20 bg-rose-400/[0.07] p-3 text-xs leading-5 text-rose-200">{error}</p> : null}
                 </div>
                 <Button type="submit" disabled={busy || code.length !== 6 || !challengeId} className="min-h-12 w-full rounded-xl text-sm font-semibold">
