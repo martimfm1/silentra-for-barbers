@@ -39,6 +39,14 @@ const appointmentClientRpcHardening = await read(
   'supabase/migrations/20261105001000_enforce_client_permission_in_appointment_rpc.sql',
 );
 
+const crmAppointmentSyncIdFix = await read(
+  'supabase/migrations/20261130123000_fix_crm_client_sync_profile_id.sql',
+);
+assert.match(
+  crmAppointmentSyncIdFix,
+  /insert into public\\.users \\(\\s*id,\\s*barbershop_id,\\s*name_complete,\\s*num_phone,\\s*email,\\s*role\\s*\\)\\s*values \\(\\s*gen_random_uuid\\(\\)/i,
+  'CRM customer rows created by appointment sync must receive a profile UUID without creating an Auth account.',
+);
 const servicesTablePrivileges = await read(
   'supabase/migrations/20261130102000_restore_services_table_privileges.sql',
 );
