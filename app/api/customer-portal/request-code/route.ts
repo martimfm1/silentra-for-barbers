@@ -137,7 +137,7 @@ async function POST__unobserved(request: Request) {
     }
 
     // Keep responses indistinguishable for unknown, existing and rate-limited emails.
-
+    return genericResponse;
   } catch (error) {
     console.error(
       '[CUSTOMER_PORTAL_REQUEST_CODE_ERROR]',
