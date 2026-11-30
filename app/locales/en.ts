@@ -608,6 +608,8 @@ export const en = {
     closeBooking: 'Close booking',
     newBooking: 'New booking',
     closeBlock: 'Close block',
+    blockAllDay: 'Full day',
+    blockAllDayDescription: 'Make this professional unavailable for the entire day.',
     blockTimeDescription:
       'Choose the professional, date and time range to make unavailable.',
     blockProfessional: 'Professional',
