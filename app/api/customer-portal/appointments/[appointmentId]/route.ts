@@ -54,7 +54,7 @@ async function getAuthorizedAppointment(
   const { data: appointment, error } = await admin
     .from('appointments')
     .select(
-      `id,barbershop_id,date_hour,duration_minutes,buffer_minutes,status,manual_email,manual_name,client_id,professional_id,service_id,payment_status,payment_amount,barbershops(name,default_language,opening_time,closing_time,lunch_start,lunch_end,closed_days,weekly_schedule,time_limit_cancellation_hours,minimum_booking_notice_minutes),services(id,name,price,duration,buffer_minutes,is_active),professionals(id,name,active,weekly_schedule)`,
+      `id,barbershop_id,date_hour,duration_minutes,buffer_minutes,status,manual_email,manual_name,client_id,professional_id,service_id,service_price,payment_status,payment_amount,barbershops(name,default_language,opening_time,closing_time,lunch_start,lunch_end,closed_days,weekly_schedule,time_limit_cancellation_hours,minimum_booking_notice_minutes),services(id,name,price,duration,buffer_minutes,is_active),professionals(id,name,active,weekly_schedule)`,
     )
     .eq('id', appointmentId)
     .maybeSingle();
@@ -258,6 +258,8 @@ async function GET__unobserved(
       return jsonError('Sessão expirada. Confirma novamente o teu email.', 401);
     if (!appointment || !admin)
       return jsonError('Marcação não encontrada.', 404);
+    if (!['pending', 'scheduled'].includes(appointment.status))
+      return jsonError('Esta marcação já não pode ser reagendada.', 409);
     const { searchParams } = new URL(request.url);
     if (searchParams.get('options') === '1') {
       const [servicesResult, professionalsResult] = await Promise.all([
@@ -278,9 +280,9 @@ async function GET__unobserved(
       if (currentService?.id && !services.some((item) => item.id === currentService.id)) {
         services.unshift({
           id: currentService.id, name: currentService.name ?? 'Serviço atual',
-          price: Number(currentService.price ?? 0),
-          durationMinutes: Math.max(1, Number(currentService.duration ?? appointment.duration_minutes ?? 30)),
-          bufferMinutes: Math.max(0, Number(currentService.buffer_minutes ?? appointment.buffer_minutes ?? 0)), active: false,
+          price: Number(appointment.service_price ?? currentService.price ?? 0),
+          durationMinutes: Math.max(1, Number(appointment.duration_minutes ?? currentService.duration ?? 30)),
+          bufferMinutes: Math.max(0, Number(appointment.buffer_minutes ?? currentService.buffer_minutes ?? 0)), active: false,
         });
       }
       const professionals = (professionalsResult.data ?? []).map((item) => ({ id: item.id, name: item.name, active: true }));
@@ -296,8 +298,6 @@ async function GET__unobserved(
     const professionalId = professionalParam === null ? appointment.professional_id : professionalParam || null;
     if (!isSafePublicBookingDate(date) || !serviceId || !UUID_PATTERN.test(serviceId) || (professionalId && !UUID_PATTERN.test(professionalId)))
       return jsonError('Indica uma data, serviço e barbeiro válidos.');
-    if (!['pending', 'scheduled'].includes(appointment.status))
-      return jsonError('Esta marcação já não pode ser reagendada.', 409);
     const availability = await getAvailability(admin, appointment, date, serviceId, professionalId);
     return NextResponse.json(
       { success: true, date, serviceId, professionalId, ...availability },
