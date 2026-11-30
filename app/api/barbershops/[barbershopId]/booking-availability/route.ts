@@ -274,7 +274,7 @@ async function GET__unobserved(
         .order('start_time', { ascending: true }),
       admin
         .from('appointments')
-        .select('date_hour, duration_minutes, buffer_minutes, professional_id, status, payment_status, payment_expires_at, manual_name, services(name,duration,buffer_minutes), users(name_complete)')
+        .select('date_hour, duration_minutes, buffer_minutes, professional_id, status, payment_status, payment_expires_at, manual_name, services(name,duration,buffer_minutes), users!fk_appointments_user(name_complete)')
         .eq('barbershop_id', barbershopId)
         .gte('date_hour', `${fromDate}T00:00:00`)
         .lte('date_hour', `${lastDate}T23:59:59`)

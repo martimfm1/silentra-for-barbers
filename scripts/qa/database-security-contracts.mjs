@@ -44,27 +44,27 @@ const servicesTablePrivileges = await read(
 );
 assert.match(
   servicesTablePrivileges,
-  /REVOKE ALL PRIVILEGES ON TABLE public\\.services FROM PUBLIC/i,
+  /REVOKE ALL PRIVILEGES ON TABLE public\.services FROM PUBLIC/i,
   'Services must not inherit broad PUBLIC table privileges.',
 );
 assert.match(
   servicesTablePrivileges,
-  /GRANT SELECT ON TABLE public\\.services TO anon, authenticated/i,
+  /GRANT SELECT ON TABLE public\.services TO anon, authenticated/i,
   'Public storefront and authenticated dashboard reads require explicit SELECT table privileges.',
 );
 assert.match(
   servicesTablePrivileges,
-  /GRANT INSERT, UPDATE, DELETE ON TABLE public\\.services TO authenticated/i,
+  /GRANT INSERT, UPDATE, DELETE ON TABLE public\.services TO authenticated/i,
   'Authenticated service writes must be paired with the existing tenant-scoped RLS policies.',
 );
 assert.match(
   servicesTablePrivileges,
-  /GRANT ALL PRIVILEGES ON TABLE public\\.services TO service_role/i,
+  /GRANT ALL PRIVILEGES ON TABLE public\.services TO service_role/i,
   'Trusted server-side service operations must retain full table access.',
 );
 assert.match(
   servicesTablePrivileges,
-  /has_table_privilege\\('anon',[\\s\\S]*'SELECT'[\\s\\S]*'INSERT'[\\s\\S]*'UPDATE'[\\s\\S]*'DELETE'/i,
+  /has_table_privilege\('anon',[\s\S]*'SELECT'[\s\S]*'INSERT'[\s\S]*'UPDATE'[\s\S]*'DELETE'/i,
   'The migration must verify public read-only access for anonymous callers.',
 );
 

@@ -267,6 +267,8 @@ export default function OnboardingPage() {
       return;
     }
 
+    let active = true;
+    const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       setSearchingAddress(true);
       try {
@@ -274,23 +276,33 @@ export default function OnboardingPage() {
           `/api/address/search?q=${encodeURIComponent(address)}`,
           {
             cache: 'no-store',
+            signal: controller.signal,
           },
         );
         const data = await response.json();
+        if (!active) return;
         setSuggestions(Array.isArray(data.suggestions) ? data.suggestions : []);
       } catch (error) {
-        console.error('Address search error', error);
+        if (active && !controller.signal.aborted) {
+          console.error('Address search error', error);
+        }
       } finally {
-        setSearchingAddress(false);
+        if (active) setSearchingAddress(false);
       }
     }, 300);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+      controller.abort();
+    };
   }, [address, isAddressSelected]);
 
   useEffect(() => {
     if (isAddressSelected || !postalCode || postalCode.length < 4) return;
 
+    let active = true;
+    const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       setSearchingAddress(true);
       try {
@@ -303,26 +315,43 @@ export default function OnboardingPage() {
           `/api/address/search?${params.toString()}`,
           {
             cache: 'no-store',
+            signal: controller.signal,
           },
         );
         const data = await response.json();
+        if (!active) return;
+
         const results = Array.isArray(data.suggestions) ? data.suggestions : [];
         const best = results[0] as AddressSuggestion | undefined;
         if (best) {
-          if (!address) setAddress(best.streetWithNumber || best.fullAddress);
-          if (best.city) setCity(best.city);
+          if (best.streetWithNumber || best.fullAddress) {
+            setAddress((currentAddress) =>
+              currentAddress.trim()
+                ? currentAddress
+                : best.streetWithNumber || best.fullAddress,
+            );
+          }
+          if (best.city) {
+            setCity((currentCity) => (currentCity.trim() ? currentCity : best.city));
+          }
           if (best.lat != null) setLat(best.lat);
           if (best.lng != null) setLng(best.lng);
           setIsAddressSelected(true);
         }
       } catch (error) {
-        console.error('Postal search error', error);
+        if (active && !controller.signal.aborted) {
+          console.error('Postal search error', error);
+        }
       } finally {
-        setSearchingAddress(false);
+        if (active) setSearchingAddress(false);
       }
     }, 400);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+      controller.abort();
+    };
   }, [postalCode, doorNumber, city, isAddressSelected, address]);
 
   useEffect(() => {
@@ -1198,7 +1227,7 @@ export default function OnboardingPage() {
                                 inputMode="numeric"
                                 min="1"
                                 max="1440"
-                                step="5"
+                                step="1"
                                 required
                                 value={firstServiceDuration}
                                 onChange={(event) => setFirstServiceDuration(event.target.value)}
