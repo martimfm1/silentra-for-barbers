@@ -264,8 +264,8 @@ assert.match(
 
 assert.match(
   subscriptionApi,
-  /supabase\.auth\.getClaims\(\)/,
-  'Billing subscription reads should verify JWT claims without fetching the full Auth user.',
+  /getCurrentUser\(request\)/,
+  'Billing subscription reads should use the shared MFA-aware identity resolver.',
 );
 assert.match(
   subscriptionApi,

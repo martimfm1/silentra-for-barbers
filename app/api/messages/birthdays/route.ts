@@ -41,11 +41,12 @@ async function getBirthdayCampaign(admin: AdminClient, barbershopId: string) {
   return data;
 }
 
-async function GET__unobserved() {
+async function GET__unobserved(request: Request) {
   try {
     const { admin, barbershopId } = await requireModuleContext(
       'marketing_campaigns',
       'marketing',
+      request,
     );
     const [{ data: campaign }, { data: shop, error: shopError }] =
       await Promise.all([
@@ -101,6 +102,7 @@ async function PATCH__unobserved(request: Request) {
     const { admin, userId, barbershopId } = await requireModuleContext(
       'marketing_campaigns',
       'marketing',
+      request,
     );
     const body = (await request.json().catch(() => null)) as Record<
       string,

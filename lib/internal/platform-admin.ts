@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import { getCurrentUser } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 function normalized(value: string | null | undefined) {
@@ -6,11 +6,7 @@ function normalized(value: string | null | undefined) {
 }
 
 export async function getPlatformAdminContext() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getCurrentUser();
   if (!user) return null;
 
   const allowedUserId = process.env.SILENTRA_PLATFORM_ADMIN_USER_ID?.trim();

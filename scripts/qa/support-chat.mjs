@@ -97,7 +97,7 @@ assert.doesNotMatch(service, /if \(messageResult\.data\.read_at\)/);
 assert.match(service, /retryDueSupportEmailNotifications/i);
 
 const customerApi = await readFile(requiredFiles[4], 'utf8');
-assert.match(customerApi, /auth\.getUser\(\)/);
+assert.match(customerApi, /getCurrentUser\(request\)/);
 assert.match(customerApi, /profile\.role !== 'owner'/);
 assert.match(customerApi, /isTrustedSupportOrigin/);
 assert.match(customerApi, />= 15/);

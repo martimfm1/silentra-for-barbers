@@ -1,4 +1,3 @@
-import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/auth';
 import { SubscriptionService } from './subscription.service';
 import { PLANS } from '@/lib/stripe/constants';
@@ -23,18 +22,8 @@ export async function getAccessPlanForRequest(
     }
   | { ok: false; status: 401 }
 > {
-  let userId: string | null = null;
-
-  if (request) {
-    const user = await getCurrentUser(request);
-    userId = user?.id ?? null;
-  } else {
-    const {
-      data: { user },
-      error,
-    } = await (await createClient()).auth.getUser();
-    if (!error && user) userId = user.id;
-  }
+  const user = await getCurrentUser(request);
+  const userId = user?.id ?? null;
 
   if (!userId) return { ok: false, status: 401 };
 

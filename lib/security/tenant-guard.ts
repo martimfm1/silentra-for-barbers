@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { getCurrentUser } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export class TenantAuthorizationError extends Error {
@@ -14,6 +14,7 @@ export class TenantAuthorizationError extends Error {
 type TenantAuthorizationOptions = {
   barbershopId?: string | null;
   allowPublicTenant?: boolean;
+  request?: Request;
 };
 
 /**
@@ -47,14 +48,8 @@ export async function requireTenantAuthorization(
     return { userId: null, barbershopId: data.id as string } as const;
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user)
-    throw new TenantAuthorizationError(401, 'UNAUTHORIZED');
+  const user = await getCurrentUser(options.request);
+  if (!user) throw new TenantAuthorizationError(401, 'UNAUTHORIZED');
 
   const admin = createAdminClient();
   const { data: profile, error: profileError } = await admin

@@ -1,7 +1,7 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { readJsonObject } from '@/lib/security/request-validation';
-import { createClient as createServerClient } from '@/lib/supabase/server';
+import { getCurrentUser } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
   deliverSupportEmailNotification,
@@ -29,13 +29,9 @@ function jsonError(error: string, status: number) {
   );
 }
 
-async function getCustomerContext() {
-  const session = await createServerClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await session.auth.getUser();
-  if (authError || !user) return { error: 'NOT_AUTHENTICATED' as const };
+async function getCustomerContext(request?: Request) {
+  const user = await getCurrentUser(request);
+  if (!user) return { error: 'NOT_AUTHENTICATED' as const };
 
   const admin = createAdminClient();
   const { data: profile, error: profileError } = await admin
@@ -62,7 +58,7 @@ async function getCustomerContext() {
 
 async function GET__unobserved(request: Request) {
   try {
-    const context = await getCustomerContext();
+    const context = await getCustomerContext(request);
     if ('error' in context) {
       const status = context.error === 'NOT_AUTHENTICATED' ? 401 : 403;
       return jsonError(
@@ -193,7 +189,7 @@ async function POST__unobserved(request: Request) {
   }
 
   try {
-    const context = await getCustomerContext();
+    const context = await getCustomerContext(request);
     if ('error' in context) {
       if (context.error === 'NOT_AUTHENTICATED') {
         return jsonError('Inicia sessão para usar o suporte.', 401);

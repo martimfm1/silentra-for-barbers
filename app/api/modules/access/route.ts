@@ -29,7 +29,7 @@ const MODULES = [
 
 async function GET__unobserved(request: Request) {
   try {
-    await requireTenantAuthorization();
+    await requireTenantAuthorization({ request });
   } catch (error) {
     const response = tenantAuthorizationResponse(error);
     if (response) return response;
@@ -48,7 +48,7 @@ async function GET__unobserved(request: Request) {
     if (!feature)
       return NextResponse.json({ error: 'MODULE_NOT_FOUND' }, { status: 404 });
 
-    const access = await requireModuleFeature(feature);
+    const access = await requireModuleFeature(feature, request);
     if (!access.ok) {
       const error =
         access.status === 403 && 'error' in access
@@ -75,7 +75,7 @@ async function GET__unobserved(request: Request) {
   for (const moduleName of MODULES) {
     const feature = getModuleFeature(moduleName);
     if (!feature) continue;
-    const access = await requireModuleFeature(feature);
+    const access = await requireModuleFeature(feature, request);
     result[moduleName] = access.ok;
     if (access.ok) plan = access.plan;
     else if ('plan' in access && access.plan) plan = access.plan;

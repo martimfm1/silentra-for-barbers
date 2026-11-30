@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { getCurrentUser } from '@/lib/auth';
 import type { FeatureKey } from '@/lib/billing/plan-features';
 import { FeatureAccessService } from './feature-access.service';
 
@@ -18,11 +18,8 @@ export async function requireFeature(
   | { ok: true; userId: string; plan: string }
   | { ok: false; response: NextResponse }
 > {
-  const {
-    data: { user },
-    error,
-  } = await (await createClient()).auth.getUser();
-  if (error || !user) {
+  const user = await getCurrentUser(request);
+  if (!user) {
     return {
       ok: false,
       response: NextResponse.json(

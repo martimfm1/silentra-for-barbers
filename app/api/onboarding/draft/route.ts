@@ -1,4 +1,5 @@
 import { withApiObservability } from '@/lib/observability/api';
+import { getCurrentUser } from '@/lib/auth';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { isRecord } from '@/lib/validation';
@@ -142,19 +143,15 @@ function normalizeDraft(value: unknown): OnboardingDraft | null {
   };
 }
 
-async function getAuthenticatedUser() {
+async function getAuthenticatedUser(request?: Request) {
   const supabase = await createClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  return { supabase, user: error ? null : user };
+  const user = await getCurrentUser(request);
+  return { supabase, user };
 }
 
-async function GET__unobserved() {
+async function GET__unobserved(request: Request) {
   try {
-    const { supabase, user } = await getAuthenticatedUser();
+    const { supabase, user } = await getAuthenticatedUser(request);
     if (!user) return jsonError('Não autenticado.', 401);
 
     const { data, error } = await supabase
@@ -208,7 +205,7 @@ async function GET__unobserved() {
 async function PUT__unobserved(request: Request) {
   try {
     assertSameOrigin(request);
-    const { supabase, user } = await getAuthenticatedUser();
+    const { supabase, user } = await getAuthenticatedUser(request);
     if (!user) return jsonError('Não autenticado.', 401);
 
     const bodyResult = await readJsonObject(request, {

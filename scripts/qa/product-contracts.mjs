@@ -1488,7 +1488,7 @@ const checks = [
     name: 'Barbershop deletion requires password and a one-time email code on the server',
     file: 'app/api/dashboard/barbershop-deletion/request-code/route.ts',
     test: (source) =>
-      source.includes('supabase.auth.getUser()') &&
+      source.includes('getCurrentUser(request)') &&
       source.includes('verifyAccountPassword(user.email, password)') &&
       source.includes('consumePublicRateLimit') &&
       source.includes('sendBarbershopDeletionCodeEmail') &&

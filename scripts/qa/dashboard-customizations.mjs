@@ -74,7 +74,7 @@ assert.match(
 );
 
 // Server validates session, tenant, role, CSRF origin, preset ownership and allowed fields.
-assert.match(api, /supabase\.auth\.getUser\(\)/);
+assert.match(api, /getCurrentUser\(request\)/);
 assert.match(api, /profile\.barbershop_id/);
 assert.match(api, /client', 'customer/);
 assert.match(api, /assertSameOrigin\(request\)/);

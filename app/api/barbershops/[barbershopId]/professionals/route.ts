@@ -1,6 +1,6 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { getCurrentUser } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { UUID_PATTERN } from '@/lib/validation';
 import { getAccessPlanForRequest } from '@/services/billing/plan-access.guard';
@@ -71,12 +71,8 @@ async function POST__unobserved(
   { params }: { params: Promise<{ barbershopId: string }> },
 ) {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-    if (authError || !user)
+    const user = await getCurrentUser(request);
+    if (!user)
       return NextResponse.json(
         { error: 'Não autenticado.', code: 'UNAUTHORIZED' },
         { status: 401 },

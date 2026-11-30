@@ -6,8 +6,8 @@ import { getAccessPlanForRequest } from './plan-access.guard';
  * Server-side authorization boundary for paid modules.
  * Never accept a plan from request parameters, headers or the browser.
  */
-export async function requireModuleFeature(feature: FeatureKey) {
-  const access = await getAccessPlanForRequest();
+export async function requireModuleFeature(feature: FeatureKey, request?: Request) {
+  const access = await getAccessPlanForRequest(request);
   if (!access.ok) return access;
 
   const allowed = await FeatureAccessService.hasFeature(access.userId, feature);

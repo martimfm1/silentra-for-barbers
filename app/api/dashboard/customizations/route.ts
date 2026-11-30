@@ -1,6 +1,6 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { getCurrentUser } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertSameOrigin } from '@/services/billing/http';
 
@@ -60,13 +60,9 @@ function fail(message: string, status: number) {
   );
 }
 
-async function getContext() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-  if (authError || !user)
+async function getContext(request?: Request) {
+  const user = await getCurrentUser(request);
+  if (!user)
     return { response: fail('Tens de iniciar sessão.', 401) } as const;
 
   const database = createAdminClient();
@@ -210,9 +206,9 @@ async function ensureDefault(context: {
   return [created];
 }
 
-async function GET__unobserved() {
+async function GET__unobserved(request: Request) {
   try {
-    const context = await getContext();
+    const context = await getContext(request);
     if ('response' in context) return context.response;
     const data = await ensureDefault(context);
     const active = data.find((item) => item.is_active) ?? data[0];
@@ -265,7 +261,7 @@ async function POST__unobserved(request: Request) {
     } catch {
       return fail('A origem do pedido não pôde ser validada.', 403);
     }
-    const context = await getContext();
+    const context = await getContext(request);
     if ('response' in context) return context.response;
     const parsed = await readBody(request);
     if ('response' in parsed) return parsed.response;
@@ -327,7 +323,7 @@ async function PATCH__unobserved(request: Request) {
     } catch {
       return fail('A origem do pedido não pôde ser validada.', 403);
     }
-    const context = await getContext();
+    const context = await getContext(request);
     if ('response' in context) return context.response;
     const parsed = await readBody(request);
     if ('response' in parsed) return parsed.response;
@@ -412,7 +408,7 @@ async function DELETE__unobserved(request: Request) {
     } catch {
       return fail('A origem do pedido não pôde ser validada.', 403);
     }
-    const context = await getContext();
+    const context = await getContext(request);
     if ('response' in context) return context.response;
     const parsed = await readBody(request);
     if ('response' in parsed) return parsed.response;

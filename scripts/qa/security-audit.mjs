@@ -283,7 +283,7 @@ const requestValidationChecks = [
       'readJsonObject(request',
       "allowedKeys: ['status']",
       'STATUSES.includes',
-      "requireModuleContext('pos', 'pos')",
+      "requireModuleContext('pos', 'pos', request)",
     ],
     label: 'Marketplace order status request validation and tenant binding',
   },
@@ -732,6 +732,249 @@ const routeSecurityChecks = [
     label: 'Checkout Session ownership binding',
   },
   {
+    file: 'lib/auth.ts',
+    markers: [
+      'createAdminClient().auth.admin.mfa.listFactors({',
+      'userId: user.id',
+      "factor.status === 'verified'",
+      "claimsResult.data?.claims?.aal !== 'aal2'",
+      'supabase.auth.mfa.getAuthenticatorAssuranceLevel()',
+      "assurance.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2'",
+      'if (authHeader !== null)',
+      'const bearerMatch =',
+      'getRequestHeaders()',
+      'await getRequestHeaders()',
+      'if (!token) return null',
+    ],
+    label: 'Bearer and cookie auth reject MFA-enabled sessions until AAL2 is verified',
+  },
+  {
+    file: 'lib/security/tenant-guard.ts',
+    markers: [
+      'getCurrentUser(options.request)',
+      'if (options.allowPublicTenant)',
+      'profile.barbershop_id !== barbershopId',
+    ],
+    label: 'Authenticated tenant guard delegates to the MFA-aware identity resolver and preserves public-tenant mode',
+  },
+  {
+    file: 'app/api/notifications/email/route.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'request,',
+      'requireTenantAuthorization({',
+    ],
+    label: 'Notification API retains the same MFA-aware request identity through tenant validation',
+  },
+  {
+    file: 'services/billing/api-guard.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'if (!user)',
+    ],
+    label: 'Plan feature API guard uses the shared MFA-aware identity resolver',
+  },
+  {
+    file: 'lib/internal/platform-admin.ts',
+    markers: [
+      'getCurrentUser()',
+      'SILENTRA_PLATFORM_ADMIN_USER_ID',
+      'SILENTRA_PLATFORM_ADMIN_EMAIL',
+    ],
+    label: 'Platform admin context uses shared MFA-aware identity resolver and explicit allowlist',
+  },
+  {
+    file: 'services/billing/plan-access.guard.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'const userId = user?.id ?? null',
+    ],
+    label: 'Shared plan/module guard delegates cookie and Bearer assurance to the common resolver',
+  },
+  {
+    file: 'services/billing/module-guard.ts',
+    markers: ['requireModuleFeature(feature: FeatureKey, request?: Request)', 'getAccessPlanForRequest(request)'],
+    label: 'Module feature API guard validates the actual request AAL',
+  },
+  {
+    file: 'app/api/modules/access/route.ts',
+    markers: ['requireTenantAuthorization({ request })', 'requireModuleFeature(feature, request)', 'requireModuleFeature(feature, request);'],
+    label: 'Module access API validates cookie and Bearer MFA assurance',
+  },
+  {
+    file: 'app/api/crm/tags/route.ts',
+    markers: ["async function GET__unobserved(request: Request)", "async function POST__unobserved(request: Request)", "requireModuleContext(", "request,"],
+    label: 'CRM tags API passes request context through the MFA-aware module guard',
+  },
+  {
+    file: 'lib/supabase/proxy.ts',
+    markers: [
+      'exactMfaProtectedApiRoutes',
+      'mfaProtectedApiPrefixes',
+      'isMfaProtectedApi',
+      'isMarketplaceOrderManagementApi',
+      "!pathname.startsWith('/api/marketplace/orders/track')",
+      "'/api/stripe/embedded-checkout'",
+      "'/api/modules/access'",
+      "'/api/support/conversations'",
+      "'/api/crm/tags'",
+      "'/api/crm/clients'",
+      "'/api/analytics'",
+      "'/api/appointments'",
+      "'/api/stripe/subscription'",
+      "'/api/modules/access'",
+      "'/api/support/conversations'",
+      "'/api/crm/tags'",
+      "'/api/crm/clients'",
+      "'/api/analytics'",
+      "'/api/appointments'",
+      "'/api/stripe/subscription'",
+      "code: 'MFA_REQUIRED'",
+      "code: 'MFA_CHECK_FAILED'",
+    ],
+    label: 'Cookie-auth private API routes require AAL2 without blanket-blocking public routes',
+  },
+  {
+    file: 'proxy.ts',
+    markers: [
+      "'/api/billing/:path*'",
+      "'/api/team/:path*'",
+      "'/api/appointments/:path*'",
+      "'/api/marketplace/orders/:path*'",
+      "'/api/stripe/embedded-checkout'",
+      "'/api/stripe/cancel'",
+      "'/api/onboarding/join'",
+    ],
+    label: 'Private API matcher explicitly excludes broad public API and webhook namespaces',
+  },
+  {
+    file: 'supabase/migrations/20261129234000_enforce_mfa_assurance_for_authenticated_rls.sql',
+    markers: [
+      'private.current_session_meets_mfa_assurance()',
+      'SECURITY DEFINER',
+      "SET search_path = ''",
+      "factor.status::text = 'verified'",
+      "auth.jwt() ->> 'aal', '') = 'aal2'",
+      'AS RESTRICTIVE',
+      'TO authenticated',
+      "public.%I",
+      "'appointments'",
+      "'automation_rules'",
+      "'barbershops'",
+      "'customers'",
+      "'loyalty_accounts'",
+      "'marketplace_orders'",
+      "'onboarding_drafts'",
+      'services/shops are deliberately excluded',
+      "'users'",
+      "'subscriptions'",
+    ],
+    label: 'RLS enforces AAL2 for verified MFA factors only and preserves existing access for other users',
+  },
+  {
+    file: 'app/api/stripe/update-plan/route.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'BillingService.assertBillingOwner(user.id)',
+    ],
+    label: 'Stripe plan mutation requires MFA-aware identity and billing ownership',
+  },
+  {
+    file: 'app/api/billing/manual-checkout/route.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'assertSameOrigin(request)',
+    ],
+    label: 'Manual checkout requires MFA-aware identity and same-origin validation',
+  },
+  {
+    file: 'app/api/team/members/route.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'supabase.rpc(\'update_barbershop_member\'',
+      'supabase.rpc(\'remove_barbershop_member\'',
+    ],
+    label: 'Team role and membership mutations require MFA-aware identity',
+  },
+  {
+    file: 'app/api/barbershops/public-profile/route.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'BarbershopStripeService.getTenantContext(user.id)',
+    ],
+    label: 'Barbershop public profile management requires MFA-aware owner identity',
+  },
+  {
+    file: 'app/api/barbershops/[barbershopId]/professionals/route.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'create_professional_with_plan_quota',
+      'canManageProfessionals(',
+    ],
+    label: 'Professional creation requires MFA-aware identity, tenant permission and plan quota',
+  },
+  {
+    file: 'app/api/dashboard/custom-website/route.ts',
+    markers: [
+      'getOwnerContext(request)',
+      'getCurrentUser(request)',
+    ],
+    label: 'Custom website management requires MFA-aware owner identity',
+  },
+  {
+    file: 'app/api/stripe/embedded-checkout/route.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'verifyCheckoutIntent(checkoutToken)',
+      'assertSameOrigin(request)',
+    ],
+    label: 'Embedded Stripe checkout requires MFA-aware identity and signed checkout intent',
+  },
+  {
+    file: 'app/api/dashboard/customizations/route.ts',
+    markers: [
+      'getContext(request)',
+      'getCurrentUser(request)',
+    ],
+    label: 'Dashboard customization CRUD requires MFA-aware identity',
+  },
+  {
+    file: 'app/api/dashboard/barbershop-deletion/request-code/route.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'verifyAccountPassword(user.email, password)',
+      'sendBarbershopDeletionCodeEmail',
+    ],
+    label: 'Barbershop deletion request requires MFA-aware identity, password and email code',
+  },
+  {
+    file: 'app/api/dashboard/barbershop-deletion/confirm/route.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'verifyAccountPassword(user.email, password)',
+      'hashBarbershopDeletionCode',
+    ],
+    label: 'Barbershop deletion confirmation requires MFA-aware identity, password and email code',
+  },
+  {
+    file: 'app/api/support/conversations/route.ts',
+    markers: [
+      'getCustomerContext(request)',
+      'getCurrentUser(request)',
+      "profile.role !== 'owner'",
+    ],
+    label: 'Support conversations require MFA-aware owner identity',
+  },
+  {
+    file: 'app/api/messages/birthdays/route.ts',
+    markers: [
+      'requireModuleContext(',
+      "'marketing',",
+      'request,',
+    ],
+    label: 'Birthday campaign management passes request identity to the MFA-aware module guard',
+  },
+  {
     file: 'lib/security/public-rate-limit.ts',
     markers: ['isIP(real)', 'filter((value) => isIP(value))', '.at(-1)'],
     label: 'Spoof-resistant client IP rate limiting',
@@ -777,6 +1020,93 @@ const routeSecurityChecks = [
     label: 'Public SECURITY DEFINER RPC privilege hardening',
   },
 ];
+
+const mfaRlsMigration = execFileSync(
+  'git',
+  ['show', 'HEAD:supabase/migrations/20261129234000_enforce_mfa_assurance_for_authenticated_rls.sql'],
+  { encoding: 'utf8' },
+);
+const protectedTableList =
+  mfaRlsMigration.match(/protected_tables text\[\] := ARRAY\[([\s\S]*?)\];/)?.[1] ?? '';
+const protectedTables = [...protectedTableList.matchAll(/'([^']+)'/g)].map((match) => match[1]);
+if (new Set(protectedTables).size !== protectedTables.length) {
+  findings.push('MFA RLS protected table list must not contain duplicates');
+}
+const requiredPrivateTables = [
+  'advanced_report_configs',
+  'appointments',
+  'automation_rules',
+  'automation_runs',
+  'barbershop_billing_accounts',
+  'barbershop_dashboard_customizations',
+  'barbershop_deletion_verifications',
+  'barbershop_growth_recommendation_completions',
+  'barbershop_invite_codes',
+  'barbershop_landing_pages',
+  'barbershop_member_permissions',
+  'barbershop_period_reports',
+  'barbershop_plan_assignments',
+  'barbershops',
+  'billing_documents',
+  'client_notes',
+  'client_plan_payments',
+  'client_plans',
+  'commissions',
+  'custom_website_access_grants',
+  'custom_website_requests',
+  'customer_calendar_feeds',
+  'customer_notification_subscriptions',
+  'customer_segments',
+  'customer_tag_assignments',
+  'customer_tags',
+  'customers',
+  'dashboard_notifications',
+  'inventory_movements',
+  'inventory_products',
+  'location_members',
+  'locations',
+  'loyalty_accounts',
+  'loyalty_redemptions',
+  'loyalty_rewards',
+  'loyalty_settings',
+  'loyalty_transactions',
+  'marketing_campaign_recipients',
+  'marketing_campaigns',
+  'marketing_delivery_events',
+  'marketplace_order_events',
+  'marketplace_order_items',
+  'marketplace_orders',
+  'onboarding_drafts',
+  'pos_transaction_items',
+  'pos_transactions',
+  'professionals',
+  'schedule_blocks',
+  'staff_permissions',
+  'subscription_requests',
+  'subscriptions',
+  'users',
+];
+const missingPrivateTables = requiredPrivateTables.filter(
+  (table) => !protectedTables.includes(table),
+);
+if (missingPrivateTables.length) {
+  findings.push(`MFA RLS missing private tenant tables: ${missingPrivateTables.join(', ')}`);
+}
+for (const publicTable of ['reviews', 'services', 'shops']) {
+  if (protectedTables.includes(publicTable)) {
+    findings.push(`MFA RLS must not block anonymous public discovery: ${publicTable}`);
+  }
+}
+for (const marker of [
+  "ARRAY['services', 'shops']",
+  'FOR INSERT TO authenticated',
+  'FOR UPDATE TO authenticated',
+  'FOR DELETE TO authenticated',
+]) {
+  if (!mfaRlsMigration.includes(marker)) {
+    findings.push(`MFA RLS must preserve public SELECT while restricting writes: ${marker}`);
+  }
+}
 
 for (const check of routeSecurityChecks) {
   const source = execFileSync('git', ['show', `HEAD:${check.file}`], {
