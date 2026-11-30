@@ -316,7 +316,7 @@ async function createBarbershop(page, owner, suffix) {
     } catch {
       return false;
     }
-  }, { timeout: 15_000 });
+  }, { timeout: 15_000 }).catch(() => null);
 
   await addressField.fill(expectedAddress);
   await addressSearchPromise;
@@ -360,7 +360,8 @@ async function createBarbershop(page, owner, suffix) {
   );
   assert.equal(enteredLocation.cityUpdated, true);
 
-  await locationDraftSavePromise;
+  const locationSavedResponse = await locationDraftSavePromise;
+  assert.ok(locationSavedResponse, 'The onboarding location draft must be saved successfully.');
 
   const persistedDraftResponse = await api(page, 'GET', '/api/onboarding/draft');
   const persistedDraft = assertStatus(persistedDraftResponse, 200, 'Read persisted onboarding draft');
@@ -401,15 +402,21 @@ async function createBarbershop(page, owner, suffix) {
 
     try {
       const payload = JSON.parse(request.postData() || '{}');
+      const serviceSnapshot = {
+        firstServiceName: payload.draft?.firstServiceName,
+        price: payload.draft?.price,
+        firstServiceDuration: payload.draft?.firstServiceDuration,
+      };
+      console.log('E2E_ONBOARDING_SERVICE_DRAFT_CANDIDATE ' + JSON.stringify(serviceSnapshot));
       return (
-        payload.draft?.firstServiceName === expectedServiceName &&
-        payload.draft?.price === 25 &&
-        payload.draft?.firstServiceDuration === '30'
+        serviceSnapshot.firstServiceName === expectedServiceName &&
+        serviceSnapshot.price === 25 &&
+        serviceSnapshot.firstServiceDuration === '30'
       );
     } catch {
       return false;
     }
-  }, { timeout: 15_000 });
+  }, { timeout: 15_000 }).catch(() => null);
 
   await serviceNameInput.fill(expectedServiceName);
   await servicePriceInput.fill('25');
@@ -419,12 +426,13 @@ async function createBarbershop(page, owner, suffix) {
     price: await servicePriceInput.inputValue(),
     duration: await serviceDurationInput.inputValue(),
   };
-  console.log('E2E_ONBOARDING_SERVICE_INPUTS_CHECKED');
+  console.log('E2E_ONBOARDING_SERVICE_INPUTS_CHECKED ' + JSON.stringify(serviceInputState));
   assert.equal(serviceInputState.name, expectedServiceName);
   assert.equal(serviceInputState.price, '25');
   assert.equal(serviceInputState.duration, '30');
 
-  await serviceDraftSavePromise;
+  const serviceSavedResponse = await serviceDraftSavePromise;
+  assert.ok(serviceSavedResponse, 'The first-service draft must be saved with the expected name, price and duration.');
 
   const savedServiceDraftResponse = await api(page, 'GET', '/api/onboarding/draft');
   const savedServiceDraft = assertStatus(savedServiceDraftResponse, 200, 'Read first-service draft');
