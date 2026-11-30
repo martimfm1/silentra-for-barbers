@@ -1,10 +1,9 @@
-import { createHash, createHmac, randomBytes, randomInt } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient as createServerSupabaseClient } from '@/lib/supabase/server';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 
-const CODE_TTL_MS = 10 * 60 * 1000;
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const COOKIE_NAME = 'silentra_customer_portal';
 
@@ -34,16 +33,8 @@ export function hashPortalToken(token: string): string {
   return createHash('sha256').update(`${getSecret()}:${token}`).digest('hex');
 }
 
-export function generateVerificationCode(): string {
-  return String(randomInt(100000, 1000000));
-}
-
 export function generateSessionToken(): string {
   return randomBytes(32).toString('hex');
-}
-
-export function getVerificationExpiry(): string {
-  return new Date(Date.now() + CODE_TTL_MS).toISOString();
 }
 
 export function getSessionExpiry(): string {
@@ -148,7 +139,7 @@ export async function getPortalSession(request?: Request) {
   };
 }
 
-export { COOKIE_NAME, CODE_TTL_MS };
+export { COOKIE_NAME };
 
 
 export type CustomerAuthContext = {
