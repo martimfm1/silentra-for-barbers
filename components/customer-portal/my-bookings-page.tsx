@@ -1066,7 +1066,7 @@ export function MyBookingsPage({
                   </h2>
                   <p className="mt-1 text-xs text-zinc-400">
                     {rescheduleStep === 1
-                      ? 'Escolhe o barbeiro, serviço e dia, tal como numa nova marcação.'
+                      ? 'Atualiza os detalhes da marcação: escolhe o barbeiro, serviço e dia, tal como numa nova marcação.'
                       : 'Seleciona uma das vagas disponíveis para concluir o reagendamento.'}
                   </p>
                 </div>
