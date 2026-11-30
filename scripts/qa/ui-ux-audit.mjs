@@ -381,7 +381,9 @@ assert.doesNotMatch(settingsPage, /data-settings-subcategory|settings-subaccordi
 assert.ok(appearanceAccordion.includes('Barbershop identity') && appearanceAccordion.includes('Identidade da barbearia'));
 assert.ok(appearanceAccordion.includes('Dashboard customization') && appearanceAccordion.includes('Personalização da dashboard'));
 assert.ok(appearanceAccordion.includes('Agenda layout') && appearanceAccordion.includes('Layout da agenda'));
-assert.match(appearanceAccordion, /border-t border-white\/\[\.08\] pt-5/);
+assert.ok(appearanceAccordion.includes('rounded-2xl border border-white/[.08] bg-white/[.018]'), 'Appearance sections must share the refreshed surface treatment.');
+assert.ok(appearanceAccordion.includes('lg:grid-cols-[minmax(0,1.4fr)_minmax(15rem,.75fr)]'), 'Brand preview and image controls must align on wider screens.');
+assert.ok(appearanceAccordion.includes('Perfil público') && appearanceAccordion.includes('Public profile'), 'Brand preview must remain localised.');
 assert.ok(settingsPage.includes('<AgendaViewSettings view={agendaView} onChange={setAgendaView} />'));
 assert.match(settingsPage, /settings-accordion-content/);
 assert.match(
