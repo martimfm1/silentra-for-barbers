@@ -816,7 +816,7 @@ const routeSecurityChecks = [
       "'loyalty_accounts'",
       "'marketplace_orders'",
       "'onboarding_drafts'",
-      "'services/shops are deliberately excluded'",
+      'services/shops are deliberately excluded',
       "'users'",
       "'subscriptions'",
     ],
