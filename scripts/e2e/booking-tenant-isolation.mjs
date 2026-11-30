@@ -311,13 +311,24 @@ async function createBarbershop(page, owner, suffix) {
 
   const addressBeforeCityFill = await addressField.inputValue();
   await cityField.fill('Porto');
+  const locationDomState = await page.evaluate(() => ({
+    url: window.location.pathname + window.location.search,
+    title: document.title,
+    body: (document.body?.innerText || '').slice(0, 360),
+    inputs: Array.from(document.querySelectorAll('input')).map((input) => ({
+      id: input.id,
+      type: input.type,
+      value: input.value,
+      visible: Boolean(input.getClientRects().length),
+    })),
+  }));
   const enteredLocation = {
     addressPreserved: (await addressField.inputValue()) === addressBeforeCityFill,
     cityUpdated: (await cityField.inputValue()) === 'Porto',
   };
   console.log(
     'E2E_ONBOARDING_LOCATION_INPUT_TRACE ' +
-      JSON.stringify(enteredLocation),
+      JSON.stringify({ ...enteredLocation, locationDomState }),
   );
   assert.equal(
     enteredLocation.addressPreserved,
