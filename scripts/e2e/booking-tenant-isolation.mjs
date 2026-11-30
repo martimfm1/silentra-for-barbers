@@ -317,7 +317,36 @@ async function createBarbershop(page, owner, suffix) {
   const serviceNameInput = page.locator('form input#first-service-name');
   const servicePriceInput = page.locator('form input#price');
   const serviceDurationInput = page.locator('form input#first-service-duration');
-  await serviceNameInput.fill('Corte E2E ' + suffix);
+  const expectedServiceName = 'Corte E2E ' + suffix;
+
+  // The "saving" status is intentionally transient and can be missed when a
+  // local Supabase write completes in a single browser polling interval.
+  // Wait for the actual PUT that contains the complete service snapshot.
+  const serviceDraftSavePromise = page.waitForResponse((response) => {
+    const request = response.request();
+    const url = new URL(response.url());
+    if (
+      url.origin !== baseUrl ||
+      url.pathname !== '/api/onboarding/draft' ||
+      request.method() !== 'PUT' ||
+      !response.ok()
+    ) {
+      return false;
+    }
+
+    try {
+      const payload = JSON.parse(request.postData() || '{}');
+      return (
+        payload.draft?.firstServiceName === expectedServiceName &&
+        payload.draft?.price === 25 &&
+        payload.draft?.firstServiceDuration === '30'
+      );
+    } catch {
+      return false;
+    }
+  }, { timeout: 15_000 });
+
+  await serviceNameInput.fill(expectedServiceName);
   await servicePriceInput.fill('25');
   await serviceDurationInput.fill('30');
   const serviceInputState = {
@@ -326,12 +355,11 @@ async function createBarbershop(page, owner, suffix) {
     duration: await serviceDurationInput.inputValue(),
   };
   console.log('E2E_ONBOARDING_SERVICE_INPUTS_CHECKED');
-  assert.ok(serviceInputState.name.startsWith('Corte E2E ' + suffix));
+  assert.equal(serviceInputState.name, expectedServiceName);
   assert.equal(serviceInputState.price, '25');
   assert.equal(serviceInputState.duration, '30');
 
-  await page.getByRole('status').getByText('A guardar o rascunho…').waitFor({ timeout: 10_000 });
-  await page.getByRole('status').getByText('Rascunho guardado automaticamente').waitFor({ timeout: 10_000 });
+  await serviceDraftSavePromise;
 
   const savedServiceDraftResponse = await api(page, 'GET', '/api/onboarding/draft');
   const savedServiceDraft = assertStatus(savedServiceDraftResponse, 200, 'Read first-service draft');
