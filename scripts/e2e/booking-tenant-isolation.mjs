@@ -107,9 +107,7 @@ async function newPage(browser) {
   // Address autocomplete is a separate Mapbox integration. The isolated E2E
   // environment intentionally has no production Mapbox secret, so return an
   // empty local result instead of making external requests or surfacing 503s.
-  let addressSearchMockCalls = 0;
-  await page.route(/\\/api\\/address\\/search(?:\\?.*)?$/, async (route) => {
-    addressSearchMockCalls += 1;
+  await page.route(/\/api\/address\/search(?:\?.*)?$/, async (route) => {
     console.log('E2E_ADDRESS_SEARCH_MOCK_HIT');
     await route.fulfill({
       status: 200,
@@ -299,7 +297,6 @@ async function createBarbershop(page, owner, suffix) {
       JSON.stringify({
         addressPreserved: enteredLocation.addressPreserved,
         cityUpdated: enteredLocation.cityUpdated,
-        addressSearchMockCalls,
       }),
   );
   assert.equal(
