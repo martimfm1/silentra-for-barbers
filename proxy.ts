@@ -17,6 +17,13 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    '/api/stripe/subscription',
+    '/api/support/conversations',
+    '/api/modules/access',
+    '/api/crm/tags',
+    '/api/crm/clients',
+    '/api/analytics',
+    '/api/appointments',
     '/dashboard/:path*',
     '/silentra-admin/:path*',
     '/onboarding/:path*',

@@ -42,6 +42,13 @@ export async function proxySupabase(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const exactMfaProtectedApiRoutes = new Set([
+    '/api/stripe/subscription',
+    '/api/support/conversations',
+    '/api/modules/access',
+    '/api/crm/tags',
+    '/api/crm/clients',
+    '/api/analytics',
+    '/api/appointments',
     '/api/crm/segments',
     '/api/navigation/context',
     '/api/notifications/email',

@@ -8,11 +8,12 @@ import {
 
 export const runtime = 'nodejs';
 
-async function GET__unobserved() {
+async function GET__unobserved(request: Request) {
   try {
     const { admin, barbershopId } = await requireModuleContext(
       'advanced_crm',
       'clients',
+      request,
     );
     const { data, error } = await admin
       .from('customer_tags')
