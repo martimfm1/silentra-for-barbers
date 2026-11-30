@@ -448,13 +448,20 @@ async function PATCH__unobserved(
         buffer_minutes: bufferMinutes,
       } : {}),
     };
-    const { data: updated, error: updateError } = await admin
+    let appointmentUpdate = admin
       .from('appointments')
       .update(updatePayload)
       .eq('id', appointmentId)
       .eq('barbershop_id', barbershopId)
       .eq('date_hour', appointment.date_hour)
-      .in('status', ['pending', 'scheduled'])
+      .in('status', ['pending', 'scheduled']);
+    appointmentUpdate = appointment.service_id
+      ? appointmentUpdate.eq('service_id', appointment.service_id)
+      : appointmentUpdate.is('service_id', null);
+    appointmentUpdate = appointment.professional_id
+      ? appointmentUpdate.eq('professional_id', appointment.professional_id)
+      : appointmentUpdate.is('professional_id', null);
+    const { data: updated, error: updateError } = await appointmentUpdate
       .select('id,date_hour,status')
       .maybeSingle();
     if (updateError) {
