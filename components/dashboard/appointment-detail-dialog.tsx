@@ -136,7 +136,8 @@ function activityDetail(event: AppointmentActivity, isEnglish: boolean): string 
         dateStyle: 'medium',
         timeStyle: 'short',
       });
-    return [`${format(from)} → ${format(to)}`, ...changes].join(' · ');
+    const timeChange = from !== to ? `${format(from)} → ${format(to)}` : null;
+    return [timeChange, ...changes].filter(Boolean).join(' · ') || null;
   }
   if (changes.length > 0) return changes.join(' · ');
   const previousStatus = event.metadata.previousStatus;
