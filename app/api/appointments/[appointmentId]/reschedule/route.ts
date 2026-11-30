@@ -435,15 +435,15 @@ async function PATCH__unobserved(
         { status: 409 },
       );
 
-    const updatePayload: Record<string, unknown> = {
+    const updatePayload = {
       date_hour: newDateHour,
       professional_id: nextProfessionalId,
+      ...(serviceChanged ? {
+        service_id: nextServiceId,
+        duration_minutes: durationMinutes,
+        buffer_minutes: bufferMinutes,
+      } : {}),
     };
-    if (serviceChanged) {
-      updatePayload.service_id = nextServiceId;
-      updatePayload.duration_minutes = durationMinutes;
-      updatePayload.buffer_minutes = bufferMinutes;
-    }
     const { data: updated, error: updateError } = await admin
       .from('appointments')
       .update(updatePayload)
