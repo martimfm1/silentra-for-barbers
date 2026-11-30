@@ -517,7 +517,7 @@ async function PATCH__unobserved(
       const slotStart = timeToMinutes(slot);
       const slotEnd = slotStart + (serviceChanged
         ? Math.max(1, Math.min(Number(nextService.duration ?? 30), 1440)) + Math.max(0, Math.min(Number(nextService.buffer_minutes ?? 0), 120))
-        : Math.min(Math.max(Number(appointment.duration_minutes ?? 30), 1), 1440) + Math.max(0, Number(appointment.buffer_minutes ?? 0));
+        : Math.min(Math.max(Number(appointment.duration_minutes ?? 30), 1), 1440) + Math.max(0, Number(appointment.buffer_minutes ?? 0)));
       const block = availability.blockedIntervals.find(
         (item) =>
           item.startTime &&
@@ -553,7 +553,7 @@ async function PATCH__unobserved(
       .eq('id', appointment.id)
       .eq('date_hour', appointment.date_hour)
       .in('status', ['pending', 'scheduled'])
-      .select('id,date_hour')
+      .select('id,date_hour,status')
       .maybeSingle();
     if (updateError) {
       if (updateError.code === '23505' || updateError.code === '23P01')
