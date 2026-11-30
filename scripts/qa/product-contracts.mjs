@@ -1259,7 +1259,7 @@ const checks = [
       source.includes("'Referrer-Policy': 'no-referrer'") &&
       source.includes("'X-Robots-Tag': 'noindex, nofollow'") &&
       source.includes(
-        'manual_name,users(name_complete,style_notes),services(name)',
+        'manual_name,users!fk_appointments_user(name_complete,style_notes),services(name)',
       ) &&
       source.includes('const summary = `${clientName} - ${serviceName}`;') &&
       source.includes('notes:${clientNotes}') &&
