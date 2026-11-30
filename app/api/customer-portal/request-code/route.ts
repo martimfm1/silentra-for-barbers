@@ -163,7 +163,12 @@ async function POST__unobserved(request: Request) {
     }
 
     try {
-      await sendCustomerPortalCodeEmail(email, code);
+      const delivery = await sendCustomerPortalCodeEmail(email, code);
+      console.info('[CUSTOMER_PORTAL_CODE_EMAIL_SENT]', {
+        provider: 'brevo',
+        messageId: delivery.messageId,
+        otpLength: code.length,
+      });
     } catch (emailError) {
       console.error('[CUSTOMER_PORTAL_CODE_EMAIL_DELIVERY_FAILED]', {
         status: emailError instanceof CustomerPortalEmailError ? emailError.status ?? 0 : 0,
