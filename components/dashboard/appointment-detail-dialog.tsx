@@ -613,7 +613,7 @@ export function AppointmentDetailDialog({
   const serviceName = appointment.services?.name || 'Serviço';
   const professionalName = appointment.professionals?.name || 'Sem barbeiro';
   const extra = Number(appointment.value_products ?? 0);
-  const servicePrice = Number(appointment.services?.price ?? 0);
+  const servicePrice = Number(appointment.service_price ?? appointment.services?.price ?? 0);
   const total = servicePrice + extra;
   const isEnglish = locale === 'en';
   const canReschedule =
@@ -993,7 +993,7 @@ export function AppointmentDetailDialog({
                                 .filter((service) => service.is_active !== false || service.id === appointment.service_id)
                                 .map((service) => (
                                   <option key={service.id} value={service.id} disabled={service.is_active === false && service.id !== appointment.service_id}>
-                                    {service.name} · {Number(service.price ?? 0).toFixed(2)} € · {Number(service.duration ?? 30)} min
+                                    {service.name} · {Number(service.id === appointment.service_id ? appointment.service_price ?? service.price ?? 0 : service.price ?? 0).toFixed(2)} € · {Number(service.id === appointment.service_id ? appointment.duration_minutes ?? service.duration ?? 30 : service.duration ?? 30)} min
                                     {service.is_active === false ? (isEnglish ? ' (inactive)' : ' (inativo)') : ''}
                                   </option>
                                 ))}
