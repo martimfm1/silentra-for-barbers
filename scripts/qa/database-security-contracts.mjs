@@ -42,6 +42,34 @@ const appointmentClientRpcHardening = await read(
 const servicesTablePrivileges = await read(
   'supabase/migrations/20261130102000_restore_services_table_privileges.sql',
 );
+const professionalsTablePrivileges = await read(
+  'supabase/migrations/20261130114500_restore_professional_table_privileges.sql',
+);
+assert.match(
+  professionalsTablePrivileges,
+  /REVOKE ALL PRIVILEGES ON TABLE public\\.professionals FROM PUBLIC, anon/i,
+  'Professional rows must not be readable or writable through the anonymous role.',
+);
+assert.match(
+  professionalsTablePrivileges,
+  /GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public\\.professionals TO authenticated/i,
+  'Authenticated dashboard operations must reach the existing tenant-scoped professional RLS policies.',
+);
+assert.match(
+  professionalsTablePrivileges,
+  /GRANT ALL PRIVILEGES ON TABLE public\\.professionals TO service_role/i,
+  'Trusted booking and backend operations must retain professional-table access.',
+);
+assert.match(
+  professionalsTablePrivileges,
+  /has_table_privilege\\('anon',[\\s\\S]*'SELECT'[\\s\\S]*'INSERT'[\\s\\S]*'UPDATE'[\\s\\S]*'DELETE'/i,
+  'Anonymous professional access must be verified as revoked.',
+);
+assert.match(
+  professionalsTablePrivileges,
+  /has_table_privilege\\('authenticated',[\\s\\S]*'SELECT'[\\s\\S]*'INSERT'[\\s\\S]*'UPDATE'[\\s\\S]*'DELETE'/i,
+  'Authenticated professional access must be verified against the table ACL.',
+);
 assert.match(
   servicesTablePrivileges,
   /REVOKE ALL PRIVILEGES ON TABLE public\.services FROM PUBLIC/i,
