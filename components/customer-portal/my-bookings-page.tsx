@@ -478,7 +478,7 @@ export function MyBookingsPage({
 
   return (
     <div className="min-h-screen overflow-x-clip text-zinc-100 antialiased">
-      <main className="mx-auto w-full max-w-6xl px-4 pb-10 pt-6 sm:px-6 sm:pt-28 lg:px-8 lg:pt-32">
+      <main className="mx-auto w-full max-w-6xl px-4 pb-10 pt-6 sm:px-6 sm:pt-28 lg:px-8 lg:pt-32 [&_button:focus-visible]:outline-none [&_button:focus-visible]:ring-4 [&_button:focus-visible]:ring-emerald-300/50 [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-4 [&_a:focus-visible]:ring-emerald-300/50 [&_input:focus-visible]:outline-none [&_input:focus-visible]:ring-4 [&_input:focus-visible]:ring-emerald-300/30">
         <header className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0 max-w-3xl">
             <Link
@@ -492,10 +492,10 @@ export function MyBookingsPage({
               tabIndex={-1}
               className="mt-3 max-w-2xl text-[2.25rem] font-semibold leading-[0.98] tracking-[-0.055em] outline-none focus-visible:ring-2 focus-visible:ring-white/30 sm:text-5xl"
             >
-              As suas marcações, num só lugar.
+              As tuas marcações, num só lugar.
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-6 text-zinc-300 sm:text-base">
-              Aqui pode consultar as próximas visitas, alterar uma marcação ou ver o histórico. É simples e seguro.
+              Aqui podes consultar as próximas visitas, alterar uma marcação ou ver o histórico. É simples e seguro.
             </p>
           </div>
           {sessionEmail && (
@@ -568,7 +568,7 @@ export function MyBookingsPage({
             </button>
           </section>
         ) : !sessionEmail ? (
-          <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_0.58fr]">
+          <section className="mx-auto grid max-w-2xl gap-4">
             <div className="rounded-3xl border border-white/15 bg-zinc-900 p-6 shadow-xl sm:p-9">
               {step === 'email' ? (
                 <form onSubmit={requestCode} className="space-y-5">
@@ -595,7 +595,7 @@ export function MyBookingsPage({
                       value={email}
                       onChange={(event) => setEmail(event.target.value)}
                       placeholder="nome@email.com"
-                      className="h-12 w-full rounded-xl border border-white/10 bg-white/[0.025] px-4 placeholder:text-zinc-400 outline-none focus:border-white/30"
+                      className="h-14 w-full rounded-xl border-2 border-white/20 bg-zinc-900 px-4 text-lg text-white placeholder:text-zinc-400 outline-none focus:border-emerald-300 focus:ring-4 focus:ring-emerald-300/20"
                     />
                   </label>
                   <button
@@ -676,7 +676,7 @@ export function MyBookingsPage({
                 {[
                   'Introduz o email usado nas reservas.',
                   'Recebe um código único.',
-                  'Vê e gere as tuas marcações.',
+                  'Consulta e gere as tuas marcações.',
                 ].map((text, index) => (
                   <div key={text} className="flex gap-3">
                     <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-base font-semibold">
@@ -687,13 +687,13 @@ export function MyBookingsPage({
                 ))}
               </div>
               <div className="mt-7 rounded-2xl border border-white/10 bg-black/20 p-4 text-base leading-5 text-zinc-300">
-                Não precisa de criar uma conta. Basta indicar o email que utilizou quando fez a marcação.
+                Não precisas de criar uma conta. Basta indicares o email que usaste quando fizeste a marcação.
               </div>
             </aside>
           </section>
         ) : (
           <section className="space-y-6">
-            <div className="glassmorphism flex flex-col gap-3 rounded-2xl border border-white/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-4 rounded-2xl border border-white/15 bg-zinc-900 p-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="text-base font-semibold uppercase tracking-[0.2em] text-emerald-300">
                   Área do cliente
@@ -765,7 +765,7 @@ export function MyBookingsPage({
                       Não tens próximas marcações
                     </h3>
                     <p className="mt-1 max-w-sm text-base leading-relaxed text-zinc-300">
-                      Quando quiser, pode escolher uma barbearia e marcar a próxima visita.
+                      Quando quiseres, podes escolher uma barbearia e marcar a próxima visita.
                     </p>
                     <Link
                       href="/barbershops"
