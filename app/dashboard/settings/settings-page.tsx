@@ -1535,7 +1535,7 @@ export default function SettingsPageOrganized() {
     </span>
   </summary>
   <div className="settings-accordion-content space-y-3">
-    <AccountSecuritySettings locale={locale} />
+    <AccountSecuritySettings locale={locale} requireCurrentPassword />
     <section id="settings-account" className="settings-account-security-panel">
       <Card className={CARD_CLASS}>
         <CardContent className="flex flex-col gap-4 p-0 sm:flex-row sm:items-center sm:justify-between">
