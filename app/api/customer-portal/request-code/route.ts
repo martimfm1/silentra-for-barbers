@@ -48,8 +48,19 @@ async function POST__unobserved(request: Request) {
     const email = normalizePortalEmail(bodyResult.value.email);
     if (!email) return genericResponse;
 
-    // Check quotas sequentially: a cooldown rejection must not consume the
-    // longer email/IP windows and lock out a customer for the full 10 minutes.
+    // Check the cooldown first so repeated requests during the 60-second
+    // wait do not consume the longer email/IP quotas.
+    const cooldownAllowed = await consumePublicRateLimit(
+      request, 'customer-portal-request-cooldown', email,
+      1, EMAIL_COOLDOWN_SECONDS, false,
+    );
+    if (!cooldownAllowed) {
+      return throttledResponse(
+        'Já pediste um código recentemente. Aguarda um minuto antes de voltar a tentar.',
+        EMAIL_COOLDOWN_SECONDS,
+      );
+    }
+
     const emailAllowed = await consumePublicRateLimit(
       request, 'customer-portal-request-email', email,
       REQUEST_LIMIT, REQUEST_WINDOW_SECONDS, false,
@@ -69,17 +80,6 @@ async function POST__unobserved(request: Request) {
       return throttledResponse(
         'Foram feitos demasiados pedidos a partir deste dispositivo. Tenta novamente dentro de 10 minutos.',
         REQUEST_WINDOW_SECONDS,
-      );
-    }
-
-    const cooldownAllowed = await consumePublicRateLimit(
-      request, 'customer-portal-request-cooldown', email,
-      1, EMAIL_COOLDOWN_SECONDS, false,
-    );
-    if (!cooldownAllowed) {
-      return throttledResponse(
-        'Já pediste um código recentemente. Aguarda um minuto antes de voltar a tentar.',
-        EMAIL_COOLDOWN_SECONDS,
       );
     }
 
