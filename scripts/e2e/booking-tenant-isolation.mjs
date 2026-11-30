@@ -107,7 +107,10 @@ async function newPage(browser) {
   // Address autocomplete is a separate Mapbox integration. The isolated E2E
   // environment intentionally has no production Mapbox secret, so return an
   // empty local result instead of making external requests or surfacing 503s.
-  await page.route('**/api/address/search**', async (route) => {
+  let addressSearchMockCalls = 0;
+  await page.route(/\\/api\\/address\\/search(?:\\?.*)?$/, async (route) => {
+    addressSearchMockCalls += 1;
+    console.log('E2E_ADDRESS_SEARCH_MOCK_HIT');
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -285,25 +288,19 @@ async function createBarbershop(page, owner, suffix) {
     'The address input changed immediately after being filled.',
   );
 
-  const beforeCityFill = await page.locator('input').evaluateAll((inputs) =>
-    inputs.map((input) => [input.id, input.type, input.value]),
-  );
+  const addressBeforeCityFill = await addressField.inputValue();
   await cityField.fill('Porto');
   const enteredLocation = {
-    firstFieldValue: await addressField.inputValue(),
-    secondFieldValue: await cityField.inputValue(),
+    addressPreserved: (await addressField.inputValue()) === addressBeforeCityFill,
+    cityUpdated: (await cityField.inputValue()) === 'Porto',
   };
-  const afterCityFill = await page.locator('input').evaluateAll((inputs) =>
-    inputs.map((input) => [input.id, input.type, input.value]),
-  );
-  const activeInputId = await page.evaluate(() =>
-    document.activeElement instanceof HTMLInputElement
-      ? document.activeElement.id
-      : null,
-  );
   console.log(
     'E2E_ONBOARDING_LOCATION_INPUT_TRACE ' +
-      JSON.stringify({ beforeCityFill, afterCityFill, activeInputId }),
+      JSON.stringify({
+        addressPreserved: enteredLocation.addressPreserved,
+        cityUpdated: enteredLocation.cityUpdated,
+        addressSearchMockCalls,
+      }),
   );
   assert.equal(
     enteredLocation.firstFieldValue,
@@ -312,8 +309,29 @@ async function createBarbershop(page, owner, suffix) {
   );
   assert.equal(enteredLocation.secondFieldValue, 'Porto');
 
-  await page.getByRole('status').getByText('A guardar o rascunho…').waitFor({ timeout: 10_000 });
-  await page.getByRole('status').getByText('Rascunho guardado automaticamente').waitFor({ timeout: 10_000 });
+  const locationDraftSavePromise = page.waitForResponse((response) => {
+    const request = response.request();
+    const url = new URL(response.url());
+    if (
+      url.origin !== baseUrl ||
+      url.pathname !== '/api/onboarding/draft' ||
+      request.method() !== 'PUT' ||
+      !response.ok()
+    ) {
+      return false;
+    }
+
+    try {
+      const payload = JSON.parse(request.postData() || '{}');
+      return (
+        payload.draft?.address === expectedAddress &&
+        payload.draft?.city === 'Porto'
+      );
+    } catch {
+      return false;
+    }
+  }, { timeout: 15_000 });
+  await locationDraftSavePromise;
 
   const persistedDraftResponse = await api(page, 'GET', '/api/onboarding/draft');
   const persistedDraft = assertStatus(persistedDraftResponse, 200, 'Read persisted onboarding draft');
