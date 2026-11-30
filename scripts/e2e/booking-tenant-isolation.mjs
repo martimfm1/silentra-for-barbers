@@ -648,10 +648,20 @@ async function main() {
     assert.equal((listed.invites || []).length, 0, 'Used link and QR invites should no longer be listed as active.');
     report('Synthetic staff accepted link and QR invitations across two isolated tenants; membership survived refresh.');
 
-    const publicPageResponse = await pageA.goto(baseUrl + '/barbershops/' + encodeURIComponent(shopA.slug), {
-      waitUntil: 'domcontentloaded',
+    // Public-page layout must be measured without an authenticated session.
+    // Reusing the owner dashboard tab can trigger auth refresh/redirects while
+    // changing viewport sizes, destroying the browser execution context.
+    const publicPage = await newPage(browser);
+    const publicPath = '/barbershops/' + encodeURIComponent(shopA.slug);
+    const publicPageResponse = await publicPage.goto(baseUrl + publicPath, {
+      waitUntil: 'load',
     });
     assert.equal(publicPageResponse && publicPageResponse.status(), 200, 'The public barbershop page must render.');
+    await publicPage.waitForURL(
+      (url) => url.pathname === publicPath,
+      { timeout: 15_000 },
+    );
+    await publicPage.waitForFunction(() => document.readyState === 'complete');
     const mobileViewports = [
       { width: 320, height: 640, label: 'small mobile' },
       { width: 375, height: 812, label: 'iPhone portrait' },
@@ -660,8 +670,9 @@ async function main() {
       { width: 844, height: 390, label: 'mobile landscape' },
     ];
     for (const viewport of mobileViewports) {
-      await pageA.setViewportSize({ width: viewport.width, height: viewport.height });
-      const dimensions = await pageA.evaluate(() => ({
+      await publicPage.setViewportSize({ width: viewport.width, height: viewport.height });
+      await publicPage.waitForLoadState('domcontentloaded');
+      const dimensions = await publicPage.evaluate(() => ({
         viewport: document.documentElement.clientWidth,
         document: document.documentElement.scrollWidth,
       }));
