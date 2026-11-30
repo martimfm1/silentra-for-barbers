@@ -556,7 +556,7 @@ async function PATCH__unobserved(
       : Math.max(0, Math.min(120, Math.round(Number(appointment.buffer_minutes ?? nextService.buffer_minutes ?? 0))));
     if (new Date(appointment.date_hour).getTime() === new Date(newDateHour).getTime() && nextServiceId === appointment.service_id && nextProfessionalId === appointment.professional_id)
       return jsonError('A marcação já tem estes dados.', 409);
-    const { data: updated, error: updateError } = await admin
+    let appointmentUpdate = admin
       .from('appointments')
       .update({
         date_hour: newDateHour,
@@ -570,7 +570,14 @@ async function PATCH__unobserved(
       })
       .eq('id', appointment.id)
       .eq('date_hour', appointment.date_hour)
-      .in('status', ['pending', 'scheduled'])
+      .in('status', ['pending', 'scheduled']);
+    appointmentUpdate = appointment.service_id
+      ? appointmentUpdate.eq('service_id', appointment.service_id)
+      : appointmentUpdate.is('service_id', null);
+    appointmentUpdate = appointment.professional_id
+      ? appointmentUpdate.eq('professional_id', appointment.professional_id)
+      : appointmentUpdate.is('professional_id', null);
+    const { data: updated, error: updateError } = await appointmentUpdate
       .select('id,date_hour,status')
       .maybeSingle();
     if (updateError) {
