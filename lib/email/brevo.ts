@@ -178,7 +178,7 @@ export async function sendBrevoEmail(input: {
           },
         ],
         subject: input.subject,
-        htmlContent: renderSilentraEmail(input.htmlContent),
+        htmlContent: renderSilentraEmail(input.htmlContent, input.subject),
         ...(input.textContent ? { textContent: input.textContent } : {}),
         ...(input.attachments?.length
           ? {
