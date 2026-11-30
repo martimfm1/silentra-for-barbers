@@ -61,6 +61,16 @@ function unwrapSingleRootDiv(fragment: string): string {
   return fragment;
 }
 
+function unwrapRootDivs(fragment: string): string {
+  let content = fragment.trim();
+  for (let depth = 0; depth < 4; depth += 1) {
+    const unwrapped = unwrapSingleRootDiv(content);
+    if (unwrapped === content) break;
+    content = unwrapped.trim();
+  }
+  return content;
+}
+
 function escapeEmailHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -113,11 +123,9 @@ function normalizeEmailMarkup(fragment: string): string {
             /padding\s*:/i.test(style) &&
             /text-decoration\s*:\s*none/i.test(style) &&
             /font-weight\s*:/i.test(style);
-
           if (isButtonLink) {
             normalizedStyle += ';background-color:#ffffff;color:#111111;border-radius:8px';
           }
-
           return 'style=' + quote + normalizedStyle + quote;
         },
       );
@@ -126,7 +134,7 @@ function normalizeEmailMarkup(fragment: string): string {
     });
 }
 
-function extractEmailBody(html: string): { content: string; styles: string } {
+function extractEmailBody(html: string): { content: string; styles: string; preheader: string } {
   const bodyMatch = html.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i);
   const fragment = bodyMatch?.[1] ?? html;
   const styles = extractHeadStyles(html);
@@ -138,17 +146,21 @@ function extractEmailBody(html: string): { content: string; styles: string } {
     .replace(/<\/?body\b[^>]*>/gi, '')
     .replace(/<meta\b[^>]*>/gi, '')
     .replace(/<title\b[^>]*>[\s\S]*?<\/title\s*>/gi, '');
+  const preheaderMatch = cleanedFragment.match(/<(div|span)\b[^>]*(?:display\s*:\s*none|mso-hide\s*:\s*all)[^>]*>[\s\S]*?<\/\1\s*>/i);
+  const preheader = preheaderMatch ? preheaderMatch[0] : '';
+  const contentFragment = preheaderMatch
+    ? cleanedFragment.replace(preheaderMatch[0], '')
+    : cleanedFragment;
 
   const withoutActiveContent = stripElementContent(
-    stripElementContent(cleanedFragment, 'script'),
+    stripElementContent(contentFragment, 'script'),
     'style',
   );
 
   return {
-    content: unwrapSingleRootDiv(
-      normalizeEmailMarkup(withoutActiveContent).trim(),
-    ),
+    content: unwrapRootDivs(normalizeEmailMarkup(withoutActiveContent).trim()),
     styles,
+    preheader,
   };
 }
 
@@ -166,10 +178,7 @@ export function renderSilentraEmail(html: string, subject: string): string {
   const isEnglish = language === 'en';
   const safeSubject = escapeEmailHtml(subject.trim() || 'Silentra for Barbers');
   const extracted = extractEmailBody(html);
-  const hasPreheader = /<(?:div|span)[^>]*(?:display\s*:\s*none|mso-hide\s*:\s*all)[^>]*>/i.test(extracted.content);
-  const preheader = hasPreheader
-    ? ''
-    : '<div style="display:none;font-size:1px;color:#0b0b0b;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">' + safeSubject + '</div>';
+  const preheader = extracted.preheader || '<div style="display:none;font-size:1px;color:#0b0b0b;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">' + safeSubject + '</div>';
   const content = /<h[1-6]\b/i.test(extracted.content)
     ? extracted.content
     : '<h1 style="margin:0 0 18px;font-size:25px;line-height:1.3;font-weight:700;color:#ffffff;">' + safeSubject + '</h1>' + extracted.content;
