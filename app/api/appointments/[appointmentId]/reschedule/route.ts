@@ -487,6 +487,8 @@ async function PATCH__unobserved(
         : Promise.resolve({ data: null, error: null }),
     ]);
 
+    const previousService = Array.isArray(appointment.services) ? appointment.services[0] : appointment.services;
+    const previousProfessional = Array.isArray(appointment.professionals) ? appointment.professionals[0] : appointment.professionals;
     const recipientEmail = appointment.manual_email?.trim().toLowerCase() || '';
     const recipientName =
       appointment.manual_name?.trim() ||
@@ -500,8 +502,8 @@ async function PATCH__unobserved(
           customerName: recipientName,
           barbershopName: String(shop?.name || 'A tua barbearia').trim(),
           serviceName: String(selectedService.name || 'Serviço').trim(),
-          previousServiceName: String(appointment.services?.name || 'Serviço').trim(),
-          previousProfessionalName: String(appointment.professionals?.name || 'Sem preferência').trim(),
+          previousServiceName: String(previousService?.name || 'Serviço').trim(),
+          previousProfessionalName: String(previousProfessional?.name || 'Sem preferência').trim(),
           professionalName: String(selectedProfessional?.name || 'Sem preferência').trim(),
           previousDateHour: appointment.date_hour,
           newDateHour: updated.date_hour,
@@ -542,8 +544,8 @@ async function PATCH__unobserved(
       professionalId: nextProfessionalId,
       customerName: recipientName,
       serviceName: String(selectedService.name || 'Serviço').trim(),
-      previousServiceName: String(appointment.services?.name || 'Serviço').trim(),
-      previousProfessionalName: String(appointment.professionals?.name || 'Sem preferência').trim(),
+      previousServiceName: String(previousService?.name || 'Serviço').trim(),
+      previousProfessionalName: String(previousProfessional?.name || 'Sem preferência').trim(),
       professionalName: String(selectedProfessional?.name || 'Sem preferência').trim(),
       previousDateHour: appointment.date_hour,
       newDateHour: updated.date_hour,
@@ -560,11 +562,11 @@ async function PATCH__unobserved(
         to: newDateHour,
         previousServiceId: appointment.service_id,
         serviceId: nextServiceId,
-        previousServiceName: String(appointment.services?.name || 'Serviço').trim(),
+        previousServiceName: String(previousService?.name || 'Serviço').trim(),
         serviceName: String(selectedService.name || 'Serviço').trim(),
         previousProfessionalId: appointment.professional_id,
         professionalId: nextProfessionalId,
-        previousProfessionalName: String(appointment.professionals?.name || 'Sem preferência').trim(),
+        previousProfessionalName: String(previousProfessional?.name || 'Sem preferência').trim(),
         professionalName: String(selectedProfessional?.name || 'Sem preferência').trim(),
         notificationSent,
         notificationSkipped: !recipientEmail,
