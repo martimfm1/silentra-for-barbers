@@ -85,6 +85,7 @@ const dashboardUiSources = await Promise.all(
     .map((file) => read(file)),
 );
 const weeklyScheduleSettings = await read('components/dashboard/weekly-schedule-settings.tsx');
+const accountSecurityComponent = await read('components/account/account-security-settings.tsx');
 
 const confirmationTargets = await Promise.all(
   [
@@ -332,15 +333,38 @@ assert.match(settingsPage, /settingsPage\.rulesDialogDescription/);
 assert.match(settingsPage, /data-settings-category/);
 const accountSecurityMarker = "t('settingsPage.accountSecurity')";
 const accountSecurityDetailsStart = settingsPage.lastIndexOf('<details', settingsPage.indexOf(accountSecurityMarker));
-const accountSecurityDetailsEnd = settingsPage.indexOf('</details>', accountSecurityDetailsStart);
+function matchingDetailsEnd(source, start) {
+  const tokens = /<\\/?details\\b[^>]*>/gi;
+  tokens.lastIndex = start;
+  let depth = 0;
+  let match;
+  while ((match = tokens.exec(source))) {
+    if (match[0].startsWith('</')) depth -= 1;
+    else depth += 1;
+    if (depth === 0) return match.index;
+  }
+  return -1;
+}
+const accountSecurityDetailsEnd = matchingDetailsEnd(settingsPage, accountSecurityDetailsStart);
 assert.ok(accountSecurityDetailsStart >= 0 && accountSecurityDetailsEnd > accountSecurityDetailsStart);
 const accountSecurityAccordion = settingsPage.slice(accountSecurityDetailsStart, accountSecurityDetailsEnd);
+assert.ok(accountSecurityAccordion.includes('id="settings-account"'), 'Current session must stay inside Account and security.');
 assert.ok(accountSecurityAccordion.includes('id="settings-billing"'), 'Billing must stay inside Account and security.');
 assert.ok(accountSecurityAccordion.includes('id="settings-danger"'), 'Permanent barbershop deletion must stay inside Account and security.');
-assert.equal(settingsPage.lastIndexOf('<details', settingsPage.indexOf('id="settings-billing"')), accountSecurityDetailsStart);
-assert.equal(settingsPage.lastIndexOf('<details', settingsPage.indexOf('id="settings-danger"')), accountSecurityDetailsStart);
-assert.match(settingsPage, /window\.location\.hash\.slice\(1\)/, 'Settings hash links must open the containing category.');
-assert.match(settingsPage, /target\?\.closest\([\s\S]*?details\[data-settings-category\]/);
+for (const sectionId of ['settings-account', 'settings-billing', 'settings-danger']) {
+  const sectionIndex = settingsPage.indexOf(`id="${sectionId}"`);
+  const nestedDetailsStart = settingsPage.lastIndexOf('<details', sectionIndex);
+  assert.ok(nestedDetailsStart > accountSecurityDetailsStart, sectionId + ' must be inside its own account accordion.');
+  assert.ok(nestedDetailsStart < accountSecurityDetailsEnd, sectionId + ' accordion must remain inside Account and security.');
+}
+for (const sectionId of ['settings-auth-email', 'settings-auth-password', 'settings-auth-mfa']) {
+  assert.ok(accountSecurityComponent.includes(`<details id="${sectionId}"`), sectionId + ' must be an account accordion.');
+}
+assert.match(accountSecurityComponent, /ChevronDown className=.*group-open:rotate-180/);
+assert.match(settingsPage, /locale === 'en' \? '6 areas' : '6 áreas'/);
+assert.match(settingsPage, /window\\.location\\.hash\\.slice\\(1\\)/, 'Settings hash links must open the containing category.');
+assert.match(settingsPage, /let ancestor: HTMLElement \\| null = target;[\\s\\S]*?ancestor instanceof HTMLDetailsElement[\\s\\S]*?ancestor = ancestor.parentElement/);
+assert.match(settingsPage, /target\\?\\.closest\\([\\s\\S]*?details\\[data-settings-category\\]/);
 const informationLabelIndex = settingsPage.indexOf("locale === 'en' ? 'Information' : 'Informações'");
 const appearanceLabelIndex = settingsPage.indexOf("locale === 'en' ? 'Appearance' : 'Aparência'");
 const informationAccordionStart = settingsPage.lastIndexOf('<details', informationLabelIndex);
