@@ -18,6 +18,20 @@ const paths = [
   'app/api/cron/subscription-expiry-reminders/route.ts',
   'lib/notifications/types.ts',
   'lib/notifications/providers/email.ts',
+  'lib/brevo/appointment-cancellation.ts',
+  'lib/brevo/appointment-change-notifications.ts',
+  'lib/brevo/barber-booking-notification.ts',
+  'lib/automations/dispatch-appointment.ts',
+  'lib/marketing/brevo.ts',
+  'lib/marketing/email-template.ts',
+  'lib/marketing/dispatcher.ts',
+  'lib/marketing/birthday-delivery.ts',
+  'app/api/cron/automations/route.ts',
+  'app/api/bookings/route.ts',
+  'app/api/cron/appointment-reminders/route.ts',
+  'app/api/cron/booking-waitlist-offers/route.ts',
+  'app/api/marketplace/orders/route.ts',
+  'app/api/marketplace/orders/[orderId]/route.ts',
 ];
 const [files, theme] = await Promise.all([
   Promise.all(paths.map((path) => readFile(path, 'utf8'))),
@@ -35,7 +49,7 @@ assert.match(transport, /replyTo:\s*\{/);
 assert.match(transport, /BREVO_HTTP_\$\{response\.status\}/);
 assert.match(transport, /EMAIL_INPUT_INVALID/);
 assert.match(transport, /textContent\?: string/);
-assert.match(transport, /renderSilentraEmail\(input\.htmlContent\)/);
+assert.match(transport, /renderSilentraEmail\(input\.htmlContent, input\.subject\)/);
 assert.match(theme, /SILENTRA/);
 assert.match(theme, /FOR BARBERS/);
 assert.match(theme, /#0b0b0b/);
@@ -43,6 +57,12 @@ assert.match(theme, /#141414/);
 assert.match(theme, /support@silentra\.me/);
 assert.match(theme, /color-scheme.*dark/);
 assert.match(theme, /normalizeInlineStyle/);
+assert.match(theme, /extractHeadStyles/);
+assert.match(theme, /hasPreheader/);
+assert.match(theme, /safeSubject/);
+assert.match(theme, /isButtonLink/);
+assert.match(theme, /background-color:#ffffff;color:#111111;border-radius:8px/);
+assert.match(theme, /<h1 style=/);
 assert.equal(stripElementContent('<p>before</p><script data-note="x > y">run()</script\t\n ><p>after</p>', 'script'), '<p>before</p><p>after</p>');
 assert.equal(stripElementContent('<style media="screen">body { color: red; }</style ><p>safe</p>', 'style'), '<p>safe</p>');
 assert.equal(stripElementContent('<p>safe</p><script>unterminated()', 'script'), '<p>safe</p>');
