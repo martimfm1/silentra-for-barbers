@@ -1,6 +1,6 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { getCurrentUser } from '@/lib/auth';
-import { createClient } from '@/lib/supabase/server';
+import { createRequestClient } from '@/lib/supabase/request';
 import { NextResponse } from 'next/server';
 
 // Keep legacy codes working while accepting the longer codes and bearer
@@ -35,7 +35,7 @@ function normalizeInviteCode(value: unknown): string | null {
 
 async function POST__unobserved(request: Request) {
   try {
-    const supabase = await createClient();
+    const supabase = await createRequestClient(request);
     const user = await getCurrentUser(request);
     const body: unknown = await request.json().catch(() => null);
     const inviteCode =
