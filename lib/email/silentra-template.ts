@@ -1,3 +1,5 @@
+import { stripElementContent } from './html-cleaner.mjs';
+
 const EMAIL_SHELL_MARKER = 'data-silentra-email-shell="true"';
 
 function normalizeInlineStyle(style: string): string {
@@ -62,33 +64,35 @@ function unwrapSingleRootDiv(fragment: string): string {
 function extractEmailBody(html: string): string {
   const bodyMatch = html.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i);
   const fragment = bodyMatch?.[1] ?? html;
-
-  return unwrapSingleRootDiv(fragment.trim()
-    
+  const cleanedFragment = fragment
+    .trim()
     .replace(/<!doctype[^>]*>/gi, '')
     .replace(/<head\b[^>]*>[\s\S]*?<\/head\s*>/gi, '')
     .replace(/<\/?html\b[^>]*>/gi, '')
     .replace(/<\/?body\b[^>]*>/gi, '')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, '')
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '')
     .replace(/<meta\b[^>]*>/gi, '')
-    .replace(/<title\b[^>]*>[\s\S]*?<\/title\s*>/gi, '')
-    // Constrain legacy fixed-width email tables to the shared mobile card.
-    .replace(/\bwidth=(["'])(?:5[6-9]\d|[6-9]\d{2,})\1/gi, 'width="100%"')
-    // A main element commonly represents the old email's outer card.
-    // The shared shell now owns that card, so keep its content only.
-    .replace(/<main\b[^>]*>/gi, '<div>')
-    .replace(/<\/main\s*>/gi, '</div>')
-    // Keep white CTA buttons intact while recolouring legacy light layouts.
-    .replace(/<([a-z][a-z0-9:-]*)\b[^>]*>/gi, (tagMarkup, tagName: string) => {
-      if (tagName.toLowerCase() === 'a') return tagMarkup;
-      return tagMarkup.replace(
-        /style=(["'])([\s\S]*?)\1/i,
-        (_match: string, quote: string, style: string) =>
-          'style=' + quote + normalizeInlineStyle(style) + quote,
-      );
-    })
-    .trim());
+    .replace(/<title\b[^>]*>[\s\S]*?<\/title\s*>/gi, '');
+
+  const withoutActiveContent = stripElementContent(
+    stripElementContent(cleanedFragment, 'script'),
+    'style',
+  );
+
+  return unwrapSingleRootDiv(
+    withoutActiveContent
+      .replace(/\bwidth=(["'])(?:5[6-9]\d|[6-9]\d{2,})\1/gi, 'width="100%"')
+      .replace(/<main\b[^>]*>/gi, '<div>')
+      .replace(/<\/main\s*>/gi, '</div>')
+      .replace(/<([a-z][a-z0-9:-]*)\b[^>]*>/gi, (tagMarkup, tagName: string) => {
+        if (tagName.toLowerCase() === 'a') return tagMarkup;
+        return tagMarkup.replace(
+          /style=(["'])([\s\S]*?)\1/i,
+          (_match: string, quote: string, style: string) =>
+            'style=' + quote + normalizeInlineStyle(style) + quote,
+        );
+      })
+      .trim(),
+  );
 }
 
 /**

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { stripElementContent } from '../../lib/email/html-cleaner.mjs';
 
 const paths = [
   'lib/email/brevo.ts',
@@ -42,6 +43,10 @@ assert.match(theme, /#141414/);
 assert.match(theme, /support@silentra\.me/);
 assert.match(theme, /color-scheme.*dark/);
 assert.match(theme, /normalizeInlineStyle/);
+assert.equal(stripElementContent('<p>before</p><script data-note="x > y">run()</script\t\n ><p>after</p>', 'script'), '<p>before</p><p>after</p>');
+assert.equal(stripElementContent('<style media="screen">body { color: red; }</style ><p>safe</p>', 'style'), '<p>safe</p>');
+assert.equal(stripElementContent('<p>safe</p><script>unterminated()', 'script'), '<p>safe</p>');
+
 
 const nonTransport = files.slice(1).join('\n');
 assert.doesNotMatch(
