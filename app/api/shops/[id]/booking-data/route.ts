@@ -89,7 +89,7 @@ async function GET__unobserved(
       );
     const availabilityOverview = searchParams.get('availabilityOverview') === '1';
     const availabilityEndDate = availabilityOverview
-      ? addDaysToDate(date, 13)
+      ? addDaysToDate(date, 41)
       : date;
 
     const admin = createAdminClient();
@@ -483,7 +483,7 @@ async function GET__unobserved(
       { available: boolean; closedDay: boolean }
     > | undefined = availabilityOverview
       ? Object.fromEntries(
-          Array.from({ length: 14 }, (_, index) => {
+          Array.from({ length: 42 }, (_, index) => {
             const availabilityDate = addDaysToDate(date, index);
             const weekday = new Date(`${availabilityDate}T12:00:00`).getDay();
             const dateIsToday = availabilityDate === todayPortugal;
