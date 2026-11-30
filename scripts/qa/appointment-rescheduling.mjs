@@ -29,6 +29,7 @@ assert.match(detailDialog, /editServiceId/);
 assert.match(detailDialog, /editProfessionalId/);
 assert.match(detailDialog, /reschedule-service-/);
 assert.match(detailDialog, /reschedule-professional-/);
+assert.match(detailDialog, /appointment\.service_price/);
 assert.match(detailDialog, /A marcação mantém-se pendente/);
 assert.match(detailDialog, /A marcação mantém-se confirmada/);
 
@@ -46,6 +47,9 @@ assert.match(rescheduleRoute, /allowedKeys: \['date', 'time', 'serviceId', 'prof
 assert.match(rescheduleRoute, /\.update\(updatePayload\)/);
 assert.match(rescheduleRoute, /service_id: nextServiceId/);
 assert.match(rescheduleRoute, /service_price: Number\(selectedService\.price/);
+assert.match(rescheduleRoute, /previousProfessionalId: appointment\.professional_id/);
+assert.match(rescheduleRoute, /appointmentUpdate\.is\('professional_id', null\)/);
+assert.match(rescheduleRoute, /service_price: Number\(selectedService\.price/);
 assert.match(rescheduleRoute, /serviceChanged \?/);
 assert.match(rescheduleRoute, /previousProfessionalId: appointment\.professional_id/);
 assert.match(rescheduleRoute, /professional_id: nextProfessionalId/);
@@ -59,6 +63,9 @@ assert.match(customerPortalRoute, /event: 'rescheduled'/);
 assert.match(customerPortalRoute, /previousDateHour: appointment\.date_hour/);
 assert.match(customerPortalRoute, /getAvailability\(admin, appointment, date, nextServiceId, nextProfessionalId\)/);
 assert.match(customerPortalRoute, /service_id: nextServiceId/);
+assert.match(customerPortalRoute, /service_price: Number\(nextService\.price/);
+assert.match(customerPortalRoute, /previousProfessionalId: appointment\.professional_id/);
+assert.match(customerPortalRoute, /appointmentUpdate\.is\('professional_id', null\)/);
 assert.match(customerPortalRoute, /service_price: Number\(nextService\.price/);
 assert.match(customerPortalRoute, /previousProfessionalId: appointment\.professional_id/);
 assert.match(customerPortalRoute, /professional_id: nextProfessionalId/);
@@ -102,5 +109,6 @@ assert.match(customerPortalPage, /professionalId: editProfessionalId/);
 assert.match(customerPortalPage, /setEditServiceId/);
 assert.match(customerPortalPage, /setEditProfessionalId/);
 assert.match(customerPortalPage, /Atualiza os detalhes da marcação/);
+assert.match(customerPortalPage, /details\.servicePrice/);
 
 console.log('Customer portal booking state and recovery contracts passed.');
