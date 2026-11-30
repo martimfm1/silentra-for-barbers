@@ -526,7 +526,7 @@ async function PATCH__unobserved(
       const slotStart = timeToMinutes(slot);
       const slotEnd = slotStart + (serviceChanged
         ? Math.max(1, Math.min(Number(nextService.duration ?? 30), 1440)) + Math.max(0, Math.min(Number(nextService.buffer_minutes ?? 0), 120))
-        : Math.min(Math.max(Number(appointment.duration_minutes ?? 30), 1), 1440) + Math.max(0, Number(appointment.buffer_minutes ?? 0)));
+        : getReservedAppointmentMinutes(appointment));
       const block = availability.blockedIntervals.find(
         (item) =>
           item.startTime &&
@@ -550,10 +550,10 @@ async function PATCH__unobserved(
     const newDateHour = `${date}T${slot}:00`;
     const serviceDuration = serviceChanged
       ? Math.max(1, Math.min(1440, Math.round(Number(nextService.duration ?? 30))))
-      : Math.max(1, Math.min(1440, Math.round(Number(appointment.duration_minutes ?? nextService.duration ?? 30))));
+      : Math.max(1, Math.min(1440, Math.round(Math.max(Number(appointment.duration_minutes ?? 0), Number(nextService.duration ?? 30)))));
     const serviceBuffer = serviceChanged
       ? Math.max(0, Math.min(120, Math.round(Number(nextService.buffer_minutes ?? 0))))
-      : Math.max(0, Math.min(120, Math.round(Number(appointment.buffer_minutes ?? nextService.buffer_minutes ?? 0))));
+      : Math.max(0, Math.min(120, Math.round(Math.max(Number(appointment.buffer_minutes ?? 0), Number(nextService.buffer_minutes ?? 0))));
     if (new Date(appointment.date_hour).getTime() === new Date(newDateHour).getTime() && nextServiceId === appointment.service_id && nextProfessionalId === appointment.professional_id)
       return jsonError('A marcação já tem estes dados.', 409);
     let appointmentUpdate = admin
@@ -561,11 +561,11 @@ async function PATCH__unobserved(
       .update({
         date_hour: newDateHour,
         professional_id: nextProfessionalId,
+        duration_minutes: serviceDuration,
+        buffer_minutes: serviceBuffer,
         ...(serviceChanged ? {
           service_id: nextServiceId,
           service_price: Number(nextService.price ?? 0),
-          duration_minutes: serviceDuration,
-          buffer_minutes: serviceBuffer,
         } : {}),
       })
       .eq('id', appointment.id)
