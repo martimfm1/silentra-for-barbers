@@ -80,18 +80,21 @@ assert.ok(
 );
 assert.ok(
   professionalsTablePrivileges.includes(
-    "has_table_privilege('authenticated', 'public.professionals', 'SELECT')",
+    'REVOKE ALL PRIVILEGES ON TABLE public.professionals FROM PUBLIC, anon, authenticated',
   ) &&
     professionalsTablePrivileges.includes(
-      "has_table_privilege('authenticated', 'public.professionals', 'INSERT')",
+      "has_table_privilege('authenticated', 'public.professionals', 'SELECT')",
     ) &&
     professionalsTablePrivileges.includes(
-      "has_table_privilege('authenticated', 'public.professionals', 'UPDATE')",
+      "OR has_table_privilege('authenticated', 'public.professionals', 'INSERT')",
     ) &&
     professionalsTablePrivileges.includes(
-      "has_table_privilege('authenticated', 'public.professionals', 'DELETE')",
+      "OR has_table_privilege('authenticated', 'public.professionals', 'UPDATE')",
+    ) &&
+    professionalsTablePrivileges.includes(
+      "OR has_table_privilege('authenticated', 'public.professionals', 'DELETE')",
     ),
-  'Authenticated professional access must be verified against the table ACL.',
+  'Authenticated professional access must stay read-only; writes go through the quota-checked API.',
 );
 assert.match(
   servicesTablePrivileges,
