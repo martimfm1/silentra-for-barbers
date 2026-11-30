@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { format } from 'date-fns';
 import {
   CalendarDays,
@@ -43,7 +42,7 @@ export function BlockScheduleForm({
   onSubmit,
 }: BlockScheduleFormProps) {
   const { t } = useLanguage();
-  const [allDay, setAllDay] = useState(false);
+  const allDay = blockFormData.start_time === '00:00' && blockFormData.end_time === '23:59';
 
   return (
     <div className="relative -m-1 overflow-hidden rounded-2xl bg-zinc-950 sm:-m-2">
@@ -170,7 +169,6 @@ export function BlockScheduleForm({
               checked={allDay}
               onChange={(event) => {
                 const enabled = event.target.checked;
-                setAllDay(enabled);
                 setBlockFormData({
                   ...blockFormData,
                   start_time: enabled ? '00:00' : '09:00',
