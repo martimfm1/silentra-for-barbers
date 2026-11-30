@@ -1387,7 +1387,7 @@ export function BookingDrawerCanonical({
                                         ? locale === 'pt'
                                           ? 'Por confirmar'
                                           : 'Unverified'
-                                        : (day.fullDateFormatted.split(' ')[2] ?? '')}
+                                        : (day.fullDateFormatted.split(' ')[2] ?? '').slice(0, 3)}
                             </span>
                           </button>
                         );
