@@ -1242,7 +1242,7 @@ export function MyBookingsPage({
                     <div>
                       <h3 className="text-sm font-semibold">Escolhe o horário</h3>
                       <p className="mt-1 text-xs text-zinc-400">
-                        {new Date(`${date}T12:00:00`).toLocaleDateString('pt-PT', { dateStyle: 'full' })}
+                        {new Date(`${date}T12:00:00`).toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(/\s+de\s+/gi, ' ')}
                       </p>
                     </div>
                     <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-zinc-300">

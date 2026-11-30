@@ -87,7 +87,7 @@ function buildManualBookingDays(locale: 'pt' | 'en', count = 42): ManualBookingC
         .replace('.', '')
         .toUpperCase(),
       dayNumeric: date.getDate(),
-      fullDateFormatted: fullDate.charAt(0).toUpperCase() + fullDate.slice(1),
+      fullDateFormatted: (fullDate.charAt(0).toUpperCase() + fullDate.slice(1)).replace(/\s+de\s+/gi, ' '),
       isToday: index === 0,
     };
   });
