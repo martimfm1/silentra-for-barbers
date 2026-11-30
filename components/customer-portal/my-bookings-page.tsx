@@ -230,7 +230,7 @@ export function MyBookingsPage({
       if (!response.ok)
         throw new Error(data.error || 'Não foi possível enviar o código.');
       setStep('code');
-      toast.success('Código enviado. Verifica o teu email.');
+      toast.success('Se o pedido for elegível, vais receber um código por email. Verifica também a pasta de spam.');
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -620,8 +620,8 @@ export function MyBookingsPage({
                       Confirma o teu email
                     </h2>
                     <p className="mt-1 text-sm leading-6 text-zinc-400">
-                      Enviámos um código de acesso para{' '}
-                      <span className="text-zinc-200">{email}</span>.
+                      Se o endereço corresponder a uma conta elegível, vais receber um código em{' '}
+                      <span className="text-zinc-200">{email}</span>. Verifica também o spam.
                     </p>
                   </div>
                   <label className="block">
