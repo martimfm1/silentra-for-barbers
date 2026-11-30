@@ -886,6 +886,59 @@ const routeSecurityChecks = [
     label: 'Custom website management requires MFA-aware owner identity',
   },
   {
+    file: 'app/api/stripe/embedded-checkout/route.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'verifyCheckoutIntent(checkoutToken)',
+      'assertSameOrigin(request)',
+    ],
+    label: 'Embedded Stripe checkout requires MFA-aware identity and signed checkout intent',
+  },
+  {
+    file: 'app/api/dashboard/customizations/route.ts',
+    markers: [
+      'getContext(request)',
+      'getCurrentUser(request)',
+    ],
+    label: 'Dashboard customization CRUD requires MFA-aware identity',
+  },
+  {
+    file: 'app/api/dashboard/barbershop-deletion/request-code/route.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'verifyAccountPassword(user.email, password)',
+      'sendBarbershopDeletionCodeEmail',
+    ],
+    label: 'Barbershop deletion request requires MFA-aware identity, password and email code',
+  },
+  {
+    file: 'app/api/dashboard/barbershop-deletion/confirm/route.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'verifyAccountPassword(user.email, password)',
+      'hashBarbershopDeletionCode',
+    ],
+    label: 'Barbershop deletion confirmation requires MFA-aware identity, password and email code',
+  },
+  {
+    file: 'app/api/support/conversations/route.ts',
+    markers: [
+      'getCustomerContext(request)',
+      'getCurrentUser(request)',
+      "profile.role !== 'owner'",
+    ],
+    label: 'Support conversations require MFA-aware owner identity',
+  },
+  {
+    file: 'app/api/messages/birthdays/route.ts',
+    markers: [
+      'requireModuleContext(',
+      "'marketing',",
+      'request,',
+    ],
+    label: 'Birthday campaign management passes request identity to the MFA-aware module guard',
+  },
+  {
     file: 'lib/security/public-rate-limit.ts',
     markers: ['isIP(real)', 'filter((value) => isIP(value))', '.at(-1)'],
     label: 'Spoof-resistant client IP rate limiting',
