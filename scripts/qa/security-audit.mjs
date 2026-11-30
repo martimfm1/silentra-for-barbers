@@ -752,6 +752,15 @@ const routeSecurityChecks = [
     label: 'Authenticated tenant guard delegates to the MFA-aware identity resolver and preserves public-tenant mode',
   },
   {
+    file: 'app/api/notifications/email/route.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'request,',
+      'requireTenantAuthorization({',
+    ],
+    label: 'Notification API retains the same MFA-aware request identity through tenant validation',
+  },
+  {
     file: 'services/billing/api-guard.ts',
     markers: [
       'getCurrentUser(request)',
@@ -854,6 +863,14 @@ const routeSecurityChecks = [
       'BarbershopStripeService.getTenantContext(user.id)',
     ],
     label: 'Barbershop public profile management requires MFA-aware owner identity',
+  },
+  {
+    file: 'app/api/barbershops/[barbershopId]/professionals/route.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'getAccessPlanForRequest(request',
+    ],
+    label: 'Professional creation requires MFA-aware identity and plan access',
   },
   {
     file: 'app/api/dashboard/custom-website/route.ts',
