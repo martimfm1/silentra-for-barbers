@@ -547,6 +547,7 @@ async function PATCH__unobserved(
       appointmentId,
       barbershopId,
       professionalId: nextProfessionalId,
+      previousProfessionalId: appointment.professional_id,
       customerName: recipientName,
       serviceName: String(selectedService.name || 'Serviço').trim(),
       previousServiceName: String(previousService?.name || 'Serviço').trim(),
