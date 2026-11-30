@@ -549,7 +549,15 @@ async function PATCH__unobserved(
       return jsonError('A marcação já tem estes dados.', 409);
     const { data: updated, error: updateError } = await admin
       .from('appointments')
-      .update({ date_hour: newDateHour, service_id: nextServiceId, professional_id: nextProfessionalId, duration_minutes: serviceDuration, buffer_minutes: serviceBuffer })
+      .update({
+        date_hour: newDateHour,
+        professional_id: nextProfessionalId,
+        ...(serviceChanged ? {
+          service_id: nextServiceId,
+          duration_minutes: serviceDuration,
+          buffer_minutes: serviceBuffer,
+        } : {}),
+      })
       .eq('id', appointment.id)
       .eq('date_hour', appointment.date_hour)
       .in('status', ['pending', 'scheduled'])
@@ -651,7 +659,7 @@ async function PATCH__unobserved(
       serviceId: nextServiceId,
       professionalId: nextProfessionalId,
       serviceName: nextService.name,
-      servicePrice: Number(nextService.price ?? 0),
+      servicePrice: Number(serviceChanged ? nextService.price ?? 0 : appointment.service_price ?? nextService.price ?? 0),
       professionalName: nextProfessional?.name ?? null,
       durationMinutes: serviceDuration,
       barberNotificationSent:
