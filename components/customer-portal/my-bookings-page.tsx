@@ -504,14 +504,6 @@ export function MyBookingsPage({
               Aqui podes consultar as próximas visitas, alterar uma marcação ou ver o histórico. É simples e seguro.
             </p>
           </div>
-          {sessionEmail && (
-            <button
-              onClick={logout}
-              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-white/10 bg-white/[0.03] px-4 text-base text-zinc-300 hover:bg-white/[0.06] sm:self-auto"
-            >
-              <LogOut className="size-4" /> Sair
-            </button>
-          )}
         </header>
 
         {sessionEmail && (
