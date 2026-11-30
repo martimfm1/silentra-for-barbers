@@ -734,11 +734,17 @@ const routeSecurityChecks = [
   {
     file: 'lib/auth.ts',
     markers: [
-      'createAdminClient().auth.admin.mfa.listFactors({ userId: user.id, });',
+      'createAdminClient().auth.admin.mfa.listFactors({',
+      'userId: user.id',
       "factor.status === 'verified'",
       "claimsResult.data?.claims?.aal !== 'aal2'",
       'supabase.auth.mfa.getAuthenticatorAssuranceLevel()',
       "assurance.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2'",
+      'if (authHeader !== null)',
+      'const bearerMatch =',
+      'getRequestHeaders()',
+      'await getRequestHeaders()',
+      'if (!token) return null',
     ],
     label: 'Bearer and cookie auth reject MFA-enabled sessions until AAL2 is verified',
   },
