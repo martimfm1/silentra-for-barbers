@@ -88,7 +88,7 @@ function buildDays(locale: 'pt' | 'en', count = 42): BookingDayOption[] {
         .replace('.', '')
         .toUpperCase(),
       dayNumeric: date.getDate(),
-      fullDateFormatted: full.charAt(0).toUpperCase() + full.slice(1),
+      fullDateFormatted: (full.charAt(0).toUpperCase() + full.slice(1)).replace(/\s+de\s+/gi, ' '),
       isToday: index === 0,
     };
   });
