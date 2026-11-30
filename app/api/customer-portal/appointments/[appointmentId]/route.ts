@@ -273,9 +273,18 @@ async function GET__unobserved(
       const currentService = Array.isArray(appointment.services) ? appointment.services[0] : appointment.services;
       const currentProfessional = Array.isArray(appointment.professionals) ? appointment.professionals[0] : appointment.professionals;
       const services = (servicesResult.data ?? []).map((item) => ({
-        id: item.id, name: item.name, price: Number(item.price ?? 0),
-        durationMinutes: Math.max(1, Number(item.duration ?? 30)),
-        bufferMinutes: Math.max(0, Number(item.buffer_minutes ?? 0)), active: true,
+        id: item.id,
+        name: item.name,
+        price: item.id === appointment.service_id
+          ? Number(appointment.service_price ?? item.price ?? 0)
+          : Number(item.price ?? 0),
+        durationMinutes: item.id === appointment.service_id
+          ? Math.max(1, Number(appointment.duration_minutes ?? item.duration ?? 30))
+          : Math.max(1, Number(item.duration ?? 30)),
+        bufferMinutes: item.id === appointment.service_id
+          ? Math.max(0, Number(appointment.buffer_minutes ?? item.buffer_minutes ?? 0))
+          : Math.max(0, Number(item.buffer_minutes ?? 0)),
+        active: true,
       }));
       if (currentService?.id && !services.some((item) => item.id === currentService.id)) {
         services.unshift({
