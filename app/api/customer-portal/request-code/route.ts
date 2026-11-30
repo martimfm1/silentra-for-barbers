@@ -10,7 +10,7 @@ import {
   sendCustomerPortalCodeEmail,
 } from '@/lib/brevo/customer-booking-portal';
 
-const REQUEST_LIMIT = 3;
+const REQUEST_LIMIT = 5;
 const REQUEST_WINDOW_SECONDS = 10 * 60;
 const IP_REQUEST_LIMIT = 10;
 const EMAIL_COOLDOWN_SECONDS = 60;
