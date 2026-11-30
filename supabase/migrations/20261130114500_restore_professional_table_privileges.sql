@@ -1,16 +1,16 @@
--- Restore the intended Data API access for dashboard professional management.
--- The tenant RLS policies remain the source of authorization; anonymous access
--- is intentionally disabled, and MFA assurance remains an additional gate.
-REVOKE ALL PRIVILEGES ON TABLE public.professionals FROM PUBLIC, anon;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.professionals TO authenticated;
+-- Restore read-only Data API access for the dashboard's professional roster.
+-- Professional writes must continue through the MFA-aware API/RPC path so that
+-- team permissions and plan quotas cannot be bypassed with direct table writes.
+REVOKE ALL PRIVILEGES ON TABLE public.professionals FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON TABLE public.professionals TO authenticated;
 GRANT ALL PRIVILEGES ON TABLE public.professionals TO service_role;
 
 DO $verify_professional_table_privileges$
 BEGIN
   IF NOT has_table_privilege('authenticated', 'public.professionals', 'SELECT')
-    OR NOT has_table_privilege('authenticated', 'public.professionals', 'INSERT')
-    OR NOT has_table_privilege('authenticated', 'public.professionals', 'UPDATE')
-    OR NOT has_table_privilege('authenticated', 'public.professionals', 'DELETE')
+    OR has_table_privilege('authenticated', 'public.professionals', 'INSERT')
+    OR has_table_privilege('authenticated', 'public.professionals', 'UPDATE')
+    OR has_table_privilege('authenticated', 'public.professionals', 'DELETE')
     OR has_table_privilege('anon', 'public.professionals', 'SELECT')
     OR has_table_privilege('anon', 'public.professionals', 'INSERT')
     OR has_table_privilege('anon', 'public.professionals', 'UPDATE')
