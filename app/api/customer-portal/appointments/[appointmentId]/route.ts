@@ -586,6 +586,7 @@ async function PATCH__unobserved(
       appointmentId: appointment.id,
       barbershopId: appointment.barbershop_id,
       professionalId: nextProfessionalId,
+      previousProfessionalId: appointment.professional_id,
       customerName:
         appointment.manual_name?.trim() ||
         appointment.client_name ||
