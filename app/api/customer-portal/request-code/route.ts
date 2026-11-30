@@ -49,7 +49,22 @@ async function POST__unobserved(request: Request) {
       ),
     ]);
 
-    if (!emailAllowed || !ipAllowed || !cooldownAllowed) return genericResponse;
+    if (!emailAllowed || !ipAllowed || !cooldownAllowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'OTP_REQUEST_THROTTLED',
+          error: 'Já pediste um código recentemente. Aguarda um minuto antes de voltar a tentar.',
+        },
+        {
+          status: 429,
+          headers: {
+            'Cache-Control': 'no-store',
+            'Retry-After': String(EMAIL_COOLDOWN_SECONDS),
+          },
+        },
+      );
+    }
 
     // Ensure portal identities are already confirmed before requesting an OTP.
     // Otherwise Supabase routes brand-new/unconfirmed users through the signup
@@ -115,8 +130,14 @@ async function POST__unobserved(request: Request) {
     });
     const code = generated?.properties?.email_otp;
     if (generateError || typeof code !== 'string' || !/^\d{6}$/.test(code)) {
-      console.warn('[CUSTOMER_PORTAL_AUTH_OTP_GENERATION_FAILED]', {
-        code: generateError?.code ?? 'INVALID_OTP_PAYLOAD',
+      const properties = generated?.properties;
+      console.error('[CUSTOMER_PORTAL_AUTH_OTP_GENERATION_FAILED]', {
+        errorCode: generateError?.code ?? null,
+        generated: Boolean(generated),
+        propertyKeys: Object.keys(properties ?? {}).sort().join(','),
+        verificationType: properties?.verification_type ?? null,
+        emailOtpType: typeof properties?.email_otp,
+        emailOtpLength: typeof properties?.email_otp === 'string' ? properties.email_otp.length : 0,
       });
       return NextResponse.json(
         { success: false, error: 'Não foi possível enviar o código. Tenta novamente mais tarde.' },
