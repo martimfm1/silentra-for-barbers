@@ -279,33 +279,6 @@ async function createBarbershop(page, owner, suffix) {
   const expectedAddress = 'Rua de Teste ' + suffix;
   const addressField = page.locator('#address');
   const cityField = page.locator('#city');
-  await addressField.fill(expectedAddress);
-  assert.equal(
-    await addressField.inputValue(),
-    expectedAddress,
-    'The address input changed immediately after being filled.',
-  );
-
-  const addressBeforeCityFill = await addressField.inputValue();
-  await cityField.fill('Porto');
-  const enteredLocation = {
-    addressPreserved: (await addressField.inputValue()) === addressBeforeCityFill,
-    cityUpdated: (await cityField.inputValue()) === 'Porto',
-  };
-  console.log(
-    'E2E_ONBOARDING_LOCATION_INPUT_TRACE ' +
-      JSON.stringify({
-        addressPreserved: enteredLocation.addressPreserved,
-        cityUpdated: enteredLocation.cityUpdated,
-      }),
-  );
-  assert.equal(
-    enteredLocation.firstFieldValue,
-    expectedAddress,
-    'Filling the city must not mutate the street address.',
-  );
-  assert.equal(enteredLocation.secondFieldValue, 'Porto');
-
   const locationDraftSavePromise = page.waitForResponse((response) => {
     const request = response.request();
     const url = new URL(response.url());
@@ -328,6 +301,31 @@ async function createBarbershop(page, owner, suffix) {
       return false;
     }
   }, { timeout: 15_000 });
+
+  await addressField.fill(expectedAddress);
+  assert.equal(
+    await addressField.inputValue(),
+    expectedAddress,
+    'The address input changed immediately after being filled.',
+  );
+
+  const addressBeforeCityFill = await addressField.inputValue();
+  await cityField.fill('Porto');
+  const enteredLocation = {
+    addressPreserved: (await addressField.inputValue()) === addressBeforeCityFill,
+    cityUpdated: (await cityField.inputValue()) === 'Porto',
+  };
+  console.log(
+    'E2E_ONBOARDING_LOCATION_INPUT_TRACE ' +
+      JSON.stringify(enteredLocation),
+  );
+  assert.equal(
+    enteredLocation.addressPreserved,
+    true,
+    'Filling the city must not mutate the street address.',
+  );
+  assert.equal(enteredLocation.cityUpdated, true);
+
   await locationDraftSavePromise;
 
   const persistedDraftResponse = await api(page, 'GET', '/api/onboarding/draft');
