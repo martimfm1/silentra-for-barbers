@@ -11,7 +11,7 @@ export async function createRequestClient(request: Request): Promise<SupabaseCli
   const authorization = request.headers.get('authorization');
 
   if (authorization !== null) {
-    if (!/^Bearer\s+\S+$/.test(authorization.trim()) || !/^Bearer\s+\S+$/i.test(authorization.trim())) {
+    if (!/^Bearer\s+\S+$/i.test(authorization.trim())) {
       throw new Error('INVALID_AUTHORIZATION_HEADER');
     }
 
