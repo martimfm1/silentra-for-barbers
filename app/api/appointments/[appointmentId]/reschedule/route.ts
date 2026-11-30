@@ -6,7 +6,10 @@ import { readJsonObject } from '@/lib/security/request-validation';
 import { hasPlanFeature } from '@/lib/billing/plan-features';
 import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
-import { sendCustomerAppointmentRescheduledEmail } from '@/lib/brevo/appointment-change-notifications';
+import {
+  notifyBarberOfAppointmentChange,
+  sendCustomerAppointmentRescheduledEmail,
+} from '@/lib/brevo/appointment-change-notifications';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import { getReservedAppointmentMinutes } from '@/lib/bookings/appointment-capacity';
 import {
