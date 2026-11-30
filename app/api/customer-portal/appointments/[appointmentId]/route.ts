@@ -554,6 +554,7 @@ async function PATCH__unobserved(
         professional_id: nextProfessionalId,
         ...(serviceChanged ? {
           service_id: nextServiceId,
+          service_price: Number(nextService.price ?? 0),
           duration_minutes: serviceDuration,
           buffer_minutes: serviceBuffer,
         } : {}),
