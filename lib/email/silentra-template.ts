@@ -37,17 +37,17 @@ function normalizeInlineStyle(style: string): string {
 
 
 function unwrapSingleRootDiv(fragment: string): string {
-  const opening = /^<div\\b[^>]*>/i.exec(fragment);
+  const opening = /^<div\b[^>]*>/i.exec(fragment);
   if (!opening) return fragment;
 
-  const tags = /<\\/?div\\b[^>]*>/gi;
+  const tags = /<\/?div\b[^>]*>/gi;
   tags.lastIndex = opening[0].length;
   let depth = 1;
   let match: RegExpExecArray | null;
 
   while ((match = tags.exec(fragment))) {
-    if (/^<\\/div/i.test(match[0])) depth -= 1;
-    else if (!/\\/\\s*>$/.test(match[0])) depth += 1;
+    if (/^<\/div/i.test(match[0])) depth -= 1;
+    else if (!/\/\s*>$/.test(match[0])) depth += 1;
 
     if (depth === 0) {
       return fragment.slice(match.index + match[0].length).trim()
@@ -63,7 +63,7 @@ function extractEmailBody(html: string): string {
   const bodyMatch = html.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i);
   const fragment = bodyMatch?.[1] ?? html;
 
-  return unwrapSingleRootDiv(fragment
+  return unwrapSingleRootDiv(fragment.trim()
     
     .replace(/<!doctype[^>]*>/gi, '')
     .replace(/<head\b[^>]*>[\s\S]*?<\/head\s*>/gi, '')
