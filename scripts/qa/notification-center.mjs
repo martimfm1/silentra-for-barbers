@@ -17,6 +17,9 @@ const page = read('app/dashboard/notificacoes/page.tsx');
 const shell = read('app/dashboard/dashboard-content.tsx');
 const topBar = read('app/dashboard/_components/DashboardTopBar.tsx');
 const sidebar = read('app/dashboard/_components/DashboardSidebar.tsx');
+const toaster = read('components/ui/sonner.tsx');
+const clientShell = read('components/client-shell.tsx');
+const toastStyles = read('app/globals.css');
 
 assert.match(migration, /create table if not exists public\.dashboard_notifications/i);
 assert.match(migration, /recipient_user_id uuid not null references auth\.users/i);
@@ -120,4 +123,12 @@ assert.match(provider, /silentra:notification-toasts:/);
 assert.match(page, /Definições de notificações/);
 assert.match(page, /Notification settings/);
 assert.match(page, /toastPreferences\[key\]/);
+
+assert.match(toaster, /visibleToasts=\{3\}/);
+assert.match(toaster, /richColors=\{false\}/);
+assert.match(clientShell, /<Toaster\s*\/>/);
+assert.doesNotMatch(clientShell, /<Toaster[^>]*richColors/);
+assert.match(toastStyles, /\.silentra-toast-close\s*\{[\s\S]*?min-height:\s*1\.75rem\s*!important/);
+assert.match(toastStyles, /\[data-sonner-toast\]\.silentra-notification-toast\s*\{[\s\S]*?grid-template-columns:\s*2\.5rem/);
+assert.doesNotMatch(toastStyles, /animation:\s*silentra-toast-enter/);
 console.log('[NOTIFICATION_CENTER_QA] tenant-scoped inbox, private realtime, toast preferences, event-specific presentation and dashboard UI verified');

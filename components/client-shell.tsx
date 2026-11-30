@@ -79,7 +79,7 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
       <div className="min-h-screen text-zinc-50">
         <QueryProvider>{children}</QueryProvider>
         {isDashboardRoute(pathname) ? <CursorFollowHint /> : null}
-        <Toaster richColors position="top-right" />
+        <Toaster />
         {showCookieConsent ? <CookieConsentManager /> : null}
       </div>
     </HapticsProvider>

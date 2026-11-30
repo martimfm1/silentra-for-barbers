@@ -10,15 +10,16 @@ import {
   IconLoader,
 } from '@tabler/icons-react';
 
-const Toaster = ({ ...props }: ToasterProps) => {
+const Toaster = () => {
   const { theme = 'system' } = useTheme();
 
   return (
     <Sonner
       position="top-right"
       duration={4500}
-      visibleToasts={4}
+      visibleToasts={3}
       closeButton
+      richColors={false}
       theme={theme as ToasterProps['theme']}
       className="toaster group"
       icons={{
@@ -51,7 +52,6 @@ const Toaster = ({ ...props }: ToasterProps) => {
           closeButton: 'silentra-toast-close',
         },
       }}
-      {...props}
     />
   );
 };
