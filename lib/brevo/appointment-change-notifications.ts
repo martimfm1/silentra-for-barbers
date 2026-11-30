@@ -164,11 +164,13 @@ function buildBarberEmail(input: BarberAppointmentChange, shopName: string, lang
       ? `Customer cancelled a booking — ${input.customerName} — ${eventDate}`
       : `Cliente cancelou uma marcação — ${input.customerName} — ${eventDate}`
     : isEnglish
-      ? `Customer changed a booking — ${input.customerName} — ${eventDate}`
-      : `Cliente reagendou uma marcação — ${input.customerName} — ${eventDate}`;
+      ? `Booking updated — ${input.customerName} — ${eventDate}`
+      : `Marcação atualizada — ${input.customerName} — ${eventDate}`;
   const title = cancelled
     ? isEnglish ? 'The customer cancelled an appointment' : 'O cliente cancelou a marcação'
-    : isEnglish ? 'The customer rescheduled an appointment' : 'O cliente reagendou a marcação';
+    : input.actorSource === 'staff'
+      ? isEnglish ? 'The barbershop updated an appointment' : 'A barbearia atualizou a marcação'
+      : isEnglish ? 'The customer updated an appointment' : 'O cliente atualizou a marcação';
   const changedByStaff = input.actorSource === 'staff';
   const description = cancelled
     ? isEnglish
@@ -356,9 +358,9 @@ export async function sendCustomerAppointmentRescheduledEmail(input: {
   const customerName = input.customerName || (isEnglish ? 'Customer' : 'Cliente');
   const serviceName = input.serviceName || (isEnglish ? 'Service' : 'Serviço');
   const subject = isEnglish
-    ? `Your appointment was rescheduled — ${shopName}`
-    : `A tua marcação foi alterada — ${shopName}`;
-  const title = isEnglish ? 'Your appointment was rescheduled' : 'A tua marcação foi alterada';
+    ? `Your appointment was updated — ${shopName}`
+    : `A tua marcação foi atualizada — ${shopName}`;
+  const title = isEnglish ? 'Your appointment was updated' : 'A tua marcação foi atualizada';
   const previousServiceName = input.previousServiceName?.trim() || '';
   const previousProfessionalName = input.previousProfessionalName?.trim() || '';
   const professionalName = input.professionalName?.trim() || '';
