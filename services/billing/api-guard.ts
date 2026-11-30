@@ -29,27 +29,6 @@ export async function requireFeature(
     };
   }
 
-  const { data: assurance, error: assuranceError } =
-    await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (assuranceError) {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: 'Não foi possível validar a segurança da sessão.' },
-        { status: 503 },
-      ),
-    };
-  }
-  if (assurance.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2') {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: 'MFA_REQUIRED', code: 'MFA_REQUIRED' },
-        { status: 403 },
-      ),
-    };
-  }
-
   const hasFeature = await FeatureAccessService.hasFeature(user.id, feature);
   if (!hasFeature) {
     return {
