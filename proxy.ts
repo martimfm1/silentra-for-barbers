@@ -55,6 +55,9 @@ export const config = {
     '/api/stripe/finalize-plan-change',
     '/api/stripe/billing-summary',
     '/api/stripe/checkout-complete',
+    '/api/stripe/embedded-checkout',
+    '/api/marketplace/orders',
+    '/api/marketplace/orders/:path*',
     '/api/onboarding/join',
   ],
 };
