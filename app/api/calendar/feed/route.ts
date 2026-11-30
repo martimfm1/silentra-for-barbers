@@ -170,7 +170,7 @@ async function GET__unobserved(request: Request) {
     const { data, error } = await admin
       .from('appointments')
       .select(
-        'id,date_hour,duration_minutes,status,manual_name,users!fk_appointments_user(name_complete,style_notes),services(name)',
+        'id,date_hour,duration_minutes,status,manual_name,users(name_complete,style_notes),services(name)',
       )
       .eq('barbershop_id', payload.barbershopId)
       .in('status', ['pending', 'scheduled'])

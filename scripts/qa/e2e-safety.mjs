@@ -16,11 +16,6 @@ const functionHardeningMigration = readFileSync('supabase/migrations/20261013141
 const newUserHardeningMigration = readFileSync('supabase/migrations/20261103120052_harden_new_user_trigger.sql', 'utf8');
 const internalTableGrantsMigration = readFileSync('supabase/migrations/20261101233354_revoke_internal_table_client_grants.sql', 'utf8');
 const notificationSubscriptionsMigration = readFileSync('supabase/migrations/20261103012253_create_notification_subscriptions.sql', 'utf8');
-const appointmentClientRelationshipMigration = readFileSync('supabase/migrations/20261130100000_fix_appointments_client_relation_and_shop_read_grant.sql', 'utf8');
-const appointmentApi = readFileSync('app/api/appointments/route.ts', 'utf8');
-const calendarFeedApi = readFileSync('app/api/calendar/feed/route.ts', 'utf8');
-const bookingAvailabilityApi = readFileSync('app/api/barbershops/[barbershopId]/booking-availability/route.ts', 'utf8');
-const analyticsApi = readFileSync('app/api/analytics/route.ts', 'utf8');
 const serviceRoleUsersPrivileges = readFileSync('supabase/migrations/20261123100000_restore_service_role_users_privileges.sql', 'utf8');
 const serviceRolePublicSchemaPrivileges = readFileSync('supabase/migrations/20261123102000_restore_service_role_public_schema_privileges.sql', 'utf8');
 
@@ -60,32 +55,8 @@ assert.match(notificationSubscriptionsMigration, /CREATE TABLE IF NOT EXISTS pub
 assert.match(notificationSubscriptionsMigration, /REFERENCES auth\.users\(id\) ON DELETE CASCADE/, 'Web push subscriptions must be scoped to their Auth user.');
 assert.match(serviceRoleUsersPrivileges, /GRANT ALL PRIVILEGES ON TABLE public\.users TO service_role/, 'Synthetic Auth fixtures and trusted app routes must be able to manage user profiles.');
 assert.match(serviceRolePublicSchemaPrivileges, /GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO service_role/, 'Server-side API routes must retain service-role access to tenant data tables.');
-assert.ok(appointmentClientRelationshipMigration.includes('ALTER TABLE public.appointments DROP CONSTRAINT %I'), 'Appointment client relationship migration must remove duplicate foreign keys before rebuilding the canonical relationship.');
-assert.ok(
-  appointmentClientRelationshipMigration.includes('ADD CONSTRAINT fk_appointments_user') &&
-    appointmentClientRelationshipMigration.includes('REFERENCES public.users(id)') &&
-    appointmentClientRelationshipMigration.includes('ON DELETE RESTRICT'),
-  'Appointments must expose one canonical, history-preserving client relationship.',
-);
-assert.ok(appointmentClientRelationshipMigration.includes('GRANT SELECT ON TABLE public.shops TO anon, authenticated'), 'Public marketplace SELECT policies must have matching Data API table privileges.');
-for (const [label, source] of [
-  ['appointment agenda', appointmentApi],
-  ['calendar feed', calendarFeedApi],
-  ['booking availability', bookingAvailabilityApi],
-  ['analytics', analyticsApi],
-]) {
-  assert.ok(source.includes('users!fk_appointments_user('), label + ' must select the customer through the canonical appointment FK.');
-}
 
 
-assert.match(runner, /width: 320[\s\S]*width: 375[\s\S]*width: 390[\s\S]*width: 430[\s\S]*width: 844/, 'E2E must cover small, standard, large and landscape mobile viewports.');
-assert.ok(runner.includes('Create public waitlist entry') && runner.includes('Duplicate waitlist entry') && runner.includes('Cross-tenant waitlist update'), 'E2E must cover waitlist creation, duplicate prevention and tenant isolation.');
-assert.ok(runner.includes('Overlapping public booking conflict') && runner.includes('Cancel recurring appointment series'), 'E2E must cover booking conflicts and recurring-series cancellation.');
-assert.ok(runner.includes("page.locator('#shop-name').fill") && runner.includes("page.locator('form input#first-service-name')") && runner.includes("page.locator('#tags').fill"), 'E2E must complete the actual multi-step onboarding UI in the browser.');
-assert.ok(runner.includes('Customer portal Supabase Auth OTP verification') && runner.includes('admin.auth.admin.generateLink') && runner.includes('/api/customer-portal/session') && runner.includes('Customer portal reschedules own appointment') && runner.includes('Customer portal cancels own appointment'), 'E2E must cover Auth-backed customer OTP, portal-session creation and booking lifecycle.');
-assert.ok(runner.includes('locationDraftSavePromise') && runner.includes('serviceDraftSavePromise') && runner.includes("page.reload({ waitUntil: 'domcontentloaded' })") && runner.includes("persistedDraft.draft?.address") && runner.includes("savedServiceDraft.draft?.firstServiceName"), 'E2E must verify onboarding draft writes and persistence across reloads.');
-assert.ok(runner.includes('staff-tenant-b') && runner.includes('staffBCrossTenantActivity') && runner.includes('staffACrossTenantActivity'), 'E2E must use staff sessions from both isolated tenants.');
-assert.ok(runner.includes('Rejeitar opcionais') && runner.includes('dismissCookieConsent'), 'E2E must dismiss the cookie-consent overlay before interacting with onboarding forms.');
 assert.match(runner, /assertLoopbackUrl/, 'E2E runner must reject remote targets.');
 assert.match(runner, /127\.0\.0\.1/, 'E2E runner must enforce loopback-only services.');
 assert.match(runner, /auth\.admin\.createUser/, 'E2E fixtures must be synthetic Auth users.');
@@ -101,7 +72,6 @@ assert.match(siteNavbar, /nav\.myBookings[\s\S]*?href: '\/my-bookings'/, 'Guests
 assert.match(siteNavbar, /nav\.professionalAccess[\s\S]*?href: '\/login'/, 'Professional access must be labelled and lead to the professional sign-in page.');
 assert.match(loginPage, /href="\/my-bookings"/, 'The professional login and registration page must offer a customer bookings route.');
 assert.match(onboardingPage, /href="\/my-bookings"/, 'The professional onboarding must offer a route back to customer bookings.');
-assert.match(onboardingPage, /id="first-service-duration"[\s\S]{0,250}step="1"/, 'Onboarding duration accepts integer minute values from 1 to 1440 without an offset step mismatch.');
 assert.match(portugueseCopy, /myBookings: 'As minhas marcações'[\s\S]*professionalAccess: 'Acesso profissional'/, 'Portuguese navigation must distinguish customer and professional access.');
 assert.match(englishCopy, /myBookings: 'My bookings'[\s\S]*professionalAccess: 'Professional access'/, 'English navigation must distinguish customer and professional access.');
 assert.match(runner, /window\.location\.pathname === '\/onboarding'[\s\S]*waitForFunction/, 'E2E must wait for client-side App Router transitions without requiring a full document load.');

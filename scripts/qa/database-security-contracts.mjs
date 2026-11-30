@@ -38,6 +38,36 @@ const rlsPolicyPerformance = await read(
 const appointmentClientRpcHardening = await read(
   'supabase/migrations/20261105001000_enforce_client_permission_in_appointment_rpc.sql',
 );
+
+const servicesTablePrivileges = await read(
+  'supabase/migrations/20261130102000_restore_services_table_privileges.sql',
+);
+assert.match(
+  servicesTablePrivileges,
+  /REVOKE ALL PRIVILEGES ON TABLE public\\.services FROM PUBLIC/i,
+  'Services must not inherit broad PUBLIC table privileges.',
+);
+assert.match(
+  servicesTablePrivileges,
+  /GRANT SELECT ON TABLE public\\.services TO anon, authenticated/i,
+  'Public storefront and authenticated dashboard reads require explicit SELECT table privileges.',
+);
+assert.match(
+  servicesTablePrivileges,
+  /GRANT INSERT, UPDATE, DELETE ON TABLE public\\.services TO authenticated/i,
+  'Authenticated service writes must be paired with the existing tenant-scoped RLS policies.',
+);
+assert.match(
+  servicesTablePrivileges,
+  /GRANT ALL PRIVILEGES ON TABLE public\\.services TO service_role/i,
+  'Trusted server-side service operations must retain full table access.',
+);
+assert.match(
+  servicesTablePrivileges,
+  /has_table_privilege\\('anon',[\\s\\S]*'SELECT'[\\s\\S]*'INSERT'[\\s\\S]*'UPDATE'[\\s\\S]*'DELETE'/i,
+  'The migration must verify public read-only access for anonymous callers.',
+);
+
 const bookingApi = await read('app/api/bookings/route.ts');
 const bookingRpcHardening = await read(
   'supabase/migrations/20260830190000_harden_security_definer_function_privileges.sql',
