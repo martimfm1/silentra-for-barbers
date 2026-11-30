@@ -73,6 +73,8 @@ function extractEmailBody(html: string): string {
     .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '')
     .replace(/<meta\b[^>]*>/gi, '')
     .replace(/<title\b[^>]*>[\s\S]*?<\/title\s*>/gi, '')
+    // Constrain legacy fixed-width email tables to the shared mobile card.
+    .replace(/\bwidth=(["'])(?:5[6-9]\d|[6-9]\d{2,})\1/gi, 'width="100%"')
     // A main element commonly represents the old email's outer card.
     // The shared shell now owns that card, so keep its content only.
     .replace(/<main\b[^>]*>/gi, '<div>')
