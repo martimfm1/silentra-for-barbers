@@ -86,6 +86,25 @@ function sameLocalDay(value: string, reference: Date) {
   );
 }
 
+function getLisbonAppointmentParts(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Lisbon',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return {
+    date: `${values.year}-${values.month}-${values.day}`,
+    minutes: Number(values.hour) * 60 + Number(values.minute),
+  };
+}
+
 export default function AgendaPage() {
   const { locale, t } = useLanguage();
   const { view: agendaView } = useAgendaViewPreference();
@@ -426,13 +445,85 @@ export default function AgendaPage() {
 
   const handleCreateBlock = useCallback(
     async (event?: Parameters<typeof createBlockAction>[0]) => {
+      const { professional_id, start_date, start_time, end_time } = blockFormData;
+      const startMinutes = Number(start_time.slice(0, 2)) * 60 + Number(start_time.slice(3, 5));
+      const endMinutes = Number(end_time.slice(0, 2)) * 60 + Number(end_time.slice(3, 5));
+      const conflicts = appointments.filter((appointment) => {
+        if (!['pending', 'scheduled'].includes(appointment.status)) return false;
+        const parts = getLisbonAppointmentParts(appointment.date_hour);
+        if (!parts || parts.date !== start_date) return false;
+        if (
+          professional_id &&
+          appointment.professional_id &&
+          appointment.professional_id !== professional_id
+        ) return false;
+        const appointmentStart = parts.minutes;
+        const appointmentEnd =
+          appointmentStart + Math.max(1, Number(appointment.duration_minutes ?? 30));
+        return appointmentStart < endMinutes && appointmentEnd > startMinutes;
+      });
+
+      if (conflicts.length > 0) {
+        const conflictSummary = conflicts
+          .slice(0, 8)
+          .map((appointment) => {
+            const parts = getLisbonAppointmentParts(appointment.date_hour);
+            const time = parts
+              ? `${String(Math.floor(parts.minutes / 60)).padStart(2, '0')}:${String(parts.minutes % 60).padStart(2, '0')}`
+              : '';
+            const client =
+              appointment.manual_name?.trim() ||
+              appointment.users?.name_complete?.trim() ||
+              (locale === 'en' ? 'Customer' : 'Cliente');
+            return `• ${time} · ${client}`;
+          })
+          .join('\n');
+        const moreCount = conflicts.length > 8 ? `\n… +${conflicts.length - 8}` : '';
+        const confirmed = window.confirm(
+          (locale === 'en'
+            ? `This block overlaps ${conflicts.length} active booking(s):\n\n`
+            : `Este bloque coincide com ${conflicts.length} marcação(ões) ativa(s):\n\n`) +
+            conflictSummary +
+            moreCount +
+            '\n\n' +
+            (locale === 'en'
+              ? 'Cancel only these affected occurrences and notify customers by email? Other recurring bookings will remain unchanged.'
+              : 'Cancelar apenas estas ocorrências e avisar os clientes por email? As restantes marcações recorrentes ficam inalteradas.'),
+        );
+        if (!confirmed) return false;
+
+        for (const appointment of conflicts) {
+          const response = await fetch(
+            `/api/appointments/${encodeURIComponent(appointment.id)}/cancel`,
+            { method: 'DELETE', credentials: 'same-origin' },
+          );
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok || payload.success !== true) {
+            toast.error(
+              locale === 'en'
+                ? 'Some bookings could not be cancelled. No schedule block was created; check the agenda before trying again.'
+                : 'Não foi possível cancelar todas as marcações. O bloqueio não foi criado; verifica a agenda antes de voltar a tentar.',
+            );
+            await fetchInitialData({ silent: true });
+            return false;
+          }
+        }
+      }
+
       const created = await createBlockAction(event);
       if (created) {
         setCalendarBlocksRefreshKey((current) => current + 1);
+        if (conflicts.length > 0) {
+          toast.success(
+            locale === 'en'
+              ? `Block created. ${conflicts.length} affected booking(s) cancelled and customers notified where an email was available.`
+              : `Bloqueio criado. ${conflicts.length} marcação(ões) afetada(s) cancelada(s); os clientes foram avisados quando tinham email disponível.`,
+          );
+        }
       }
       return created;
     },
-    [createBlockAction],
+    [appointments, blockFormData, createBlockAction, fetchInitialData, locale],
   );
 
   const handleDeleteScheduleBlock = useCallback(
