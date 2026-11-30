@@ -93,12 +93,27 @@ export async function getPortalSession(request?: Request) {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from('booking_portal_sessions')
-    .select('id, email, auth_user_id, expires_at')
+    .select('id, email, auth_user_id, auth_assurance_level, expires_at')
     .eq('token_hash', tokenHash)
     .gt('expires_at', new Date().toISOString())
     .maybeSingle();
 
   if (error || !data || !data.auth_user_id) return null;
+
+  // Portal tokens are independent of Supabase access tokens. If MFA was
+  // enrolled after a portal token was issued, an older AAL1 token must stop
+  // working even when it has not expired or been explicitly revoked yet.
+  const { data: factors, error: factorsError } =
+    await admin.auth.admin.mfa.listFactors({
+      userId: data.auth_user_id,
+    });
+  if (factorsError) return null;
+  const hasVerifiedMfaFactor = (factors.factors ?? []).some(
+    (factor) => factor.status === 'verified',
+  );
+  if (hasVerifiedMfaFactor && data.auth_assurance_level !== 'aal2') {
+    return null;
+  }
 
   const { data: emailRows } = await admin
     .from('customer_account_emails')
@@ -269,6 +284,7 @@ export async function linkCustomerAuthIdentity(
 export async function createCustomerPortalSession(
   authUserId: string,
   verifiedEmail: string,
+  assuranceLevel: 'aal1' | 'aal2',
 ): Promise<{ token: string; expiresAt: string }> {
   const email = verifiedEmail.trim().toLowerCase();
   await linkCustomerAuthIdentity(authUserId, email);
@@ -288,6 +304,7 @@ export async function createCustomerPortalSession(
   const { error } = await admin.from('booking_portal_sessions').insert({
     email,
     auth_user_id: authUserId,
+    auth_assurance_level: assuranceLevel,
     token_hash: hashPortalToken(token),
     expires_at: expiresAt,
   });
