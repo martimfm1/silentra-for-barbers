@@ -133,6 +133,8 @@ assert.match(supabaseConfig, /otp_length = 8/);
 const customerAppointmentsRoute = read('app/api/customer-portal/appointments/route.ts');
 assert.match(customerAppointmentsRoute, /\.eq\('role', 'client'\)[\s\S]*\.in\('email', session\.emails\)/);
 assert.match(customerAppointmentsRoute, /\.eq\('role', 'client'\)[\s\S]*\.eq\('auth_user_id', session\.authUserId\)/);
+const customerAppointmentDetailRoute = read('app/api/customer-portal/appointments/[appointmentId]/route.ts');
+assert.match(customerAppointmentDetailRoute, /\.eq\('role', 'client'\)[\s\S]*\.eq\('id', appointment\.client_id\)/);
 assert.match(otpVerify, /mfaRequired/);
 assert.match(customerSessionRoute, /getCustomerAuthContext\(/);
 assert.match(customerSessionRoute, /MFA_REQUIRED/);
