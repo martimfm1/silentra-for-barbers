@@ -1366,7 +1366,7 @@ export const ptCopy = {
     emailHint: 'Usa o mesmo email que colocaste ao fazer a marcação.',
     sendCode: 'Enviar código',
     confirmEmail: 'Confirmar email',
-    codeSent: 'Enviámos um código de 6 dígitos para {email}.',
+    codeSent: 'Enviámos um código de acesso para {email}.',
     howItWorks: 'É simples',
     stepEmail: 'Introduz o email usado na marcação.',
     stepCode: 'Recebe um código de acesso.',
