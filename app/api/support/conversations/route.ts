@@ -189,7 +189,7 @@ async function POST__unobserved(request: Request) {
   }
 
   try {
-    const context = await getCustomerContext();
+    const context = await getCustomerContext(request);
     if ('error' in context) {
       if (context.error === 'NOT_AUTHENTICATED') {
         return jsonError('Inicia sessão para usar o suporte.', 401);
