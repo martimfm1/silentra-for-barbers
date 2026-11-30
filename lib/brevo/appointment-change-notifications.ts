@@ -372,13 +372,19 @@ export async function sendCustomerAppointmentRescheduledEmail(input: {
   const professionalName = input.professionalName?.trim() || '';
   const serviceChanged = Boolean(previousServiceName && previousServiceName !== serviceName);
   const professionalChanged = Boolean(previousProfessionalName && previousProfessionalName !== professionalName);
+  const timeChanged =
+    new Date(input.previousDateHour).getTime() !== new Date(input.newDateHour).getTime();
   const statusMessage = input.status === 'scheduled'
     ? isEnglish
-      ? 'Your appointment remains confirmed for the new time below.'
-      : 'A tua marcação continua confirmada para o novo horário abaixo.'
+      ? timeChanged
+        ? 'Your appointment remains confirmed for the updated time below.'
+        : 'Your appointment remains confirmed. The updated service and barber details are shown below.'
+      : timeChanged
+        ? 'A tua marcação continua confirmada para o novo horário abaixo.'
+        : 'A tua marcação continua confirmada. O serviço e o barbeiro atualizados estão indicados abaixo.'
     : isEnglish
-      ? 'Your appointment is still awaiting confirmation from the barbershop. The new time will be used once it is confirmed.'
-      : 'A tua marcação continua pendente de confirmação da barbearia. O novo horário será utilizado assim que for confirmada.';
+      ? 'Your appointment is still awaiting confirmation from the barbershop. The updated details will be used once it is confirmed.'
+      : 'A tua marcação continua pendente de confirmação da barbearia. Os dados atualizados serão utilizados assim que for confirmada.';
 
   const detailRows = [
     ...(serviceChanged ? [[isEnglish ? 'Previous service' : 'Serviço anterior', previousServiceName] as [string, string]] : []),
