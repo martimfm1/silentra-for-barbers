@@ -283,7 +283,7 @@ const requestValidationChecks = [
       'readJsonObject(request',
       "allowedKeys: ['status']",
       'STATUSES.includes',
-      "requireModuleContext('pos', 'pos')",
+      "requireModuleContext('pos', 'pos', request)",
     ],
     label: 'Marketplace order status request validation and tenant binding',
   },
@@ -902,7 +902,7 @@ const routeSecurityChecks = [
     file: 'app/api/barbershops/[barbershopId]/professionals/route.ts',
     markers: [
       'getCurrentUser(request)',
-      'getAccessPlanForRequest(request',
+      'getAccessPlanForRequest()',
     ],
     label: 'Professional creation requires MFA-aware identity and plan access',
   },
