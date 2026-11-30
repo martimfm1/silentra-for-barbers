@@ -982,28 +982,35 @@ export default function SettingsPageOrganized() {
   </div>
 </details>
 
-<details data-settings-category className="settings-accordion group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-white/[.012]">
-  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
+<details data-settings-category className="settings-accordion group min-w-0 overflow-hidden rounded-2xl border border-white/[.09] bg-white/[.012] shadow-[0_12px_36px_rgba(0,0,0,0.12)]">
+  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
     <span className="flex min-w-0 items-center gap-3">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-400/[.07] text-violet-300" aria-hidden="true">
+      <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-white/10 bg-white/[.045] text-zinc-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]" aria-hidden="true">
         <Palette className="size-5" />
       </span>
       <span className="min-w-0">
         <span className="block text-sm font-semibold text-zinc-100">{locale === 'en' ? 'Appearance' : 'Aparência'}</span>
-        <span className="mt-0.5 block text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Visual identity, colours and how your dashboard and agenda look.' : 'Identidade visual, cores e apresentação da dashboard e da agenda.'}</span>
+        <span className="mt-1 block text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Brand identity, dashboard styling and agenda layout.' : 'Identidade da marca, estilo da dashboard e apresentação da agenda.'}</span>
       </span>
     </span>
     <ChevronDown className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
   </summary>
-  <div className="settings-accordion-content space-y-5 border-t border-white/[.07] px-4 py-5 sm:px-5">
-    <section id="settings-appearance" className="space-y-3">
-      <div>
-        <h3 className="text-sm font-semibold text-zinc-100">{locale === 'en' ? 'Barbershop identity' : 'Identidade da barbearia'}</h3>
-        <p className="mt-1 text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Preview the cover image and logo customers will see on your public page.' : 'Pré-visualiza a imagem de capa e o logótipo que os clientes vão ver na tua página pública.'}</p>
+
+  <div className="settings-accordion-content space-y-4 border-t border-white/[.07] bg-black/[.045] px-3 py-4 sm:space-y-5 sm:px-5 sm:py-5">
+    <section id="settings-appearance" className="scroll-mt-24 rounded-2xl border border-white/[.08] bg-white/[.018] p-4 sm:p-5">
+      <div className="flex items-start gap-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/[.08] bg-white/[.035] text-zinc-300" aria-hidden="true">
+          <ImageIcon className="size-4" />
+        </span>
+        <div className="min-w-0">
+          <h3 className="text-sm font-semibold text-zinc-100">{locale === 'en' ? 'Barbershop identity' : 'Identidade da barbearia'}</h3>
+          <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Preview the cover image and logo customers will see on your public page.' : 'Pré-visualiza a imagem de capa e o logótipo que os clientes vão ver na tua página pública.'}</p>
+        </div>
       </div>
-      <div className="rounded-2xl border border-white/[.08] bg-white/[.02] p-3 sm:p-4">
-        <div className="overflow-hidden rounded-xl border border-white/10 bg-zinc-900">
-          <div className="relative h-44 sm:h-52">
+
+      <div className="mt-4 grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(15rem,.75fr)]">
+        <div className="relative min-w-0 overflow-hidden rounded-xl border border-white/10 bg-zinc-900">
+          <div className="relative h-44 sm:h-56">
             <Image
               src={
                 bannerPreviewError
@@ -1016,48 +1023,72 @@ export default function SettingsPageOrganized() {
               unoptimized
               onError={() => setBannerPreviewError(true)}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/65 via-transparent to-transparent" aria-hidden="true" />
-            <div className="absolute bottom-3 left-3 flex size-16 overflow-hidden rounded-2xl border-2 border-zinc-950 bg-zinc-800 shadow-xl sm:bottom-4 sm:left-4">
-              <Image
-                src={
-                  avatarPreviewError
-                    ? DEFAULT_BARBERSHOP_AVATAR
-                    : avatarDraftUrl || avatar || DEFAULT_BARBERSHOP_AVATAR
-                }
-                alt={t('settingsPage.avatarAlt')}
-                width={128}
-                height={128}
-                className="h-full w-full object-cover"
-                unoptimized
-                onError={() => setAvatarPreviewError(true)}
-              />
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/10 to-zinc-950/5" aria-hidden="true" />
+            <div className="absolute bottom-3 left-3 right-3 flex min-w-0 items-end gap-3 sm:bottom-4 sm:left-4 sm:right-4">
+              <div className="flex size-14 shrink-0 overflow-hidden rounded-xl border-2 border-zinc-950/80 bg-zinc-800 shadow-xl sm:size-16">
+                <Image
+                  src={
+                    avatarPreviewError
+                      ? DEFAULT_BARBERSHOP_AVATAR
+                      : avatarDraftUrl || avatar || DEFAULT_BARBERSHOP_AVATAR
+                  }
+                  alt={t('settingsPage.avatarAlt')}
+                  width={128}
+                  height={128}
+                  className="h-full w-full object-cover"
+                  unoptimized
+                  onError={() => setAvatarPreviewError(true)}
+                />
+              </div>
+              <div className="min-w-0 pb-1">
+                <p className="text-[9px] font-semibold uppercase tracking-[.2em] text-white/60">{locale === 'en' ? 'Public profile' : 'Perfil público'}</p>
+                <p className="mt-1 truncate text-sm font-semibold text-white sm:text-base">
+                  {config.name.trim() || (locale === 'en' ? 'Your barbershop' : 'A tua barbearia')}
+                </p>
+              </div>
             </div>
           </div>
         </div>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+
+        <div className="flex min-w-0 flex-col gap-2">
           <Button
             type="button"
             variant="outline"
             onClick={() => bannerRef.current?.click()}
             disabled={saving}
-            className="h-11 w-full justify-start rounded-xl border-white/10 bg-white/[.035] text-zinc-200 hover:bg-white/[.07]"
+            className="h-auto min-h-[4.25rem] w-full justify-start gap-3 whitespace-normal rounded-xl border-white/10 bg-white/[.025] px-3 py-3 text-left text-zinc-200 shadow-none transition-colors hover:border-white/15 hover:bg-white/[.06]"
           >
-            <ImageIcon className="mr-2 size-4 text-zinc-400" />
-            {locale === 'en' ? 'Change cover image' : 'Alterar imagem de capa'}
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-white/[.08] bg-white/[.045] text-zinc-300">
+              <ImageIcon className="size-4" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-medium">{locale === 'en' ? 'Change cover image' : 'Alterar imagem de capa'}</span>
+              <span className="mt-0.5 block text-xs font-normal leading-5 text-zinc-500">{locale === 'en' ? 'Use a wide image for the public page.' : 'Usa uma imagem horizontal para a página pública.'}</span>
+            </span>
           </Button>
+
           <Button
             type="button"
             variant="outline"
             onClick={() => avatarRef.current?.click()}
             disabled={saving}
-            className="h-11 w-full justify-start rounded-xl border-white/10 bg-white/[.035] text-zinc-200 hover:bg-white/[.07]"
+            className="h-auto min-h-[4.25rem] w-full justify-start gap-3 whitespace-normal rounded-xl border-white/10 bg-white/[.025] px-3 py-3 text-left text-zinc-200 shadow-none transition-colors hover:border-white/15 hover:bg-white/[.06]"
           >
-            <Camera className="mr-2 size-4 text-zinc-400" />
-            {locale === 'en' ? 'Change logo' : 'Alterar logótipo'}
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-white/[.08] bg-white/[.045] text-zinc-300">
+              <Camera className="size-4" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-medium">{locale === 'en' ? 'Change logo' : 'Alterar logótipo'}</span>
+              <span className="mt-0.5 block text-xs font-normal leading-5 text-zinc-500">{locale === 'en' ? 'Use a square image for the best result.' : 'Usa uma imagem quadrada para o melhor resultado.'}</span>
+            </span>
           </Button>
+
+          <p className="px-1 pt-1 text-[11px] leading-5 text-zinc-500">
+            {locale === 'en' ? 'Changes are saved together with the other settings.' : 'As alterações são guardadas juntamente com as restantes definições.'}
+          </p>
         </div>
-        <p className="mt-3 text-[11px] leading-5 text-zinc-500">{locale === 'en' ? 'Use a wide image for the cover and a square image for the logo.' : 'Usa uma imagem horizontal para a capa e uma imagem quadrada para o logótipo.'}</p>
       </div>
+
       <input
         ref={avatarRef}
         type="file"
@@ -1082,12 +1113,17 @@ export default function SettingsPageOrganized() {
       />
     </section>
 
-    <section className="space-y-3 border-t border-white/[.08] pt-5">
-      <div>
-        <h3 className="text-sm font-semibold text-zinc-100">{locale === 'en' ? 'Dashboard customization' : 'Personalização da dashboard'}</h3>
-        <p className="mt-1 text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Choose shortcuts, visible sections and the dashboard accent colour.' : 'Escolhe os atalhos, as secções visíveis e a cor de destaque da dashboard.'}</p>
+    <section className="rounded-2xl border border-white/[.08] bg-white/[.018] p-4 sm:p-5">
+      <div className="flex items-start gap-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/[.08] bg-white/[.035] text-zinc-300" aria-hidden="true">
+          <Palette className="size-4" />
+        </span>
+        <div className="min-w-0">
+          <h3 className="text-sm font-semibold text-zinc-100">{locale === 'en' ? 'Dashboard customization' : 'Personalização da dashboard'}</h3>
+          <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Choose shortcuts, visible sections and the dashboard accent colour.' : 'Escolhe os atalhos, as secções visíveis e a cor de destaque da dashboard.'}</p>
+        </div>
       </div>
-      <div className="rounded-2xl border border-white/[.08] bg-white/[.02] p-3 sm:p-4">
+      <div className="mt-4 rounded-xl border border-white/[.06] bg-zinc-950/20 p-3 sm:p-4">
         <DashboardCustomizationDialog
           config={dashboardConfig}
           setConfig={setDashboardConfig}
@@ -1104,36 +1140,46 @@ export default function SettingsPageOrganized() {
       </div>
     </section>
 
-    <section className="space-y-3 border-t border-white/[.08] pt-5">
-      <div>
-        <h3 className="text-sm font-semibold text-zinc-100">{locale === 'en' ? 'Agenda layout' : 'Layout da agenda'}</h3>
-        <p className="mt-1 text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Choose how appointments are displayed by default.' : 'Escolhe como queres ver as marcações por defeito.'}</p>
+    <section className="rounded-2xl border border-white/[.08] bg-white/[.018] p-4 sm:p-5">
+      <div className="flex items-start gap-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/[.08] bg-white/[.035] text-zinc-300" aria-hidden="true">
+          <CalendarCheck className="size-4" />
+        </span>
+        <div className="min-w-0">
+          <h3 className="text-sm font-semibold text-zinc-100">{locale === 'en' ? 'Agenda layout' : 'Layout da agenda'}</h3>
+          <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Choose how appointments are displayed by default.' : 'Escolhe como queres ver as marcações por defeito.'}</p>
+        </div>
       </div>
-      <div className="rounded-2xl border border-white/[.08] bg-white/[.02] p-3 sm:p-4">
+      <div className="mt-4 rounded-xl border border-white/[.06] bg-zinc-950/20 p-3 sm:p-4">
         <AgendaViewSettings view={agendaView} onChange={setAgendaView} />
       </div>
     </section>
 
     {plan === 'enterprise' ? (
-      <section className="space-y-3 border-t border-white/[.08] pt-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="text-sm font-semibold text-zinc-100">
-              {locale === 'en' ? 'Enterprise landing page' : 'Landing page Enterprise'}
-            </h3>
-            <p className="mt-1 text-xs leading-5 text-zinc-500">
-              {locale === 'en'
-                ? 'Manage the standard website included with your plan.'
-                : 'Gere o site padrão incluído no teu plano.'}
-            </p>
+      <section className="rounded-2xl border border-white/[.08] bg-white/[.018] p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/[.08] bg-white/[.035] text-zinc-300" aria-hidden="true">
+              <Globe2 className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <h3 className="text-sm font-semibold text-zinc-100">{locale === 'en' ? 'Enterprise landing page' : 'Landing page Enterprise'}</h3>
+              <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-500">
+                {locale === 'en'
+                  ? 'Manage the standard website included with your plan.'
+                  : 'Gere o site padrão incluído no teu plano.'}
+              </p>
+            </div>
           </div>
           <FeaturePlanBadge feature="landing_page" />
         </div>
-        <EnterpriseLandingPageSettingsCard
-          onDraftChange={handleEnterpriseLandingDraftChange}
-          saveVersion={enterpriseLandingSaveVersion}
-          saving={saving || planLoading}
-        />
+        <div className="mt-4 rounded-xl border border-white/[.06] bg-zinc-950/20 p-3 sm:p-4">
+          <EnterpriseLandingPageSettingsCard
+            onDraftChange={handleEnterpriseLandingDraftChange}
+            saveVersion={enterpriseLandingSaveVersion}
+            saving={saving || planLoading}
+          />
+        </div>
       </section>
     ) : null}
   </div>
