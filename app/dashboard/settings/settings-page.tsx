@@ -305,6 +305,13 @@ export default function SettingsPageOrganized() {
       'details[data-settings-category]',
     ) as HTMLDetailsElement | null;
     if (!target || !accordion) return;
+
+    // Open every details ancestor so deep links to account sub-sections work.
+    let ancestor: HTMLElement | null = target;
+    while (ancestor) {
+      if (ancestor instanceof HTMLDetailsElement) ancestor.open = true;
+      ancestor = ancestor.parentElement;
+    }
     accordion.open = true;
     requestAnimationFrame(() =>
       target.scrollIntoView({ behavior: 'smooth', block: 'start' }),
@@ -1526,92 +1533,140 @@ export default function SettingsPageOrganized() {
       <span className="min-w-0">
         <span className="account-security-eyebrow">{locale === 'en' ? 'ACCOUNT CONTROL' : 'CONTROLO DA CONTA'}</span>
         <span className="mt-0.5 block text-sm font-semibold text-zinc-100">{t('settingsPage.accountSecurity')}</span>
-        <span className="mt-1 block max-w-xl text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Manage account access, subscription and barbershop security.' : 'Gere o acesso à conta, a subscrição e a segurança da barbearia.'}</span>
+        <span className="mt-1 block max-w-xl text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Manage your email, password, MFA, active session, plan and critical account actions.' : 'Gere o email, a palavra-passe, o MFA, a sessão, o plano e as ações críticas da conta.'}</span>
       </span>
     </span>
     <span className="flex shrink-0 items-center gap-2">
-      <span className="account-security-count">{locale === 'en' ? '4 areas' : '4 áreas'}</span>
+      <span className="account-security-count">{locale === 'en' ? '6 areas' : '6 áreas'}</span>
       <ChevronDown className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
     </span>
   </summary>
   <div className="settings-accordion-content space-y-3">
     <AccountSecuritySettings locale={locale} requireCurrentPassword />
-    <section id="settings-account" className="settings-account-security-panel">
-      <Card className={CARD_CLASS}>
-        <CardContent className="flex flex-col gap-4 p-0 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="account-security-panel-icon" aria-hidden="true">
-              <ShieldCheck className="size-4" />
-            </span>
-            <div className="min-w-0 space-y-1">
-              <p className="account-security-panel-eyebrow">{locale === 'en' ? 'ACCOUNT ACCESS' : 'ACESSO À CONTA'}</p>
-              <p className="text-sm font-medium text-zinc-100">{locale === 'en' ? 'Current session' : 'Sessão atual'}</p>
-              <p className="text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Sign out from this device.' : 'Termina a sessão neste dispositivo.'}</p>
+    <details className="group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-black/10">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
+        <span className="flex min-w-0 items-center gap-3">
+          <span className={`flex size-9 shrink-0 items-center justify-center rounded-xl border ${iconClass}`} aria-hidden="true">
+            <ShieldCheck className="size-4" />
+          </span>
+          <span className="min-w-0">
+            <span className={`block text-sm font-semibold ${titleClass}`}>{locale === 'en' ? 'Current session' : 'Sessão atual'}</span>
+            <span className="mt-0.5 block text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Sign out from this device.' : 'Termina a sessão neste dispositivo.'}</span>
+          </span>
+        </span>
+        <ChevronDown className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <div className="border-t border-white/[.07] px-4 py-4 sm:px-5">
+      <section id="settings-account" className="settings-account-security-panel">
+        <Card className={CARD_CLASS}>
+          <CardContent className="flex flex-col gap-4 p-0 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="account-security-panel-icon" aria-hidden="true">
+                <ShieldCheck className="size-4" />
+              </span>
+              <div className="min-w-0 space-y-1">
+                <p className="account-security-panel-eyebrow">{locale === 'en' ? 'ACCOUNT ACCESS' : 'ACESSO À CONTA'}</p>
+                <p className="text-sm font-medium text-zinc-100">{locale === 'en' ? 'Current session' : 'Sessão atual'}</p>
+                <p className="text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Sign out from this device.' : 'Termina a sessão neste dispositivo.'}</p>
+              </div>
             </div>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => void logout()}
-            disabled={logoutLoading}
-            className="min-h-10 w-full shrink-0 rounded-xl border-white/10 bg-white/[.035] sm:w-auto"
-          >
-            <LogOut className="mr-2 size-4" />
-            {logoutLoading
-              ? t('settingsPage.logoutLoading')
-              : t('settingsPage.logout')}
-          </Button>
-        </CardContent>
-      </Card>
-    </section>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void logout()}
+              disabled={logoutLoading}
+              className="min-h-10 w-full shrink-0 rounded-xl border-white/10 bg-white/[.035] sm:w-auto"
+            >
+              <LogOut className="mr-2 size-4" />
+              {logoutLoading
+                ? t('settingsPage.logoutLoading')
+                : t('settingsPage.logout')}
+            </Button>
+          </CardContent>
+        </Card>
+      </section>
+      </div>
+    </details>
 
-    <section id="settings-billing" className="settings-account-security-panel">
-      <Card className={CARD_CLASS}>
-        <CardContent className="flex flex-col gap-3 p-0 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="account-security-panel-icon" aria-hidden="true">
-              <CreditCard className="size-4" />
-            </span>
-            <div className="min-w-0 space-y-1">
-              <p className="account-security-panel-eyebrow">{t('settingsPage.billing')}</p>
-              <h2 className="text-sm font-semibold text-zinc-100">{t('settingsPage.billingTitle')}</h2>
-              <p className="text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Manage your plan and billing details.' : 'Gere o teu plano e consulta os dados de faturação.'}</p>
+    <details className="group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-black/10">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
+        <span className="flex min-w-0 items-center gap-3">
+          <span className={`flex size-9 shrink-0 items-center justify-center rounded-xl border ${iconClass}`} aria-hidden="true">
+            <CreditCard className="size-4" />
+          </span>
+          <span className="min-w-0">
+            <span className={`block text-sm font-semibold ${titleClass}`}>{t('settingsPage.billingTitle')}</span>
+            <span className="mt-0.5 block text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Manage your plan and billing details.' : 'Gere o teu plano e consulta os dados de faturação.'}</span>
+          </span>
+        </span>
+        <ChevronDown className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <div className="border-t border-white/[.07] px-4 py-4 sm:px-5">
+      <section id="settings-billing" className="settings-account-security-panel">
+        <Card className={CARD_CLASS}>
+          <CardContent className="flex flex-col gap-3 p-0 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="account-security-panel-icon" aria-hidden="true">
+                <CreditCard className="size-4" />
+              </span>
+              <div className="min-w-0 space-y-1">
+                <p className="account-security-panel-eyebrow">{t('settingsPage.billing')}</p>
+                <h2 className="text-sm font-semibold text-zinc-100">{t('settingsPage.billingTitle')}</h2>
+                <p className="text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Manage your plan and billing details.' : 'Gere o teu plano e consulta os dados de faturação.'}</p>
+              </div>
             </div>
-          </div>
-          <Button asChild className="min-h-10 w-full shrink-0 rounded-xl sm:w-auto">
-            <Link href="/dashboard/billing">
-              {t('settingsPage.openBilling')}
-            </Link>
-          </Button>
-        </CardContent>
-      </Card>
-    </section>
+            <Button asChild className="min-h-10 w-full shrink-0 rounded-xl sm:w-auto">
+              <Link href="/dashboard/billing">
+                {t('settingsPage.openBilling')}
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </section>
+      </div>
+    </details>
 
-    <section id="settings-danger" className="settings-account-security-panel settings-account-security-panel--danger scroll-mt-24">
-      <Card className={CARD_CLASS}>
-        <CardContent className="flex flex-col gap-4 p-0 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-start gap-3">
-            <span className="account-security-panel-icon account-security-panel-icon--danger" aria-hidden="true">
-              <Trash2 className="size-4" />
-            </span>
-            <div className="min-w-0 space-y-1">
-              <p className="account-security-panel-eyebrow account-security-panel-eyebrow--danger">{locale === 'en' ? 'DANGER ZONE' : 'ZONA DE PERIGO'}</p>
-              <p className="text-sm font-semibold text-zinc-100">{t('barbershopDeletion.title')}</p>
-              <p className="max-w-2xl text-xs leading-5 text-zinc-400">{t('barbershopDeletion.description')}</p>
+    <details className="group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-black/10">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
+        <span className="flex min-w-0 items-center gap-3">
+          <span className={`flex size-9 shrink-0 items-center justify-center rounded-xl border ${iconClass}`} aria-hidden="true">
+            <Trash2 className="size-4" />
+          </span>
+          <span className="min-w-0">
+            <span className={`block text-sm font-semibold ${titleClass}`}>{t('barbershopDeletion.title')}</span>
+            <span className="mt-0.5 block text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Permanent actions that cannot be undone.' : 'Ações permanentes que não podem ser anuladas.'}</span>
+          </span>
+        </span>
+        <ChevronDown className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <div className="border-t border-white/[.07] px-4 py-4 sm:px-5">
+      <section id="settings-danger" className="settings-account-security-panel settings-account-security-panel--danger scroll-mt-24">
+        <Card className={CARD_CLASS}>
+          <CardContent className="flex flex-col gap-4 p-0 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-start gap-3">
+              <span className="account-security-panel-icon account-security-panel-icon--danger" aria-hidden="true">
+                <Trash2 className="size-4" />
+              </span>
+              <div className="min-w-0 space-y-1">
+                <p className="account-security-panel-eyebrow account-security-panel-eyebrow--danger">{locale === 'en' ? 'DANGER ZONE' : 'ZONA DE PERIGO'}</p>
+                <p className="text-sm font-semibold text-zinc-100">{t('barbershopDeletion.title')}</p>
+                <p className="max-w-2xl text-xs leading-5 text-zinc-400">{t('barbershopDeletion.description')}</p>
+              </div>
             </div>
-          </div>
-          <Button
-            type="button"
-            variant="destructive"
-            onClick={() => setDeleteDialogOpen(true)}
-            className="min-h-10 w-full shrink-0 rounded-xl sm:w-auto"
-          >
-            <Trash2 className="mr-2 size-4" />
-            {t('barbershopDeletion.openButton')}
-          </Button>
-        </CardContent>
-      </Card>
-    </section>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => setDeleteDialogOpen(true)}
+              className="min-h-10 w-full shrink-0 rounded-xl sm:w-auto"
+            >
+              <Trash2 className="mr-2 size-4" />
+              {t('barbershopDeletion.openButton')}
+            </Button>
+          </CardContent>
+        </Card>
+      </section>
+      </div>
+    </details>
   </div>
 </details>
           </div>
