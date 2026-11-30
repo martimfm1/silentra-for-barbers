@@ -349,7 +349,13 @@ export default function AgendaPage() {
   );
 
   const handleRescheduleAppointment = useCallback(
-    async (appointmentId: string, date: string, time: string) => {
+    async (
+      appointmentId: string,
+      date: string,
+      time: string,
+      serviceId: string,
+      professionalId: string,
+    ) => {
       try {
         const response = await fetch(
           `/api/appointments/${encodeURIComponent(appointmentId)}/reschedule`,
@@ -357,7 +363,7 @@ export default function AgendaPage() {
             method: 'PATCH',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ date, time }),
+            body: JSON.stringify({ date, time, serviceId, professionalId }),
           },
         );
         const payload = (await response.json().catch(() => ({}))) as {
@@ -910,6 +916,8 @@ export default function AgendaPage() {
         addCompletedAppointmentClient={addCompletedAppointmentClient}
         addingClientAppointmentId={addingClientAppointmentId}
         locale={locale}
+        services={services}
+        professionals={professionals}
         onReschedule={handleRescheduleAppointment}
         onCancel={handleCancelSelectedAppointment}
         onCancelSeries={handleCancelAppointmentSeries}
