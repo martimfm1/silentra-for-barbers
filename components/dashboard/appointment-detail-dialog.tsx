@@ -107,14 +107,38 @@ function activityNotificationDetail(
 function activityDetail(event: AppointmentActivity, isEnglish: boolean): string | null {
   const from = event.metadata.from;
   const to = event.metadata.to;
+  const changes: string[] = [];
+  if (
+    typeof event.metadata.previousServiceName === 'string' &&
+    typeof event.metadata.serviceName === 'string' &&
+    event.metadata.previousServiceName !== event.metadata.serviceName
+  ) {
+    changes.push(
+      isEnglish
+        ? `Service: ${event.metadata.previousServiceName} → ${event.metadata.serviceName}`
+        : `Serviço: ${event.metadata.previousServiceName} → ${event.metadata.serviceName}`,
+    );
+  }
+  if (
+    typeof event.metadata.previousProfessionalName === 'string' &&
+    typeof event.metadata.professionalName === 'string' &&
+    event.metadata.previousProfessionalName !== event.metadata.professionalName
+  ) {
+    changes.push(
+      isEnglish
+        ? `Barber: ${event.metadata.previousProfessionalName} → ${event.metadata.professionalName}`
+        : `Barbeiro: ${event.metadata.previousProfessionalName} → ${event.metadata.professionalName}`,
+    );
+  }
   if (typeof from === 'string' && typeof to === 'string') {
     const format = (value: string) =>
       new Date(value).toLocaleString(isEnglish ? 'en-GB' : 'pt-PT', {
         dateStyle: 'medium',
         timeStyle: 'short',
       });
-    return `${format(from)} → ${format(to)}`;
+    return [`${format(from)} → ${format(to)}`, ...changes].join(' · ');
   }
+  if (changes.length > 0) return changes.join(' · ');
   const previousStatus = event.metadata.previousStatus;
   const newStatus = event.metadata.newStatus;
   if (typeof previousStatus === 'string' && typeof newStatus === 'string') {
