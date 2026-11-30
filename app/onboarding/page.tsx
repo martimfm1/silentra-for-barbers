@@ -1198,7 +1198,7 @@ export default function OnboardingPage() {
                                 inputMode="numeric"
                                 min="1"
                                 max="1440"
-                                step="5"
+                                step="1"
                                 required
                                 value={firstServiceDuration}
                                 onChange={(event) => setFirstServiceDuration(event.target.value)}
