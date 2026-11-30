@@ -28,12 +28,28 @@ type Appointment = {
   dateHour: string;
   durationMinutes: number;
   status: string;
+  serviceId: string | null;
   serviceName: string;
+  servicePrice: number;
+  professionalId: string | null;
   professionalName: string | null;
   barbershopName: string;
   barbershopAddress: string | null;
   cancellationReason?: string | null;
   cancelledAt?: string | null;
+};
+type ServiceOption = {
+  id: string;
+  name: string;
+  price: number;
+  durationMinutes: number;
+  bufferMinutes: number;
+  active: boolean;
+};
+type ProfessionalOption = {
+  id: string;
+  name: string;
+  active: boolean;
 };
 type Availability = {
   date: string;
@@ -129,6 +145,10 @@ export function MyBookingsPage({
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
   const [availabilityError, setAvailabilityError] = useState<string | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
+  const [serviceOptions, setServiceOptions] = useState<ServiceOption[]>([]);
+  const [professionalOptions, setProfessionalOptions] = useState<ProfessionalOption[]>([]);
+  const [editServiceId, setEditServiceId] = useState('');
+  const [editProfessionalId, setEditProfessionalId] = useState('');
 
   async function load(options: { showLoading?: boolean; silent?: boolean } = {}) {
     const showLoading = options.showLoading ?? true;
@@ -299,13 +319,23 @@ export function MyBookingsPage({
     }
   }
 
-  async function getAvailability(item: Appointment, nextDate: string) {
+  async function getAvailability(
+    item: Appointment,
+    nextDate: string,
+    nextServiceId = editServiceId,
+    nextProfessionalId = editProfessionalId,
+  ) {
     setAvailabilityLoading(true);
     setAvailabilityError(null);
     setAvailability(null);
     try {
+      const params = new URLSearchParams({
+        date: nextDate,
+        serviceId: nextServiceId,
+        professionalId: nextProfessionalId,
+      });
       const response = await fetch(
-        `/api/customer-portal/appointments/${item.id}?date=${encodeURIComponent(nextDate)}`,
+        `/api/customer-portal/appointments/${item.id}?${params.toString()}`,
         { cache: 'no-store' },
       );
       const data = await response.json().catch(() => ({}));
@@ -329,15 +359,37 @@ export function MyBookingsPage({
     }
   }
 
-  function openReschedule(item: Appointment) {
+  async function openReschedule(item: Appointment) {
     setDetails(null);
     const initial = item.dateHour.slice(0, 10);
+    const initialServiceId = item.serviceId ?? '';
+    const initialProfessionalId = item.professionalId ?? '';
     setReschedule(item);
     setDate(initial);
+    setEditServiceId(initialServiceId);
+    setEditProfessionalId(initialProfessionalId);
+    setServiceOptions([]);
+    setProfessionalOptions([]);
     setAvailability(null);
     setAvailabilityError(null);
     setSelectedSlot(null);
-    void getAvailability(item, initial);
+    setAvailabilityLoading(true);
+    try {
+      const response = await fetch(
+        `/api/customer-portal/appointments/${item.id}?options=1`,
+        { cache: 'no-store' },
+      );
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success !== true)
+        throw new Error(data.error || 'Não foi possível carregar os serviços e barbeiros.');
+      setServiceOptions(Array.isArray(data.services) ? data.services : []);
+      setProfessionalOptions(Array.isArray(data.professionals) ? data.professionals : []);
+      await getAvailability(item, initial, initialServiceId, initialProfessionalId);
+    } catch (error) {
+      setAvailabilityError(error instanceof Error ? error.message : 'Não foi possível carregar as opções da marcação.');
+    } finally {
+      setAvailabilityLoading(false);
+    }
   }
 
   async function rescheduleTo(slot: string) {
@@ -350,7 +402,12 @@ export function MyBookingsPage({
         {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ date, slot }),
+          body: JSON.stringify({
+            date,
+            slot,
+            serviceId: editServiceId,
+            professionalId: editProfessionalId,
+          }),
         },
       );
       responseStatus = response.status;
@@ -363,7 +420,16 @@ export function MyBookingsPage({
         items
           .map((item) =>
             item.id === reschedule.id
-              ? { ...item, dateHour: updatedDateHour }
+              ? {
+                  ...item,
+                  dateHour: updatedDateHour,
+                  serviceId: data.serviceId ?? editServiceId,
+                  serviceName: data.serviceName ?? item.serviceName,
+                  servicePrice: Number(data.servicePrice ?? item.servicePrice),
+                  professionalId: data.professionalId ?? editProfessionalId,
+                  professionalName: data.professionalName ?? null,
+                  durationMinutes: Number(data.durationMinutes ?? item.durationMinutes),
+                }
               : item,
           )
           .sort(
@@ -377,7 +443,7 @@ export function MyBookingsPage({
       setAvailabilityError(null);
       setSelectedSlot(null);
       setLoadError(null);
-      toast.success('Marcação reagendada. O novo horário já está atualizado.');
+      toast.success('Marcação atualizada. O serviço, barbeiro e horário já estão atualizados.');
       void load({ showLoading: false, silent: true });
     } catch (error) {
       toast.error(
@@ -404,6 +470,10 @@ export function MyBookingsPage({
     setReschedule(null);
     setLoadError(null);
     setAvailabilityError(null);
+    setServiceOptions([]);
+    setProfessionalOptions([]);
+    setEditServiceId('');
+    setEditProfessionalId('');
   }
 
   return (
