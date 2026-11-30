@@ -35,3 +35,4 @@ $verify_services_table_privileges$;
 NOTIFY pgrst, 'reload schema';
 
 COMMIT;
+

@@ -1,3 +1,4 @@
+import { renderSilentraEmail } from '@/lib/email/silentra-template';
 export type EmailAttachment = { content: string; name: string };
 export type EmailSenderPurpose = 'transactional' | 'support' | 'billing';
 export type EmailReplyTo = { email: string; name?: string };
@@ -177,7 +178,7 @@ export async function sendBrevoEmail(input: {
           },
         ],
         subject: input.subject,
-        htmlContent: input.htmlContent,
+        htmlContent: renderSilentraEmail(input.htmlContent, input.subject),
         ...(input.textContent ? { textContent: input.textContent } : {}),
         ...(input.attachments?.length
           ? {
