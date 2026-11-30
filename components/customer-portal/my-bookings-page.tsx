@@ -1074,6 +1074,69 @@ export function MyBookingsPage({
             </header>
 
             <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-7">
+              <section className="mb-5 rounded-2xl border border-white/10 bg-white/[0.025] p-4">
+                <div className="mb-3">
+                  <h3 className="text-sm font-semibold text-white">Atualiza os detalhes da marcação</h3>
+                  <p className="mt-1 text-xs leading-5 text-zinc-400">Podes mudar o serviço e escolher outro barbeiro. Os horários serão recalculados para estas opções.</p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block min-w-0 text-xs font-semibold text-zinc-200">
+                    Serviço
+                    <select
+                      value={editServiceId}
+                      disabled={availabilityLoading || actionId === reschedule.id}
+                      onChange={(event) => {
+                        const nextServiceId = event.target.value;
+                        setEditServiceId(nextServiceId);
+                        setSelectedSlot(null);
+                        void getAvailability(reschedule, date, nextServiceId, editProfessionalId);
+                      }}
+                      className="mt-2 h-12 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm font-medium text-white outline-none focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/10 disabled:opacity-50"
+                    >
+                      {serviceOptions.map((service) => (
+                        <option
+                          key={service.id}
+                          value={service.id}
+                          disabled={!service.active && service.id !== editServiceId}
+                        >
+                          {service.name} · {service.price.toFixed(2)} € · {service.durationMinutes} min
+                          {!service.active ? ' (indisponível)' : ''}
+                        </option>
+                      ))}
+                    </select>
+                    {serviceOptions.find((service) => service.id === editServiceId) ? (
+                      <span className="mt-1.5 block text-[11px] font-normal text-zinc-500">
+                        {serviceOptions.find((service) => service.id === editServiceId)?.durationMinutes} min · {serviceOptions.find((service) => service.id === editServiceId)?.price.toFixed(2)} €
+                      </span>
+                    ) : null}
+                  </label>
+                  <label className="block min-w-0 text-xs font-semibold text-zinc-200">
+                    Barbeiro
+                    <select
+                      value={editProfessionalId}
+                      disabled={availabilityLoading || actionId === reschedule.id}
+                      onChange={(event) => {
+                        const nextProfessionalId = event.target.value;
+                        setEditProfessionalId(nextProfessionalId);
+                        setSelectedSlot(null);
+                        void getAvailability(reschedule, date, editServiceId, nextProfessionalId);
+                      }}
+                      className="mt-2 h-12 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm font-medium text-white outline-none focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/10 disabled:opacity-50"
+                    >
+                      <option value="">Qualquer barbeiro</option>
+                      {professionalOptions.map((professional) => (
+                        <option
+                          key={professional.id}
+                          value={professional.id}
+                          disabled={!professional.active && professional.id !== editProfessionalId}
+                        >
+                          {professional.name}{!professional.active ? ' (indisponível)' : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              </section>
               <div className="grid gap-5 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
                 <section className="min-w-0">
                   <div className="flex items-center gap-2">
