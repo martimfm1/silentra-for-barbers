@@ -784,7 +784,7 @@ async function main() {
     const portalEmail = portalCustomer.email;
     createdPortalEmails.add(portalEmail);
 
-    // Generate a real Supabase Auth email OTP without delivering an email.
+    // Generate a real Supabase Auth magic-link OTP without delivering an email.
     // The test then exercises the same verification and portal-session APIs
     // used by customers, rather than inserting legacy app-managed OTP rows.
     const { data: generatedPortalLink, error: generatedPortalLinkError } =
