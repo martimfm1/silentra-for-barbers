@@ -1,4 +1,3 @@
-import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/auth';
 import { SubscriptionService } from './subscription.service';
 import { PLANS } from '@/lib/stripe/constants';
@@ -23,28 +22,8 @@ export async function getAccessPlanForRequest(
     }
   | { ok: false; status: 401 }
 > {
-  let userId: string | null = null;
-
-  if (request) {
-    const user = await getCurrentUser(request);
-    userId = user?.id ?? null;
-  } else {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser();
-    if (!error && user) {
-      const { data: assurance, error: assuranceError } =
-        await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (
-        !assuranceError &&
-        !(assurance.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2')
-      ) {
-        userId = user.id;
-      }
-    }
-  }
+  const user = await getCurrentUser(request);
+  const userId = user?.id ?? null;
 
   if (!userId) return { ok: false, status: 401 };
 
