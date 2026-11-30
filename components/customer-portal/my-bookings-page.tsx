@@ -12,6 +12,11 @@ import {
   Info,
   LogOut,
   Mail,
+  History,
+  Bell,
+  CalendarPlus,
+  CalendarCheck2,
+  ChevronDown,
   MapPin,
   RefreshCw,
   ShieldCheck,
@@ -119,6 +124,7 @@ export function MyBookingsPage({
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
   const [upcoming, setUpcoming] = useState<Appointment[]>([]);
+  const [bookingTab, setBookingTab] = useState<'upcoming' | 'past'>('upcoming');
   const [past, setPast] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -713,195 +719,261 @@ export function MyBookingsPage({
               </button>
             </div>
 
-            <CustomerExperiencePanel />
-
             {loadError ? (
               <div
-                className="mb-5 flex flex-col gap-3 rounded-2xl border border-amber-400/15 bg-amber-400/[0.045] p-4 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-2xl border-2 border-amber-300/40 bg-amber-300/[0.08] p-4 sm:flex-row sm:items-center sm:justify-between"
                 role="status"
               >
-                <p className="text-base leading-6 text-amber-100/90">
-                  Não foi possível atualizar todas as marcações. Os últimos dados carregados continuam visíveis.
-                </p>
+                <div className="flex items-start gap-3">
+                  <Info className="mt-1 size-5 shrink-0 text-amber-200" aria-hidden="true" />
+                  <p className="text-base leading-6 text-amber-50">
+                    Não foi possível atualizar as marcações. Continuas a ver os últimos dados carregados.
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() => void load({ showLoading: false })}
                   disabled={refreshing}
-                  className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl border border-amber-300/20 px-3 text-base font-semibold text-amber-100 disabled:opacity-50"
+                  className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl border-2 border-amber-200/40 px-4 text-base font-bold text-amber-50 disabled:opacity-50"
                 >
-                  <RefreshCw className={`size-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`size-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
                   Tentar novamente
                 </button>
               </div>
             ) : null}
 
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
-              <section className="min-w-0">
-                <div className="mb-4 flex items-end justify-between gap-4 border-b border-white/10 pb-4">
+            <section aria-labelledby="customer-bookings-title" className="space-y-5">
+              <div className="flex flex-col gap-4 rounded-3xl border border-emerald-200/25 bg-gradient-to-br from-emerald-300/[0.12] via-zinc-900 to-zinc-900 p-5 shadow-lg sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                <div className="flex items-start gap-4">
+                  <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-emerald-200/30 bg-emerald-200/10 text-emerald-100">
+                    <CalendarDays className="size-7" aria-hidden="true" />
+                  </span>
                   <div>
-                    <p className="text-base font-semibold uppercase tracking-[0.2em] text-zinc-300">
-                      Agenda
-                    </p>
-                    <h2 className="mt-1 text-3xl font-semibold tracking-tight">
-                      Próximas marcações
+                    <p className="text-sm font-bold uppercase tracking-wider text-emerald-200">A tua área</p>
+                    <h2 id="customer-bookings-title" className="mt-1 text-2xl font-bold text-white sm:text-3xl">
+                      Olá! Vamos ver as tuas marcações?
                     </h2>
-                  </div>
-                  {!loading && upcoming.length > 0 && (
-                    <span className="rounded-full bg-white/10 px-2.5 py-1 text-base font-semibold text-zinc-300">
-                      {upcoming.length}
-                    </span>
-                  )}
-                </div>
-                {loading ? (
-                  <div className="glassmorphism flex h-40 items-center justify-center rounded-3xl border border-white/10 text-base text-zinc-300">
-                    A carregar…
-                  </div>
-                ) : upcoming.length === 0 ? (
-                  <div className="glassmorphism flex flex-col items-center justify-center rounded-3xl border border-dashed border-white/15 p-10 text-center sm:p-14">
-                    <div className="flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-zinc-300">
-                      <Calendar className="size-6" />
-                    </div>
-                    <h3 className="mt-4 text-base font-semibold">
-                      Não tens próximas marcações
-                    </h3>
-                    <p className="mt-1 max-w-sm text-base leading-relaxed text-zinc-300">
-                      Quando quiseres, podes escolher uma barbearia e marcar a próxima visita.
+                    <p className="mt-2 text-base leading-6 text-zinc-200">
+                      Consulta os teus horários ou marca a próxima visita.
                     </p>
-                    <Link
-                      href="/barbershops"
-                      className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-base font-semibold text-zinc-950"
-                    >
-                      Explorar barbearias
-                      <ArrowRight className="size-4" />
-                    </Link>
                   </div>
-                ) : (
-                  <div className="grid gap-4">
-                    {upcoming.map((item) => (
-                      <article
-                        key={item.id}
-                        className={`glassmorphism overflow-hidden rounded-2xl border p-4 shadow-[0_16px_45px_rgba(0,0,0,0.16)] sm:p-5 ${statusCardTone(item.status)}`}
+                </div>
+                <Link
+                  href="/barbershops"
+                  className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-200 px-5 text-lg font-bold text-zinc-950 transition hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/40"
+                >
+                  <CalendarPlus className="size-5" aria-hidden="true" />
+                  Nova marcação
+                </Link>
+              </div>
+
+              <div className="rounded-3xl border border-white/15 bg-zinc-900 p-4 sm:p-5">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h3 className="text-xl font-bold text-white">As tuas marcações</h3>
+                    <p className="mt-1 text-base text-zinc-300">Escolhe o que queres consultar.</p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 rounded-2xl bg-zinc-950 p-1.5" role="group" aria-label="Filtrar marcações">
+                    <button
+                      type="button"
+                      aria-pressed={bookingTab === 'upcoming'}
+                      onClick={() => setBookingTab('upcoming')}
+                      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-base font-bold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/40 ${bookingTab === 'upcoming' ? 'bg-emerald-200 text-zinc-950 shadow' : 'text-zinc-200 hover:bg-white/10'}`}
+                    >
+                      <CalendarCheck2 className="size-5" aria-hidden="true" />
+                      Próximas
+                      <span className={`rounded-full px-2 py-0.5 text-sm ${bookingTab === 'upcoming' ? 'bg-zinc-950/10' : 'bg-white/10'}`}>{upcoming.length}</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={bookingTab === 'past'}
+                      onClick={() => setBookingTab('past')}
+                      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-base font-bold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200/40 ${bookingTab === 'past' ? 'bg-sky-200 text-zinc-950 shadow' : 'text-zinc-200 hover:bg-white/10'}`}
+                    >
+                      <History className="size-5" aria-hidden="true" />
+                      Anteriores
+                      <span className={`rounded-full px-2 py-0.5 text-sm ${bookingTab === 'past' ? 'bg-zinc-950/10' : 'bg-white/10'}`}>{past.length}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {loading ? (
+                  <div className="mt-5 flex min-h-44 items-center justify-center gap-3 rounded-2xl border border-white/10 bg-zinc-950/60 text-base text-zinc-200" role="status" aria-live="polite">
+                    <RefreshCw className="size-5 animate-spin text-emerald-200" aria-hidden="true" />
+                    A carregar as tuas marcações…
+                  </div>
+                ) : bookingTab === 'upcoming' ? (
+                  upcoming.length === 0 ? (
+                    <div className="mt-5 rounded-2xl border-2 border-dashed border-emerald-200/25 bg-emerald-200/[0.04] px-5 py-10 text-center">
+                      <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-emerald-200/10 text-emerald-100">
+                        <Calendar className="size-7" aria-hidden="true" />
+                      </span>
+                      <h4 className="mt-4 text-xl font-bold text-white">Ainda não tens marcações futuras</h4>
+                      <p className="mx-auto mt-2 max-w-md text-base leading-6 text-zinc-300">
+                        Quando quiseres, escolhe uma barbearia e marca o dia e a hora que te dão mais jeito.
+                      </p>
+                      <Link
+                        href="/barbershops"
+                        className="mt-5 inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-emerald-200 px-5 text-lg font-bold text-zinc-950 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/40"
                       >
-                        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                          <div className="min-w-0">
-                            <p className="truncate text-base font-semibold uppercase tracking-wider text-zinc-300">
-                              {item.barbershopName}
-                            </p>
-                            <h3 className="mt-1 text-3xl font-semibold text-white">
-                              {item.serviceName}
-                            </h3>
+                        <CalendarPlus className="size-5" aria-hidden="true" />
+                        Encontrar uma barbearia
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="mt-5 grid gap-4">
+                      {upcoming.map((item) => (
+                        <article key={item.id} className={`overflow-hidden rounded-2xl border-2 bg-zinc-950/70 p-4 sm:p-5 ${item.status === 'scheduled' ? 'border-emerald-300/40' : item.status === 'pending' ? 'border-amber-300/40' : 'border-white/15'}`}>
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            <span className="text-sm font-bold uppercase tracking-wide text-zinc-300">{item.barbershopName}</span>
+                            <span className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3 py-1 text-sm font-bold ${statusTone(item.status)}`}>
+                              {item.status === 'scheduled' ? <CheckCircle2 className="size-4" aria-hidden="true" /> : item.status === 'pending' ? <Clock3 className="size-4" aria-hidden="true" /> : <Info className="size-4" aria-hidden="true" />}
+                              {statusLabel(item.status)}
+                            </span>
                           </div>
-                          <span className={`w-fit shrink-0 rounded-full border px-3 py-1 text-base font-medium ${statusTone(item.status)}`}>
-                            {statusLabel(item.status)}
-                          </span>
-                        </div>
-                        <div className="mt-3 flex items-start gap-2 rounded-xl border border-white/8 bg-white/[0.02] px-3 py-2.5">
-                          <Info className="mt-0.5 size-4 shrink-0 text-zinc-300" aria-hidden="true" />
-                          <p className="text-base leading-5 text-zinc-300">
+                          <h4 className="mt-3 text-2xl font-bold leading-tight text-white">{item.serviceName}</h4>
+                          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                            <div className="flex items-center gap-3 rounded-xl bg-sky-300/10 p-3">
+                              <CalendarDays className="size-6 shrink-0 text-sky-200" aria-hidden="true" />
+                              <div>
+                                <p className="text-sm font-semibold text-sky-100">Dia e hora</p>
+                                <p className="text-base font-bold text-white">{formatShortDate(item.dateHour)}</p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-3 rounded-xl bg-violet-300/10 p-3">
+                              <Clock3 className="size-6 shrink-0 text-violet-200" aria-hidden="true" />
+                              <div>
+                                <p className="text-sm font-semibold text-violet-100">Duração e barbeiro</p>
+                                <p className="text-base font-bold text-white">{item.durationMinutes} min · {item.professionalName || 'Qualquer barbeiro'}</p>
+                              </div>
+                            </div>
+                            {item.barbershopAddress ? (
+                              <div className="flex items-start gap-3 rounded-xl bg-amber-300/10 p-3 sm:col-span-2">
+                                <MapPin className="mt-0.5 size-6 shrink-0 text-amber-200" aria-hidden="true" />
+                                <div>
+                                  <p className="text-sm font-semibold text-amber-100">Morada</p>
+                                  <p className="text-base font-bold text-white">{item.barbershopAddress}</p>
+                                </div>
+                              </div>
+                            ) : null}
+                          </div>
+                          <p className="mt-4 rounded-xl border border-white/10 bg-white/[0.04] p-3 text-base leading-6 text-zinc-200">
                             {statusDescription(item.status)}
                           </p>
-                        </div>
-                        <div className="mt-4 grid gap-2 sm:grid-cols-3">
-                          <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2.5 text-base text-zinc-300">
-                            <CalendarDays className="size-4 shrink-0 text-emerald-400" />
-                            <span className="truncate">
-                              {formatShortDate(item.dateHour)}
-                            </span>
+                          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                            <button
+                              type="button"
+                              disabled={actionId === item.id}
+                              onClick={() => openReschedule(item)}
+                              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-emerald-200 px-4 text-lg font-bold text-zinc-950 transition hover:bg-emerald-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/40"
+                            >
+                              <CalendarDays className="size-5" aria-hidden="true" />
+                              Alterar marcação
+                            </button>
+                            <button
+                              type="button"
+                              disabled={actionId === item.id}
+                              onClick={() => setDetails(item)}
+                              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border-2 border-white/20 px-4 text-base font-bold text-white transition hover:bg-white/10 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200/40"
+                            >
+                              <Eye className="size-5" aria-hidden="true" />
+                              Ver detalhes
+                            </button>
                           </div>
-                          <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2.5 text-base text-zinc-300">
-                            <Clock3 className="size-4 shrink-0 text-emerald-400" />
-                            <span className="truncate">
-                              {item.durationMinutes} min ·{' '}
-                              {item.professionalName || 'Qualquer barbeiro'}
-                            </span>
-                          </div>
-                          {item.barbershopAddress && (
-                            <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2.5 text-base text-zinc-300">
-                              <MapPin className="size-4 shrink-0 text-emerald-400" />
-                              <span className="truncate">
-                                {item.barbershopAddress}
-                              </span>
-                            </div>
-                          )}
+                        </article>
+                      ))}
+                    </div>
+                  )
+                ) : past.length === 0 ? (
+                  <div className="mt-5 rounded-2xl border-2 border-dashed border-sky-200/25 bg-sky-200/[0.04] px-5 py-10 text-center">
+                    <History className="mx-auto size-10 text-sky-100" aria-hidden="true" />
+                    <h4 className="mt-3 text-xl font-bold text-white">Ainda não tens visitas anteriores</h4>
+                    <p className="mt-2 text-base text-zinc-300">As marcações concluídas ou canceladas vão aparecer aqui.</p>
+                  </div>
+                ) : (
+                  <div className="mt-5 grid gap-3">
+                    {past.map((item) => (
+                      <article key={item.id} className="flex flex-col gap-3 rounded-2xl border border-sky-200/20 bg-zinc-950/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="min-w-0">
+                          <p className="text-base font-bold text-white">{item.serviceName}</p>
+                          <p className="mt-1 text-base text-zinc-300">{item.barbershopName} · {formatShortDate(item.dateHour)}</p>
                         </div>
-                        <div className="mt-5 flex flex-col gap-2 border-t border-white/5 pt-4 sm:flex-row sm:justify-end">
+                        <div className="flex items-center justify-between gap-3 sm:justify-end">
+                          <span className={`rounded-full border px-3 py-1 text-sm font-bold ${statusTone(item.status)}`}>{statusLabel(item.status)}</span>
                           <button
-                            disabled={actionId === item.id}
+                            type="button"
                             onClick={() => setDetails(item)}
-                            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 text-base font-semibold text-zinc-200 hover:bg-white/[0.07] disabled:opacity-50"
+                            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-white/20 px-4 text-base font-bold text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200/40"
                           >
-                            <Eye className="size-4" /> Ver detalhes
-                          </button>
-                          <button
-                            disabled={actionId === item.id}
-                            onClick={() => openReschedule(item)}
-                            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-white px-4 text-base font-semibold text-zinc-950 hover:bg-zinc-200 disabled:opacity-50"
-                          >
-                            Reagendar
-                          </button>
-                          <button
-                            disabled={actionId === item.id}
-                            onClick={() => void cancel(item.id)}
-                            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-red-500/20 bg-red-500/[0.05] px-4 text-base font-medium text-red-300 hover:bg-red-500/10 disabled:opacity-50"
-                          >
-                            Cancelar
+                            <Eye className="size-5" aria-hidden="true" />
+                            Detalhes
                           </button>
                         </div>
                       </article>
                     ))}
                   </div>
                 )}
-              </section>
+              </div>
+            </section>
 
-              <aside className="space-y-4 lg:sticky lg:top-28">
-                <LoyaltySummary />
-              </aside>
-            </div>
+            <section className="space-y-3" aria-label="Preferências e ferramentas">
+              <h3 className="text-xl font-bold text-white">Mais opções</h3>
+              <details className="overflow-hidden rounded-2xl border border-sky-200/25 bg-sky-200/[0.04]">
+                <summary className="flex min-h-16 cursor-pointer items-center gap-3 px-4 py-3 text-left text-base font-bold text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200/40">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-sky-200/10 text-sky-100">
+                    <Bell className="size-5" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block">Lembretes e calendário</span>
+                    <span className="mt-1 block text-sm font-normal text-zinc-300">Notificações, instalação no telemóvel e sincronização.</span>
+                  </span>
+                  <ChevronDown className="size-5 shrink-0 text-sky-100" aria-hidden="true" />
+                </summary>
+                <div className="border-t border-sky-200/15 p-3 sm:p-4">
+                  <CustomerExperiencePanel />
+                </div>
+              </details>
+              <details className="overflow-hidden rounded-2xl border border-violet-200/25 bg-violet-200/[0.04]">
+                <summary className="flex min-h-16 cursor-pointer items-center gap-3 px-4 py-3 text-left text-base font-bold text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-200/40">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-violet-200/10 text-violet-100">
+                    <ShieldCheck className="size-5" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block">A tua conta e segurança</span>
+                    <span className="mt-1 block text-sm font-normal text-zinc-300">Email associado e opções de segurança.</span>
+                  </span>
+                  <ChevronDown className="size-5 shrink-0 text-violet-100" aria-hidden="true" />
+                </summary>
+                <div className="border-t border-violet-200/15 p-4">
+                  <p className="mb-3 break-all text-base text-zinc-200">{sessionEmail}</p>
+                  <AccountSecuritySettings
+                    locale="pt"
+                    emailConfirmationNextPath="/my-bookings"
+                    onSecurityChanged={async () => {
+                      const revoke = await fetch('/api/customer-portal/security/revoke-sessions', { method: 'POST', cache: 'no-store' });
+                      const revokeData = await revoke.json().catch(() => ({}));
+                      if (!revoke.ok) throw new Error(revokeData.error || 'Não foi possível terminar as outras sessões.');
+                      const session = await fetch('/api/customer-portal/session', { method: 'POST', cache: 'no-store' });
+                      const sessionData = await session.json().catch(() => ({}));
+                      if (!session.ok) throw new Error(sessionData.error || 'Não foi possível renovar a sessão do portal.');
+                      await load({ showLoading: false, silent: true });
+                    }}
+                  />
+                </div>
+              </details>
+            </section>
 
-            {past.length > 0 && (
-              <section>
-                <div className="border-b border-white/10 pb-4">
-                  <p className="text-base font-semibold uppercase tracking-[0.2em] text-zinc-300">
-                    Histórico
-                  </p>
-                  <h2 className="mt-1 text-3xl font-semibold">
-                    Marcações anteriores
-                  </h2>
-                </div>
-                <div className="mt-3 grid gap-2">
-                  {past.map((item) => (
-                    <article
-                      key={item.id}
-                      className={`glassmorphism flex flex-col gap-3 rounded-2xl border px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${statusCardTone(item.status)}`}
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-base font-semibold text-zinc-100">
-                          {item.serviceName} · {item.barbershopName}
-                        </p>
-                        <p className="mt-1 text-base text-zinc-300">
-                          {formatShortDate(item.dateHour)}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
-                        <span className={`rounded-full border px-2.5 py-1 text-base font-semibold ${statusTone(item.status)}`}>
-                          {statusLabel(item.status)}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setDetails(item)}
-                          aria-label={`Ver detalhes da marcação ${item.serviceName} de ${formatShortDate(item.dateHour)}`}
-                          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/20 bg-zinc-950/60 px-3 text-base font-semibold text-white transition hover:border-white/40 hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
-                        >
-                          <Eye className="size-4" aria-hidden="true" />
-                          Detalhes
-                        </button>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </section>
-            )}
-          </section>
+            <LoyaltySummary />
+            <div className="flex justify-center pt-2">
+              <button
+                type="button"
+                onClick={logout}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/15 px-5 text-base font-semibold text-zinc-300 transition hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/20"
+              >
+                <LogOut className="size-5" aria-hidden="true" />
+                Terminar sessão
+              </button>
+            </div>          </section>
         )}
       </main>
 
