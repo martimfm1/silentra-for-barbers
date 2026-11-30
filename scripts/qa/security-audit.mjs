@@ -754,10 +754,10 @@ const routeSecurityChecks = [
   {
     file: 'services/billing/api-guard.ts',
     markers: [
-      'supabase.auth.mfa.getAuthenticatorAssuranceLevel()',
-      "code: 'MFA_REQUIRED'",
+      'getCurrentUser(request)',
+      'if (!user)',
     ],
-    label: 'Plan feature API guard requires MFA assurance',
+    label: 'Plan feature API guard uses the shared MFA-aware identity resolver',
   },
   {
     file: 'lib/internal/platform-admin.ts',
@@ -823,6 +823,47 @@ const routeSecurityChecks = [
     label: 'RLS enforces AAL2 for verified MFA factors only and preserves existing access for other users',
   },
   {
+    file: 'app/api/stripe/update-plan/route.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'BillingService.assertBillingOwner(user.id)',
+    ],
+    label: 'Stripe plan mutation requires MFA-aware identity and billing ownership',
+  },
+  {
+    file: 'app/api/billing/manual-checkout/route.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'assertSameOrigin(request)',
+    ],
+    label: 'Manual checkout requires MFA-aware identity and same-origin validation',
+  },
+  {
+    file: 'app/api/team/members/route.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'supabase.rpc(\'update_barbershop_member\'',
+      'supabase.rpc(\'remove_barbershop_member\'',
+    ],
+    label: 'Team role and membership mutations require MFA-aware identity',
+  },
+  {
+    file: 'app/api/barbershops/public-profile/route.ts',
+    markers: [
+      'getCurrentUser(request)',
+      'BarbershopStripeService.getTenantContext(user.id)',
+    ],
+    label: 'Barbershop public profile management requires MFA-aware owner identity',
+  },
+  {
+    file: 'app/api/dashboard/custom-website/route.ts',
+    markers: [
+      'getOwnerContext(request)',
+      'getCurrentUser(request)',
+    ],
+    label: 'Custom website management requires MFA-aware owner identity',
+  },
+  {
     file: 'lib/security/public-rate-limit.ts',
     markers: ['isIP(real)', 'filter((value) => isIP(value))', '.at(-1)'],
     label: 'Spoof-resistant client IP rate limiting',
@@ -868,6 +909,24 @@ const routeSecurityChecks = [
     label: 'Public SECURITY DEFINER RPC privilege hardening',
   },
 ];
+
+const mfaRlsMigration = execFileSync(
+  'git',
+  ['show', 'HEAD:supabase/migrations/20261129234000_enforce_mfa_assurance_for_authenticated_rls.sql'],
+  { encoding: 'utf8' },
+);
+const protectedTableList =
+  mfaRlsMigration.match(/protected_tables text\\[\\] := ARRAY\\[([\\s\\S]*?)\\];/)?.[1] ?? '';
+for (const publicTable of ['reviews', 'services', 'shops']) {
+  if (new RegExp(`['"]${publicTable}['"]`).test(protectedTableList)) {
+    findings.push(`MFA RLS must not block anonymous public discovery: ${publicTable}`);
+  }
+}
+if (!protectedTableList.includes("'automation_rules'") ||
+    !protectedTableList.includes("'loyalty_accounts'") ||
+    !protectedTableList.includes("'marketplace_orders'")) {
+  findings.push('MFA RLS must cover the remaining private tenant tables');
+}
 
 for (const check of routeSecurityChecks) {
   const source = execFileSync('git', ['show', `HEAD:${check.file}`], {
