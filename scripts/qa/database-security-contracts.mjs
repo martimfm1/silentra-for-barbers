@@ -53,9 +53,9 @@ assert.ok(
 );
 assert.ok(
   professionalsTablePrivileges.includes(
-    'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.professionals TO authenticated',
+    'GRANT SELECT ON TABLE public.professionals TO authenticated',
   ),
-  'Authenticated dashboard operations must reach the existing tenant-scoped professional RLS policies.',
+  'Authenticated dashboard reads must be subject to the existing tenant-scoped professional RLS policies.',
 );
 assert.ok(
   professionalsTablePrivileges.includes(
