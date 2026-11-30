@@ -483,7 +483,7 @@ export function MyBookingsPage({
           <div className="min-w-0 max-w-3xl">
             <Link
               href="/barbershops"
-              className="text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-500 hover:text-zinc-300"
+              className="text-base font-semibold uppercase tracking-[0.22em] text-zinc-300 hover:text-zinc-300"
             >
               Explorar barbearias
             </Link>
@@ -492,17 +492,16 @@ export function MyBookingsPage({
               tabIndex={-1}
               className="mt-3 max-w-2xl text-[2.25rem] font-semibold leading-[0.98] tracking-[-0.055em] outline-none focus-visible:ring-2 focus-visible:ring-white/30 sm:text-5xl"
             >
-              As tuas marcações, num só lugar.
+              As suas marcações, num só lugar.
             </h1>
-            <p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-400 sm:text-base">
-              Consulta as tuas próximas visitas, vê os detalhes e gere as tuas
-              marcações com acesso seguro por email.
+            <p className="mt-4 max-w-2xl text-base leading-6 text-zinc-300 sm:text-base">
+              Aqui pode consultar as próximas visitas, alterar uma marcação ou ver o histórico. É simples e seguro.
             </p>
           </div>
           {sessionEmail && (
             <button
               onClick={logout}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-white/10 bg-white/[0.03] px-4 text-sm text-zinc-300 hover:bg-white/[0.06] sm:self-auto"
+              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-white/10 bg-white/[0.03] px-4 text-base text-zinc-300 hover:bg-white/[0.06] sm:self-auto"
             >
               <LogOut className="size-4" /> Sair
             </button>
@@ -511,17 +510,17 @@ export function MyBookingsPage({
 
         {sessionEmail && (
           <details className="mb-6 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025]">
-            <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-zinc-200">
+            <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 py-3 text-base font-semibold text-zinc-200">
               <span className="inline-flex items-center gap-2">
                 <ShieldCheck className="size-4 text-emerald-200" />
                 Conta e segurança
               </span>
-              <span className="text-xs font-normal text-zinc-500">Acesso por email</span>
+              <span className="text-base font-normal text-zinc-300">Acesso por email</span>
             </summary>
             <div className="space-y-3 border-t border-white/[0.07] px-4 py-4">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">Email associado</p>
-                <p className="mt-1 break-all text-sm text-zinc-200">{sessionEmail}</p>
+                <p className="text-base font-semibold uppercase tracking-[0.16em] text-zinc-300">Email associado</p>
+                <p className="mt-1 break-all text-base text-zinc-200">{sessionEmail}</p>
               </div>
               <AccountSecuritySettings
                 locale="pt"
@@ -552,17 +551,17 @@ export function MyBookingsPage({
             className="glassmorphism rounded-[2rem] border border-rose-400/15 bg-rose-400/[0.035] p-6 sm:p-8"
             role="alert"
           >
-            <p className="text-sm font-semibold text-zinc-100">
+            <p className="text-base font-semibold text-zinc-100">
               Não foi possível verificar a tua sessão.
             </p>
-            <p className="mt-2 text-sm leading-6 text-zinc-400">
+            <p className="mt-2 text-base leading-6 text-zinc-300">
               {loadError}. Tenta novamente antes de introduzires os teus dados.
             </p>
             <button
               type="button"
               onClick={() => void load({ showLoading: false })}
               disabled={refreshing}
-              className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-zinc-950 disabled:opacity-50"
+              className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-4 text-base font-semibold text-zinc-950 disabled:opacity-50"
             >
               <RefreshCw className={`size-4 ${refreshing ? 'animate-spin' : ''}`} />
               Tentar novamente
@@ -570,25 +569,25 @@ export function MyBookingsPage({
           </section>
         ) : !sessionEmail ? (
           <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_0.58fr]">
-            <div className="glassmorphism rounded-[2rem] border border-white/10 p-5 shadow-[0_30px_90px_rgba(0,0,0,0.25)] sm:p-8">
+            <div className="rounded-3xl border border-white/15 bg-zinc-900 p-6 shadow-xl sm:p-9">
               {step === 'email' ? (
                 <form onSubmit={requestCode} className="space-y-5">
                   <div className="flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03]">
                     <Mail className="size-5 text-emerald-200" />
                   </div>
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                    <p className="text-base font-semibold uppercase tracking-[0.2em] text-zinc-300">
                       Passo 1
                     </p>
-                    <h2 className="mt-2 text-xl font-semibold">
+                    <h2 className="mt-2 text-3xl font-semibold">
                       Introduz o teu email
                     </h2>
-                    <p className="mt-1 text-sm leading-6 text-zinc-400">
+                    <p className="mt-1 text-base leading-6 text-zinc-300">
                       Usa o mesmo email que usaste numa marcação.
                     </p>
                   </div>
                   <label className="block">
-                    <span className="sr-only">Email</span>
+                    <span className="mb-2 block text-base font-semibold text-zinc-100">Endereço de email</span>
                     <input
                       required
                       autoComplete="email"
@@ -596,12 +595,12 @@ export function MyBookingsPage({
                       value={email}
                       onChange={(event) => setEmail(event.target.value)}
                       placeholder="nome@email.com"
-                      className="h-12 w-full rounded-xl border border-white/10 bg-white/[0.025] px-4 placeholder:text-zinc-600 outline-none focus:border-white/30"
+                      className="h-12 w-full rounded-xl border border-white/10 bg-white/[0.025] px-4 placeholder:text-zinc-400 outline-none focus:border-white/30"
                     />
                   </label>
                   <button
                     disabled={loading}
-                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200 disabled:opacity-40"
+                    className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-emerald-200 px-5 text-lg font-bold text-zinc-950 transition hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/40 disabled:opacity-50"
                   >
                     {loading ? 'A enviar…' : 'Enviar código'}
                     <ArrowRight className="size-4" />
@@ -613,19 +612,19 @@ export function MyBookingsPage({
                     <ShieldCheck className="size-5 text-emerald-300" />
                   </div>
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                    <p className="text-base font-semibold uppercase tracking-[0.2em] text-zinc-300">
                       Passo 2
                     </p>
-                    <h2 className="mt-2 text-xl font-semibold">
+                    <h2 className="mt-2 text-3xl font-semibold">
                       Confirma o teu email
                     </h2>
-                    <p className="mt-1 text-sm leading-6 text-zinc-400">
+                    <p className="mt-1 text-base leading-6 text-zinc-300">
                       Se o endereço corresponder a uma conta elegível, vais receber um código em{' '}
                       <span className="text-zinc-200">{email}</span>. Verifica também o spam.
                     </p>
                   </div>
                   <label className="block">
-                    <span className="sr-only">Código de confirmação</span>
+                    <span className="mb-2 block text-base font-semibold text-zinc-100">Código de confirmação</span>
                     <input
                       required
                       autoFocus
@@ -639,12 +638,12 @@ export function MyBookingsPage({
                         )
                       }
                       placeholder="00000000"
-                      className="h-16 w-full rounded-xl border border-white/10 bg-white/[0.025] px-4 text-center text-3xl tracking-[0.3em] outline-none focus:border-white/30"
+                      className="h-16 w-full rounded-xl border-2 border-white/20 bg-zinc-900 px-4 text-center text-3xl tracking-[0.3em] text-white outline-none focus:border-emerald-300 focus:ring-4 focus:ring-emerald-300/20"
                     />
                   </label>
                   <button
                     disabled={loading || code.length < 6}
-                    className="min-h-12 w-full rounded-xl bg-white px-4 text-sm font-semibold text-zinc-950 disabled:opacity-40"
+                    className="min-h-14 w-full rounded-xl bg-emerald-200 px-5 text-lg font-bold text-zinc-950 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/40 disabled:opacity-50"
                   >
                     {loading ? 'A confirmar…' : 'Confirmar email'}
                   </button>
@@ -652,7 +651,7 @@ export function MyBookingsPage({
                     type="button"
                     onClick={() => void requestCode()}
                     disabled={loading}
-                    className="w-full text-sm text-zinc-400 hover:text-zinc-200 disabled:opacity-50"
+                    className="w-full text-base text-zinc-300 hover:text-zinc-200 disabled:opacity-50"
                   >
                     {loading ? 'A enviar…' : 'Não recebeste o código? Reenviar'}
                   </button>
@@ -662,15 +661,15 @@ export function MyBookingsPage({
                       setStep('email');
                       setCode('');
                     }}
-                    className="w-full text-sm text-zinc-500 hover:text-zinc-300"
+                    className="w-full text-base text-zinc-300 hover:text-zinc-300"
                   >
                     Usar outro email
                   </button>
                 </form>
               )}
             </div>
-            <aside className="glassmorphism rounded-[2rem] border border-white/10 p-5 sm:p-8">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
+            <aside className="rounded-3xl border border-white/15 bg-zinc-900 p-6 sm:p-9">
+              <p className="text-base font-semibold uppercase tracking-[0.2em] text-zinc-300">
                 Como funciona
               </p>
               <div className="mt-6 space-y-5">
@@ -680,16 +679,15 @@ export function MyBookingsPage({
                   'Vê e gere as tuas marcações.',
                 ].map((text, index) => (
                   <div key={text} className="flex gap-3">
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-semibold">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-base font-semibold">
                       {index + 1}
                     </span>
-                    <p className="text-sm leading-6 text-zinc-400">{text}</p>
+                    <p className="text-base leading-6 text-zinc-300">{text}</p>
                   </div>
                 ))}
               </div>
-              <div className="mt-7 rounded-2xl border border-white/10 bg-black/20 p-4 text-xs leading-5 text-zinc-500">
-                Não precisas de criar uma conta. O email serve apenas para
-                confirmar o teu acesso.
+              <div className="mt-7 rounded-2xl border border-white/10 bg-black/20 p-4 text-base leading-5 text-zinc-300">
+                Não precisa de criar uma conta. Basta indicar o email que utilizou quando fez a marcação.
               </div>
             </aside>
           </section>
@@ -697,10 +695,10 @@ export function MyBookingsPage({
           <section className="space-y-6">
             <div className="glassmorphism flex flex-col gap-3 rounded-2xl border border-white/10 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
+                <p className="text-base font-semibold uppercase tracking-[0.2em] text-emerald-300">
                   Área do cliente
                 </p>
-                <p className="mt-1 truncate text-sm text-zinc-200">
+                <p className="mt-1 truncate text-base text-zinc-200">
                   {sessionEmail}
                 </p>
               </div>
@@ -708,7 +706,7 @@ export function MyBookingsPage({
                 type="button"
                 onClick={() => void load({ showLoading: false })}
                 disabled={refreshing}
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 px-3 text-xs text-zinc-300 hover:bg-white/5 disabled:opacity-50"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 px-3 text-base text-zinc-300 hover:bg-white/5 disabled:opacity-50"
               >
                 <RefreshCw className={`size-3.5 ${refreshing ? 'animate-spin' : ''}`} />
                 {refreshing ? 'A atualizar…' : 'Atualizar'}
@@ -722,14 +720,14 @@ export function MyBookingsPage({
                 className="mb-5 flex flex-col gap-3 rounded-2xl border border-amber-400/15 bg-amber-400/[0.045] p-4 sm:flex-row sm:items-center sm:justify-between"
                 role="status"
               >
-                <p className="text-sm leading-6 text-amber-100/90">
+                <p className="text-base leading-6 text-amber-100/90">
                   Não foi possível atualizar todas as marcações. Os últimos dados carregados continuam visíveis.
                 </p>
                 <button
                   type="button"
                   onClick={() => void load({ showLoading: false })}
                   disabled={refreshing}
-                  className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-amber-300/20 px-3 text-xs font-semibold text-amber-100 disabled:opacity-50"
+                  className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl border border-amber-300/20 px-3 text-base font-semibold text-amber-100 disabled:opacity-50"
                 >
                   <RefreshCw className={`size-3.5 ${refreshing ? 'animate-spin' : ''}`} />
                   Tentar novamente
@@ -741,37 +739,37 @@ export function MyBookingsPage({
               <section className="min-w-0">
                 <div className="mb-4 flex items-end justify-between gap-4 border-b border-white/10 pb-4">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                    <p className="text-base font-semibold uppercase tracking-[0.2em] text-zinc-300">
                       Agenda
                     </p>
-                    <h2 className="mt-1 text-2xl font-semibold tracking-tight">
+                    <h2 className="mt-1 text-3xl font-semibold tracking-tight">
                       Próximas marcações
                     </h2>
                   </div>
                   {!loading && upcoming.length > 0 && (
-                    <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-zinc-300">
+                    <span className="rounded-full bg-white/10 px-2.5 py-1 text-base font-semibold text-zinc-300">
                       {upcoming.length}
                     </span>
                   )}
                 </div>
                 {loading ? (
-                  <div className="glassmorphism flex h-40 items-center justify-center rounded-3xl border border-white/10 text-sm text-zinc-500">
+                  <div className="glassmorphism flex h-40 items-center justify-center rounded-3xl border border-white/10 text-base text-zinc-300">
                     A carregar…
                   </div>
                 ) : upcoming.length === 0 ? (
                   <div className="glassmorphism flex flex-col items-center justify-center rounded-3xl border border-dashed border-white/15 p-10 text-center sm:p-14">
-                    <div className="flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-zinc-400">
+                    <div className="flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-zinc-300">
                       <Calendar className="size-6" />
                     </div>
                     <h3 className="mt-4 text-base font-semibold">
                       Não tens próximas marcações
                     </h3>
-                    <p className="mt-1 max-w-sm text-sm leading-relaxed text-zinc-400">
-                      Explora as barbearias disponíveis e faz uma nova marcação.
+                    <p className="mt-1 max-w-sm text-base leading-relaxed text-zinc-300">
+                      Quando quiser, pode escolher uma barbearia e marcar a próxima visita.
                     </p>
                     <Link
                       href="/barbershops"
-                      className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-zinc-950"
+                      className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-base font-semibold text-zinc-950"
                     >
                       Explorar barbearias
                       <ArrowRight className="size-4" />
@@ -786,31 +784,31 @@ export function MyBookingsPage({
                       >
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                            <p className="truncate text-base font-semibold uppercase tracking-wider text-zinc-300">
                               {item.barbershopName}
                             </p>
-                            <h3 className="mt-1 text-lg font-semibold text-white">
+                            <h3 className="mt-1 text-3xl font-semibold text-white">
                               {item.serviceName}
                             </h3>
                           </div>
-                          <span className={`w-fit shrink-0 rounded-full border px-3 py-1 text-xs font-medium ${statusTone(item.status)}`}>
+                          <span className={`w-fit shrink-0 rounded-full border px-3 py-1 text-base font-medium ${statusTone(item.status)}`}>
                             {statusLabel(item.status)}
                           </span>
                         </div>
                         <div className="mt-3 flex items-start gap-2 rounded-xl border border-white/8 bg-white/[0.02] px-3 py-2.5">
-                          <Info className="mt-0.5 size-4 shrink-0 text-zinc-500" aria-hidden="true" />
-                          <p className="text-xs leading-5 text-zinc-400">
+                          <Info className="mt-0.5 size-4 shrink-0 text-zinc-300" aria-hidden="true" />
+                          <p className="text-base leading-5 text-zinc-300">
                             {statusDescription(item.status)}
                           </p>
                         </div>
                         <div className="mt-4 grid gap-2 sm:grid-cols-3">
-                          <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2.5 text-xs text-zinc-300">
+                          <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2.5 text-base text-zinc-300">
                             <CalendarDays className="size-4 shrink-0 text-emerald-400" />
                             <span className="truncate">
                               {formatShortDate(item.dateHour)}
                             </span>
                           </div>
-                          <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2.5 text-xs text-zinc-300">
+                          <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2.5 text-base text-zinc-300">
                             <Clock3 className="size-4 shrink-0 text-emerald-400" />
                             <span className="truncate">
                               {item.durationMinutes} min ·{' '}
@@ -818,7 +816,7 @@ export function MyBookingsPage({
                             </span>
                           </div>
                           {item.barbershopAddress && (
-                            <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2.5 text-xs text-zinc-300">
+                            <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2.5 text-base text-zinc-300">
                               <MapPin className="size-4 shrink-0 text-emerald-400" />
                               <span className="truncate">
                                 {item.barbershopAddress}
@@ -830,21 +828,21 @@ export function MyBookingsPage({
                           <button
                             disabled={actionId === item.id}
                             onClick={() => setDetails(item)}
-                            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 text-xs font-semibold text-zinc-200 hover:bg-white/[0.07] disabled:opacity-50"
+                            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 text-base font-semibold text-zinc-200 hover:bg-white/[0.07] disabled:opacity-50"
                           >
                             <Eye className="size-4" /> Ver detalhes
                           </button>
                           <button
                             disabled={actionId === item.id}
                             onClick={() => openReschedule(item)}
-                            className="inline-flex min-h-10 items-center justify-center rounded-xl bg-white px-4 text-xs font-semibold text-zinc-950 hover:bg-zinc-200 disabled:opacity-50"
+                            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-white px-4 text-base font-semibold text-zinc-950 hover:bg-zinc-200 disabled:opacity-50"
                           >
                             Reagendar
                           </button>
                           <button
                             disabled={actionId === item.id}
                             onClick={() => void cancel(item.id)}
-                            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-red-500/20 bg-red-500/[0.05] px-4 text-xs font-medium text-red-300 hover:bg-red-500/10 disabled:opacity-50"
+                            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-red-500/20 bg-red-500/[0.05] px-4 text-base font-medium text-red-300 hover:bg-red-500/10 disabled:opacity-50"
                           >
                             Cancelar
                           </button>
@@ -863,10 +861,10 @@ export function MyBookingsPage({
             {past.length > 0 && (
               <section>
                 <div className="border-b border-white/10 pb-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                  <p className="text-base font-semibold uppercase tracking-[0.2em] text-zinc-300">
                     Histórico
                   </p>
-                  <h2 className="mt-1 text-xl font-semibold">
+                  <h2 className="mt-1 text-3xl font-semibold">
                     Marcações anteriores
                   </h2>
                 </div>
@@ -877,22 +875,22 @@ export function MyBookingsPage({
                       className={`glassmorphism flex flex-col gap-3 rounded-2xl border px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${statusCardTone(item.status)}`}
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-zinc-100">
+                        <p className="truncate text-base font-semibold text-zinc-100">
                           {item.serviceName} · {item.barbershopName}
                         </p>
-                        <p className="mt-1 text-xs text-zinc-300">
+                        <p className="mt-1 text-base text-zinc-300">
                           {formatShortDate(item.dateHour)}
                         </p>
                       </div>
                       <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
-                        <span className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${statusTone(item.status)}`}>
+                        <span className={`rounded-full border px-2.5 py-1 text-base font-semibold ${statusTone(item.status)}`}>
                           {statusLabel(item.status)}
                         </span>
                         <button
                           type="button"
                           onClick={() => setDetails(item)}
                           aria-label={`Ver detalhes da marcação ${item.serviceName} de ${formatShortDate(item.dateHour)}`}
-                          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/20 bg-zinc-950/60 px-3 text-xs font-semibold text-white transition hover:border-white/40 hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/20 bg-zinc-950/60 px-3 text-base font-semibold text-white transition hover:border-white/40 hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
                         >
                           <Eye className="size-4" aria-hidden="true" />
                           Detalhes
@@ -919,16 +917,16 @@ export function MyBookingsPage({
           <div className="glassmorphism max-h-[82dvh] w-full overflow-y-auto rounded-t-[1.75rem] border border-white/10 bg-zinc-950/95 p-5 shadow-2xl sm:max-w-lg sm:rounded-[1.75rem] sm:p-7">
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
+                <p className="text-base font-semibold uppercase tracking-[0.2em] text-emerald-300">
                   Detalhes da marcação
                 </p>
                 <h2
                   id="customer-appointment-details"
-                  className="mt-2 text-xl font-semibold"
+                  className="mt-2 text-3xl font-semibold"
                 >
                   {details.serviceName}
                 </h2>
-                <p className="mt-1 text-sm text-zinc-500">
+                <p className="mt-1 text-base text-zinc-300">
                   {details.barbershopName}
                 </p>
               </div>
@@ -936,67 +934,67 @@ export function MyBookingsPage({
                 type="button"
                 onClick={() => setDetails(null)}
                 aria-label="Fechar detalhes"
-                className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 text-zinc-400 hover:bg-white/5"
+                className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 text-zinc-300 hover:bg-white/5"
               >
                 <X className="size-5" aria-hidden="true" />
               </button>
             </div>
             <div className="mt-6 grid gap-2.5">
               <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-                <p className="text-xs text-zinc-500">Data e hora</p>
-                <p className="mt-1 text-sm font-medium text-zinc-100">
+                <p className="text-base text-zinc-300">Data e hora</p>
+                <p className="mt-1 text-base font-medium text-zinc-100">
                   {formatDate(details.dateHour)}
                 </p>
               </div>
               <div className="grid gap-2.5 sm:grid-cols-3">
                 <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-                  <p className="text-xs text-zinc-500">Duração</p>
-                  <p className="mt-1 text-sm font-medium text-zinc-100">
+                  <p className="text-base text-zinc-300">Duração</p>
+                  <p className="mt-1 text-base font-medium text-zinc-100">
                     {details.durationMinutes} minutos
                   </p>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-                  <p className="text-xs text-zinc-500">Preço</p>
-                  <p className="mt-1 text-sm font-medium text-zinc-100">
+                  <p className="text-base text-zinc-300">Preço</p>
+                  <p className="mt-1 text-base font-medium text-zinc-100">
                     {details.servicePrice.toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' })}
                   </p>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-                  <p className="text-xs text-zinc-500">Barbeiro</p>
-                  <p className="mt-1 text-sm font-medium text-zinc-100">
+                  <p className="text-base text-zinc-300">Barbeiro</p>
+                  <p className="mt-1 text-base font-medium text-zinc-100">
                     {details.professionalName || 'Qualquer barbeiro'}
                   </p>
                 </div>
               </div>
               {details.barbershopAddress && (
                 <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-                  <p className="text-xs text-zinc-500">Morada</p>
-                  <p className="mt-1 text-sm font-medium text-zinc-100">
+                  <p className="text-base text-zinc-300">Morada</p>
+                  <p className="mt-1 text-base font-medium text-zinc-100">
                     {details.barbershopAddress}
                   </p>
                 </div>
               )}
               <div className={`rounded-2xl border-2 p-4 ${statusTone(details.status)}`}>
-                <p className="text-xs font-medium opacity-80">Estado da marcação</p>
-                <p className="mt-1 text-sm font-semibold">
+                <p className="text-base font-medium opacity-80">Estado da marcação</p>
+                <p className="mt-1 text-base font-semibold">
                   {statusLabel(details.status)}
                 </p>
-                <p className="mt-2 text-xs leading-5 opacity-80">
+                <p className="mt-2 text-base leading-5 opacity-80">
                   {statusDescription(details.status)}
                 </p>
               </div>
               {details.status === 'cancelled' && details.cancellationReason ? (
                 <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-                  <p className="text-xs text-zinc-500">Motivo do cancelamento</p>
-                  <p className="mt-1 text-sm leading-6 text-zinc-200">
+                  <p className="text-base text-zinc-300">Motivo do cancelamento</p>
+                  <p className="mt-1 text-base leading-6 text-zinc-200">
                     {details.cancellationReason}
                   </p>
                 </div>
               ) : null}
               {details.status === 'cancelled' && details.cancelledAt ? (
                 <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-                  <p className="text-xs text-zinc-500">Cancelada em</p>
-                  <p className="mt-1 text-sm text-zinc-200">
+                  <p className="text-base text-zinc-300">Cancelada em</p>
+                  <p className="mt-1 text-base text-zinc-200">
                     {formatDate(details.cancelledAt)}
                   </p>
                 </div>
@@ -1009,14 +1007,14 @@ export function MyBookingsPage({
                     <button
                       onClick={() => void cancel(details.id)}
                       disabled={actionId === details.id}
-                      className="min-h-11 rounded-xl border border-red-500/20 bg-red-500/[0.05] px-4 text-sm text-red-300 disabled:opacity-50"
+                      className="min-h-12 rounded-xl border border-red-500/20 bg-red-500/[0.05] px-4 text-base text-red-300 disabled:opacity-50"
                     >
                       Cancelar
                     </button>
                     <button
                       onClick={() => openReschedule(details)}
                       disabled={actionId === details.id}
-                      className="min-h-11 rounded-xl bg-white px-4 text-sm font-semibold text-zinc-950 disabled:opacity-50"
+                      className="min-h-12 rounded-xl bg-white px-4 text-base font-semibold text-zinc-950 disabled:opacity-50"
                     >
                       Reagendar
                     </button>
@@ -1047,17 +1045,17 @@ export function MyBookingsPage({
               <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20 md:hidden" />
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-emerald-300/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-100">
+                  <p className="inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-emerald-300/10 px-3 py-1 text-base font-bold uppercase tracking-[0.18em] text-emerald-100">
                     <CalendarDays className="size-3.5" aria-hidden="true" />
                     Reagendar marcação
                   </p>
                   <h2
                     id="customer-reschedule-title"
-                    className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl"
+                    className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-3xl"
                   >
                     Escolhe um novo horário
                   </h2>
-                  <p className="mt-1 text-sm leading-6 text-zinc-300">
+                  <p className="mt-1 text-base leading-6 text-zinc-300">
                     A disponibilidade é atualizada pela barbearia em tempo real.
                   </p>
                 </div>
@@ -1073,16 +1071,16 @@ export function MyBookingsPage({
 
               <div className="mt-5 grid gap-2 rounded-2xl border border-white/10 bg-black/20 p-3 sm:grid-cols-3">
                 <div className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Serviço</p>
-                  <p className="mt-1 truncate text-sm font-semibold text-white">{reschedule.serviceName}</p>
+                  <p className="text-base font-semibold uppercase tracking-wider text-zinc-300">Serviço</p>
+                  <p className="mt-1 truncate text-base font-semibold text-white">{reschedule.serviceName}</p>
                 </div>
                 <div className="min-w-0 border-t border-white/10 pt-2 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Barbearia</p>
-                  <p className="mt-1 truncate text-sm font-semibold text-white">{reschedule.barbershopName}</p>
+                  <p className="text-base font-semibold uppercase tracking-wider text-zinc-300">Barbearia</p>
+                  <p className="mt-1 truncate text-base font-semibold text-white">{reschedule.barbershopName}</p>
                 </div>
                 <div className="min-w-0 border-t border-white/10 pt-2 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Horário atual</p>
-                  <p className="mt-1 text-sm font-semibold text-emerald-100">{formatShortDate(reschedule.dateHour)}</p>
+                  <p className="text-base font-semibold uppercase tracking-wider text-zinc-300">Horário atual</p>
+                  <p className="mt-1 text-base font-semibold text-emerald-100">{formatShortDate(reschedule.dateHour)}</p>
                 </div>
               </div>
             </header>
@@ -1090,11 +1088,11 @@ export function MyBookingsPage({
             <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-7">
               <section className="mb-5 rounded-2xl border border-white/10 bg-white/[0.025] p-4">
                 <div className="mb-3">
-                  <h3 className="text-sm font-semibold text-white">Atualiza os detalhes da marcação</h3>
-                  <p className="mt-1 text-xs leading-5 text-zinc-400">Podes mudar o serviço e escolher outro barbeiro. Os horários serão recalculados para estas opções.</p>
+                  <h3 className="text-base font-semibold text-white">Atualiza os detalhes da marcação</h3>
+                  <p className="mt-1 text-base leading-5 text-zinc-300">Podes mudar o serviço e escolher outro barbeiro. Os horários serão recalculados para estas opções.</p>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="block min-w-0 text-xs font-semibold text-zinc-200">
+                  <label className="block min-w-0 text-base font-semibold text-zinc-200">
                     Serviço
                     <select
                       value={editServiceId}
@@ -1105,7 +1103,7 @@ export function MyBookingsPage({
                         setSelectedSlot(null);
                         void getAvailability(reschedule, date, nextServiceId, editProfessionalId);
                       }}
-                      className="mt-2 h-12 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm font-medium text-white outline-none focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/10 disabled:opacity-50"
+                      className="mt-2 h-12 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-900 px-3 text-base font-medium text-white outline-none focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/10 disabled:opacity-50"
                     >
                       {serviceOptions.map((service) => (
                         <option
@@ -1119,12 +1117,12 @@ export function MyBookingsPage({
                       ))}
                     </select>
                     {serviceOptions.find((service) => service.id === editServiceId) ? (
-                      <span className="mt-1.5 block text-[11px] font-normal text-zinc-500">
+                      <span className="mt-1.5 block text-base font-normal text-zinc-300">
                         {serviceOptions.find((service) => service.id === editServiceId)?.durationMinutes} min · {serviceOptions.find((service) => service.id === editServiceId)?.price.toFixed(2)} €
                       </span>
                     ) : null}
                   </label>
-                  <label className="block min-w-0 text-xs font-semibold text-zinc-200">
+                  <label className="block min-w-0 text-base font-semibold text-zinc-200">
                     Barbeiro
                     <select
                       value={editProfessionalId}
@@ -1135,7 +1133,7 @@ export function MyBookingsPage({
                         setSelectedSlot(null);
                         void getAvailability(reschedule, date, editServiceId, nextProfessionalId);
                       }}
-                      className="mt-2 h-12 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm font-medium text-white outline-none focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/10 disabled:opacity-50"
+                      className="mt-2 h-12 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-900 px-3 text-base font-medium text-white outline-none focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/10 disabled:opacity-50"
                     >
                       <option value="">Qualquer barbeiro</option>
                       {professionalOptions.map((professional) => (
@@ -1158,11 +1156,11 @@ export function MyBookingsPage({
                       <Calendar className="size-4" aria-hidden="true" />
                     </span>
                     <div>
-                      <h3 className="text-sm font-semibold text-white">1. Escolhe o dia</h3>
-                      <p className="text-xs text-zinc-400">Seleciona uma data disponível.</p>
+                      <h3 className="text-base font-semibold text-white">1. Escolhe o dia</h3>
+                      <p className="text-base text-zinc-300">Seleciona uma data disponível.</p>
                     </div>
                   </div>
-                  <label className="mt-4 block text-xs font-semibold text-zinc-200">
+                  <label className="mt-4 block text-base font-semibold text-zinc-200">
                     Nova data
                     <input
                       data-dialog-initial-focus
@@ -1178,12 +1176,12 @@ export function MyBookingsPage({
                         setAvailabilityError(null);
                         void getAvailability(reschedule, event.target.value);
                       }}
-                      className="mt-2 h-12 w-full rounded-xl border border-sky-200/30 bg-sky-200/[0.07] px-3 text-sm font-medium text-white outline-none transition focus:border-sky-200/70 focus:ring-2 focus:ring-sky-200/30"
+                      className="mt-2 h-12 w-full rounded-xl border border-sky-200/30 bg-sky-200/[0.07] px-3 text-base font-medium text-white outline-none transition focus:border-sky-200/70 focus:ring-2 focus:ring-sky-200/30"
                     />
                   </label>
                   <div className="mt-4 rounded-2xl border border-sky-200/15 bg-sky-200/[0.05] p-3">
-                    <p className="text-xs font-semibold text-sky-100">Dica</p>
-                    <p className="mt-1 text-xs leading-5 text-zinc-300">
+                    <p className="text-base font-semibold text-sky-100">Dica</p>
+                    <p className="mt-1 text-base leading-5 text-zinc-300">
                       Os horários apresentados respeitam os dias de folga e os bloqueios da barbearia.
                     </p>
                   </div>
@@ -1195,38 +1193,38 @@ export function MyBookingsPage({
                       <Clock3 className="size-4" aria-hidden="true" />
                     </span>
                     <div>
-                      <h3 className="text-sm font-semibold text-white">2. Escolhe o horário</h3>
-                      <p className="text-xs text-zinc-400">Toca num horário para o selecionar.</p>
+                      <h3 className="text-base font-semibold text-white">2. Escolhe o horário</h3>
+                      <p className="text-base text-zinc-300">Toca num horário para o selecionar.</p>
                     </div>
                   </div>
 
                   {availabilityLoading ? (
-                    <div className="mt-4 flex min-h-44 flex-col items-center justify-center rounded-2xl border border-white/10 bg-white/[0.025] text-sm text-zinc-300" role="status" aria-live="polite">
+                    <div className="mt-4 flex min-h-44 flex-col items-center justify-center rounded-2xl border border-white/10 bg-white/[0.025] text-base text-zinc-300" role="status" aria-live="polite">
                       <RefreshCw className="mb-3 size-5 animate-spin text-sky-200" aria-hidden="true" />
                       A procurar horários…
                     </div>
                   ) : availabilityError ? (
                     <div className="mt-4 rounded-2xl border border-rose-300/40 bg-rose-300/[0.09] p-4" role="alert">
-                      <p className="text-sm leading-6 text-rose-100">{availabilityError}</p>
+                      <p className="text-base leading-6 text-rose-100">{availabilityError}</p>
                       <button
                         type="button"
                         onClick={() => void getAvailability(reschedule, date)}
-                        className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-rose-200/40 px-3 text-xs font-semibold text-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-200"
+                        className="mt-3 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-rose-200/40 px-3 text-base font-semibold text-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-200"
                       >
                         <RefreshCw className="size-3.5" aria-hidden="true" />
                         Tentar novamente
                       </button>
                     </div>
                   ) : availability?.closedDay ? (
-                    <div className="mt-4 rounded-2xl border border-amber-300/40 bg-amber-300/[0.10] p-4 text-sm leading-6 text-amber-100" role="status">
+                    <div className="mt-4 rounded-2xl border border-amber-300/40 bg-amber-300/[0.10] p-4 text-base leading-6 text-amber-100" role="status">
                       <strong className="block">Barbearia fechada</strong>
                       Escolhe outro dia para veres horários disponíveis.
                     </div>
                   ) : availability && availability.availableSlots.length > 0 ? (
                     <div className="mt-4">
                       <div className="mb-3 flex items-center justify-between gap-2">
-                        <p className="text-xs font-semibold text-zinc-200">Horários disponíveis</p>
-                        <span className="rounded-full border border-emerald-300/30 bg-emerald-300/10 px-2.5 py-1 text-[10px] font-bold text-emerald-100">
+                        <p className="text-base font-semibold text-zinc-200">Horários disponíveis</p>
+                        <span className="rounded-full border border-emerald-300/30 bg-emerald-300/10 px-2.5 py-1 text-base font-bold text-emerald-100">
                           {availability.availableSlots.length} livres
                         </span>
                       </div>
@@ -1238,7 +1236,7 @@ export function MyBookingsPage({
                             disabled={actionId === reschedule.id}
                             aria-pressed={selectedSlot === slot}
                             onClick={() => setSelectedSlot(slot)}
-                            className={`min-h-12 rounded-xl border px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:cursor-not-allowed disabled:opacity-50 ${selectedSlot === slot ? 'border-emerald-200 bg-emerald-200 text-zinc-950 shadow-[0_0_0_2px_rgba(167,243,208,0.16)]' : 'border-white/15 bg-white/[0.045] text-zinc-100 hover:border-emerald-200/60 hover:bg-emerald-200/[0.09]'}`}
+                            className={`min-h-12 rounded-xl border px-3 text-base font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:cursor-not-allowed disabled:opacity-50 ${selectedSlot === slot ? 'border-emerald-200 bg-emerald-200 text-zinc-950 shadow-[0_0_0_2px_rgba(167,243,208,0.16)]' : 'border-white/15 bg-white/[0.045] text-zinc-100 hover:border-emerald-200/60 hover:bg-emerald-200/[0.09]'}`}
                           >
                             {slot}
                           </button>
@@ -1246,11 +1244,11 @@ export function MyBookingsPage({
                       </div>
                     </div>
                   ) : availability ? (
-                    <div className="mt-4 rounded-2xl border border-amber-300/25 bg-amber-300/[0.06] p-4 text-sm leading-6 text-amber-100" role="status">
+                    <div className="mt-4 rounded-2xl border border-amber-300/25 bg-amber-300/[0.06] p-4 text-base leading-6 text-amber-100" role="status">
                       Não há horários disponíveis nesta data. Escolhe outro dia.
                     </div>
                   ) : (
-                    <div className="mt-4 flex min-h-44 items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-4 text-center text-sm text-zinc-400">
+                    <div className="mt-4 flex min-h-44 items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-4 text-center text-base text-zinc-300">
                       Seleciona uma data para consultar a disponibilidade.
                     </div>
                   )}
@@ -1263,7 +1261,7 @@ export function MyBookingsPage({
                 <button
                   type="button"
                   onClick={() => setReschedule(null)}
-                  className="min-h-11 rounded-xl border border-white/15 px-4 text-sm font-semibold text-zinc-200 transition hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                  className="min-h-12 rounded-xl border border-white/15 px-4 text-base font-semibold text-zinc-200 transition hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
                 >
                   Voltar
                 </button>
@@ -1271,7 +1269,7 @@ export function MyBookingsPage({
                   type="button"
                   onClick={() => selectedSlot && void rescheduleTo(selectedSlot)}
                   disabled={!selectedSlot || actionId === reschedule.id}
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-200 to-sky-200 px-5 text-sm font-bold text-zinc-950 shadow-[0_10px_30px_rgba(110,231,183,0.16)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-35"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-200 to-sky-200 px-5 text-base font-bold text-zinc-950 shadow-[0_10px_30px_rgba(110,231,183,0.16)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-35"
                 >
                   {actionId === reschedule.id ? (
                     <RefreshCw className="size-4 animate-spin" aria-hidden="true" />
