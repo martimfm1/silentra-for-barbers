@@ -10,6 +10,7 @@ const pt = read('app/locales/pt.ts');
 const en = read('app/locales/en.ts');
 const otpRequest = read('app/api/customer-portal/request-code/route.ts');
 const otpVerify = read('app/api/customer-portal/verify-code/route.ts');
+const customerPortalPage = read('components/customer-portal/my-bookings-page.tsx');
 const portalSecurity = read('lib/customer-booking-portal.ts');
 const passwordPolicy = read('lib/security/password-policy.ts');
 const resetPassword = read('app/api/auth/reset-password/route.ts');
@@ -93,7 +94,6 @@ assert.match(
 const accountSecurity = read('components/account/account-security-settings.tsx');
 const mfaChallenge = read('components/auth/mfa-challenge.tsx');
 const mfaPage = read('app/auth/mfa/page.tsx');
-const customerPortalPage = read('components/customer-portal/my-bookings-page.tsx');
 
 assert.match(accountSecurity, /auth\.updateUser\(\s*\{ email:/);
 assert.match(accountSecurity, /current_password/);
