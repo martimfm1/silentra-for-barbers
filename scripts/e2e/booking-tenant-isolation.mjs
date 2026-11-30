@@ -808,16 +808,42 @@ async function main() {
     assert.equal(portalSession.email, portalEmail);
     assert.ok(portalSession.sessionToken);
     const portalHeaders = { Authorization: 'Bearer ' + portalSession.sessionToken };
-    const portalAppointment = assertStatus(
-      await api(pageA, 'GET', '/api/customer-portal/appointments/' + portalBooking.booking.id, undefined, portalHeaders),
+    const portalAppointments = assertStatus(
+      await api(
+        pageA,
+        'GET',
+        '/api/customer-portal/appointments',
+        undefined,
+        portalHeaders,
+      ),
       200,
-      'Customer portal reads own appointment',
+      'Customer portal lists own appointments',
     );
-    assert.equal(portalAppointment.success, true);
+    assert.ok(
+      [...(portalAppointments.upcoming ?? []), ...(portalAppointments.past ?? [])]
+        .some((appointment) => appointment.id === portalBooking.booking.id),
+      'Customer portal must return the authenticated customer own booking.',
+    );
+    const portalAppointmentAvailability = assertStatus(
+      await api(
+        pageA,
+        'GET',
+        '/api/customer-portal/appointments/' +
+          portalBooking.booking.id +
+          '?date=' + encodeURIComponent(date),
+        undefined,
+        portalHeaders,
+      ),
+      200,
+      'Customer portal reads availability for own appointment',
+    );
+    assert.equal(portalAppointmentAvailability.success, true);
     const crossTenantPortalRead = await api(
       pageA,
       'GET',
-      '/api/customer-portal/appointments/' + appointmentB,
+      '/api/customer-portal/appointments/' +
+        appointmentB +
+        '?date=' + encodeURIComponent(date),
       undefined,
       portalHeaders,
     );
