@@ -271,7 +271,7 @@ export const en = {
     sendCode: 'Send code',
     sendingCode: 'Sending…',
     confirmEmail: 'Confirm your email',
-    codeSent: 'We sent a 6-digit code to {email}.',
+    codeSent: 'We sent an access code to {email}.',
     confirming: 'Confirming…',
     useAnotherEmail: 'Use another email',
     howItWorks: 'How it works',
