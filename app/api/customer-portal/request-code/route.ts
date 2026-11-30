@@ -3,8 +3,12 @@ import { NextResponse } from 'next/server';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
 import { normalizePortalEmail } from '@/lib/customer-booking-portal';
-import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { isBrevoEmailConfigured } from '@/lib/email/brevo';
+import {
+  CustomerPortalEmailError,
+  sendCustomerPortalCodeEmail,
+} from '@/lib/brevo/customer-booking-portal';
 
 const REQUEST_LIMIT = 3;
 const REQUEST_WINDOW_SECONDS = 10 * 60;
@@ -95,25 +99,45 @@ async function POST__unobserved(request: Request) {
       }
     }
 
-    // Supabase Auth owns OTP verification and the resulting MFA-aware session.
-    const supabase = await createClient();
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
-        shouldCreateUser: true,
-        data: { account_origin: 'customer_portal' },
-      },
-    });
+    if (!isBrevoEmailConfigured('transactional')) {
+      console.error('[CUSTOMER_PORTAL_CODE_EMAIL_CONFIGURATION_MISSING]');
+      return NextResponse.json(
+        { success: false, error: 'Não foi possível enviar o código. Tenta novamente mais tarde.' },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
 
-    if (error) {
-      console.warn('[CUSTOMER_PORTAL_AUTH_OTP_REJECTED]', {
-        code: error.code,
-        status: error.status,
+    // Generate the same Auth-owned magic-link OTP used by the passing portal E2E.
+    // Send it through Brevo so the portal never uses the signup/recovery email flow.
+    const { data: generated, error: generateError } = await admin.auth.admin.generateLink({
+      type: 'magiclink',
+      email,
+    });
+    const code = generated?.properties?.email_otp;
+    if (generateError || typeof code !== 'string' || !/^\\d{6}$/.test(code)) {
+      console.warn('[CUSTOMER_PORTAL_AUTH_OTP_GENERATION_FAILED]', {
+        code: generateError?.code ?? 'INVALID_OTP_PAYLOAD',
       });
+      return NextResponse.json(
+        { success: false, error: 'Não foi possível enviar o código. Tenta novamente mais tarde.' },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+
+    try {
+      await sendCustomerPortalCodeEmail(email, code);
+    } catch (emailError) {
+      console.error('[CUSTOMER_PORTAL_CODE_EMAIL_DELIVERY_FAILED]', {
+        status: emailError instanceof CustomerPortalEmailError ? emailError.status ?? 0 : 0,
+      });
+      return NextResponse.json(
+        { success: false, error: 'Não foi possível enviar o código. Tenta novamente mais tarde.' },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } },
+      );
     }
 
     // Keep responses indistinguishable for unknown, existing and rate-limited emails.
-    return genericResponse;
+
   } catch (error) {
     console.error(
       '[CUSTOMER_PORTAL_REQUEST_CODE_ERROR]',
