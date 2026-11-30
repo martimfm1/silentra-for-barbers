@@ -940,11 +940,17 @@ export function MyBookingsPage({
                   {formatDate(details.dateHour)}
                 </p>
               </div>
-              <div className="grid gap-2.5 sm:grid-cols-2">
+              <div className="grid gap-2.5 sm:grid-cols-3">
                 <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
                   <p className="text-xs text-zinc-500">Duração</p>
                   <p className="mt-1 text-sm font-medium text-zinc-100">
                     {details.durationMinutes} minutos
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
+                  <p className="text-xs text-zinc-500">Preço</p>
+                  <p className="mt-1 text-sm font-medium text-zinc-100">
+                    {details.servicePrice.toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' })}
                   </p>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
