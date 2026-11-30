@@ -107,7 +107,13 @@ export async function getPortalSession(request?: Request) {
     await admin.auth.admin.mfa.listFactors({
       userId: data.auth_user_id,
     });
-  if (factorsError) return null;
+  if (factorsError) {
+    console.error(
+      '[CUSTOMER_PORTAL_MFA_FACTOR_LOOKUP_FAILED]',
+      factorsError.code ?? 'UNKNOWN',
+    );
+    return null;
+  }
   const hasVerifiedMfaFactor = (factors.factors ?? []).some(
     (factor) => factor.status === 'verified',
   );
