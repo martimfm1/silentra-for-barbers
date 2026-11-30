@@ -314,12 +314,15 @@ async function PATCH__unobserved(
 
     const durationMinutes = serviceChanged
       ? Math.max(1, Math.min(1440, Math.round(Number(selectedService.duration ?? 30))))
-      : Math.max(1, Math.min(1440, Math.round(Number(appointment.duration_minutes ?? selectedService.duration ?? 30))));
+      : Math.max(1, Math.min(1440, Math.round(Math.max(Number(appointment.duration_minutes ?? 0), Number(selectedService.duration ?? 30)))));
     const bufferMinutes = serviceChanged
       ? Math.max(0, Math.min(120, Math.round(Number(selectedService.buffer_minutes ?? 0))))
-      : Math.max(0, Math.min(120, Math.round(Number(appointment.buffer_minutes ?? selectedService.buffer_minutes ?? 0))));
+      : Math.max(0, Math.min(120, Math.round(Math.max(Number(appointment.buffer_minutes ?? 0), Number(selectedService.buffer_minutes ?? 0))));
     const startMinutes = minutes(time);
-    const endMinutes = startMinutes + durationMinutes + bufferMinutes;
+    const reservedMinutes = serviceChanged
+      ? durationMinutes + bufferMinutes
+      : getReservedAppointmentMinutes(appointment);
+    const endMinutes = startMinutes + Math.max(reservedMinutes, durationMinutes + bufferMinutes);
 
     const [
       { data: shop, error: shopError },
@@ -441,11 +444,11 @@ async function PATCH__unobserved(
     const updatePayload = {
       date_hour: newDateHour,
       professional_id: nextProfessionalId,
+      duration_minutes: durationMinutes,
+      buffer_minutes: bufferMinutes,
       ...(serviceChanged ? {
         service_id: nextServiceId,
         service_price: Number(selectedService.price ?? 0),
-        duration_minutes: durationMinutes,
-        buffer_minutes: bufferMinutes,
       } : {}),
     };
     let appointmentUpdate = admin
