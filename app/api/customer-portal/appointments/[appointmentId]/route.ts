@@ -478,7 +478,7 @@ async function PATCH__unobserved(
     if (professionalResult.error || (nextProfessionalId && !nextProfessional) || (professionalChanged && nextProfessional?.active !== true))
       return jsonError('O barbeiro selecionado já não está disponível.', 409);
     if (serviceChanged && ['awaiting_review', 'confirmed'].includes(String(appointment.payment_status ?? '')))
-      return jsonError('Não é possível alterar o serviço enquanto existir um pré-pagamento MB WAY associado. Contacta a barbearia para resolver o pagamento.', 409);
+      return jsonError('Não é possível alterar o serviço enquanto existir um pagamento pendente ou confirmado associado. Contacta a barbearia para ajustar o pagamento.', 409);
 
     const minimumNoticeMinutes = Math.max(
       0,
