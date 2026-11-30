@@ -57,6 +57,14 @@ assert.match(serviceRoleUsersPrivileges, /GRANT ALL PRIVILEGES ON TABLE public\.
 assert.match(serviceRolePublicSchemaPrivileges, /GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO service_role/, 'Server-side API routes must retain service-role access to tenant data tables.');
 
 
+assert.match(runner, /width: 320[\s\S]*width: 375[\s\S]*width: 390[\s\S]*width: 430[\s\S]*width: 844/, 'E2E must cover small, standard, large and landscape mobile viewports.');
+assert.ok(runner.includes('Create public waitlist entry') && runner.includes('Duplicate waitlist entry') && runner.includes('Cross-tenant waitlist update'), 'E2E must cover waitlist creation, duplicate prevention and tenant isolation.');
+assert.ok(runner.includes('Overlapping public booking conflict') && runner.includes('Cancel recurring appointment series'), 'E2E must cover booking conflicts and recurring-series cancellation.');
+assert.ok(runner.includes("page.locator('#shop-name').fill") && runner.includes("page.locator('form input#first-service-name')") && runner.includes("page.locator('#tags').fill"), 'E2E must complete the actual multi-step onboarding UI in the browser.');
+assert.ok(runner.includes('Customer portal Supabase Auth OTP verification') && runner.includes('admin.auth.admin.generateLink') && runner.includes('/api/customer-portal/session') && runner.includes('Customer portal reschedules own appointment') && runner.includes('Customer portal cancels own appointment'), 'E2E must cover Auth-backed customer OTP, portal-session creation and booking lifecycle.');
+assert.ok(runner.includes('Rascunho guardado automaticamente') && runner.includes("page.reload({ waitUntil: 'domcontentloaded' })"), 'E2E must verify onboarding draft persistence across reloads.');
+assert.ok(runner.includes('staff-tenant-b') && runner.includes('staffBCrossTenantActivity') && runner.includes('staffACrossTenantActivity'), 'E2E must use staff sessions from both isolated tenants.');
+assert.ok(runner.includes('Rejeitar opcionais') && runner.includes('dismissCookieConsent'), 'E2E must dismiss the cookie-consent overlay before interacting with onboarding forms.');
 assert.match(runner, /assertLoopbackUrl/, 'E2E runner must reject remote targets.');
 assert.match(runner, /127\.0\.0\.1/, 'E2E runner must enforce loopback-only services.');
 assert.match(runner, /auth\.admin\.createUser/, 'E2E fixtures must be synthetic Auth users.');
