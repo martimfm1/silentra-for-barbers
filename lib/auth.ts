@@ -1,6 +1,7 @@
 import { createClient as createServerSupabaseClient } from '@/lib/supabase/server';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { headers as getRequestHeaders } from 'next/headers';
 
 /**
  * Resolves the authenticated user for API requests.
@@ -14,7 +15,17 @@ import { createAdminClient } from '@/lib/supabase/admin';
  */
 export async function getCurrentUser(req?: Request) {
   try {
-    const authHeader = req?.headers.get('Authorization');
+    let authHeader = req?.headers.get('Authorization') ?? null;
+    if (!req) {
+      // Module guards used by route handlers sometimes have no explicit
+      // Request parameter. Read the current Next.js request headers so Bearer
+      // clients still use the same verified identity as cookie callers.
+      try {
+        authHeader = (await getRequestHeaders()).get('Authorization');
+      } catch {
+        authHeader = null;
+      }
+    }
 
     if (authHeader) {
       // Never downgrade to a different cookie identity when a caller supplied
