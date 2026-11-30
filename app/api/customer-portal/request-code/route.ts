@@ -114,7 +114,7 @@ async function POST__unobserved(request: Request) {
       email,
     });
     const code = generated?.properties?.email_otp;
-    if (generateError || typeof code !== 'string' || !/^\\d{6}$/.test(code)) {
+    if (generateError || typeof code !== 'string' || !/^\d{6}$/.test(code)) {
       console.warn('[CUSTOMER_PORTAL_AUTH_OTP_GENERATION_FAILED]', {
         code: generateError?.code ?? 'INVALID_OTP_PAYLOAD',
       });
