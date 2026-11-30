@@ -334,7 +334,7 @@ assert.match(settingsPage, /data-settings-category/);
 const accountSecurityMarker = "t('settingsPage.accountSecurity')";
 const accountSecurityDetailsStart = settingsPage.lastIndexOf('<details', settingsPage.indexOf(accountSecurityMarker));
 function matchingDetailsEnd(source, start) {
-  const tokens = /<\\/?details\\b[^>]*>/gi;
+  const tokens = /<\/?details\b[^>]*>/gi;
   tokens.lastIndex = start;
   let depth = 0;
   let match;
