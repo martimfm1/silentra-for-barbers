@@ -42,7 +42,7 @@ const checks = [
   [
     'Preview endpoint requires same-origin and authenticated user',
     previewRoute.includes('assertSameOrigin(request)') &&
-      previewRoute.includes('supabase.auth.getUser()') &&
+      previewRoute.includes('getCurrentUser(request)') &&
       previewRoute.includes('verifyCheckoutIntent(token)'),
   ],
   [
