@@ -112,7 +112,10 @@ const customerSessionRoute = read('app/api/customer-portal/session/route.ts');
 const customerSessionRevokeRoute = read('app/api/customer-portal/security/revoke-sessions/route.ts');
 const customerIdentityMigration = read('supabase/migrations/20261129231000_customer_auth_identity_and_portal_sessions.sql');
 
-assert.match(otpRequest, /auth\.signInWithOtp\(/);
+assert.match(otpRequest, /auth\.admin\.generateLink\(/);
+assert.match(otpRequest, /type: 'magiclink'/);
+assert.match(otpRequest, /sendCustomerPortalCodeEmail\(/);
+assert.match(otpRequest, /isBrevoEmailConfigured\('transactional'\)/);
 assert.match(otpRequest, /auth\.admin\.createUser\(/);
 assert.match(otpRequest, /email_confirm: true/);
 assert.match(otpRequest, /auth\.admin\.listUsers\(/);
