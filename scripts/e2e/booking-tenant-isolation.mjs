@@ -62,10 +62,13 @@ async function api(page, method, path, body, extraHeaders = {}) {
 }
 
 function assertStatus(response, expected, label) {
+  const responseDetails = response.data && typeof response.data === 'object'
+    ? ' Response: ' + JSON.stringify(response.data).slice(0, 800)
+    : '';
   assert.equal(
     response.status,
     expected,
-    label + ': expected HTTP ' + expected + ', received ' + response.status + '.',
+    label + ': expected HTTP ' + expected + ', received ' + response.status + '.' + responseDetails,
   );
   assert.ok(response.data && typeof response.data === 'object', label + ': expected JSON response.');
   return response.data;
