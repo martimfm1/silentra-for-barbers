@@ -159,11 +159,15 @@ function isSupabaseJwt(value: string): boolean {
 export async function getCustomerAuthContext(
   request?: Request,
 ): Promise<CustomerAuthContext | null> {
-  const authorization = request?.headers.get('authorization')?.trim() ?? '';
-  const bearer = /^Bearer\s+(.+)$/.exec(authorization)?.[1]?.trim();
+  const authorization = request?.headers.get('authorization') ?? null;
   let supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>;
 
-  if (bearer && isSupabaseJwt(bearer)) {
+  if (authorization !== null) {
+    // An explicitly supplied but malformed Authorization header must never
+    // downgrade to a different identity carried by browser cookies.
+    const bearer = /^Bearer\s+(\S+)$/i.exec(authorization.trim())?.[1];
+    if (!bearer || !isSupabaseJwt(bearer)) return null;
+
     const refreshToken = request?.headers.get('x-supabase-refresh-token')?.trim();
     if (!refreshToken || refreshToken.length > 1024) return null;
 
