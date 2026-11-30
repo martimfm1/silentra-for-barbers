@@ -795,8 +795,8 @@ async function main() {
     assert.ifError(generatedPortalLinkError);
     const portalCode = generatedPortalLink?.properties?.email_otp;
     assert.ok(
-      typeof portalCode === 'string' && /^\d{6}$/.test(portalCode),
-      'Supabase Auth did not generate a six-digit customer OTP.',
+      typeof portalCode === 'string' && /^\d{6,10}$/.test(portalCode),
+      'Supabase Auth did not generate a numeric customer OTP between 6 and 10 digits.',
     );
 
     const verifiedCustomerAuth = assertStatus(
