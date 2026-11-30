@@ -271,6 +271,11 @@ function createWeeklySchedule() {
 async function createBarbershop(page, owner, suffix) {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(baseUrl + '/onboarding', { waitUntil: 'domcontentloaded' });
+  // Wait for the account's saved draft to finish restoring before editing fields.
+  await page.locator('main[data-draft-ready="true"]').waitFor({
+    state: 'attached',
+    timeout: 15_000,
+  });
   await page.getByRole('button', { name: 'Criar a minha barbearia' }).click();
 
   await page.locator('#shop-name').fill('E2E ' + suffix + ' ' + runId);
