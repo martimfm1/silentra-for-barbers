@@ -6,11 +6,11 @@ import {
 } from '@/services/modules/authorization';
 
 async function GET__unobserved(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ orderId: string }> },
 ) {
   try {
-    const { admin, barbershopId } = await requireModuleContext('pos', 'pos');
+    const { admin, barbershopId } = await requireModuleContext('pos', 'pos', request);
     const { orderId } = await params;
 
     const { data: order, error: orderError } = await admin
