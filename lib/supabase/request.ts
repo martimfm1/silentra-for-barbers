@@ -8,10 +8,10 @@ import { createClient as createServerSupabaseClient } from '@/lib/supabase/serve
  * closed instead of silently switching to a cookie identity.
  */
 export async function createRequestClient(request: Request): Promise<SupabaseClient> {
-  const authorization = request.headers.get('authorization')?.trim();
+  const authorization = request.headers.get('authorization');
 
-  if (authorization) {
-    if (!/^Bearer\s+\S+$/i.test(authorization)) {
+  if (authorization !== null) {
+    if (!/^Bearer\s+\S+$/.test(authorization.trim()) || !/^Bearer\s+\S+$/i.test(authorization.trim())) {
       throw new Error('INVALID_AUTHORIZATION_HEADER');
     }
 
@@ -22,7 +22,7 @@ export async function createRequestClient(request: Request): Promise<SupabaseCli
     }
 
     return createSupabaseClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: authorization } },
+      global: { headers: { Authorization: authorization.trim() } },
       auth: {
         persistSession: false,
         autoRefreshToken: false,
