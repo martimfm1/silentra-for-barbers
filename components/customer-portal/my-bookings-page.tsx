@@ -28,12 +28,28 @@ type Appointment = {
   dateHour: string;
   durationMinutes: number;
   status: string;
+  serviceId: string | null;
   serviceName: string;
+  servicePrice: number;
+  professionalId: string | null;
   professionalName: string | null;
   barbershopName: string;
   barbershopAddress: string | null;
   cancellationReason?: string | null;
   cancelledAt?: string | null;
+};
+type ServiceOption = {
+  id: string;
+  name: string;
+  price: number;
+  durationMinutes: number;
+  bufferMinutes: number;
+  active: boolean;
+};
+type ProfessionalOption = {
+  id: string;
+  name: string;
+  active: boolean;
 };
 type Availability = {
   date: string;
@@ -129,6 +145,10 @@ export function MyBookingsPage({
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
   const [availabilityError, setAvailabilityError] = useState<string | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
+  const [serviceOptions, setServiceOptions] = useState<ServiceOption[]>([]);
+  const [professionalOptions, setProfessionalOptions] = useState<ProfessionalOption[]>([]);
+  const [editServiceId, setEditServiceId] = useState('');
+  const [editProfessionalId, setEditProfessionalId] = useState('');
 
   async function load(options: { showLoading?: boolean; silent?: boolean } = {}) {
     const showLoading = options.showLoading ?? true;
@@ -299,13 +319,23 @@ export function MyBookingsPage({
     }
   }
 
-  async function getAvailability(item: Appointment, nextDate: string) {
+  async function getAvailability(
+    item: Appointment,
+    nextDate: string,
+    nextServiceId = editServiceId,
+    nextProfessionalId = editProfessionalId,
+  ) {
     setAvailabilityLoading(true);
     setAvailabilityError(null);
     setAvailability(null);
     try {
+      const params = new URLSearchParams({
+        date: nextDate,
+        serviceId: nextServiceId,
+        professionalId: nextProfessionalId,
+      });
       const response = await fetch(
-        `/api/customer-portal/appointments/${item.id}?date=${encodeURIComponent(nextDate)}`,
+        `/api/customer-portal/appointments/${item.id}?${params.toString()}`,
         { cache: 'no-store' },
       );
       const data = await response.json().catch(() => ({}));
@@ -329,15 +359,37 @@ export function MyBookingsPage({
     }
   }
 
-  function openReschedule(item: Appointment) {
+  async function openReschedule(item: Appointment) {
     setDetails(null);
     const initial = item.dateHour.slice(0, 10);
+    const initialServiceId = item.serviceId ?? '';
+    const initialProfessionalId = item.professionalId ?? '';
     setReschedule(item);
     setDate(initial);
+    setEditServiceId(initialServiceId);
+    setEditProfessionalId(initialProfessionalId);
+    setServiceOptions([]);
+    setProfessionalOptions([]);
     setAvailability(null);
     setAvailabilityError(null);
     setSelectedSlot(null);
-    void getAvailability(item, initial);
+    setAvailabilityLoading(true);
+    try {
+      const response = await fetch(
+        `/api/customer-portal/appointments/${item.id}?options=1`,
+        { cache: 'no-store' },
+      );
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success !== true)
+        throw new Error(data.error || 'Não foi possível carregar os serviços e barbeiros.');
+      setServiceOptions(Array.isArray(data.services) ? data.services : []);
+      setProfessionalOptions(Array.isArray(data.professionals) ? data.professionals : []);
+      await getAvailability(item, initial, initialServiceId, initialProfessionalId);
+    } catch (error) {
+      setAvailabilityError(error instanceof Error ? error.message : 'Não foi possível carregar as opções da marcação.');
+    } finally {
+      setAvailabilityLoading(false);
+    }
   }
 
   async function rescheduleTo(slot: string) {
@@ -350,7 +402,12 @@ export function MyBookingsPage({
         {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ date, slot }),
+          body: JSON.stringify({
+            date,
+            slot,
+            serviceId: editServiceId,
+            professionalId: editProfessionalId,
+          }),
         },
       );
       responseStatus = response.status;
@@ -363,7 +420,16 @@ export function MyBookingsPage({
         items
           .map((item) =>
             item.id === reschedule.id
-              ? { ...item, dateHour: updatedDateHour }
+              ? {
+                  ...item,
+                  dateHour: updatedDateHour,
+                  serviceId: data.serviceId ?? editServiceId,
+                  serviceName: data.serviceName ?? item.serviceName,
+                  servicePrice: Number(data.servicePrice ?? item.servicePrice),
+                  professionalId: data.professionalId ?? editProfessionalId,
+                  professionalName: data.professionalName ?? null,
+                  durationMinutes: Number(data.durationMinutes ?? item.durationMinutes),
+                }
               : item,
           )
           .sort(
@@ -377,7 +443,7 @@ export function MyBookingsPage({
       setAvailabilityError(null);
       setSelectedSlot(null);
       setLoadError(null);
-      toast.success('Marcação reagendada. O novo horário já está atualizado.');
+      toast.success('Marcação atualizada. O serviço, barbeiro e horário já estão atualizados.');
       void load({ showLoading: false, silent: true });
     } catch (error) {
       toast.error(
@@ -404,6 +470,10 @@ export function MyBookingsPage({
     setReschedule(null);
     setLoadError(null);
     setAvailabilityError(null);
+    setServiceOptions([]);
+    setProfessionalOptions([]);
+    setEditServiceId('');
+    setEditProfessionalId('');
   }
 
   return (
@@ -878,11 +948,17 @@ export function MyBookingsPage({
                   {formatDate(details.dateHour)}
                 </p>
               </div>
-              <div className="grid gap-2.5 sm:grid-cols-2">
+              <div className="grid gap-2.5 sm:grid-cols-3">
                 <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
                   <p className="text-xs text-zinc-500">Duração</p>
                   <p className="mt-1 text-sm font-medium text-zinc-100">
                     {details.durationMinutes} minutos
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
+                  <p className="text-xs text-zinc-500">Preço</p>
+                  <p className="mt-1 text-sm font-medium text-zinc-100">
+                    {details.servicePrice.toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' })}
                   </p>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
@@ -1012,6 +1088,69 @@ export function MyBookingsPage({
             </header>
 
             <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-7">
+              <section className="mb-5 rounded-2xl border border-white/10 bg-white/[0.025] p-4">
+                <div className="mb-3">
+                  <h3 className="text-sm font-semibold text-white">Atualiza os detalhes da marcação</h3>
+                  <p className="mt-1 text-xs leading-5 text-zinc-400">Podes mudar o serviço e escolher outro barbeiro. Os horários serão recalculados para estas opções.</p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block min-w-0 text-xs font-semibold text-zinc-200">
+                    Serviço
+                    <select
+                      value={editServiceId}
+                      disabled={availabilityLoading || actionId === reschedule.id}
+                      onChange={(event) => {
+                        const nextServiceId = event.target.value;
+                        setEditServiceId(nextServiceId);
+                        setSelectedSlot(null);
+                        void getAvailability(reschedule, date, nextServiceId, editProfessionalId);
+                      }}
+                      className="mt-2 h-12 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm font-medium text-white outline-none focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/10 disabled:opacity-50"
+                    >
+                      {serviceOptions.map((service) => (
+                        <option
+                          key={service.id}
+                          value={service.id}
+                          disabled={!service.active && service.id !== editServiceId}
+                        >
+                          {service.name} · {service.price.toFixed(2)} € · {service.durationMinutes} min
+                          {!service.active ? ' (indisponível)' : ''}
+                        </option>
+                      ))}
+                    </select>
+                    {serviceOptions.find((service) => service.id === editServiceId) ? (
+                      <span className="mt-1.5 block text-[11px] font-normal text-zinc-500">
+                        {serviceOptions.find((service) => service.id === editServiceId)?.durationMinutes} min · {serviceOptions.find((service) => service.id === editServiceId)?.price.toFixed(2)} €
+                      </span>
+                    ) : null}
+                  </label>
+                  <label className="block min-w-0 text-xs font-semibold text-zinc-200">
+                    Barbeiro
+                    <select
+                      value={editProfessionalId}
+                      disabled={availabilityLoading || actionId === reschedule.id}
+                      onChange={(event) => {
+                        const nextProfessionalId = event.target.value;
+                        setEditProfessionalId(nextProfessionalId);
+                        setSelectedSlot(null);
+                        void getAvailability(reschedule, date, editServiceId, nextProfessionalId);
+                      }}
+                      className="mt-2 h-12 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm font-medium text-white outline-none focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/10 disabled:opacity-50"
+                    >
+                      <option value="">Qualquer barbeiro</option>
+                      {professionalOptions.map((professional) => (
+                        <option
+                          key={professional.id}
+                          value={professional.id}
+                          disabled={!professional.active && professional.id !== editProfessionalId}
+                        >
+                          {professional.name}{!professional.active ? ' (indisponível)' : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              </section>
               <div className="grid gap-5 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
                 <section className="min-w-0">
                   <div className="flex items-center gap-2">

@@ -13,7 +13,10 @@ import {
   normalizeWeeklySchedule,
 } from '@/lib/scheduling/weekly-schedule';
 import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
-import { notifyBarberOfAppointmentChange } from '@/lib/brevo/appointment-change-notifications';
+import {
+  notifyBarberOfAppointmentChange,
+  sendCustomerAppointmentRescheduledEmail,
+} from '@/lib/brevo/appointment-change-notifications';
 import {
   isSafePublicBookingDate,
   isValidTime,
@@ -51,7 +54,7 @@ async function getAuthorizedAppointment(
   const { data: appointment, error } = await admin
     .from('appointments')
     .select(
-      `id,barbershop_id,date_hour,duration_minutes,buffer_minutes,status,manual_email,manual_name,client_id,professional_id,service_id,barbershops(name,default_language,opening_time,closing_time,lunch_start,lunch_end,closed_days,weekly_schedule,time_limit_cancellation_hours,minimum_booking_notice_minutes),services(name,duration,buffer_minutes)`,
+      `id,barbershop_id,date_hour,duration_minutes,buffer_minutes,status,manual_email,manual_name,client_id,professional_id,service_id,service_price,payment_status,payment_amount,barbershops(name,default_language,opening_time,closing_time,lunch_start,lunch_end,closed_days,weekly_schedule,time_limit_cancellation_hours,minimum_booking_notice_minutes),services(id,name,price,duration,buffer_minutes,is_active),professionals(id,name,active,weekly_schedule)`,
     )
     .eq('id', appointmentId)
     .maybeSingle();
@@ -92,18 +95,35 @@ async function getAvailability(
   admin: ReturnType<typeof createAdminClient>,
   appointment: any,
   date: string,
+  serviceId: string = appointment.service_id,
+  professionalId: string | null = appointment.professional_id,
 ) {
   const shop = getShop(appointment);
   const weekday = new Date(`${date}T12:00:00`).getDay();
-  const { data: professionalSchedule, error: professionalScheduleError } =
-    await admin
-      .from('professionals')
-      .select('weekly_schedule')
-      .eq('id', appointment.professional_id ?? '')
+  const [{ data: service, error: serviceError }, professionalResult] = await Promise.all([
+    admin
+      .from('services')
+      .select('id,duration,buffer_minutes,is_active')
+      .eq('id', serviceId)
       .eq('barbershop_id', appointment.barbershop_id)
-      .maybeSingle();
-  if (professionalScheduleError || (appointment.professional_id && !professionalSchedule))
+      .maybeSingle(),
+    professionalId
+      ? admin
+          .from('professionals')
+          .select('weekly_schedule,active')
+          .eq('id', professionalId)
+          .eq('barbershop_id', appointment.barbershop_id)
+          .maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
+  ]);
+  const professionalSchedule = professionalResult.data;
+  if (serviceError || !service || (serviceId !== appointment.service_id && service.is_active !== true))
+    throw new Error('BOOKING_SERVICE_NOT_AVAILABLE');
+  if (professionalResult.error || (professionalId && !professionalSchedule) || (professionalId && professionalId !== appointment.professional_id && professionalSchedule?.active !== true))
     throw new Error('PROFESSIONAL_SCHEDULE_LOOKUP_FAILED');
+  const duration = serviceId !== appointment.service_id
+    ? Math.max(1, Math.min(1440, Number(service.duration ?? 30))) + Math.max(0, Math.min(120, Number(service.buffer_minutes ?? 0)))
+    : getReservedAppointmentMinutes(appointment);
   const shopSchedule = normalizeWeeklySchedule(
     shop?.weekly_schedule,
     shop ?? undefined,
@@ -112,7 +132,6 @@ async function getAvailability(
     ? normalizeWeeklySchedule(professionalSchedule.weekly_schedule)
     : shopSchedule;
   const daySchedule = getDailySchedule(effectiveSchedule, weekday);
-  const duration = getReservedAppointmentMinutes(appointment);
   if (daySchedule.day_off)
     return { availableSlots: [], closedDay: true, blockedIntervals: [] };
   const { data: blocks, error: blocksError } = await admin
@@ -125,9 +144,9 @@ async function getAvailability(
     throw new Error('BLOCK_LOOKUP_FAILED');
   const visibleBlocks = (blocks ?? []).filter(
     (block: any) =>
-      !appointment.professional_id ||
+      !professionalId ||
       !block.professional_id ||
-      block.professional_id === appointment.professional_id,
+      block.professional_id === professionalId,
   );
   const { data: existingAppointments, error: appointmentsError } = await admin
     .from('appointments')
@@ -141,7 +160,7 @@ async function getAvailability(
   const occupied = (existingAppointments ?? [])
     .filter((item: any) =>
       appointmentsShareProfessionalCapacity(
-        appointment.professional_id,
+        professionalId,
         item.professional_id,
       ),
     )
@@ -239,15 +258,58 @@ async function GET__unobserved(
       return jsonError('Sessão expirada. Confirma novamente o teu email.', 401);
     if (!appointment || !admin)
       return jsonError('Marcação não encontrada.', 404);
-    const { searchParams } = new URL(request.url);
-    const date = searchParams.get('date') || '';
-    if (!isSafePublicBookingDate(date))
-      return jsonError('Indica uma data válida.');
     if (!['pending', 'scheduled'].includes(appointment.status))
       return jsonError('Esta marcação já não pode ser reagendada.', 409);
-    const availability = await getAvailability(admin, appointment, date);
+    const { searchParams } = new URL(request.url);
+    if (searchParams.get('options') === '1') {
+      const [servicesResult, professionalsResult] = await Promise.all([
+        admin.from('services').select('id,name,price,duration,buffer_minutes,is_active')
+          .eq('barbershop_id', appointment.barbershop_id).eq('is_active', true).order('name', { ascending: true }),
+        admin.from('professionals').select('id,name,active')
+          .eq('barbershop_id', appointment.barbershop_id).eq('active', true).order('name', { ascending: true }),
+      ]);
+      if (servicesResult.error || professionalsResult.error)
+        return jsonError('Não foi possível carregar os serviços e barbeiros.', 503);
+      const currentService = Array.isArray(appointment.services) ? appointment.services[0] : appointment.services;
+      const currentProfessional = Array.isArray(appointment.professionals) ? appointment.professionals[0] : appointment.professionals;
+      const services = (servicesResult.data ?? []).map((item) => ({
+        id: item.id,
+        name: item.name,
+        price: item.id === appointment.service_id
+          ? Number(appointment.service_price ?? item.price ?? 0)
+          : Number(item.price ?? 0),
+        durationMinutes: item.id === appointment.service_id
+          ? Math.max(1, Number(appointment.duration_minutes ?? item.duration ?? 30))
+          : Math.max(1, Number(item.duration ?? 30)),
+        bufferMinutes: item.id === appointment.service_id
+          ? Math.max(0, Number(appointment.buffer_minutes ?? item.buffer_minutes ?? 0))
+          : Math.max(0, Number(item.buffer_minutes ?? 0)),
+        active: true,
+      }));
+      if (currentService?.id && !services.some((item) => item.id === currentService.id)) {
+        services.unshift({
+          id: currentService.id, name: currentService.name ?? 'Serviço atual',
+          price: Number(appointment.service_price ?? currentService.price ?? 0),
+          durationMinutes: Math.max(1, Number(appointment.duration_minutes ?? currentService.duration ?? 30)),
+          bufferMinutes: Math.max(0, Number(appointment.buffer_minutes ?? currentService.buffer_minutes ?? 0)), active: false,
+        });
+      }
+      const professionals = (professionalsResult.data ?? []).map((item) => ({ id: item.id, name: item.name, active: true }));
+      if (currentProfessional?.id && !professionals.some((item) => item.id === currentProfessional.id)) {
+        professionals.unshift({ id: currentProfessional.id, name: currentProfessional.name ?? 'Barbeiro atual', active: false });
+      }
+      return NextResponse.json({ success: true, services, professionals }, { headers: { 'Cache-Control': 'no-store' } });
+    }
+
+    const date = searchParams.get('date') || '';
+    const serviceId = searchParams.get('serviceId') || appointment.service_id;
+    const professionalParam = searchParams.get('professionalId');
+    const professionalId = professionalParam === null ? appointment.professional_id : professionalParam || null;
+    if (!isSafePublicBookingDate(date) || !serviceId || !UUID_PATTERN.test(serviceId) || (professionalId && !UUID_PATTERN.test(professionalId)))
+      return jsonError('Indica uma data, serviço e barbeiro válidos.');
+    const availability = await getAvailability(admin, appointment, date, serviceId, professionalId);
     return NextResponse.json(
-      { success: true, date, ...availability },
+      { success: true, date, serviceId, professionalId, ...availability },
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (error) {
@@ -379,7 +441,7 @@ async function PATCH__unobserved(
 
     const bodyResult = await readJsonObject(request, {
       maxBytes: 4 * 1024,
-      allowedKeys: ['date', 'slot'],
+      allowedKeys: ['date', 'slot', 'serviceId', 'professionalId'],
     });
     if (!bodyResult.ok) return bodyResult.response;
     const date =
@@ -388,8 +450,13 @@ async function PATCH__unobserved(
       typeof bodyResult.value.slot === 'string'
         ? bodyResult.value.slot.slice(0, 5)
         : '';
-    if (!isSafePublicBookingDate(date) || !isValidTime(slot))
-      return jsonError('Indica uma data e hora válidas.');
+    const requestedServiceId = typeof bodyResult.value.serviceId === 'string' ? bodyResult.value.serviceId : undefined;
+    const requestedProfessionalId = typeof bodyResult.value.professionalId === 'string' ? bodyResult.value.professionalId : undefined;
+    if (
+      !isSafePublicBookingDate(date) || !isValidTime(slot) ||
+      (requestedServiceId && !UUID_PATTERN.test(requestedServiceId)) ||
+      (requestedProfessionalId && !UUID_PATTERN.test(requestedProfessionalId))
+    ) return jsonError('Indica uma data, serviço e barbeiro válidos.');
     const { session, appointment, admin } = await getAuthorizedAppointment(
       request,
       appointmentId,
@@ -401,6 +468,27 @@ async function PATCH__unobserved(
     if (!['pending', 'scheduled'].includes(appointment.status))
       return jsonError('Esta marcação já não pode ser reagendada.', 409);
     const shop = getShop(appointment);
+    const nextServiceId = requestedServiceId === undefined ? appointment.service_id : requestedServiceId || null;
+    const nextProfessionalId = requestedProfessionalId === undefined ? appointment.professional_id : requestedProfessionalId || null;
+    if (!nextServiceId) return jsonError('Seleciona um serviço válido.');
+    const [{ data: nextService, error: nextServiceError }, professionalResult] = await Promise.all([
+      admin.from('services').select('id,name,price,duration,buffer_minutes,is_active')
+        .eq('id', nextServiceId).eq('barbershop_id', appointment.barbershop_id).maybeSingle(),
+      nextProfessionalId
+        ? admin.from('professionals').select('id,name,active')
+            .eq('id', nextProfessionalId).eq('barbershop_id', appointment.barbershop_id).maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
+    ]);
+    const nextProfessional = professionalResult.data;
+    const serviceChanged = nextServiceId !== appointment.service_id;
+    const professionalChanged = nextProfessionalId !== appointment.professional_id;
+    if (nextServiceError || !nextService || (serviceChanged && nextService.is_active !== true))
+      return jsonError('O serviço selecionado já não está disponível.', 409);
+    if (professionalResult.error || (nextProfessionalId && !nextProfessional) || (professionalChanged && nextProfessional?.active !== true))
+      return jsonError('O barbeiro selecionado já não está disponível.', 409);
+    if (serviceChanged && ['awaiting_review', 'confirmed'].includes(String(appointment.payment_status ?? '')))
+      return jsonError('Não é possível alterar o serviço enquanto existir um pagamento pendente ou confirmado associado. Contacta a barbearia para ajustar o pagamento.', 409);
+
     const minimumNoticeMinutes = Math.max(
       0,
       Math.min(43200, Number(shop?.minimum_booking_notice_minutes ?? 0)),
@@ -433,13 +521,12 @@ async function PATCH__unobserved(
         `Esta marcação já está dentro do prazo mínimo de reagendamento (${cancellationHours}h). Contacta a barbearia.`,
         409,
       );
-    const availability = await getAvailability(admin, appointment, date);
+    const availability = await getAvailability(admin, appointment, date, nextServiceId, nextProfessionalId);
     if (!availability.availableSlots.includes(slot)) {
       const slotStart = timeToMinutes(slot);
-      const slotEnd =
-        slotStart +
-        Math.min(Math.max(Number(appointment.duration_minutes ?? 30), 1), 1440) +
-        Math.max(0, Number(appointment.buffer_minutes ?? 0));
+      const slotEnd = slotStart + (serviceChanged
+        ? Math.max(1, Math.min(Number(nextService.duration ?? 30), 1440)) + Math.max(0, Math.min(Number(nextService.buffer_minutes ?? 0), 120))
+        : getReservedAppointmentMinutes(appointment));
       const block = availability.blockedIntervals.find(
         (item) =>
           item.startTime &&
@@ -461,15 +548,51 @@ async function PATCH__unobserved(
       return jsonError('Este horário já não está disponível.', 409);
     }
     const newDateHour = `${date}T${slot}:00`;
-    if (new Date(appointment.date_hour).getTime() === new Date(newDateHour).getTime())
-      return jsonError('A marcação já está neste horário.', 409);
-    const { data: updated, error: updateError } = await admin
+    const serviceDuration = serviceChanged
+      ? Math.max(1, Math.min(1440, Math.round(Number(nextService.duration ?? 30))))
+      : Math.max(1, Math.min(1440, Math.round(Math.max(Number(appointment.duration_minutes ?? 0), Number(nextService.duration ?? 30)))));
+    const serviceBuffer = serviceChanged
+      ? Math.max(
+          0,
+          Math.min(120, Math.round(Number(nextService.buffer_minutes ?? 0))),
+        )
+      : Math.max(
+          0,
+          Math.min(
+            120,
+            Math.round(
+              Math.max(
+                Number(appointment.buffer_minutes ?? 0),
+                Number(nextService.buffer_minutes ?? 0),
+              ),
+            ),
+          ),
+        );
+    if (new Date(appointment.date_hour).getTime() === new Date(newDateHour).getTime() && nextServiceId === appointment.service_id && nextProfessionalId === appointment.professional_id)
+      return jsonError('A marcação já tem estes dados.', 409);
+    let appointmentUpdate = admin
       .from('appointments')
-      .update({ date_hour: newDateHour })
+      .update({
+        date_hour: newDateHour,
+        professional_id: nextProfessionalId,
+        duration_minutes: serviceDuration,
+        buffer_minutes: serviceBuffer,
+        ...(serviceChanged ? {
+          service_id: nextServiceId,
+          service_price: Number(nextService.price ?? 0),
+        } : {}),
+      })
       .eq('id', appointment.id)
       .eq('date_hour', appointment.date_hour)
-      .in('status', ['pending', 'scheduled'])
-      .select('id,date_hour')
+      .in('status', ['pending', 'scheduled']);
+    appointmentUpdate = appointment.service_id
+      ? appointmentUpdate.eq('service_id', appointment.service_id)
+      : appointmentUpdate.is('service_id', null);
+    appointmentUpdate = appointment.professional_id
+      ? appointmentUpdate.eq('professional_id', appointment.professional_id)
+      : appointmentUpdate.is('professional_id', null);
+    const { data: updated, error: updateError } = await appointmentUpdate
+      .select('id,date_hour,status,service_price')
       .maybeSingle();
     if (updateError) {
       if (updateError.code === '23505' || updateError.code === '23P01')
@@ -485,19 +608,23 @@ async function PATCH__unobserved(
         'A marcação já foi alterada. Atualiza a página e tenta novamente.',
         409,
       );
-    const service = Array.isArray(appointment.services)
-      ? appointment.services[0]
-      : appointment.services;
+    const service = Array.isArray(appointment.services) ? appointment.services[0] : appointment.services;
+    const currentProfessional = Array.isArray(appointment.professionals) ? appointment.professionals[0] : appointment.professionals;
     const barberNotification = await notifyBarberOfAppointmentChange({
       event: 'rescheduled',
+      actorSource: 'customer',
       appointmentId: appointment.id,
       barbershopId: appointment.barbershop_id,
-      professionalId: appointment.professional_id,
+      professionalId: nextProfessionalId,
+      previousProfessionalId: appointment.professional_id,
       customerName:
         appointment.manual_name?.trim() ||
         appointment.client_name ||
         session.email,
-      serviceName: service?.name?.trim() || 'Serviço',
+      serviceName: String(nextService.name || 'Serviço').trim(),
+      previousServiceName: String(service?.name || 'Serviço').trim(),
+      previousProfessionalName: String(currentProfessional?.name || 'Sem preferência').trim(),
+      professionalName: String(nextProfessional?.name || 'Sem preferência').trim(),
       previousDateHour: appointment.date_hour,
       newDateHour: updated.date_hour,
     });
@@ -511,6 +638,14 @@ async function PATCH__unobserved(
       metadata: {
         from: appointment.date_hour,
         to: newDateHour,
+        previousServiceId: appointment.service_id,
+        serviceId: nextServiceId,
+        previousServiceName: String(service?.name || 'Serviço').trim(),
+        serviceName: String(nextService.name || 'Serviço').trim(),
+        previousProfessionalId: appointment.professional_id,
+        professionalId: nextProfessionalId,
+        previousProfessionalName: String(currentProfessional?.name || 'Sem preferência').trim(),
+        professionalName: String(nextProfessional?.name || 'Sem preferência').trim(),
         barberEmailsSent: barberNotification.emailsSent,
         barberEmailsFailed: barberNotification.emailsFailed,
         barberEmailsUnknown: barberNotification.emailsUnknown,
@@ -528,11 +663,40 @@ async function PATCH__unobserved(
           : barberNotification.pushFailed > 0 ? 'failed' : 'no_delivery',
       },
     });
+    let customerNotificationSent = false;
+    if (session.email) {
+      try {
+        const customerEmailResult = await sendCustomerAppointmentRescheduledEmail({
+          to: session.email,
+          customerName: appointment.manual_name?.trim() || appointment.client_name || 'Cliente',
+          barbershopName: String(shop?.name || 'A tua barbearia').trim(),
+          serviceName: String(nextService.name || 'Serviço').trim(),
+          previousServiceName: String(service?.name || 'Serviço').trim(),
+          previousProfessionalName: String(currentProfessional?.name || 'Sem preferência').trim(),
+          professionalName: String(nextProfessional?.name || 'Sem preferência').trim(),
+          previousDateHour: appointment.date_hour,
+          newDateHour: updated.date_hour,
+          appointmentId: appointment.id,
+          status: updated.status === 'scheduled' ? 'scheduled' : 'pending',
+          language: shop?.default_language === 'en' ? 'en' : 'pt',
+        });
+        customerNotificationSent = customerEmailResult.success;
+      } catch (emailError) {
+        console.error('[CUSTOMER_PORTAL_RESCHEDULE_EMAIL_ERROR]', emailError instanceof Error ? emailError.name : 'UNKNOWN');
+      }
+    }
     return NextResponse.json({
       success: true,
       dateHour: updated.date_hour,
+      serviceId: nextServiceId,
+      professionalId: nextProfessionalId,
+      serviceName: nextService.name,
+      servicePrice: Number(updated.service_price ?? (serviceChanged ? nextService.price ?? 0 : appointment.service_price ?? nextService.price ?? 0)),
+      professionalName: nextProfessional?.name ?? null,
+      durationMinutes: serviceDuration,
       barberNotificationSent:
         barberNotification.emailsSent > 0 || barberNotification.pushSent > 0,
+      customerNotificationSent,
     });
   } catch (error) {
     console.error('[CUSTOMER_PORTAL_RESCHEDULE_CRITICAL]', error);

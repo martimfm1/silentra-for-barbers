@@ -1598,7 +1598,7 @@ const checks = [
         normalized.includes('Confirmar novo horário') &&
         normalized.includes('md:rounded-l-[2rem]') &&
         normalized.includes('Ver detalhes da marcação') &&
-        normalized.includes('toast.success(\'Marcação reagendada. O novo horário já está atualizado.\')') &&
+        normalized.includes('toast.success(\'Marcação atualizada. O serviço, barbeiro e horário já estão atualizados.\')') &&
         normalized.includes('toast.success(\'Marcação cancelada. O estado já foi atualizado.\')')
       );
     },

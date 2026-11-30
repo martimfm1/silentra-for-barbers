@@ -34,7 +34,7 @@ import {
 import { StatusBadge } from '@/app/state/_components/shared/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { AppointmentCompletionDialog } from './appointment-completion-dialog';
-import type { Appointment } from '@/types';
+import type { Appointment, Professional, Service } from '@/types';
 
 type AppointmentActivity = {
   id: string;
@@ -49,11 +49,11 @@ function activityLabel(action: string, isEnglish: boolean): string {
   const labels: Record<string, [string, string]> = {
     'appointment.created': ['Marcação criada', 'Booking created'],
     'appointment.confirmed': ['Marcação confirmada', 'Booking confirmed'],
-    'appointment.rescheduled': ['Marcação reagendada', 'Booking rescheduled'],
+    'appointment.rescheduled': ['Marcação atualizada', 'Booking updated'],
     'appointment.cancelled': ['Marcação cancelada', 'Booking cancelled'],
     'appointment.completed': ['Atendimento concluído', 'Appointment completed'],
-    professional_appointment_reschedule: ['Marcação reagendada', 'Booking rescheduled'],
-    customer_portal_reschedule: ['Marcação reagendada pelo cliente', 'Booking rescheduled by customer'],
+    professional_appointment_reschedule: ['Marcação atualizada pelo barbeiro', 'Booking updated by barber'],
+    customer_portal_reschedule: ['Marcação atualizada pelo cliente', 'Booking updated by customer'],
     customer_portal_cancel: ['Marcação cancelada pelo cliente', 'Booking cancelled by customer'],
   };
   const value = labels[action];
@@ -107,14 +107,39 @@ function activityNotificationDetail(
 function activityDetail(event: AppointmentActivity, isEnglish: boolean): string | null {
   const from = event.metadata.from;
   const to = event.metadata.to;
+  const changes: string[] = [];
+  if (
+    typeof event.metadata.previousServiceName === 'string' &&
+    typeof event.metadata.serviceName === 'string' &&
+    event.metadata.previousServiceName !== event.metadata.serviceName
+  ) {
+    changes.push(
+      isEnglish
+        ? `Service: ${event.metadata.previousServiceName} → ${event.metadata.serviceName}`
+        : `Serviço: ${event.metadata.previousServiceName} → ${event.metadata.serviceName}`,
+    );
+  }
+  if (
+    typeof event.metadata.previousProfessionalName === 'string' &&
+    typeof event.metadata.professionalName === 'string' &&
+    event.metadata.previousProfessionalName !== event.metadata.professionalName
+  ) {
+    changes.push(
+      isEnglish
+        ? `Barber: ${event.metadata.previousProfessionalName} → ${event.metadata.professionalName}`
+        : `Barbeiro: ${event.metadata.previousProfessionalName} → ${event.metadata.professionalName}`,
+    );
+  }
   if (typeof from === 'string' && typeof to === 'string') {
     const format = (value: string) =>
       new Date(value).toLocaleString(isEnglish ? 'en-GB' : 'pt-PT', {
         dateStyle: 'medium',
         timeStyle: 'short',
       });
-    return `${format(from)} → ${format(to)}`;
+    const timeChange = from !== to ? `${format(from)} → ${format(to)}` : null;
+    return [timeChange, ...changes].filter(Boolean).join(' · ') || null;
   }
+  if (changes.length > 0) return changes.join(' · ');
   const previousStatus = event.metadata.previousStatus;
   const newStatus = event.metadata.newStatus;
   if (typeof previousStatus === 'string' && typeof newStatus === 'string') {
@@ -133,7 +158,11 @@ type Props = {
     appointmentId: string,
     date: string,
     time: string,
+    serviceId: string,
+    professionalId: string,
   ) => Promise<boolean>;
+  services: Service[];
+  professionals: Professional[];
   onCancel: (appointmentId: string) => Promise<boolean>;
   onCancelSeries?: (
     appointmentId: string,
@@ -299,6 +328,8 @@ export function AppointmentDetailDialog({
   confirmBooking,
   onResendBookingEmail,
   onReschedule,
+  services,
+  professionals,
   onCancel,
   onCancelSeries,
   valueProducts,
@@ -313,6 +344,8 @@ export function AppointmentDetailDialog({
   const [isEditingSchedule, setIsEditingSchedule] = useState(false);
   const [editDate, setEditDate] = useState('');
   const [editTime, setEditTime] = useState('');
+  const [editServiceId, setEditServiceId] = useState('');
+  const [editProfessionalId, setEditProfessionalId] = useState('');
   const [isSavingSchedule, setIsSavingSchedule] = useState(false);
   const [isCancelConfirmationOpen, setIsCancelConfirmationOpen] =
     useState(false);
@@ -336,6 +369,8 @@ export function AppointmentDetailDialog({
     if (!appointment) return;
     setEditDate(toLocalDateInputValue(appointment.date_hour));
     setEditTime(toLocalTimeInputValue(appointment.date_hour));
+    setEditServiceId(appointment.service_id ?? '');
+    setEditProfessionalId(appointment.professional_id ?? '');
     setIsEditingSchedule(false);
     setIsCompletionOpen(false);
     setIsBookingConfirmationOpen(false);
@@ -579,7 +614,7 @@ export function AppointmentDetailDialog({
   const serviceName = appointment.services?.name || 'Serviço';
   const professionalName = appointment.professionals?.name || 'Sem barbeiro';
   const extra = Number(appointment.value_products ?? 0);
-  const servicePrice = Number(appointment.services?.price ?? 0);
+  const servicePrice = Number(appointment.service_price ?? appointment.services?.price ?? 0);
   const total = servicePrice + extra;
   const isEnglish = locale === 'en';
   const canReschedule =
@@ -597,11 +632,11 @@ export function AppointmentDetailDialog({
   const scheduleStatusHint =
     appointment.status === 'scheduled'
       ? isEnglish
-        ? 'This booking will stay confirmed. The customer will receive an email with the updated time.'
-        : 'A marcação continuará confirmada. O cliente receberá um email com o novo horário.'
+        ? 'The booking stays confirmed. The customer receives the updated service, barber and appointment time.'
+        : 'A marcação mantém-se confirmada. O cliente recebe o serviço, barbeiro e horário atualizados.'
       : isEnglish
-        ? 'This booking will remain pending confirmation. The customer will receive the updated time without an automatic confirmation.'
-        : 'A marcação continuará pendente de confirmação. O cliente receberá o novo horário, sem confirmação automática.';
+        ? 'The booking stays pending. The customer receives the updated details without an automatic confirmation.'
+        : 'A marcação mantém-se pendente. O cliente recebe os detalhes atualizados, sem confirmação automática.';
   const dateLabel = date.toLocaleDateString('pt-PT', { dateStyle: 'full' });
   const timeLabel = date.toLocaleTimeString('pt-PT', {
     hour: '2-digit',
@@ -613,7 +648,13 @@ export function AppointmentDetailDialog({
     if (!canReschedule || !editDate || !editTime) return;
     setIsSavingSchedule(true);
     try {
-      const completed = await onReschedule(appointment.id, editDate, editTime);
+      const completed = await onReschedule(
+        appointment.id,
+        editDate,
+        editTime,
+        editServiceId,
+        editProfessionalId,
+      );
       if (completed) setIsEditingSchedule(false);
     } finally {
       setIsSavingSchedule(false);
@@ -919,8 +960,8 @@ export function AppointmentDetailDialog({
                             aria-hidden="true"
                           />
                           {isEnglish
-                            ? 'Change date and time'
-                            : 'Alterar data e hora'}
+                            ? 'Change booking details'
+                            : 'Alterar dados da marcação'}
                         </Button>
                       </div>
                     ) : (
@@ -930,10 +971,60 @@ export function AppointmentDetailDialog({
                       >
                         <p className="text-xs leading-5 text-zinc-400">
                           {isEnglish
-                            ? 'Choose a new date and time. Availability is checked before the change is saved.'
-                            : 'Escolhe uma nova data e hora. A disponibilidade é validada antes de guardar a alteração.'}
+                            ? 'Change the service, barber or time. The new duration and availability are checked before saving.'
+                            : 'Altera o serviço, barbeiro ou horário. A nova duração e disponibilidade são validadas antes de guardar.'}
                         </p>
                         <div className="grid gap-3 sm:grid-cols-2">
+                          <div className="min-w-0 space-y-1.5">
+                            <label htmlFor={`reschedule-service-${appointment.id}`} className="text-xs font-medium text-zinc-300">
+                              {isEnglish ? 'Service' : 'Serviço'}
+                            </label>
+                            <select
+                              id={`reschedule-service-${appointment.id}`}
+                              value={editServiceId}
+                              onChange={(event) => setEditServiceId(event.target.value)}
+                              className="min-h-11 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none transition focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10"
+                            >
+                              {appointment.service_id && !services.some((service) => service.id === appointment.service_id) ? (
+                                <option value={appointment.service_id} disabled>
+                                  {isEnglish ? 'Current service unavailable' : 'Serviço atual indisponível'}
+                                </option>
+                              ) : null}
+                              {services
+                                .filter((service) => service.is_active !== false || service.id === appointment.service_id)
+                                .map((service) => (
+                                  <option key={service.id} value={service.id} disabled={service.is_active === false && service.id !== appointment.service_id}>
+                                    {service.name} · {Number(service.id === appointment.service_id ? appointment.service_price ?? service.price ?? 0 : service.price ?? 0).toFixed(2)} € · {Number(service.id === appointment.service_id ? appointment.duration_minutes ?? service.duration ?? 30 : service.duration ?? 30)} min
+                                    {service.is_active === false ? (isEnglish ? ' (inactive)' : ' (inativo)') : ''}
+                                  </option>
+                                ))}
+                            </select>
+                          </div>
+                          <div className="min-w-0 space-y-1.5">
+                            <label htmlFor={`reschedule-professional-${appointment.id}`} className="text-xs font-medium text-zinc-300">
+                              {isEnglish ? 'Barber' : 'Barbeiro'}
+                            </label>
+                            <select
+                              id={`reschedule-professional-${appointment.id}`}
+                              value={editProfessionalId}
+                              onChange={(event) => setEditProfessionalId(event.target.value)}
+                              className="min-h-11 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none transition focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10"
+                            >
+                              <option value="">{isEnglish ? 'No preference' : 'Sem preferência'}</option>
+                              {appointment.professional_id && !professionals.some((professional) => professional.id === appointment.professional_id) ? (
+                                <option value={appointment.professional_id} disabled>
+                                  {isEnglish ? 'Current barber unavailable' : 'Barbeiro atual indisponível'}
+                                </option>
+                              ) : null}
+                              {professionals
+                                .filter((professional) => professional.active !== false || professional.id === appointment.professional_id)
+                                .map((professional) => (
+                                  <option key={professional.id} value={professional.id} disabled={professional.active === false && professional.id !== appointment.professional_id}>
+                                    {professional.name}{professional.active === false ? (isEnglish ? ' (inactive)' : ' (inativo)') : ''}
+                                  </option>
+                                ))}
+                            </select>
+                          </div>
                           <div className="min-w-0 space-y-1.5">
                             <label
                               htmlFor={`reschedule-date-${appointment.id}`}
@@ -981,6 +1072,8 @@ export function AppointmentDetailDialog({
                             onClick={() => {
                               setEditDate(originalDate);
                               setEditTime(originalTime);
+                              setEditServiceId(appointment.service_id ?? '');
+                              setEditProfessionalId(appointment.professional_id ?? '');
                               setIsEditingSchedule(false);
                             }}
                             className="min-h-11 border-white/10 bg-transparent text-zinc-300 hover:bg-white/[0.05]"
@@ -994,7 +1087,9 @@ export function AppointmentDetailDialog({
                               !editDate ||
                               !editTime ||
                               (editDate === originalDate &&
-                                editTime === originalTime)
+                                editTime === originalTime &&
+                                editServiceId === (appointment.service_id ?? '') &&
+                                editProfessionalId === (appointment.professional_id ?? ''))
                             }
                             className="min-h-11 bg-emerald-300 text-zinc-950 hover:bg-emerald-200 disabled:opacity-50"
                           >
@@ -1014,8 +1109,8 @@ export function AppointmentDetailDialog({
                                 ? 'Saving…'
                                 : 'A guardar…'
                               : isEnglish
-                                ? 'Save new time'
-                                : 'Guardar novo horário'}
+                                ? 'Save changes'
+                                : 'Guardar alterações'}
                           </Button>
                         </div>
                       </form>

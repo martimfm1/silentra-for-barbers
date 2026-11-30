@@ -164,8 +164,8 @@ const customerPortalAppointmentApi = readFileSync(
 assert.ok(publicBookingData.includes('professionals.every('));
 assert.ok(publicBookingData.includes('professionalAvailability[professionals[0].id]'));
 assert.ok(publicBookingApi.includes('normalizedProfessionalId &&'));
-assert.ok(teamRescheduleApi.includes('!appointment.professional_id ||'));
-assert.ok(customerPortalAppointmentApi.includes('!appointment.professional_id ||'));
+assert.ok(teamRescheduleApi.includes('!nextProfessionalId ||'));
+assert.ok(customerPortalAppointmentApi.includes('!professionalId ||'));
 const appointmentDashboardHook = readFileSync(
   'app/state/_hooks/dashboard/useAppointments.ts',
   'utf8',
