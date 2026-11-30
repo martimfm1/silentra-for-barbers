@@ -108,3 +108,53 @@ BEGIN
   END LOOP;
 END;
 $migration$;
+
+-- These two tables also have intentionally public SELECT policies used by
+-- marketplace discovery and public booking. Restrict only authenticated writes
+-- so MFA does not break public reads for clients who are signed in at AAL1.
+DO $public_table_writes$
+DECLARE
+  target_table text;
+BEGIN
+  FOREACH target_table IN ARRAY ARRAY['services', 'shops'] LOOP
+    IF to_regclass(format('public.%I', target_table)) IS NOT NULL THEN
+      EXECUTE format(
+        'DROP POLICY IF EXISTS mfa_assurance_required_insert ON public.%I',
+        target_table
+      );
+      EXECUTE format(
+        'CREATE POLICY mfa_assurance_required_insert ON public.%I
+         AS RESTRICTIVE
+         FOR INSERT TO authenticated
+         WITH CHECK (private.current_session_meets_mfa_assurance())',
+        target_table
+      );
+
+      EXECUTE format(
+        'DROP POLICY IF EXISTS mfa_assurance_required_update ON public.%I',
+        target_table
+      );
+      EXECUTE format(
+        'CREATE POLICY mfa_assurance_required_update ON public.%I
+         AS RESTRICTIVE
+         FOR UPDATE TO authenticated
+         USING (private.current_session_meets_mfa_assurance())
+         WITH CHECK (private.current_session_meets_mfa_assurance())',
+        target_table
+      );
+
+      EXECUTE format(
+        'DROP POLICY IF EXISTS mfa_assurance_required_delete ON public.%I',
+        target_table
+      );
+      EXECUTE format(
+        'CREATE POLICY mfa_assurance_required_delete ON public.%I
+         AS RESTRICTIVE
+         FOR DELETE TO authenticated
+         USING (private.current_session_meets_mfa_assurance())',
+        target_table
+      );
+    END IF;
+  END LOOP;
+END;
+$public_table_writes$;
