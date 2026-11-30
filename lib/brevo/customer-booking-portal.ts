@@ -34,7 +34,7 @@ export async function sendCustomerPortalCodeEmail(email: string, code: string) {
         <div style="text-align:center;background:#09090b;border:1px solid #3f3f46;border-radius:12px;padding:20px;margin-bottom:20px;">
           <div style="font-size:32px;font-weight:800;letter-spacing:10px;color:#fff;">${safeCode}</div>
         </div>
-        <p style="font-size:12px;color:#71717a;margin:0;">O código expira em 10 minutos. Se não pediste este código, podes ignorar este email.</p>
+        <p style="font-size:12px;color:#71717a;margin:0;">O código só pode ser utilizado uma vez. Introduz-o assim que receberes este email; se já não funcionar, pede um novo. Se não pediste este código, podes ignorar este email.</p>
       </div>
     </div>`;
 
