@@ -1020,7 +1020,7 @@ const mfaRlsMigration = execFileSync(
   { encoding: 'utf8' },
 );
 const protectedTableList =
-  mfaRlsMigration.match(/protected_tables text\\[\\] := ARRAY\\[([\\s\\S]*?)\\];/)?.[1] ?? '';
+  mfaRlsMigration.match(/protected_tables text\[\] := ARRAY\[([\s\S]*?)\];/)?.[1] ?? '';
 for (const publicTable of ['reviews', 'services', 'shops']) {
   if (new RegExp(`['"]${publicTable}['"]`).test(protectedTableList)) {
     findings.push(`MFA RLS must not block anonymous public discovery: ${publicTable}`);
