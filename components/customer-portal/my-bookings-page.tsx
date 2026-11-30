@@ -401,6 +401,29 @@ export function MyBookingsPage({
           )}
         </header>
 
+        {sessionEmail && (
+          <details className="mb-6 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025]">
+            <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-zinc-200">
+              <span className="inline-flex items-center gap-2">
+                <ShieldCheck className="size-4 text-emerald-200" />
+                Conta e segurança
+              </span>
+              <span className="text-xs font-normal text-zinc-500">Acesso por email</span>
+            </summary>
+            <div className="space-y-3 border-t border-white/[0.07] px-4 py-4">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">Email associado</p>
+                <p className="mt-1 break-all text-sm text-zinc-200">{sessionEmail}</p>
+              </div>
+              <p className="text-xs leading-6 text-zinc-400">
+                A área de cliente utiliza códigos de utilização única enviados por email e não cria uma conta permanente. Por isso, não existe uma palavra-passe para redefinir. O código de email é o método de acesso atual e não equivale a MFA com uma aplicação autenticadora.
+              </p>
+              <p className="text-xs leading-6 text-zinc-500">
+                A alteração de email e a ativação de MFA TOTP serão disponibilizadas quando a área de cliente passar para contas permanentes, preservando o histórico de marcações associado ao endereço atual.
+              </p>
+            </div>
+          </details>
+        )}
         {!sessionEmail && loadError ? (
           <section
             className="glassmorphism rounded-[2rem] border border-rose-400/15 bg-rose-400/[0.035] p-6 sm:p-8"

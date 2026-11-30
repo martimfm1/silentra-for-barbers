@@ -86,6 +86,31 @@ assert.match(
   /auth\.signOut\(\{ scope: 'local' \}\)/,
   'Public navbar logout must not invalidate refresh tokens on other devices or tabs.',
 );
+
+const accountSecurity = read('components/account/account-security-settings.tsx');
+const mfaChallenge = read('components/auth/mfa-challenge.tsx');
+const mfaPage = read('app/auth/mfa/page.tsx');
+const customerPortalPage = read('components/customer-portal/my-bookings-page.tsx');
+
+assert.match(accountSecurity, /auth\.updateUser\(\s*\{ email:/);
+assert.match(accountSecurity, /current_password/);
+assert.match(accountSecurity, /isStrongPassword\(newPassword\)/);
+assert.match(accountSecurity, /auth\.mfa\.enroll\(\{\s*factorType: 'totp'/);
+assert.match(accountSecurity, /auth\.mfa\.challenge\(/);
+assert.match(accountSecurity, /auth\.mfa\.verify\(/);
+assert.match(accountSecurity, /auth\.mfa\.unenroll\(/);
+assert.match(mfaChallenge, /getAuthenticatorAssuranceLevel\(\)/);
+assert.match(mfaChallenge, /currentLevel !== 'aal2'/);
+assert.match(mfaChallenge, /auth\.mfa\.verify\(/);
+assert.match(mfaPage, /sanitizeMfaDestination/);
+assert.match(handlers, /result\.mfaRequired/);
+assert.match(loginRoute, /getAuthenticatorAssuranceLevel\(\)/);
+assert.match(loginRoute, /mfaRequired/);
+assert.match(supabaseProxy, /isMfaProtectedApi/);
+assert.match(supabaseProxy, /code: 'MFA_REQUIRED'/);
+assert.match(customerPortalPage, /não cria uma conta permanente/);
+assert.match(customerPortalPage, /não equivale a MFA/);
+
 console.log(
   '[AUTH_ACCOUNT_STATE_QA] login, registration, confirmation and enumeration protections verified',
 );
