@@ -462,7 +462,7 @@ async function PATCH__unobserved(
       ? appointmentUpdate.eq('professional_id', appointment.professional_id)
       : appointmentUpdate.is('professional_id', null);
     const { data: updated, error: updateError } = await appointmentUpdate
-      .select('id,date_hour,status')
+      .select('id,date_hour,status,service_price')
       .maybeSingle();
     if (updateError) {
       if (updateError.code === '23P01' || updateError.code === '23505')
@@ -606,7 +606,7 @@ async function PATCH__unobserved(
           professional_id: nextProfessionalId,
           service_name: selectedService.name,
           professional_name: selectedProfessional?.name ?? null,
-          service_price: Number(serviceChanged ? selectedService.price ?? 0 : appointment.service_price ?? selectedService.price ?? 0),
+          service_price: Number(updated.service_price ?? (serviceChanged ? selectedService.price ?? 0 : appointment.service_price ?? selectedService.price ?? 0)),
           duration_minutes: durationMinutes,
           buffer_minutes: bufferMinutes,
         },
