@@ -59,6 +59,7 @@ assert.match(otpRequest, /customer-portal-request-cooldown/);
 assert.match(otpRequest, /REQUEST_LIMIT = 5/);
 assert.match(otpRequest, /CUSTOMER_PORTAL_CODE_EMAIL_SENT/);
 assert.match(customerPortalPage, /Não recebeste o código\? Reenviar/);
+assert.match(customerPortalPage, /Se o pedido for elegível/);
 assert.match(otpVerify, /VERIFY_EMAIL_LIMIT = 5/);
 assert.match(otpVerify, /VERIFY_IP_LIMIT = 30/);
 assert.match(otpVerify, /Código inválido ou expirado/);
