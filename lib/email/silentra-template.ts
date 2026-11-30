@@ -61,9 +61,75 @@ function unwrapSingleRootDiv(fragment: string): string {
   return fragment;
 }
 
-function extractEmailBody(html: string): string {
+function escapeEmailHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function extractHeadStyles(html: string): string {
+  return [...html.matchAll(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi)]
+    .map((match) => match[0])
+    .join('\n');
+}
+
+function normalizeEmailMarkup(fragment: string): string {
+  return fragment
+    .replace(/\bwidth=(["'])(?:5[6-9]\d|[6-9]\d{2,})\1/gi, 'width="100%"')
+    .replace(/<main\b[^>]*>/gi, '<div>')
+    .replace(/<\/main\s*>/gi, '</div>')
+    .replace(/<([a-z][a-z0-9:-]*)\b[^>]*>/gi, (tagMarkup, tagName: string, offset: number, source: string) => {
+      const normalizedTag = tagName.toLowerCase();
+      const closingTag = '</' + normalizedTag + '>';
+      const closingIndex = ['td', 'div'].includes(normalizedTag)
+        ? source.toLowerCase().indexOf(closingTag, offset + tagMarkup.length)
+        : -1;
+      const innerContent = closingIndex >= 0
+        ? source.slice(offset + tagMarkup.length, closingIndex)
+        : '';
+      const isStandaloneActionCell =
+        normalizedTag === 'td' &&
+        /^\s*<a\b[\s\S]*?<\/a>\s*$/i.test(innerContent);
+
+      let normalizedMarkup = tagMarkup.replace(
+        /\b(bgcolor|background)=(["'])(#[0-9a-f]{3,8}|white)\2/gi,
+        (match: string, attribute: string, quote: string, value: string) => {
+          const isLight = /^(?:white|#fff|#ffffff|#f4f4f5|#f4f2ed|#fafafa|#f8fafc|#f5f5f5)$/i.test(value);
+          return isLight && !isStandaloneActionCell
+            ? attribute + '=' + quote + '#1c1c1c' + quote
+            : match;
+        },
+      );
+
+      normalizedMarkup = normalizedMarkup.replace(
+        /style=(["'])([\s\S]*?)\1/i,
+        (_match: string, quote: string, style: string) => {
+          let normalizedStyle = normalizeInlineStyle(style);
+          const isButtonLink =
+            normalizedTag === 'a' &&
+            /padding\s*:/i.test(style) &&
+            /text-decoration\s*:\s*none/i.test(style) &&
+            /font-weight\s*:/i.test(style);
+
+          if (isButtonLink) {
+            normalizedStyle += ';background-color:#ffffff;color:#111111;border-radius:8px';
+          }
+
+          return 'style=' + quote + normalizedStyle + quote;
+        },
+      );
+
+      return normalizedMarkup;
+    });
+}
+
+function extractEmailBody(html: string): { content: string; styles: string } {
   const bodyMatch = html.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i);
   const fragment = bodyMatch?.[1] ?? html;
+  const styles = extractHeadStyles(html);
   const cleanedFragment = fragment
     .trim()
     .replace(/<!doctype[^>]*>/gi, '')
@@ -78,21 +144,12 @@ function extractEmailBody(html: string): string {
     'style',
   );
 
-  return unwrapSingleRootDiv(
-    withoutActiveContent
-      .replace(/\bwidth=(["'])(?:5[6-9]\d|[6-9]\d{2,})\1/gi, 'width="100%"')
-      .replace(/<main\b[^>]*>/gi, '<div>')
-      .replace(/<\/main\s*>/gi, '</div>')
-      .replace(/<([a-z][a-z0-9:-]*)\b[^>]*>/gi, (tagMarkup, tagName: string) => {
-        if (tagName.toLowerCase() === 'a') return tagMarkup;
-        return tagMarkup.replace(
-          /style=(["'])([\s\S]*?)\1/i,
-          (_match: string, quote: string, style: string) =>
-            'style=' + quote + normalizeInlineStyle(style) + quote,
-        );
-      })
-      .trim(),
-  );
+  return {
+    content: unwrapSingleRootDiv(
+      normalizeEmailMarkup(withoutActiveContent).trim(),
+    ),
+    styles,
+  };
 }
 
 /**
@@ -100,14 +157,23 @@ function extractEmailBody(html: string): string {
  * email sent through Brevo. Individual email content and actions stay owned
  * by their respective templates.
  */
-export function renderSilentraEmail(html: string): string {
+export function renderSilentraEmail(html: string, subject: string): string {
   if (html.includes(EMAIL_SHELL_MARKER)) return html;
 
   const language = /<html\b[^>]*\blang=["']en(?:-|["'])/i.test(html)
     ? 'en'
     : 'pt-PT';
   const isEnglish = language === 'en';
-  const content = extractEmailBody(html);
+  const safeSubject = escapeEmailHtml(subject.trim() || 'Silentra for Barbers');
+  const extracted = extractEmailBody(html);
+  const hasPreheader = /<(?:div|span)[^>]*(?:display\s*:\s*none|mso-hide\s*:\s*all)[^>]*>/i.test(extracted.content);
+  const preheader = hasPreheader
+    ? ''
+    : '<div style="display:none;font-size:1px;color:#0b0b0b;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">' + safeSubject + '</div>';
+  const content = /<h[1-6]\b/i.test(extracted.content)
+    ? extracted.content
+    : '<h1 style="margin:0 0 18px;font-size:25px;line-height:1.3;font-weight:700;color:#ffffff;">' + safeSubject + '</h1>' + extracted.content;
+  const styles = extracted.styles;
 
   return `<!DOCTYPE html>
 <html lang="${language}">
@@ -116,9 +182,11 @@ export function renderSilentraEmail(html: string): string {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <meta name="supported-color-schemes" content="dark">
-  <title>Silentra</title>
+  <title>${safeSubject}</title>
+  ${styles}
 </head>
 <body style="margin:0;padding:0;background-color:#0b0b0b;font-family:Arial,Helvetica,sans-serif;color:#f5f5f5;">
+  ${preheader}
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#0b0b0b;">
     <tr>
       <td align="center" style="padding:48px 16px;">
