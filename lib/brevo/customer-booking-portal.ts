@@ -53,4 +53,6 @@ export async function sendCustomerPortalCodeEmail(email: string, code: string) {
       result.error,
     );
   }
+
+  return { messageId: result.messageId ?? null };
 }
