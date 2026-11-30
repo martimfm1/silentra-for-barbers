@@ -122,6 +122,7 @@ assert.match(otpRequest, /auth\.admin\.listUsers\(/);
 assert.match(otpRequest, /auth\.admin\.updateUserById\(/);
 assert.match(otpRequest, /CUSTOMER_PORTAL_AUTH_IDENTITY_PREPARE_FAILED/);
 assert.match(otpVerify, /auth\.verifyOtp\(/);
+assert.match(otpVerify, /type: 'magiclink'/);
 assert.match(otpVerify, /mfaRequired/);
 assert.match(customerSessionRoute, /getCustomerAuthContext\(/);
 assert.match(customerSessionRoute, /MFA_REQUIRED/);
