@@ -14,6 +14,20 @@ const REQUEST_LIMIT = 3;
 const REQUEST_WINDOW_SECONDS = 10 * 60;
 const IP_REQUEST_LIMIT = 10;
 const EMAIL_COOLDOWN_SECONDS = 60;
+const AUTH_OTP_PATTERN = /^\d{6,10}$/;
+
+function throttledResponse(message: string, retryAfterSeconds: number) {
+  return NextResponse.json(
+    { success: false, code: 'OTP_REQUEST_THROTTLED', error: message },
+    {
+      status: 429,
+      headers: {
+        'Cache-Control': 'no-store',
+        'Retry-After': String(retryAfterSeconds),
+      },
+    },
+  );
+}
 
 async function POST__unobserved(request: Request) {
   const genericResponse = NextResponse.json(
@@ -34,35 +48,38 @@ async function POST__unobserved(request: Request) {
     const email = normalizePortalEmail(bodyResult.value.email);
     if (!email) return genericResponse;
 
-    const [emailAllowed, ipAllowed, cooldownAllowed] = await Promise.all([
-      consumePublicRateLimit(
-        request, 'customer-portal-request-email', email,
-        REQUEST_LIMIT, REQUEST_WINDOW_SECONDS, false,
-      ),
-      consumePublicRateLimit(
-        request, 'customer-portal-request-ip', 'all',
-        IP_REQUEST_LIMIT, REQUEST_WINDOW_SECONDS, true,
-      ),
-      consumePublicRateLimit(
-        request, 'customer-portal-request-cooldown', email,
-        1, EMAIL_COOLDOWN_SECONDS, false,
-      ),
-    ]);
+    // Check quotas sequentially: a cooldown rejection must not consume the
+    // longer email/IP windows and lock out a customer for the full 10 minutes.
+    const emailAllowed = await consumePublicRateLimit(
+      request, 'customer-portal-request-email', email,
+      REQUEST_LIMIT, REQUEST_WINDOW_SECONDS, false,
+    );
+    if (!emailAllowed) {
+      return throttledResponse(
+        'Atingiste o limite de pedidos. Tenta novamente dentro de 10 minutos.',
+        REQUEST_WINDOW_SECONDS,
+      );
+    }
 
-    if (!emailAllowed || !ipAllowed || !cooldownAllowed) {
-      return NextResponse.json(
-        {
-          success: false,
-          code: 'OTP_REQUEST_THROTTLED',
-          error: 'Já pediste um código recentemente. Aguarda um minuto antes de voltar a tentar.',
-        },
-        {
-          status: 429,
-          headers: {
-            'Cache-Control': 'no-store',
-            'Retry-After': String(EMAIL_COOLDOWN_SECONDS),
-          },
-        },
+    const ipAllowed = await consumePublicRateLimit(
+      request, 'customer-portal-request-ip', 'all',
+      IP_REQUEST_LIMIT, REQUEST_WINDOW_SECONDS, true,
+    );
+    if (!ipAllowed) {
+      return throttledResponse(
+        'Foram feitos demasiados pedidos a partir deste dispositivo. Tenta novamente dentro de 10 minutos.',
+        REQUEST_WINDOW_SECONDS,
+      );
+    }
+
+    const cooldownAllowed = await consumePublicRateLimit(
+      request, 'customer-portal-request-cooldown', email,
+      1, EMAIL_COOLDOWN_SECONDS, false,
+    );
+    if (!cooldownAllowed) {
+      return throttledResponse(
+        'Já pediste um código recentemente. Aguarda um minuto antes de voltar a tentar.',
+        EMAIL_COOLDOWN_SECONDS,
       );
     }
 
@@ -129,7 +146,7 @@ async function POST__unobserved(request: Request) {
       email,
     });
     const code = generated?.properties?.email_otp;
-    if (generateError || typeof code !== 'string' || !/^\d{6}$/.test(code)) {
+    if (generateError || typeof code !== 'string' || !AUTH_OTP_PATTERN.test(code)) {
       const properties = generated?.properties;
       console.error('[CUSTOMER_PORTAL_AUTH_OTP_GENERATION_FAILED]', {
         errorCode: generateError?.code ?? null,
