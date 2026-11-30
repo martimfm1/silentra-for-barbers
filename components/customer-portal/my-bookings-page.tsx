@@ -506,44 +506,6 @@ export function MyBookingsPage({
           </div>
         </header>
 
-        {sessionEmail && (
-          <details className="mb-6 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025]">
-            <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 py-3 text-base font-semibold text-zinc-200">
-              <span className="inline-flex items-center gap-2">
-                <ShieldCheck className="size-4 text-emerald-200" />
-                Conta e segurança
-              </span>
-              <span className="text-base font-normal text-zinc-300">Acesso por email</span>
-            </summary>
-            <div className="space-y-3 border-t border-white/[0.07] px-4 py-4">
-              <div>
-                <p className="text-base font-semibold uppercase tracking-[0.16em] text-zinc-300">Email associado</p>
-                <p className="mt-1 break-all text-base text-zinc-200">{sessionEmail}</p>
-              </div>
-              <AccountSecuritySettings
-                locale="pt"
-                emailConfirmationNextPath="/my-bookings"
-                onSecurityChanged={async () => {
-                  const revoke = await fetch('/api/customer-portal/security/revoke-sessions', {
-                    method: 'POST',
-                    cache: 'no-store',
-                  });
-                  const revokeData = await revoke.json().catch(() => ({}));
-                  if (!revoke.ok)
-                    throw new Error(revokeData.error || 'Não foi possível terminar as outras sessões.');
-                  const session = await fetch('/api/customer-portal/session', {
-                    method: 'POST',
-                    cache: 'no-store',
-                  });
-                  const sessionData = await session.json().catch(() => ({}));
-                  if (!session.ok)
-                    throw new Error(sessionData.error || 'Não foi possível renovar a sessão do portal.');
-                  await load({ showLoading: false, silent: true });
-                }}
-              />
-            </div>
-          </details>
-        )}
         {!sessionEmail && loadError ? (
           <section
             className="glassmorphism rounded-[2rem] border border-rose-400/15 bg-rose-400/[0.035] p-6 sm:p-8"
