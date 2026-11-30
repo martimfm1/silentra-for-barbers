@@ -1052,7 +1052,7 @@ export function MyBookingsPage({
       )}
 
       {reschedule && (
-        <div className="fixed inset-0 z-[230] flex items-end justify-end bg-black/70 p-0 backdrop-blur-sm md:items-stretch">
+        <div className="fixed inset-0 z-[230] flex items-center justify-center bg-black/75 p-3 backdrop-blur-md sm:p-6">
           <button
             type="button"
             aria-label="Fechar painel de reagendamento"
@@ -1062,63 +1062,59 @@ export function MyBookingsPage({
           <div
             ref={rescheduleDialogRef}
             tabIndex={-1}
-            className="glassmorphism relative z-10 flex h-[min(92dvh,52rem)] w-full max-w-2xl flex-col overflow-hidden rounded-t-[2rem] border border-white/15 bg-zinc-950/[0.98] shadow-2xl md:h-full md:rounded-l-[2rem] md:rounded-tr-none"
+            className="glassmorphism relative z-10 flex max-h-[min(92dvh,56rem)] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-zinc-950 shadow-2xl"
             role="dialog"
             aria-modal="true"
             aria-labelledby="customer-reschedule-title"
           >
-            <header className="shrink-0 border-b border-white/10 bg-gradient-to-br from-emerald-400/[0.13] via-sky-400/[0.07] to-transparent px-5 pb-5 pt-4 sm:px-7 sm:pt-6">
-              <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20 md:hidden" />
+            <header className="shrink-0 border-b border-white/10 px-5 py-5 sm:px-7">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-emerald-300/10 px-3 py-1 text-base font-bold uppercase tracking-[0.18em] text-emerald-100">
-                    <CalendarDays className="size-3.5" aria-hidden="true" />
-                    Reagendar marcação
-                  </p>
+                  <p className="text-sm font-semibold text-emerald-300">ALTERAR MARCAÇÃO</p>
                   <h2
                     id="customer-reschedule-title"
-                    className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-3xl"
+                    className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl"
                   >
-                    Escolhe um novo horário
+                    Escolhe uma nova marcação
                   </h2>
-                  <p className="mt-1 text-base leading-6 text-zinc-300">
-                    A disponibilidade é atualizada pela barbearia em tempo real.
+                  <p className="mt-2 text-sm leading-6 text-zinc-400">
+                    Atualiza os detalhes e escolhe um horário disponível.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setReschedule(null)}
                   aria-label="Fechar reagendamento"
-                  className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.05] text-zinc-200 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-300 transition hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                 >
                   <X className="size-5" aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="mt-5 grid gap-2 rounded-2xl border border-white/10 bg-black/20 p-3 sm:grid-cols-3">
+              <div className="mt-5 grid grid-cols-1 gap-3 rounded-2xl border border-white/10 bg-white/[0.035] p-4 sm:grid-cols-3">
                 <div className="min-w-0">
-                  <p className="text-base font-semibold uppercase tracking-wider text-zinc-300">Serviço</p>
-                  <p className="mt-1 truncate text-base font-semibold text-white">{reschedule.serviceName}</p>
+                  <p className="text-xs font-medium text-zinc-400">BARBEARIA</p>
+                  <p className="mt-1 truncate text-sm font-semibold text-white">{reschedule.barbershopName}</p>
                 </div>
-                <div className="min-w-0 border-t border-white/10 pt-2 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
-                  <p className="text-base font-semibold uppercase tracking-wider text-zinc-300">Barbearia</p>
-                  <p className="mt-1 truncate text-base font-semibold text-white">{reschedule.barbershopName}</p>
+                <div className="min-w-0 border-t border-white/10 pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                  <p className="text-xs font-medium text-zinc-400">SERVIÇO ATUAL</p>
+                  <p className="mt-1 truncate text-sm font-semibold text-white">{reschedule.serviceName}</p>
                 </div>
-                <div className="min-w-0 border-t border-white/10 pt-2 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
-                  <p className="text-base font-semibold uppercase tracking-wider text-zinc-300">Horário atual</p>
-                  <p className="mt-1 text-base font-semibold text-emerald-100">{formatShortDate(reschedule.dateHour)}</p>
+                <div className="min-w-0 border-t border-white/10 pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                  <p className="text-xs font-medium text-zinc-400">DATA ATUAL</p>
+                  <p className="mt-1 text-sm font-semibold text-white">{formatShortDate(reschedule.dateHour)}</p>
                 </div>
               </div>
             </header>
 
-            <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-7">
-              <section className="mb-5 rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-                <div className="mb-3">
-                  <h3 className="text-base font-semibold text-white">Atualiza os detalhes da marcação</h3>
-                  <p className="mt-1 text-base leading-5 text-zinc-300">Podes mudar o serviço e escolher outro barbeiro. Os horários serão recalculados para estas opções.</p>
+            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-7">
+              <section className="space-y-4">
+                <div>
+                  <h3 className="text-base font-semibold text-white">1. Detalhes do atendimento</h3>
+                  <p className="mt-1 text-sm text-zinc-400">Podes manter ou alterar o serviço e o barbeiro.</p>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="block min-w-0 text-base font-semibold text-zinc-200">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block min-w-0 text-sm font-medium text-zinc-200">
                     Serviço
                     <select
                       value={editServiceId}
@@ -1129,7 +1125,7 @@ export function MyBookingsPage({
                         setSelectedSlot(null);
                         void getAvailability(reschedule, date, nextServiceId, editProfessionalId);
                       }}
-                      className="mt-2 h-12 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-900 px-3 text-base font-medium text-white outline-none focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/10 disabled:opacity-50"
+                      className="mt-2 h-12 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-900 px-3 text-base text-white outline-none transition focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/15 disabled:opacity-50"
                     >
                       {serviceOptions.map((service) => (
                         <option
@@ -1143,12 +1139,12 @@ export function MyBookingsPage({
                       ))}
                     </select>
                     {serviceOptions.find((service) => service.id === editServiceId) ? (
-                      <span className="mt-1.5 block text-base font-normal text-zinc-300">
+                      <span className="mt-2 block text-sm text-zinc-400">
                         {serviceOptions.find((service) => service.id === editServiceId)?.durationMinutes} min · {serviceOptions.find((service) => service.id === editServiceId)?.price.toFixed(2)} €
                       </span>
                     ) : null}
                   </label>
-                  <label className="block min-w-0 text-base font-semibold text-zinc-200">
+                  <label className="block min-w-0 text-sm font-medium text-zinc-200">
                     Barbeiro
                     <select
                       value={editProfessionalId}
@@ -1159,7 +1155,7 @@ export function MyBookingsPage({
                         setSelectedSlot(null);
                         void getAvailability(reschedule, date, editServiceId, nextProfessionalId);
                       }}
-                      className="mt-2 h-12 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-900 px-3 text-base font-medium text-white outline-none focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/10 disabled:opacity-50"
+                      className="mt-2 h-12 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-900 px-3 text-base text-white outline-none transition focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/15 disabled:opacity-50"
                     >
                       <option value="">Qualquer barbeiro</option>
                       {professionalOptions.map((professional) => (
@@ -1175,134 +1171,116 @@ export function MyBookingsPage({
                   </label>
                 </div>
               </section>
-              <div className="grid gap-5 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
-                <section className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="flex size-8 items-center justify-center rounded-xl bg-sky-300/15 text-sky-100">
-                      <Calendar className="size-4" aria-hidden="true" />
-                    </span>
-                    <div>
-                      <h3 className="text-base font-semibold text-white">1. Escolhe o dia</h3>
-                      <p className="text-base text-zinc-300">Seleciona uma data disponível.</p>
-                    </div>
-                  </div>
-                  <label className="mt-4 block text-base font-semibold text-zinc-200">
-                    Nova data
-                    <input
-                      data-dialog-initial-focus
-                      type="date"
-                      min={new Intl.DateTimeFormat('en-CA', {
-                        timeZone: 'Europe/Lisbon',
-                      }).format(new Date())}
-                      value={date}
-                      onChange={(event) => {
-                        setDate(event.target.value);
-                        setSelectedSlot(null);
-                        setAvailability(null);
-                        setAvailabilityError(null);
-                        void getAvailability(reschedule, event.target.value);
-                      }}
-                      className="mt-2 h-12 w-full rounded-xl border border-sky-200/30 bg-sky-200/[0.07] px-3 text-base font-medium text-white outline-none transition focus:border-sky-200/70 focus:ring-2 focus:ring-sky-200/30"
-                    />
-                  </label>
-                  <div className="mt-4 rounded-2xl border border-sky-200/15 bg-sky-200/[0.05] p-3">
-                    <p className="text-base font-semibold text-sky-100">Dica</p>
-                    <p className="mt-1 text-base leading-5 text-zinc-300">
-                      Os horários apresentados respeitam os dias de folga e os bloqueios da barbearia.
-                    </p>
-                  </div>
-                </section>
 
-                <section className="min-w-0" aria-label="Horários disponíveis">
-                  <div className="flex items-center gap-2">
-                    <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-300/15 text-emerald-100">
-                      <Clock3 className="size-4" aria-hidden="true" />
-                    </span>
-                    <div>
-                      <h3 className="text-base font-semibold text-white">2. Escolhe o horário</h3>
-                      <p className="text-base text-zinc-300">Toca num horário para o selecionar.</p>
-                    </div>
-                  </div>
+              <section className="space-y-3 border-t border-white/10 pt-5">
+                <div>
+                  <h3 className="text-base font-semibold text-white">2. Escolhe o dia</h3>
+                  <p className="mt-1 text-sm text-zinc-400">Seleciona a data em que queres ser atendido.</p>
+                </div>
+                <label className="block text-sm font-medium text-zinc-200">
+                  Nova data
+                  <input
+                    data-dialog-initial-focus
+                    type="date"
+                    min={new Intl.DateTimeFormat('en-CA', {
+                      timeZone: 'Europe/Lisbon',
+                    }).format(new Date())}
+                    value={date}
+                    onChange={(event) => {
+                      setDate(event.target.value);
+                      setSelectedSlot(null);
+                      setAvailability(null);
+                      setAvailabilityError(null);
+                      void getAvailability(reschedule, event.target.value);
+                    }}
+                    className="mt-2 h-12 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-base text-white outline-none transition focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/15"
+                  />
+                </label>
+              </section>
 
-                  {availabilityLoading ? (
-                    <div className="mt-4 flex min-h-44 flex-col items-center justify-center rounded-2xl border border-white/10 bg-white/[0.025] text-base text-zinc-300" role="status" aria-live="polite">
-                      <RefreshCw className="mb-3 size-5 animate-spin text-sky-200" aria-hidden="true" />
-                      A procurar horários…
-                    </div>
-                  ) : availabilityError ? (
-                    <div className="mt-4 rounded-2xl border border-rose-300/40 bg-rose-300/[0.09] p-4" role="alert">
-                      <p className="text-base leading-6 text-rose-100">{availabilityError}</p>
+              <section className="space-y-3 border-t border-white/10 pt-5" aria-label="Horários disponíveis">
+                <div className="flex flex-wrap items-end justify-between gap-2">
+                  <div>
+                    <h3 className="text-base font-semibold text-white">3. Escolhe o horário</h3>
+                    <p className="mt-1 text-sm text-zinc-400">Só aparecem horários realmente disponíveis.</p>
+                  </div>
+                  {availability && !availabilityLoading && !availabilityError && !availability.closedDay ? (
+                    <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-zinc-300">
+                      {availability.availableSlots.length} {availability.availableSlots.length === 1 ? 'horário livre' : 'horários livres'}
+                    </span>
+                  ) : null}
+                </div>
+
+                {availabilityLoading ? (
+                  <div className="flex min-h-32 flex-col items-center justify-center rounded-2xl border border-white/10 bg-white/[0.025] text-sm text-zinc-400" role="status" aria-live="polite">
+                    <RefreshCw className="mb-2 size-5 animate-spin text-emerald-300" aria-hidden="true" />
+                    A procurar horários disponíveis…
+                  </div>
+                ) : availabilityError ? (
+                  <div className="rounded-2xl border border-rose-300/25 bg-rose-300/[0.06] p-4" role="alert">
+                    <p className="text-sm leading-6 text-rose-100">{availabilityError}</p>
+                    <button
+                      type="button"
+                      onClick={() => void getAvailability(reschedule, date)}
+                      className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-rose-200/30 px-4 text-sm font-semibold text-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-200"
+                    >
+                      <RefreshCw className="size-4" aria-hidden="true" />
+                      Tentar novamente
+                    </button>
+                  </div>
+                ) : availability?.closedDay ? (
+                  <div className="rounded-2xl border border-amber-300/25 bg-amber-300/[0.06] p-4 text-sm leading-6 text-amber-100" role="status">
+                    <strong className="block">Barbearia fechada neste dia</strong>
+                    Escolhe outra data para consultar os horários.
+                  </div>
+                ) : availability && availability.availableSlots.length > 0 ? (
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {availability.availableSlots.map((slot) => (
                       <button
+                        key={slot}
                         type="button"
-                        onClick={() => void getAvailability(reschedule, date)}
-                        className="mt-3 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-rose-200/40 px-3 text-base font-semibold text-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-200"
+                        disabled={actionId === reschedule.id}
+                        aria-pressed={selectedSlot === slot}
+                        onClick={() => setSelectedSlot(slot)}
+                        className={`min-h-12 rounded-xl border px-3 text-base font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:cursor-not-allowed disabled:opacity-50 ${selectedSlot === slot ? 'border-emerald-300 bg-emerald-300 text-zinc-950' : 'border-white/10 bg-white/[0.035] text-zinc-100 hover:border-emerald-300/50 hover:bg-emerald-300/[0.06]'}`}
                       >
-                        <RefreshCw className="size-3.5" aria-hidden="true" />
-                        Tentar novamente
+                        {slot}
                       </button>
-                    </div>
-                  ) : availability?.closedDay ? (
-                    <div className="mt-4 rounded-2xl border border-amber-300/40 bg-amber-300/[0.10] p-4 text-base leading-6 text-amber-100" role="status">
-                      <strong className="block">Barbearia fechada</strong>
-                      Escolhe outro dia para veres horários disponíveis.
-                    </div>
-                  ) : availability && availability.availableSlots.length > 0 ? (
-                    <div className="mt-4">
-                      <div className="mb-3 flex items-center justify-between gap-2">
-                        <p className="text-base font-semibold text-zinc-200">Horários disponíveis</p>
-                        <span className="rounded-full border border-emerald-300/30 bg-emerald-300/10 px-2.5 py-1 text-base font-bold text-emerald-100">
-                          {availability.availableSlots.length} livres
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                        {availability.availableSlots.map((slot) => (
-                          <button
-                            key={slot}
-                            type="button"
-                            disabled={actionId === reschedule.id}
-                            aria-pressed={selectedSlot === slot}
-                            onClick={() => setSelectedSlot(slot)}
-                            className={`min-h-12 rounded-xl border px-3 text-base font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:cursor-not-allowed disabled:opacity-50 ${selectedSlot === slot ? 'border-emerald-200 bg-emerald-200 text-zinc-950 shadow-[0_0_0_2px_rgba(167,243,208,0.16)]' : 'border-white/15 bg-white/[0.045] text-zinc-100 hover:border-emerald-200/60 hover:bg-emerald-200/[0.09]'}`}
-                          >
-                            {slot}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ) : availability ? (
-                    <div className="mt-4 rounded-2xl border border-amber-300/25 bg-amber-300/[0.06] p-4 text-base leading-6 text-amber-100" role="status">
-                      Não há horários disponíveis nesta data. Escolhe outro dia.
-                    </div>
-                  ) : (
-                    <div className="mt-4 flex min-h-44 items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-4 text-center text-base text-zinc-300">
-                      Seleciona uma data para consultar a disponibilidade.
-                    </div>
-                  )}
-                </section>
-              </div>
+                    ))}
+                  </div>
+                ) : availability ? (
+                  <div className="rounded-2xl border border-amber-300/25 bg-amber-300/[0.06] p-4 text-sm leading-6 text-amber-100" role="status">
+                    Não existem horários disponíveis nesta data. Escolhe outro dia.
+                  </div>
+                ) : (
+                  <div className="flex min-h-28 items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-4 text-center text-sm text-zinc-400">
+                    Seleciona uma data para veres os horários disponíveis.
+                  </div>
+                )}
+              </section>
             </div>
 
-            <footer className="shrink-0 border-t border-white/10 bg-zinc-950/95 px-5 py-4 sm:px-7">
-              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <footer className="shrink-0 border-t border-white/10 bg-zinc-950 px-5 py-4 sm:px-7">
+              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   onClick={() => setReschedule(null)}
-                  className="min-h-12 rounded-xl border border-white/15 px-4 text-base font-semibold text-zinc-200 transition hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                  className="min-h-12 rounded-xl border border-white/10 bg-white/[0.035] px-5 text-sm font-semibold text-zinc-200 transition hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
                 >
-                  Voltar
+                  Fechar
                 </button>
                 <button
                   type="button"
                   onClick={() => selectedSlot && void rescheduleTo(selectedSlot)}
                   disabled={!selectedSlot || actionId === reschedule.id}
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-200 to-sky-200 px-5 text-base font-bold text-zinc-950 shadow-[0_10px_30px_rgba(110,231,183,0.16)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-35"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-5 text-sm font-bold text-zinc-950 transition hover:bg-emerald-200 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {actionId === reschedule.id ? (
                     <RefreshCw className="size-4 animate-spin" aria-hidden="true" />
                   ) : (
                     <CheckCircle2 className="size-4" aria-hidden="true" />
                   )}
-                  {actionId === reschedule.id ? 'A confirmar…' : 'Confirmar novo horário'}
+                  {actionId === reschedule.id ? 'A confirmar…' : 'Confirmar nova marcação'}
                 </button>
               </div>
             </footer>
