@@ -367,7 +367,7 @@ async function createBarbershop(page, owner, suffix) {
   assert.equal(savedServiceDraft.draft?.price, 25);
   assert.equal(savedServiceDraft.draft?.firstServiceDuration, '30');
 
-  const serviceForm = page.locator('form').filter({ has: serviceNameInput });
+  const serviceForm = page.locator('form').filter({ has: page.locator('#first-service-name') });
   const formState = await serviceForm.evaluate((form) => {
     const invalidFields = Array.from(form.elements)
       .filter((element) => element instanceof HTMLInputElement && element.willValidate && !element.checkValidity())
