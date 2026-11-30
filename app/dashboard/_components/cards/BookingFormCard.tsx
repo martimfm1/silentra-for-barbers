@@ -956,8 +956,8 @@ export function BookingForm({
                       </p>
                       <p className="mt-0.5 text-[11px] text-zinc-600">
                         {locale === 'en'
-                          ? 'Next 14 days · days off and full days are identified'
-                          : 'Próximos 14 dias · folgas e dias sem vagas identificados'}
+                          ? 'Next 42 days · days off and full days are identified'
+                          : 'Próximas 6 semanas · folgas e dias sem vagas identificados'}
                       </p>
                     </div>
                     {availabilityLoading ? (
