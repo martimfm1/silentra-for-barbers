@@ -113,6 +113,11 @@ const customerSessionRevokeRoute = read('app/api/customer-portal/security/revoke
 const customerIdentityMigration = read('supabase/migrations/20261129231000_customer_auth_identity_and_portal_sessions.sql');
 
 assert.match(otpRequest, /auth\.signInWithOtp\(/);
+assert.match(otpRequest, /auth\.admin\.createUser\(/);
+assert.match(otpRequest, /email_confirm: true/);
+assert.match(otpRequest, /auth\.admin\.listUsers\(/);
+assert.match(otpRequest, /auth\.admin\.updateUserById\(/);
+assert.match(otpRequest, /CUSTOMER_PORTAL_AUTH_IDENTITY_PREPARE_FAILED/);
 assert.match(otpVerify, /auth\.verifyOtp\(/);
 assert.match(otpVerify, /mfaRequired/);
 assert.match(customerSessionRoute, /getCustomerAuthContext\(/);
