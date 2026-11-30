@@ -65,6 +65,7 @@ export async function proxySupabase(request: NextRequest) {
     '/api/stripe/finalize-plan-change',
     '/api/stripe/billing-summary',
     '/api/stripe/checkout-complete',
+    '/api/stripe/embedded-checkout',
   ]);
   const mfaProtectedApiPrefixes = [
     '/api/barbershops/',
@@ -81,9 +82,14 @@ export async function proxySupabase(request: NextRequest) {
     '/api/notifications/push/',
     '/api/silentra-admin/',
   ];
+  const isMarketplaceOrderManagementApi =
+    (pathname === '/api/marketplace/orders' && request.method !== 'POST') ||
+    (pathname.startsWith('/api/marketplace/orders/') &&
+      !pathname.startsWith('/api/marketplace/orders/track'));
   const isMfaProtectedApi =
     exactMfaProtectedApiRoutes.has(pathname) ||
-    mfaProtectedApiPrefixes.some((prefix) => pathname.startsWith(prefix));
+    mfaProtectedApiPrefixes.some((prefix) => pathname.startsWith(prefix)) ||
+    isMarketplaceOrderManagementApi;
 
   if (!userId && pathname.startsWith('/onboarding')) {
     // Preserve invite tokens when an unauthenticated recipient is sent to login.
