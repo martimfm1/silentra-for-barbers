@@ -303,7 +303,7 @@ async function PATCH__unobserved(
       return NextResponse.json(
         {
           success: false,
-          error: 'Não é possível alterar o serviço enquanto existir um pré-pagamento MB WAY associado. Resolve primeiro o pagamento pendente.',
+          error: 'Não é possível alterar o serviço enquanto existir um pagamento pendente ou confirmado associado. Contacta a barbearia para ajustar o pagamento.',
         },
         { status: 409 },
       );
