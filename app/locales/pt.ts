@@ -271,7 +271,7 @@ export const pt = {
     sendCode: 'Enviar código',
     sendingCode: 'A enviar…',
     confirmEmail: 'Confirma o teu email',
-    codeSent: 'Enviámos um código de 6 dígitos para {email}.',
+    codeSent: 'Enviámos um código de acesso para {email}.',
     confirming: 'A confirmar…',
     useAnotherEmail: 'Usar outro email',
     howItWorks: 'Como funciona',
