@@ -984,6 +984,11 @@ export function AppointmentDetailDialog({
                               onChange={(event) => setEditServiceId(event.target.value)}
                               className="min-h-11 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none transition focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10"
                             >
+                              {appointment.service_id && !services.some((service) => service.id === appointment.service_id) ? (
+                                <option value={appointment.service_id} disabled>
+                                  {isEnglish ? 'Current service unavailable' : 'Serviço atual indisponível'}
+                                </option>
+                              ) : null}
                               {services
                                 .filter((service) => service.is_active !== false || service.id === appointment.service_id)
                                 .map((service) => (
@@ -1005,6 +1010,11 @@ export function AppointmentDetailDialog({
                               className="min-h-11 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none transition focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10"
                             >
                               <option value="">{isEnglish ? 'No preference' : 'Sem preferência'}</option>
+                              {appointment.professional_id && !professionals.some((professional) => professional.id === appointment.professional_id) ? (
+                                <option value={appointment.professional_id} disabled>
+                                  {isEnglish ? 'Current barber unavailable' : 'Barbeiro atual indisponível'}
+                                </option>
+                              ) : null}
                               {professionals
                                 .filter((professional) => professional.active !== false || professional.id === appointment.professional_id)
                                 .map((professional) => (
