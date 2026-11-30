@@ -394,8 +394,9 @@ for (const [name, source] of [
 }
 assert.ok(customerPortalAppointmentsApi.includes('getPortalSession(request)'));
 assert.ok(customerPortalAppointmentsApi.includes('ownsAppointment'));
-assert.ok(customerPortalAppointmentsApi.includes('appointment.manual_email?.trim().toLowerCase() === session.email'));
-assert.ok(customerPortalAppointmentsApi.includes('client?.email?.trim().toLowerCase() === session.email'));
+assert.ok(customerPortalAppointmentsApi.includes('session.emails.includes(appointment.manual_email.trim().toLowerCase())'));
+assert.ok(customerPortalAppointmentsApi.includes('client?.auth_user_id === session.authUserId'));
+assert.ok(customerPortalAppointmentsApi.includes('session.emails.includes(client?.email?.trim().toLowerCase() ?? \'\')'));
 assert.ok(customerPortalAppointmentsApi.includes(".eq('id', appointmentId)"));
 console.log('[APPOINTMENT_TENANT_ISOLATION_QA] Staff routes enforce active-tenant scoping; customer portal access requires matching verified email ownership.');
 
