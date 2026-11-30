@@ -60,16 +60,21 @@ assert.match(notificationSubscriptionsMigration, /CREATE TABLE IF NOT EXISTS pub
 assert.match(notificationSubscriptionsMigration, /REFERENCES auth\.users\(id\) ON DELETE CASCADE/, 'Web push subscriptions must be scoped to their Auth user.');
 assert.match(serviceRoleUsersPrivileges, /GRANT ALL PRIVILEGES ON TABLE public\.users TO service_role/, 'Synthetic Auth fixtures and trusted app routes must be able to manage user profiles.');
 assert.match(serviceRolePublicSchemaPrivileges, /GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO service_role/, 'Server-side API routes must retain service-role access to tenant data tables.');
-assert.match(appointmentClientRelationshipMigration, /DROP CONSTRAINT %I/i, 'Appointment client relationship migration must remove duplicate foreign keys before rebuilding the canonical relationship.');
-assert.match(appointmentClientRelationshipMigration, /ADD CONSTRAINT fk_appointments_user[\\s\\S]*REFERENCES public\\.users\\(id\\)[\\s\\S]*ON DELETE RESTRICT/i, 'Appointments must expose one canonical, history-preserving client relationship.');
-assert.match(appointmentClientRelationshipMigration, /GRANT SELECT ON TABLE public\\.shops TO anon, authenticated/i, 'Public marketplace SELECT policies must have matching Data API table privileges.');
+assert.ok(appointmentClientRelationshipMigration.includes('ALTER TABLE public.appointments DROP CONSTRAINT %I'), 'Appointment client relationship migration must remove duplicate foreign keys before rebuilding the canonical relationship.');
+assert.ok(
+  appointmentClientRelationshipMigration.includes('ADD CONSTRAINT fk_appointments_user') &&
+    appointmentClientRelationshipMigration.includes('REFERENCES public.users(id)') &&
+    appointmentClientRelationshipMigration.includes('ON DELETE RESTRICT'),
+  'Appointments must expose one canonical, history-preserving client relationship.',
+);
+assert.ok(appointmentClientRelationshipMigration.includes('GRANT SELECT ON TABLE public.shops TO anon, authenticated'), 'Public marketplace SELECT policies must have matching Data API table privileges.');
 for (const [label, source] of [
   ['appointment agenda', appointmentApi],
   ['calendar feed', calendarFeedApi],
   ['booking availability', bookingAvailabilityApi],
   ['analytics', analyticsApi],
 ]) {
-  assert.match(source, /users!fk_appointments_user\\(/, label + ' must select the customer through the canonical appointment FK.');
+  assert.ok(source.includes('users!fk_appointments_user('), label + ' must select the customer through the canonical appointment FK.');
 }
 
 
