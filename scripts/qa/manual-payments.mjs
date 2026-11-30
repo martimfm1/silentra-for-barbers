@@ -259,7 +259,7 @@ const checks = [
   ],
   [
     'Billing history authenticates the barbershop owner',
-    billingHistory.includes('supabase.auth.getUser()') &&
+    billingHistory.includes('getCurrentUser(request)') &&
       billingHistory.includes('barbershop.created_by !== user.id'),
   ],
   [
