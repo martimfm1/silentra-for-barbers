@@ -37,6 +37,7 @@ async function POST__unobserved(request: Request) {
     const { admin, barbershopId } = await requireModuleContext(
       'advanced_crm',
       'clients',
+      request,
     );
     const bodyResult = await readJsonObject(request, {
       maxBytes: 4 * 1024,

@@ -75,7 +75,7 @@ async function GET__unobserved(request: Request) {
   for (const moduleName of MODULES) {
     const feature = getModuleFeature(moduleName);
     if (!feature) continue;
-    const access = await requireModuleFeature(feature);
+    const access = await requireModuleFeature(feature, request);
     result[moduleName] = access.ok;
     if (access.ok) plan = access.plan;
     else if ('plan' in access && access.plan) plan = access.plan;

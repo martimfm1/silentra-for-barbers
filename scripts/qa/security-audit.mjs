@@ -792,12 +792,12 @@ const routeSecurityChecks = [
   },
   {
     file: 'app/api/modules/access/route.ts',
-    markers: ['requireTenantAuthorization({ request })', 'requireModuleFeature(feature, request)'],
+    markers: ['requireTenantAuthorization({ request })', 'requireModuleFeature(feature, request)', 'requireModuleFeature(feature, request);'],
     label: 'Module access API validates cookie and Bearer MFA assurance',
   },
   {
     file: 'app/api/crm/tags/route.ts',
-    markers: ["async function GET__unobserved(request: Request)", "requireModuleContext(", "request,"],
+    markers: ["async function GET__unobserved(request: Request)", "async function POST__unobserved(request: Request)", "requireModuleContext(", "request,"],
     label: 'CRM tags API passes request context through the MFA-aware module guard',
   },
   {
