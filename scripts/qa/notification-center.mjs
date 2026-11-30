@@ -124,8 +124,8 @@ assert.match(page, /Definições de notificações/);
 assert.match(page, /Notification settings/);
 assert.match(page, /toastPreferences\[key\]/);
 
-assert.match(toaster, /visibleToasts={3}/);
-assert.match(toaster, /richColors={false}/);
+assert.match(toaster, /visibleToasts=\{3\}/);
+assert.match(toaster, /richColors=\{false\}/);
 assert.match(clientShell, /<Toaster\s*\/>/);
 assert.doesNotMatch(clientShell, /<Toaster[^>]*richColors/);
 assert.match(toastStyles, /\.silentra-toast-close\s*\{[\s\S]*?min-height:\s*1\.75rem\s*!important/);
