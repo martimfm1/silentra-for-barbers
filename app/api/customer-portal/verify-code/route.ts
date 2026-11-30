@@ -37,7 +37,7 @@ async function POST__unobserved(request: Request) {
         { status: 400, headers: { 'Cache-Control': 'no-store' } },
       );
     }
-    if (!email || !/^\d{6}$/.test(code)) return invalidCode();
+    if (!email || !/^\d{6,10}$/.test(code)) return invalidCode();
 
     const [emailAllowed, ipAllowed] = await Promise.all([
       consumePublicRateLimit(
