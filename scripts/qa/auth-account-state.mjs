@@ -108,8 +108,37 @@ assert.match(loginRoute, /getAuthenticatorAssuranceLevel\(\)/);
 assert.match(loginRoute, /mfaRequired/);
 assert.match(supabaseProxy, /isMfaProtectedApi/);
 assert.match(supabaseProxy, /code: 'MFA_REQUIRED'/);
-assert.match(customerPortalPage, /não cria uma conta permanente/);
-assert.match(customerPortalPage, /não equivale a MFA/);
+const customerSessionRoute = read('app/api/customer-portal/session/route.ts');
+const customerSessionRevokeRoute = read('app/api/customer-portal/security/revoke-sessions/route.ts');
+const customerIdentityMigration = read('supabase/migrations/20261129231000_customer_auth_identity_and_portal_sessions.sql');
+
+assert.match(otpRequest, /auth\.signInWithOtp\(/);
+assert.match(otpVerify, /auth\.verifyOtp\(/);
+assert.match(otpVerify, /mfaRequired/);
+assert.match(customerSessionRoute, /getCustomerAuthContext\(/);
+assert.match(customerSessionRoute, /MFA_REQUIRED/);
+assert.match(customerSessionRoute, /assertSameOrigin/);
+assert.match(customerSessionRevokeRoute, /getCustomerAuthContext\(/);
+assert.match(customerSessionRevokeRoute, /assertSameOrigin/);
+assert.match(customerSessionRevokeRoute, /auth_user_id/);
+assert.match(portalSecurity, /auth_user_id/);
+assert.match(portalSecurity, /customer_account_emails/);
+assert.match(portalSecurity, /auth\.admin\.mfa\.listFactors\(/);
+assert.match(portalSecurity, /if \(authorization !== null\)/);
+assert.match(portalSecurity, /if \(!bearer \|\| !isSupabaseJwt\(bearer\)\) return null/);
+assert.match(portalSecurity, /if \(!match\) return null/);
+assert.match(portalSecurity, /data\.auth_assurance_level !== 'aal2'/);
+assert.match(portalSecurity, /assuranceLevel: 'aal1' \| 'aal2'/);
+assert.match(customerSessionRoute, /auth\.currentLevel === 'aal2' \? 'aal2' : 'aal1'/);
+assert.match(customerIdentityMigration, /auth_assurance_level text NOT NULL DEFAULT 'aal1'/);
+assert.match(customerIdentityMigration, /auth_assurance_level IN \('aal1', 'aal2'\)/);
+assert.match(portalSecurity, /!data\.auth_user_id/);
+assert.match(customerIdentityMigration, /ADD COLUMN IF NOT EXISTS auth_user_id/);
+assert.match(customerIdentityMigration, /customer_account_emails/);
+assert.match(customerIdentityMigration, /auth_user\.id = profile\.id/);
+assert.match(customerPortalPage, /AccountSecuritySettings/);
+assert.match(customerPortalPage, /api\/customer-portal\/security\/revoke-sessions/);
+assert.match(customerPortalPage, /MFA_REQUIRED/);
 
 console.log(
   '[AUTH_ACCOUNT_STATE_QA] login, registration, confirmation and enumeration protections verified',
