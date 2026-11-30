@@ -44,7 +44,8 @@ assert.match(agendaPage, /JSON\.stringify\(\{ date, time, serviceId, professiona
 assert.match(rescheduleRoute, /\.in\('status', \['pending', 'scheduled'\]\)/);
 assert.match(rescheduleRoute, /allowedKeys: \['date', 'time', 'serviceId', 'professionalId'\]/);
 assert.match(rescheduleRoute, /\.update\(updatePayload\)/);
-assert.match(rescheduleRoute, /updatePayload\.service_id = nextServiceId/);
+assert.match(rescheduleRoute, /service_id: nextServiceId/);
+assert.match(rescheduleRoute, /serviceChanged \?/);
 assert.match(rescheduleRoute, /professional_id: nextProfessionalId/);
 assert.match(rescheduleRoute, /appointmentsShareProfessionalCapacity\(/);
 assert.match(rescheduleRoute, /selectedService\.duration/);
