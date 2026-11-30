@@ -197,8 +197,8 @@ export function MyBookingsPage({
     void load({ showLoading: true });
   }, []);
 
-  async function requestCode(event: FormEvent) {
-    event.preventDefault();
+  async function requestCode(event?: FormEvent) {
+    event?.preventDefault();
     setLoading(true);
     try {
       const response = await fetch('/api/customer-portal/request-code', {
@@ -577,6 +577,14 @@ export function MyBookingsPage({
                     className="min-h-12 w-full rounded-xl bg-white px-4 text-sm font-semibold text-zinc-950 disabled:opacity-40"
                   >
                     {loading ? 'A confirmar…' : 'Confirmar email'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void requestCode()}
+                    disabled={loading}
+                    className="w-full text-sm text-zinc-400 hover:text-zinc-200 disabled:opacity-50"
+                  >
+                    {loading ? 'A enviar…' : 'Não recebeste o código? Reenviar'}
                   </button>
                   <button
                     type="button"
