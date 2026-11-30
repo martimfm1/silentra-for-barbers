@@ -228,7 +228,7 @@ async function GET__unobserved(
       );
     }
 
-    const dates = Array.from({ length: 14 }, (_, index) =>
+    const dates = Array.from({ length: 42 }, (_, index) =>
       addDaysToDate(fromDate, index),
     );
     if (!dates.includes(selectedDate)) {

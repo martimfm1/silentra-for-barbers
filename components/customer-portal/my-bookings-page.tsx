@@ -135,6 +135,7 @@ export function MyBookingsPage({
   const [reschedule, setReschedule] = useState<Appointment | null>(null);
   const detailsDialogRef = useRef<HTMLDivElement | null>(null);
   const [rescheduleStep, setRescheduleStep] = useState<1 | 2>(1);
+  const [calendarExpanded, setCalendarExpanded] = useState(false);
   const bookingsHeadingRef = useRef<HTMLHeadingElement | null>(null);
   useAccessibleDialog({
     open: Boolean(details),
@@ -1202,8 +1203,8 @@ export function MyBookingsPage({
                       <CalendarDays className="size-4 text-emerald-300" aria-hidden="true" />
                       <h3 className="text-sm font-semibold">3. Escolhe o dia</h3>
                     </div>
-                    <div className="flex snap-x gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                      {Array.from({ length: 30 }, (_, index) => {
+                    <div className="mb-2 flex justify-end"><button type="button" onClick={() => setCalendarExpanded((value) => !value)} aria-expanded={calendarExpanded} className="min-h-9 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-emerald-200 hover:bg-white/[0.08]">{calendarExpanded ? 'Ver menos' : 'Ver mais'}</button></div><div className={calendarExpanded ? "grid grid-cols-7 gap-2 pb-2" : "flex snap-x gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"}>
+                      {Array.from({ length: calendarExpanded ? 42 : 7 }, (_, index) => {
                         const day = new Date();
                         day.setHours(12, 0, 0, 0);
                         day.setDate(day.getDate() + index);
@@ -1219,7 +1220,7 @@ export function MyBookingsPage({
                               setSelectedSlot(null);
                               void getAvailability(reschedule, dayValue);
                             }}
-                            className={`min-w-[70px] shrink-0 snap-start rounded-2xl border px-2.5 py-3 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${active ? 'border-emerald-400/40 bg-emerald-400/[0.08]' : 'border-white/10 bg-white/[0.025] hover:border-white/20'}`}
+                            className={`min-w-0 snap-start rounded-2xl border px-2.5 py-3 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${active ? 'border-emerald-400/40 bg-emerald-400/[0.08]' : 'border-white/10 bg-white/[0.025] hover:border-white/20'}`}
                           >
                             <span className="block text-[10px] font-semibold text-zinc-500">
                               {index === 0 ? 'HOJE' : day.toLocaleDateString('pt-PT', { weekday: 'short' }).replace('.', '').toUpperCase()}
@@ -1232,7 +1233,7 @@ export function MyBookingsPage({
                         );
                       })}
                     </div>
-                    <p className="mt-2 text-xs text-zinc-500">Desliza horizontalmente para veres mais dias.</p>
+                    <p className="mt-2 text-xs text-zinc-500">{calendarExpanded ? 'Vista mensal ativa.' : 'Desliza horizontalmente ou seleciona «Ver mais» para consultar o mês.'}</p>
                   </div>
                 </section>
               ) : (

@@ -64,7 +64,7 @@ function normalizeWhatsAppNumber(value: string): string {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function buildDays(locale: 'pt' | 'en', count = 14): BookingDayOption[] {
+function buildDays(locale: 'pt' | 'en', count = 42): BookingDayOption[] {
   const dateLocale = locale === 'pt' ? 'pt-PT' : 'en-GB';
   const today = new Date();
   today.setHours(12, 0, 0, 0);
@@ -143,6 +143,7 @@ export function BookingDrawerCanonical({
   const days = useMemo(() => buildDays(locale), [locale]);
   const [step, setStep] = useState<Step>(1);
   const [dayIndex, setDayIndex] = useState(0);
+  const [calendarExpanded, setCalendarExpanded] = useState(false);
   const [serviceId, setServiceId] = useState<string | null>(selectedServiceId);
   const [professional, setProfessional] =
     useState<MarketplaceProfessional | null>(null);
@@ -1316,8 +1317,8 @@ export function BookingDrawerCanonical({
                 </div>
                 {availableDays.length ? (
                   <>
-                    <div className="flex snap-x gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                      {availableDays.map((day, index) => {
+                    <div className="mb-2 flex justify-end"><button type="button" onClick={() => setCalendarExpanded((value) => !value)} aria-expanded={calendarExpanded} className="min-h-9 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-emerald-200 hover:bg-white/[0.08]">{calendarExpanded ? (locale === 'pt' ? 'Ver menos' : 'Show less') : (locale === 'pt' ? 'Ver mais' : 'Show more')}</button></div><div className={calendarExpanded ? "grid grid-cols-7 gap-2 pb-2" : "flex snap-x gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"}>
+                      {(calendarExpanded ? availableDays : availableDays.slice(0, 7)).map((day, index) => {
                         const dayStatus = getDayStatus(day);
                         const isUnavailable = dayStatus.unavailable;
                         return (
@@ -1351,7 +1352,7 @@ export function BookingDrawerCanonical({
                               setSelectedSlot(null);
                             }}
                             disabled={dayStatus.disabled}
-                            className={`min-w-[70px] shrink-0 snap-start rounded-2xl border px-2.5 py-3 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${isUnavailable ? 'cursor-not-allowed border-rose-400/35 bg-rose-400/[0.08] text-rose-200 opacity-70' : dayStatus.disabled ? 'cursor-not-allowed border-amber-400/20 bg-amber-400/[0.035] text-zinc-500 opacity-70' : dayIndex === index ? 'border-emerald-400/40 bg-emerald-400/[0.08]' : 'border-white/10 bg-white/[0.025] hover:border-white/20'}`}
+                            className={`min-w-0 snap-start rounded-2xl border px-2.5 py-3 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${isUnavailable ? 'cursor-not-allowed border-rose-400/35 bg-rose-400/[0.08] text-rose-200 opacity-70' : dayStatus.disabled ? 'cursor-not-allowed border-amber-400/20 bg-amber-400/[0.035] text-zinc-500 opacity-70' : dayIndex === index ? 'border-emerald-400/40 bg-emerald-400/[0.08]' : 'border-white/10 bg-white/[0.025] hover:border-white/20'}`}
                           >
                             <span className="block text-[10px] font-semibold text-zinc-500">
                               {day.isToday
