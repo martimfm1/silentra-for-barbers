@@ -83,7 +83,7 @@ async function POST__unobserved(request: Request) {
       const { data, error } = await supabase.auth.verifyOtp({
         email,
         token: code,
-        type: 'email',
+        type: 'magiclink',
       });
       if (error || !data.session || !data.user) return invalidCode();
 
@@ -122,7 +122,7 @@ async function POST__unobserved(request: Request) {
     const { data, error } = await supabase.auth.verifyOtp({
       email,
       token: code,
-      type: 'email',
+      type: 'magiclink',
     });
     if (error || !data.user) return invalidCode();
 
