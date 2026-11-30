@@ -1022,15 +1022,84 @@ const mfaRlsMigration = execFileSync(
 );
 const protectedTableList =
   mfaRlsMigration.match(/protected_tables text\[\] := ARRAY\[([\s\S]*?)\];/)?.[1] ?? '';
+const protectedTables = [...protectedTableList.matchAll(/'([^']+)'/g)].map((match) => match[1]);
+if (new Set(protectedTables).size !== protectedTables.length) {
+  findings.push('MFA RLS protected table list must not contain duplicates');
+}
+const requiredPrivateTables = [
+  'advanced_report_configs',
+  'appointments',
+  'automation_rules',
+  'automation_runs',
+  'barbershop_billing_accounts',
+  'barbershop_dashboard_customizations',
+  'barbershop_deletion_verifications',
+  'barbershop_growth_recommendation_completions',
+  'barbershop_invite_codes',
+  'barbershop_landing_pages',
+  'barbershop_member_permissions',
+  'barbershop_period_reports',
+  'barbershop_plan_assignments',
+  'barbershops',
+  'billing_documents',
+  'client_notes',
+  'client_plan_payments',
+  'client_plans',
+  'commissions',
+  'custom_website_access_grants',
+  'custom_website_requests',
+  'customer_calendar_feeds',
+  'customer_notification_subscriptions',
+  'customer_segments',
+  'customer_tag_assignments',
+  'customer_tags',
+  'customers',
+  'dashboard_notifications',
+  'inventory_movements',
+  'inventory_products',
+  'location_members',
+  'locations',
+  'loyalty_accounts',
+  'loyalty_redemptions',
+  'loyalty_rewards',
+  'loyalty_settings',
+  'loyalty_transactions',
+  'marketing_campaign_recipients',
+  'marketing_campaigns',
+  'marketing_delivery_events',
+  'marketplace_order_events',
+  'marketplace_order_items',
+  'marketplace_orders',
+  'onboarding_drafts',
+  'pos_transaction_items',
+  'pos_transactions',
+  'professionals',
+  'schedule_blocks',
+  'staff_permissions',
+  'subscription_requests',
+  'subscriptions',
+  'users',
+];
+const missingPrivateTables = requiredPrivateTables.filter(
+  (table) => !protectedTables.includes(table),
+);
+if (missingPrivateTables.length) {
+  findings.push(`MFA RLS missing private tenant tables: ${missingPrivateTables.join(', ')}`);
+}
 for (const publicTable of ['reviews', 'services', 'shops']) {
-  if (new RegExp(`['"]${publicTable}['"]`).test(protectedTableList)) {
+  if (protectedTables.includes(publicTable)) {
     findings.push(`MFA RLS must not block anonymous public discovery: ${publicTable}`);
   }
 }
-if (!protectedTableList.includes("'automation_rules'") ||
-    !protectedTableList.includes("'loyalty_accounts'") ||
-    !protectedTableList.includes("'marketplace_orders'")) {
-  findings.push('MFA RLS must cover the remaining private tenant tables');
+for (const marker of [
+  "ARRAY['services', 'shops']",
+  'FOR INSERT TO authenticated',
+  'FOR UPDATE TO authenticated',
+  'FOR DELETE TO authenticated',
+]) {
+  if (!mfaRlsMigration.includes(marker)) {
+    findings.push(`MFA RLS must preserve public SELECT while restricting writes: ${marker}`);
+  }
 }
 
 for (const check of routeSecurityChecks) {
