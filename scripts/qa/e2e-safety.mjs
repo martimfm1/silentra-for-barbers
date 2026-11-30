@@ -80,6 +80,7 @@ assert.match(siteNavbar, /nav\.myBookings[\s\S]*?href: '\/my-bookings'/, 'Guests
 assert.match(siteNavbar, /nav\.professionalAccess[\s\S]*?href: '\/login'/, 'Professional access must be labelled and lead to the professional sign-in page.');
 assert.match(loginPage, /href="\/my-bookings"/, 'The professional login and registration page must offer a customer bookings route.');
 assert.match(onboardingPage, /href="\/my-bookings"/, 'The professional onboarding must offer a route back to customer bookings.');
+assert.match(onboardingPage, /id="first-service-duration"[\s\S]{0,250}step="1"/, 'Onboarding duration accepts integer minute values from 1 to 1440 without an offset step mismatch.');
 assert.match(portugueseCopy, /myBookings: 'As minhas marcações'[\s\S]*professionalAccess: 'Acesso profissional'/, 'Portuguese navigation must distinguish customer and professional access.');
 assert.match(englishCopy, /myBookings: 'My bookings'[\s\S]*professionalAccess: 'Professional access'/, 'English navigation must distinguish customer and professional access.');
 assert.match(runner, /window\.location\.pathname === '\/onboarding'[\s\S]*waitForFunction/, 'E2E must wait for client-side App Router transitions without requiring a full document load.');
