@@ -25,7 +25,7 @@ async function GET__unobserved() {
   const { data: memberships, error } = await admin
     .from('loyalty_members')
     .select('id, barbershop_id, email, name, points_balance, status, joined_at')
-    .eq('email', session.email)
+    .in('email', session.emails)
     .eq('status', 'active')
     .limit(1);
 

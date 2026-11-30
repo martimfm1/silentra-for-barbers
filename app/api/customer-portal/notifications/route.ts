@@ -51,7 +51,7 @@ async function GET__unobserved(request: Request) {
   const { count, error: lookupError } = await admin
     .from('customer_notification_subscriptions')
     .select('id', { count: 'exact', head: true })
-    .eq('email', session.email);
+    .in('email', session.emails);
 
   if (lookupError) {
     console.error('[CUSTOMER_PUSH_STATUS_ERROR]', lookupError.code ?? 'UNKNOWN');
@@ -96,7 +96,7 @@ async function POST__unobserved(request: Request) {
     const { data, error: statusError } = await admin
       .from('customer_notification_subscriptions')
       .select('id')
-      .eq('email', session.email)
+      .in('email', session.emails)
       .eq('endpoint', endpoint)
       .maybeSingle();
     if (statusError) return error('Não foi possível consultar esta subscrição.', 503);
@@ -187,7 +187,7 @@ async function DELETE__unobserved(request: Request) {
   const { error: deleteError } = await admin
     .from('customer_notification_subscriptions')
     .delete()
-    .eq('email', session.email)
+    .in('email', session.emails)
     .eq('endpoint', endpoint);
 
   if (deleteError) {

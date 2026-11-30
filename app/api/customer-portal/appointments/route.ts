@@ -16,7 +16,7 @@ async function GET__unobserved(request: Request) {
   }
 
   const admin = createAdminClient();
-  const [manualEmailResult, clientResult] = await Promise.all([
+  const [manualEmailResult, clientEmailResult, clientAuthResult] = await Promise.all([
     admin
       .from('appointments')
       .select(
@@ -38,9 +38,10 @@ async function GET__unobserved(request: Request) {
         barbershops ( name, address, time_limit_cancellation_hours )
       `,
       )
-      .eq('manual_email', session.email)
+      .in('manual_email', session.emails)
       .order('date_hour', { ascending: true }),
-    admin.from('users').select('id').eq('email', session.email),
+    admin.from('users').select('id').in('email', session.emails),
+    admin.from('users').select('id').eq('auth_user_id', session.authUserId),
   ]);
 
   if (manualEmailResult.error) {
@@ -53,10 +54,10 @@ async function GET__unobserved(request: Request) {
       { status: 503 },
     );
   }
-  if (clientResult.error) {
+  if (clientEmailResult.error || clientAuthResult.error) {
     console.error(
       '[CUSTOMER_PORTAL_APPOINTMENTS_CLIENT_LOOKUP_ERROR]',
-      clientResult.error,
+      clientEmailResult.error ?? clientAuthResult.error,
     );
     return NextResponse.json(
       {
@@ -67,9 +68,13 @@ async function GET__unobserved(request: Request) {
     );
   }
 
-  const clientIds = (clientResult.data ?? [])
-    .map((row) => row.id)
-    .filter(Boolean);
+  const clientIds = Array.from(
+    new Set(
+      [...(clientEmailResult.data ?? []), ...(clientAuthResult.data ?? [])]
+        .map((row) => row.id)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  );
   let clientAppointments: any[] = [];
 
   if (clientIds.length > 0) {

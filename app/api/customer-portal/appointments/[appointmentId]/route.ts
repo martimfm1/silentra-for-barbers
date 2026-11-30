@@ -57,12 +57,13 @@ async function getAuthorizedAppointment(
     .maybeSingle();
   if (error || !appointment) return { session, appointment: null, admin };
   let ownsAppointment =
-    appointment.manual_email?.trim().toLowerCase() === session.email;
+    Boolean(appointment.manual_email) &&
+    session.emails.includes(appointment.manual_email.trim().toLowerCase());
   let clientName: string | null = null;
   if (appointment.client_id) {
     const { data: client, error: clientError } = await admin
       .from('users')
-      .select('email,name_complete')
+      .select('email,name_complete,auth_user_id')
       .eq('id', appointment.client_id)
       .maybeSingle();
     if (clientError && !ownsAppointment)
@@ -70,7 +71,9 @@ async function getAuthorizedAppointment(
     if (!clientError) {
       clientName = client?.name_complete?.trim() || null;
       if (!ownsAppointment)
-        ownsAppointment = client?.email?.trim().toLowerCase() === session.email;
+        ownsAppointment =
+          client?.auth_user_id === session.authUserId ||
+          session.emails.includes(client?.email?.trim().toLowerCase() ?? '');
     }
   }
   if (!ownsAppointment) return { session, appointment: null, admin };
