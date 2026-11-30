@@ -18,7 +18,10 @@ const paths = [
   'lib/notifications/types.ts',
   'lib/notifications/providers/email.ts',
 ];
-const files = await Promise.all(paths.map((path) => readFile(path, 'utf8')));
+const [files, theme] = await Promise.all([
+  Promise.all(paths.map((path) => readFile(path, 'utf8'))),
+  readFile('lib/email/silentra-template.ts', 'utf8'),
+]);
 const [transport, booking, review, loyalty, portal, deletion, recovery, loyaltyRoute, deletionRoute, support, billing, receipt, expiryReminders, notificationTypes, notificationProvider] = files;
 
 assert.match(transport, /BREVO_TRANSACTIONAL_FROM_EMAIL/);
@@ -31,6 +34,14 @@ assert.match(transport, /replyTo:\s*\{/);
 assert.match(transport, /BREVO_HTTP_\$\{response\.status\}/);
 assert.match(transport, /EMAIL_INPUT_INVALID/);
 assert.match(transport, /textContent\?: string/);
+assert.match(transport, /renderSilentraEmail\(input\.htmlContent\)/);
+assert.match(theme, /SILENTRA/);
+assert.match(theme, /FOR BARBERS/);
+assert.match(theme, /#0b0b0b/);
+assert.match(theme, /#141414/);
+assert.match(theme, /support@silentra\.me/);
+assert.match(theme, /color-scheme.*dark/);
+assert.match(theme, /normalizeInlineStyle/);
 
 const nonTransport = files.slice(1).join('\n');
 assert.doesNotMatch(
