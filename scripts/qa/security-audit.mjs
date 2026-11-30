@@ -187,7 +187,7 @@ const requestValidationChecks = [
     file: 'app/api/appointments/[appointmentId]/reschedule/route.ts',
     markers: [
       'requireTenantAuthorization(request, ROLES)',
-      "allowedKeys: ['date', 'time']",
+      "allowedKeys: ['date', 'time', 'serviceId', 'professionalId']",
       "hasPlanFeature(plan, 'appointments')",
       ".eq('barbershop_id', barbershopId)",
       "['pending', 'scheduled']",
@@ -207,8 +207,8 @@ const requestValidationChecks = [
     file: 'lib/brevo/appointment-change-notifications.ts',
     markers: [
       'sendBrevoEmail(',
-      'A tua marcação foi alterada',
-      'Your appointment was rescheduled',
+      'A tua marcação foi atualizada',
+      'Your appointment was updated',
       'escapeHtml(',
       'safeSubject(',
     ],
