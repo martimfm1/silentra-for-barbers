@@ -111,7 +111,7 @@ async function GET__unobserved(request: Request) {
       admin
         .from('appointments')
         .select(
-          'id,date_hour,status,value_products,payment_method,client_id,manual_birth_date,service:services(name,price),professional:professionals(name),user:users(birth_date)',
+          'id,date_hour,status,value_products,payment_method,client_id,manual_birth_date,service:services(name,price),professional:professionals(name),user:users!fk_appointments_user(birth_date)',
         )
         .eq('barbershop_id', barbershopId)
         .gte('date_hour', from.toISOString())
