@@ -13,10 +13,12 @@ function getSafeNext(value: string | null): string {
 async function GET__unobserved(request: Request) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get('code');
+  const tokenHash = requestUrl.searchParams.get('token_hash');
+  const tokenType = requestUrl.searchParams.get('type');
   const next = getSafeNext(requestUrl.searchParams.get('next'));
   const origin = requestUrl.origin;
 
-  if (code) {
+  if (code || (tokenHash && tokenType === 'recovery')) {
     const cookieStore = await cookies();
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -39,7 +41,12 @@ async function GET__unobserved(request: Request) {
       },
     );
 
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { error } = code
+      ? await supabase.auth.exchangeCodeForSession(code)
+      : await supabase.auth.verifyOtp({
+          token_hash: tokenHash!,
+          type: 'recovery',
+        });
 
     if (!error) {
       const { data: userData, error: userError } = await supabase.auth.getUser();

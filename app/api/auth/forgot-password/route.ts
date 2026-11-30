@@ -95,9 +95,6 @@ async function POST__unobserved(request: Request) {
     const { data, error } = await supabaseAdmin.auth.admin.generateLink({
       type: 'recovery',
       email,
-      options: {
-        redirectTo: `${getAuthCallbackUrl(request)}?next=/reset-password`,
-      },
     });
 
     if (error) {
@@ -108,10 +105,25 @@ async function POST__unobserved(request: Request) {
       return genericSuccessResponse();
     }
 
+    const recoveryTokenHash = data.properties.hashed_token;
+    if (!recoveryTokenHash) {
+      console.error('[AUTH_RECOVERY_TOKEN_MISSING]');
+      return genericSuccessResponse();
+    }
+
+    // admin.generateLink creates a token-hash link, not a PKCE auth code.
+    // Verify that token in our SSR callback so the recovery session is stored
+    // in the same HttpOnly Supabase cookies used by the reset-password route.
+    const recoveryUrl = new URL(getAuthCallbackUrl(request));
+    recoveryUrl.searchParams.set('token_hash', recoveryTokenHash);
+    recoveryUrl.searchParams.set('type', 'recovery');
+    recoveryUrl.searchParams.set('next', '/reset-password');
+
     const delivery = await sendBrevoEmail({
       to: email,
       subject: 'Redefinir a tua palavra-passe',
-      htmlContent: `<div style="background:#09090b;color:#f4f4f5;padding:32px;font-family:sans-serif;border-radius:12px;max-width:480px;margin:0 auto"><h2>Redefinir palavra-passe</h2><p style="color:#a1a1aa;font-size:14px">Recebemos um pedido para alterar a tua palavra-passe. Clica no botão abaixo para prosseguir:</p><a href="${escapeHtmlAttribute(data.properties.action_link)}" style="background:#fff;color:#09090b;padding:12px 24px;border-radius:99px;font-weight:bold;text-decoration:none;display:inline-block;margin:16px 0;font-size:13px">Redefinir palavra-passe</a><p style="color:#71717a;font-size:12px;margin-bottom:0">Se não solicitaste esta alteração, podes ignorar este email.</p></div>`,
+      textContent: `Recebemos um pedido para alterar a tua palavra-passe. Abre este link para continuar: ${recoveryUrl.toString()} Se não solicitaste esta alteração, ignora este email.`,
+      htmlContent: `<div style="background:#09090b;color:#f4f4f5;padding:32px;font-family:sans-serif;border-radius:12px;max-width:480px;margin:0 auto"><h2>Redefinir palavra-passe</h2><p style="color:#a1a1aa;font-size:14px">Recebemos um pedido para alterar a tua palavra-passe. Clica no botão abaixo para prosseguir:</p><a href="${escapeHtmlAttribute(recoveryUrl.toString())}" style="background:#fff;color:#09090b;padding:12px 24px;border-radius:99px;font-weight:bold;text-decoration:none;display:inline-block;margin:16px 0;font-size:13px">Redefinir palavra-passe</a><p style="color:#71717a;font-size:12px;margin-bottom:0">Se não solicitaste esta alteração, podes ignorar este email.</p></div>`,
       senderPurpose: 'transactional',
       senderName: 'Silentra',
     });
