@@ -39,7 +39,11 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    const portal = await createCustomerPortalSession(auth.userId, auth.email);
+    const portal = await createCustomerPortalSession(
+      auth.userId,
+      auth.email,
+      auth.currentLevel === 'aal2' ? 'aal2' : 'aal1',
+    );
     const isMobile = Boolean(request.headers.get('authorization'));
     if (!isMobile) await setPortalCookie(portal.token, portal.expiresAt);
 
