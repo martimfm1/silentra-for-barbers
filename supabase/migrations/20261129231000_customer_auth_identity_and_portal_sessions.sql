@@ -24,6 +24,10 @@ ALTER TABLE public.booking_portal_sessions
   ADD COLUMN IF NOT EXISTS auth_user_id uuid
   REFERENCES auth.users(id) ON DELETE CASCADE;
 
+ALTER TABLE public.booking_portal_sessions
+  ADD COLUMN IF NOT EXISTS auth_assurance_level text NOT NULL DEFAULT 'aal1'
+  CHECK (auth_assurance_level IN ('aal1', 'aal2'));
+
 CREATE INDEX IF NOT EXISTS idx_booking_portal_sessions_auth_user_id
   ON public.booking_portal_sessions (auth_user_id, expires_at)
   WHERE auth_user_id IS NOT NULL;
@@ -70,3 +74,6 @@ COMMENT ON COLUMN public.booking_portal_sessions.auth_user_id IS
 
 COMMENT ON TABLE public.customer_account_emails IS
   'Verified current and previous email addresses for customer Auth identities, used to retain booking history after email changes.';
+
+COMMENT ON COLUMN public.booking_portal_sessions.auth_assurance_level IS
+  'Assurance level verified when the customer portal token was issued. AAL1 tokens are rejected once the account has any verified MFA factor.';
