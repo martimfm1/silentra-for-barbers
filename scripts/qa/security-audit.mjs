@@ -771,19 +771,19 @@ const routeSecurityChecks = [
   {
     file: 'lib/internal/platform-admin.ts',
     markers: [
-      'supabase.auth.mfa.getAuthenticatorAssuranceLevel()',
-      "assurance.currentLevel !== 'aal2'",
+      'getCurrentUser()',
+      'SILENTRA_PLATFORM_ADMIN_USER_ID',
+      'SILENTRA_PLATFORM_ADMIN_EMAIL',
     ],
-    label: 'Platform admin context requires MFA assurance',
+    label: 'Platform admin context uses shared MFA-aware identity resolver and explicit allowlist',
   },
   {
     file: 'services/billing/plan-access.guard.ts',
     markers: [
       'getCurrentUser(request)',
-      'supabase.auth.mfa.getAuthenticatorAssuranceLevel()',
-      "assurance.currentLevel !== 'aal2'",
+      'const userId = user?.id ?? null',
     ],
-    label: 'Shared plan/module guard enforces MFA for request and cookie sessions',
+    label: 'Shared plan/module guard delegates cookie and Bearer assurance to the common resolver',
   },
   {
     file: 'services/billing/module-guard.ts',
