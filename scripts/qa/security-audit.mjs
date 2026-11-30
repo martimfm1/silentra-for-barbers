@@ -745,12 +745,11 @@ const routeSecurityChecks = [
   {
     file: 'lib/security/tenant-guard.ts',
     markers: [
-      'supabase.auth.mfa.getAuthenticatorAssuranceLevel()',
-      "'MFA_ASSURANCE_CHECK_FAILED'",
-      "'MFA_REQUIRED'",
+      'getCurrentUser(options.request)',
       'if (options.allowPublicTenant)',
+      'profile.barbershop_id !== barbershopId',
     ],
-    label: 'Authenticated tenant guard requires MFA while preserving explicit public-tenant mode',
+    label: 'Authenticated tenant guard delegates to the MFA-aware identity resolver and preserves public-tenant mode',
   },
   {
     file: 'services/billing/api-guard.ts',
@@ -809,7 +808,7 @@ const routeSecurityChecks = [
       "auth.jwt() ->> 'aal', '') = 'aal2'",
       'AS RESTRICTIVE',
       'TO authenticated',
-      "'public'",
+      "public.%I",
       "'appointments'",
       "'customers'",
       "'users'",
