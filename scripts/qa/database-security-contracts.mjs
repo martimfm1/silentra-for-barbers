@@ -45,29 +45,52 @@ const servicesTablePrivileges = await read(
 const professionalsTablePrivileges = await read(
   'supabase/migrations/20261130114500_restore_professional_table_privileges.sql',
 );
-assert.match(
-  professionalsTablePrivileges,
-  /REVOKE ALL PRIVILEGES ON TABLE public\\.professionals FROM PUBLIC, anon/i,
+assert.ok(
+  professionalsTablePrivileges.includes(
+    'REVOKE ALL PRIVILEGES ON TABLE public.professionals FROM PUBLIC, anon',
+  ),
   'Professional rows must not be readable or writable through the anonymous role.',
 );
-assert.match(
-  professionalsTablePrivileges,
-  /GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public\\.professionals TO authenticated/i,
+assert.ok(
+  professionalsTablePrivileges.includes(
+    'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.professionals TO authenticated',
+  ),
   'Authenticated dashboard operations must reach the existing tenant-scoped professional RLS policies.',
 );
-assert.match(
-  professionalsTablePrivileges,
-  /GRANT ALL PRIVILEGES ON TABLE public\\.professionals TO service_role/i,
+assert.ok(
+  professionalsTablePrivileges.includes(
+    'GRANT ALL PRIVILEGES ON TABLE public.professionals TO service_role',
+  ),
   'Trusted booking and backend operations must retain professional-table access.',
 );
-assert.match(
-  professionalsTablePrivileges,
-  /has_table_privilege\\('anon',[\\s\\S]*'SELECT'[\\s\\S]*'INSERT'[\\s\\S]*'UPDATE'[\\s\\S]*'DELETE'/i,
+assert.ok(
+  professionalsTablePrivileges.includes(
+    "has_table_privilege('anon', 'public.professionals', 'SELECT')",
+  ) &&
+    professionalsTablePrivileges.includes(
+      "has_table_privilege('anon', 'public.professionals', 'INSERT')",
+    ) &&
+    professionalsTablePrivileges.includes(
+      "has_table_privilege('anon', 'public.professionals', 'UPDATE')",
+    ) &&
+    professionalsTablePrivileges.includes(
+      "has_table_privilege('anon', 'public.professionals', 'DELETE')",
+    ),
   'Anonymous professional access must be verified as revoked.',
 );
-assert.match(
-  professionalsTablePrivileges,
-  /has_table_privilege\\('authenticated',[\\s\\S]*'SELECT'[\\s\\S]*'INSERT'[\\s\\S]*'UPDATE'[\\s\\S]*'DELETE'/i,
+assert.ok(
+  professionalsTablePrivileges.includes(
+    "has_table_privilege('authenticated', 'public.professionals', 'SELECT')",
+  ) &&
+    professionalsTablePrivileges.includes(
+      "has_table_privilege('authenticated', 'public.professionals', 'INSERT')",
+    ) &&
+    professionalsTablePrivileges.includes(
+      "has_table_privilege('authenticated', 'public.professionals', 'UPDATE')",
+    ) &&
+    professionalsTablePrivileges.includes(
+      "has_table_privilege('authenticated', 'public.professionals', 'DELETE')",
+    ),
   'Authenticated professional access must be verified against the table ACL.',
 );
 assert.match(
