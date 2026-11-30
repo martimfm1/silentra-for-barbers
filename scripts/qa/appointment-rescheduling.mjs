@@ -23,10 +23,14 @@ assert.match(detailDialog, /type="date"/);
 assert.match(detailDialog, /type="time"/);
 assert.match(
   detailDialog,
-  /onReschedule\(appointment\.id, editDate, editTime\)/,
+  /onReschedule\(\s*appointment\.id,\s*editDate,\s*editTime,\s*editServiceId,\s*editProfessionalId,?\s*\)/,
 );
-assert.match(detailDialog, /A marcação continuará pendente de confirmação/);
-assert.match(detailDialog, /A marcação continuará confirmada/);
+assert.match(detailDialog, /editServiceId/);
+assert.match(detailDialog, /editProfessionalId/);
+assert.match(detailDialog, /reschedule-service-/);
+assert.match(detailDialog, /reschedule-professional-/);
+assert.match(detailDialog, /A marcação mantém-se pendente/);
+assert.match(detailDialog, /A marcação mantém-se confirmada/);
 
 assert.match(
   agendaPage,
@@ -35,13 +39,26 @@ assert.match(
 assert.match(agendaPage, /method: 'PATCH'/);
 assert.match(agendaPage, /payload\.notificationSent/);
 assert.match(agendaPage, /onReschedule={handleRescheduleAppointment}/);
+assert.match(agendaPage, /JSON\.stringify\(\{ date, time, serviceId, professionalId \}\)/);
 
 assert.match(rescheduleRoute, /\.in\('status', \['pending', 'scheduled'\]\)/);
-assert.match(rescheduleRoute, /\.update\(\{ date_hour: newDateHour \}\)/);
+assert.match(rescheduleRoute, /allowedKeys: \['date', 'time', 'serviceId', 'professionalId'\]/);
+assert.match(rescheduleRoute, /\.update\(updatePayload\)/);
+assert.match(rescheduleRoute, /updatePayload\.service_id = nextServiceId/);
+assert.match(rescheduleRoute, /professional_id: nextProfessionalId/);
+assert.match(rescheduleRoute, /appointmentsShareProfessionalCapacity\(/);
+assert.match(rescheduleRoute, /selectedService\.duration/);
+assert.match(rescheduleRoute, /selectedProfessional\?\.name/);
 assert.match(rescheduleRoute, /sendCustomerAppointmentRescheduledEmail\(/);
 assert.match(rescheduleRoute, /shop\?\.default_language === 'en'/);
+assert.match(customerPortalRoute, /allowedKeys: \['date', 'slot', 'serviceId', 'professionalId'\]/);
 assert.match(customerPortalRoute, /event: 'rescheduled'/);
 assert.match(customerPortalRoute, /previousDateHour: appointment\.date_hour/);
+assert.match(customerPortalRoute, /getAvailability\(admin, appointment, date, nextServiceId, nextProfessionalId\)/);
+assert.match(customerPortalRoute, /service_id: nextServiceId/);
+assert.match(customerPortalRoute, /professional_id: nextProfessionalId/);
+assert.match(customerPortalRoute, /sendCustomerAppointmentRescheduledEmail\(/);
+assert.match(customerPortalRoute, /BOOKING_SERVICE_NOT_AVAILABLE/);
 assert.match(appointmentChangeNotifications, /sendCustomerAppointmentRescheduledEmail/);
 assert.match(appointmentChangeNotifications, /Your appointment was rescheduled/);
 assert.match(appointmentChangeNotifications, /A tua marcação foi alterada/);
@@ -70,5 +87,13 @@ assert.match(customerPortalPage, /data\.dateHour/);
 assert.match(customerPortalPage, /void load\(\{ showLoading: false, silent: true \}\)/);
 assert.match(customerPortalPage, /availabilityError/);
 assert.match(customerPortalPage, /Motivo do cancelamento/);
+assert.match(customerPortalPage, /type ServiceOption/);
+assert.match(customerPortalPage, /type ProfessionalOption/);
+assert.match(customerPortalPage, /\?options=1/);
+assert.match(customerPortalPage, /serviceId: editServiceId/);
+assert.match(customerPortalPage, /professionalId: editProfessionalId/);
+assert.match(customerPortalPage, /setEditServiceId/);
+assert.match(customerPortalPage, /setEditProfessionalId/);
+assert.match(customerPortalPage, /Atualiza os detalhes da marcação/);
 
 console.log('Customer portal booking state and recovery contracts passed.');
