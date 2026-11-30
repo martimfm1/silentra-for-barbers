@@ -67,6 +67,7 @@ async function getAuthorizedAppointment(
     const { data: client, error: clientError } = await admin
       .from('users')
       .select('email,name_complete,auth_user_id')
+      .eq('role', 'client')
       .eq('id', appointment.client_id)
       .maybeSingle();
     if (clientError && !ownsAppointment)
