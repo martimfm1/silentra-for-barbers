@@ -902,9 +902,10 @@ const routeSecurityChecks = [
     file: 'app/api/barbershops/[barbershopId]/professionals/route.ts',
     markers: [
       'getCurrentUser(request)',
-      'getAccessPlanForRequest()',
+      'create_professional_with_plan_quota',
+      'canManageProfessionals(',
     ],
-    label: 'Professional creation requires MFA-aware identity and plan access',
+    label: 'Professional creation requires MFA-aware identity, tenant permission and plan quota',
   },
   {
     file: 'app/api/dashboard/custom-website/route.ts',
