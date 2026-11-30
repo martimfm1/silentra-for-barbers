@@ -362,9 +362,9 @@ for (const sectionId of ['settings-auth-email', 'settings-auth-password', 'setti
 }
 assert.match(accountSecurityComponent, /ChevronDown className=.*group-open:rotate-180/);
 assert.match(settingsPage, /locale === 'en' \? '6 areas' : '6 áreas'/);
-assert.match(settingsPage, /window\\.location\\.hash\\.slice\\(1\\)/, 'Settings hash links must open the containing category.');
-assert.match(settingsPage, /let ancestor: HTMLElement \\| null = target;[\\s\\S]*?ancestor instanceof HTMLDetailsElement[\\s\\S]*?ancestor = ancestor.parentElement/);
-assert.match(settingsPage, /target\\?\\.closest\\([\\s\\S]*?details\\[data-settings-category\\]/);
+assert.ok(settingsPage.includes('window.location.hash.slice(1)'), 'Settings hash links must open the containing category.');
+assert.ok(settingsPage.includes('let ancestor: HTMLElement | null = target;') && settingsPage.includes('ancestor instanceof HTMLDetailsElement') && settingsPage.includes('ancestor = ancestor.parentElement'), 'Settings deep links must open nested account accordions.');
+assert.ok(settingsPage.includes('target?.closest(') && settingsPage.includes('details[data-settings-category]'));
 const informationLabelIndex = settingsPage.indexOf("locale === 'en' ? 'Information' : 'Informações'");
 const appearanceLabelIndex = settingsPage.indexOf("locale === 'en' ? 'Appearance' : 'Aparência'");
 const informationAccordionStart = settingsPage.lastIndexOf('<details', informationLabelIndex);
