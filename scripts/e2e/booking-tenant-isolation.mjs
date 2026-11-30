@@ -287,6 +287,14 @@ async function createBarbershop(page, owner, suffix) {
   const expectedAddress = 'Rua de Teste ' + suffix;
   const addressField = page.locator('#address');
   const cityField = page.locator('#city');
+  const addressSearchPromise = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return (
+      url.origin === baseUrl &&
+      url.pathname === '/api/address/search' &&
+      url.searchParams.get('q') === expectedAddress
+    );
+  }, { timeout: 15_000 });
   const locationDraftSavePromise = page.waitForResponse((response) => {
     const request = response.request();
     const url = new URL(response.url());
@@ -311,12 +319,19 @@ async function createBarbershop(page, owner, suffix) {
   }, { timeout: 15_000 });
 
   await addressField.fill(expectedAddress);
+  await addressSearchPromise;
   assert.equal(
     await addressField.inputValue(),
     expectedAddress,
-    'The address input changed immediately after being filled.',
+    'The address input changed immediately after autocomplete finished.',
   );
-
+  assert.equal(await cityField.count(), 1, 'The onboarding city field must be unique.');
+  await cityField.click();
+  assert.equal(
+    await cityField.evaluate((element) => document.activeElement === element),
+    true,
+    'The city field must own focus before entering the city.',
+  );
   const addressBeforeCityFill = await addressField.inputValue();
   await cityField.fill('Porto');
   const locationDomState = await page.evaluate(() => ({
