@@ -8,6 +8,10 @@ type AppointmentChangeBase = {
   professionalId: string | null;
   customerName: string;
   serviceName: string;
+  previousServiceName?: string;
+  previousProfessionalName?: string;
+  professionalName?: string;
+  actorSource?: 'customer' | 'staff';
   channels?: { email?: boolean; push?: boolean };
 };
 
@@ -165,16 +169,30 @@ function buildBarberEmail(input: BarberAppointmentChange, shopName: string, lang
   const title = cancelled
     ? isEnglish ? 'The customer cancelled an appointment' : 'O cliente cancelou a marcação'
     : isEnglish ? 'The customer rescheduled an appointment' : 'O cliente reagendou a marcação';
+  const changedByStaff = input.actorSource === 'staff';
   const description = cancelled
     ? isEnglish
       ? 'The customer cancelled this appointment through the customer portal. The time slot is now available again.'
       : 'O cliente cancelou esta marcação através do portal. O horário ficou novamente disponível.'
-    : isEnglish
-      ? 'The customer changed the date or time of this appointment through the customer portal.'
-      : 'O cliente alterou a data ou hora desta marcação através do portal.';
+    : changedByStaff
+      ? isEnglish
+        ? 'The barbershop updated this appointment. Check the new service, barber and time below.'
+        : 'A barbearia atualizou esta marcação. Consulta o novo serviço, barbeiro e horário abaixo.'
+      : isEnglish
+        ? 'The customer updated this appointment through the customer portal. Check the new details below.'
+        : 'O cliente atualizou esta marcação através do portal. Consulta os novos detalhes abaixo.';
   const rows: Array<[string, string]> = [
     [isEnglish ? 'Customer' : 'Cliente', input.customerName],
+    ...(input.previousServiceName && input.previousServiceName !== input.serviceName
+      ? [[isEnglish ? 'Previous service' : 'Serviço anterior', input.previousServiceName] as [string, string]]
+      : []),
     [isEnglish ? 'Service' : 'Serviço', input.serviceName],
+    ...(input.previousProfessionalName && input.previousProfessionalName !== input.professionalName
+      ? [[isEnglish ? 'Previous barber' : 'Barbeiro anterior', input.previousProfessionalName] as [string, string]]
+      : []),
+    ...(input.professionalName
+      ? [[isEnglish ? 'Barber' : 'Barbeiro', input.professionalName] as [string, string]]
+      : []),
     ...(previousDate
       ? [[isEnglish ? 'Previous time' : 'Horário anterior', previousDate] as [string, string]]
       : []),
@@ -187,7 +205,7 @@ function buildBarberEmail(input: BarberAppointmentChange, shopName: string, lang
     title,
     pushBody: cancelled
       ? `${input.customerName} · ${input.serviceName} · ${eventDate}`
-      : `${input.customerName} · ${input.serviceName} · ${eventDate}`,
+      : `${input.customerName} · ${input.serviceName} · ${input.professionalName || 'Sem preferência'} · ${eventDate}`,
   };
 }
 
@@ -325,6 +343,9 @@ export async function sendCustomerAppointmentRescheduledEmail(input: {
   newDateHour: string;
   appointmentId: string;
   status: 'pending' | 'scheduled';
+  previousServiceName?: string;
+  previousProfessionalName?: string;
+  professionalName?: string;
   language?: Language;
 }) {
   const language = input.language ?? 'pt';
@@ -338,6 +359,11 @@ export async function sendCustomerAppointmentRescheduledEmail(input: {
     ? `Your appointment was rescheduled — ${shopName}`
     : `A tua marcação foi alterada — ${shopName}`;
   const title = isEnglish ? 'Your appointment was rescheduled' : 'A tua marcação foi alterada';
+  const previousServiceName = input.previousServiceName?.trim() || '';
+  const previousProfessionalName = input.previousProfessionalName?.trim() || '';
+  const professionalName = input.professionalName?.trim() || '';
+  const serviceChanged = Boolean(previousServiceName && previousServiceName !== serviceName);
+  const professionalChanged = Boolean(previousProfessionalName && previousProfessionalName !== professionalName);
   const statusMessage = input.status === 'scheduled'
     ? isEnglish
       ? 'Your appointment remains confirmed for the new time below.'
@@ -346,7 +372,13 @@ export async function sendCustomerAppointmentRescheduledEmail(input: {
       ? 'Your appointment is still awaiting confirmation from the barbershop. The new time will be used once it is confirmed.'
       : 'A tua marcação continua pendente de confirmação da barbearia. O novo horário será utilizado assim que for confirmada.';
 
-  const htmlContent = `<!doctype html><html lang="${isEnglish ? 'en' : 'pt-PT'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:24px;background:#f4f4f5;color:#18181b;font-family:Arial,sans-serif;line-height:1.6"><main style="max-width:560px;margin:auto;padding:28px;border:1px solid #e4e4e7;border-radius:16px;background:#fff"><p style="font-size:12px;font-weight:bold;letter-spacing:1px;color:#52525b">${escapeHtml(shopName)}</p><h1 style="font-size:24px;margin-bottom:12px">${title}</h1><p>${isEnglish ? 'Hello' : 'Olá'} ${escapeHtml(customerName)},</p><p>${isEnglish ? 'The barbershop changed the date or time of your appointment. Check the updated details below.' : 'A barbearia alterou a data ou hora da tua marcação. Consulta os novos detalhes abaixo.'}</p><p>${statusMessage}</p><p><strong>${isEnglish ? 'Service' : 'Serviço'}:</strong> ${escapeHtml(serviceName)}</p><div style="margin:20px 0;padding:16px;border-radius:12px;background:#f4f4f5"><p style="margin:0 0 8px;color:#71717a;font-size:12px">${isEnglish ? 'PREVIOUS TIME' : 'HORÁRIO ANTERIOR'}</p><p style="margin:0;text-decoration:line-through">${escapeHtml(previousDate)}</p><p style="margin:18px 0 8px;color:#047857;font-size:12px;font-weight:bold">${isEnglish ? 'NEW TIME' : 'NOVO HORÁRIO'}</p><p style="margin:0;font-size:18px;font-weight:bold">${escapeHtml(newDate)}</p></div><p>${isEnglish ? 'If this time does not work for you, contact the barbershop to arrange an alternative.' : 'Se este horário não te for conveniente, contacta a barbearia para combinar uma alternativa.'}</p><p style="margin-top:28px;color:#71717a;font-size:12px">${isEnglish ? 'Automatic message sent by Silentra for Barbers.' : 'Mensagem automática enviada pela Silentra for Barbers.'}</p><p style="margin-top:12px;color:#71717a;font-size:11px">${isEnglish ? 'Booking reference' : 'Referência da marcação'}: ${escapeHtml(input.appointmentId)}</p></main></body></html>`;
+  const detailRows = [
+    ...(serviceChanged ? [[isEnglish ? 'Previous service' : 'Serviço anterior', previousServiceName] as [string, string]] : []),
+    [isEnglish ? 'Service' : 'Serviço', serviceName] as [string, string],
+    ...(professionalChanged ? [[isEnglish ? 'Previous barber' : 'Barbeiro anterior', previousProfessionalName] as [string, string]] : []),
+    ...(professionalName ? [[isEnglish ? 'Barber' : 'Barbeiro', professionalName] as [string, string]] : []),
+  ];
+  const htmlContent = `<!doctype html><html lang="${isEnglish ? 'en' : 'pt-PT'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:24px;background:#f4f4f5;color:#18181b;font-family:Arial,sans-serif;line-height:1.6"><main style="max-width:560px;margin:auto;padding:28px;border:1px solid #e4e4e7;border-radius:16px;background:#fff"><p style="font-size:12px;font-weight:bold;letter-spacing:1px;color:#52525b">${escapeHtml(shopName)}</p><h1 style="font-size:24px;margin-bottom:12px">${title}</h1><p>${isEnglish ? 'Hello' : 'Olá'} ${escapeHtml(customerName)},</p><p>${isEnglish ? 'The barbershop updated the details of your appointment. Check the new information below.' : 'A barbearia atualizou os detalhes da tua marcação. Consulta a nova informação abaixo.'}</p><p>${statusMessage}</p><table role="presentation" style="width:100%;border-collapse:collapse">${detailRows.map(([label, value]) => `<tr><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;color:#71717a">${escapeHtml(label)}</td><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;text-align:right;font-weight:600">${escapeHtml(value)}</td></tr>`).join('')}</table><div style="margin:20px 0;padding:16px;border-radius:12px;background:#f4f4f5"><p style="margin:0 0 8px;color:#71717a;font-size:12px">${isEnglish ? 'PREVIOUS TIME' : 'HORÁRIO ANTERIOR'}</p><p style="margin:0;text-decoration:line-through">${escapeHtml(previousDate)}</p><p style="margin:18px 0 8px;color:#047857;font-size:12px;font-weight:bold">${isEnglish ? 'NEW TIME' : 'NOVO HORÁRIO'}</p><p style="margin:0;font-size:18px;font-weight:bold">${escapeHtml(newDate)}</p></div><p>${isEnglish ? 'If the new details do not work for you, contact the barbershop.' : 'Se os novos detalhes não te forem convenientes, contacta a barbearia.'}</p><p style="margin-top:28px;color:#71717a;font-size:12px">${isEnglish ? 'Automatic message sent by Silentra for Barbers.' : 'Mensagem automática enviada pela Silentra for Barbers.'}</p><p style="margin-top:12px;color:#71717a;font-size:11px">${isEnglish ? 'Booking reference' : 'Referência da marcação'}: ${escapeHtml(input.appointmentId)}</p></main></body></html>`;
 
   return sendBrevoEmail({
     to: input.to,
