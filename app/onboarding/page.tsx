@@ -765,7 +765,7 @@ export default function OnboardingPage() {
   const goBack = () => setStep('selection');
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-background text-foreground antialiased">
+    <main data-draft-ready={draftReady ? "true" : "false"} aria-busy={!draftReady} className="min-h-screen overflow-x-hidden bg-background text-foreground antialiased">
       <StarfieldBackground>
         <section className="mx-auto flex min-h-screen w-full max-w-3xl items-center px-4 py-6 sm:px-6 sm:py-10">
           <div className="w-full">
