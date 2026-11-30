@@ -194,7 +194,7 @@ async function POST__unobserved(request: Request) {
     ) {
       return fail('O pedido tem de usar application/json.', 415);
     }
-    const context = await getOwnerContext();
+    const context = await getOwnerContext(request);
     if ('response' in context) return context.response;
     if (!context.access.allowed) {
       return fail(
