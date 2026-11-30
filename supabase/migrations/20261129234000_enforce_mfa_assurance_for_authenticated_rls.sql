@@ -1,6 +1,8 @@
 -- Apply an AAL2 gate only to private tables exposed to the authenticated
 -- Supabase role. Public booking, marketplace discovery, OTP sessions, webhooks,
 -- cron and service-role operations are intentionally outside this list.
+-- Public catalog tables services/shops are deliberately excluded because their
+-- existing public-role policies also serve unauthenticated booking pages.
 
 CREATE SCHEMA IF NOT EXISTS private;
 
