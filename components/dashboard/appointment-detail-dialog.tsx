@@ -49,11 +49,11 @@ function activityLabel(action: string, isEnglish: boolean): string {
   const labels: Record<string, [string, string]> = {
     'appointment.created': ['Marcação criada', 'Booking created'],
     'appointment.confirmed': ['Marcação confirmada', 'Booking confirmed'],
-    'appointment.rescheduled': ['Marcação reagendada', 'Booking rescheduled'],
+    'appointment.rescheduled': ['Marcação atualizada', 'Booking updated'],
     'appointment.cancelled': ['Marcação cancelada', 'Booking cancelled'],
     'appointment.completed': ['Atendimento concluído', 'Appointment completed'],
-    professional_appointment_reschedule: ['Marcação reagendada', 'Booking rescheduled'],
-    customer_portal_reschedule: ['Marcação reagendada pelo cliente', 'Booking rescheduled by customer'],
+    professional_appointment_reschedule: ['Marcação atualizada pelo barbeiro', 'Booking updated by barber'],
+    customer_portal_reschedule: ['Marcação atualizada pelo cliente', 'Booking updated by customer'],
     customer_portal_cancel: ['Marcação cancelada pelo cliente', 'Booking cancelled by customer'],
   };
   const value = labels[action];
