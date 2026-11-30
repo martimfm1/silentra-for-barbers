@@ -4,6 +4,7 @@ import { readJsonObject } from '@/lib/security/request-validation';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
 import { normalizePortalEmail } from '@/lib/customer-booking-portal';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 
 const REQUEST_LIMIT = 3;
 const REQUEST_WINDOW_SECONDS = 10 * 60;
@@ -46,8 +47,47 @@ async function POST__unobserved(request: Request) {
 
     if (!emailAllowed || !ipAllowed || !cooldownAllowed) return genericResponse;
 
-    // Supabase Auth now owns the OTP and session. This replaces the legacy
-    // app-managed code table, which could not participate in MFA/AAL checks.
+    // Ensure portal identities are already confirmed before requesting an OTP.
+    // Otherwise Supabase routes brand-new/unconfirmed users through the signup
+    // confirmation template (a link) instead of the passwordless OTP template.
+    const admin = createAdminClient();
+    const { error: createUserError } = await admin.auth.admin.createUser({
+      email,
+      email_confirm: true,
+      user_metadata: { account_origin: 'customer_portal' },
+    });
+
+    if (createUserError) {
+      const { data: users, error: usersError } = await admin.auth.admin.listUsers({
+        page: 1,
+        perPage: 1000,
+      });
+      const existingUser = usersError
+        ? null
+        : users.users.find((user) => user.email?.trim().toLowerCase() === email);
+
+      if (!existingUser) {
+        console.warn('[CUSTOMER_PORTAL_AUTH_IDENTITY_PREPARE_FAILED]', {
+          code: createUserError.code,
+        });
+        return genericResponse;
+      }
+
+      if (!existingUser.email_confirmed_at) {
+        const { error: confirmError } = await admin.auth.admin.updateUserById(
+          existingUser.id,
+          { email_confirm: true },
+        );
+        if (confirmError) {
+          console.warn('[CUSTOMER_PORTAL_AUTH_IDENTITY_CONFIRM_FAILED]', {
+            code: confirmError.code,
+          });
+          return genericResponse;
+        }
+      }
+    }
+
+    // Supabase Auth owns OTP verification and the resulting MFA-aware session.
     const supabase = await createClient();
     const { error } = await supabase.auth.signInWithOtp({
       email,
