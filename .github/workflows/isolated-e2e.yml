@@ -135,6 +135,17 @@ jobs:
       - name: Run synthetic onboarding, invite, booking and tenant-isolation journeys
         run: node scripts/e2e/booking-tenant-isolation.mjs
 
+      - name: Show production server logs after E2E failure
+        if: failure()
+        shell: bash
+        run: |
+          echo '--- local production server log (last 300 lines) ---'
+          if [ -f /tmp/silentra-e2e-next.log ]; then
+            tail -n 300 /tmp/silentra-e2e-next.log
+          else
+            echo 'Server log not found.'
+          fi
+
       - name: Stop and discard the local Supabase stack
         if: always()
         run: pnpm exec supabase stop --no-backup
