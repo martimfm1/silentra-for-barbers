@@ -1354,7 +1354,7 @@ export const enCopy = {
     emailHint: 'Use the same email you used when making your booking.',
     sendCode: 'Send code',
     confirmEmail: 'Confirm email',
-    codeSent: 'We sent a 6-digit code to {email}.',
+    codeSent: 'We sent an access code to {email}.',
     howItWorks: 'It is simple',
     stepEmail: 'Enter the email used for your booking.',
     stepCode: 'Receive a one-time access code.',
