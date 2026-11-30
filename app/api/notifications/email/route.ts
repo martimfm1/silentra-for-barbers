@@ -40,6 +40,7 @@ async function POST__unobserved(request: NextRequest) {
 
     const tenant = await requireTenantAuthorization({
       barbershopId: userProfile.barbershop_id,
+      request,
     });
 
     const { data: appointment, error: appointmentError } = await admin
