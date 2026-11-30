@@ -449,6 +449,7 @@ async function PATCH__unobserved(
       .update(updatePayload)
       .eq('id', appointmentId)
       .eq('barbershop_id', barbershopId)
+      .eq('date_hour', appointment.date_hour)
       .in('status', ['pending', 'scheduled'])
       .select('id,date_hour,status')
       .maybeSingle();
