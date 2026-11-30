@@ -543,20 +543,20 @@ export function AccountSecuritySettings({
         </details>
 
         <details id="settings-auth-mfa" className="group min-w-0 overflow-hidden rounded-2xl border border-emerald-300/15 bg-gradient-to-br from-emerald-300/[0.035] to-transparent">
-          <summary className="flex min-h-[76px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden sm:px-5">
+          <summary className="flex min-h-[76px] cursor-pointer list-none flex-col items-stretch gap-3 px-4 py-4 text-left marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden sm:px-5">
             <span className="flex min-w-0 items-center gap-3">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-200"><Smartphone className="size-5" /></span>
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold text-zinc-100">{t.mfa}</span>
-                <span className="mt-1 block text-xs leading-5 text-zinc-400">{t.mfaAccordionDescription}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block break-words text-sm font-semibold leading-5 text-zinc-100">{t.mfa}</span>
+                <span className="mt-1 block whitespace-normal break-words text-xs leading-5 text-zinc-400">{t.mfaAccordionDescription}</span>
               </span>
+              <ChevronDown className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
             </span>
-            <span className="flex shrink-0 items-center gap-2">
-              <span className={'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[10px] font-semibold ' + (verifiedFactors.length > 0 ? 'border-emerald-300/20 bg-emerald-300/10 text-emerald-200' : pendingFactors.length > 0 ? 'border-amber-300/20 bg-amber-300/10 text-amber-200' : 'border-white/10 bg-white/[0.04] text-zinc-400')}>
-                <span className={'size-1.5 rounded-full ' + (verifiedFactors.length > 0 ? 'bg-emerald-300' : pendingFactors.length > 0 ? 'bg-amber-300' : 'bg-zinc-500')} />
-                {verifiedFactors.length > 0 ? t.mfaEnabled : pendingFactors.length > 0 ? t.mfaPending : t.mfaDisabled}
+            <span className="flex min-w-0 items-center pl-14">
+              <span className={'inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[10px] font-semibold leading-4 ' + (verifiedFactors.length > 0 ? 'border-emerald-300/20 bg-emerald-300/10 text-emerald-200' : pendingFactors.length > 0 ? 'border-amber-300/20 bg-amber-300/10 text-amber-200' : 'border-white/10 bg-white/[0.04] text-zinc-400')}>
+                <span className={'size-1.5 shrink-0 rounded-full ' + (verifiedFactors.length > 0 ? 'bg-emerald-300' : pendingFactors.length > 0 ? 'bg-amber-300' : 'bg-zinc-500')} />
+                <span className="whitespace-normal break-words">{verifiedFactors.length > 0 ? t.mfaEnabled : pendingFactors.length > 0 ? t.mfaPending : t.mfaDisabled}</span>
               </span>
-              <ChevronDown className="size-4 text-zinc-500 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
             </span>
           </summary>
           <div className="space-y-4 border-t border-white/[0.07] px-4 py-5 sm:px-5">
