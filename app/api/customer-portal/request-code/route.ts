@@ -73,6 +73,14 @@ async function POST__unobserved(request: Request) {
         return genericResponse;
       }
 
+      if (
+        !existingUser.email_confirmed_at &&
+        existingUser.user_metadata?.account_origin !== 'customer_portal'
+      ) {
+        // Never confirm an unrelated, pre-existing identity from this public flow.
+        return genericResponse;
+      }
+
       if (!existingUser.email_confirmed_at) {
         const { error: confirmError } = await admin.auth.admin.updateUserById(
           existingUser.id,
