@@ -1546,11 +1546,11 @@ export default function SettingsPageOrganized() {
     <details className="group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-black/10">
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
         <span className="flex min-w-0 items-center gap-3">
-          <span className={`flex size-9 shrink-0 items-center justify-center rounded-xl border ${iconClass}`} aria-hidden="true">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-rose-400/20 bg-rose-400/[.05] text-rose-200" aria-hidden="true">
             <ShieldCheck className="size-4" />
           </span>
           <span className="min-w-0">
-            <span className={`block text-sm font-semibold ${titleClass}`}>{locale === 'en' ? 'Current session' : 'Sessão atual'}</span>
+            <span className="block text-sm font-semibold text-zinc-100">{locale === 'en' ? 'Current session' : 'Sessão atual'}</span>
             <span className="mt-0.5 block text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Sign out from this device.' : 'Termina a sessão neste dispositivo.'}</span>
           </span>
         </span>
