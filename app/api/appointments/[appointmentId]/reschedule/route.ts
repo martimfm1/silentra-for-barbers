@@ -316,8 +316,22 @@ async function PATCH__unobserved(
       ? Math.max(1, Math.min(1440, Math.round(Number(selectedService.duration ?? 30))))
       : Math.max(1, Math.min(1440, Math.round(Math.max(Number(appointment.duration_minutes ?? 0), Number(selectedService.duration ?? 30)))));
     const bufferMinutes = serviceChanged
-      ? Math.max(0, Math.min(120, Math.round(Number(selectedService.buffer_minutes ?? 0))))
-      : Math.max(0, Math.min(120, Math.round(Math.max(Number(appointment.buffer_minutes ?? 0), Number(selectedService.buffer_minutes ?? 0))));
+      ? Math.max(
+          0,
+          Math.min(120, Math.round(Number(selectedService.buffer_minutes ?? 0))),
+        )
+      : Math.max(
+          0,
+          Math.min(
+            120,
+            Math.round(
+              Math.max(
+                Number(appointment.buffer_minutes ?? 0),
+                Number(selectedService.buffer_minutes ?? 0),
+              ),
+            ),
+          ),
+        );
     const startMinutes = minutes(time);
     const reservedMinutes = serviceChanged
       ? durationMinutes + bufferMinutes
