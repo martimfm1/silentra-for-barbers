@@ -495,7 +495,7 @@ async function PATCH__unobserved(
       appointment.client_id
         ? admin
             .from('users')
-            .select('name_complete')
+            .select('name_complete,email')
             .eq('id', appointment.client_id)
             .eq('barbershop_id', barbershopId)
             .maybeSingle()
@@ -504,7 +504,10 @@ async function PATCH__unobserved(
 
     const previousService = Array.isArray(appointment.services) ? appointment.services[0] : appointment.services;
     const previousProfessional = Array.isArray(appointment.professionals) ? appointment.professionals[0] : appointment.professionals;
-    const recipientEmail = appointment.manual_email?.trim().toLowerCase() || '';
+    const recipientEmail =
+      appointment.manual_email?.trim().toLowerCase() ||
+      client?.email?.trim().toLowerCase() ||
+      '';
     const recipientName =
       appointment.manual_name?.trim() ||
       client?.name_complete?.trim() ||
