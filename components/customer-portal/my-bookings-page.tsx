@@ -550,7 +550,7 @@ export function MyBookingsPage({
                       Confirma o teu email
                     </h2>
                     <p className="mt-1 text-sm leading-6 text-zinc-400">
-                      Enviámos um código de 6 dígitos para{' '}
+                      Enviámos um código de acesso para{' '}
                       <span className="text-zinc-200">{email}</span>.
                     </p>
                   </div>
@@ -561,19 +561,19 @@ export function MyBookingsPage({
                       autoFocus
                       inputMode="numeric"
                       autoComplete="one-time-code"
-                      maxLength={6}
+                      maxLength={10}
                       value={code}
                       onChange={(event) =>
                         setCode(
-                          event.target.value.replace(/\D/g, '').slice(0, 6),
+                          event.target.value.replace(/\D/g, '').slice(0, 10),
                         )
                       }
-                      placeholder="000000"
+                      placeholder="00000000"
                       className="h-16 w-full rounded-xl border border-white/10 bg-white/[0.025] px-4 text-center text-3xl tracking-[0.3em] outline-none focus:border-white/30"
                     />
                   </label>
                   <button
-                    disabled={loading || code.length !== 6}
+                    disabled={loading || code.length < 6}
                     className="min-h-12 w-full rounded-xl bg-white px-4 text-sm font-semibold text-zinc-950 disabled:opacity-40"
                   >
                     {loading ? 'A confirmar…' : 'Confirmar email'}
