@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
-import { createClient } from '@/lib/supabase/server';
+import { getCurrentUser } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
@@ -33,12 +33,8 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-    if (authError || !user?.id || !user.email) {
+    const user = await getCurrentUser(request);
+    if (!user?.id || !user.email) {
       return NextResponse.json(
         { error: 'A sessão expirou. Inicia sessão novamente.' },
         { status: 401 },
