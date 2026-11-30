@@ -65,7 +65,7 @@ type ManualBookingCalendarDay = {
   isToday: boolean;
 };
 
-function buildManualBookingDays(locale: 'pt' | 'en', count = 14): ManualBookingCalendarDay[] {
+function buildManualBookingDays(locale: 'pt' | 'en', count = 42): ManualBookingCalendarDay[] {
   const dateLocale = locale === 'pt' ? 'pt-PT' : 'en-GB';
   const today = new Date();
   today.setHours(12, 0, 0, 0);
@@ -128,6 +128,7 @@ export function BookingForm({
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
   const [availabilityError, setAvailabilityError] = useState(false);
   const [availabilityRetryKey, setAvailabilityRetryKey] = useState(0);
+  const [calendarExpanded, setCalendarExpanded] = useState(false);
   const selectableServices = useMemo(
     () => services.filter((service) => service.is_active === true),
     [services],
@@ -967,11 +968,12 @@ export function BookingForm({
                     ) : null}
                   </div>
 
+                  <div className="mb-2 flex justify-end"><button type="button" onClick={() => setCalendarExpanded((value) => !value)} aria-expanded={calendarExpanded} className="min-h-9 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-emerald-200 hover:bg-white/[0.08]">{calendarExpanded ? (locale === 'en' ? 'Show less' : 'Ver menos') : (locale === 'en' ? 'Show more' : 'Ver mais')}</button></div>
                   <div
-                    className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-2"
+                    className={cn(calendarExpanded ? "grid grid-cols-7 gap-2 px-1 pb-2" : "-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-2")}
                     aria-label={locale === 'en' ? 'Available days' : 'Dias disponíveis'}
                   >
-                    {calendarDays.map((day) => {
+                    {(calendarExpanded ? calendarDays : calendarDays.slice(0, 7)).map((day) => {
                       const dayStatus = availability?.days.find(
                         (item) => item.date === day.dateStr,
                       );
@@ -995,7 +997,7 @@ export function BookingForm({
                             setSelectedTime('');
                           }}
                           className={cn(
-                            'min-w-[72px] shrink-0 snap-start rounded-2xl border px-2.5 py-3 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed',
+                            'min-w-0 snap-start rounded-2xl border px-2.5 py-3 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed',
                             isSelected
                               ? 'border-emerald-400/40 bg-emerald-400/[0.09] text-white'
                               : isDayOff || isFullyBooked
