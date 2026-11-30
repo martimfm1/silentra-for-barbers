@@ -40,8 +40,16 @@ async function GET__unobserved(request: Request) {
       )
       .in('manual_email', session.emails)
       .order('date_hour', { ascending: true }),
-    admin.from('users').select('id').in('email', session.emails),
-    admin.from('users').select('id').eq('auth_user_id', session.authUserId),
+    admin
+      .from('users')
+      .select('id')
+      .eq('role', 'client')
+      .in('email', session.emails),
+    admin
+      .from('users')
+      .select('id')
+      .eq('role', 'client')
+      .eq('auth_user_id', session.authUserId),
   ]);
 
   if (manualEmailResult.error) {
