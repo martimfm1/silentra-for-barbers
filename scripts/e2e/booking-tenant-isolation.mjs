@@ -284,15 +284,33 @@ async function createBarbershop(page, owner, suffix) {
     expectedAddress,
     'The address input changed immediately after being filled.',
   );
-  await cityField.fill('Porto');
 
+  const beforeCityFill = await page.locator('input').evaluateAll((inputs) =>
+    inputs.map((input) => [input.id, input.type, input.value]),
+  );
+  await cityField.fill('Porto');
   const enteredLocation = {
-    address: await addressField.inputValue(),
-    city: await cityField.inputValue(),
+    firstFieldValue: await addressField.inputValue(),
+    secondFieldValue: await cityField.inputValue(),
   };
-  console.log('E2E_ONBOARDING_LOCATION_INPUTS_CHECKED');
-  assert.equal(enteredLocation.address, expectedAddress, 'Filling the city must not mutate the street address.');
-  assert.equal(enteredLocation.city, 'Porto');
+  const afterCityFill = await page.locator('input').evaluateAll((inputs) =>
+    inputs.map((input) => [input.id, input.type, input.value]),
+  );
+  const activeInputId = await page.evaluate(() =>
+    document.activeElement instanceof HTMLInputElement
+      ? document.activeElement.id
+      : null,
+  );
+  console.log(
+    'E2E_ONBOARDING_LOCATION_INPUT_TRACE ' +
+      JSON.stringify({ beforeCityFill, afterCityFill, activeInputId }),
+  );
+  assert.equal(
+    enteredLocation.firstFieldValue,
+    expectedAddress,
+    'Filling the city must not mutate the street address.',
+  );
+  assert.equal(enteredLocation.secondFieldValue, 'Porto');
 
   await page.getByRole('status').getByText('A guardar o rascunho…').waitFor({ timeout: 10_000 });
   await page.getByRole('status').getByText('Rascunho guardado automaticamente').waitFor({ timeout: 10_000 });
