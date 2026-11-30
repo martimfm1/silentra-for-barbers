@@ -677,7 +677,7 @@ export function MyBookingsPage({
                 <div className="flex items-start gap-3">
                   <Info className="mt-1 size-5 shrink-0 text-amber-200" aria-hidden="true" />
                   <p className="text-base leading-6 text-amber-50">
-                    Não foi possível atualizar as marcações. Continuas a ver os últimos dados carregados.
+                    Não foi possível atualizar as marcações. Os últimos dados carregados continuam visíveis.
                   </p>
                 </div>
                 <button
