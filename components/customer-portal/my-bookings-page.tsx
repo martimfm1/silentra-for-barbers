@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { AccountSecuritySettings } from '@/components/account/account-security-settings';
 import { LoyaltySummary } from '@/components/customer-portal/loyalty-summary';
 import { CustomerExperiencePanel } from '@/components/customer-portal/customer-experience-panel';
 import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
@@ -141,6 +142,28 @@ export function MyBookingsPage({
       });
       const data = await response.json().catch(() => ({}));
       if (response.status === 401) {
+        const sessionResponse = await fetch('/api/customer-portal/session', {
+          method: 'POST',
+          cache: 'no-store',
+        });
+        const sessionData = await sessionResponse.json().catch(() => ({}));
+        if (sessionResponse.status === 403 && sessionData.code === 'MFA_REQUIRED') {
+          window.location.assign('/auth/mfa?next=%2Fmy-bookings');
+          return true;
+        }
+        if (sessionResponse.ok) {
+          const retry = await fetch('/api/customer-portal/appointments', {
+            cache: 'no-store',
+            headers: { Accept: 'application/json' },
+          });
+          const retryData = await retry.json().catch(() => ({}));
+          if (!retry.ok) throw new Error(retryData.error || 'Não foi possível carregar as marcações.');
+          setSessionEmail(retryData.email ?? null);
+          setUpcoming(retryData.upcoming ?? []);
+          setPast(retryData.past ?? []);
+          setLoadError(null);
+          return true;
+        }
         setSessionEmail(null);
         setUpcoming([]);
         setPast([]);
@@ -206,11 +229,26 @@ export function MyBookingsPage({
       const response = await fetch('/api/customer-portal/verify-code', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, code }),
+        body: JSON.stringify({ email, code, clientPlatform: 'web' }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Código inválido.');
       setCode('');
+      if (data.mfaRequired) {
+        window.location.assign('/auth/mfa?next=%2Fmy-bookings');
+        return;
+      }
+      const sessionResponse = await fetch('/api/customer-portal/session', {
+        method: 'POST',
+        cache: 'no-store',
+      });
+      const sessionData = await sessionResponse.json().catch(() => ({}));
+      if (sessionResponse.status === 403 && sessionData.code === 'MFA_REQUIRED') {
+        window.location.assign('/auth/mfa?next=%2Fmy-bookings');
+        return;
+      }
+      if (!sessionResponse.ok)
+        throw new Error(sessionData.error || 'Não foi possível iniciar a sessão do portal.');
       await load({ showLoading: false, silent: true });
       toast.success('Email confirmado.');
     } catch (error) {
@@ -387,8 +425,8 @@ export function MyBookingsPage({
               As tuas marcações, num só lugar.
             </h1>
             <p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-400 sm:text-base">
-              Consulta as tuas próximas visitas, vê todos os detalhes e gere a
-              marcação sem criar uma conta.
+              Consulta as tuas próximas visitas, vê os detalhes e gere as tuas
+              marcações com acesso seguro por email.
             </p>
           </div>
           {sessionEmail && (
@@ -415,12 +453,27 @@ export function MyBookingsPage({
                 <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">Email associado</p>
                 <p className="mt-1 break-all text-sm text-zinc-200">{sessionEmail}</p>
               </div>
-              <p className="text-xs leading-6 text-zinc-400">
-                A área de cliente utiliza códigos de utilização única enviados por email e não cria uma conta permanente. Por isso, não existe uma palavra-passe para redefinir. O código de email é o método de acesso atual e não equivale a MFA com uma aplicação autenticadora.
-              </p>
-              <p className="text-xs leading-6 text-zinc-500">
-                A alteração de email e a ativação de MFA TOTP serão disponibilizadas quando a área de cliente passar para contas permanentes, preservando o histórico de marcações associado ao endereço atual.
-              </p>
+              <AccountSecuritySettings
+                locale="pt"
+                emailConfirmationNextPath="/my-bookings"
+                onSecurityChanged={async () => {
+                  const revoke = await fetch('/api/customer-portal/security/revoke-sessions', {
+                    method: 'POST',
+                    cache: 'no-store',
+                  });
+                  const revokeData = await revoke.json().catch(() => ({}));
+                  if (!revoke.ok)
+                    throw new Error(revokeData.error || 'Não foi possível terminar as outras sessões.');
+                  const session = await fetch('/api/customer-portal/session', {
+                    method: 'POST',
+                    cache: 'no-store',
+                  });
+                  const sessionData = await session.json().catch(() => ({}));
+                  if (!session.ok)
+                    throw new Error(sessionData.error || 'Não foi possível renovar a sessão do portal.');
+                  await load({ showLoading: false, silent: true });
+                }}
+              />
             </div>
           </details>
         )}
