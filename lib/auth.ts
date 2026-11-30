@@ -27,11 +27,11 @@ export async function getCurrentUser(req?: Request) {
       }
     }
 
-    if (authHeader) {
+    if (authHeader !== null) {
       // Never downgrade to a different cookie identity when a caller supplied
       // an invalid Bearer token. The presented credential is authoritative.
-      if (!authHeader.startsWith('Bearer ')) return null;
-      const token = authHeader.slice('Bearer '.length).trim();
+      const bearerMatch = /^Bearer\s+(\S+)$/i.exec(authHeader);
+      const token = bearerMatch?.[1];
       if (!token) return null;
 
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
