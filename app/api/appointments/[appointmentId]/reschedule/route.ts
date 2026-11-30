@@ -207,7 +207,7 @@ async function PATCH__unobserved(
     const { data: appointment, error: appointmentError } = await admin
       .from('appointments')
       .select(
-        'id,status,date_hour,duration_minutes,buffer_minutes,professional_id,service_id,manual_email,manual_name,client_id,payment_status,payment_amount,services(id,name,price,duration,buffer_minutes),professionals(id,name,active,weekly_schedule)',
+        'id,status,date_hour,duration_minutes,buffer_minutes,professional_id,service_id,service_price,manual_email,manual_name,client_id,payment_status,payment_amount,services(id,name,price,duration,buffer_minutes),professionals(id,name,active,weekly_schedule)',
       )
       .eq('id', appointmentId)
       .eq('barbershop_id', barbershopId)
@@ -435,15 +435,18 @@ async function PATCH__unobserved(
         { status: 409 },
       );
 
+    const updatePayload: Record<string, unknown> = {
+      date_hour: newDateHour,
+      professional_id: nextProfessionalId,
+    };
+    if (serviceChanged) {
+      updatePayload.service_id = nextServiceId;
+      updatePayload.duration_minutes = durationMinutes;
+      updatePayload.buffer_minutes = bufferMinutes;
+    }
     const { data: updated, error: updateError } = await admin
       .from('appointments')
-      .update({
-        date_hour: newDateHour,
-        service_id: nextServiceId,
-        professional_id: nextProfessionalId,
-        duration_minutes: durationMinutes,
-        buffer_minutes: bufferMinutes,
-      })
+      .update(updatePayload)
       .eq('id', appointmentId)
       .eq('barbershop_id', barbershopId)
       .in('status', ['pending', 'scheduled'])
@@ -587,7 +590,7 @@ async function PATCH__unobserved(
           professional_id: nextProfessionalId,
           service_name: selectedService.name,
           professional_name: selectedProfessional?.name ?? null,
-          service_price: Number(selectedService.price ?? 0),
+          service_price: Number(serviceChanged ? selectedService.price ?? 0 : appointment.service_price ?? selectedService.price ?? 0),
           duration_minutes: durationMinutes,
           buffer_minutes: bufferMinutes,
         },
