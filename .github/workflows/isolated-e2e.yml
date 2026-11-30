@@ -2,6 +2,16 @@ name: Isolated authenticated E2E
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/isolated-e2e.yml"
+      - "scripts/e2e/**"
+      - "scripts/qa/e2e-safety.mjs"
+      - "supabase/**"
+      - "app/api/**"
+      - "app/onboarding/**"
+      - "app/login/**"
   push:
     branches: [main]
     paths:
@@ -27,6 +37,7 @@ jobs:
     timeout-minutes: 40
     env:
       SUPABASE_TELEMETRY_DISABLED: "1"
+      SUPABASE_INTERNAL_IMAGE_REGISTRY: ghcr.io
       E2E_BASE_URL: http://127.0.0.1:3000
     steps:
       - name: Checkout
@@ -123,6 +134,17 @@ jobs:
 
       - name: Run synthetic onboarding, invite, booking and tenant-isolation journeys
         run: node scripts/e2e/booking-tenant-isolation.mjs
+
+      - name: Show production server logs after E2E failure
+        if: failure()
+        shell: bash
+        run: |
+          echo '--- local production server log (last 300 lines) ---'
+          if [ -f /tmp/silentra-e2e-next.log ]; then
+            tail -n 300 /tmp/silentra-e2e-next.log
+          else
+            echo 'Server log not found.'
+          fi
 
       - name: Stop and discard the local Supabase stack
         if: always()

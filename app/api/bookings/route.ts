@@ -543,10 +543,16 @@ async function POST__unobserved(request: Request) {
           },
           { status: 409 },
         );
-      console.error(
-        '[API_BOOKING_ATOMIC_CREATE_ERROR]',
-        createError?.code ?? 'UNKNOWN',
+      // Keep database diagnostics actionable without logging the rejected row,
+      // which contains customer PII such as name, email and phone.
+      const notNullViolation = createError?.message?.match(
+        /null value in column "([^"]+)" of relation "([^"]+)" violates not-null constraint/i,
       );
+      console.error('[API_BOOKING_ATOMIC_CREATE_ERROR]', {
+        code: createError?.code ?? 'UNKNOWN',
+        failedColumn: notNullViolation?.[1] ?? null,
+        failedRelation: notNullViolation?.[2] ?? null,
+      });
       return NextResponse.json(
         {
           success: false,

@@ -38,6 +38,98 @@ const rlsPolicyPerformance = await read(
 const appointmentClientRpcHardening = await read(
   'supabase/migrations/20261105001000_enforce_client_permission_in_appointment_rpc.sql',
 );
+
+const crmAppointmentSyncIdFix = await read(
+  'supabase/migrations/20261130123000_fix_crm_client_sync_profile_id.sql',
+);
+assert.ok(
+  crmAppointmentSyncIdFix.includes('insert into public.users (\n      id,\n      barbershop_id,\n      name_complete,\n      num_phone,\n      email,\n      role\n    )') &&
+    crmAppointmentSyncIdFix.includes('gen_random_uuid()'),
+  'CRM customer rows created by appointment sync must receive a profile UUID without creating an Auth account.',
+);
+const servicesTablePrivileges = await read(
+  'supabase/migrations/20261130102000_restore_services_table_privileges.sql',
+);
+const professionalsTablePrivileges = await read(
+  'supabase/migrations/20261130114500_restore_professional_table_privileges.sql',
+);
+assert.ok(
+  professionalsTablePrivileges.includes(
+    'REVOKE ALL PRIVILEGES ON TABLE public.professionals FROM PUBLIC, anon',
+  ),
+  'Professional rows must not be readable or writable through the anonymous role.',
+);
+assert.ok(
+  professionalsTablePrivileges.includes(
+    'GRANT SELECT ON TABLE public.professionals TO authenticated',
+  ),
+  'Authenticated dashboard reads must be subject to the existing tenant-scoped professional RLS policies.',
+);
+assert.ok(
+  professionalsTablePrivileges.includes(
+    'GRANT ALL PRIVILEGES ON TABLE public.professionals TO service_role',
+  ),
+  'Trusted booking and backend operations must retain professional-table access.',
+);
+assert.ok(
+  professionalsTablePrivileges.includes(
+    "has_table_privilege('anon', 'public.professionals', 'SELECT')",
+  ) &&
+    professionalsTablePrivileges.includes(
+      "has_table_privilege('anon', 'public.professionals', 'INSERT')",
+    ) &&
+    professionalsTablePrivileges.includes(
+      "has_table_privilege('anon', 'public.professionals', 'UPDATE')",
+    ) &&
+    professionalsTablePrivileges.includes(
+      "has_table_privilege('anon', 'public.professionals', 'DELETE')",
+    ),
+  'Anonymous professional access must be verified as revoked.',
+);
+assert.ok(
+  professionalsTablePrivileges.includes(
+    'REVOKE ALL PRIVILEGES ON TABLE public.professionals FROM PUBLIC, anon, authenticated',
+  ) &&
+    professionalsTablePrivileges.includes(
+      "has_table_privilege('authenticated', 'public.professionals', 'SELECT')",
+    ) &&
+    professionalsTablePrivileges.includes(
+      "OR has_table_privilege('authenticated', 'public.professionals', 'INSERT')",
+    ) &&
+    professionalsTablePrivileges.includes(
+      "OR has_table_privilege('authenticated', 'public.professionals', 'UPDATE')",
+    ) &&
+    professionalsTablePrivileges.includes(
+      "OR has_table_privilege('authenticated', 'public.professionals', 'DELETE')",
+    ),
+  'Authenticated professional access must stay read-only; writes go through the quota-checked API.',
+);
+assert.match(
+  servicesTablePrivileges,
+  /REVOKE ALL PRIVILEGES ON TABLE public\.services FROM PUBLIC/i,
+  'Services must not inherit broad PUBLIC table privileges.',
+);
+assert.match(
+  servicesTablePrivileges,
+  /GRANT SELECT ON TABLE public\.services TO anon, authenticated/i,
+  'Public storefront and authenticated dashboard reads require explicit SELECT table privileges.',
+);
+assert.match(
+  servicesTablePrivileges,
+  /GRANT INSERT, UPDATE, DELETE ON TABLE public\.services TO authenticated/i,
+  'Authenticated service writes must be paired with the existing tenant-scoped RLS policies.',
+);
+assert.match(
+  servicesTablePrivileges,
+  /GRANT ALL PRIVILEGES ON TABLE public\.services TO service_role/i,
+  'Trusted server-side service operations must retain full table access.',
+);
+assert.match(
+  servicesTablePrivileges,
+  /has_table_privilege\('anon',[\s\S]*'SELECT'[\s\S]*'INSERT'[\s\S]*'UPDATE'[\s\S]*'DELETE'/i,
+  'The migration must verify public read-only access for anonymous callers.',
+);
+
 const bookingApi = await read('app/api/bookings/route.ts');
 const bookingRpcHardening = await read(
   'supabase/migrations/20260830190000_harden_security_definer_function_privileges.sql',

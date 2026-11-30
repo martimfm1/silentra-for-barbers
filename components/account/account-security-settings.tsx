@@ -9,7 +9,7 @@ import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '@/lib/security/passwo
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
-import { Check, Copy, KeyRound, Mail, ShieldCheck, Smartphone } from 'lucide-react';
+import { Check, ChevronDown, Copy, KeyRound, Mail, ShieldCheck, Smartphone } from 'lucide-react';
 
 type Locale = 'pt' | 'en';
 type TotpFactor = {
@@ -65,6 +65,10 @@ const copy = {
     loadError: 'Não foi possível carregar as definições de segurança.',
     actionError: 'Não foi possível concluir esta operação.',
     pendingFactor: 'Existe uma configuração de MFA por concluir. Remove-a para começar novamente.',
+    mfaPending: 'Configuração pendente',
+    emailAccordionDescription: 'Endereço atual e confirmação de uma nova morada.',
+    passwordAccordionDescription: 'Atualiza a palavra-passe ou pede um link de recuperação.',
+    mfaAccordionDescription: 'Aplicações autenticadoras e verificação em dois passos.',
     removePending: 'Remover configuração pendente',
     loading: 'A carregar…',
     unavailable: 'Indisponível',
@@ -115,6 +119,10 @@ const copy = {
     loadError: 'Could not load security settings.',
     actionError: 'Could not complete this action.',
     pendingFactor: 'There is an unfinished MFA setup. Remove it to start again.',
+    mfaPending: 'Setup pending',
+    emailAccordionDescription: 'Current address and confirmation of a new email.',
+    passwordAccordionDescription: 'Update your password or request a recovery link.',
+    mfaAccordionDescription: 'Authenticator apps and two-step verification.',
     removePending: 'Remove pending setup',
     loading: 'Loading…',
     unavailable: 'Unavailable',
@@ -429,151 +437,189 @@ export function AccountSecuritySettings({
         <p className="mt-1 text-xs leading-5 text-zinc-500">{t.description}</p>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="min-w-0 space-y-3 rounded-xl border border-white/[0.07] bg-black/10 p-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
-            <Mail className="size-4 text-zinc-400" /> {t.email}
+      <div className="space-y-2">
+        <details id="settings-auth-email" open className="group min-w-0 overflow-hidden rounded-xl border border-white/[0.08] bg-black/10">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
+            <span className="flex min-w-0 items-center gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.035] text-zinc-400"><Mail className="size-4" /></span>
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-zinc-100">{t.email}</span>
+                <span className="mt-0.5 block truncate text-xs text-zinc-500">{currentEmail || t.unavailable}</span>
+              </span>
+            </span>
+            <ChevronDown className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="space-y-3 border-t border-white/[0.07] px-4 py-4">
+            <p className="text-xs leading-5 text-zinc-500">{t.emailAccordionDescription}</p>
+            <form onSubmit={changeEmail} className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+              <label className="block min-w-0 space-y-1.5">
+                <span className="text-xs text-zinc-400">{t.newEmail}</span>
+                <Input
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={newEmail}
+                  onChange={(event) => setNewEmail(event.target.value)}
+                  className="min-h-11 rounded-xl border-white/10 bg-white/[0.04]"
+                />
+              </label>
+              <Button type="submit" variant="outline" disabled={busy !== null || !newEmail.trim()} className="min-h-11 w-full rounded-xl border-white/10 sm:w-auto">
+                {busy === 'email' ? <Spinner className="mr-2 size-4" /> : <Mail className="mr-2 size-4" />}
+                {t.changeEmail}
+              </Button>
+            </form>
           </div>
-          <div className="space-y-1">
-            <label className="text-xs text-zinc-500">{t.currentEmail}</label>
-            <p className="break-all text-sm text-zinc-200">{currentEmail || t.unavailable}</p>
-          </div>
-          <form onSubmit={changeEmail} className="space-y-3">
-            <label className="block space-y-1.5">
-              <span className="text-xs text-zinc-400">{t.newEmail}</span>
-              <Input
-                type="email"
-                autoComplete="email"
-                required
-                value={newEmail}
-                onChange={(event) => setNewEmail(event.target.value)}
-                className="min-h-11 rounded-xl border-white/10 bg-white/[0.04]"
-              />
-            </label>
-            <Button type="submit" variant="outline" disabled={busy !== null || !newEmail.trim()} className="min-h-10 w-full rounded-xl border-white/10">
-              {busy === 'email' ? <Spinner className="mr-2 size-4" /> : null}
-              {t.changeEmail}
-            </Button>
-          </form>
-        </div>
+        </details>
 
-        <div className="min-w-0 space-y-3 rounded-xl border border-white/[0.07] bg-black/10 p-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
-            <KeyRound className="size-4 text-zinc-400" /> {t.password}
-          </div>
-          <form onSubmit={changePassword} className="space-y-3">
-            <label className="block space-y-1.5">
-              <span className="text-xs text-zinc-400">{t.currentPassword}</span>
-              <Input
-                type="password"
-                autoComplete="current-password"
-                required={requireCurrentPassword}
-                value={currentPassword}
-                onChange={(event) => setCurrentPassword(event.target.value)}
-                className="min-h-11 rounded-xl border-white/10 bg-white/[0.04]"
-              />
-            </label>
-            <label className="block space-y-1.5">
-              <span className="text-xs text-zinc-400">{t.newPassword}</span>
-              <Input
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={12}
-                value={newPassword}
-                onChange={(event) => setNewPassword(event.target.value)}
-                className="min-h-11 rounded-xl border-white/10 bg-white/[0.04]"
-              />
-            </label>
-            <label className="block space-y-1.5">
-              <span className="text-xs text-zinc-400">{t.confirmPassword}</span>
-              <Input
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={12}
-                value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value)}
-                className="min-h-11 rounded-xl border-white/10 bg-white/[0.04]"
-              />
-            </label>
-            <p className="text-[11px] leading-5 text-zinc-500">{t.passwordPolicy}</p>
-            <Button type="submit" disabled={busy !== null} className="min-h-10 w-full rounded-xl">
-              {busy === 'password' ? <Spinner className="mr-2 size-4" /> : null}
-              {t.updatePassword}
-            </Button>
-          </form>
-          <div className="border-t border-white/[0.07] pt-3">
-            <Button type="button" variant="ghost" onClick={() => void requestPasswordReset()} disabled={busy !== null} className="min-h-9 w-full rounded-xl text-xs text-zinc-400 hover:text-zinc-100">
-              {busy === 'recovery' ? <Spinner className="mr-2 size-4" /> : null}
-              {t.resetPassword}
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      <div className="space-y-4 rounded-xl border border-white/[0.07] bg-black/10 p-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
-              <Smartphone className="size-4 text-zinc-400" /> {t.mfa}
-            </div>
-            <p className="mt-1 text-xs leading-5 text-zinc-500">{t.mfaDescription}</p>
-          </div>
-          <span className={'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold ' + (verifiedFactors.length > 0 ? 'border-emerald-400/20 bg-emerald-400/[0.07] text-emerald-200' : 'border-white/10 bg-white/[0.03] text-zinc-400')}>
-            <span className={'size-1.5 rounded-full ' + (verifiedFactors.length > 0 ? 'bg-emerald-300' : 'bg-zinc-500')} />
-            {verifiedFactors.length > 0 ? t.mfaEnabled : t.mfaDisabled}
-          </span>
-        </div>
-
-        {enrollmentForm ? (
-          enrollmentForm
-        ) : verifiedFactors.length > 0 ? (
-          <div className="space-y-3">
-            <p className="text-xs leading-5 text-zinc-400">{t.mfaEnabledDescription}</p>
-            {verifiedFactors.map((factor) => (
-              <form key={factor.id} onSubmit={(event) => void disableMfa(event, factor.id)} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-                <label className="block space-y-1.5">
-                  <span className="text-xs text-zinc-400">{t.disableDescription}</span>
-                  <Input
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    maxLength={6}
-                    value={removalCode}
-                    onChange={(event) => setRemovalCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
-                    placeholder="000000"
-                    className="min-h-11 rounded-xl border-white/10 bg-white/[0.04] tracking-[0.3em]"
-                  />
-                </label>
-                <Button type="submit" variant="outline" disabled={busy !== null} className="min-h-11 rounded-xl border-rose-400/20 text-rose-200 hover:bg-rose-400/10">
-                  {busy === 'disable-mfa' ? <Spinner className="mr-2 size-4" /> : null}
-                  {t.disableMfa}
+        <details id="settings-auth-password" className="group min-w-0 overflow-hidden rounded-xl border border-white/[0.08] bg-black/10">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
+            <span className="flex min-w-0 items-center gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.035] text-zinc-400"><KeyRound className="size-4" /></span>
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-zinc-100">{t.password}</span>
+                <span className="mt-0.5 block text-xs text-zinc-500">{t.passwordAccordionDescription}</span>
+              </span>
+            </span>
+            <ChevronDown className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="space-y-3 border-t border-white/[0.07] px-4 py-4">
+            <form onSubmit={changePassword} className="grid min-w-0 gap-3 sm:grid-cols-2">
+              <label className="block min-w-0 space-y-1.5">
+                <span className="text-xs text-zinc-400">{t.currentPassword}</span>
+                <Input
+                  type="password"
+                  autoComplete="current-password"
+                  required={requireCurrentPassword}
+                  value={currentPassword}
+                  onChange={(event) => setCurrentPassword(event.target.value)}
+                  className="min-h-11 rounded-xl border-white/10 bg-white/[0.04]"
+                />
+              </label>
+              <div className="hidden sm:block" aria-hidden="true" />
+              <label className="block min-w-0 space-y-1.5">
+                <span className="text-xs text-zinc-400">{t.newPassword}</span>
+                <Input
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  minLength={12}
+                  value={newPassword}
+                  onChange={(event) => setNewPassword(event.target.value)}
+                  className="min-h-11 rounded-xl border-white/10 bg-white/[0.04]"
+                />
+              </label>
+              <label className="block min-w-0 space-y-1.5">
+                <span className="text-xs text-zinc-400">{t.confirmPassword}</span>
+                <Input
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  minLength={12}
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  className="min-h-11 rounded-xl border-white/10 bg-white/[0.04]"
+                />
+              </label>
+              <p className="text-[11px] leading-5 text-zinc-500 sm:col-span-2">{t.passwordPolicy}</p>
+              <div className="flex flex-col gap-2 sm:col-span-2 sm:flex-row">
+                <Button type="submit" disabled={busy !== null} className="min-h-10 w-full rounded-xl sm:w-auto">
+                  {busy === 'password' ? <Spinner className="mr-2 size-4" /> : <KeyRound className="mr-2 size-4" />}
+                  {t.updatePassword}
                 </Button>
-              </form>
-            ))}
-            <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void beginEnrollment()} className="min-h-10 rounded-xl border-white/10">
-              {busy === 'enroll' ? <Spinner className="mr-2 size-4" /> : null}
-              {t.addAuthenticator}
-            </Button>
+                <Button type="button" variant="ghost" onClick={() => void requestPasswordReset()} disabled={busy !== null} className="min-h-10 w-full rounded-xl text-xs text-zinc-400 hover:text-zinc-100 sm:w-auto">
+                  {busy === 'recovery' ? <Spinner className="mr-2 size-4" /> : null}
+                  {t.resetPassword}
+                </Button>
+              </div>
+            </form>
           </div>
-        ) : pendingFactors.length > 0 ? (
-          <div className="flex flex-col gap-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] p-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs leading-5 text-amber-100/80">{t.pendingFactor}</p>
-            <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void removePendingFactor(pendingFactors[0].id)} className="min-h-9 rounded-xl border-white/10">
-              {busy === 'remove-pending' ? <Spinner className="mr-2 size-4" /> : null}
-              {t.removePending}
-            </Button>
+        </details>
+
+        <details id="settings-auth-mfa" className="group min-w-0 overflow-hidden rounded-xl border border-white/[0.08] bg-black/10">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
+            <span className="flex min-w-0 items-center gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] text-emerald-300"><Smartphone className="size-4" /></span>
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-zinc-100">{t.mfa}</span>
+                <span className="mt-0.5 block text-xs text-zinc-500">{t.mfaAccordionDescription}</span>
+              </span>
+            </span>
+            <span className="flex shrink-0 items-center gap-2">
+              <span className={'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold ' + (verifiedFactors.length > 0 ? 'border-emerald-400/20 bg-emerald-400/[0.07] text-emerald-200' : pendingFactors.length > 0 ? 'border-amber-400/20 bg-amber-400/[0.07] text-amber-200' : 'border-white/10 bg-white/[0.03] text-zinc-400')}>
+                <span className={'size-1.5 rounded-full ' + (verifiedFactors.length > 0 ? 'bg-emerald-300' : pendingFactors.length > 0 ? 'bg-amber-300' : 'bg-zinc-500')} />
+                {verifiedFactors.length > 0 ? t.mfaEnabled : pendingFactors.length > 0 ? t.mfaPending : t.mfaDisabled}
+              </span>
+              <ChevronDown className="size-4 text-zinc-500 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+            </span>
+          </summary>
+          <div className="space-y-4 border-t border-white/[0.07] px-4 py-4">
+            <p className="text-xs leading-5 text-zinc-500">{t.mfaDescription}</p>
+            {enrollmentForm ? (
+              enrollmentForm
+            ) : verifiedFactors.length > 0 ? (
+              <div className="space-y-3">
+                <p className="text-xs leading-5 text-zinc-400">{t.mfaEnabledDescription}</p>
+                {verifiedFactors.map((factor) => (
+                  <form key={factor.id} onSubmit={(event) => void disableMfa(event, factor.id)} className="grid min-w-0 gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium text-zinc-300">{factor.friendly_name || (locale === 'en' ? 'Authenticator app' : 'Aplicação autenticadora')}</p>
+                      <label className="block space-y-1.5">
+                        <span className="text-xs text-zinc-400">{t.disableDescription}</span>
+                        <Input
+                          type="text"
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          maxLength={6}
+                          value={removalCode}
+                          onChange={(event) => setRemovalCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                          placeholder="000000"
+                          className="min-h-11 rounded-xl border-white/10 bg-white/[0.04] tracking-[0.3em]"
+                        />
+                      </label>
+                    </div>
+                    <Button type="submit" variant="outline" disabled={busy !== null || removalCode.length !== 6} className="min-h-11 w-full rounded-xl border-rose-400/20 text-rose-200 hover:bg-rose-400/10 sm:w-auto">
+                      {busy === 'disable-mfa' ? <Spinner className="mr-2 size-4" /> : null}
+                      {t.disableMfa}
+                    </Button>
+                  </form>
+                ))}
+                {pendingFactors.map((factor) => (
+                  <div key={factor.id} className="flex flex-col gap-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] p-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-xs leading-5 text-amber-100/80">{t.pendingFactor} · {factor.friendly_name || t.mfa}</p>
+                    <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void removePendingFactor(factor.id)} className="min-h-9 rounded-xl border-white/10">
+                      {busy === 'remove-pending' ? <Spinner className="mr-2 size-4" /> : null}
+                      {t.removePending}
+                    </Button>
+                  </div>
+                ))}
+                <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void beginEnrollment()} className="min-h-10 rounded-xl border-white/10">
+                  {busy === 'enroll' ? <Spinner className="mr-2 size-4" /> : <Smartphone className="mr-2 size-4" />}
+                  {t.addAuthenticator}
+                </Button>
+              </div>
+            ) : pendingFactors.length > 0 ? (
+              <div className="space-y-3">
+                {pendingFactors.map((factor) => (
+                  <div key={factor.id} className="flex flex-col gap-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] p-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-xs leading-5 text-amber-100/80">{t.pendingFactor} · {factor.friendly_name || t.mfa}</p>
+                    <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void removePendingFactor(factor.id)} className="min-h-9 rounded-xl border-white/10">
+                      {busy === 'remove-pending' ? <Spinner className="mr-2 size-4" /> : null}
+                      {t.removePending}
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs leading-5 text-zinc-500">{t.mfaDisabledDescription}</p>
+                <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void beginEnrollment()} className="min-h-10 w-full rounded-xl border-white/10 sm:w-auto">
+                  {busy === 'enroll' ? <Spinner className="mr-2 size-4" /> : <ShieldCheck className="mr-2 size-4" />}
+                  {t.enableMfa}
+                </Button>
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs leading-5 text-zinc-500">{t.mfaDisabledDescription}</p>
-            <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void beginEnrollment()} className="min-h-10 rounded-xl border-white/10">
-              {busy === 'enroll' ? <Spinner className="mr-2 size-4" /> : null}
-              {t.enableMfa}
-            </Button>
-          </div>
-        )}
+        </details>
       </div>
     </section>
   );

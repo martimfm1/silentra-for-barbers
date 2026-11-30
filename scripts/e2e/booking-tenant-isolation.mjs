@@ -11,6 +11,7 @@ const runId = randomUUID().replaceAll('-', '').slice(0, 12);
 const createdAuthUsers = [];
 const createdBarbershopIds = new Set();
 const browserContexts = [];
+const createdPortalEmails = new Set();
 const passed = [];
 
 function assertLoopbackUrl(value, label) {
@@ -37,13 +38,16 @@ function report(label) {
   console.log('PASS ' + label);
 }
 
-async function api(page, method, path, body) {
+async function api(page, method, path, body, extraHeaders = {}) {
   return page.evaluate(async (input) => {
     const response = await fetch(input.path, {
       method: input.method,
       credentials: 'same-origin',
       cache: 'no-store',
-      headers: input.body === undefined ? {} : { 'Content-Type': 'application/json' },
+      headers: {
+        ...(input.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...input.extraHeaders,
+      },
       body: input.body === undefined ? undefined : JSON.stringify(input.body),
     });
     const text = await response.text();
@@ -54,14 +58,17 @@ async function api(page, method, path, body) {
       data = { raw: text.slice(0, 400) };
     }
     return { status: response.status, data };
-  }, { method, path, body });
+  }, { method, path, body, extraHeaders });
 }
 
 function assertStatus(response, expected, label) {
+  const responseDetails = response.data && typeof response.data === 'object'
+    ? ' Response: ' + JSON.stringify(response.data).slice(0, 800)
+    : '';
   assert.equal(
     response.status,
     expected,
-    label + ': expected HTTP ' + expected + ', received ' + response.status + '.',
+    label + ': expected HTTP ' + expected + ', received ' + response.status + '.' + responseDetails,
   );
   assert.ok(response.data && typeof response.data === 'object', label + ': expected JSON response.');
   return response.data;
@@ -99,6 +106,32 @@ async function newPage(browser) {
   });
   browserContexts.push(context);
   const page = await context.newPage();
+
+  // Address autocomplete is a separate Mapbox integration. The isolated E2E
+  // environment intentionally has no production Mapbox secret, so return an
+  // empty local result instead of making external requests or surfacing 503s.
+  await page.route(/\/api\/address\/search(?:\?.*)?$/, async (route) => {
+    console.log('E2E_ADDRESS_SEARCH_MOCK_HIT');
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'Cache-Control': 'no-store' },
+      body: JSON.stringify({ suggestions: [] }),
+    });
+  });
+  page.on('response', (response) => {
+    const url = new URL(response.url());
+    if (url.origin === baseUrl && response.status() >= 500) {
+      console.error(
+        'E2E_HTTP_ERROR ' +
+          response.status() +
+          ' ' +
+          response.request().method() +
+          ' ' +
+          url.pathname,
+      );
+    }
+  });
   page.on('pageerror', (error) => {
     console.error('E2E_PAGE_ERROR ' + error.message);
   });
@@ -123,10 +156,21 @@ async function newPage(browser) {
   return page;
 }
 
+async function dismissCookieConsent(page) {
+  const rejectOptionalCookies = page.getByRole('button', { name: 'Rejeitar opcionais', exact: true });
+  try {
+    await rejectOptionalCookies.waitFor({ state: 'visible', timeout: 2_000 });
+    await rejectOptionalCookies.click();
+  } catch {
+    // No consent dialog is also a valid state for an already-consented context.
+  }
+}
+
 async function login(page, identity, redirectPath) {
   const query = redirectPath ? '?redirect=' + encodeURIComponent(redirectPath) : '';
   const requestedLoginUrl = baseUrl + '/login' + query;
   const loginPageResponse = await page.goto(requestedLoginUrl, { waitUntil: 'domcontentloaded' });
+  await dismissCookieConsent(page);
   try {
     await page.locator('form[data-testid="login-form"][data-login-ready="true"]').waitFor({
       state: 'visible',
@@ -164,12 +208,23 @@ async function login(page, identity, redirectPath) {
   const isLoginRequest = (request) =>
     new URL(request.url()).pathname === '/api/auth/login' &&
     request.method() === 'POST';
+  const loginForm = page.locator('form[data-testid="login-form"]');
+  const formState = await loginForm.evaluate((form) => ({
+    valid: form.checkValidity(),
+    disabled: form.querySelector('button[type="submit"]')?.disabled ?? true,
+    invalidFields: Array.from(form.querySelectorAll(':invalid')).map((field) => ({
+      id: field.id,
+      type: field.type,
+      valueLength: String(field.value || '').length,
+    })),
+  }));
+  assert.ok(formState.valid && !formState.disabled, 'Synthetic login form is not submittable: ' + JSON.stringify(formState));
   const loginRequestPromise = page.waitForRequest(isLoginRequest, { timeout: 15_000 });
   const loginResponsePromise = page.waitForResponse(
     (response) => isLoginRequest(response.request()),
     { timeout: 30_000 },
   );
-  await page.getByRole('button', { name: 'Iniciar sessão' }).click();
+  await loginForm.evaluate((form) => form.requestSubmit());
   await loginRequestPromise;
 
   const loginResponse = await loginResponsePromise;
@@ -199,6 +254,7 @@ async function login(page, identity, redirectPath) {
     undefined,
     { timeout: 30_000 },
   );
+  await dismissCookieConsent(page);
 }
 
 function createWeeklySchedule() {
@@ -216,25 +272,227 @@ function createWeeklySchedule() {
 }
 
 async function createBarbershop(page, owner, suffix) {
-  const created = await api(page, 'POST', '/api/onboarding/create', {
-    name: 'E2E ' + suffix + ' ' + runId,
-    address: 'Rua de Teste ' + suffix,
-    city: 'Porto',
-    price: 25,
-    serviceName: 'Corte E2E ' + suffix,
-    serviceDuration: 30,
-    tags: ['e2e'],
-    weeklySchedule: createWeeklySchedule(),
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(baseUrl + '/onboarding', { waitUntil: 'domcontentloaded' });
+  // Wait for the account's saved draft to finish restoring before editing fields.
+  await page.locator('main[data-draft-ready="true"]').waitFor({
+    state: 'attached',
+    timeout: 15_000,
   });
-  const result = assertStatus(created, 200, 'Create barbershop ' + suffix);
+  await page.getByRole('button', { name: 'Criar a minha barbearia' }).click();
+
+  await page.locator('#shop-name').fill('E2E ' + suffix + ' ' + runId);
+  await page.locator('form').getByRole('button', { name: 'Continuar', exact: true }).click();
+
+  const expectedAddress = 'Rua de Teste ' + suffix;
+  const addressField = page.locator('#address');
+  const cityField = page.locator('#city');
+  const addressSearchPromise = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return (
+      url.origin === baseUrl &&
+      url.pathname === '/api/address/search' &&
+      url.searchParams.get('q') === expectedAddress
+    );
+  }, { timeout: 15_000 });
+  const locationDraftSavePromise = page.waitForResponse((response) => {
+    const request = response.request();
+    const url = new URL(response.url());
+    if (
+      url.origin !== baseUrl ||
+      url.pathname !== '/api/onboarding/draft' ||
+      request.method() !== 'PUT' ||
+      !response.ok()
+    ) {
+      return false;
+    }
+
+    try {
+      const payload = JSON.parse(request.postData() || '{}');
+      return (
+        payload.draft?.address === expectedAddress &&
+        payload.draft?.city === 'Porto'
+      );
+    } catch {
+      return false;
+    }
+  }, { timeout: 15_000 }).catch(() => null);
+
+  await addressField.fill(expectedAddress);
+  await addressSearchPromise;
+  assert.equal(
+    await addressField.inputValue(),
+    expectedAddress,
+    'The address input changed immediately after autocomplete finished.',
+  );
+  assert.equal(await cityField.count(), 1, 'The onboarding city field must be unique.');
+  await cityField.click();
+  assert.equal(
+    await cityField.evaluate((element) => document.activeElement === element),
+    true,
+    'The city field must own focus before entering the city.',
+  );
+  const addressBeforeCityFill = await addressField.inputValue();
+  await cityField.fill('Porto');
+  const locationDomState = await page.evaluate(() => ({
+    url: window.location.pathname + window.location.search,
+    title: document.title,
+    body: (document.body?.innerText || '').slice(0, 360),
+    inputs: Array.from(document.querySelectorAll('input')).map((input) => ({
+      id: input.id,
+      type: input.type,
+      value: input.value,
+      visible: Boolean(input.getClientRects().length),
+    })),
+  }));
+  const enteredLocation = {
+    addressPreserved: (await addressField.inputValue()) === addressBeforeCityFill,
+    cityUpdated: (await cityField.inputValue()) === 'Porto',
+  };
+  console.log(
+    'E2E_ONBOARDING_LOCATION_INPUT_TRACE ' +
+      JSON.stringify({ ...enteredLocation, locationDomState }),
+  );
+  assert.equal(
+    enteredLocation.addressPreserved,
+    true,
+    'Filling the city must not mutate the street address.',
+  );
+  assert.equal(enteredLocation.cityUpdated, true);
+
+  const locationSavedResponse = await locationDraftSavePromise;
+  assert.ok(locationSavedResponse, 'The onboarding location draft must be saved successfully.');
+
+  const persistedDraftResponse = await api(page, 'GET', '/api/onboarding/draft');
+  const persistedDraft = assertStatus(persistedDraftResponse, 200, 'Read persisted onboarding draft');
+  console.log('E2E_ONBOARDING_LOCATION_DRAFT_CHECKED');
+  assert.equal(persistedDraft.draft?.address, expectedAddress, 'The saved draft must preserve the street address exactly.');
+  assert.equal(persistedDraft.draft?.city, 'Porto', 'The saved draft must preserve the city separately.');
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#address').waitFor({ state: 'visible', timeout: 15_000 });
+  const restoredLocation = {
+    address: await page.locator('#address').inputValue(),
+    city: await cityField.inputValue(),
+  };
+  console.log('E2E_ONBOARDING_LOCATION_RESTORED_CHECKED');
+  assert.equal(restoredLocation.address, expectedAddress, 'Reload must restore the street address without appending the city.');
+  assert.equal(restoredLocation.city, 'Porto');
+  await page.locator('form').getByRole('button', { name: 'Continuar', exact: true }).click();
+
+  const serviceNameInput = page.locator('form input#first-service-name');
+  const servicePriceInput = page.locator('form input#price');
+  const serviceDurationInput = page.locator('form input#first-service-duration');
+  const expectedServiceName = 'Corte E2E ' + suffix;
+
+  // The "saving" status is intentionally transient and can be missed when a
+  // local Supabase write completes in a single browser polling interval.
+  // Wait for the actual PUT that contains the complete service snapshot.
+  const serviceDraftSavePromise = page.waitForResponse((response) => {
+    const request = response.request();
+    const url = new URL(response.url());
+    if (
+      url.origin !== baseUrl ||
+      url.pathname !== '/api/onboarding/draft' ||
+      request.method() !== 'PUT' ||
+      !response.ok()
+    ) {
+      return false;
+    }
+
+    try {
+      const payload = JSON.parse(request.postData() || '{}');
+      const serviceSnapshot = {
+        firstServiceName: payload.draft?.firstServiceName,
+        price: payload.draft?.price,
+        firstServiceDuration: payload.draft?.firstServiceDuration,
+      };
+      console.log('E2E_ONBOARDING_SERVICE_DRAFT_CANDIDATE ' + JSON.stringify(serviceSnapshot));
+      return (
+        serviceSnapshot.firstServiceName === expectedServiceName &&
+        serviceSnapshot.price === 25 &&
+        serviceSnapshot.firstServiceDuration === '30'
+      );
+    } catch {
+      return false;
+    }
+  }, { timeout: 15_000 }).catch(() => null);
+
+  await serviceNameInput.fill(expectedServiceName);
+  await servicePriceInput.fill('25');
+  await serviceDurationInput.fill('30');
+  const serviceInputState = {
+    name: await serviceNameInput.inputValue(),
+    price: await servicePriceInput.inputValue(),
+    duration: await serviceDurationInput.inputValue(),
+  };
+  console.log('E2E_ONBOARDING_SERVICE_INPUTS_CHECKED ' + JSON.stringify(serviceInputState));
+  assert.equal(serviceInputState.name, expectedServiceName);
+  assert.equal(serviceInputState.price, '25');
+  assert.equal(serviceInputState.duration, '30');
+
+  const serviceSavedResponse = await serviceDraftSavePromise;
+  assert.ok(serviceSavedResponse, 'The first-service draft must be saved with the expected name, price and duration.');
+
+  const savedServiceDraftResponse = await api(page, 'GET', '/api/onboarding/draft');
+  const savedServiceDraft = assertStatus(savedServiceDraftResponse, 200, 'Read first-service draft');
+  assert.equal(savedServiceDraft.draft?.firstServiceName, serviceInputState.name);
+  assert.equal(savedServiceDraft.draft?.price, 25);
+  assert.equal(savedServiceDraft.draft?.firstServiceDuration, '30');
+
+  const serviceForm = page.locator('form').filter({ has: page.locator('#first-service-name') });
+  const formState = await serviceForm.evaluate((form) => {
+    const invalidFields = Array.from(form.elements)
+      .filter((element) => element instanceof HTMLInputElement && element.willValidate && !element.checkValidity())
+      .map((element) => element.id || element.name || element.type);
+    return {
+      valid: form.checkValidity(),
+      invalidFields,
+      submitEnabled: !form.querySelector('button[type="submit"]')?.disabled,
+    };
+  });
+  console.log('E2E_ONBOARDING_SERVICE_FORM_VALIDITY ' + JSON.stringify(formState));
+  assert.equal(formState.valid, true, 'First-service form must be natively valid before submitting.');
+  assert.equal(formState.submitEnabled, true, 'First-service submit button must be enabled.');
+
+  await serviceForm.locator('button[type="submit"]').click();
+
+  const mondayDayOff = page.locator('#onboarding-monday-day-off');
+  try {
+    await mondayDayOff.waitFor({ state: 'visible', timeout: 15_000 });
+  } catch {
+    const currentScreen = await page.locator('body').innerText();
+    const validationMessages = await page.locator('[data-sonner-toast]').allTextContents();
+    throw new Error(
+      'Onboarding did not reach the weekly schedule step. Validation: ' +
+        validationMessages.join(' | ').slice(0, 400) +
+        '. Screen: ' +
+        currentScreen.slice(-1_000),
+    );
+  }
+  if (await mondayDayOff.isChecked()) await mondayDayOff.uncheck();
+  await page.locator('#onboarding-monday-start').fill('09:00');
+  await page.locator('#onboarding-monday-end').fill('19:00');
+  await page.locator('form').getByRole('button', { name: 'Continuar', exact: true }).click();
+
+  await page.locator('#tags').fill('e2e, teste');
+  const createResponsePromise = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return url.pathname === '/api/onboarding/create' && response.request().method() === 'POST';
+  }, { timeout: 30_000 });
+  await page.getByRole('button', { name: 'Criar a minha barbearia', exact: true }).click();
+  const createResponse = await createResponsePromise;
+  const result = await createResponse.json();
+  assert.equal(createResponse.status(), 200, 'Browser onboarding API must return HTTP 200.');
   assert.equal(result.success, true);
   assert.equal(result.persisted, true);
   assert.ok(result.barbershopId && result.serviceId && result.professionalId);
+  await page.waitForFunction(() => window.location.pathname === '/dashboard', undefined, { timeout: 30_000 });
   createdBarbershopIds.add(result.barbershopId);
 
   const assignment = await admin.rpc('set_barbershop_plan_assignment', {
     p_barbershop_id: result.barbershopId,
-    p_plan: 'pro',
+    p_plan: 'enterprise',
     p_reason: 'Isolated automated E2E fixture',
     p_assigned_by: owner.id,
     p_expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
@@ -362,15 +620,18 @@ async function main() {
   let ownerB;
   let staffLink;
   let staffQr;
+  let staffTenantB;
   let pageA;
   let pageB;
   let pageStaffLink;
+  let pageStaffB;
 
   try {
     ownerA = await createIdentity('owner', 'owner-a');
     ownerB = await createIdentity('owner', 'owner-b');
     staffLink = await createIdentity('barber', 'staff-link');
     staffQr = await createIdentity('barber', 'staff-qr');
+    staffTenantB = await createIdentity('barber', 'staff-tenant-b');
 
     pageA = await newPage(browser);
     pageB = await newPage(browser);
@@ -397,6 +658,14 @@ async function main() {
     pageStaffLink = await joinWithInvite(browser, staffLink, linkInvite.inviteValue, 'Link');
     await joinWithInvite(browser, staffQr, qrInvite.inviteValue, 'QR');
 
+    const tenantBInviteResponse = await api(pageB, 'POST', '/api/team/invite', {
+      method: 'link',
+      expiresInHours: 24,
+    });
+    const tenantBInvite = assertStatus(tenantBInviteResponse, 200, 'Create tenant B staff invite');
+    assert.ok(/^SIL-[0-9A-F]{32}$/.test(tenantBInvite.inviteValue || ''));
+    pageStaffB = await joinWithInvite(browser, staffTenantB, tenantBInvite.inviteValue, 'Tenant B');
+
     for (const identity of [staffLink, staffQr]) {
       const { data: membership, error } = await admin
         .from('users')
@@ -407,26 +676,102 @@ async function main() {
       assert.equal(membership && membership.barbershop_id, shopA.id);
       assert.equal(membership && membership.role, 'barber');
     }
+    const { data: membershipB, error: membershipBError } = await admin
+      .from('users')
+      .select('barbershop_id,role')
+      .eq('id', staffTenantB.id)
+      .maybeSingle();
+    assert.ifError(membershipBError);
+    assert.equal(membershipB && membershipB.barbershop_id, shopB.id);
+    assert.equal(membershipB && membershipB.role, 'barber');
 
     const inviteList = await api(pageA, 'GET', '/api/team/invite');
     const listed = assertStatus(inviteList, 200, 'List active invites');
     assert.equal((listed.invites || []).length, 0, 'Used link and QR invites should no longer be listed as active.');
-    report('Synthetic staff accepted link and QR invitations; membership survived refresh.');
+    report('Synthetic staff accepted link and QR invitations across two isolated tenants; membership survived refresh.');
 
-    const publicPageResponse = await pageA.goto(baseUrl + '/barbershops/' + encodeURIComponent(shopA.slug), {
-      waitUntil: 'domcontentloaded',
+    // Public-page layout must be measured without an authenticated session.
+    // Reusing the owner dashboard tab can trigger auth refresh/redirects while
+    // changing viewport sizes, destroying the browser execution context.
+    const publicPage = await newPage(browser);
+    const publicPath = '/barbershops/' + encodeURIComponent(shopA.slug);
+    const publicPageResponse = await publicPage.goto(baseUrl + publicPath, {
+      waitUntil: 'load',
     });
     assert.equal(publicPageResponse && publicPageResponse.status(), 200, 'The public barbershop page must render.');
-    await pageA.setViewportSize({ width: 390, height: 844 });
-    const dimensions = await pageA.evaluate(() => ({
-      viewport: document.documentElement.clientWidth,
-      document: document.documentElement.scrollWidth,
-    }));
-    assert.ok(
-      dimensions.document <= dimensions.viewport + 1,
-      'Public barbershop page overflows at 390px (' + dimensions.document + 'px > ' + dimensions.viewport + 'px).',
+    await publicPage.waitForURL(
+      (url) => url.pathname === publicPath,
+      { timeout: 15_000 },
     );
-    report('Persisted public page renders without horizontal overflow at 390px.');
+    await publicPage.waitForFunction(() => document.readyState === 'complete');
+    const mobileViewports = [
+      { width: 320, height: 640, label: 'small mobile' },
+      { width: 375, height: 812, label: 'iPhone portrait' },
+      { width: 390, height: 844, label: 'mobile portrait' },
+      { width: 430, height: 932, label: 'large mobile' },
+      { width: 844, height: 390, label: 'mobile landscape' },
+    ];
+    for (const viewport of mobileViewports) {
+      await publicPage.setViewportSize({ width: viewport.width, height: viewport.height });
+      await publicPage.waitForLoadState('domcontentloaded');
+      const dimensions = await publicPage.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: document.documentElement.scrollWidth,
+      }));
+      assert.ok(
+        dimensions.document <= dimensions.viewport + 1,
+        'Public barbershop page overflows at ' + viewport.label + ' (' +
+          dimensions.document + 'px > ' + dimensions.viewport + 'px).',
+      );
+    }
+    report('Persisted public page renders without horizontal overflow at 320, 375, 390, 430px and landscape.');
+
+    const waitlistDate = nextWorkingDate();
+    const waitlistPayload = {
+      serviceId: shopB.serviceId,
+      professionalId: shopB.professionalId,
+      date: waitlistDate,
+      preferredTimeStart: '10:00',
+      preferredTimeEnd: '12:00',
+      customerName: 'Cliente E2E Waitlist ' + runId,
+      customerEmail: 'waitlist-' + runId + '@e2e.invalid',
+      customerPhone: '912345678',
+      consent: true,
+    };
+    const waitlistResponse = await api(pageB, 'POST', '/api/shops/' + shopB.shopId + '/waitlist', waitlistPayload);
+    const waitlistResult = assertStatus(waitlistResponse, 201, 'Create public waitlist entry');
+    assert.equal(waitlistResult.success, true);
+    assert.equal(waitlistResult.entry.status, 'waiting');
+    const duplicateWaitlist = await api(pageB, 'POST', '/api/shops/' + shopB.shopId + '/waitlist', waitlistPayload);
+    assertStatus(duplicateWaitlist, 409, 'Duplicate waitlist entry');
+
+    const tenantBWaitlist = assertStatus(
+      await api(pageB, 'GET', '/api/dashboard/waitlist'),
+      200,
+      'Tenant B lists its waitlist',
+    );
+    assert.ok((tenantBWaitlist.entries || []).some((entry) => entry.id === waitlistResult.entry.id));
+    const tenantAWaitlist = assertStatus(
+      await api(pageA, 'GET', '/api/dashboard/waitlist'),
+      200,
+      'Tenant A lists its waitlist',
+    );
+    assert.ok(!(tenantAWaitlist.entries || []).some((entry) => entry.id === waitlistResult.entry.id));
+    const crossTenantWaitlistUpdate = await api(pageA, 'PATCH', '/api/dashboard/waitlist', {
+      id: waitlistResult.entry.id,
+      status: 'cancelled',
+    });
+    assertStatus(crossTenantWaitlistUpdate, 409, 'Cross-tenant waitlist update');
+    const cancelledWaitlist = assertStatus(
+      await api(pageB, 'PATCH', '/api/dashboard/waitlist', {
+        id: waitlistResult.entry.id,
+        status: 'cancelled',
+      }),
+      200,
+      'Tenant B cancels its waitlist entry',
+    );
+    assert.equal(cancelledWaitlist.entry.status, 'cancelled');
+    report('Enterprise waitlist create, duplicate guard, tenant isolation and cancellation passed.');
 
     const date = nextWorkingDate();
     const bookingA = await createPublicBooking(pageA, shopA, date, '10:00', 'a-main', false);
@@ -434,8 +779,151 @@ async function main() {
     const appointmentA = bookingA.booking.id;
     const appointmentB = bookingB.booking.id;
 
-    await assertTenantCannotAccess(pageB, appointmentA, 'Tenant B');
-    await assertTenantCannotAccess(pageA, appointmentB, 'Tenant A');
+    const portalCustomer = await createIdentity('client', 'customer-portal');
+    const portalBooking = await createPublicBooking(pageA, shopA, date, '12:00', 'portal', false);
+    const portalEmail = portalCustomer.email;
+    createdPortalEmails.add(portalEmail);
+
+    // Generate a real Supabase Auth email OTP without delivering an email.
+    // The test then exercises the same verification and portal-session APIs
+    // used by customers, rather than inserting legacy app-managed OTP rows.
+    const { data: generatedPortalLink, error: generatedPortalLinkError } =
+      await admin.auth.admin.generateLink({
+        type: 'magiclink',
+        email: portalEmail,
+      });
+    assert.ifError(generatedPortalLinkError);
+    const portalCode = generatedPortalLink?.properties?.email_otp;
+    assert.ok(
+      typeof portalCode === 'string' && /^\d{6}$/.test(portalCode),
+      'Supabase Auth did not generate a six-digit customer OTP.',
+    );
+
+    const verifiedCustomerAuth = assertStatus(
+      await api(pageA, 'POST', '/api/customer-portal/verify-code', {
+        email: portalEmail,
+        code: portalCode,
+        clientPlatform: 'mobile',
+      }),
+      200,
+      'Customer portal Supabase Auth OTP verification',
+    );
+    assert.equal(verifiedCustomerAuth.success, true);
+    assert.equal(verifiedCustomerAuth.email, portalEmail);
+    assert.equal(verifiedCustomerAuth.mfaRequired, false);
+    assert.ok(verifiedCustomerAuth.session?.accessToken);
+    assert.ok(verifiedCustomerAuth.session?.refreshToken);
+
+    const portalSession = assertStatus(
+      await api(
+        pageA,
+        'POST',
+        '/api/customer-portal/session',
+        undefined,
+        {
+          Authorization: 'Bearer ' + verifiedCustomerAuth.session.accessToken,
+          'x-supabase-refresh-token': verifiedCustomerAuth.session.refreshToken,
+        },
+      ),
+      200,
+      'Create customer portal session after Auth verification',
+    );
+    assert.equal(portalSession.email, portalEmail);
+    assert.ok(portalSession.sessionToken);
+    const portalHeaders = { Authorization: 'Bearer ' + portalSession.sessionToken };
+    const portalAppointments = assertStatus(
+      await api(
+        pageA,
+        'GET',
+        '/api/customer-portal/appointments',
+        undefined,
+        portalHeaders,
+      ),
+      200,
+      'Customer portal lists own appointments',
+    );
+    assert.ok(
+      [...(portalAppointments.upcoming ?? []), ...(portalAppointments.past ?? [])]
+        .some((appointment) => appointment.id === portalBooking.booking.id),
+      'Customer portal must return the authenticated customer own booking.',
+    );
+    const portalAppointmentAvailability = assertStatus(
+      await api(
+        pageA,
+        'GET',
+        '/api/customer-portal/appointments/' +
+          portalBooking.booking.id +
+          '?date=' + encodeURIComponent(date),
+        undefined,
+        portalHeaders,
+      ),
+      200,
+      'Customer portal reads availability for own appointment',
+    );
+    assert.equal(portalAppointmentAvailability.success, true);
+    const crossTenantPortalRead = await api(
+      pageA,
+      'GET',
+      '/api/customer-portal/appointments/' +
+        appointmentB +
+        '?date=' + encodeURIComponent(date),
+      undefined,
+      portalHeaders,
+    );
+    assertStatus(crossTenantPortalRead, 404, 'Customer portal tenant isolation');
+    const portalReschedule = assertStatus(
+      await api(
+        pageA,
+        'PATCH',
+        '/api/customer-portal/appointments/' + portalBooking.booking.id,
+        { date, slot: '13:00' },
+        portalHeaders,
+      ),
+      200,
+      'Customer portal reschedules own appointment',
+    );
+    assert.equal(portalReschedule.success, true);
+    const portalCancellation = assertStatus(
+      await api(
+        pageA,
+        'DELETE',
+        '/api/customer-portal/appointments/' + portalBooking.booking.id,
+        undefined,
+        portalHeaders,
+      ),
+      200,
+      'Customer portal cancels own appointment',
+    );
+    assert.equal(portalCancellation.success, true);
+    report('Customer portal Supabase Auth OTP, own-booking access, cross-tenant denial, reschedule and cancellation passed.');
+
+    const overlappingBooking = await api(pageA, 'POST', '/api/bookings', {
+      shopId: shopA.shopId,
+      service: shopA.serviceId,
+      date,
+      slot: '10:00',
+      professionalId: shopA.professionalId,
+      customerName: 'Cliente E2E Conflito ' + runId,
+      customerPhone: '912345678',
+      customerEmail: 'conflict-' + runId + '@e2e.invalid',
+      customerBirthDate: '1990-02-03',
+    });
+    assertStatus(overlappingBooking, 409, 'Overlapping public booking conflict');
+
+    await assertTenantCannotAccess(pageB, appointmentA, 'Tenant B owner');
+    await assertTenantCannotAccess(pageA, appointmentB, 'Tenant A owner');
+    const staffBCrossTenantActivity = await api(
+      pageStaffB,
+      'GET',
+      '/api/appointments/' + appointmentA + '/activity',
+    );
+    assert.ok([403, 404].includes(staffBCrossTenantActivity.status), 'Tenant B staff must not read Tenant A appointment activity.');
+    const staffACrossTenantActivity = await api(
+      pageStaffLink,
+      'GET',
+      '/api/appointments/' + appointmentB + '/activity',
+    );
+    assert.ok([403, 404].includes(staffACrossTenantActivity.status), 'Tenant A staff must not read Tenant B appointment activity.');
     const { data: unchangedA, error: unchangedError } = await admin
       .from('appointments')
       .select('status,date_hour,barbershop_id')
@@ -506,6 +994,33 @@ async function main() {
     assert.ok(heldRow && heldRow.payment_expires_at);
     report('MB WAY prepayment creates a pending review hold with expiry.');
 
+    const seriesOne = await createPublicBooking(pageA, shopA, date, '17:00', 'series-one', false);
+    const seriesTwo = await createPublicBooking(pageA, shopA, date, '18:00', 'series-two', false);
+    const recurrenceSeriesId = randomUUID();
+    const { error: seriesLinkError } = await admin
+      .from('appointments')
+      .update({ recurrence_series_id: recurrenceSeriesId })
+      .eq('barbershop_id', shopA.id)
+      .in('id', [seriesOne.booking.id, seriesTwo.booking.id]);
+    assert.ifError(seriesLinkError);
+    const seriesCancellation = assertStatus(
+      await api(pageA, 'POST', '/api/appointments/' + seriesOne.booking.id + '/cancel-series', {
+        scope: 'all',
+      }),
+      200,
+      'Cancel recurring appointment series',
+    );
+    assert.equal(seriesCancellation.cancelledCount, 2);
+    const { data: cancelledSeries, error: cancelledSeriesError } = await admin
+      .from('appointments')
+      .select('id,status')
+      .eq('barbershop_id', shopA.id)
+      .in('id', [seriesOne.booking.id, seriesTwo.booking.id]);
+    assert.ifError(cancelledSeriesError);
+    assert.equal(cancelledSeries?.length, 2);
+    assert.ok(cancelledSeries.every((appointment) => appointment.status === 'cancelled'));
+    report('Recurring series cancellation updates every active occurrence without sending individual emails.');
+
     console.log('E2E_RESULT ' + JSON.stringify({ runId, passed }));
   } finally {
     await Promise.allSettled(browserContexts.map((context) => context.close()));
@@ -519,6 +1034,16 @@ async function main() {
         .in('id', userIds);
       for (const profile of profiles || []) {
         if (profile.barbershop_id) createdBarbershopIds.add(profile.barbershop_id);
+      }
+    }
+
+    for (const email of createdPortalEmails) {
+      const [verificationCleanup, sessionCleanup] = await Promise.all([
+        admin.from('booking_portal_verifications').delete().eq('email', email),
+        admin.from('booking_portal_sessions').delete().eq('email', email),
+      ]);
+      if (verificationCleanup.error || sessionCleanup.error) {
+        console.error('E2E cleanup failed for synthetic customer portal records.');
       }
     }
 
