@@ -20,10 +20,12 @@ export function SettingsAutomaticBookingPanel({
   const { plan, loading: planLoading } = useFeatureAccess();
   const eligible = plan === 'pro' || plan === 'enterprise';
   const [autoReminders, setAutoReminders] = useState(false);
+  const [autoRemindersTwoHours, setAutoRemindersTwoHours] = useState(false);
   const [autoConfirm, setAutoConfirm] = useState(false);
   const [autoComplete, setAutoComplete] = useState(false);
   const [initial, setInitial] = useState({
     autoReminders: false,
+    autoRemindersTwoHours: false,
     autoConfirm: false,
     autoComplete: false,
   });
@@ -42,10 +44,12 @@ export function SettingsAutomaticBookingPanel({
       } else if (result.data) {
         const next = {
           autoReminders: result.data.auto_reminders === true,
+          autoRemindersTwoHours: result.data.auto_reminders_two_hours === true,
           autoConfirm: result.data.auto_confirm_bookings === true,
           autoComplete: result.data.auto_complete_bookings === true,
         };
         setAutoReminders(next.autoReminders);
+        setAutoRemindersTwoHours(next.autoRemindersTwoHours);
         setAutoConfirm(next.autoConfirm);
         setAutoComplete(next.autoComplete);
         setInitial(next);
@@ -59,6 +63,7 @@ export function SettingsAutomaticBookingPanel({
 
   const dirty =
     autoReminders !== initial.autoReminders ||
+    autoRemindersTwoHours !== initial.autoRemindersTwoHours ||
     autoConfirm !== initial.autoConfirm ||
     autoComplete !== initial.autoComplete;
 
@@ -71,6 +76,7 @@ export function SettingsAutomaticBookingPanel({
     setSaving(true);
     const result = await barbershopService.updateConfig(barbershopId, {
       auto_reminders: autoReminders,
+      auto_reminders_two_hours: autoRemindersTwoHours,
       auto_confirm_bookings: autoConfirm,
       auto_complete_bookings: autoComplete,
     });
@@ -81,7 +87,7 @@ export function SettingsAutomaticBookingPanel({
       );
       return;
     }
-    setInitial({ autoReminders, autoConfirm, autoComplete });
+    setInitial({ autoReminders, autoRemindersTwoHours, autoConfirm, autoComplete });
     toast.success(t('automaticBookingSettings.saved'));
   }
 
@@ -111,8 +117,33 @@ export function SettingsAutomaticBookingPanel({
           <Switch
             checked={autoReminders}
             disabled={!eligible}
-            onCheckedChange={setAutoReminders}
+            onCheckedChange={(enabled) => {
+              setAutoReminders(enabled);
+              if (!enabled) setAutoRemindersTwoHours(false);
+            }}
             aria-label={t('automaticBookingSettings.autoRemindersAria')}
+          />
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-sm font-medium">
+                {t('automaticBookingSettings.autoRemindersTwoHoursTitle')}
+              </p>
+              <FeaturePlanBadge feature="automated_reminders" />
+            </div>
+            <p className="mt-1 text-xs leading-5 text-zinc-500">
+              {t('automaticBookingSettings.autoRemindersTwoHoursDescription')}
+            </p>
+          </div>
+          <Switch
+            checked={autoRemindersTwoHours}
+            disabled={!eligible || !autoReminders}
+            onCheckedChange={setAutoRemindersTwoHours}
+            aria-label={t('automaticBookingSettings.autoRemindersTwoHoursAria')}
           />
         </div>
       </div>

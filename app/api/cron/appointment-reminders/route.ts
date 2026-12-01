@@ -10,7 +10,10 @@ export const dynamic = 'force-dynamic';
 
 const BATCH_SIZE = 100;
 const MAX_ATTEMPTS = 8;
-const REMINDER_LEAD_MS = 24 * 60 * 60 * 1000;
+const REMINDER_LEAD_MS: Record<'24h' | '2h', number> = {
+  '24h': 24 * 60 * 60 * 1000,
+  '2h': 2 * 60 * 60 * 1000,
+};
 
 function authorized(request: Request) {
   const secret = (
@@ -123,13 +126,15 @@ async function GET__unobserved(request: Request) {
           if (updateError) throw updateError;
         };
 
+        const reminderType = event.reminder_type === '2h' ? '2h' : '24h';
+        const reminderLeadMs = REMINDER_LEAD_MS[reminderType];
         if (
           !appointment ||
           appointment.status !== 'scheduled' ||
           Math.abs(
             new Date(appointment.date_hour).getTime() -
               new Date(event.scheduled_for).getTime() -
-              REMINDER_LEAD_MS,
+              reminderLeadMs,
           ) > 1000
         ) {
           await complete();
@@ -190,9 +195,14 @@ async function GET__unobserved(request: Request) {
           (language === 'en' ? 'there' : 'Cliente');
         const shopName = shop.name?.trim() || 'Silentra';
         const isEnglish = language === 'en';
+        const isTwoHourReminder = reminderType === '2h';
         const subject = isEnglish
-          ? `Reminder: your appointment at ${shopName}`
-          : `Lembrete da tua marcação — ${shopName}`;
+          ? isTwoHourReminder
+            ? `Reminder in 2 hours: your appointment at ${shopName}`
+            : `Reminder: your appointment at ${shopName}`
+          : isTwoHourReminder
+            ? `Lembrete daqui a 2 horas — ${shopName}`
+            : `Lembrete da tua marcação — ${shopName}`;
         const rows = isEnglish
           ? [
               ['Service', service?.name ?? 'Appointment'],
@@ -216,8 +226,12 @@ async function GET__unobserved(request: Request) {
           .join('');
         const greeting = isEnglish ? 'Hello' : 'Olá';
         const intro = isEnglish
-          ? 'This is a friendly reminder that your appointment is coming up in 24 hours.'
-          : 'Este é um lembrete de que a tua marcação é daqui a 24 horas.';
+          ? isTwoHourReminder
+            ? 'Your appointment is coming up in about 2 hours.'
+            : 'This is a friendly reminder that your appointment is coming up in 24 hours.'
+          : isTwoHourReminder
+            ? 'A tua marcação está prevista para daqui a cerca de 2 horas.'
+            : 'Este é um lembrete de que a tua marcação é daqui a 24 horas.';
         const footer = isEnglish
           ? 'If you need to change your booking, please contact the barbershop.'
           : 'Se precisares de alterar a marcação, contacta diretamente a barbearia.';
@@ -236,7 +250,7 @@ async function GET__unobserved(request: Request) {
             title: isEnglish ? 'Appointment reminder' : 'Lembrete de marcação',
             body: (service?.name || (isEnglish ? 'Appointment' : 'Marcação')) + ' · ' + date.date + ' · ' + date.time,
             url: '/my-bookings',
-            tag: 'appointment-reminder-' + appointment.id,
+            tag: 'appointment-reminder-' + appointment.id + '-' + reminderType,
           });
         } catch (pushError) {
           console.error('[CUSTOMER_APPOINTMENT_REMINDER_PUSH_ERROR]', pushError instanceof Error ? pushError.name : 'UNKNOWN');

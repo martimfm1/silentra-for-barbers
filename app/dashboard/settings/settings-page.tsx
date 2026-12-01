@@ -101,6 +101,7 @@ type Config = {
   closed_days: string;
   minimum_booking_notice_minutes: number;
   time_limit_cancellation_hours: number;
+  customer_reschedule_limit: number;
   require_birth_date: boolean;
   allow_online_bookings: boolean;
   is_public_in_directory: boolean;
@@ -131,6 +132,10 @@ const normalize = (v: Partial<Config>): Config => ({
   time_limit_cancellation_hours: Math.max(
     0,
     Math.min(720, Math.round(Number(v.time_limit_cancellation_hours ?? 24))),
+  ),
+  customer_reschedule_limit: Math.max(
+    0,
+    Math.min(10, Math.round(Number(v.customer_reschedule_limit ?? 0))),
   ),
   require_birth_date: v.require_birth_date !== false,
   allow_online_bookings: v.allow_online_bookings ?? true,
@@ -403,6 +408,16 @@ export default function SettingsPageOrganized() {
         locale === 'en'
           ? 'Cancellation notice must be between 0 and 720 hours.'
           : 'A antecedência de cancelamento deve estar entre 0 e 720 horas.',
+      );
+    if (
+      !Number.isInteger(config.customer_reschedule_limit) ||
+      config.customer_reschedule_limit < 0 ||
+      config.customer_reschedule_limit > 10
+    )
+      return toast.error(
+        locale === 'en'
+          ? 'The customer rescheduling limit must be between 0 and 10.'
+          : 'O limite de reagendamentos tem de estar entre 0 e 10.',
       );
     setSaving(true);
     try {
@@ -1341,6 +1356,33 @@ export default function SettingsPageOrganized() {
                           <SelectItem value="24">{locale === 'en' ? '24 hours' : '24 horas'}</SelectItem>
                           <SelectItem value="48">{locale === 'en' ? '48 hours' : '48 horas'}</SelectItem>
                           <SelectItem value="72">{locale === 'en' ? '72 hours' : '72 horas'}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="grid gap-2 border-t border-white/[.07] pt-5">
+                      <div className="min-w-0">
+                        <label htmlFor="settings-customer-reschedule-limit" className="text-sm font-medium text-zinc-200">
+                          {locale === 'en' ? 'Customer rescheduling limit' : 'Limite de reagendamentos pelo cliente'}
+                        </label>
+                        <p className="mt-1 text-xs leading-5 text-zinc-500">
+                          {locale === 'en'
+                            ? 'How many times a customer can change the same appointment online. After reaching the limit, they can contact the barbershop for help.'
+                            : 'Quantas vezes o cliente pode alterar a mesma marcação online. Depois do limite, pode contactar a barbearia para pedir ajuda.'}
+                        </p>
+                      </div>
+                      <Select
+                        value={String(config.customer_reschedule_limit)}
+                        onValueChange={(value) => set({ customer_reschedule_limit: Number(value) })}
+                      >
+                        <SelectTrigger id="settings-customer-reschedule-limit" className="h-11 w-full min-w-0 sm:max-w-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent position="popper">
+                          <SelectItem value="0">{locale === 'en' ? 'No limit' : 'Sem limite'}</SelectItem>
+                          <SelectItem value="1">{locale === 'en' ? '1 change' : '1 alteração'}</SelectItem>
+                          <SelectItem value="2">{locale === 'en' ? '2 changes' : '2 alterações'}</SelectItem>
+                          <SelectItem value="3">{locale === 'en' ? '3 changes' : '3 alterações'}</SelectItem>
+                          <SelectItem value="5">{locale === 'en' ? '5 changes' : '5 alterações'}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>

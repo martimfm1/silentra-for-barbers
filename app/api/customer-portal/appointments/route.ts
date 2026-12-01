@@ -29,6 +29,7 @@ async function GET__unobserved(request: Request) {
         duration_minutes,
         service_price,
         buffer_minutes,
+        customer_reschedule_count,
         status,
         manual_email,
         cancellation_reason,
@@ -39,7 +40,7 @@ async function GET__unobserved(request: Request) {
         client_id,
         services ( name, duration, price ),
         professionals ( name ),
-        barbershops ( name, address, time_limit_cancellation_hours )
+        barbershops ( name, address, time_limit_cancellation_hours, customer_reschedule_limit )
       `,
       )
       .in('manual_email', session.emails)
@@ -99,6 +100,7 @@ async function GET__unobserved(request: Request) {
         duration_minutes,
         service_price,
         buffer_minutes,
+        customer_reschedule_count,
         status,
         manual_email,
         cancellation_reason,
@@ -109,7 +111,7 @@ async function GET__unobserved(request: Request) {
         client_id,
         services ( name, duration, price ),
         professionals ( name ),
-        barbershops ( name, address, time_limit_cancellation_hours )
+        barbershops ( name, address, time_limit_cancellation_hours, customer_reschedule_limit )
       `,
       )
       .in('client_id', clientIds)
@@ -165,6 +167,11 @@ async function GET__unobserved(request: Request) {
         0,
         Number(appointment.barbershops?.time_limit_cancellation_hours ?? 24),
       ),
+      customerReschedulesRemaining: (() => {
+        const limit = Math.max(0, Number(appointment.barbershops?.customer_reschedule_limit ?? 0));
+        const count = Math.max(0, Number(appointment.customer_reschedule_count ?? 0));
+        return limit > 0 ? Math.max(0, limit - count) : null;
+      })(),
       cancellationReason: appointment.cancellation_reason ?? null,
       cancelledAt: appointment.cancelled_at ?? null,
     }));

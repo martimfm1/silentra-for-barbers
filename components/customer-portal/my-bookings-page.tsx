@@ -48,6 +48,7 @@ type Appointment = {
   barbershopName: string;
   barbershopAddress: string | null;
   bookingUrl?: string | null;
+  customerReschedulesRemaining?: number | null;
   cancellationReason?: string | null;
   cancelledAt?: string | null;
 };
@@ -819,15 +820,30 @@ export function MyBookingsPage({
                             {statusDescription(item.status)}
                           </p>
                           <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                            <button
-                              type="button"
-                              disabled={actionId === item.id}
-                              onClick={() => openReschedule(item)}
-                              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-emerald-200 px-4 text-lg font-bold text-zinc-950 transition hover:bg-emerald-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/40"
-                            >
-                              <CalendarDays className="size-5" aria-hidden="true" />
-                              Alterar marcação
-                            </button>
+                            {item.customerReschedulesRemaining === 0 ? (
+                              <p className="rounded-xl border border-amber-300/20 bg-amber-300/[0.06] px-3 py-3 text-sm leading-5 text-amber-100 sm:col-span-2" role="status">
+                                Já utilizaste todas as alterações online desta marcação. Contacta a barbearia para pedir outra alteração.
+                              </p>
+                            ) : (
+                              <div className="min-w-0">
+                                <button
+                                  type="button"
+                                  disabled={actionId === item.id}
+                                  onClick={() => openReschedule(item)}
+                                  className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-emerald-200 px-4 text-lg font-bold text-zinc-950 transition hover:bg-emerald-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/40"
+                                >
+                                  <CalendarDays className="size-5" aria-hidden="true" />
+                                  Alterar marcação
+                                </button>
+                                {typeof item.customerReschedulesRemaining === 'number' ? (
+                                  <p className="mt-1 text-xs text-zinc-400">
+                                    {item.customerReschedulesRemaining === 1
+                                      ? 'Resta 1 alteração online.'
+                                      : `Restam ${item.customerReschedulesRemaining} alterações online.`}
+                                  </p>
+                                ) : null}
+                              </div>
+                            )}
                             <button
                               type="button"
                               disabled={actionId === item.id}
