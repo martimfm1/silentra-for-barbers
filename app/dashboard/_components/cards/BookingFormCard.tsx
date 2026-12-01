@@ -970,7 +970,7 @@ export function BookingForm({
 
                   <div className="mb-2 flex justify-end"><button type="button" onClick={() => setCalendarExpanded((value) => !value)} aria-expanded={calendarExpanded} className="min-h-9 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-emerald-200 hover:bg-white/[0.08]">{calendarExpanded ? (locale === 'en' ? 'Show less' : 'Ver menos') : (locale === 'en' ? 'Show more' : 'Ver mais')}</button></div>
                   <div
-                    className={cn(calendarExpanded ? "grid grid-cols-7 gap-2 px-1 pb-2" : "-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-2")}
+                    className={cn(calendarExpanded ? "grid grid-cols-7 gap-1 px-0.5 pb-2" : "-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-2")}
                     aria-label={locale === 'en' ? 'Available days' : 'Dias disponíveis'}
                   >
                     {(calendarExpanded ? calendarDays : calendarDays.slice(0, 7)).map((day) => {
@@ -997,7 +997,8 @@ export function BookingForm({
                             setSelectedTime('');
                           }}
                           className={cn(
-                            'min-w-0 snap-start rounded-2xl border px-2.5 py-3 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed',
+                            'min-w-0 snap-start rounded-2xl border py-3 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed',
+                            calendarExpanded ? 'w-full px-1' : 'px-2.5',
                             isSelected
                               ? 'border-emerald-400/40 bg-emerald-400/[0.09] text-white'
                               : isDayOff || isFullyBooked
@@ -1005,7 +1006,7 @@ export function BookingForm({
                                 : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-white/20',
                           )}
                         >
-                          <span className="block text-[10px] font-semibold text-zinc-500">
+                          <span className="block truncate whitespace-nowrap text-[9px] leading-3 font-semibold tracking-tight text-zinc-500">
                             {day.isToday
                               ? locale === 'en'
                                 ? 'TODAY'
@@ -1017,7 +1018,7 @@ export function BookingForm({
                           </span>
                           <span
                             className={cn(
-                              'mt-1 block text-[10px] font-semibold',
+                              'mt-1 block truncate text-[9px] leading-3 font-semibold',
                               isDayOff || isFullyBooked
                                 ? 'text-rose-300'
                                 : isSelected
