@@ -101,9 +101,12 @@ type Config = {
   closed_days: string;
   minimum_booking_notice_minutes: number;
   time_limit_cancellation_hours: number;
+  customer_reschedule_limit: number;
   require_birth_date: boolean;
   allow_online_bookings: boolean;
   is_public_in_directory: boolean;
+  auto_reminders: boolean;
+  auto_reminders_two_hours: boolean;
   auto_confirm_bookings: boolean;
   auto_confirm_manual_bookings: boolean;
   auto_complete_bookings: boolean;
@@ -132,9 +135,15 @@ const normalize = (v: Partial<Config>): Config => ({
     0,
     Math.min(720, Math.round(Number(v.time_limit_cancellation_hours ?? 24))),
   ),
+  customer_reschedule_limit: Math.max(
+    0,
+    Math.min(10, Math.round(Number(v.customer_reschedule_limit ?? 0))),
+  ),
   require_birth_date: v.require_birth_date !== false,
   allow_online_bookings: v.allow_online_bookings ?? true,
   is_public_in_directory: v.is_public_in_directory ?? true,
+  auto_reminders: v.auto_reminders === true,
+  auto_reminders_two_hours: v.auto_reminders_two_hours === true,
   auto_confirm_bookings: v.auto_confirm_bookings === true,
   auto_confirm_manual_bookings: v.auto_confirm_manual_bookings !== false,
   auto_complete_bookings: v.auto_complete_bookings === true,
@@ -404,6 +413,16 @@ export default function SettingsPageOrganized() {
           ? 'Cancellation notice must be between 0 and 720 hours.'
           : 'A antecedência de cancelamento deve estar entre 0 e 720 horas.',
       );
+    if (
+      !Number.isInteger(config.customer_reschedule_limit) ||
+      config.customer_reschedule_limit < 0 ||
+      config.customer_reschedule_limit > 10
+    )
+      return toast.error(
+        locale === 'en'
+          ? 'The customer rescheduling limit must be between 0 and 10.'
+          : 'O limite de reagendamentos tem de estar entre 0 e 10.',
+      );
     setSaving(true);
     try {
       let savedConfig = config;
@@ -417,6 +436,9 @@ export default function SettingsPageOrganized() {
           delete (payload as Partial<Config>).mbway_phone;
         }
         if (!automationAllowed) {
+          payload.auto_reminders = initial?.auto_reminders ?? false;
+          payload.auto_reminders_two_hours =
+            initial?.auto_reminders_two_hours ?? false;
           payload.auto_confirm_bookings = initial?.auto_confirm_bookings ?? false;
           payload.auto_complete_bookings =
             initial?.auto_complete_bookings ?? false;
@@ -1344,6 +1366,33 @@ export default function SettingsPageOrganized() {
                         </SelectContent>
                       </Select>
                     </div>
+                    <div className="grid gap-2 border-t border-white/[.07] pt-5">
+                      <div className="min-w-0">
+                        <label htmlFor="settings-customer-reschedule-limit" className="text-sm font-medium text-zinc-200">
+                          {locale === 'en' ? 'Customer rescheduling limit' : 'Limite de reagendamentos pelo cliente'}
+                        </label>
+                        <p className="mt-1 text-xs leading-5 text-zinc-500">
+                          {locale === 'en'
+                            ? 'How many times a customer can change the same appointment online. After reaching the limit, they can contact the barbershop for help.'
+                            : 'Quantas vezes o cliente pode alterar a mesma marcação online. Depois do limite, pode contactar a barbearia para pedir ajuda.'}
+                        </p>
+                      </div>
+                      <Select
+                        value={String(config.customer_reschedule_limit)}
+                        onValueChange={(value) => set({ customer_reschedule_limit: Number(value) })}
+                      >
+                        <SelectTrigger id="settings-customer-reschedule-limit" className="h-11 w-full min-w-0 sm:max-w-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent position="popper">
+                          <SelectItem value="0">{locale === 'en' ? 'No limit' : 'Sem limite'}</SelectItem>
+                          <SelectItem value="1">{locale === 'en' ? '1 change' : '1 alteração'}</SelectItem>
+                          <SelectItem value="2">{locale === 'en' ? '2 changes' : '2 alterações'}</SelectItem>
+                          <SelectItem value="3">{locale === 'en' ? '3 changes' : '3 alterações'}</SelectItem>
+                          <SelectItem value="5">{locale === 'en' ? '5 changes' : '5 alterações'}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                     <div className="space-y-4 border-t border-white/[.07] pt-5">
                       {!automationAllowed && (
                         <div className="flex flex-wrap items-center gap-2">
@@ -1364,6 +1413,59 @@ export default function SettingsPageOrganized() {
                           onCheckedChange={(v) =>
                             set({ allow_online_bookings: v })
                           }
+                        />
+                      </div>
+                      <div className="flex items-center justify-between gap-4 border-t border-white/[.07] pt-4">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-medium">
+                              {t('automaticBookingSettings.autoRemindersTitle')}
+                            </p>
+                            <FeaturePlanBadge feature="automated_reminders" />
+                          </div>
+                          <p className="mt-1 text-xs leading-5 text-zinc-500">
+                            {t('automaticBookingSettings.autoRemindersDescription')}
+                          </p>
+                        </div>
+                        <Switch
+                          disabled={!automationAllowed}
+                          checked={automationAllowed && config.auto_reminders}
+                          onCheckedChange={(enabled) =>
+                            automationAllowed &&
+                            set({
+                              auto_reminders: enabled,
+                              auto_reminders_two_hours: enabled
+                                ? config.auto_reminders_two_hours
+                                : false,
+                            })
+                          }
+                          aria-label={t('automaticBookingSettings.autoRemindersAria')}
+                        />
+                      </div>
+                      <div className="flex items-center justify-between gap-4 border-t border-white/[.07] pt-4">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-medium">
+                              {t('automaticBookingSettings.autoRemindersTwoHoursTitle')}
+                            </p>
+                            <FeaturePlanBadge feature="automated_reminders" />
+                          </div>
+                          <p className="mt-1 text-xs leading-5 text-zinc-500">
+                            {t('automaticBookingSettings.autoRemindersTwoHoursDescription')}
+                          </p>
+                        </div>
+                        <Switch
+                          disabled={!automationAllowed || !config.auto_reminders}
+                          checked={
+                            automationAllowed &&
+                            config.auto_reminders &&
+                            config.auto_reminders_two_hours
+                          }
+                          onCheckedChange={(enabled) =>
+                            automationAllowed &&
+                            set({ auto_reminders_two_hours: enabled })
+                          }
+                          aria-label={t('automaticBookingSettings.autoRemindersTwoHoursAria')}
                         />
                       </div>
                       <div className="flex items-center justify-between gap-4 border-t border-white/[.07] pt-4">

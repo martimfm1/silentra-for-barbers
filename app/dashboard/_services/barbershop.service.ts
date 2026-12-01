@@ -11,6 +11,8 @@ export interface BarbershopConfigPayload {
   weekly_schedule?: WeeklySchedule | null;
   allow_online_bookings?: boolean;
   auto_reminders?: boolean;
+  auto_reminders_two_hours?: boolean;
+  customer_reschedule_limit?: number;
   auto_confirm_bookings?: boolean;
   auto_confirm_manual_bookings?: boolean;
   auto_complete_bookings?: boolean;
@@ -39,7 +41,7 @@ export async function getBarbershopConfig(
     const { data: barberData, error: barberError } = await supabase
       .from('barbershops')
       .select(
-        'name, phone, address, opening_time, closing_time, lunch_start, lunch_end, closed_days, weekly_schedule, allow_online_bookings, auto_reminders, auto_confirm_bookings, auto_confirm_manual_bookings, auto_complete_bookings, is_public_in_directory, time_limit_cancellation_hours, minimum_booking_notice_minutes, require_birth_date, default_language, mbway_enabled, periodic_reports_daily_enabled, periodic_reports_weekly_enabled, periodic_reports_monthly_enabled',
+        'name, phone, address, opening_time, closing_time, lunch_start, lunch_end, closed_days, weekly_schedule, allow_online_bookings, auto_reminders, auto_reminders_two_hours, customer_reschedule_limit, auto_confirm_bookings, auto_confirm_manual_bookings, auto_complete_bookings, is_public_in_directory, time_limit_cancellation_hours, minimum_booking_notice_minutes, require_birth_date, default_language, mbway_enabled, periodic_reports_daily_enabled, periodic_reports_weekly_enabled, periodic_reports_monthly_enabled',
       )
       .eq('id', barbershopId)
       .single();
@@ -88,6 +90,11 @@ export async function getBarbershopConfig(
         closed_days: barberData.closed_days ?? undefined,
         allow_online_bookings: barberData.allow_online_bookings ?? undefined,
         auto_reminders: barberData.auto_reminders ?? undefined,
+        auto_reminders_two_hours: barberData.auto_reminders_two_hours === true,
+        customer_reschedule_limit: Math.max(
+          0,
+          Math.min(10, Number(barberData.customer_reschedule_limit ?? 0)),
+        ),
         auto_confirm_bookings: barberData.auto_confirm_bookings ?? undefined,
         auto_confirm_manual_bookings:
           barberData.auto_confirm_manual_bookings !== false,
@@ -154,6 +161,19 @@ export async function updateBarbershopConfig(
         );
     }
 
+    if (payload.customer_reschedule_limit !== undefined) {
+      const limit = Number(payload.customer_reschedule_limit);
+      if (!Number.isInteger(limit) || limit < 0 || limit > 10)
+        throw new Error('O limite de reagendamentos tem de estar entre 0 e 10.');
+    }
+
+    if (
+      payload.auto_reminders_two_hours === true &&
+      payload.auto_reminders === false
+    ) {
+      throw new Error('Ativa primeiro os lembretes automáticos de 24 horas.');
+    }
+
     const weeklySchedule = payload.weekly_schedule;
     const directoryVisibility = payload.is_public_in_directory;
     const manualAutoConfirm = payload.auto_confirm_manual_bookings;
@@ -169,6 +189,8 @@ export async function updateBarbershopConfig(
         ? Number(payload.minimum_booking_notice_minutes)
         : undefined;
     const expectedRequireBirthDate = payload.require_birth_date;
+    const expectedTwoHourReminders = payload.auto_reminders_two_hours;
+    const expectedCustomerRescheduleLimit = payload.customer_reschedule_limit;
 
     const barbershopPayload: Record<string, unknown> = { ...payload };
     delete barbershopPayload.popular_service_id;
@@ -290,6 +312,25 @@ export async function updateBarbershopConfig(
       });
       throw new Error(
         'A regra de cancelamento não foi persistida. Atualiza as migrations da base de dados e tenta novamente.',
+      );
+    }
+
+    if (
+      expectedTwoHourReminders !== undefined &&
+      result.data &&
+      result.data.auto_reminders_two_hours !== expectedTwoHourReminders
+    ) {
+      throw new Error(
+        'A opção de lembrete de 2 horas não foi guardada. Atualiza as migrations e tenta novamente.',
+      );
+    }
+    if (
+      expectedCustomerRescheduleLimit !== undefined &&
+      result.data &&
+      result.data.customer_reschedule_limit !== expectedCustomerRescheduleLimit
+    ) {
+      throw new Error(
+        'O limite de reagendamentos não foi guardado. Atualiza as migrations e tenta novamente.',
       );
     }
 

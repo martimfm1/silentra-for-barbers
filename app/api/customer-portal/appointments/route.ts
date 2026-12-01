@@ -2,6 +2,9 @@ import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { getPortalSession } from '@/lib/customer-booking-portal';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { getPublicProfileById } from '@/lib/barbershops/public-profile';
+
+const AGENDA_DO_VICTOR_BARBERSHOP_ID = 'f9cf1bca-22ec-4782-87ca-c338d51fc30d';
 
 async function GET__unobserved(request: Request) {
   const session = await getPortalSession(request);
@@ -26,6 +29,7 @@ async function GET__unobserved(request: Request) {
         duration_minutes,
         service_price,
         buffer_minutes,
+        customer_reschedule_count,
         status,
         manual_email,
         cancellation_reason,
@@ -36,7 +40,7 @@ async function GET__unobserved(request: Request) {
         client_id,
         services ( name, duration, price ),
         professionals ( name ),
-        barbershops ( name, address, time_limit_cancellation_hours )
+        barbershops ( name, address, time_limit_cancellation_hours, customer_reschedule_limit )
       `,
       )
       .in('manual_email', session.emails)
@@ -96,6 +100,7 @@ async function GET__unobserved(request: Request) {
         duration_minutes,
         service_price,
         buffer_minutes,
+        customer_reschedule_count,
         status,
         manual_email,
         cancellation_reason,
@@ -106,7 +111,7 @@ async function GET__unobserved(request: Request) {
         client_id,
         services ( name, duration, price ),
         professionals ( name ),
-        barbershops ( name, address, time_limit_cancellation_hours )
+        barbershops ( name, address, time_limit_cancellation_hours, customer_reschedule_limit )
       `,
       )
       .in('client_id', clientIds)
@@ -162,6 +167,11 @@ async function GET__unobserved(request: Request) {
         0,
         Number(appointment.barbershops?.time_limit_cancellation_hours ?? 24),
       ),
+      customerReschedulesRemaining: (() => {
+        const limit = Math.max(0, Number(appointment.barbershops?.customer_reschedule_limit ?? 0));
+        const count = Math.max(0, Number(appointment.customer_reschedule_count ?? 0));
+        return limit > 0 ? Math.max(0, limit - count) : null;
+      })(),
       cancellationReason: appointment.cancellation_reason ?? null,
       cancelledAt: appointment.cancelled_at ?? null,
     }));
@@ -175,8 +185,43 @@ async function GET__unobserved(request: Request) {
     (item) => !upcoming.some((upcomingItem) => upcomingItem.id === item.id),
   );
 
+  const barbershopIds = Array.from(
+    new Set(appointments.map((item) => String(item.barbershopId)).filter(Boolean)),
+  );
+  const publicProfiles = new Map<string, Awaited<ReturnType<typeof getPublicProfileById>>>();
+  await Promise.all(
+    barbershopIds.map(async (barbershopId) => {
+      publicProfiles.set(barbershopId, await getPublicProfileById(barbershopId));
+    }),
+  );
+  const withRebookingLinks = (items: typeof appointments) =>
+    items.map((item) => {
+      const profile = publicProfiles.get(String(item.barbershopId));
+      if (!profile || !item.serviceId) return { ...item, bookingUrl: null };
+      const query = new URLSearchParams({
+        booking: '1',
+        rebook: '1',
+        service: item.serviceId,
+      });
+      if (item.professionalId) query.set('professional', item.professionalId);
+      const bookingPath =
+        profile.barbershop_id === AGENDA_DO_VICTOR_BARBERSHOP_ID &&
+        profile.plan === 'pro'
+          ? '/agendadovictor'
+          : `/barbershops/${encodeURIComponent(profile.slug)}`;
+      return {
+        ...item,
+        bookingUrl: `${bookingPath}?${query.toString()}`,
+      };
+    });
+
   return NextResponse.json(
-    { success: true, email: session.email, upcoming, past },
+    {
+      success: true,
+      email: session.email,
+      upcoming: withRebookingLinks(upcoming),
+      past: withRebookingLinks(past),
+    },
     { headers: { 'Cache-Control': 'no-store' } },
   );
 }

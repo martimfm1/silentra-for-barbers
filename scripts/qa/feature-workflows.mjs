@@ -86,6 +86,22 @@ const appointmentReminderSchedule = read(
 const appointmentReminderWorker = read(
   'app/api/cron/appointment-reminders/route.ts',
 );
+const bookingProtectionsMigration = read(
+  'supabase/migrations/20261201160000_customer_booking_protections_and_two_hour_reminders.sql',
+);
+const customerPortalAppointmentRoute = read(
+  'app/api/customer-portal/appointments/[appointmentId]/route.ts',
+);
+const customerPortalAppointmentsRoute = read(
+  'app/api/customer-portal/appointments/route.ts',
+);
+const customerPortalBookingsPage = read(
+  'components/customer-portal/my-bookings-page.tsx',
+);
+const barbershopSettingsService = read(
+  'app/dashboard/_services/barbershop.service.ts',
+);
+const bookingRulesSettings = read('app/dashboard/settings/settings-page.tsx');
 const bookingLifecycleCron = read('app/api/cron/booking-lifecycle/route.ts');
 const appointmentCompleteApi = read(
   'app/api/appointments/[appointmentId]/complete/route.ts',
@@ -252,6 +268,23 @@ assert.match(appointmentReminderMigration, /interval '24 hours'/);
 assert.match(appointmentReminderWorker, /claim_appointment_reminder_events/);
 assert.match(appointmentReminderWorker, /sendBrevoEmail/);
 assert.match(appointmentReminderWorker, /x-reminder-signature/);
+assert.match(bookingProtectionsMigration, /auto_reminders_two_hours boolean not null default false/);
+assert.match(bookingProtectionsMigration, /customer_reschedule_limit smallint not null default 0/);
+assert.match(bookingProtectionsMigration, /interval '2 hours'/);
+assert.match(bookingProtectionsMigration, /reminder_type text/);
+assert.match(appointmentReminderWorker, /event\.reminder_type === '2h'/);
+assert.match(bookingRulesSettings, /config\.auto_reminders/);
+assert.match(bookingRulesSettings, /config\.auto_reminders_two_hours/);
+assert.match(barbershopSettingsService, /customer_reschedule_limit/);
+assert.match(bookingRulesSettings, /settings-customer-reschedule-limit/);
+assert.match(bookingRulesSettings, /automaticBookingSettings\.autoRemindersTitle/);
+assert.match(bookingRulesSettings, /automaticBookingSettings\.autoRemindersTwoHoursTitle/);
+assert.match(bookingRulesSettings, /config\.auto_reminders_two_hours/);
+assert.match(bookingRulesSettings, /disabled=\{!automationAllowed \|\| !config\.auto_reminders\}/);
+assert.match(customerPortalAppointmentRoute, /customer_reschedule_count/);
+assert.match(customerPortalAppointmentRoute, /rescheduleCount >= rescheduleLimit/);
+assert.match(customerPortalAppointmentsRoute, /customerReschedulesRemaining/);
+assert.match(customerPortalBookingsPage, /customerReschedulesRemaining === 0/);
 assert.match(appointmentReminderSchedule, /silentra-appointment-reminders/);
 assert.match(appointmentReminderSchedule, /\*\/10 \* \* \* \*/);
 assert.match(bookingSettings, /auto_reminders/);

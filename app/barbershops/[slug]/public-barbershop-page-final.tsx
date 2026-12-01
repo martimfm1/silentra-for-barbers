@@ -114,6 +114,7 @@ export default function BarbershopPublicPageFinal({
   initialData,
   loyaltyEnabled = false,
   bookingOffer = null,
+  bookingDefaults = null,
 }: {
   slug: string;
   loyaltyEnabled?: boolean;
@@ -124,13 +125,20 @@ export default function BarbershopPublicPageFinal({
     time: string;
     professionalId: string | null;
   } | null;
+  bookingDefaults?: {
+    serviceId: string;
+    professionalId: string | null;
+  } | null;
 }) {
   const shop = initialData as PublicData;
   const { locale } = useLanguage();
   const [activeBookingOffer, setActiveBookingOffer] = useState(bookingOffer);
-  const [bookingOpen, setBookingOpen] = useState(Boolean(bookingOffer));
+  const [activeBookingProfessionalId, setActiveBookingProfessionalId] = useState<string | null>(
+    bookingDefaults?.professionalId ?? null,
+  );
+  const [bookingOpen, setBookingOpen] = useState(Boolean(bookingOffer || bookingDefaults));
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(
-    bookingOffer?.serviceId ?? null,
+    bookingOffer?.serviceId ?? bookingDefaults?.serviceId ?? null,
   );
   const [avatarImageError, setAvatarImageError] = useState(false);
   const [bannerImageError, setBannerImageError] = useState(false);
@@ -254,6 +262,7 @@ export default function BarbershopPublicPageFinal({
                   type="button"
                   onClick={() => {
                     setActiveBookingOffer(null);
+                    setActiveBookingProfessionalId(null);
                     setSelectedServiceId(null);
                     setBookingOpen(true);
                   }}
@@ -404,6 +413,7 @@ export default function BarbershopPublicPageFinal({
                   variant="outline"
                   onClick={() => {
                     setActiveBookingOffer(null);
+                    setActiveBookingProfessionalId(null);
                     setSelectedServiceId(service.id);
                     setBookingOpen(true);
                   }}
@@ -529,11 +539,12 @@ export default function BarbershopPublicPageFinal({
           setBookingOpen(false);
           setSelectedServiceId(null);
           setActiveBookingOffer(null);
+          setActiveBookingProfessionalId(null);
         }}
         selectedServiceId={selectedServiceId}
         selectedDate={activeBookingOffer?.date}
         selectedTime={activeBookingOffer?.time}
-        selectedProfessionalId={activeBookingOffer?.professionalId}
+        selectedProfessionalId={activeBookingOffer?.professionalId ?? activeBookingProfessionalId}
         requireBirthDate={shop.require_birth_date !== false}
         cancellationWindowHours={shop.time_limit_cancellation_hours ?? 24}
         minimumBookingNoticeMinutes={shop.minimum_booking_notice_minutes ?? 0}

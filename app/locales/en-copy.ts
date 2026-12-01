@@ -998,8 +998,12 @@ export const enCopy = {
     saved: 'Changes saved.',
     autoRemindersTitle: 'Send an automatic reminder 24 hours before',
     autoRemindersDescription:
-      'Email the customer on the day before their appointment. Only confirmed bookings are included, and this can be turned off at any time.',
+      'Send the customer an email and notification on the day before their appointment. Only confirmed bookings are included, and this can be turned off at any time.',
     autoRemindersAria: 'Enable automatic email reminders',
+    autoRemindersTwoHoursTitle: 'Also send a reminder 2 hours before',
+    autoRemindersTwoHoursDescription:
+      'Send a second email and push notification on the day of the appointment. This only works when the 24-hour reminder is enabled.',
+    autoRemindersTwoHoursAria: 'Enable the second reminder 2 hours before',
     autoConfirmTitle: 'Automatically confirm new bookings',
     autoConfirmDescription:
       'New bookings are confirmed as soon as they arrive, without needing to open them manually.',

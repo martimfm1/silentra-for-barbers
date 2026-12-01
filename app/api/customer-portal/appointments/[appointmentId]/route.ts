@@ -54,7 +54,7 @@ async function getAuthorizedAppointment(
   const { data: appointment, error } = await admin
     .from('appointments')
     .select(
-      `id,barbershop_id,date_hour,duration_minutes,buffer_minutes,status,manual_email,manual_name,client_id,professional_id,service_id,service_price,payment_status,payment_amount,barbershops(name,default_language,opening_time,closing_time,lunch_start,lunch_end,closed_days,weekly_schedule,time_limit_cancellation_hours,minimum_booking_notice_minutes),services(id,name,price,duration,buffer_minutes,is_active),professionals(id,name,active,weekly_schedule)`,
+      `id,barbershop_id,date_hour,duration_minutes,buffer_minutes,customer_reschedule_count,status,manual_email,manual_name,client_id,professional_id,service_id,service_price,payment_status,payment_amount,barbershops(name,default_language,opening_time,closing_time,lunch_start,lunch_end,closed_days,weekly_schedule,time_limit_cancellation_hours,customer_reschedule_limit,minimum_booking_notice_minutes),services(id,name,price,duration,buffer_minutes,is_active),professionals(id,name,active,weekly_schedule)`,
     )
     .eq('id', appointmentId)
     .maybeSingle();
@@ -469,6 +469,14 @@ async function PATCH__unobserved(
     if (!['pending', 'scheduled'].includes(appointment.status))
       return jsonError('Esta marcação já não pode ser reagendada.', 409);
     const shop = getShop(appointment);
+    const rescheduleLimit = Math.max(0, Number(shop?.customer_reschedule_limit ?? 0));
+    const rescheduleCount = Math.max(0, Number(appointment.customer_reschedule_count ?? 0));
+    if (rescheduleLimit > 0 && rescheduleCount >= rescheduleLimit) {
+      return jsonError(
+        'Já atingiste o limite de alterações online desta marcação. Contacta a barbearia para pedir outra alteração.',
+        409,
+      );
+    }
     const nextServiceId = requestedServiceId === undefined ? appointment.service_id : requestedServiceId || null;
     const nextProfessionalId = requestedProfessionalId === undefined ? appointment.professional_id : requestedProfessionalId || null;
     if (!nextServiceId) return jsonError('Seleciona um serviço válido.');
@@ -575,6 +583,7 @@ async function PATCH__unobserved(
       .from('appointments')
       .update({
         date_hour: newDateHour,
+        customer_reschedule_count: rescheduleCount + 1,
         professional_id: nextProfessionalId,
         duration_minutes: serviceDuration,
         buffer_minutes: serviceBuffer,
@@ -585,6 +594,7 @@ async function PATCH__unobserved(
       })
       .eq('id', appointment.id)
       .eq('date_hour', appointment.date_hour)
+      .eq('customer_reschedule_count', rescheduleCount)
       .in('status', ['pending', 'scheduled']);
     appointmentUpdate = appointment.service_id
       ? appointmentUpdate.eq('service_id', appointment.service_id)

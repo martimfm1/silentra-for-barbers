@@ -21,6 +21,7 @@ type BarbershopSearchParams = {
   date?: string;
   time?: string;
   professional?: string;
+  rebook?: string;
 };
 
 interface BarbershopPageProps {
@@ -299,6 +300,19 @@ export default async function BarbershopPage({
               : null,
         }
       : null;
+  const bookingDefaults =
+    query.booking === '1' &&
+    query.rebook === '1' &&
+    query.service &&
+    UUID_PATTERN.test(query.service)
+      ? {
+          serviceId: query.service,
+          professionalId:
+            query.professional && UUID_PATTERN.test(query.professional)
+              ? query.professional
+              : null,
+        }
+      : null;
   logPublicProfile('info', 'request', slug, {
     isUuid: UUID_PATTERN.test(slug),
   });
@@ -394,6 +408,7 @@ export default async function BarbershopPage({
         />
         <ProBookingPage
           bookingOffer={bookingOffer}
+          bookingDefaults={bookingDefaults}
           profile={initialData}
           services={initialData.services}
           openingTime={initialData.opening_time ?? null}
@@ -428,6 +443,7 @@ export default async function BarbershopPage({
       />
       <BarbershopPublicPage
         bookingOffer={bookingOffer}
+        bookingDefaults={bookingDefaults}
         slug={profile.slug}
         loyaltyEnabled={loyaltyEnabled}
         initialData={initialData}

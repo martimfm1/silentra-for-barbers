@@ -173,6 +173,7 @@ export function BookingDrawerCanonical({
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [birthDate, setBirthDate] = useState('');
+  const [accountAutofilled, setAccountAutofilled] = useState(false);
   const [marketingEmailConsent, setMarketingEmailConsent] = useState(false);
   const [customerState, setCustomerState] = useState<CustomerState>('idle');
   const [customerLookupField, setCustomerLookupField] = useState<CustomerLookupField | null>(null);
@@ -429,6 +430,7 @@ export function BookingDrawerCanonical({
     setPhone('');
     setEmail('');
     setBirthDate('');
+    setAccountAutofilled(false);
     setMarketingEmailConsent(false);
     setCustomerState('idle');
     setCustomerLookupField(null);
@@ -453,6 +455,47 @@ export function BookingDrawerCanonical({
     selectedServiceId,
     selectedTime,
   ]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const controller = new AbortController();
+    void fetch('/api/customer-portal/preferences', {
+      cache: 'no-store',
+      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+    })
+      .then(async (response) => {
+        if (response.status === 401) return null;
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) return null;
+        return data as {
+          email?: string;
+          fullName?: string;
+          phone?: string;
+          birthDate?: string | null;
+          autoFillEnabled?: boolean;
+        };
+      })
+      .then((preferences) => {
+        if (controller.signal.aborted || !preferences?.autoFillEnabled) return;
+        const fullName = preferences.fullName?.trim() ?? '';
+        const phoneNumber = preferences.phone?.trim() ?? '';
+        const customerEmail = preferences.email?.trim() ?? '';
+        const dateOfBirth = preferences.birthDate
+          ? birthDateToDisplay(preferences.birthDate)
+          : '';
+        setName((current) => current.trim() || fullName);
+        setPhone((current) => current.trim() || phoneNumber);
+        setEmail((current) => current.trim() || customerEmail);
+        setBirthDate((current) => current.trim() || dateOfBirth);
+        if (fullName || phoneNumber || customerEmail || dateOfBirth)
+          setAccountAutofilled(true);
+      })
+      .catch(() => {
+        // Public booking remains available when the customer is not signed in.
+      });
+    return () => controller.abort();
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen || !shop || !days[0]) return;
@@ -1861,6 +1904,14 @@ export function BookingDrawerCanonical({
                   </div>
                 )}
 
+                {accountAutofilled ? (
+                  <p className="flex items-start gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-3 py-3 text-sm leading-5 text-emerald-100" role="status">
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    {locale === 'en'
+                      ? 'Your account details were filled in automatically. You can change them before booking.'
+                      : 'Os dados da tua conta foram preenchidos automaticamente. Podes alterá-los antes de confirmar.'}
+                  </p>
+                ) : null}
                 <div
                   className="rounded-xl border border-white/10 bg-white/[0.02] p-3"
                   aria-live="polite"

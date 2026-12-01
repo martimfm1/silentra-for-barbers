@@ -1006,8 +1006,12 @@ export const ptCopy = {
     saved: 'Alterações guardadas.',
     autoRemindersTitle: 'Enviar lembrete automático 24 horas antes',
     autoRemindersDescription:
-      'Envia um email ao cliente no dia anterior à marcação. Só é enviado para marcações confirmadas e pode ser desativado a qualquer momento.',
+      'Envia um email e uma notificação ao cliente no dia anterior à marcação. Só é enviado para marcações confirmadas e pode ser desativado a qualquer momento.',
     autoRemindersAria: 'Ativar lembretes automáticos por email',
+    autoRemindersTwoHoursTitle: 'Enviar também um lembrete 2 horas antes',
+    autoRemindersTwoHoursDescription:
+      'Envia um segundo email e notificação push no próprio dia da marcação. Esta opção só funciona quando o lembrete de 24 horas está ativo.',
+    autoRemindersTwoHoursAria: 'Ativar o segundo lembrete 2 horas antes',
     autoConfirmTitle: 'Confirmar novas marcações automaticamente',
     autoConfirmDescription:
       'Assim que uma nova marcação entrar, fica confirmada sem teres de a abrir manualmente.',

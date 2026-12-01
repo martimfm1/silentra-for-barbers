@@ -1202,11 +1202,11 @@ const checks = [
     },
   },
   {
-    name: 'Booking calendar availability overview checks 14 days using live booking constraints',
+    name: 'Booking calendar availability overview checks 42 days using live booking constraints',
     file: 'app/api/shops/[id]/booking-data/route.ts',
     test: (source) =>
       source.includes("searchParams.get('availabilityOverview') === '1'") &&
-      source.includes('addDaysToDate(date, 13)') &&
+      source.includes('addDaysToDate(date, 41)') &&
       source.includes(".gte('date', date)") &&
       source.includes('.lte(\'date\', availabilityEndDate)') &&
       source.includes("`${availabilityEndDate}T23:59:59`") &&
@@ -1586,18 +1586,20 @@ const checks = [
         normalized.includes('Tenta novamente antes de introduzires os teus dados.') &&
         normalized.includes("onClick={() => void load({ showLoading: false })}") &&
         normalized.includes('upcoming.length === 0') &&
-        normalized.includes('Não tens próximas marcações') &&
+        normalized.includes('Ainda não tens marcações futuras') &&
         normalized.includes('availabilityLoading ? (') &&
         normalized.includes('availabilityError ? (') &&
         normalized.includes('role="alert"') &&
         normalized.includes('onClick={() => void getAvailability(reschedule, date)}') &&
         normalized.includes('availability?.closedDay') &&
-        normalized.includes('availability.availableSlots.length > 0') &&
-        normalized.includes('Não há horários disponíveis nesta data. Escolhe outro dia.') &&
+        normalized.includes('availability && availability.availableSlots.length ? (') &&
+        normalized.includes('Não existem horários disponíveis neste dia. Volta atrás e escolhe outra data.') &&
         normalized.includes('aria-pressed={selectedSlot === slot}') &&
-        normalized.includes('Confirmar novo horário') &&
-        normalized.includes('md:rounded-l-[2rem]') &&
-        normalized.includes('Ver detalhes da marcação') &&
+        normalized.includes('Confirmar nova marcação') &&
+        normalized.includes('sm:rounded-t-3xl') &&
+        normalized.includes('aria-labelledby="customer-appointment-details"') &&
+        normalized.includes('id="customer-reschedule-title"') &&
+        normalized.includes('id="customer-reschedule-description"') &&
         normalized.includes('toast.success(\'Marcação atualizada. O serviço, barbeiro e horário já estão atualizados.\')') &&
         normalized.includes('toast.success(\'Marcação cancelada. O estado já foi atualizado.\')')
       );
