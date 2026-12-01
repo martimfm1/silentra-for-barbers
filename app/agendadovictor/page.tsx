@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getPublicProfileBySlug } from '@/lib/barbershops/public-profile';
+import { UUID_PATTERN } from '@/lib/validation';
 import AgendaDoVictorPage from './agenda-do-victor-page';
 
 const SLUG = 'silveira-salon-6f1e9637';
@@ -41,7 +42,32 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default async function AgendaDoVictorRoute() {
+type AgendaSearchParams = {
+  booking?: string;
+  rebook?: string;
+  service?: string;
+  professional?: string;
+};
+
+export default async function AgendaDoVictorRoute({
+  searchParams,
+}: {
+  searchParams?: Promise<AgendaSearchParams>;
+}) {
+  const query = await searchParams ?? {};
+  const bookingDefaults =
+    query.booking === '1' &&
+    query.rebook === '1' &&
+    query.service &&
+    UUID_PATTERN.test(query.service)
+      ? {
+          serviceId: query.service,
+          professionalId:
+            query.professional && UUID_PATTERN.test(query.professional)
+              ? query.professional
+              : null,
+        }
+      : null;
   const profile = await getPublicProfileBySlug(SLUG);
   if (
     !profile ||
@@ -98,6 +124,7 @@ export default async function AgendaDoVictorRoute() {
   return (
     <AgendaDoVictorPage
       profile={publicProfile}
+      bookingDefaults={bookingDefaults}
       shop={{
         ...shop,
         opening_time: hours.opening_time,

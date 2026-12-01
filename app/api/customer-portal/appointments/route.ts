@@ -4,6 +4,8 @@ import { getPortalSession } from '@/lib/customer-booking-portal';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getPublicProfileById } from '@/lib/barbershops/public-profile';
 
+const AGENDA_DO_VICTOR_BARBERSHOP_ID = 'f9cf1bca-22ec-4782-87ca-c338d51fc30d';
+
 async function GET__unobserved(request: Request) {
   const session = await getPortalSession(request);
   if (!session) {
@@ -195,9 +197,14 @@ async function GET__unobserved(request: Request) {
         service: item.serviceId,
       });
       if (item.professionalId) query.set('professional', item.professionalId);
+      const bookingPath =
+        profile.barbershop_id === AGENDA_DO_VICTOR_BARBERSHOP_ID &&
+        profile.plan === 'pro'
+          ? '/agendadovictor'
+          : `/barbershops/${encodeURIComponent(profile.slug)}`;
       return {
         ...item,
-        bookingUrl: `/barbershops/${encodeURIComponent(profile.slug)}?${query.toString()}`,
+        bookingUrl: `${bookingPath}?${query.toString()}`,
       };
     });
 
