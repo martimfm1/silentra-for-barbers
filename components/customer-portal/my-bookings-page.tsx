@@ -26,6 +26,7 @@ import { toast } from 'sonner';
 import { AccountSecuritySettings } from '@/components/account/account-security-settings';
 import { LoyaltySummary } from '@/components/customer-portal/loyalty-summary';
 import { CustomerExperiencePanel } from '@/components/customer-portal/customer-experience-panel';
+import { CustomerBookingPreferences } from '@/components/customer-portal/booking-preferences';
 import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 
@@ -41,6 +42,7 @@ type Appointment = {
   professionalName: string | null;
   barbershopName: string;
   barbershopAddress: string | null;
+  bookingUrl?: string | null;
   cancellationReason?: string | null;
   cancelledAt?: string | null;
 };
@@ -849,8 +851,17 @@ export function MyBookingsPage({
                           <p className="text-base font-bold text-white">{item.serviceName}</p>
                           <p className="mt-1 text-base text-zinc-300">{item.barbershopName} · {formatShortDate(item.dateHour)}</p>
                         </div>
-                        <div className="flex items-center justify-between gap-3 sm:justify-end">
+                        <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
                           <span className={`rounded-full border px-3 py-1 text-sm font-bold ${statusTone(item.status)}`}>{statusLabel(item.status)}</span>
+                          {item.bookingUrl ? (
+                            <Link
+                              href={item.bookingUrl}
+                              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-200 px-4 text-base font-bold text-zinc-950 transition hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/40"
+                            >
+                              <CalendarPlus className="size-5" aria-hidden="true" />
+                              Voltar a marcar
+                            </Link>
+                          ) : null}
                           <button
                             type="button"
                             onClick={() => setDetails(item)}
@@ -869,6 +880,21 @@ export function MyBookingsPage({
 
             <section className="space-y-3" aria-label="Preferências e ferramentas">
               <h3 className="text-xl font-bold text-white">Mais opções</h3>
+              <details className="overflow-hidden rounded-2xl border border-emerald-200/25 bg-emerald-200/[0.04]">
+                <summary className="flex min-h-16 cursor-pointer items-center gap-3 px-4 py-3 text-left text-base font-bold text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/40">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-emerald-200/10 text-emerald-100">
+                    <CalendarCheck2 className="size-5" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block">Dados para marcações</span>
+                    <span className="mt-1 block text-sm font-normal text-zinc-300">Guarda os teus dados e preenche automaticamente as próximas reservas.</span>
+                  </span>
+                  <ChevronDown className="size-5 shrink-0 text-emerald-100" aria-hidden="true" />
+                </summary>
+                <div className="border-t border-emerald-200/15 p-3 sm:p-4">
+                  <CustomerBookingPreferences />
+                </div>
+              </details>
               <details className="overflow-hidden rounded-2xl border border-sky-200/25 bg-sky-200/[0.04]">
                 <summary className="flex min-h-16 cursor-pointer items-center gap-3 px-4 py-3 text-left text-base font-bold text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200/40">
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-sky-200/10 text-sky-100">

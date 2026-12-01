@@ -2,6 +2,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { getPortalSession } from '@/lib/customer-booking-portal';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { getPublicProfileById } from '@/lib/barbershops/public-profile';
 
 async function GET__unobserved(request: Request) {
   const session = await getPortalSession(request);
@@ -175,8 +176,38 @@ async function GET__unobserved(request: Request) {
     (item) => !upcoming.some((upcomingItem) => upcomingItem.id === item.id),
   );
 
+  const barbershopIds = Array.from(
+    new Set(appointments.map((item) => String(item.barbershopId)).filter(Boolean)),
+  );
+  const publicProfiles = new Map<string, Awaited<ReturnType<typeof getPublicProfileById>>>();
+  await Promise.all(
+    barbershopIds.map(async (barbershopId) => {
+      publicProfiles.set(barbershopId, await getPublicProfileById(barbershopId));
+    }),
+  );
+  const withRebookingLinks = (items: typeof appointments) =>
+    items.map((item) => {
+      const profile = publicProfiles.get(String(item.barbershopId));
+      if (!profile || !item.serviceId) return { ...item, bookingUrl: null };
+      const query = new URLSearchParams({
+        booking: '1',
+        rebook: '1',
+        service: item.serviceId,
+      });
+      if (item.professionalId) query.set('professional', item.professionalId);
+      return {
+        ...item,
+        bookingUrl: `/barbershops/${encodeURIComponent(profile.slug)}?${query.toString()}`,
+      };
+    });
+
   return NextResponse.json(
-    { success: true, email: session.email, upcoming, past },
+    {
+      success: true,
+      email: session.email,
+      upcoming: withRebookingLinks(upcoming),
+      past: withRebookingLinks(past),
+    },
     { headers: { 'Cache-Control': 'no-store' } },
   );
 }

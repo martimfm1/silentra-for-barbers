@@ -37,6 +37,10 @@ export type ProBookingPageProps = {
     time: string;
     professionalId: string | null;
   } | null;
+  bookingDefaults?: {
+    serviceId: string;
+    professionalId: string | null;
+  } | null;
   services: ProBookingService[];
   openingTime: string | null;
   closingTime: string | null;
@@ -67,6 +71,7 @@ function getCoverUrl(
 export default function ProBookingPage({
   profile,
   bookingOffer = null,
+  bookingDefaults = null,
   services,
   openingTime,
   closingTime,
@@ -79,9 +84,12 @@ export default function ProBookingPage({
 }: ProBookingPageProps) {
   const { t, locale } = useLanguage();
   const [activeBookingOffer, setActiveBookingOffer] = useState(bookingOffer);
-  const [bookingOpen, setBookingOpen] = useState(Boolean(bookingOffer));
+  const [activeBookingProfessionalId, setActiveBookingProfessionalId] = useState<string | null>(
+    bookingDefaults?.professionalId ?? null,
+  );
+  const [bookingOpen, setBookingOpen] = useState(Boolean(bookingOffer || bookingDefaults));
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(
-    bookingOffer?.serviceId ?? null,
+    bookingOffer?.serviceId ?? bookingDefaults?.serviceId ?? null,
   );
   const barbershopId = profile.barbershop_id || profile.id;
   // Keep this page on the exact object uploaded by Dashboard > Settings > Appearance.
@@ -120,6 +128,7 @@ export default function ProBookingPage({
 
   const openBooking = (serviceId: string) => {
     setActiveBookingOffer(null);
+    setActiveBookingProfessionalId(null);
     setSelectedServiceId(serviceId);
     setBookingOpen(true);
   };
@@ -475,11 +484,12 @@ export default function ProBookingPage({
           setBookingOpen(false);
           setSelectedServiceId(null);
           setActiveBookingOffer(null);
+          setActiveBookingProfessionalId(null);
         }}
         selectedServiceId={selectedServiceId}
         selectedDate={activeBookingOffer?.date}
         selectedTime={activeBookingOffer?.time}
-        selectedProfessionalId={activeBookingOffer?.professionalId}
+        selectedProfessionalId={activeBookingOffer?.professionalId ?? activeBookingProfessionalId}
         appearance="agenda"
         hideClosedDays={hideClosedDays}
         requireBirthDate={requireBirthDate}
