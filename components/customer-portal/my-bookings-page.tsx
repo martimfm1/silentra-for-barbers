@@ -28,7 +28,12 @@ import { LoyaltySummary } from '@/components/customer-portal/loyalty-summary';
 import { CustomerExperiencePanel } from '@/components/customer-portal/customer-experience-panel';
 import { CustomerBookingPreferences } from '@/components/customer-portal/booking-preferences';
 import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
-import { Drawer, DrawerContent } from '@/components/ui/drawer';
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerTitle,
+} from '@/components/ui/drawer';
 
 type Appointment = {
   id: string;
@@ -1088,14 +1093,20 @@ export function MyBookingsPage({
                   <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
                     ALTERAR MARCAÇÃO
                   </p>
-                  <h2 className="mt-1 text-lg font-semibold">
+                  <DrawerTitle
+                    id="customer-reschedule-title"
+                    className="mt-1 text-lg font-semibold"
+                  >
                     {rescheduleStep === 1 ? reschedule.barbershopName : 'Escolhe um novo horário'}
-                  </h2>
-                  <p className="mt-1 text-xs text-zinc-400">
+                  </DrawerTitle>
+                  <DrawerDescription
+                    id="customer-reschedule-description"
+                    className="mt-1 text-xs text-zinc-400"
+                  >
                     {rescheduleStep === 1
                       ? 'Atualiza os detalhes da marcação: escolhe o barbeiro, serviço e dia, tal como numa nova marcação.'
                       : 'Seleciona uma das vagas disponíveis para concluir o reagendamento.'}
-                  </p>
+                  </DrawerDescription>
                 </div>
                 <button
                   type="button"

@@ -41,14 +41,13 @@ assert.match(loyaltyStore, /id="loyalty-reward-confirmation-title"/);
 
 assert.equal(
   (customerBookings.match(/useAccessibleDialog\(/g) ?? []).length,
-  2,
-  'Customer appointment details and rescheduling dialogs must use the shared behaviour.',
+  1,
+  'The custom appointment-details dialog must use the shared focus behaviour; rescheduling uses the accessible Drawer primitive.',
 );
 assert.match(customerBookings, /ref=\{detailsDialogRef\}[\s\S]*?role="dialog"[\s\S]*?aria-labelledby="customer-appointment-details"/);
-assert.match(customerBookings, /ref=\{rescheduleDialogRef\}[\s\S]*?role="dialog"[\s\S]*?aria-labelledby="customer-reschedule-title"/);
-assert.match(customerBookings, /id="customer-reschedule-title"/);
-assert.match(customerBookings, /data-dialog-initial-focus/);
-assert.match(customerBookings, /restoreFocusRef: bookingsHeadingRef/);
+assert.match(customerBookings, /<Drawer\s+open=\{Boolean\(reschedule\)\}/);
+assert.match(customerBookings, /<DrawerContent[\s\S]*?<DrawerTitle[\s\S]*?id="customer-reschedule-title"/);
+assert.match(customerBookings, /<DrawerDescription[\s\S]*?id="customer-reschedule-description"/);
 assert.match(customerBookings, /ref=\{bookingsHeadingRef\}[\s\S]*?tabIndex=\{-1\}/);
 
 assert.equal(
