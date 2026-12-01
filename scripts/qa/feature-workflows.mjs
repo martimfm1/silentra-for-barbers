@@ -273,8 +273,8 @@ assert.match(bookingProtectionsMigration, /customer_reschedule_limit smallint no
 assert.match(bookingProtectionsMigration, /interval '2 hours'/);
 assert.match(bookingProtectionsMigration, /reminder_type text/);
 assert.match(appointmentReminderWorker, /event\.reminder_type === '2h'/);
-assert.match(bookingSettings, /auto_reminders_two_hours/);
-assert.match(bookingSettings, /autoRemindersTwoHours/);
+assert.match(bookingRulesSettings, /config\.auto_reminders/);
+assert.match(bookingRulesSettings, /config\.auto_reminders_two_hours/);
 assert.match(barbershopSettingsService, /customer_reschedule_limit/);
 assert.match(bookingRulesSettings, /settings-customer-reschedule-limit/);
 assert.match(bookingRulesSettings, /automaticBookingSettings\.autoRemindersTitle/);
