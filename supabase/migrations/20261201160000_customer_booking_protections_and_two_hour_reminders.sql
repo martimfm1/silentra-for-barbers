@@ -216,7 +216,11 @@ begin
       else b.auto_reminders
     end,
     auto_reminders_two_hours = case
-      when p_config ? 'auto_reminders_two_hours' then coalesce((p_config->>'auto_reminders_two_hours')::boolean, false)
+      when p_config ? 'auto_reminders'
+       and coalesce((p_config->>'auto_reminders')::boolean, false) is false
+      then false
+      when p_config ? 'auto_reminders_two_hours'
+      then coalesce((p_config->>'auto_reminders_two_hours')::boolean, false)
       else b.auto_reminders_two_hours
     end,
     customer_reschedule_limit = case
