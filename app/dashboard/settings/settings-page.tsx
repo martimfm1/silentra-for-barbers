@@ -105,6 +105,8 @@ type Config = {
   require_birth_date: boolean;
   allow_online_bookings: boolean;
   is_public_in_directory: boolean;
+  auto_reminders: boolean;
+  auto_reminders_two_hours: boolean;
   auto_confirm_bookings: boolean;
   auto_confirm_manual_bookings: boolean;
   auto_complete_bookings: boolean;
@@ -140,6 +142,8 @@ const normalize = (v: Partial<Config>): Config => ({
   require_birth_date: v.require_birth_date !== false,
   allow_online_bookings: v.allow_online_bookings ?? true,
   is_public_in_directory: v.is_public_in_directory ?? true,
+  auto_reminders: v.auto_reminders === true,
+  auto_reminders_two_hours: v.auto_reminders_two_hours === true,
   auto_confirm_bookings: v.auto_confirm_bookings === true,
   auto_confirm_manual_bookings: v.auto_confirm_manual_bookings !== false,
   auto_complete_bookings: v.auto_complete_bookings === true,
@@ -432,6 +436,9 @@ export default function SettingsPageOrganized() {
           delete (payload as Partial<Config>).mbway_phone;
         }
         if (!automationAllowed) {
+          payload.auto_reminders = initial?.auto_reminders ?? false;
+          payload.auto_reminders_two_hours =
+            initial?.auto_reminders_two_hours ?? false;
           payload.auto_confirm_bookings = initial?.auto_confirm_bookings ?? false;
           payload.auto_complete_bookings =
             initial?.auto_complete_bookings ?? false;
@@ -1406,6 +1413,59 @@ export default function SettingsPageOrganized() {
                           onCheckedChange={(v) =>
                             set({ allow_online_bookings: v })
                           }
+                        />
+                      </div>
+                      <div className="flex items-center justify-between gap-4 border-t border-white/[.07] pt-4">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-medium">
+                              {t('automaticBookingSettings.autoRemindersTitle')}
+                            </p>
+                            <FeaturePlanBadge feature="automated_reminders" />
+                          </div>
+                          <p className="mt-1 text-xs leading-5 text-zinc-500">
+                            {t('automaticBookingSettings.autoRemindersDescription')}
+                          </p>
+                        </div>
+                        <Switch
+                          disabled={!automationAllowed}
+                          checked={automationAllowed && config.auto_reminders}
+                          onCheckedChange={(enabled) =>
+                            automationAllowed &&
+                            set({
+                              auto_reminders: enabled,
+                              auto_reminders_two_hours: enabled
+                                ? config.auto_reminders_two_hours
+                                : false,
+                            })
+                          }
+                          aria-label={t('automaticBookingSettings.autoRemindersAria')}
+                        />
+                      </div>
+                      <div className="flex items-center justify-between gap-4 border-t border-white/[.07] pt-4">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-medium">
+                              {t('automaticBookingSettings.autoRemindersTwoHoursTitle')}
+                            </p>
+                            <FeaturePlanBadge feature="automated_reminders" />
+                          </div>
+                          <p className="mt-1 text-xs leading-5 text-zinc-500">
+                            {t('automaticBookingSettings.autoRemindersTwoHoursDescription')}
+                          </p>
+                        </div>
+                        <Switch
+                          disabled={!automationAllowed || !config.auto_reminders}
+                          checked={
+                            automationAllowed &&
+                            config.auto_reminders &&
+                            config.auto_reminders_two_hours
+                          }
+                          onCheckedChange={(enabled) =>
+                            automationAllowed &&
+                            set({ auto_reminders_two_hours: enabled })
+                          }
+                          aria-label={t('automaticBookingSettings.autoRemindersTwoHoursAria')}
                         />
                       </div>
                       <div className="flex items-center justify-between gap-4 border-t border-white/[.07] pt-4">
