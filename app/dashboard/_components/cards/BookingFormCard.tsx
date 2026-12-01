@@ -997,7 +997,8 @@ export function BookingForm({
                             setSelectedTime('');
                           }}
                           className={cn(
-                            'min-w-0 snap-start rounded-2xl border ${calendarExpanded ? "w-full px-1" : "px-2.5"} py-3 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed',
+                            'min-w-0 snap-start rounded-2xl border py-3 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed',
+                            calendarExpanded ? 'w-full px-1' : 'px-2.5',
                             isSelected
                               ? 'border-emerald-400/40 bg-emerald-400/[0.09] text-white'
                               : isDayOff || isFullyBooked
