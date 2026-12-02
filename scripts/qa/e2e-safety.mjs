@@ -88,7 +88,8 @@ assert.ok(runner.includes('staff-tenant-b') && runner.includes('staffBCrossTenan
 assert.ok(runner.includes('subscribePrivateBroadcast') && runner.includes('barbershop:\' + shopA.id + \':appointments'), 'E2E must subscribe to private tenant appointment Broadcast topics.');
 assert.ok(runner.includes('anonymousAvailabilityA') && runner.includes("['changedAt', 'id']") && runner.includes('Supabase’s internal message id'), 'E2E must verify anonymous availability exposes only the changedAt payload plus the Supabase transport message id.');
 assert.ok(runner.includes('must never expose booking or customer information'), 'E2E must assert that public availability never exposes appointment or customer fields.');
-assert.ok(runner.includes('customerJoinStatus') && runner.includes('customerAppointmentEvents.events.length'), 'E2E must prove a customer identity cannot subscribe to staff appointment channels.');
+assert.ok(runner.includes('customerAppointmentEvents') && runner.includes('Authenticated customer without staff permissions'), 'E2E must exercise a customer identity against the private staff appointment channel.');
+assert.ok(runner.includes('waitForRealtimeDenial') && runner.includes('customerAppointmentEvents'), 'E2E must prove a customer identity receives terminal authorization denial instead of subscribing to staff appointment channels.');
 assert.ok(runner.includes('staffAAppointmentEvents') && runner.includes('staffBAppointmentEvents'), 'E2E must prove staff with agenda permission can join their own tenant appointment channel.');
 assert.ok(runner.includes('staffACrossTenantStatus') && runner.includes('staffBCrossTenantStatus'), 'E2E must prove barbers cannot join appointment channels belonging to other tenants.');
 assert.ok(runner.includes('waitForRealtimeDenial') && runner.includes("['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED']"), 'E2E must distinguish a terminal authorization denial from an unverified timeout.');
