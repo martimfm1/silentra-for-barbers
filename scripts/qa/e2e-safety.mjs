@@ -129,7 +129,8 @@ assert.ok(runner.includes('link_loyalty_members_to_auth_identity') && runner.inc
 assert.ok(runner.includes('reactivatedRow.id, historicalMember.id') && runner.includes('preserve the member transaction history'), 'E2E must prove reactivation preserves the existing member ID, point balance and transaction history.');
 assert.ok(runner.includes("secondShopJoin.error?.message, 'LOYALTY_ALREADY_ENROLLED'"), 'E2E must reject a second active loyalty programme across two barbershops.');
 assert.ok(runner.includes('triggerLinkedMember.auth_user_id, authIdentity.id') && runner.includes("legacySecondProgrammeAttempt.error?.message, 'LOYALTY_ALREADY_ENROLLED'"), 'E2E must prove legacy inserts attach to verified Auth aliases and legacy RPC cannot bypass the unique active-membership guard.');
-assert.ok(runner.includes('authenticatedLegacyJoinAttempt') && runner.includes("['42501', 'PGRST202']"), 'E2E must prove a customer JWT cannot directly execute the legacy SECURITY DEFINER enrollment RPC, including PostgREST function hiding.');
+assert.ok(runner.includes("createClient(supabaseUrl, anonKey") && runner.includes('auth.signInWithPassword({') && runner.includes('authenticatedLegacyJoinAttempt'), 'E2E must call the legacy enrollment RPC with an Authenticated JWT created via the public anon key, never the service-role key.');
+assert.ok(runner.includes("['42501', 'PGRST202']"), 'E2E must prove a customer JWT cannot directly execute the legacy SECURITY DEFINER enrollment RPC, including PostgREST function hiding.');
 assert.ok(runner.includes('Malformed Authorization must not downgrade into a legacy loyalty cookie'), 'E2E must prevent invalid Bearer headers from falling back to legacy cookie auth.');
 
 console.log('Isolated authenticated E2E safety contracts passed.');
