@@ -47,7 +47,7 @@ assert.ok(drawer.includes('profileSuggestionEmail'));
 assert.ok(drawer.includes('profileSuggestionPhone'));
 assert.ok(profileRoute.includes('customerName: displayCustomerName || null'));
 assert.ok(profileRoute.includes('.slice(0, 80)'));
-assert.ok(drawer.includes('customerSuggestion.customerName'));
+assert.ok(drawer.includes('customerSuggestion?.customerName'));
 assert.ok(drawer.includes('profileSuggestionCustomer'));
 assert.ok(drawer.includes('profileSuggestionNameUnavailable'));
 
