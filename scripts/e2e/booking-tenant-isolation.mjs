@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { chromium } from 'playwright';
 
@@ -12,6 +12,7 @@ const createdAuthUsers = [];
 const createdBarbershopIds = new Set();
 const browserContexts = [];
 const createdPortalEmails = new Set();
+const createdLegacyLoyaltyEmails = new Set();
 const passed = [];
 
 function assertLoopbackUrl(value, label) {
@@ -614,6 +615,102 @@ async function assertTenantCannotAccess(page, appointmentId, label) {
   assert.equal(confirm.status, 404, label + ' confirmation isolation');
 }
 
+
+
+async function runLegacyLoyaltyBridgeE2E(browser, shop, authIdentity) {
+  const rateLimitSecret = process.env.RATE_LIMIT_SECRET;
+  assert.ok(
+    typeof rateLimitSecret === 'string' && rateLimitSecret.length >= 32,
+    'RATE_LIMIT_SECRET is required to create a synthetic legacy loyalty session.',
+  );
+
+  const { error: settingsError } = await admin.from('loyalty_settings').upsert(
+    { barbershop_id: shop.id, enabled: true },
+    { onConflict: 'barbershop_id' },
+  );
+  assert.ifError(settingsError);
+
+  const legacyEmail = 'legacy-loyalty-' + runId + '@e2e.invalid';
+  createdLegacyLoyaltyEmails.add(legacyEmail);
+  const { data: legacyMember, error: memberError } = await admin
+    .from('loyalty_members')
+    .insert({
+      barbershop_id: shop.id,
+      email: legacyEmail,
+      name: 'Legacy E2E ' + runId,
+      points_balance: 17,
+      status: 'active',
+    })
+    .select('id,auth_user_id,points_balance')
+    .single();
+  assert.ifError(memberError);
+  assert.equal(legacyMember.auth_user_id, null);
+
+  async function createLegacyCookiePage(email, label) {
+    createdLegacyLoyaltyEmails.add(email);
+    const token = randomBytes(32).toString('hex');
+    const tokenHash = createHash('sha256')
+      .update(rateLimitSecret + ':' + token)
+      .digest('hex');
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+    const { error } = await admin.from('loyalty_sessions').insert({
+      barbershop_id: shop.id,
+      email,
+      token_hash: tokenHash,
+      expires_at: expiresAt,
+    });
+    assert.ifError(error);
+
+    const page = await newPage(browser);
+    await page.context().addCookies([{
+      name: 'silentra_loyalty_session',
+      value: token,
+      url: baseUrl,
+      httpOnly: true,
+      secure: false,
+      sameSite: 'Lax',
+      expires: Math.floor(Date.now() / 1000) + 3600,
+    }]);
+    return page;
+  }
+
+  const legacyPage = await createLegacyCookiePage(legacyEmail, 'non-Auth legacy customer');
+  const legacyResponse = assertStatus(
+    await api(
+      legacyPage,
+      'GET',
+      '/api/loyalty/me?slug=' + encodeURIComponent(shop.slug),
+    ),
+    200,
+    'Legacy loyalty cookie for customer without Supabase Auth',
+  );
+  assert.equal(legacyResponse.authenticated, true);
+  assert.equal(legacyResponse.email, legacyEmail);
+  assert.equal(legacyResponse.member.id, legacyMember.id);
+  assert.equal(legacyResponse.member.points_balance, 17);
+
+  const migratedPage = await createLegacyCookiePage(
+    authIdentity.email,
+    'Auth identity must reject legacy loyalty cookie',
+  );
+  const migratedResponse = assertStatus(
+    await api(
+      migratedPage,
+      'GET',
+      '/api/loyalty/me?slug=' + encodeURIComponent(shop.slug),
+    ),
+    200,
+    'Legacy loyalty cookie must not authorize an Auth identity',
+  );
+  assert.equal(
+    migratedResponse.authenticated,
+    false,
+    'A legacy session must be rejected whenever its email already exists in auth.users.',
+  );
+
+  report('Legacy loyalty cookie remains available only to customers without any Supabase Auth identity; Auth accounts are denied.');
+}
+
 async function main() {
   const browser = await chromium.launch({ headless: true });
   let ownerA;
@@ -783,6 +880,7 @@ async function main() {
     const portalBooking = await createPublicBooking(pageA, shopA, date, '12:00', 'portal', false);
     const portalEmail = portalCustomer.email;
     createdPortalEmails.add(portalEmail);
+    await runLegacyLoyaltyBridgeE2E(browser, shopA, portalCustomer);
 
     // Generate a real Supabase Auth magic-link OTP without delivering an email.
     // The test then exercises the same verification and portal-session APIs
@@ -1034,6 +1132,16 @@ async function main() {
         .in('id', userIds);
       for (const profile of profiles || []) {
         if (profile.barbershop_id) createdBarbershopIds.add(profile.barbershop_id);
+      }
+    }
+
+    for (const email of createdLegacyLoyaltyEmails) {
+      const [legacySessionCleanup, legacyMemberCleanup] = await Promise.all([
+        admin.from('loyalty_sessions').delete().eq('email', email),
+        admin.from('loyalty_members').delete().eq('email', email),
+      ]);
+      if (legacySessionCleanup.error || legacyMemberCleanup.error) {
+        console.error('E2E cleanup failed for synthetic legacy loyalty records.');
       }
     }
 
