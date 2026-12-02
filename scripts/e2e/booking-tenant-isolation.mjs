@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHmac, randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { chromium } from 'playwright';
@@ -73,6 +74,31 @@ function subscribePrivateBroadcast(client, topic, eventName, label) {
 
 function wait(milliseconds) {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+function readLocalRealtimeMessages(shopIds) {
+  const topics = shopIds
+    .flatMap((id) => [
+      'barbershop:' + id + ':appointments',
+      'barbershop:' + id + ':availability',
+    ])
+    .map((topic) => "'" + topic.replace(/'/g, "''") + "'")
+    .join(', ');
+  const sql = `SELECT topic, event, private, count(*)::int AS message_count
+FROM realtime.messages
+WHERE inserted_at > now() - interval '3 minutes'
+  AND topic IN (${topics})
+GROUP BY topic, event, private
+ORDER BY topic, event;`;
+  return execFileSync(
+    'pnpm',
+    ['exec', 'supabase', 'db', 'query', '--read-only', '--output', 'json', sql],
+    {
+      encoding: 'utf8',
+      timeout: 15_000,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    },
+  ).trim();
 }
 
 async function waitForRealtimeStatus(subscription, expectedStatus, label) {
@@ -1183,6 +1209,24 @@ async function main() {
     );
 
     const bookingB = await createPublicBooking(pageB, shopB, date, '10:00', 'b-main', false);
+    const { data: tenantBAppointmentRow, error: tenantBAppointmentRowError } = await admin
+      .from('appointments')
+      .select('id,barbershop_id,status')
+      .eq('id', bookingB.booking.id)
+      .maybeSingle();
+    assert.ifError(tenantBAppointmentRowError);
+    assert.equal(tenantBAppointmentRow?.barbershop_id, shopB.id, 'Tenant B booking must persist under the expected shop ID.');
+    const { data: tenantBPublicShop, error: tenantBPublicShopError } = await admin
+      .from('shops')
+      .select('barbershop_id,is_active')
+      .eq('barbershop_id', shopB.id)
+      .maybeSingle();
+    assert.ifError(tenantBPublicShopError);
+    assert.equal(tenantBPublicShop?.is_active, true);
+    console.log(
+      'E2E_TENANT_B_REALTIME_DB_MESSAGES ' +
+      readLocalRealtimeMessages([shopA.id, shopB.id]),
+    );
     await Promise.all([
       waitForRealtimeEvent(ownerBAppointmentEvents, 1, 'Tenant B owner appointment broadcast'),
       waitForRealtimeEvent(staffBAppointmentEvents, 1, 'Tenant B barber appointment broadcast'),
