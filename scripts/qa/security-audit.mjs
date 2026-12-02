@@ -442,6 +442,8 @@ const requestValidationChecks = [
     file: 'supabase/migrations/20261129235500_customer_loyalty_auth_identity.sql',
     markers: [
       'loyalty_members_one_active_auth_user_uidx',
+      'REVOKE ALL ON FUNCTION public.join_loyalty_program(uuid, text, text)',
+      'GRANT EXECUTE ON FUNCTION public.join_loyalty_program(uuid, text, text)',
       'join_loyalty_program_for_auth_user',
       'pg_advisory_xact_lock',
       'LOYALTY_EMAIL_NOT_VERIFIED',
