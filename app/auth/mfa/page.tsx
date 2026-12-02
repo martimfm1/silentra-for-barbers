@@ -11,13 +11,16 @@ function sanitizeMfaDestination(value: string | undefined): string {
   }
   try {
     const target = new URL(value, 'https://silentra.invalid');
+    const isLoyaltyDestination =
+      /^\/barbershops\/[a-z0-9][a-z0-9-]*\/loyalty\/?$/i.test(target.pathname);
     if (
       target.origin !== 'https://silentra.invalid' ||
       (target.pathname !== '/dashboard' &&
         !target.pathname.startsWith('/dashboard/') &&
         target.pathname !== '/my-bookings' &&
         target.pathname !== '/silentra-admin' &&
-        !target.pathname.startsWith('/silentra-admin/'))
+        !target.pathname.startsWith('/silentra-admin/') &&
+        !isLoyaltyDestination)
     ) {
       return '/dashboard';
     }

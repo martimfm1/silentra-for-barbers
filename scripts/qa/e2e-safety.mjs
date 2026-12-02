@@ -115,4 +115,22 @@ assert.match(runner, /\/api\/appointments\/.*\/complete/, 'E2E must exercise com
 assert.doesNotMatch(runner, /https:\/\/barbers\.silentra\.me/i, 'E2E must never target production.');
 assert.doesNotMatch(runner, /page\.evaluate\([^]*SUPABASE_SERVICE_ROLE_KEY/, 'Service-role credentials must never be exposed in browser JavaScript.');
 
+
+assert.ok(runner.includes('runLegacyLoyaltyBridgeE2E'), 'E2E must exercise the restricted legacy loyalty compatibility bridge.');
+assert.ok(runner.includes("new URL(page.url()).origin") && runner.includes("await page.goto(baseUrl + '/', { waitUntil: 'domcontentloaded' })"), 'E2E must navigate blank pages to the validated same-origin site before browser fetches.');
+assert.ok(runner.includes("serviceDurationInput.fill('30')") && runner.indexOf("serviceDurationInput.fill('30')") < runner.indexOf('serviceNameInput.fill(expectedServiceName)'), 'E2E must fill numeric onboarding inputs before the controlled service-name input.');
+assert.ok(runner.includes("document.querySelector('#price')?.value === '25'") && runner.includes("document.querySelector('#first-service-name')?.value === expected"), 'E2E must wait for React to reflect each onboarding input value before asserting the persisted draft.');
+assert.ok(runner.includes('new URL(input.path, input.baseUrl)') && runner.includes("credentials: 'same-origin'"), 'E2E API requests must use browser same-origin fetch and preserve the live authenticated cookie session.');
+assert.ok(runner.includes('Legacy loyalty cookie for customer without Supabase Auth'), 'E2E must prove non-Auth customers retain access to legacy loyalty sessions.');
+assert.ok(runner.includes('Legacy loyalty cookie must not authorize an Auth identity'), 'E2E must prove old loyalty sessions cannot authorize migrated Auth customers.');
+assert.ok(runner.includes('/api/loyalty/verify-code') && runner.includes('CUSTOMER_AUTH_REQUIRED'), 'E2E must prove a valid legacy OTP cannot create a session for a migrated Auth identity.');
+assert.ok(runner.includes('sessionsAfterOtp') && runner.includes('migratedMembers?.map((member) => member.id)') && runner.includes('historicalMember.id'), 'E2E must prove legacy OTP rejection creates neither a new loyalty session nor a duplicate Auth-linked member.');
+assert.ok(runner.includes('link_loyalty_members_to_auth_identity') && runner.includes('join_loyalty_program_for_auth_user'), 'E2E must exercise normalized verified-email linking and Auth-backed enrollment.');
+assert.ok(runner.includes('reactivatedRow.id, historicalMember.id') && runner.includes('preserve the member transaction history'), 'E2E must prove reactivation preserves the existing member ID, point balance and transaction history.');
+assert.ok(runner.includes("secondShopJoin.error?.message, 'LOYALTY_ALREADY_ENROLLED'"), 'E2E must reject a second active loyalty programme across two barbershops.');
+assert.ok(runner.includes('triggerLinkedMember.auth_user_id, authIdentity.id') && runner.includes("legacySecondProgrammeAttempt.error?.message, 'LOYALTY_ALREADY_ENROLLED'"), 'E2E must prove legacy inserts attach to verified Auth aliases and legacy RPC cannot bypass the unique active-membership guard.');
+assert.ok(runner.includes("createClient(supabaseUrl, anonKey") && runner.includes('auth.signInWithPassword({') && runner.includes('authenticatedLegacyJoinAttempt'), 'E2E must call the legacy enrollment RPC with an Authenticated JWT created via the public anon key, never the service-role key.');
+assert.ok(runner.includes("['42501', 'PGRST202']"), 'E2E must prove a customer JWT cannot directly execute the legacy SECURITY DEFINER enrollment RPC, including PostgREST function hiding.');
+assert.ok(runner.includes('Malformed Authorization must not downgrade into a legacy loyalty cookie'), 'E2E must prevent invalid Bearer headers from falling back to legacy cookie auth.');
+
 console.log('Isolated authenticated E2E safety contracts passed.');

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { chromium } from 'playwright';
 
@@ -12,6 +12,7 @@ const createdAuthUsers = [];
 const createdBarbershopIds = new Set();
 const browserContexts = [];
 const createdPortalEmails = new Set();
+const createdLegacyLoyaltyEmails = new Set();
 const passed = [];
 
 function assertLoopbackUrl(value, label) {
@@ -29,6 +30,26 @@ assert.ok(anonKey, 'NEXT_PUBLIC_SUPABASE_ANON_KEY is required.');
 assert.ok(serviceRoleKey, 'SUPABASE_SERVICE_ROLE_KEY is required.');
 assert.ok(serviceRoleKey !== anonKey, 'The service-role key must differ from the public anon key.');
 
+async function createRealtimeClient(identity = null) {
+  const client = createClient(supabaseUrl, anonKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+
+  if (identity) {
+    const { error } = await client.auth.signInWithPassword({
+      email: identity.email,
+      password: identity.password,
+    });
+    assert.ifError(error);
+  }
+
+  return client;
+}
+
 const admin = createClient(supabaseUrl, serviceRoleKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
@@ -39,8 +60,15 @@ function report(label) {
 }
 
 async function api(page, method, path, body, extraHeaders = {}) {
+  const expectedOrigin = new URL(baseUrl).origin;
+  const currentOrigin = new URL(page.url()).origin;
+  if (currentOrigin !== expectedOrigin) {
+    await page.goto(baseUrl + '/', { waitUntil: 'domcontentloaded' });
+  }
+
   return page.evaluate(async (input) => {
-    const response = await fetch(input.path, {
+    const url = new URL(input.path, input.baseUrl).toString();
+    const response = await fetch(url, {
       method: input.method,
       credentials: 'same-origin',
       cache: 'no-store',
@@ -58,7 +86,7 @@ async function api(page, method, path, body, extraHeaders = {}) {
       data = { raw: text.slice(0, 400) };
     }
     return { status: response.status, data };
-  }, { method, path, body, extraHeaders });
+  }, { method, path, body, extraHeaders, baseUrl });
 }
 
 function assertStatus(response, expected, label) {
@@ -418,9 +446,22 @@ async function createBarbershop(page, owner, suffix) {
     }
   }, { timeout: 15_000 }).catch(() => null);
 
-  await serviceNameInput.fill(expectedServiceName);
-  await servicePriceInput.fill('25');
+  // Fill the numeric controls first and the text field last. This keeps the
+  // browser's number-input normalization from racing the controlled text input
+  // while React is flushing several back-to-back form changes.
   await serviceDurationInput.fill('30');
+  await page.waitForFunction(
+    () => document.querySelector('#first-service-duration')?.value === '30',
+  );
+  await servicePriceInput.fill('25');
+  await page.waitForFunction(
+    () => document.querySelector('#price')?.value === '25',
+  );
+  await serviceNameInput.fill(expectedServiceName);
+  await page.waitForFunction(
+    (expected) => document.querySelector('#first-service-name')?.value === expected,
+    expectedServiceName,
+  );
   const serviceInputState = {
     name: await serviceNameInput.inputValue(),
     price: await servicePriceInput.inputValue(),
@@ -614,6 +655,363 @@ async function assertTenantCannotAccess(page, appointmentId, label) {
   assert.equal(confirm.status, 404, label + ' confirmation isolation');
 }
 
+
+
+async function runLegacyLoyaltyBridgeE2E(browser, shop, otherShop, authIdentity) {
+  const rateLimitSecret = process.env.RATE_LIMIT_SECRET;
+  assert.ok(
+    typeof rateLimitSecret === 'string' && rateLimitSecret.length >= 32,
+    'RATE_LIMIT_SECRET is required to create a synthetic legacy loyalty session.',
+  );
+
+  const { error: settingsError } = await admin.from('loyalty_settings').upsert(
+    { barbershop_id: shop.id, enabled: true },
+    { onConflict: 'barbershop_id' },
+  );
+  assert.ifError(settingsError);
+
+  const legacyEmail = 'legacy-loyalty-' + runId + '@e2e.invalid';
+  createdLegacyLoyaltyEmails.add(legacyEmail);
+  const { data: legacyMember, error: memberError } = await admin
+    .from('loyalty_members')
+    .insert({
+      barbershop_id: shop.id,
+      email: legacyEmail,
+      name: 'Legacy E2E ' + runId,
+      points_balance: 17,
+      status: 'active',
+    })
+    .select('id,auth_user_id,points_balance')
+    .single();
+  assert.ifError(memberError);
+  assert.equal(legacyMember.auth_user_id, null);
+
+  // Add a historical member before attaching a verified Auth email alias.
+  // This simulates a CRM loyalty record written before customer Auth existed.
+  const historicalEmail = authIdentity.email;
+  const { data: historicalMember, error: historicalMemberError } = await admin
+    .from('loyalty_members')
+    .insert({
+      barbershop_id: shop.id,
+      email: '  ' + historicalEmail.toUpperCase() + '  ',
+      name: 'Historical E2E ' + runId,
+      points_balance: 41,
+      status: 'inactive',
+    })
+    .select('id,auth_user_id,points_balance,status')
+    .single();
+  assert.ifError(historicalMemberError);
+  assert.equal(historicalMember.auth_user_id, null);
+
+  const { error: transactionSeedError } = await admin
+    .from('loyalty_member_transactions')
+    .insert({
+      barbershop_id: shop.id,
+      member_id: historicalMember.id,
+      points: 7,
+      type: 'adjustment',
+      description: 'Historical E2E transaction',
+    });
+  assert.ifError(transactionSeedError);
+
+  const { data: existingVerifiedEmails, error: verifiedLookupError } = await admin
+    .from('customer_account_emails')
+    .select('id,email,is_current')
+    .eq('auth_user_id', authIdentity.id);
+  assert.ifError(verifiedLookupError);
+  if (!(existingVerifiedEmails ?? []).some((row) =>
+    row.email?.trim().toLowerCase() === historicalEmail.toLowerCase(),
+  )) {
+    const { error: verifiedEmailError } = await admin
+      .from('customer_account_emails')
+      .insert({
+        auth_user_id: authIdentity.id,
+        email: historicalEmail,
+        is_current: !(existingVerifiedEmails ?? []).some((row) => row.is_current === true),
+      });
+    assert.ifError(verifiedEmailError);
+  }
+
+  const { error: normalizedLinkError } = await admin.rpc(
+    'link_loyalty_members_to_auth_identity',
+    { p_auth_user_id: authIdentity.id },
+  );
+  assert.ifError(normalizedLinkError);
+  const { data: linkedHistoricalMember, error: linkedHistoricalError } = await admin
+    .from('loyalty_members')
+    .select('id,auth_user_id,points_balance,status')
+    .eq('id', historicalMember.id)
+    .single();
+  assert.ifError(linkedHistoricalError);
+  assert.equal(linkedHistoricalMember.auth_user_id, authIdentity.id);
+  assert.equal(linkedHistoricalMember.points_balance, 41);
+  assert.equal(linkedHistoricalMember.status, 'inactive');
+
+  const { error: otherShopSettingsError } = await admin
+    .from('loyalty_settings')
+    .upsert(
+      { barbershop_id: otherShop.id, enabled: true },
+      { onConflict: 'barbershop_id' },
+    );
+  assert.ifError(otherShopSettingsError);
+
+  const { data: reactivatedMember, error: reactivationError } = await admin.rpc(
+    'join_loyalty_program_for_auth_user',
+    {
+      p_auth_user_id: authIdentity.id,
+      p_barbershop_id: shop.id,
+      p_email: historicalEmail,
+      p_name: 'Reactivated Auth customer',
+    },
+  );
+  assert.ifError(reactivationError);
+  const reactivatedRow = Array.isArray(reactivatedMember)
+    ? reactivatedMember[0]
+    : reactivatedMember;
+  assert.equal(reactivatedRow.id, historicalMember.id);
+  assert.equal(reactivatedRow.auth_user_id, authIdentity.id);
+  assert.equal(reactivatedRow.points_balance, 41);
+  assert.equal(reactivatedRow.status, 'active');
+
+  const { data: preservedTransactions, error: preservedTransactionsError } = await admin
+    .from('loyalty_member_transactions')
+    .select('id')
+    .eq('member_id', historicalMember.id);
+  assert.ifError(preservedTransactionsError);
+  assert.equal(preservedTransactions?.length, 1, 'Reactivation must preserve the member transaction history.');
+
+  const secondShopJoin = await admin.rpc('join_loyalty_program_for_auth_user', {
+    p_auth_user_id: authIdentity.id,
+    p_barbershop_id: otherShop.id,
+    p_email: historicalEmail,
+    p_name: 'Should be rejected',
+  });
+  assert.equal(secondShopJoin.error?.message, 'LOYALTY_ALREADY_ENROLLED');
+  const { data: secondShopMembers, error: secondShopMembersError } = await admin
+    .from('loyalty_members')
+    .select('id')
+    .eq('barbershop_id', otherShop.id)
+    .eq('auth_user_id', authIdentity.id);
+  assert.ifError(secondShopMembersError);
+  assert.equal(secondShopMembers?.length ?? 0, 0, 'A second active programme must not be created for the same Auth identity.');
+
+  const triggerAlias = historicalEmail.replace('@', '+verified-alias@');
+  const { error: aliasError } = await admin
+    .from('customer_account_emails')
+    .insert({
+      auth_user_id: authIdentity.id,
+      email: triggerAlias,
+      is_current: false,
+    });
+  assert.ifError(aliasError);
+  const { data: triggerLinkedMember, error: triggerLinkError } = await admin
+    .from('loyalty_members')
+    .insert({
+      barbershop_id: otherShop.id,
+      email: ' ' + triggerAlias.toUpperCase() + ' ',
+      name: 'Trigger-linked E2E ' + runId,
+      points_balance: 3,
+      status: 'inactive',
+    })
+    .select('id,auth_user_id')
+    .single();
+  assert.ifError(triggerLinkError);
+  assert.equal(triggerLinkedMember.auth_user_id, authIdentity.id, 'Legacy inserts matching verified aliases must be linked by the trigger.');
+
+  // The legacy SECURITY DEFINER function is service-role-only. A customer
+  // JWT must never be able to invoke it directly and bypass the OTP endpoint.
+  const authenticatedLoyaltyClient = createClient(supabaseUrl, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const { error: authenticatedLoyaltySignInError } =
+    await authenticatedLoyaltyClient.auth.signInWithPassword({
+      email: authIdentity.email,
+      password: authIdentity.password,
+    });
+  assert.ifError(authenticatedLoyaltySignInError);
+  const authenticatedLegacyJoinAttempt = await authenticatedLoyaltyClient.rpc(
+    'join_loyalty_program',
+    {
+      p_barbershop_id: otherShop.id,
+      p_email: triggerAlias,
+      p_name: 'Direct authenticated RPC attempt',
+    },
+  );
+  assert.ok(
+    authenticatedLegacyJoinAttempt.error &&
+      (['42501', 'PGRST202'].includes(authenticatedLegacyJoinAttempt.error.code ?? '') ||
+        /permission denied|not allowed|could not find the function/i.test(authenticatedLegacyJoinAttempt.error.message)),
+    'Authenticated customers must not execute the legacy SECURITY DEFINER enrollment RPC directly.',
+  );
+  await authenticatedLoyaltyClient.auth.signOut({ scope: 'local' });
+
+  // The service-role-only legacy path remains temporarily available to older
+  // server endpoints, but its trigger binds verified aliases and the unique
+  // index rejects a second active programme.
+  const legacySecondProgrammeAttempt = await admin.rpc('join_loyalty_program', {
+    p_barbershop_id: otherShop.id,
+    p_email: triggerAlias,
+    p_name: 'Legacy second programme attempt',
+  });
+  assert.equal(legacySecondProgrammeAttempt.error?.message, 'LOYALTY_ALREADY_ENROLLED');
+  const { data: otherShopAuthMembers, error: otherShopAuthMembersError } = await admin
+    .from('loyalty_members')
+    .select('id,status')
+    .eq('barbershop_id', otherShop.id)
+    .eq('auth_user_id', authIdentity.id);
+  assert.ifError(otherShopAuthMembersError);
+  assert.deepEqual(
+    otherShopAuthMembers?.map((member) => ({ id: member.id, status: member.status })),
+    [{ id: triggerLinkedMember.id, status: 'inactive' }],
+    'Legacy enrollment must not create another active member for this Auth identity.',
+  );
+
+  const { data: migratedLegacyCheck, error: migratedLegacyCheckError } = await admin.rpc(
+    'is_legacy_loyalty_identity_available',
+    { p_email: historicalEmail },
+  );
+  assert.ifError(migratedLegacyCheckError);
+  assert.equal(migratedLegacyCheck, false);
+  const { data: nonAuthLegacyCheck, error: nonAuthLegacyCheckError } = await admin.rpc(
+    'is_legacy_loyalty_identity_available',
+    { p_email: legacyEmail },
+  );
+  assert.ifError(nonAuthLegacyCheckError);
+  assert.equal(nonAuthLegacyCheck, true);
+
+  async function createLegacyCookiePage(email, label) {
+    createdLegacyLoyaltyEmails.add(email);
+    const token = randomBytes(32).toString('hex');
+    const tokenHash = createHash('sha256')
+      .update(rateLimitSecret + ':' + token)
+      .digest('hex');
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+    const { error } = await admin.from('loyalty_sessions').insert({
+      barbershop_id: shop.id,
+      email,
+      token_hash: tokenHash,
+      expires_at: expiresAt,
+    });
+    assert.ifError(error);
+
+    const page = await newPage(browser);
+    await page.context().addCookies([{
+      name: 'silentra_loyalty_session',
+      value: token,
+      url: baseUrl,
+      httpOnly: true,
+      secure: false,
+      sameSite: 'Lax',
+      expires: Math.floor(Date.now() / 1000) + 3600,
+    }]);
+    // The shared API helper uses same-origin fetch; navigate away from
+    // about:blank before issuing requests with the synthetic legacy cookie.
+    await page.goto(baseUrl + '/', { waitUntil: 'domcontentloaded' });
+    return page;
+  }
+
+  const legacyPage = await createLegacyCookiePage(legacyEmail, 'non-Auth legacy customer');
+  const legacyResponse = assertStatus(
+    await api(
+      legacyPage,
+      'GET',
+      '/api/loyalty/me?slug=' + encodeURIComponent(shop.slug),
+    ),
+    200,
+    'Legacy loyalty cookie for customer without Supabase Auth',
+  );
+  assert.equal(legacyResponse.authenticated, true);
+  assert.equal(legacyResponse.email, legacyEmail);
+  assert.equal(legacyResponse.member.id, legacyMember.id);
+  assert.equal(legacyResponse.member.points_balance, 17);
+
+  const migratedPage = await createLegacyCookiePage(
+    authIdentity.email,
+    'Auth identity must reject legacy loyalty cookie',
+  );
+  const migratedResponse = assertStatus(
+    await api(
+      migratedPage,
+      'GET',
+      '/api/loyalty/me?slug=' + encodeURIComponent(shop.slug),
+    ),
+    200,
+    'Legacy loyalty cookie must not authorize an Auth identity',
+  );
+  assert.equal(
+    migratedResponse.authenticated,
+    false,
+    'A legacy session must be rejected whenever its email already exists in auth.users.',
+  );
+
+  const malformedBearerResponse = assertStatus(
+    await api(
+      legacyPage,
+      'GET',
+      '/api/loyalty/me?slug=' + encodeURIComponent(shop.slug),
+      undefined,
+      { Authorization: 'Bearer invalid-legacy-token' },
+    ),
+    200,
+    'Malformed Authorization must not downgrade into a legacy loyalty cookie',
+  );
+  assert.equal(
+    malformedBearerResponse.authenticated,
+    false,
+    'An explicit malformed Authorization header must prevent fallback to cookie auth.',
+  );
+
+  // A migrated Auth identity must not be able to exchange a valid legacy OTP
+  // for a new membership/session. Seed the hashed OTP directly to keep this
+  // test fully local and avoid an external email provider.
+  const legacyOtp = '246810';
+  const legacyOtpHash = createHmac('sha256', rateLimitSecret)
+    .update(legacyOtp)
+    .digest('hex');
+  const { error: otpSeedError } = await admin.from('loyalty_verifications').insert({
+    barbershop_id: shop.id,
+    email: authIdentity.email,
+    code_hash: legacyOtpHash,
+    expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+  });
+  assert.ifError(otpSeedError);
+
+  const { count: sessionsBeforeOtp } = await admin
+    .from('loyalty_sessions')
+    .select('id', { count: 'exact', head: true })
+    .eq('email', authIdentity.email);
+  const legacyOtpResponse = assertStatus(
+    await api(migratedPage, 'POST', '/api/loyalty/verify-code', {
+      slug: shop.slug,
+      email: authIdentity.email,
+      code: legacyOtp,
+      name: 'Migrated Auth customer',
+    }),
+    403,
+    'A valid legacy OTP must not create a session for an Auth identity',
+  );
+  assert.equal(legacyOtpResponse.code, 'CUSTOMER_AUTH_REQUIRED');
+  const { count: sessionsAfterOtp } = await admin
+    .from('loyalty_sessions')
+    .select('id', { count: 'exact', head: true })
+    .eq('email', authIdentity.email);
+  assert.equal(sessionsAfterOtp, sessionsBeforeOtp, 'Legacy OTP must not create an additional loyalty session.');
+  const { data: migratedMembers, error: migratedMembersError } = await admin
+    .from('loyalty_members')
+    .select('id')
+    .eq('barbershop_id', shop.id)
+    .eq('auth_user_id', authIdentity.id);
+  assert.ifError(migratedMembersError);
+  assert.deepEqual(
+    migratedMembers?.map((member) => member.id),
+    [historicalMember.id],
+    'Legacy OTP must not create another loyalty member for an already-linked Auth identity.',
+  );
+
+  report('Legacy loyalty cookies and OTP remain limited to customers without Auth; migrated Auth identities receive CUSTOMER_AUTH_REQUIRED and cannot create legacy sessions/members.');
+
+}
+
 async function main() {
   const browser = await chromium.launch({ headless: true });
   let ownerA;
@@ -783,6 +1181,7 @@ async function main() {
     const portalBooking = await createPublicBooking(pageA, shopA, date, '12:00', 'portal', false);
     const portalEmail = portalCustomer.email;
     createdPortalEmails.add(portalEmail);
+    await runLegacyLoyaltyBridgeE2E(browser, shopA, shopB, portalCustomer);
 
     // Generate a real Supabase Auth magic-link OTP without delivering an email.
     // The test then exercises the same verification and portal-session APIs
@@ -1034,6 +1433,16 @@ async function main() {
         .in('id', userIds);
       for (const profile of profiles || []) {
         if (profile.barbershop_id) createdBarbershopIds.add(profile.barbershop_id);
+      }
+    }
+
+    for (const email of createdLegacyLoyaltyEmails) {
+      const [legacySessionCleanup, legacyMemberCleanup] = await Promise.all([
+        admin.from('loyalty_sessions').delete().eq('email', email),
+        admin.from('loyalty_members').delete().eq('email', email),
+      ]);
+      if (legacySessionCleanup.error || legacyMemberCleanup.error) {
+        console.error('E2E cleanup failed for synthetic legacy loyalty records.');
       }
     }
 
