@@ -153,7 +153,6 @@ export function RegisterCompletedAppointmentDialog({
   const isEnglish = locale === 'en';
   const days = useMemo(() => buildPastDays(locale), [locale, open]);
   const today = days[0]?.dateStr ?? localDateValue();
-  const earliestDate = days[days.length - 1]?.dateStr ?? today;
   const [clientId, setClientId] = useState('');
   const [manualName, setManualName] = useState('');
   const [manualPhone, setManualPhone] = useState('');
