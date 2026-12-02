@@ -281,6 +281,8 @@ for (const marker of [
   'join_loyalty_program_for_auth_user',
   'pg_advisory_xact_lock',
   'LOYALTY_EMAIL_NOT_VERIFIED',
+  'link_loyalty_members_to_auth_identity',
+  'lower(pg_catalog.btrim(member.email))',
   'private.attach_loyalty_member_auth_identity',
   'loyalty_members_attach_auth_identity',
 ]) {
