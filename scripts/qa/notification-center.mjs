@@ -29,7 +29,7 @@ assert.match(migration, /create table if not exists public\.dashboard_notificati
 assert.match(billingAndAnnouncementsMigration, /dashboard_notifications_type_check/i);
 assert.match(billingAndAnnouncementsMigration, /'billing[.]alert'/i);
 assert.match(billingAndAnnouncementsMigration, /'platform[.]announcement'/i);
-assert.match(billingAndAnnouncementsMigration, /grant insert on public\\.dashboard_notifications to service_role/i);
+assert.match(billingAndAnnouncementsMigration, /grant insert on public[.]dashboard_notifications to service_role/i);
 assert.match(provider, /'billing[.]alert'/);
 assert.match(provider, /'platform[.]announcement'/);
 assert.match(page, /'billing[.]alert'/);
