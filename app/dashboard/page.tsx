@@ -486,6 +486,12 @@ export default function DashboardPage() {
     1,
     ...dynamicChartData.map((point) => point.bookings),
   );
+  const bookingAxisTicks = [
+    maxBookings,
+    Math.round(maxBookings * (2 / 3)),
+    Math.round(maxBookings / 3),
+    0,
+  ];
 
   const metrics = useMemo(() => {
     const totalRevenue = appointments
@@ -1397,11 +1403,25 @@ export default function DashboardPage() {
                         role="img"
                         aria-label={
                           locale === 'en'
-                            ? 'Bookings by weekday'
-                            : 'Marcações por dia da semana'
+                            ? 'Bookings by weekday. Y-axis: number of bookings. X-axis: weekday.'
+                            : 'Marcações por dia da semana. Eixo Y: número de marcações. Eixo X: dia da semana.'
                         }
                       >
-                        <div className="relative min-h-0 flex-1">
+                        <div className="mb-2 pl-11 text-[10px] font-medium uppercase tracking-[0.12em] text-zinc-500">
+                          {locale === 'en' ? 'Y axis · Bookings' : 'Eixo Y · Marcações'}
+                        </div>
+                        <div className="relative flex min-h-0 flex-1 gap-3">
+                          <div
+                            aria-hidden="true"
+                            className="flex w-8 shrink-0 flex-col justify-between pb-8 text-right text-[10px] tabular-nums text-zinc-500"
+                          >
+                            {bookingAxisTicks.map((tick, index) => (
+                              <span key={index}>
+                                {index > 0 && tick === bookingAxisTicks[index - 1] ? '' : tick}
+                              </span>
+                            ))}
+                          </div>
+                          <div className="relative min-w-0 flex-1">
                           <div
                             aria-hidden="true"
                             className="pointer-events-none absolute inset-0 flex flex-col justify-between"
@@ -1464,6 +1484,10 @@ export default function DashboardPage() {
                               );
                             })}
                           </div>
+                        </div>
+                        </div>
+                        <div className="ml-11 mt-2 text-center text-[10px] font-medium uppercase tracking-[0.12em] text-zinc-500">
+                          {locale === 'en' ? 'X axis · Weekday' : 'Eixo X · Dia da semana'}
                         </div>
                       </div>
                     )}
