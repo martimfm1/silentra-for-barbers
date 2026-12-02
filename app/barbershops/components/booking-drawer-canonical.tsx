@@ -21,6 +21,13 @@ import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
 import { subscribeToBarbershopAvailabilityChanges } from '@/lib/realtime/availability';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -178,6 +185,7 @@ export function BookingDrawerCanonical({
   const [customerState, setCustomerState] = useState<CustomerState>('idle');
   const [customerLookupField, setCustomerLookupField] = useState<CustomerLookupField | null>(null);
   const [customerSuggestion, setCustomerSuggestion] = useState<CustomerSuggestion | null>(null);
+  const [customerProfileConfirming, setCustomerProfileConfirming] = useState(false);
   const [manualPrepayment, setManualPrepayment] = useState<
     MarketplaceBookingResponse['manualPrepayment'] | null
   >(null);
@@ -435,6 +443,7 @@ export function BookingDrawerCanonical({
     setCustomerState('idle');
     setCustomerLookupField(null);
     setCustomerSuggestion(null);
+    setCustomerProfileConfirming(false);
     setManualPrepayment(null);
     setPrepaymentSelected(false);
     setPaymentInstructions(null);
@@ -825,10 +834,11 @@ export function BookingDrawerCanonical({
   ]);
 
   async function confirmCustomerProfile() {
-    if (!shop || !customerSuggestion) return;
+    if (!shop || !customerSuggestion || customerProfileConfirming) return;
     customerControllerRef.current?.abort();
     const controller = new AbortController();
     customerControllerRef.current = controller;
+    setCustomerProfileConfirming(true);
     setCustomerState('checking');
 
     try {
@@ -849,6 +859,7 @@ export function BookingDrawerCanonical({
         if (response.status === 410 || response.status === 404) {
           setCustomerSuggestion(null);
           setCustomerState('new');
+          setCustomerProfileConfirming(false);
           toast.error(message);
           return;
         }
@@ -871,10 +882,12 @@ export function BookingDrawerCanonical({
       );
       setCustomerSuggestion(null);
       setCustomerState('matched');
+      setCustomerProfileConfirming(false);
       toast.success(t('bookingDrawer.profileAutofilled'));
     } catch (reason) {
       if (reason instanceof Error && reason.name === 'AbortError') return;
       setCustomerState('suggestion');
+      setCustomerProfileConfirming(false);
       toast.error(
         reason instanceof Error
           ? reason.message
@@ -884,6 +897,7 @@ export function BookingDrawerCanonical({
   }
 
   function declineCustomerProfile() {
+    if (customerProfileConfirming) return;
     setCustomerSuggestion(null);
     setCustomerState('new');
   }
@@ -1071,7 +1085,8 @@ export function BookingDrawerCanonical({
     bookingReceipt?.status === 'scheduled';
 
   return (
-    <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <>
+      <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DrawerContent
         data-booking-theme={appearance}
         className={`mx-auto flex h-[min(90svh,48rem)] max-h-[90svh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl sm:h-auto sm:max-h-[92dvh] sm:rounded-t-3xl ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#171717]' : 'border-white/10 bg-zinc-950 text-zinc-100'}`}
@@ -1925,45 +1940,6 @@ export function BookingDrawerCanonical({
                       {t('bookingDrawer.checkingDetails')}
                     </p>
                   )}
-                  {customerState === 'suggestion' && customerSuggestion && (
-                    <div className="space-y-3">
-                      <div className="rounded-xl border border-white/10 bg-white/[0.035] px-3 py-2.5">
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
-                          {t('bookingDrawer.profileSuggestionCustomer')}
-                        </p>
-                        <p className="mt-1 text-sm font-semibold text-zinc-100">
-                          {customerSuggestion.customerName ||
-                            t('bookingDrawer.profileSuggestionNameUnavailable')}
-                        </p>
-                      </div>
-                      <p className="text-sm font-medium text-zinc-100">
-                        {customerSuggestion.matchedBy === 'email'
-                          ? t('bookingDrawer.profileSuggestionEmail')
-                          : t('bookingDrawer.profileSuggestionPhone')}
-                      </p>
-                      <div className="grid grid-cols-2 gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          disabled={submitting}
-                          onClick={() => void confirmCustomerProfile()}
-                          className="w-full"
-                        >
-                          {t('bookingDrawer.profileConfirm')}
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          disabled={submitting}
-                          onClick={declineCustomerProfile}
-                          className="w-full"
-                        >
-                          {t('bookingDrawer.profileReject')}
-                        </Button>
-                      </div>
-                    </div>
-                  )}
                   {customerState === 'matched' && (
                     <p className="flex items-center gap-2 text-xs text-emerald-300">
                       <CheckCircle2 className="size-3.5" aria-hidden="true" />
@@ -2216,6 +2192,70 @@ export function BookingDrawerCanonical({
           )}
         </div>
       </DrawerContent>
-    </Drawer>
+      </Drawer>
+
+      <Dialog
+        open={Boolean(customerSuggestion) && (customerState === 'suggestion' || customerProfileConfirming)}
+        onOpenChange={(open) => {
+          if (!open && !customerProfileConfirming) declineCustomerProfile();
+        }}
+      >
+        <DialogContent
+          showCloseButton={!customerProfileConfirming}
+          className="w-[calc(100%-2rem)] max-w-md gap-5 rounded-3xl border border-white/10 bg-[#0b1210] p-5 text-zinc-100 shadow-[0_30px_100px_rgba(0,0,0,0.72)] sm:p-6"
+        >
+          <DialogHeader className="pr-7 text-left">
+            <div className="mb-1 flex size-12 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.09] text-emerald-200">
+              <UserRound className="size-5" aria-hidden="true" />
+            </div>
+            <DialogTitle className="text-lg font-semibold text-white">
+              {t('bookingDrawer.profileSuggestionCustomer')}
+            </DialogTitle>
+            <DialogDescription className="leading-6 text-zinc-400">
+              {customerSuggestion?.matchedBy === 'email'
+                ? t('bookingDrawer.profileSuggestionEmail')
+                : t('bookingDrawer.profileSuggestionPhone')}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="rounded-2xl border border-white/[0.09] bg-white/[0.035] p-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
+              {t('bookingDrawer.profileSuggestionCustomer')}
+            </p>
+            <p className="mt-1 break-words text-base font-semibold text-zinc-100">
+              {customerSuggestion?.customerName ||
+                t('bookingDrawer.profileSuggestionNameUnavailable')}
+            </p>
+          </div>
+
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={customerProfileConfirming}
+              onClick={declineCustomerProfile}
+              className="min-h-11 w-full sm:w-auto"
+            >
+              {t('bookingDrawer.profileReject')}
+            </Button>
+            <Button
+              type="button"
+              disabled={customerProfileConfirming}
+              onClick={() => void confirmCustomerProfile()}
+              className="min-h-11 w-full sm:w-auto"
+            >
+              {customerProfileConfirming ? (
+                <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <CheckCircle2 className="mr-2 size-4" aria-hidden="true" />
+              )}
+              {customerProfileConfirming
+                ? t('bookingDrawer.checkingDetails')
+                : t('bookingDrawer.profileConfirm')}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
