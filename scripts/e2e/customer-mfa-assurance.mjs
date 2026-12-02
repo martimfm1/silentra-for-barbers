@@ -262,12 +262,10 @@ async function main() {
   console.log('MFA_E2E_AAL2_ALLOWED ' + JSON.stringify({
     currentLevel: aal2.data.currentLevel,
     nextLevel: aal2.data.nextLevel,
-    postgrestUserId: aal2Rows.data.id,
     portalSessionCreated: Boolean(portal.sessionToken),
     portalSessionRows: (sessions ?? []).length,
   }));
   console.log('MFA_ASSURANCE_E2E_RESULT ' + JSON.stringify({
-    userId,
     aal1: 'blocked',
     aal2: 'allowed',
   }));
