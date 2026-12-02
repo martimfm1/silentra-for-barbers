@@ -557,3 +557,71 @@ assert.match(
 console.log(
   '[AGENDA_DIALOGS_QA] Booking and block dialogs, submit lifecycle, translations and overlay stacking passed.',
 );
+
+
+const historicalAppointmentDialog = read(
+  'components/dashboard/register-completed-appointment-dialog.tsx',
+);
+const historicalAppointmentApi = read(
+  'app/api/appointments/register-completed/route.ts',
+);
+assert.ok(
+  agenda.includes('<RegisterCompletedAppointmentDialog'),
+  'The agenda must expose the historical completed appointment dialog.',
+);
+assert.ok(
+  agenda.includes("locale === 'en' ? 'Register completed' : 'Registar corte'"),
+  'The agenda must expose a clearly labelled action for historical appointments.',
+);
+assert.ok(
+  historicalAppointmentDialog.includes('/api/appointments/register-completed'),
+  'Historical appointments must use their dedicated endpoint, not the normal booking flow.',
+);
+assert.ok(
+  historicalAppointmentDialog.includes('date_hour: localDateTime.toISOString()'),
+  'The selected local date and time must be stored as an absolute timestamp.',
+);
+assert.ok(
+  historicalAppointmentDialog.includes("max={localDateValue()}"),
+  'The date picker must not allow dates after today.',
+);
+assert.ok(
+  historicalAppointmentDialog.includes('serviceDurationMinutes * 60_000 > Date.now()'),
+  'The form must reject appointments that have not happened yet.',
+);
+assert.ok(
+  historicalAppointmentApi.includes("status: 'completed'"),
+  'Historical appointments must be inserted as completed.',
+);
+assert.ok(
+  historicalAppointmentApi.includes('dateHour.getTime() + durationMinutes * 60_000 > Date.now()'),
+  'The API must independently reject future appointment timestamps.',
+);
+assert.ok(
+  historicalAppointmentApi.includes('requireTenantAuthorization'),
+  'Historical appointment creation must verify tenant access.',
+);
+assert.ok(
+  historicalAppointmentApi.includes("hasPlanFeature(plan, 'appointments')"),
+  'Historical appointment creation must enforce the agenda plan feature.',
+);
+assert.ok(
+  historicalAppointmentApi.includes("event: 'completed'") &&
+    historicalAppointmentApi.includes("origin: 'historical_manual_entry'"),
+  'Historical appointment creation must be visible in the activity audit trail.',
+);
+assert.doesNotMatch(
+  historicalAppointmentApi,
+  /notifyBarbersOfNewBooking|sendBookingConfirmationEmail|sendBookingReviewRequestEmail/,
+  'Historical appointments must not send booking, confirmation or review emails.',
+);
+assert.ok(
+  historicalAppointmentDialog.includes('Não bloqueia a agenda'),
+  'The dialog must explain that historical appointments do not reserve calendar capacity.',
+);
+assert.ok(
+  historicalAppointmentApi.includes("client_id: resolvedClientId") &&
+    historicalAppointmentApi.includes('duration_minutes: durationMinutes') &&
+    historicalAppointmentApi.includes('buffer_minutes: bufferMinutes'),
+  'Historical appointments must preserve the customer relationship and service capacity snapshot.',
+);
