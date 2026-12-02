@@ -163,7 +163,7 @@ export async function sendEmailTest(templateId: EmailTestTemplateId, to: string)
     }
     case 'marketing.campaign': {
       const html = renderMarketingEmail({
-        body: 'Temos novidades para ti. Esta é uma mensagem de teste da Silentra Demo Barber.',
+        body: 'Temos novidades para ti. Esta é uma mensagem de teste da Silentra.',
         shopName: 'Silentra Demo Barber',
         bookingUrl: new URL('/barbershops', baseUrl).toString(),
         unsubscribeUrl: new URL('/marketing/unsubscribe?token=test-token-invalid', baseUrl).toString(),
