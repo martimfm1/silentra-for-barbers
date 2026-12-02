@@ -32,19 +32,27 @@ async function GET__unobserved() {
       userIds.length ? admin.from('users').select('id,name_complete,email').in('id', userIds) : Promise.resolve({ data: [] }),
       shopIds.length ? admin.from('barbershops').select('id,name').in('id', shopIds) : Promise.resolve({ data: [] }),
       subscriptionIds.length
-        ? admin.from('subscription_requests').select('id,subscription_id,plan,billing_interval,status').in('subscription_id', subscriptionIds).in('status', ['PAID', 'TRIAL', 'PENDING', 'PAYMENT_SENT']).order('created_at', { ascending: false })
+        ? admin.from('subscription_requests').select('id,subscription_id,plan,billing_interval,status,request_type').in('subscription_id', subscriptionIds).in('status', ['PAID', 'TRIAL', 'PENDING', 'PAYMENT_SENT']).order('created_at', { ascending: false })
         : Promise.resolve({ data: [] }),
     ]);
     const usersById = new Map((users ?? []).map((item) => [item.id, item]));
     const shopsById = new Map((shops ?? []).map((item) => [item.id, item]));
-    const requestBySubscription = new Map<string, { plan: string; billing_interval: 'month' | 'year'; pending: boolean }>();
+    const requestBySubscription = new Map<string, { plan: string; billing_interval: 'month' | 'year' }>();
+    const pendingSubscriptionIds = new Set<string>();
     for (const request of requests ?? []) {
-      if (!request.subscription_id || requestBySubscription.has(request.subscription_id)) continue;
-      requestBySubscription.set(request.subscription_id, {
-        plan: request.plan,
-        billing_interval: request.billing_interval,
-        pending: request.status === 'PENDING' || request.status === 'PAYMENT_SENT',
-      });
+      if (!request.subscription_id) continue;
+      if (request.status === 'PENDING' || request.status === 'PAYMENT_SENT') {
+        pendingSubscriptionIds.add(request.subscription_id);
+      }
+      if (
+        ['PAID', 'TRIAL'].includes(request.status) &&
+        !requestBySubscription.has(request.subscription_id)
+      ) {
+        requestBySubscription.set(request.subscription_id, {
+          plan: request.plan,
+          billing_interval: request.billing_interval,
+        });
+      }
     }
 
     return NextResponse.json({
@@ -62,7 +70,7 @@ async function GET__unobserved() {
           status: subscription.status,
           currentPeriodEnd: subscription.current_period_end,
           billingInterval: previous?.billing_interval ?? 'month',
-          hasPendingRequest: Boolean(previous?.pending),
+          hasPendingRequest: pendingSubscriptionIds.has(subscription.id),
         };
       }),
     }, { headers: { 'Cache-Control': 'no-store' } });
