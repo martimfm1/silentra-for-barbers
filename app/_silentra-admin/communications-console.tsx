@@ -44,8 +44,8 @@ export default function CommunicationsConsole() {
       }
       setShops(shopsPayload.shops);
       setTemplates(templatesPayload.templates);
-      if (templatesPayload.templates.length && !templatesPayload.templates.some((item: EmailTemplate) => item.id === templateId)) {
-        setTemplateId(templatesPayload.templates[0].id);
+      if (templatesPayload.templates.length) {
+        setTemplateId((current) => templatesPayload.templates.some((item: EmailTemplate) => item.id === current) ? current : templatesPayload.templates[0].id);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível carregar as comunicações.');
@@ -62,7 +62,15 @@ export default function CommunicationsConsole() {
   }, [shops, shopSearch]);
 
   const toggleShop = (id: string) => {
-    setSelectedShopIds((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id]);
+    setSelectedShopIds((current) => {
+      if (current.includes(id)) return current.filter((value) => value !== id);
+      if (current.length >= 200) {
+        setError('Podes selecionar no máximo 200 barbearias por comunicado.');
+        return current;
+      }
+      setError(null);
+      return [...current, id];
+    });
   };
 
   const sendAnnouncement = async () => {
@@ -180,7 +188,7 @@ export default function CommunicationsConsole() {
             {target === 'selected' ? (
               <>
                 <input value={shopSearch} onChange={(event) => setShopSearch(event.target.value)} placeholder="Pesquisar barbearias…" className="h-10 w-full rounded-xl border border-white/10 bg-black/20 px-3 text-xs text-white outline-none placeholder:text-zinc-600" />
-                <div className="flex items-center justify-between text-[11px] text-zinc-500"><span>{selectedShopIds.length} selecionadas</span><button type="button" onClick={() => setSelectedShopIds(filteredShops.map((shop) => shop.id))} className="text-sky-300 hover:text-sky-200">Selecionar visíveis</button></div>
+                <div className="flex items-center justify-between text-[11px] text-zinc-500"><span>{selectedShopIds.length}/200 selecionadas</span><button type="button" onClick={() => setSelectedShopIds(filteredShops.slice(0, 200).map((shop) => shop.id))} className="text-sky-300 hover:text-sky-200">Selecionar visíveis</button></div>
                 <div className="max-h-[420px] space-y-1 overflow-y-auto pr-1">
                   {filteredShops.map((shop) => (
                     <label key={shop.id} className="flex cursor-pointer items-center gap-3 rounded-xl border border-white/[0.06] px-3 py-2.5 hover:bg-white/[0.035]">
