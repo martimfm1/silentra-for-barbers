@@ -178,8 +178,7 @@ async function POST__unobserved(request: Request) {
     const dateHour = new Date(rawDateHour);
     if (
       Number.isNaN(dateHour.getTime()) ||
-      !isValidDate(rawDateHour.slice(0, 10)) ||
-      dateHour.getTime() >= Date.now()
+      !isValidDate(rawDateHour.slice(0, 10))
     ) {
       return NextResponse.json(
         { success: false, error: 'Só podes registar atendimentos cuja data e hora já passaram.' },
@@ -230,6 +229,17 @@ async function POST__unobserved(request: Request) {
       return NextResponse.json(
         { success: false, error: 'O serviço selecionado não pertence a esta barbearia.' },
         { status: 404 },
+      );
+    }
+
+    const durationMinutes = Math.min(
+      Math.max(Math.round(Number(service.duration ?? 30)), 1),
+      1440,
+    );
+    if (dateHour.getTime() + durationMinutes * 60_000 > Date.now()) {
+      return NextResponse.json(
+        { success: false, error: 'Só podes registar atendimentos cuja duração completa já tenha terminado.' },
+        { status: 400 },
       );
     }
 
@@ -292,10 +302,6 @@ async function POST__unobserved(request: Request) {
         )?.id ?? null;
     }
 
-    const durationMinutes = Math.min(
-      Math.max(Math.round(Number(service.duration ?? 30)), 1),
-      1440,
-    );
     const bufferMinutes = Math.min(
       Math.max(Math.round(Number(service.buffer_minutes ?? 0)), 0),
       120,
