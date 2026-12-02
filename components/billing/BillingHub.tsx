@@ -235,7 +235,7 @@ export function BillingHub() {
   };
 
   const hasPendingRenewal =
-    manualRequest?.request_type === 'RENEWAL' &&
+    manualRequest?.requestType === 'RENEWAL' &&
     ['PENDING', 'PAYMENT_SENT'].includes(manualRequest.status);
 
   const handleOpenCustomerPortal = async () => {
