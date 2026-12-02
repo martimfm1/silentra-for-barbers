@@ -103,6 +103,21 @@ function money(value: number, locale: string) {
   }).format(Number.isFinite(value) ? value : 0);
 }
 
+function formatAxisMoney(value: number, locale: string) {
+  return new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'pt-PT', {
+    style: 'currency',
+    currency: 'EUR',
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(Number.isFinite(value) ? value : 0);
+}
+
+function formatAxisCount(value: number, locale: string) {
+  return new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'pt-PT', {
+    maximumFractionDigits: 0,
+  }).format(Math.round(Number.isFinite(value) ? value : 0));
+}
+
 function dateInput(date: Date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -366,6 +381,12 @@ export default function AnalyticsPage() {
     [data, from, to, locale],
   );
   const maxRevenue = Math.max(1, ...revenueSeries.map((item) => item.value));
+  const revenueAxisTicks = [
+    maxRevenue,
+    (maxRevenue * 2) / 3,
+    maxRevenue / 3,
+    0,
+  ];
   const maxServiceRevenue = Math.max(
     1,
     ...(data?.topServices.map((item) => item.revenue) ?? []),
@@ -836,35 +857,63 @@ export default function AnalyticsPage() {
                       role="img"
                       aria-label={copy(locale, 'Gráfico da faturação ao longo do período selecionado', 'Revenue chart across the selected period')}
                     >
-                      <div className="flex h-40 min-w-0 items-end gap-1 sm:h-52 sm:gap-2">
-                        {revenueSeries.map((item) => (
-                          <div
-                            key={item.key}
-                            className="group flex h-full min-w-0 flex-1 flex-col justify-end"
-                            title={item.fullLabel + ' · ' + money(item.value, locale)}
-                          >
-                            <div
-                              className={cn(
-                                'w-full rounded-t-sm transition-[height,opacity] duration-300',
-                                item.value > 0 ? 'bg-primary/85 group-hover:bg-primary' : 'bg-muted/70',
-                              )}
-                              style={{
-                                height: item.value > 0 ? Math.max((item.value / maxRevenue) * 100, 3) + '%' : '2px',
-                              }}
-                            />
+                      <div className="mt-1 flex min-w-0 gap-3">
+                        <div className="flex w-14 shrink-0 flex-col">
+                          <span className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                            {copy(locale, 'Eixo Y · Faturação (€)', 'Y axis · Revenue (€)')}
+                          </span>
+                          <div className="flex h-40 flex-col justify-between text-right text-[10px] tabular-nums text-muted-foreground sm:h-52">
+                            {revenueAxisTicks.map((tick, index) => (
+                              <span key={index}>{formatAxisMoney(tick, locale)}</span>
+                            ))}
                           </div>
-                        ))}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="relative h-40 sm:h-52">
+                            <div
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-0 flex flex-col justify-between"
+                            >
+                              {[0, 1, 2, 3].map((line) => (
+                                <div key={line} className="border-t border-dashed border-border/60" />
+                              ))}
+                            </div>
+                            <div className="relative flex h-full min-w-0 items-end gap-1 sm:gap-2">
+                              {revenueSeries.map((item) => (
+                                <div
+                                  key={item.key}
+                                  className="group flex h-full min-w-0 flex-1 flex-col justify-end"
+                                >
+                                  <div
+                                    title={item.fullLabel + ' · ' + money(item.value, locale)}
+                                    aria-label={item.fullLabel + ': ' + money(item.value, locale)}
+                                    className={cn(
+                                      'w-full rounded-t-sm transition-[height,opacity] duration-300',
+                                      item.value > 0 ? 'bg-primary/85 group-hover:bg-primary' : 'bg-muted/70',
+                                    )}
+                                    style={{
+                                      height: item.value > 0 ? Math.max((item.value / maxRevenue) * 100, 3) + '%' : '2px',
+                                    }}
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="mt-3 flex items-center justify-between gap-2 text-[10px] text-muted-foreground sm:text-xs">
+                            <span>{revenueSeries[0]?.label}</span>
+                            {revenueSeries.length > 2 ? <span>{revenueSeries[Math.floor(revenueSeries.length / 2)]?.label}</span> : null}
+                            <span>{revenueSeries[revenueSeries.length - 1]?.label}</span>
+                          </div>
+                          <p className="mt-2 text-center text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                            {copy(locale, 'Eixo X · Período', 'X axis · Period')}
+                          </p>
+                          <ul className="sr-only">
+                            {revenueSeries.map((item) => (
+                              <li key={item.key}>{item.fullLabel}: {money(item.value, locale)}</li>
+                            ))}
+                          </ul>
+                        </div>
                       </div>
-                      <div className="mt-3 flex items-center justify-between gap-2 text-[10px] text-muted-foreground sm:text-xs">
-                        <span>{revenueSeries[0]?.label}</span>
-                        {revenueSeries.length > 2 ? <span>{revenueSeries[Math.floor(revenueSeries.length / 2)]?.label}</span> : null}
-                        <span>{revenueSeries[revenueSeries.length - 1]?.label}</span>
-                      </div>
-                      <ul className="sr-only">
-                        {revenueSeries.map((item) => (
-                          <li key={item.key}>{item.fullLabel}: {money(item.value, locale)}</li>
-                        ))}
-                      </ul>
                     </div>
                   )}
                 </CardContent>
@@ -878,6 +927,12 @@ export default function AnalyticsPage() {
                   </p>
                 </CardHeader>
                 <CardContent className="space-y-5">
+                  <HorizontalAxisScale
+                    yLabel={copy(locale, 'Origem', 'Source')}
+                    xLabel={copy(locale, 'Percentagem do total', 'Share of total')}
+                    max={100}
+                    formatValue={(value) => Math.round(value) + '%'}
+                  />
                   <RevenueMix label={copy(locale, 'Serviços', 'Services')} value={data.overview.serviceRevenue} total={data.overview.revenue} locale={locale} accent="bg-primary" />
                   <RevenueMix label={copy(locale, 'Produtos', 'Products')} value={data.overview.productRevenue} total={data.overview.revenue} locale={locale} accent="bg-muted-foreground/60" />
                   <div className="border-t border-border/60 pt-3">
@@ -971,6 +1026,14 @@ export default function AnalyticsPage() {
                   </p>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  {data.topServices.length ? (
+                    <HorizontalAxisScale
+                      yLabel={copy(locale, 'Serviço', 'Service')}
+                      xLabel={copy(locale, 'Faturação (€)', 'Revenue (€)')}
+                      max={maxServiceRevenue}
+                      formatValue={(value) => formatAxisMoney(value, locale)}
+                    />
+                  ) : null}
                   {data.topServices.length ? data.topServices.map((item, index) => (
                     <div key={item.name} className="min-w-0">
                       <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
@@ -1002,6 +1065,14 @@ export default function AnalyticsPage() {
                   <p className="text-xs text-muted-foreground">{t('analyticsPage.revenueAndBookings')}</p>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  {data.professionals.length ? (
+                    <HorizontalAxisScale
+                      yLabel={copy(locale, 'Barbeiro', 'Barber')}
+                      xLabel={copy(locale, 'Faturação (€)', 'Revenue (€)')}
+                      max={maxProfessionalRevenue}
+                      formatValue={(value) => formatAxisMoney(value, locale)}
+                    />
+                  ) : null}
                   {data.professionals.length ? data.professionals.map((item, index) => (
                     <div key={item.name} className="min-w-0">
                       <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
@@ -1047,6 +1118,14 @@ export default function AnalyticsPage() {
                     </p>
                   </CardHeader>
                   <CardContent className="space-y-4">
+                    {data.paymentMethods.length ? (
+                      <HorizontalAxisScale
+                        yLabel={copy(locale, 'Método', 'Method')}
+                        xLabel={copy(locale, 'Faturação (€)', 'Revenue (€)')}
+                        max={maxPaymentRevenue}
+                        formatValue={(value) => formatAxisMoney(value, locale)}
+                      />
+                    ) : null}
                     {data.paymentMethods.length ? data.paymentMethods.map((item) => (
                       <div key={item.name} className="min-w-0">
                         <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
@@ -1069,6 +1148,12 @@ export default function AnalyticsPage() {
                       <p className="text-xs text-muted-foreground">{t('analyticsPage.knownAges')}</p>
                     </CardHeader>
                     <CardContent className="space-y-3.5">
+                      <HorizontalAxisScale
+                        yLabel={copy(locale, 'Faixa etária', 'Age group')}
+                        xLabel={copy(locale, 'Clientes', 'Customers')}
+                        max={maxAgeGroup}
+                        formatValue={(value) => formatAxisCount(value, locale)}
+                      />
                       {data.clientAgeGroups.map((item) => (
                         <div key={item.label} className="grid grid-cols-[5rem_1fr_2rem] items-center gap-2 text-xs">
                           <span className="text-muted-foreground">{ageLabel(item.label, locale)}</span>
@@ -1246,6 +1331,39 @@ function Stat({ label, value }: { label: string; value: string | number }) {
     <div className="flex items-center justify-between gap-3 border-b border-border/70 py-2.5 last:border-0">
       <span className="min-w-0 text-sm text-muted-foreground">{label}</span>
       <span className="shrink-0 font-semibold tabular-nums">{value}</span>
+    </div>
+  );
+}
+
+function HorizontalAxisScale({
+  xLabel,
+  yLabel,
+  max,
+  formatValue,
+}: {
+  xLabel: string;
+  yLabel: string;
+  max: number;
+  formatValue: (value: number) => string;
+}) {
+  return (
+    <div className="mb-3 space-y-1.5" aria-label={yLabel + ' by ' + xLabel}>
+      <div className="flex items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <span className="min-w-0">{yLabel}</span>
+        <span className="shrink-0 text-right">{xLabel}</span>
+      </div>
+      <div className="grid grid-cols-5 border-t border-border/60 pt-1 text-[10px] tabular-nums text-muted-foreground">
+        {[0, 0.25, 0.5, 0.75, 1].map((ratio, index) => (
+          <span
+            key={ratio}
+            className={cn(
+              index === 0 ? 'text-left' : index === 4 ? 'text-right' : 'text-center',
+            )}
+          >
+            {formatValue(max * ratio)}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
