@@ -64,6 +64,7 @@ export function BillingHub() {
   const { checkout: beginCheckout, loading: checkoutLoading } = useCheckout();
   const [cancelling, setCancelling] = useState(false);
   const [resuming, setResuming] = useState(false);
+  const [renewing, setRenewing] = useState(false);
   const [openingPortal, setOpeningPortal] = useState(false);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loadingInvoices, setLoadingInvoices] = useState(false);
@@ -211,6 +212,31 @@ export function BillingHub() {
       );
     }
   };
+
+  const handleEarlyRenewal = async () => {
+    try {
+      setRenewing(true);
+      const response = await fetch('/api/billing/renew', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok || typeof body.redirectUrl !== 'string') {
+        throw new Error(body.error || (locale === 'en'
+          ? 'Could not start the renewal request.'
+          : 'Não foi possível iniciar o pedido de renovação.'));
+      }
+      window.location.assign(body.redirectUrl);
+    } catch (error) {
+      setRenewing(false);
+      toast.error(error instanceof Error ? error.message : t('billingHub.checkoutFailed'));
+    }
+  };
+
+  const hasPendingRenewal =
+    manualRequest?.request_type === 'RENEWAL' &&
+    ['PENDING', 'PAYMENT_SENT'].includes(manualRequest.status);
 
   const handleOpenCustomerPortal = async () => {
     try {
@@ -398,6 +424,31 @@ export function BillingHub() {
                       PLAN_NAMES[canceledPlan],
                     )}
               </button>
+            ) : null}
+
+            {isManualSubscription &&
+            active &&
+            !isAdministrativePlan &&
+            !isCanceled &&
+            !subscription?.cancel_at_period_end &&
+            currentPeriodEnd &&
+            new Date(currentPeriodEnd).getTime() > Date.now() ? (
+              hasPendingRenewal ? (
+                <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 text-sm font-medium text-amber-200">
+                  <CalendarDays className="size-4" />
+                  {locale === 'en' ? 'Renewal request in progress' : 'Renovação em processamento'}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void handleEarlyRenewal()}
+                  disabled={renewing || loading}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-300 disabled:cursor-wait disabled:opacity-60"
+                >
+                  {renewing ? <Loader2 className="size-4 animate-spin" /> : <ArrowUpRight className="size-4" />}
+                  {locale === 'en' ? 'Renew now' : 'Renovar agora'}
+                </button>
+              )
             ) : null}
 
             {isStripeSubscription && !isAdministrativePlan && !isCanceled && (
