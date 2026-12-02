@@ -19,7 +19,7 @@ alter table public.dashboard_notifications
     'platform.announcement'
   ));
 
-grant insert on public.dashboard_notifications to service_role;
+grant select, insert on public.dashboard_notifications to service_role;
 
 comment on column public.dashboard_notifications.metadata is
   'Event-specific display metadata. billing.alert and platform.announcement may include plain-text title/description and a same-origin dashboard href.';
