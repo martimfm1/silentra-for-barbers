@@ -10,7 +10,7 @@ import { sendAppointmentCancellationEmail } from '@/lib/brevo/appointment-cancel
 import { sendCustomerAppointmentRescheduledEmail } from '@/lib/brevo/appointment-change-notifications';
 import { sendBookingReviewRequestEmail } from '@/lib/brevo/review-email';
 import { sendCustomerPortalCodeEmail } from '@/lib/brevo/customer-booking-portal';
-import { sendLoyaltyCodeEmail } from '@/lib/brevo/loyalty';
+import { sendLoyaltyCodeEmail, sendLoyaltyRedemptionEmail } from '@/lib/brevo/loyalty';
 import { sendBarbershopDeletionCodeEmail } from '@/lib/brevo/barbershop-deletion';
 import { renderMarketingEmail } from '@/lib/marketing/email-template';
 
@@ -29,6 +29,7 @@ export const EMAIL_TEST_TEMPLATES = [
   { id: 'booking.review', category: 'Marcações', label: 'Pedido de avaliação' },
   { id: 'customer.portal_code', category: 'Cliente', label: 'Código de acesso à área de cliente' },
   { id: 'loyalty.access_code', category: 'Fidelização', label: 'Código de acesso à fidelização' },
+  { id: 'loyalty.voucher', category: 'Fidelização', label: 'Voucher de recompensa' },
   { id: 'security.shop_deletion', category: 'Segurança', label: 'Código de confirmação de eliminação' },
   { id: 'auth.recovery_preview', category: 'Segurança', label: 'Pré-visualização de recuperação de palavra-passe' },
   { id: 'marketing.campaign', category: 'Marketing', label: 'Email de campanha / aniversário' },
@@ -130,6 +131,21 @@ export async function sendEmailTest(templateId: EmailTestTemplateId, to: string)
       return { success: true };
     case 'loyalty.access_code':
       await sendLoyaltyCodeEmail(to, '731924', 'Silentra Demo Barber', 'pt');
+      return { success: true };
+    case 'loyalty.voucher':
+      await sendLoyaltyRedemptionEmail({
+        email: to,
+        customerName: 'Cliente de teste',
+        barbershopName: 'Silentra Demo Barber',
+        rewardName: 'Desconto de 10% (teste)',
+        rewardDescription: 'Recompensa fictícia para testar o email.',
+        pointsCost: 100,
+        remainingPoints: 250,
+        code: 'TEST-VOUCHER',
+        qrPayload: 'silentra-test-voucher-token',
+        expiresAt: new Date(Date.now() + 60 * 60_000).toISOString(),
+        language: 'pt',
+      });
       return { success: true };
     case 'security.shop_deletion':
       await sendBarbershopDeletionCodeEmail({
