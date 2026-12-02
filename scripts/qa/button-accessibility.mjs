@@ -82,8 +82,8 @@ const sharedButton = readFileSync(
   join(root, 'components', 'ui', 'button.tsx'),
   'utf8',
 );
-const primaryVariant = sharedButton.match(/default:\\s*'([^']*)'/)?.[1] ?? '';
-if (!primaryVariant.split(/\\s+/).includes('text-zinc-950')) {
+const primaryVariant = sharedButton.match(/default:\s*'([^']*)'/)?.[1] ?? '';
+if (!primaryVariant.split(/\s+/).includes('text-zinc-950')) {
   violations.push(
     'components/ui/button.tsx: primary buttons must use an explicit dark foreground for light dashboard accent colours',
   );
