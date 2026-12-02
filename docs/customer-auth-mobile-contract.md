@@ -124,7 +124,16 @@ Este sessionToken é específico do Portal de marcações e pode ser usado nas A
 
 ## 7. Compatibilidade transitória
 
-POST /api/loyalty/request-code e POST /api/loyalty/verify-code mantêm-se temporariamente para versões antigas da app. Não uses estas rotas como login principal em novas versões. Os endpoints sensíveis deixaram de aceitar loyalty_sessions como prova de identidade. Depois de a versão mobile com Supabase Auth estar publicada e validada, removeremos o fluxo legado numa alteração separada.
+POST /api/loyalty/request-code e POST /api/loyalty/verify-code mantêm-se temporariamente para versões antigas da app.
+
+**Ponte de compatibilidade limitada:**
+- Uma cookie `silentra_loyalty_session` só pode autorizar clientes cujo email não exista em `auth.users`, `customer_account_emails`, nem esteja ligado a um perfil CRM/membro de fidelização através de `auth_user_id`.
+- Esta exceção é apenas para clientes que nunca criaram identidade Supabase Auth. O servidor verifica a condição na base de dados em cada pedido sensível; não confia no facto de o dispositivo não ter sessão Auth.
+- Se existir qualquer identidade Auth para o email atual ou histórico, a cookie antiga é recusada e o cliente tem de autenticar com Supabase Auth. Quando TOTP está ativo, é obrigatório atingir AAL2.
+- Um header `Authorization` explícito, mesmo malformado/expirado, nunca faz fallback para a cookie antiga.
+- A adesão feita através do OTP antigo continua limitada ao mesmo programa já criado pelo endpoint antigo; o endpoint Auth-backed é necessário para novas associações/alterações de identidade.
+
+Não uses as rotas OTP antigas como login principal em novas versões. Depois de a versão mobile com Supabase Auth estar publicada e validada, removemos a ponte legacy numa alteração separada.
 
 ## 8. Regras para a app
 
