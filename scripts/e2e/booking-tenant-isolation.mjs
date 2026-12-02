@@ -820,7 +820,15 @@ async function runLegacyLoyaltyBridgeE2E(browser, shop, otherShop, authIdentity)
 
   // The legacy SECURITY DEFINER function is service-role-only. A customer
   // JWT must never be able to invoke it directly and bypass the OTP endpoint.
-  const authenticatedLoyaltyClient = await createRealtimeClient(authIdentity);
+  const authenticatedLoyaltyClient = createClient(supabaseUrl, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const { error: authenticatedLoyaltySignInError } =
+    await authenticatedLoyaltyClient.auth.signInWithPassword({
+      email: authIdentity.email,
+      password: authIdentity.password,
+    });
+  assert.ifError(authenticatedLoyaltySignInError);
   const authenticatedLegacyJoinAttempt = await authenticatedLoyaltyClient.rpc(
     'join_loyalty_program',
     {
@@ -835,6 +843,7 @@ async function runLegacyLoyaltyBridgeE2E(browser, shop, otherShop, authIdentity)
         /permission denied|not allowed|could not find the function/i.test(authenticatedLegacyJoinAttempt.error.message)),
     'Authenticated customers must not execute the legacy SECURITY DEFINER enrollment RPC directly.',
   );
+  await authenticatedLoyaltyClient.auth.signOut({ scope: 'local' });
 
   // The service-role-only legacy path remains temporarily available to older
   // server endpoints, but its trigger binds verified aliases and the unique
