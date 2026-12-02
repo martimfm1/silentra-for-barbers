@@ -280,6 +280,20 @@ AS $function$
       FROM public.customer_account_emails AS verified_email
       WHERE pg_catalog.lower(pg_catalog.btrim(verified_email.email)) =
             pg_catalog.lower(pg_catalog.btrim(p_email))
+    )
+    AND NOT EXISTS (
+      SELECT 1
+      FROM public.users AS linked_profile
+      WHERE linked_profile.auth_user_id IS NOT NULL
+        AND pg_catalog.lower(pg_catalog.btrim(linked_profile.email)) =
+            pg_catalog.lower(pg_catalog.btrim(p_email))
+    )
+    AND NOT EXISTS (
+      SELECT 1
+      FROM public.loyalty_members AS linked_member
+      WHERE linked_member.auth_user_id IS NOT NULL
+        AND pg_catalog.lower(pg_catalog.btrim(linked_member.email)) =
+            pg_catalog.lower(pg_catalog.btrim(p_email))
     );
 $function$;
 
