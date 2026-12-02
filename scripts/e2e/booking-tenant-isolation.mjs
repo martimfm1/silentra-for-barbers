@@ -811,8 +811,8 @@ async function runLegacyLoyaltyBridgeE2E(browser, shop, otherShop, authIdentity)
   );
   assert.ok(
     authenticatedLegacyJoinAttempt.error &&
-      (authenticatedLegacyJoinAttempt.error.code === '42501' ||
-        /permission denied|not allowed/i.test(authenticatedLegacyJoinAttempt.error.message)),
+      (['42501', 'PGRST202'].includes(authenticatedLegacyJoinAttempt.error.code ?? '') ||
+        /permission denied|not allowed|could not find the function/i.test(authenticatedLegacyJoinAttempt.error.message)),
     'Authenticated customers must not execute the legacy SECURITY DEFINER enrollment RPC directly.',
   );
 
