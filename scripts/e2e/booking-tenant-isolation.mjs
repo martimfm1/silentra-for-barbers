@@ -40,28 +40,33 @@ function report(label) {
 }
 
 async function api(page, method, path, body, extraHeaders = {}) {
-  const response = await page.context().request.fetch(
-    new URL(path, baseUrl).toString(),
-    {
-      method,
-      headers: {
-        Origin: baseUrl,
-        Referer: baseUrl + '/',
-        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
-        ...extraHeaders,
-      },
-      data: body === undefined ? undefined : body,
-      failOnStatusCode: false,
-    },
-  );
-  const text = await response.text();
-  let data = null;
-  try {
-    data = text ? JSON.parse(text) : null;
-  } catch {
-    data = { raw: text.slice(0, 400) };
+  const expectedOrigin = new URL(baseUrl).origin;
+  const currentOrigin = new URL(page.url()).origin;
+  if (currentOrigin !== expectedOrigin) {
+    await page.goto(baseUrl + '/', { waitUntil: 'domcontentloaded' });
   }
-  return { status: response.status(), data };
+
+  return page.evaluate(async (input) => {
+    const url = new URL(input.path, input.baseUrl).toString();
+    const response = await fetch(url, {
+      method: input.method,
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: {
+        ...(input.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...input.extraHeaders,
+      },
+      body: input.body === undefined ? undefined : JSON.stringify(input.body),
+    });
+    const text = await response.text();
+    let data = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      data = { raw: text.slice(0, 400) };
+    }
+    return { status: response.status, data };
+  }, { method, path, body, extraHeaders, baseUrl });
 }
 
 function assertStatus(response, expected, label) {
