@@ -265,6 +265,35 @@ for (const check of checks) {
   }
 }
 
+const loyaltyMemberAuthMigration = fs.readFileSync(
+  path.join(migrationDirectory, '20261202170000_loyalty_members_auth_identity.sql'),
+  'utf8',
+);
+for (const marker of [
+  'ADD COLUMN IF NOT EXISTS auth_user_id uuid',
+  'REFERENCES auth.users(id)',
+  'FROM public.customer_account_emails',
+  'member.auth_user_id IS NULL',
+]) {
+  if (!loyaltyMemberAuthMigration.includes(marker)) {
+    failures.push(`20261202170000_loyalty_members_auth_identity.sql: missing ${marker}`);
+  }
+}
+
+// Legacy sessions may remain temporarily for old app versions, but none of
+// the sensitive web APIs may accept them as proof of identity.
+for (const file of [
+  'app/api/loyalty/me/route.ts',
+  'app/api/loyalty/leave/route.ts',
+  'app/api/loyalty/redeem/route.ts',
+  'app/api/loyalty/redemption/recover/route.ts',
+]) {
+  const source = fs.readFileSync(path.join(root, file), 'utf8');
+  if (/getLoyaltySession|loyalty_sessions/.test(source)) {
+    failures.push(`${file}: protected loyalty route still trusts legacy loyalty sessions`);
+  }
+}
+
 if (!migrationName) {
   failures.push('Missing fix_loyalty_redemption_api migration');
 } else {
