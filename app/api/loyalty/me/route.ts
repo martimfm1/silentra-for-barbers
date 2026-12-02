@@ -45,7 +45,10 @@ async function GET__unobserved(request: Request) {
     });
 
     const identity = await resolveLoyaltyAuth(request, tenant.barbershopId);
-    if (identity.status !== 'authenticated') {
+    if (
+      identity.status !== 'authenticated' &&
+      identity.status !== 'legacy_authenticated'
+    ) {
       if (identity.status === 'unauthenticated') {
         return NextResponse.json(
           { authenticated: false },
@@ -62,6 +65,8 @@ async function GET__unobserved(request: Request) {
     const admin = identity.admin;
     const member =
       identity.member?.status === 'active' ? identity.member : null;
+    const customerEmail =
+      identity.status === 'authenticated' ? identity.auth.email : identity.email;
 
     if (member) {
       const { error: expiryError } = await admin.rpc('expire_loyalty_redemptions');
@@ -130,7 +135,7 @@ async function GET__unobserved(request: Request) {
       {
         authenticated: true,
         needsEnrollment: !member,
-        email: identity.auth.email,
+        email: customerEmail,
         member,
         rewards,
         redemptions,
