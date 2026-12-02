@@ -50,6 +50,22 @@ assert.ok(profileRoute.includes('.slice(0, 80)'));
 assert.ok(drawer.includes('customerSuggestion.customerName'));
 assert.ok(drawer.includes('profileSuggestionCustomer'));
 assert.ok(drawer.includes('profileSuggestionNameUnavailable'));
+
+assert.match(
+  drawer,
+  /<Dialog[\\s\\S]*?open=\\{Boolean\\(customerSuggestion\\)[\\s\\S]*?customerProfileConfirming/,
+);
+assert.ok(drawer.includes('<DialogContent'));
+assert.ok(drawer.includes('<DialogTitle'));
+assert.ok(drawer.includes('<DialogDescription'));
+assert.ok(drawer.includes('showCloseButton={!customerProfileConfirming}'));
+assert.ok(drawer.includes('setCustomerProfileConfirming(true)'));
+assert.ok(drawer.includes('setCustomerProfileConfirming(false)'));
+assert.doesNotMatch(
+  drawer,
+  /customerState === 'suggestion' && customerSuggestion && \\(\\s*<div className="space-y-3"/,
+  'The customer identity suggestion must not render inside the booking drawer.',
+);
 assert.ok(drawer.includes("setName((current) => current.trim() || profile.name?.trim() || '')"));
 assert.match(
   bookingService,
