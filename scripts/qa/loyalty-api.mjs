@@ -97,8 +97,9 @@ const checks = [
   {
     file: 'app/api/loyalty/me/route.ts',
     markers: [
-      'clearLoyaltyCookie()',
+      'resolveLoyaltyAuth(request, tenant.barbershopId)',
       '{ authenticated: false }',
+      'needsEnrollment',
       "from('loyalty_member_transactions')",
       'transactionsError',
     ],
@@ -127,6 +128,10 @@ const checks = [
     file: 'app/barbershops/[slug]/loyalty/loyalty-store.tsx',
     markers: [
       'transactions',
+      '/api/customer-portal/request-code',
+      '/api/customer-portal/verify-code',
+      '/api/loyalty/join',
+      'data.mfaRequired',
       'O teu progresso',
       'Movimentos de pontos',
       'aria-valuenow={progress}',
@@ -136,7 +141,7 @@ const checks = [
     file: 'app/api/loyalty/redeem/route.ts',
     markers: [
       "allowedKeys: ['slug', 'rewardId']",
-      'getLoyaltySession(tenant.barbershopId)',
+      'resolveLoyaltyAuth(request, tenant.barbershopId)',
       'encryptRedemptionSecret(token)',
       "admin.rpc('expire_loyalty_redemptions')",
       'LOYALTY_REDEEM_EXPIRY_ERROR',
@@ -166,6 +171,37 @@ const checks = [
       'rewardError',
       'settingsError',
       'decryptRedemptionSecret',
+      'resolveLoyaltyAuth(request, tenant.barbershopId)',
+      'identity.member.id',
+    ],
+  },
+  {
+    file: 'lib/loyalty/auth.ts',
+    markers: [
+      'getCustomerAuthContext(request)',
+      "auth.nextLevel === 'aal2' && auth.currentLevel !== 'aal2'",
+      'linkCustomerAuthIdentity(auth.userId, auth.email)',
+      "from('customer_account_emails')",
+      ".is('auth_user_id', null)",
+      "from('loyalty_members')",
+      'LOYALTY_IDENTITY_CONFLICT',
+    ],
+  },
+  {
+    file: 'app/api/loyalty/join/route.ts',
+    markers: [
+      'assertSameOrigin(request)',
+      'resolveLoyaltyAuth(request, tenant.barbershopId)',
+      "admin.rpc('join_loyalty_program'",
+      'auth_user_id: identity.auth.userId',
+    ],
+  },
+  {
+    file: 'app/api/loyalty/leave/route.ts',
+    markers: [
+      'assertSameOrigin(request)',
+      'resolveLoyaltyAuth(request, tenant.barbershopId)',
+      "admin.rpc('leave_loyalty_program'",
     ],
   },
   {
