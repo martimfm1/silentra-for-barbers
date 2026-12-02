@@ -266,7 +266,7 @@ for (const check of checks) {
 }
 
 const loyaltyMemberAuthMigration = fs.readFileSync(
-  path.join(migrationDirectory, '20261202170000_loyalty_members_auth_identity.sql'),
+  path.join(migrationDirectory, '20261129235500_customer_loyalty_auth_identity.sql'),
   'utf8',
 );
 for (const marker of [
@@ -274,9 +274,13 @@ for (const marker of [
   'REFERENCES auth.users(id)',
   'FROM public.customer_account_emails',
   'member.auth_user_id IS NULL',
+  'loyalty_members_one_active_auth_user_uidx',
+  'join_loyalty_program_for_auth_user',
+  'pg_advisory_xact_lock',
+  'LOYALTY_EMAIL_NOT_VERIFIED',
 ]) {
   if (!loyaltyMemberAuthMigration.includes(marker)) {
-    failures.push(`20261202170000_loyalty_members_auth_identity.sql: missing ${marker}`);
+    failures.push(`20261129235500_customer_loyalty_auth_identity.sql: missing ${marker}`);
   }
 }
 
