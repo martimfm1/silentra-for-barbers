@@ -231,6 +231,26 @@ const checks = [
       "name === 'LOYALTY_REDEMPTION_SECRET'",
     ],
   },
+  {
+    file: 'app/api/loyalty/me/route.ts',
+    markers: ["identity.status !== 'legacy_authenticated'", 'customerEmail'],
+  },
+  {
+    file: 'app/api/loyalty/join/route.ts',
+    markers: ["identity.status === 'legacy_authenticated'", 'alreadyEnrolled: identity.member.status'],
+  },
+  {
+    file: 'app/api/loyalty/leave/route.ts',
+    markers: ["identity.status !== 'legacy_authenticated'"],
+  },
+  {
+    file: 'app/api/loyalty/redeem/route.ts',
+    markers: ["identity.status !== 'legacy_authenticated'"],
+  },
+  {
+    file: 'app/api/loyalty/redemption/recover/route.ts',
+    markers: ["identity.status !== 'legacy_authenticated'"],
+  },
 ];
 
 const failures = [];
@@ -289,6 +309,8 @@ for (const marker of [
   'get_legacy_loyalty_member',
   'member.auth_user_id IS NULL',
   'auth.users AS auth_user',
+  'public.users AS linked_profile',
+  'public.loyalty_members AS linked_member',
   'lower(pg_catalog.btrim(member.email))',
   'private.attach_loyalty_member_auth_identity',
   'loyalty_members_attach_auth_identity',
