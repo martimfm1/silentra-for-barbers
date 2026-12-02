@@ -660,6 +660,7 @@ export class ManualPaymentService {
       promotionCode: requestRow.promotion_code,
       currency: requestRow.currency,
       requestId: requestRow.id,
+      requestType: requestRow.request_type,
       createdAt: requestRow.created_at,
       adminUrl: adminPath,
     });
@@ -761,7 +762,9 @@ export class ManualPaymentService {
       promotionCode: row.promotion_code,
       currency: row.currency,
       requestId: row.id,
+      requestType: row.request_type,
       paymentLink: link,
+      dashboardUrl: new URL('/dashboard/billing', getBillingEmailBaseUrl()).toString(),
     });
 
     const emailResult = await sendEmail(
@@ -982,6 +985,7 @@ export class ManualPaymentService {
               price: Number(confirmation.price),
               currency: confirmation.currency,
               requestId: confirmation.request_id,
+              requestType: confirmation.request_type,
               startedAt: confirmation.started_at,
               expiresAt: confirmation.expires_at,
               dashboardUrl: new URL(
