@@ -600,7 +600,7 @@ for (const field of ['email', 'phone', 'name']) {
 assert.ok(
   historicalAppointmentDialog.includes('<AlertDialog') &&
     historicalAppointmentDialog.includes('continueWithoutMatchingClient') &&
-    historicalAppointmentDialog.includes('useExistingClient'),
+    historicalAppointmentDialog.includes('selectMatchedClient'),
   'Matching customer profiles must require confirmation before they are linked.',
 );
 assert.ok(
