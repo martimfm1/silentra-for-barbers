@@ -452,6 +452,8 @@ const requestValidationChecks = [
       'is_legacy_loyalty_identity_available',
       'get_legacy_loyalty_member',
       'auth.users AS auth_user',
+      'public.users AS linked_profile',
+      'public.loyalty_members AS linked_member',
       'member.auth_user_id IS NULL',
     ],
     label: 'Loyalty membership migration enforces unique Auth identity enrollment and legacy identity linking',
