@@ -1035,6 +1035,8 @@ async function main() {
     const realtimeOwnerA = await createRealtimeClient(ownerA);
     const realtimeOwnerATab2 = await createRealtimeClient(ownerA);
     const realtimeOwnerB = await createRealtimeClient(ownerB);
+    const realtimeStaffA = await createRealtimeClient(staffLink);
+    const realtimeStaffB = await createRealtimeClient(staffTenantB);
     const realtimeCustomer = await createRealtimeClient(portalCustomer);
     const realtimeAnonymous = await createRealtimeClient();
 
@@ -1055,6 +1057,30 @@ async function main() {
       'barbershop:' + shopB.id + ':appointments',
       'appointment.changed',
       'Tenant B owner appointments',
+    );
+    const staffAAppointmentEvents = subscribePrivateBroadcast(
+      realtimeStaffA,
+      'barbershop:' + shopA.id + ':appointments',
+      'appointment.changed',
+      'Tenant A barber with agenda permission',
+    );
+    const staffAAttemptTenantB = subscribePrivateBroadcast(
+      realtimeStaffA,
+      'barbershop:' + shopB.id + ':appointments',
+      'appointment.changed',
+      'Tenant A barber must not join Tenant B',
+    );
+    const staffBAppointmentEvents = subscribePrivateBroadcast(
+      realtimeStaffB,
+      'barbershop:' + shopB.id + ':appointments',
+      'appointment.changed',
+      'Tenant B barber with agenda permission',
+    );
+    const staffBAttemptTenantA = subscribePrivateBroadcast(
+      realtimeStaffB,
+      'barbershop:' + shopA.id + ':appointments',
+      'appointment.changed',
+      'Tenant B barber must not join Tenant A',
     );
     const customerAppointmentEvents = subscribePrivateBroadcast(
       realtimeCustomer,
@@ -1078,9 +1104,32 @@ async function main() {
       waitForRealtimeStatus(ownerAAppointmentEvents, 'SUBSCRIBED', 'Tenant A owner channel'),
       waitForRealtimeStatus(ownerASecondTabEvents, 'SUBSCRIBED', 'Tenant A second tab channel'),
       waitForRealtimeStatus(ownerBAppointmentEvents, 'SUBSCRIBED', 'Tenant B owner channel'),
+      waitForRealtimeStatus(staffAAppointmentEvents, 'SUBSCRIBED', 'Tenant A barber agenda permission'),
+      waitForRealtimeStatus(staffBAppointmentEvents, 'SUBSCRIBED', 'Tenant B barber agenda permission'),
       waitForRealtimeStatus(anonymousAvailabilityA, 'SUBSCRIBED', 'Anonymous Tenant A availability'),
       waitForRealtimeStatus(anonymousAvailabilityB, 'SUBSCRIBED', 'Anonymous Tenant B availability'),
     ]);
+    const [staffACrossTenantStatus, staffBCrossTenantStatus] = await Promise.all([
+      Promise.race([
+        staffAAttemptTenantB.ready,
+        wait(5_000).then(() => 'NO_SUBSCRIPTION'),
+      ]),
+      Promise.race([
+        staffBAttemptTenantA.ready,
+        wait(5_000).then(() => 'NO_SUBSCRIPTION'),
+      ]),
+    ]);
+    assert.notEqual(
+      staffACrossTenantStatus,
+      'SUBSCRIBED',
+      'Tenant A barber must not join Tenant B appointment channel.',
+    );
+    assert.notEqual(
+      staffBCrossTenantStatus,
+      'SUBSCRIBED',
+      'Tenant B barber must not join Tenant A appointment channel.',
+    );
+
     const customerJoinStatus = await Promise.race([
       customerAppointmentEvents.ready,
       wait(5_000).then(() => 'NO_SUBSCRIPTION'),
@@ -1095,11 +1144,14 @@ async function main() {
     await Promise.all([
       waitForRealtimeEvent(ownerAAppointmentEvents, 1, 'Tenant A owner appointment broadcast'),
       waitForRealtimeEvent(ownerASecondTabEvents, 1, 'Tenant A second-tab appointment broadcast'),
+      waitForRealtimeEvent(staffAAppointmentEvents, 1, 'Tenant A barber appointment broadcast'),
       waitForRealtimeEvent(anonymousAvailabilityA, 1, 'Anonymous Tenant A availability broadcast'),
     ]);
     assert.equal(ownerAAppointmentEvents.events[0].appointmentId, bookingA.booking.id);
     assert.equal(ownerAAppointmentEvents.events[0].operation, 'INSERT');
     assert.equal(ownerASecondTabEvents.events[0].appointmentId, bookingA.booking.id);
+    assert.equal(staffAAppointmentEvents.events[0].appointmentId, bookingA.booking.id);
+    assert.equal(staffAAppointmentEvents.events[0].operation, 'INSERT');
     console.log('E2E_PUBLIC_AVAILABILITY_PAYLOAD_A ' + JSON.stringify(anonymousAvailabilityA.events[0]));
     assert.deepEqual(
       Object.keys(anonymousAvailabilityA.events[0]).sort(),
@@ -1119,16 +1171,19 @@ async function main() {
       'Anonymous availability must never expose booking or customer information.',
     );
     await waitForRealtimeSilence(
-      [ownerBAppointmentEvents, anonymousAvailabilityB, customerAppointmentEvents],
-      'Tenant A booking must not reach Tenant B or customer channels',
+      [ownerBAppointmentEvents, staffBAppointmentEvents, anonymousAvailabilityB, customerAppointmentEvents],
+      'Tenant A booking must not reach Tenant B staff/owner or customer channels',
     );
 
     const bookingB = await createPublicBooking(pageB, shopB, date, '10:00', 'b-main', false);
     await Promise.all([
       waitForRealtimeEvent(ownerBAppointmentEvents, 1, 'Tenant B owner appointment broadcast'),
+      waitForRealtimeEvent(staffBAppointmentEvents, 1, 'Tenant B barber appointment broadcast'),
       waitForRealtimeEvent(anonymousAvailabilityB, 1, 'Anonymous Tenant B availability broadcast'),
     ]);
     assert.equal(ownerBAppointmentEvents.events[0].appointmentId, bookingB.booking.id);
+    assert.equal(staffBAppointmentEvents.events[0].appointmentId, bookingB.booking.id);
+    assert.equal(staffBAppointmentEvents.events[0].operation, 'INSERT');
     console.log('E2E_PUBLIC_AVAILABILITY_PAYLOAD_B ' + JSON.stringify(anonymousAvailabilityB.events[0]));
     assert.deepEqual(
       Object.keys(anonymousAvailabilityB.events[0]).sort(),
@@ -1148,8 +1203,8 @@ async function main() {
       'Anonymous availability must never expose booking or customer information.',
     );
     await waitForRealtimeSilence(
-      [ownerAAppointmentEvents, ownerASecondTabEvents, anonymousAvailabilityA, customerAppointmentEvents],
-      'Tenant B booking must not reach Tenant A or customer channels',
+      [ownerAAppointmentEvents, ownerASecondTabEvents, staffAAppointmentEvents, anonymousAvailabilityA, customerAppointmentEvents],
+      'Tenant B booking must not reach Tenant A staff/owner or customer channels',
     );
 
     // Simulate a tab disconnect/reconnect: dispose its old channel, subscribe
@@ -1172,7 +1227,7 @@ async function main() {
     assert.equal(ownerAAppointmentEvents.events[1].appointmentId, reconnectBooking.booking.id);
     assert.equal(customerAppointmentEvents.events.length, 0);
     await waitForRealtimeSilence(
-      [ownerBAppointmentEvents, anonymousAvailabilityB],
+      [ownerBAppointmentEvents, staffBAppointmentEvents, anonymousAvailabilityB],
       'Reconnected Tenant A event must remain tenant-scoped',
     );
     report('Supabase Realtime private tenant isolation, public minimal payloads, customer denial, two tabs and resubscribe passed.');
