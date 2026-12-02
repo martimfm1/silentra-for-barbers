@@ -101,13 +101,14 @@ async function waitForRealtimeEvent(subscription, expectedCount, label) {
 }
 
 async function waitForRealtimeSilence(subscriptions, label) {
+  const expectedCounts = subscriptions.map((subscription) => subscription.events.length);
   await wait(750);
-  for (const subscription of subscriptions) {
+  for (const [index, subscription] of subscriptions.entries()) {
     assert.equal(
       subscription.events.length,
-      0,
-      label + ': unexpected event in ' + subscription.label +
-        ' (' + subscription.events.length + ' received).',
+      expectedCounts[index],
+      label + ': received an unexpected additional event in ' + subscription.label +
+        ' (expected ' + expectedCounts[index] + ', received ' + subscription.events.length + ').',
     );
   }
 }
@@ -938,38 +939,39 @@ async function main() {
     );
 
     const bookingA = await createPublicBooking(pageA, shopA, date, '10:00', 'a-main', false);
-    const bookingB = await createPublicBooking(pageB, shopB, date, '10:00', 'b-main', false);
     await Promise.all([
       waitForRealtimeEvent(ownerAAppointmentEvents, 1, 'Tenant A owner appointment broadcast'),
       waitForRealtimeEvent(ownerASecondTabEvents, 1, 'Tenant A second-tab appointment broadcast'),
       waitForRealtimeEvent(anonymousAvailabilityA, 1, 'Anonymous Tenant A availability broadcast'),
-      waitForRealtimeEvent(ownerBAppointmentEvents, 1, 'Tenant B owner appointment broadcast'),
-      waitForRealtimeEvent(anonymousAvailabilityB, 1, 'Anonymous Tenant B availability broadcast'),
     ]);
-
     assert.equal(ownerAAppointmentEvents.events[0].appointmentId, bookingA.booking.id);
     assert.equal(ownerAAppointmentEvents.events[0].operation, 'INSERT');
     assert.equal(ownerASecondTabEvents.events[0].appointmentId, bookingA.booking.id);
-    assert.equal(ownerBAppointmentEvents.events[0].appointmentId, bookingB.booking.id);
     assert.equal(
       Object.keys(anonymousAvailabilityA.events[0]).sort().join(','),
       'changedAt',
       'Anonymous availability events must contain only an invalidation timestamp.',
     );
+    await waitForRealtimeSilence(
+      [ownerBAppointmentEvents, anonymousAvailabilityB, customerAppointmentEvents],
+      'Tenant A booking must not reach Tenant B or customer channels',
+    );
+
+    const bookingB = await createPublicBooking(pageB, shopB, date, '10:00', 'b-main', false);
+    await Promise.all([
+      waitForRealtimeEvent(ownerBAppointmentEvents, 1, 'Tenant B owner appointment broadcast'),
+      waitForRealtimeEvent(anonymousAvailabilityB, 1, 'Anonymous Tenant B availability broadcast'),
+    ]);
+    assert.equal(ownerBAppointmentEvents.events[0].appointmentId, bookingB.booking.id);
     assert.equal(
       Object.keys(anonymousAvailabilityB.events[0]).sort().join(','),
       'changedAt',
       'Anonymous availability events must contain only an invalidation timestamp.',
     );
     await waitForRealtimeSilence(
-      [ownerAAppointmentEvents, ownerASecondTabEvents, anonymousAvailabilityA],
-      'Tenant B booking must not reach Tenant A channels',
+      [ownerAAppointmentEvents, ownerASecondTabEvents, anonymousAvailabilityA, customerAppointmentEvents],
+      'Tenant B booking must not reach Tenant A or customer channels',
     );
-    await waitForRealtimeSilence(
-      [ownerBAppointmentEvents, anonymousAvailabilityB],
-      'Tenant A booking must not reach Tenant B channels',
-    );
-    assert.equal(customerAppointmentEvents.events.length, 0);
 
     // Simulate a tab disconnect/reconnect: dispose its old channel, subscribe
     // again, and verify that the next committed database event is received.
