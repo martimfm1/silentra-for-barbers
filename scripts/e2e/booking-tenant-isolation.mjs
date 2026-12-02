@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { chromium } from 'playwright';
 
@@ -732,7 +732,51 @@ async function runLegacyLoyaltyBridgeE2E(browser, shop, authIdentity) {
     'An explicit malformed Authorization header must prevent fallback to cookie auth.',
   );
 
-  report('Legacy loyalty cookie remains available only to customers without any Supabase Auth identity; Auth accounts and malformed Bearer downgrade attempts are denied.');
+  // A migrated Auth identity must not be able to exchange a valid legacy OTP
+  // for a new membership/session. Seed the hashed OTP directly to keep this
+  // test fully local and avoid an external email provider.
+  const legacyOtp = '246810';
+  const legacyOtpHash = createHmac('sha256', rateLimitSecret)
+    .update(legacyOtp)
+    .digest('hex');
+  const { error: otpSeedError } = await admin.from('loyalty_verifications').insert({
+    barbershop_id: shop.id,
+    email: authIdentity.email,
+    code_hash: legacyOtpHash,
+    expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+  });
+  assert.ifError(otpSeedError);
+
+  const { count: sessionsBeforeOtp } = await admin
+    .from('loyalty_sessions')
+    .select('id', { count: 'exact', head: true })
+    .eq('email', authIdentity.email);
+  const legacyOtpResponse = assertStatus(
+    await api(migratedPage, 'POST', '/api/loyalty/verify-code', {
+      slug: shop.slug,
+      email: authIdentity.email,
+      code: legacyOtp,
+      name: 'Migrated Auth customer',
+    }),
+    403,
+    'A valid legacy OTP must not create a session for an Auth identity',
+  );
+  assert.equal(legacyOtpResponse.code, 'CUSTOMER_AUTH_REQUIRED');
+  const { count: sessionsAfterOtp } = await admin
+    .from('loyalty_sessions')
+    .select('id', { count: 'exact', head: true })
+    .eq('email', authIdentity.email);
+  assert.equal(sessionsAfterOtp, sessionsBeforeOtp, 'Legacy OTP must not create an additional loyalty session.');
+  const { data: migratedMembers, error: migratedMembersError } = await admin
+    .from('loyalty_members')
+    .select('id')
+    .eq('barbershop_id', shop.id)
+    .eq('email', authIdentity.email);
+  assert.ifError(migratedMembersError);
+  assert.equal(migratedMembers?.length ?? 0, 0, 'Legacy OTP must not create a duplicate loyalty member for an Auth identity.');
+
+  report('Legacy loyalty cookies and OTP remain limited to customers without Auth; migrated Auth identities receive CUSTOMER_AUTH_REQUIRED and cannot create legacy sessions/members.');
+
 }
 
 async function main() {
