@@ -127,6 +127,7 @@ Este sessionToken é específico do Portal de marcações e pode ser usado nas A
 POST /api/loyalty/request-code e POST /api/loyalty/verify-code mantêm-se temporariamente para versões antigas da app.
 
 **Ponte de compatibilidade limitada:**
+- O endpoint `/api/loyalty/verify-code` só consulta se o email já pertence a Auth depois de consumir um OTP válido, para não permitir enumeração. Para emails migrados devolve HTTP 403 `CUSTOMER_AUTH_REQUIRED` e não cria uma adesão nem sessão legacy.
 - Uma cookie `silentra_loyalty_session` só pode autorizar clientes cujo email não exista em `auth.users`, `customer_account_emails`, nem esteja ligado a um perfil CRM/membro de fidelização através de `auth_user_id`.
 - Esta exceção é apenas para clientes que nunca criaram identidade Supabase Auth. O servidor verifica a condição na base de dados em cada pedido sensível; não confia no facto de o dispositivo não ter sessão Auth.
 - Se existir qualquer identidade Auth para o email atual ou histórico, a cookie antiga é recusada e o cliente tem de autenticar com Supabase Auth. Quando TOTP está ativo, é obrigatório atingir AAL2.
