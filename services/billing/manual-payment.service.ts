@@ -1095,6 +1095,31 @@ export class ManualPaymentService {
       .eq('id', row.user_id)
       .maybeSingle();
 
+    if (customer) {
+      const { error: dashboardNotificationError } = await admin
+        .from('dashboard_notifications')
+        .insert({
+          barbershop_id: row.barbershop_id,
+          recipient_user_id: customer.id,
+          type: 'billing.alert',
+          metadata: {
+            title: 'Pedido de pagamento não aprovado',
+            description: reason?.trim()
+              ? `O pedido de subscrição foi rejeitado. Nota da equipa: ${reason.trim().slice(0, 400)}`
+              : 'O pedido de subscrição foi rejeitado. Consulta a área de faturação para veres os próximos passos.',
+            href: '/dashboard/billing',
+            category: 'rejected',
+            requestId: row.id,
+          },
+        });
+      if (dashboardNotificationError) {
+        console.error('[MANUAL_PAYMENT_REJECTION_DASHBOARD_NOTIFICATION_FAILED]', {
+          requestId: row.id,
+          code: dashboardNotificationError.code ?? null,
+        });
+      }
+    }
+
     if (customer?.email) {
       const template = customerPaymentRejectedEmail({
         customerName: customer.name_complete,
