@@ -11,6 +11,9 @@ const hardeningMigration = read(
 const billingAndAnnouncementsMigration = read(
   'supabase/migrations/20261202100000_dashboard_billing_and_announcements.sql',
 );
+const platformAnnouncementRlsMigration = read(
+  'supabase/migrations/20261202113000_allow_platform_announcement_notification_reads.sql',
+);
 const provider = read(
   'app/dashboard/_components/DashboardNotificationsProvider.tsx',
 );
@@ -30,6 +33,9 @@ assert.match(billingAndAnnouncementsMigration, /dashboard_notifications_type_che
 assert.match(billingAndAnnouncementsMigration, /'billing[.]alert'/i);
 assert.match(billingAndAnnouncementsMigration, /'platform[.]announcement'/i);
 assert.match(billingAndAnnouncementsMigration, /grant select, insert on public[.]dashboard_notifications to service_role/i);
+assert.match(platformAnnouncementRlsMigration, /when p_type = 'platform[.]announcement' then true/i);
+assert.match(platformAnnouncementRlsMigration, /when p_type = 'billing[.]alert' then[\\s\\S]*?array\\['billing'\\]::text\\[\\]/i);
+assert.match(platformAnnouncementRlsMigration, /grant execute on function private[.]can_read_dashboard_notification\\(uuid, text\\)\\s+to authenticated/i);
 assert.match(provider, /'billing[.]alert'/);
 assert.match(provider, /'platform[.]announcement'/);
 assert.match(page, /'billing[.]alert'/);
