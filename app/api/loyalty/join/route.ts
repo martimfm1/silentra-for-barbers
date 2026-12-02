@@ -93,8 +93,9 @@ async function POST__unobserved(request: Request) {
     // points and transaction history after a verified email change.
     const enrollmentEmail = identity.member?.email ?? identity.auth.email;
     const { data: joined, error: joinError } = await identity.admin.rpc(
-      'join_loyalty_program',
+      'join_loyalty_program_for_auth_user',
       {
+        p_auth_user_id: identity.auth.userId,
         p_barbershop_id: tenant.barbershopId,
         p_email: enrollmentEmail,
         p_name: identity.member?.name ?? null,
@@ -103,13 +104,20 @@ async function POST__unobserved(request: Request) {
     if (joinError) {
       const mapped: Record<string, { message: string; status: number }> = {
         LOYALTY_ALREADY_ENROLLED: {
-          message:
-            'Já tens uma adesão ativa noutro programa de fidelização.',
+          message: 'Já tens uma adesão ativa noutro programa de fidelização.',
           status: 409,
         },
         LOYALTY_PROGRAM_UNAVAILABLE: {
           message: 'O programa de fidelização está temporariamente indisponível.',
           status: 409,
+        },
+        LOYALTY_IDENTITY_CONFLICT: {
+          message: 'Não foi possível associar este histórico à tua conta com segurança. Contacta a barbearia.',
+          status: 409,
+        },
+        LOYALTY_EMAIL_NOT_VERIFIED: {
+          message: 'Confirma o teu email antes de aderir à fidelização.',
+          status: 403,
         },
       };
       const failure = mapped[joinError.message];
@@ -126,20 +134,12 @@ async function POST__unobserved(request: Request) {
     }
 
     const joinedMember = Array.isArray(joined) ? joined[0] : joined;
-    if (!joinedMember?.id) {
+    if (!joinedMember?.id || joinedMember.auth_user_id !== identity.auth.userId) {
       return NextResponse.json(
-        { success: false, error: 'Não foi possível confirmar a adesão.' },
-        { status: 503, headers: { 'Cache-Control': 'no-store' } },
+        { success: false, error: 'Não foi possível confirmar a identidade da adesão.' },
+        { status: 409, headers: { 'Cache-Control': 'no-store' } },
       );
     }
-
-    const { error: linkError } = await identity.admin
-      .from('loyalty_members')
-      .update({ auth_user_id: identity.auth.userId })
-      .eq('id', joinedMember.id)
-      .eq('barbershop_id', tenant.barbershopId)
-      .is('auth_user_id', null);
-    if (linkError) throw linkError;
 
     return NextResponse.json(
       { success: true, alreadyEnrolled: false },
