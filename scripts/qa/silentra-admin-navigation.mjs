@@ -25,6 +25,7 @@ for (const route of [
   "'shops'",
   "'plans'",
   "'subscriptions'",
+  "'renewals'",
   "'payments'",
   "'payment_requests'",
   "'support'",
