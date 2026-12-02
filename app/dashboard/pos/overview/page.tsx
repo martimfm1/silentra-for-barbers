@@ -403,6 +403,17 @@ export default function SalesOverviewPage() {
                 </p>
               ) : (
                 <div className="space-y-3">
+                  <div className="mb-3 space-y-1.5" aria-label={locale === 'en' ? 'Items by revenue share' : 'Artigos por percentagem da faturação'}>
+                    <div className="flex items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      <span>{locale === 'en' ? 'Y axis · Item' : 'Eixo Y · Artigo'}</span>
+                      <span>{locale === 'en' ? 'X axis · Revenue share' : 'Eixo X · Percentagem da faturação'}</span>
+                    </div>
+                    <div className="grid grid-cols-5 border-t border-border/60 pt-1 text-[10px] tabular-nums text-muted-foreground">
+                      {['0%', '25%', '50%', '75%', '100%'].map((tick, index) => (
+                        <span key={tick} className={index === 0 ? 'text-left' : index === 4 ? 'text-right' : 'text-center'}>{tick}</span>
+                      ))}
+                    </div>
+                  </div>
                   {topItems.map((item, index) => {
                     const share =
                       revenue > 0
