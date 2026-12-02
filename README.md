@@ -1,357 +1,407 @@
+<div align="center">
+
 # Silentra for Barbers
 
-> SaaS multi-tenant da Silentra para gestão, agendamento e operações de barbearias, com experiência pública de booking e backoffice completo para equipas.
+### A barbearia inteira. Num só lugar.
 
-**Produção:** https://barbers.silentra.me
+**Agenda, marcações online, clientes e ferramentas de crescimento — numa plataforma criada para simplificar o dia a dia das barbearias.**
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.3.8-black?logo=next.js)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)](https://www.typescriptlang.org/)
-[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?logo=supabase)](https://supabase.com/)
-[![Stripe](https://img.shields.io/badge/Stripe-Billing-635BFF?logo=stripe)](https://stripe.com/)
-[![Vercel](https://img.shields.io/badge/Vercel-Deployment-black?logo=vercel)](https://vercel.com/)
-[![pnpm](https://img.shields.io/badge/pnpm-12.10.1-F69220?logo=pnpm)](https://pnpm.io/)
+[**Visitar a Silentra**](https://barbers.silentra.me/) · [Ver funcionalidades](https://barbers.silentra.me/software-gestao-barbearia) · [Comparar planos](https://barbers.silentra.me/plans)
 
-## O que é
+[Website](https://barbers.silentra.me/) · [Planos](https://barbers.silentra.me/plans) · [Encontrar barbearias](https://barbers.silentra.me/barbershops) · [Estado da plataforma](https://barbers.silentra.me/status)
 
-O **Silentra for Barbers** é uma plataforma SaaS multi-tenant para digitalizar a operação de uma barbearia.
+</div>
 
-A experiência está dividida em duas superfícies:
+---
 
-- **Pública:** marketplace, páginas de barbearias, serviços, disponibilidade e booking.
-- **Privada:** dashboard, agenda, clientes, equipa, marketing, mensagens, configurações e billing.
+## O que é a Silentra for Barbers?
 
-Regras de negócio, autorização, isolamento de tenants e entitlements são decididos no servidor. A UI não é uma fronteira de segurança.
+A **Silentra for Barbers** é uma plataforma de gestão e agendamento online desenvolvida para barbearias. Junta a experiência de marcação dos clientes às ferramentas que o proprietário e a equipa precisam para organizar a operação, acompanhar o negócio e incentivar os clientes a regressar.
+
+Em vez de gerir horários através de mensagens, apontamentos e ferramentas separadas, a barbearia passa a ter um espaço central para gerir:
+
+- Marcações, disponibilidade e agenda.
+- Serviços, profissionais e horários.
+- Clientes, contactos e histórico de visitas.
+- Página pública, link de reservas e QR code.
+- Confirmações, notificações e automações por email.
+- Fidelização, campanhas, estatísticas e relatórios.
+- Vendas, stock e operações com várias localizações, nos planos elegíveis.
+
+A Silentra foi pensada para o mercado português e está disponível em português de Portugal e inglês.
+
+## Uma experiência simples para todos
+
+### Para quem tem uma barbearia
+
+Acede a um painel de gestão para acompanhar a agenda, organizar a equipa, gerir clientes e consultar a atividade do negócio. As funcionalidades disponíveis acompanham o plano da barbearia.
+
+### Para quem marca um corte
+
+Cada barbearia pode partilhar a sua página pública através de um link ou QR code. O cliente consulta os serviços, escolhe o que pretende e seleciona um horário disponível diretamente no browser.
+
+**O cliente não precisa de criar uma conta Silentra nem de instalar uma aplicação para fazer uma marcação.**
+
+### O que torna a experiência diferente
+
+- **Reservas sem conta:** menos passos entre descobrir a barbearia e marcar.
+- **Sem comissão por marcação:** a Silentra não cobra uma taxa por cada reserva.
+- **Plano gratuito:** começa a utilizar a plataforma sem cartão de pagamento.
+- **Link e QR code próprios:** partilha a página no Instagram, WhatsApp, website ou no balcão.
+- **Gestão centralizada:** agenda, equipa, clientes e ferramentas de crescimento no mesmo espaço.
+
+---
 
 ## Funcionalidades
 
-### Booking e experiência pública
+As funcionalidades abaixo dependem do plano ativo e das configurações escolhidas pela barbearia. A página de planos apresenta a comparação comercial atualizada.
 
-- Marketplace público de barbearias.
-- Pesquisa, filtros e localização.
+### 1. Marcações online e página pública
+
+Dá aos clientes uma forma direta de marcar sem terem de trocar mensagens para encontrar um horário.
+
+- Página pública da barbearia com informação, serviços e preços publicados.
+- Link direto de marcação e QR code para partilhar online ou imprimir.
+- Escolha do serviço, profissional, dia e horário disponível.
+- Disponibilidade calculada com base na duração dos serviços e no horário configurado.
+- Regras de funcionamento, pausas, dias encerrados e bloqueios de agenda.
+- Confirmações e informação da marcação para o cliente.
+- Opções de reagendamento e cancelamento sujeitas às regras definidas pela barbearia.
+- Integração com ligações para Google Calendar e Apple Calendar, quando suportadas pelo fluxo de marcação.
+- Informação de localização e ligações para mapas, quando publicada pela barbearia.
+
+A disponibilidade apresentada na página de marcação é a referência para o cliente. Horários vistos anteriormente ou guardados em pesquisas não garantem que uma vaga continue livre.
+
+### 2. Agenda e gestão diária
+
+Mantém a operação organizada com uma vista central da atividade da barbearia.
+
+- Calendário de marcações e disponibilidade.
+- Vistas e navegação por períodos.
+- Duração dos serviços e prevenção de conflitos de horário.
+- Pausas, horários de funcionamento, dias encerrados e bloqueios.
+- Gestão de marcações futuras e consulta do histórico.
+- Registo manual de marcações realizadas fora da plataforma.
+- Associação de marcações a clientes existentes, com sugestões de correspondência através dos dados fornecidos.
+- Gestão de reagendamentos e cancelamentos.
+- Notificações operacionais para acompanhar alterações à agenda.
+
+### 3. Clientes e CRM
+
+Conhece melhor a tua clientela e mantém a informação relevante organizada.
+
+- Registos e contactos de clientes.
+- Histórico de marcações e visitas.
+- Notas e informação útil para o atendimento.
+- Identificação de clientes recorrentes.
+- Sugestões de correspondência para evitar duplicar registos.
+- CRM avançado e segmentos de clientes nos planos elegíveis.
+
+Os dados pessoais e o histórico de cada cliente são privados e só estão disponíveis aos utilizadores autorizados da respetiva barbearia.
+
+### 4. Equipa e serviços
+
+Organiza os serviços e as pessoas que fazem parte da barbearia.
+
+- Catálogo de serviços.
+- Preços e duração de cada serviço.
+- Profissionais e associação aos serviços.
+- Horários e disponibilidade da equipa.
+- Gestão de acesso e permissões, de acordo com o plano.
+- Limites de profissionais e localizações associados a cada plano.
+
+### 5. Confirmações, notificações e automações
+
+Ajuda os clientes a manterem-se informados e reduz tarefas repetitivas.
+
+- Comunicações relacionadas com marcações.
+- Confirmações e notificações por email.
+- Lembretes automáticos por email nos planos elegíveis.
+- Follow-ups automáticos após visitas.
+- Automações de aniversário.
+- Campanhas e comunicação por email, de acordo com o plano.
+- Centro de notificações da plataforma para os utilizadores da barbearia.
+
+**Canais disponíveis:** as automações de comunicação descritas nesta página utilizam email. O envio automático de mensagens por WhatsApp ou SMS não está atualmente disponível.
+
+### 6. Fidelização e crescimento
+
+Transforma visitas ocasionais em relações duradouras.
+
+- Programa de fidelização.
+- Pontos e recompensas.
+- Acompanhamento da frequência de visitas.
+- Segmentação de clientes.
+- Campanhas e automações de email.
+- Aniversários e follow-ups automáticos.
+
+A disponibilidade destas ferramentas depende do plano contratado.
+
+### 7. Estatísticas e relatórios
+
+Acompanha a atividade da barbearia e toma decisões com informação organizada.
+
+- Indicadores de atividade e receita.
+- Análise de marcações e evolução ao longo do tempo.
+- Relatórios por períodos.
+- Comparação de resultados, quando disponível.
+- Estatísticas avançadas e relatórios empresariais nos planos elegíveis.
+
+Os valores apresentados são indicadores de gestão e não substituem a contabilidade, a faturação fiscal ou a confirmação de pagamentos recebidos.
+
+### 8. Ponto de venda, stock e comissões
+
+Para operações que precisam de gerir mais do que marcações, o Enterprise acrescenta ferramentas de gestão comercial.
+
+- Ponto de venda (POS).
+- Catálogo de produtos.
+- Gestão de stock e quantidades.
+- Histórico de vendas.
+- Gestão de comissões.
+- Relatórios de operação e acompanhamento do negócio.
+
+A disponibilidade e o âmbito destas ferramentas dependem da configuração da barbearia e do plano Enterprise.
+
+### 9. Lista de espera
+
+O Enterprise inclui ferramentas para gerir procura quando os horários estão preenchidos.
+
+- Lista de espera.
+- Acompanhamento de clientes interessados em vagas.
+- Recuperação automática de horários libertados por cancelamentos, quando aplicável.
+
+### 10. Presença online e marketplace
+
+A barbearia pode construir uma presença pública e facilitar a descoberta dos seus serviços.
+
 - Perfil público da barbearia.
-- Serviços, profissionais, horários e disponibilidade.
-- Booking sem obrigar o cliente a criar uma conta.
-- Bloqueios de agenda e dias fechados.
-- Proteção contra reservas concorrentes/duplicadas.
-- Customer portal e gestão de marcações através de tokens.
-- Sistema de fidelização e validação de códigos.
+- Diretório de barbearias participantes, mediante publicação e visibilidade ativa.
+- Controlo de visibilidade no diretório nos planos elegíveis.
+- Landing page profissional incluída no Enterprise.
+- Endereço público da landing page no domínio Silentra.
+- Opção de ativação de um website próprio no domínio Silentra, mediante pagamento único de configuração de **50 €**.
+- Marketplace para descobrir produtos publicados por barbearias participantes.
+- Catálogo, encomendas e acompanhamento de encomendas, quando a barbearia tem as funcionalidades de venda online ativas.
 
-### Gestão da barbearia
+A publicação de perfis, páginas e produtos depende das definições de visibilidade de cada barbearia. Nas compras do marketplace, a barbearia vendedora é responsável pelo processamento, levantamento ou entrega da encomenda e pelas condições comunicadas ao cliente.
 
-- Dashboard operacional.
-- Agenda e marcações.
-- Clientes.
-- Serviços, preços e duração.
-- Profissionais e permissões.
-- Bloqueios de agenda.
-- Analytics.
-- Marketing e automações.
-- Mensagens e comunicação por email.
-- Push notifications.
-- Configurações da barbearia.
-
-### POS e marketplace
-
-- Registo de vendas.
-- Produtos e serviços.
-- Stock e quantidades.
-- Histórico, reembolsos e anulações.
-- Catálogo público.
-- Checkout de produtos.
-- Validação server-side de preços, stock, produtos e entrega.
-- Encomendas e estados de lifecycle.
-
-### Comunicação
-
-- Email transacional via Brevo.
-- Chat privado entre membros e equipa Silentra, com prioridade Free/Pro/Enterprise e emails quando existem mensagens por ler.
-- Templates com variáveis.
-- Sender por barbearia.
-- Marketing e automações.
-- Workers/filas assíncronas.
-- Push notifications.
-- Suporte preparado para SMS.
+---
 
 ## Planos
 
-O acesso às funcionalidades é baseado em entitlements verificados no backend.
-
-| Área                               | Free | Pro | Enterprise |
-| ---------------------------------- | :--: | :-: | :--------: |
-| Marcações                          |  ✓   |  ✓  |     ✓      |
-| Clientes e serviços                |  ✓   |  ✓  |     ✓      |
-| Profissionais                      |  ✓   |  ✓  |     ✓      |
-| Dashboard                          |  ✓   |  ✓  |     ✓      |
-| Funcionalidades avançadas          |  —   |  ✓  |     ✓      |
-| Marketing e automações             |  —   |  ✓  |     ✓      |
-| Analytics avançado                 |  —   |  ✓  |     ✓      |
-| Funcionalidades Enterprise         |  —   |  —  |     ✓      |
-| Landing page profissional incluída |  —   |  —  |     ✓      |
-
-Os contratos de planos são validados por QA e as APIs não devem confiar no estado enviado pelo cliente.
-
-### Landing page incluída no Enterprise
-
-Quando o entitlement Enterprise fica ativo — através de Stripe, pagamento manual ou atribuição administrativa — a plataforma provisiona automaticamente uma landing page para a barbearia. A página utiliza o perfil e os serviços públicos existentes, fica ligada ao perfil público e é suspensa quando o acesso Enterprise deixa de estar ativo. Não é necessário configurar uma segunda conta ou associar a página manualmente.
-
-## Billing
-
-O sistema suporta **Pagamento Manual** e **Stripe**.
-
-- No modo Manual, pedidos guardam o preço/período no momento da criação.
-- O administrador pode enviar/reenviar links de pagamento e ativar subscrições.
-- Uma subscrição Manual continua Manual mesmo que o modo global mude.
-- Uma subscrição Stripe continua Stripe mesmo que o modo global mude.
-- Webhooks Stripe sincronizam apenas subscrições do provider Stripe.
-- Preços e operações sensíveis são validados server-side.
-
-Ver [docs/BILLING.md](docs/BILLING.md).
-
-## Arquitetura
-
-```text
-Browser
-  │
-  ├── Public pages
-  │     ├── Marketplace
-  │     ├── Barbershop pages
-  │     └── Booking
-  │
-  └── Authenticated dashboard
-        │
-        ▼
-Next.js App Router
-  │
-  ├── Route Handlers / API
-  ├── Server-side services
-  ├── Authentication / authorization
-  ├── Plan entitlements
-  └── Integrations
-        ├── Supabase Auth
-        ├── PostgreSQL + RLS
-        ├── Stripe
-        ├── Brevo
-        └── Web Push
-```
-
-**Regra de arquitetura:**
-
-```
-UI → API → service layer → database/provider
-```
-
-Ver [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## Stack
-
-- Next.js 16.3.8 + App Router
-- React 19 + TypeScript
-- Tailwind CSS 4 + shadcn/ui + Radix UI
-- TanStack Query
-- Supabase PostgreSQL + Auth
-- Stripe + billing manual
-- Brevo
-- Leaflet / React Leaflet
-- Vercel Analytics + Speed Insights
-- Vercel
-- pnpm 12.10.1
-
-## Estrutura
-
-```text
-app/
-├── api/                     # APIs, webhooks e workers
-├── barbershops/             # experiência pública
-├── dashboard/               # área autenticada
-├── marketplace/             # marketplace
-├── checkout/                # checkout/billing
-├── plans/                   # planos
-├── silentra-admin/          # administração da plataforma
-└── ...
-
-components/                  # componentes React
-context/                     # providers/contextos
-lib/                         # clientes e utilitários
-services/                    # regras de negócio server-side
-supabase/migrations/         # migrations PostgreSQL
-scripts/                     # QA e manutenção
-types/                       # tipos partilhados
-.github/workflows/            # CI
-```
+A Silentra disponibiliza três planos para diferentes fases e dimensões de operação.
 
-## Desenvolvimento local
+| Funcionalidade | Barbers Free | Barbers Pro | Barbers Enterprise |
+|---|:---:|:---:|:---:|
+| Marcações, clientes e serviços ilimitados | ✓ | ✓ | ✓ |
+| Página pública e reservas online | ✓ | ✓ | ✓ |
+| Link de marcação e QR code | ✓ | ✓ | ✓ |
+| Agenda e disponibilidade | ✓ | ✓ | ✓ |
+| Dashboard e histórico essencial | ✓ | ✓ | ✓ |
+| Profissionais incluídos | 1 | Até 5 | Ilimitados |
+| Localizações | 1 | 1 | Ilimitadas |
+| Gestão avançada de equipa | — | ✓ | ✓ |
+| CRM avançado e segmentos | — | ✓ | ✓ |
+| Fidelização com pontos e recompensas | — | ✓ | ✓ |
+| Estatísticas e relatórios avançados | — | ✓ | ✓ |
+| Lembretes e follow-ups automáticos por email | — | ✓ | ✓ |
+| Campanhas e automações de email | — | ✓ | ✓ |
+| Aniversários automáticos | — | ✓ | ✓ |
+| Pré-pagamento manual por MB WAY | — | ✓ | ✓ |
+| Lista de espera e recuperação de vagas | — | — | ✓ |
+| POS, stock e comissões | — | — | ✓ |
+| Dashboard global e permissões avançadas | — | — | ✓ |
+| Landing page profissional | — | — | ✓ |
+| Website próprio no domínio Silentra | — | — | Configuração única de 50 € |
 
-### Requisitos
+**Barbers Free** — Para começar a receber reservas online e organizar uma barbearia com um profissional e uma localização.
 
-- Node.js 22
-- pnpm 12.10.1
-- Projeto Supabase
-- Stripe para billing
-- Brevo para email
-- Docker Desktop quando necessário para operações locais do Supabase CLI
+**Barbers Pro** — Para barbearias em crescimento que querem conhecer melhor os clientes, aumentar a fidelização e automatizar tarefas. Inclui até cinco barbeiros.
 
-### Instalação
+**Barbers Enterprise** — Para equipas maiores e operações multi-localização que precisam de ferramentas comerciais, gestão centralizada e controlo avançado.
 
-```bash
-pnpm install
-```
+### Preços e condições
 
-Cria `.env.local` usando [.env.example](.env.example) como referência.
+- O plano Free custa **0 €** e não exige cartão para começar.
+- O Pro é apresentado atualmente a **9,90 €/mês**, para até cinco barbeiros.
+- O preço e as condições de faturação do Enterprise, os intervalos disponíveis e eventuais promoções devem ser confirmados na página de planos.
+- A Silentra não cobra comissão por cada marcação.
+- Os métodos de pagamento disponíveis são apresentados antes da confirmação do pedido ou checkout.
+- As condições de subscrição, renovação e cancelamento são explicadas na [política de faturação](https://barbers.silentra.me/billing-policy).
 
-**Nunca commits secrets reais.**
+> Os preços, limites, promoções e condições comerciais podem ser atualizados. A [página oficial de planos](https://barbers.silentra.me/plans) é sempre a referência para os valores e condições em vigor.
 
-### Desenvolvimento
+[**Consultar planos e preços atualizados →**](https://barbers.silentra.me/plans)
 
-```bash
-pnpm dev
-```
+---
 
-O projeto usa Webpack no script de desenvolvimento e build:
+## Como começar
 
-```text
-next dev --webpack
-next build --webpack
-```
+### Para a barbearia
 
-### Build
+1. **Cria uma conta:** começa através do [registo gratuito](https://barbers.silentra.me/registo).
+2. **Configura a tua barbearia:** adiciona o nome, a informação pública, os serviços, os preços e os horários.
+3. **Organiza a equipa:** adiciona os profissionais e configura a disponibilidade de cada um, de acordo com o teu plano.
+4. **Publica a página:** confirma a informação que pretendes apresentar aos clientes.
+5. **Partilha o link ou QR code:** coloca-o nas redes sociais, no website, no WhatsApp ou no balcão.
+6. **Gere a operação:** acompanha as marcações e utiliza as ferramentas disponíveis no teu plano.
 
-```bash
-pnpm build
-pnpm start
-```
+[**Criar uma barbearia grátis →**](https://barbers.silentra.me/registo)
 
-Ver [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+### Para o cliente
 
-## Variáveis de ambiente
+1. Abre o link ou QR code da barbearia.
+2. Consulta os serviços e a informação publicada.
+3. Escolhe o serviço, o profissional e o horário disponível.
+4. Introduz os dados pedidos e confirma a marcação.
+5. Consulta as instruções de confirmação e gestão da marcação apresentadas no processo.
 
-A referência canónica é [.env.example](.env.example).
+Não é necessário criar uma conta Silentra nem instalar uma aplicação para reservar.
 
-Principais grupos:
+---
 
-| Grupo            | Variáveis                                                                                |
-| ---------------- | ---------------------------------------------------------------------------------------- |
-| Supabase         | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` |
-| Stripe           | `STRIPE_SECRET_KEY`, webhook secret e price IDs                                          |
-| Manual billing   | `MANUAL_PRICE_*`, `MANUAL_PAYMENT_ALLOWED_HOSTS`                                         |
-| Brevo            | `BREVO_API_KEY`, sender e webhook secret                                                 |
-| Workers          | `CRON_SECRET`                                                                            |
-| Abuse protection | `RATE_LIMIT_SECRET`                                                                      |
-| App              | `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SITE_URL`                                            |
-| Storage opcional | `AWS_*`                                                                                  |
+## Marketplace
 
-Secrets server-side nunca devem usar `NEXT_PUBLIC_`.
+O marketplace permite descobrir produtos de barbearias que ativaram a publicação e as vendas online.
 
-## Supabase
+Os clientes podem pesquisar produtos, consultar os detalhes, adicionar artigos ao carrinho e submeter uma encomenda sem criar uma conta Silentra. As opções de levantamento ou entrega dependem da configuração da barbearia vendedora.
 
-As alterações de schema vivem em `supabase/migrations`.
+A barbearia gere o catálogo, o stock e o processamento das encomendas. A Silentra disponibiliza as ferramentas de operação, mas não assume a preparação ou logística física dos produtos.
 
-Regras:
+[**Explorar o marketplace →**](https://barbers.silentra.me/marketplace)
 
-1. Não editar migrations já aplicadas em produção.
-2. Resolver divergências de migration history antes de operações destrutivas.
-3. Rever RLS e policies em cada alteração de dados.
-4. RPCs privilegiadas devem validar o contexto autorizado.
-5. Service-role credentials ficam exclusivamente server-side.
+---
 
-## Segurança
+## Privacidade e confiança
 
-O projeto utiliza:
+A privacidade faz parte da forma como a plataforma está organizada.
 
-- Supabase Auth.
-- PostgreSQL Row Level Security.
-- Isolamento multi-tenant.
-- Autorização server-side.
-- Entitlements server-side.
-- Rate limiting em fluxos públicos sensíveis.
-- Validação de Stripe webhooks.
-- `CRON_SECRET` para workers.
-- Headers de segurança.
-- Auditorias automáticas de API, dependências e segurança.
+- As páginas públicas só apresentam informação que a barbearia decidiu publicar.
+- Os dados de clientes, marcações privadas, notas e informação da equipa não fazem parte do diretório público.
+- O acesso ao painel é reservado a utilizadores autenticados e autorizados.
+- Cada barbearia gere a sua própria informação e os acessos da respetiva equipa.
+- A informação de faturação e os dados de conta não são apresentados em páginas públicas.
+- Os documentos legais explicam o tratamento de dados, cookies, condições de utilização e responsabilidades.
 
-### Política de embeds
+Consulta os documentos oficiais:
 
-A intenção é permitir que **páginas públicas** sejam integradas em sites como Silentra e Whop, sem transformar áreas privadas em superfícies iframe.
+- [Política de Privacidade](https://barbers.silentra.me/privacy)
+- [Termos de Serviço](https://barbers.silentra.me/terms)
+- [Termos de Marcações](https://barbers.silentra.me/booking-terms)
+- [Política de Faturação](https://barbers.silentra.me/billing-policy)
+- [Política de Cookies](https://barbers.silentra.me/cookies)
+- [Centro Legal](https://barbers.silentra.me/legal)
+- [Subcontratantes](https://barbers.silentra.me/subprocessors)
 
-```text
-Páginas públicas
-  → embed permitido
+---
 
-Login / recuperação / onboarding
-  → embed bloqueado
+## Perguntas frequentes
 
-Dashboard / billing / checkout / admin
-  → embed bloqueado
+<details>
+<summary><strong>Os clientes precisam de criar uma conta para marcar?</strong></summary>
 
-API
-  → não é superfície de iframe
-```
+Não. O cliente pode abrir a página pública da barbearia, escolher o serviço e o horário e avançar com a marcação sem criar uma conta Silentra.
+</details>
 
-Ver [docs/SECURITY.md](docs/SECURITY.md).
+<details>
+<summary><strong>É necessário instalar uma aplicação?</strong></summary>
 
-## Quality Assurance
+Não para fazer uma marcação. O processo decorre no browser do telemóvel ou computador.
+</details>
 
-Comandos principais:
+<details>
+<summary><strong>A Silentra cobra comissão por cada marcação?</strong></summary>
 
-```bash
-pnpm typecheck
-pnpm lint
-pnpm build
-pnpm qa:api
-pnpm qa:plans
-pnpm qa:security
-pnpm qa:deps
-pnpm qa:copy
-pnpm qa:product
-pnpm qa:manual-payments
-pnpm format:check
-pnpm qa
-```
+Não. A Silentra não cobra comissão por marcação em nenhum dos planos.
+</details>
 
-Smoke QA:
+<details>
+<summary><strong>O plano Free tem limite de marcações?</strong></summary>
 
-```bash
-pnpm start
-pnpm qa:smoke
-```
+Não. O Free inclui marcações, clientes e serviços ilimitados. Está limitado a um barbeiro e uma localização.
+</details>
 
-O `pnpm qa` executa typecheck, lint, build e os contratos/auditorias principais.
+<details>
+<summary><strong>Quantos barbeiros posso adicionar?</strong></summary>
 
-## Deploy
+O Free inclui um barbeiro, o Pro inclui até cinco e o Enterprise permite barbeiros ilimitados.
+</details>
 
-O projeto está preparado para Vercel.
+<details>
+<summary><strong>Posso gerir mais do que uma localização?</strong></summary>
 
-Antes de produção:
+Sim. A gestão multi-localização está disponível no Enterprise, que permite um número ilimitado de localizações.
+</details>
 
-- CI sem falhas.
-- Env vars configuradas.
-- Migrations aplicadas e verificadas.
-- Stripe webhooks ativos.
-- Brevo configurado.
-- Secrets de workers configurados.
-- Cron/workers operacionais.
-- Domínio e URLs corretos.
-- Smoke tests dos fluxos críticos.
+<details>
+<summary><strong>Que canais são utilizados para lembretes automáticos?</strong></summary>
 
-Ver [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+As confirmações, lembretes e automações descritas para a plataforma utilizam email. O envio automático por WhatsApp ou SMS não está atualmente disponível.
+</details>
 
-## Documentação
+<details>
+<summary><strong>Posso aceitar pré-pagamentos?</strong></summary>
 
-| Documento                            | Conteúdo                                       |
-| ------------------------------------ | ---------------------------------------------- |
-| [Architecture](docs/ARCHITECTURE.md) | Arquitetura, camadas e isolamento multi-tenant |
-| [Development](docs/DEVELOPMENT.md)   | Setup local, env e workflow                    |
-| [Billing](docs/BILLING.md)           | Stripe e pagamentos manuais                    |
-| [Support Chat](docs/SUPPORT_CHAT.md) | Inbox privada, prioridade e notificações email |
-| [Security](docs/SECURITY.md)         | Segurança, auth, RLS, APIs e embeds            |
-| [Deployment](docs/DEPLOYMENT.md)     | Release, Vercel, Supabase e produção           |
+O Pro e o Enterprise incluem a funcionalidade de pré-pagamento manual por MB WAY. Consulta as definições e as condições apresentadas na tua conta para perceber como a funcionalidade está disponível para a tua barbearia.
+</details>
 
-## Estado do projeto
+<details>
+<summary><strong>O Enterprise inclui um website?</strong></summary>
 
-O Silentra for Barbers está em desenvolvimento ativo e em fase de hardening para produção.
+O Enterprise inclui uma landing page profissional e um endereço público no domínio Silentra. Também é possível solicitar a ativação de um website próprio no domínio Silentra, com uma configuração única de 50 € e sem mensalidade adicional por essa ativação.
+</details>
 
-Uma funcionalidade só deve ser considerada concluída quando UI, backend, autorização, isolamento de tenant, estados de erro e QA estiverem corretos.
+<details>
+<summary><strong>Como posso cancelar ou alterar o plano?</strong></summary>
 
-## Licença
+As opções disponíveis dependem da subscrição e do método de faturação. Consulta a área de faturação da tua conta e a [política de faturação](https://barbers.silentra.me/billing-policy).
+</details>
 
-O repositório é privado e propriedade da Silentra. Na ausência de um ficheiro `LICENSE`, não é concedida uma licença open-source por defeito.
+<details>
+<summary><strong>Como sei se a plataforma está operacional?</strong></summary>
+
+Consulta a [página pública de estado](https://barbers.silentra.me/status) para ver a informação de disponibilidade monitorizada pela Silentra.
+</details>
+
+---
+
+## Explorar a Silentra
+
+| Página | O que podes encontrar |
+|---|---|
+| [Homepage](https://barbers.silentra.me/) | Apresentação da plataforma e acesso ao registo |
+| [Software para barbearias](https://barbers.silentra.me/software-gestao-barbearia) | Visão geral das funcionalidades |
+| [Planos e preços](https://barbers.silentra.me/plans) | Comparação completa e condições atuais |
+| [Registo](https://barbers.silentra.me/registo) | Criar uma conta e começar |
+| [Diretório de barbearias](https://barbers.silentra.me/barbershops) | Descobrir barbearias com perfil público |
+| [Marketplace](https://barbers.silentra.me/marketplace) | Descobrir produtos publicados por barbearias |
+| [Marcações do cliente](https://barbers.silentra.me/my-bookings) | Área dedicada à consulta de marcações |
+| [Estado da plataforma](https://barbers.silentra.me/status) | Consultar o estado dos serviços monitorizados |
+
+## Contacto
+
+Tens dúvidas, precisas de ajuda ou queres conhecer melhor a Silentra?
+
+- **Email:** [contact.silentra@gmail.com](mailto:contact.silentra@gmail.com)
+- **WhatsApp:** [+351 963 671 355](https://wa.me/351963671355)
+- **Instagram:** [@silentra.dev](https://instagram.com/silentra.dev)
+- **TikTok:** [@silentra.dev](https://tiktok.com/@silentra.dev)
+- **Facebook:** [silentra.dev](https://facebook.com/silentra.dev)
+
+---
+
+<div align="center">
+
+**Silentra for Barbers**
+
+*you think. we do.*
+
+[**Começa gratuitamente →**](https://barbers.silentra.me/registo)
+
+<sub>© 2026 Silentra. Todos os direitos reservados.</sub>
+
+</div>
+
+---
+
+<sub>Última revisão desta apresentação: 2 de dezembro de 2026. As funcionalidades, os limites e as condições comerciais podem evoluir. Consulta sempre a plataforma e a página oficial de planos para obteres a informação mais recente.</sub>
