@@ -104,22 +104,30 @@ ORDER BY topic, event;`;
 function readLocalAvailabilityAuthorization(shopId) {
   assert.match(shopId, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
   const topic = 'barbershop:' + shopId + ':availability';
-  const sql = `BEGIN;
-SET LOCAL ROLE anon;
-SET LOCAL realtime.topic TO '${topic}';
+  // Supabase db query sends one prepared statement at a time. A materialized
+  // CTE sets the anon role and topic within that same statement/transaction
+  // before the RLS-protected realtime.messages lookup executes.
+  const sql = `WITH auth_context AS MATERIALIZED (
+  SELECT
+    set_config('role', 'anon', true) AS role_setting,
+    set_config('realtime.topic', '${topic}', true) AS topic_setting
+),
+visible AS MATERIALIZED (
+  SELECT count(*)::int AS visible_broadcasts
+  FROM realtime.messages
+  CROSS JOIN auth_context
+  WHERE topic = '${topic}'
+    AND event = 'availability.changed'
+    AND inserted_at > now() - interval '3 minutes'
+)
 SELECT jsonb_build_object(
-  'database_role', current_user,
+  'database_role', current_setting('role'),
   'requested_topic', realtime.topic(),
   'public_booking_tenant', private.is_public_booking_tenant('${shopId}'::uuid),
-  'visible_broadcasts', (
-    SELECT count(*)::int
-    FROM realtime.messages
-    WHERE topic = '${topic}'
-      AND event = 'availability.changed'
-      AND inserted_at > now() - interval '3 minutes'
-  )
-) AS authorization_diagnostic;
-ROLLBACK;`;
+  'visible_broadcasts', visible.visible_broadcasts
+) AS authorization_diagnostic
+FROM auth_context
+CROSS JOIN visible;`;
   return execFileSync(
     'pnpm',
     ['exec', 'supabase', 'db', 'query', '--local', '--output', 'json', sql],
