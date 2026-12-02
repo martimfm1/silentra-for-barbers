@@ -249,7 +249,7 @@ export function RegisterCompletedAppointmentDialog({
     }
   };
 
-  const useExistingClient = (client: Client) => {
+  const selectMatchedClient = (client: Client) => {
     setClientId(client.id);
     setManualName('');
     setManualPhone('');
@@ -865,7 +865,7 @@ export function RegisterCompletedAppointmentDialog({
                 </div>
                 <Button
                   type="button"
-                  onClick={() => useExistingClient(client)}
+                  onClick={() => selectMatchedClient(client)}
                   className="min-h-10 shrink-0 rounded-lg bg-emerald-500 px-3 text-xs font-semibold text-emerald-950 hover:bg-emerald-400"
                 >
                   {isEnglish ? 'Use profile' : 'Usar perfil'}
