@@ -436,10 +436,20 @@ const requestValidationChecks = [
       'LOYALTY_IDENTITY_CONFLICT',
       ".in('email', verifiedEmails)",
       'Link all historical memberships',
-      'join_loyalty_program_for_auth_user',
-      'loyalty_members_one_active_auth_user_uidx',
     ],
     label: 'Loyalty member access is linked only to verified customer Auth email aliases and enforces AAL2',
+  },
+  {
+    file: 'supabase/migrations/20261129235500_customer_loyalty_auth_identity.sql',
+    markers: [
+      'loyalty_members_one_active_auth_user_uidx',
+      'join_loyalty_program_for_auth_user',
+      'pg_advisory_xact_lock',
+      'LOYALTY_EMAIL_NOT_VERIFIED',
+      'private.attach_loyalty_member_auth_identity',
+      'loyalty_members_attach_auth_identity',
+    ],
+    label: 'Loyalty membership migration enforces unique Auth identity enrollment and legacy identity linking',
   },
   {
     file: 'app/api/loyalty/join/route.ts',
