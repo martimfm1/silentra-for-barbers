@@ -671,6 +671,9 @@ async function runLegacyLoyaltyBridgeE2E(browser, shop, authIdentity) {
       sameSite: 'Lax',
       expires: Math.floor(Date.now() / 1000) + 3600,
     }]);
+    // The shared API helper uses same-origin fetch; navigate away from
+    // about:blank before issuing requests with the synthetic legacy cookie.
+    await page.goto(baseUrl + '/', { waitUntil: 'domcontentloaded' });
     return page;
   }
 
