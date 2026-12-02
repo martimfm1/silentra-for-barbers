@@ -132,3 +132,49 @@ GRANT EXECUTE ON FUNCTION public.join_loyalty_program_for_auth_user(uuid, uuid, 
 
 COMMENT ON FUNCTION public.join_loyalty_program_for_auth_user(uuid, uuid, text, text) IS
   'Auth-backed loyalty enrollment. Requires an email verified for the Auth identity, serializes joins by identity, and enforces one active program across barbershops.';
+
+
+-- Legacy enrollment remains temporarily available for older mobile clients.
+-- Whenever a loyalty row uses an email already verified by customer Auth, link
+-- it automatically so legacy OTP writes cannot create a second active program
+-- under another verified email alias.
+CREATE OR REPLACE FUNCTION private.attach_loyalty_member_auth_identity()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_verified_owner uuid;
+  v_email text := pg_catalog.lower(pg_catalog.btrim(coalesce(NEW.email, '')));
+BEGIN
+  SELECT verified_email.auth_user_id
+  INTO v_verified_owner
+  FROM public.customer_account_emails AS verified_email
+  WHERE pg_catalog.lower(pg_catalog.btrim(verified_email.email)) = v_email;
+
+  IF NEW.auth_user_id IS NULL THEN
+    NEW.auth_user_id := v_verified_owner;
+  ELSIF v_verified_owner IS NULL OR v_verified_owner <> NEW.auth_user_id THEN
+    RAISE EXCEPTION 'LOYALTY_IDENTITY_CONFLICT';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.attach_loyalty_member_auth_identity()
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION private.attach_loyalty_member_auth_identity()
+  TO service_role;
+
+DROP TRIGGER IF EXISTS loyalty_members_attach_auth_identity
+  ON public.loyalty_members;
+CREATE TRIGGER loyalty_members_attach_auth_identity
+BEFORE INSERT OR UPDATE OF email, auth_user_id, status
+ON public.loyalty_members
+FOR EACH ROW
+EXECUTE FUNCTION private.attach_loyalty_member_auth_identity();
+
+COMMENT ON FUNCTION private.attach_loyalty_member_auth_identity() IS
+  'Automatically binds loyalty rows to the unique customer Auth identity owning an already verified email alias, including legacy OTP enrollment writes.';
