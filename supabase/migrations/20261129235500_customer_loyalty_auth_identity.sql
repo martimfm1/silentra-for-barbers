@@ -28,6 +28,14 @@ CREATE UNIQUE INDEX IF NOT EXISTS loyalty_members_one_active_auth_user_uidx
   ON public.loyalty_members (auth_user_id)
   WHERE auth_user_id IS NOT NULL AND status = 'active';
 
+-- Pin the legacy enrollment RPC ACL explicitly. Older clients may only reach
+-- this path through the OTP-verified server endpoint; never expose the
+-- SECURITY DEFINER function as a direct authenticated/anonymous RPC.
+REVOKE ALL ON FUNCTION public.join_loyalty_program(uuid, text, text)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.join_loyalty_program(uuid, text, text)
+  TO service_role;
+
 -- Auth-backed enrollment is serialized by identity, not email. This closes the
 -- race where two simultaneous joins using different verified email aliases
 -- could otherwise create active memberships in different barbershops.
