@@ -1,19 +1,11 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
-import { clearLoyaltyCookie, getLoyaltySession } from '@/lib/loyalty/session';
 import { requireTenantAuthorization } from '@/lib/security/tenant-guard';
 import { getLoyaltyTenantBySlug } from '@/lib/loyalty/public-tenant';
+import { loyaltyAuthFailure, resolveLoyaltyAuth } from '@/lib/loyalty/auth';
 
 export const runtime = 'nodejs';
 
-type LoyaltyMember = {
-  id: string;
-  email: string;
-  name: string | null;
-  points_balance: number;
-  status: string;
-};
 type LoyaltyReward = {
   id: string;
   name: string;
@@ -23,6 +15,7 @@ type LoyaltyReward = {
   reward_value: number | null;
   active: boolean;
 };
+
 type LoyaltyRedemption = {
   id: string;
   reward_id: string;
@@ -39,71 +32,48 @@ async function GET__unobserved(request: Request) {
 
   try {
     const tenant = await getLoyaltyTenantBySlug(slug);
-    if (!tenant)
+    if (!tenant) {
       return NextResponse.json(
         { error: 'Fidelização indisponível.' },
-        { status: 404 },
+        { status: 404, headers: { 'Cache-Control': 'no-store' } },
       );
+    }
 
     await requireTenantAuthorization({
       barbershopId: tenant.barbershopId,
       allowPublicTenant: true,
     });
 
-    const session = await getLoyaltySession(tenant.barbershopId);
-    if (!session)
-      return NextResponse.json(
-        { authenticated: false },
-        { headers: { 'Cache-Control': 'no-store' } },
-      );
-
-    const admin = createAdminClient();
-    const { error: expiryError } = await admin.rpc('expire_loyalty_redemptions');
-    if (expiryError) {
-      console.error('[LOYALTY_ME_EXPIRY_ERROR]', {
-        code: expiryError.code ?? 'UNKNOWN',
+    const identity = await resolveLoyaltyAuth(request, tenant.barbershopId);
+    if (identity.status !== 'authenticated') {
+      if (identity.status === 'unauthenticated') {
+        return NextResponse.json(
+          { authenticated: false },
+          { headers: { 'Cache-Control': 'no-store' } },
+        );
+      }
+      const failure = loyaltyAuthFailure(identity);
+      return NextResponse.json(failure.body, {
+        status: failure.status,
+        headers: { 'Cache-Control': 'no-store' },
       });
-      return NextResponse.json(
-        { error: 'Não foi possível atualizar os resgates da fidelização.' },
-        { status: 503, headers: { 'Cache-Control': 'no-store' } },
-      );
     }
 
-    const { data: memberData, error: memberError } = await admin
-      .from('loyalty_members')
-      .select('id, email, name, points_balance, status')
-      .eq('barbershop_id', tenant.barbershopId)
-      .eq('email', session.email)
-      .eq('status', 'active')
-      .maybeSingle();
+    const admin = identity.admin;
+    const member =
+      identity.member?.status === 'active' ? identity.member : null;
 
-    if (memberError)
-      return NextResponse.json(
-        { error: 'Não foi possível carregar a fidelização.' },
-        { status: 503, headers: { 'Cache-Control': 'no-store' } },
-      );
-
-    const member = memberData as LoyaltyMember | null;
-    if (!member) {
-      const { error: staleSessionError } = await admin
-        .from('loyalty_sessions')
-        .delete()
-        .eq('barbershop_id', tenant.barbershopId)
-        .eq('email', session.email);
-      if (staleSessionError) {
-        console.error('[LOYALTY_ME_SESSION_CLEANUP]', {
-          code: staleSessionError.code ?? 'UNKNOWN',
+    if (member) {
+      const { error: expiryError } = await admin.rpc('expire_loyalty_redemptions');
+      if (expiryError) {
+        console.error('[LOYALTY_ME_EXPIRY_ERROR]', {
+          code: expiryError.code ?? 'UNKNOWN',
         });
         return NextResponse.json(
-          { error: 'Não foi possível atualizar a sessão da fidelização.' },
+          { error: 'Não foi possível atualizar os resgates da fidelização.' },
           { status: 503, headers: { 'Cache-Control': 'no-store' } },
         );
       }
-      await clearLoyaltyCookie();
-      return NextResponse.json(
-        { authenticated: false },
-        { headers: { 'Cache-Control': 'no-store' } },
-      );
     }
 
     const [
@@ -114,18 +84,14 @@ async function GET__unobserved(request: Request) {
     ] = await Promise.all([
       admin
         .from('loyalty_rewards')
-        .select(
-          'id, name, description, points_cost, reward_type, reward_value, active',
-        )
+        .select('id, name, description, points_cost, reward_type, reward_value, active')
         .eq('barbershop_id', tenant.barbershopId)
         .eq('active', true)
         .order('points_cost', { ascending: true }),
       member
         ? admin
             .from('loyalty_redemptions')
-            .select(
-              'id, reward_id, points_spent, status, expires_at, created_at, validated_at',
-            )
+            .select('id, reward_id, points_spent, status, expires_at, created_at, validated_at')
             .eq('barbershop_id', tenant.barbershopId)
             .eq('member_id', member.id)
             .order('created_at', { ascending: false })
@@ -147,23 +113,24 @@ async function GET__unobserved(request: Request) {
         .maybeSingle(),
     ]);
 
-    if (rewardsError || redemptionsError || transactionsError || barbershopError)
+    if (rewardsError || redemptionsError || transactionsError || barbershopError) {
       return NextResponse.json(
         { error: 'Não foi possível carregar a fidelização.' },
         { status: 503, headers: { 'Cache-Control': 'no-store' } },
       );
+    }
 
     const rewards = (rewardsData ?? []) as LoyaltyReward[];
     const redemptions = (redemptionsData ?? []) as LoyaltyRedemption[];
     const transactions = transactionsData ?? [];
     const points = member?.points_balance ?? 0;
-    const nextReward =
-      rewards.find((reward) => reward.points_cost > points) ?? null;
+    const nextReward = rewards.find((reward) => reward.points_cost > points) ?? null;
 
     return NextResponse.json(
       {
         authenticated: true,
-        email: session.email,
+        needsEnrollment: !member,
+        email: identity.auth.email,
         member,
         rewards,
         redemptions,
@@ -176,7 +143,11 @@ async function GET__unobserved(request: Request) {
       },
       { headers: { 'Cache-Control': 'no-store' } },
     );
-  } catch {
+  } catch (error) {
+    console.error(
+      '[LOYALTY_ME_ERROR]',
+      error instanceof Error ? error.name : 'UNKNOWN',
+    );
     return NextResponse.json(
       { error: 'Não foi possível carregar a fidelização.' },
       { status: 503, headers: { 'Cache-Control': 'no-store' } },
