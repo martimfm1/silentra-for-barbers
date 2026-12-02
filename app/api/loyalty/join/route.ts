@@ -51,6 +51,17 @@ async function POST__unobserved(request: Request) {
     });
 
     const identity = await resolveLoyaltyAuth(request, tenant.barbershopId);
+    if (identity.status === 'legacy_authenticated') {
+      // Legacy OTP verification already enrolls the member. Keep old clients
+      // read-only with respect to enrollment; they cannot claim another tenant.
+      return NextResponse.json(
+        {
+          success: true,
+          alreadyEnrolled: identity.member.status === 'active',
+        },
+        { headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
     if (identity.status !== 'authenticated') {
       const failure = loyaltyAuthFailure(identity);
       return NextResponse.json(failure.body, {
