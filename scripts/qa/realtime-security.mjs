@@ -67,6 +67,7 @@ assert.match(subscriptionHelper, /config: \{ private: true \}/);
 assert.match(subscriptionHelper, /appointment\.changed/);
 assert.match(subscriptionHelper, /isAppointmentRealtimeEvent/);
 assert.match(availabilityHelper, /config: \{ private: true \}/);
+assert.match(availabilityHelper, /realtime\.setAuth\(\)/, 'Private public-booking Broadcast subscriptions must initialize the Realtime JWT before joining.');
 assert.match(availabilityHelper, /availability\.changed/);
 assert.match(availabilityHelper, /changedAt/);
 assert.match(availabilityHelper, /allowedKeys = new Set\(\['changedAt', 'id'\]\)/);

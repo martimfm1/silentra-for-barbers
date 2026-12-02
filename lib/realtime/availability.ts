@@ -55,6 +55,7 @@ export function subscribeToBarbershopAvailabilityChanges({
   unsubscribe: () => Promise<void>;
 } {
   const supabase = createClient();
+  let disposed = false;
   const channel = supabase
     .channel(getBarbershopAvailabilityTopic(barbershopId), {
       config: { private: true },
@@ -63,14 +64,31 @@ export function subscribeToBarbershopAvailabilityChanges({
       if (!isAvailabilityRealtimeEvent(message.payload)) return;
       const payload = message.payload as AvailabilityRealtimeEvent;
       onEvent({ changedAt: payload.changedAt });
+    });
+
+  // Private Broadcast authorization is evaluated when joining the channel.
+  // Initialize the Realtime JWT explicitly first, including for anonymous
+  // booking clients that have no persisted Supabase Auth session.
+  void supabase.realtime
+    .setAuth()
+    .then(() => {
+      if (disposed) return;
+      channel.subscribe((status, error) => {
+        onStatus?.(status, error instanceof Error ? error : undefined);
+      });
     })
-    .subscribe((status, error) => {
-      onStatus?.(status, error instanceof Error ? error : undefined);
+    .catch((error: unknown) => {
+      if (disposed) return;
+      onStatus?.(
+        'CHANNEL_ERROR',
+        error instanceof Error ? error : new Error('Realtime authorization setup failed.'),
+      );
     });
 
   return {
     channel,
     unsubscribe: async () => {
+      disposed = true;
       await supabase.removeChannel(channel);
     },
   };

@@ -36,6 +36,9 @@ async function createRealtimeClient(identity = null) {
     });
     assert.ifError(error);
   }
+  // Private channel RLS needs an initialized Realtime JWT. This is especially
+  // important for anonymous clients, which do not have a persisted Auth session.
+  await client.realtime.setAuth();
   return client;
 }
 
