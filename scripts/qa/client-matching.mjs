@@ -57,6 +57,7 @@ assert.ok(
   ),
 );
 assert.ok(drawer.includes('<DialogContent'));
+assert.ok(drawer.includes('modal={!customerSuggestion}'));
 assert.ok(drawer.includes('<DialogTitle'));
 assert.ok(drawer.includes('<DialogDescription'));
 assert.ok(drawer.includes('showCloseButton={!customerProfileConfirming}'));
