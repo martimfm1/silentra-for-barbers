@@ -206,21 +206,23 @@ function shell(input: {
               </td>
             </tr>
             <tr>
-              <td style="background:#ffffff;border:1px solid #e4e4e7;border-radius:20px;overflow:hidden">
-                <div style="height:5px;background:#18181b"></div>
-                <div style="padding:32px 28px 30px">
-                  <div style="color:#71717a;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase">${escapeHtml(input.eyebrow)}</div>
-                  <h1 style="margin:9px 0 12px;font-size:27px;line-height:1.18;letter-spacing:-.03em;color:#09090b">${escapeHtml(input.title)}</h1>
-                  <p style="margin:0;color:#52525b;font-size:15px;line-height:1.7">${input.intro}</p>
-                  <div style="margin-top:24px">${input.content}</div>
+              <td style="background:#ffffff;border:1px solid #e4e4e7;border-radius:22px;overflow:hidden">
+                <div style="height:6px;background:linear-gradient(90deg,#18181b 0%,#52525b 55%,#a1a1aa 100%)"></div>
+                <div style="padding:30px 30px 32px">
+                  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:28px">
+                    <tr><td><div style="font-size:19px;font-weight:850;letter-spacing:-.06em;color:#18181b">SILENTRA<span style="color:#a1a1aa">.</span></div><div style="margin-top:4px;color:#a1a1aa;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase">you think. we do.</div></td><td align="right" valign="middle"><span style="display:inline-block;padding:7px 10px;border:1px solid #e4e4e7;border-radius:999px;color:#71717a;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">${escapeHtml(input.eyebrow)}</span></td></tr>
+                  </table>
+                  <h1 style="margin:0 0 13px;font-size:29px;line-height:1.13;letter-spacing:-.045em;color:#09090b">${escapeHtml(input.title)}</h1>
+                  <p style="margin:0;color:#52525b;font-size:15px;line-height:1.75">${input.intro}</p>
+                  <div style="margin-top:26px;padding:20px;background:#fafafa;border:1px solid #eeeeef;border-radius:15px">${input.content}</div>
                   ${
                     ctaHref
-                      ? `<div style="margin-top:28px">
-                    <a href="${escapeHtml(ctaHref)}" style="display:inline-block;padding:13px 19px;background:#18181b;color:#ffffff;text-decoration:none;border-radius:11px;font-size:14px;font-weight:700">${escapeHtml(input.cta!.label)}</a>
+                      ? `<div style="margin-top:26px">
+                    <a href="${escapeHtml(ctaHref)}" style="display:block;padding:15px 20px;background:#18181b;color:#ffffff;text-decoration:none;border-radius:12px;font-size:14px;font-weight:750;text-align:center;letter-spacing:-.01em">${escapeHtml(input.cta!.label)} &nbsp;→</a>
                   </div>`
                       : ''
                   }
-                  <div style="margin-top:30px;padding-top:18px;border-top:1px solid #f4f4f5;color:#71717a;font-size:12px;line-height:1.7">
+                  <div style="margin-top:28px;padding-top:19px;border-top:1px solid #eeeeef;color:#71717a;font-size:12px;line-height:1.75">
                     ${input.footer ?? 'Este email foi enviado pela Silentra. Se não reconheces esta ação, contacta o suporte.'}
                   </div>
                 </div>
@@ -477,11 +479,18 @@ export function customerSubscriptionExpiryReminderEmail(
     isEnglish ? 'en-GB' : 'pt-PT',
     { dateStyle: 'long', timeZone: 'Europe/Lisbon' },
   ).format(new Date(context.expiresAt));
-  const content = details([
-    [isEnglish ? 'Plan' : 'Plano', planLabel(context.plan)],
-    [isEnglish ? 'Access until' : 'Acesso até', expiryDate],
-    [isEnglish ? 'Days remaining' : 'Dias restantes', String(days)],
-  ]);
+  const urgency = days === 1 ? '#b45309' : '#52525b';
+  const content =
+    `<div style="margin-bottom:17px;padding:17px 18px;background:#ffffff;border:1px solid #e4e4e7;border-radius:12px">
+      <div style="color:${urgency};font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase">${isEnglish ? 'TIME LEFT' : 'TEMPO RESTANTE'}</div>
+      <div style="margin-top:5px;color:#18181b;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.05em">${days} <span style="font-size:14px;font-weight:650;letter-spacing:0;color:#71717a">${isEnglish ? (days === 1 ? 'day' : 'days') : (days === 1 ? 'dia' : 'dias')}</span></div>
+      <div style="margin-top:8px;color:#71717a;font-size:12px;line-height:1.5">${isEnglish ? 'Your current access is scheduled to end on' : 'O teu acesso atual está previsto terminar a'} <strong style="color:#3f3f46">${escapeHtml(expiryDate)}</strong>.</div>
+    </div>` +
+    details([
+      [isEnglish ? 'Current plan' : 'Plano atual', planLabel(context.plan)],
+      [isEnglish ? 'Access ends' : 'Fim do acesso', expiryDate],
+    ]) +
+    `<p style="margin:17px 0 0;color:#52525b;font-size:12px;line-height:1.7">${isEnglish ? 'Your workspace and booking data remain associated with your account. Manage your subscription before the end date to avoid an interruption.' : 'O teu espaço e os dados das marcações continuam associados à tua conta. Gere a subscrição antes desta data para evitares uma interrupção no serviço.'}</p>`;
 
   return shell({
     lang: isEnglish ? 'en' : 'pt',
