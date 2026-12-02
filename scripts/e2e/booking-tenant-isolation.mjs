@@ -914,9 +914,13 @@ async function runLegacyLoyaltyBridgeE2E(browser, shop, otherShop, authIdentity)
     .from('loyalty_members')
     .select('id')
     .eq('barbershop_id', shop.id)
-    .eq('email', authIdentity.email);
+    .eq('auth_user_id', authIdentity.id);
   assert.ifError(migratedMembersError);
-  assert.equal(migratedMembers?.length ?? 0, 0, 'Legacy OTP must not create a duplicate loyalty member for an Auth identity.');
+  assert.deepEqual(
+    migratedMembers?.map((member) => member.id),
+    [historicalMember.id],
+    'Legacy OTP must not create another loyalty member for an already-linked Auth identity.',
+  );
 
   report('Legacy loyalty cookies and OTP remain limited to customers without Auth; migrated Auth identities receive CUSTOMER_AUTH_REQUIRED and cannot create legacy sessions/members.');
 
