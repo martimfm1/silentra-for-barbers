@@ -119,9 +119,11 @@ async function waitForRealtimeDenial(subscription, label) {
     subscription.ready,
     wait(10_000).then(() => null),
   ]);
-  assert.ok(
-    status && ['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(status),
-    label + ' expected a terminal authorization denial, received ' + status +
+  assert.equal(
+    status,
+    'CHANNEL_ERROR',
+    label + ' must return CHANNEL_ERROR for an authorization denial; a timeout or closed socket is not proof of isolation. Received ' +
+      status +
       (subscription.error ? ' (' + String(subscription.error.message ?? subscription.error) + ')' : ''),
   );
   return status;
