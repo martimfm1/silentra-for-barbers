@@ -11,7 +11,7 @@ export type LoyaltyAuthState =
   | {
       status: 'authenticated';
       auth: { userId: string; email: string };
-      admin: any;
+      admin: ReturnType<typeof createAdminClient>;
       member: {
         id: string;
         barbershop_id: string;
@@ -41,7 +41,7 @@ export async function resolveLoyaltyAuth(
   // links legacy CRM profiles without changing their primary IDs.
   await linkCustomerAuthIdentity(auth.userId, auth.email);
 
-  const admin = createAdminClient() as any;
+  const admin = createAdminClient();
   const { data: emailRows, error: emailError } = await admin
     .from('customer_account_emails')
     .select('email')
@@ -62,7 +62,6 @@ export async function resolveLoyaltyAuth(
   const { data: claimedByAnotherIdentity, error: ownerError } = await admin
     .from('loyalty_members')
     .select('id')
-    .eq('barbershop_id', barbershopId)
     .in('email', verifiedEmails)
     .not('auth_user_id', 'is', null)
     .neq('auth_user_id', auth.userId)
@@ -72,12 +71,13 @@ export async function resolveLoyaltyAuth(
     return { status: 'identity_conflict' };
   }
 
-  // Backfill only from the verified email aliases above. Do not claim a
-  // loyalty row based on an unverified profile or a client-supplied email.
+  // Link all historical memberships for every verified email alias, not only
+  // the current tenant. This preserves the one-program-per-customer rule after
+  // an email change and prevents an old membership being bypassed in another
+  // barbershop.
   const { error: linkError } = await admin
     .from('loyalty_members')
     .update({ auth_user_id: auth.userId })
-    .eq('barbershop_id', barbershopId)
     .is('auth_user_id', null)
     .in('email', verifiedEmails);
   if (linkError) throw linkError;
