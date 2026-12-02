@@ -62,15 +62,16 @@ export default function CommunicationsConsole() {
   }, [shops, shopSearch]);
 
   const toggleShop = (id: string) => {
-    setSelectedShopIds((current) => {
-      if (current.includes(id)) return current.filter((value) => value !== id);
-      if (current.length >= 200) {
-        setError('Podes selecionar no máximo 200 barbearias por comunicado.');
-        return current;
-      }
-      setError(null);
-      return [...current, id];
-    });
+    if (selectedShopIds.includes(id)) {
+      setSelectedShopIds(selectedShopIds.filter((value) => value !== id));
+      return;
+    }
+    if (selectedShopIds.length >= 200) {
+      setError('Podes selecionar no máximo 200 barbearias por comunicado.');
+      return;
+    }
+    setError(null);
+    setSelectedShopIds([...selectedShopIds, id]);
   };
 
   const sendAnnouncement = async () => {
