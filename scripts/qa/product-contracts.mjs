@@ -405,13 +405,19 @@ const checks = [
       source.includes("method: 'PATCH'"),
   },
   {
-    name: 'Analytics reports page uses a consistent default glassmorphism and gradient visual system',
+    name: 'Analytics reports page uses a restrained visual hierarchy and actionable navigation',
     file: 'app/dashboard/analytics/page.tsx',
     test: (source) =>
-      source.includes('const GLASS_PANEL') &&
-      source.includes('backdrop-blur-2xl') &&
-      source.includes('bg-gradient-to-br') &&
-      source.includes('tracking-[-0.04em]') &&
+      source.includes("const GLASS_PANEL = 'border-border/60'") &&
+      !source.includes('backdrop-blur-2xl') &&
+      !source.includes('bg-gradient-to-br') &&
+      source.includes('id="overview"') &&
+      source.includes('href="#revenue"') &&
+      source.includes('href="#customers"') &&
+      source.includes('id="team"') &&
+      source.includes('id="exports"') &&
+      source.includes('id="details"') &&
+      source.includes('clientsWithoutFutureBooking') &&
       source.includes('<PeriodReportsHistory />'),
   },
   {
