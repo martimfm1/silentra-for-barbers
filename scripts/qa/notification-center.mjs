@@ -8,6 +8,9 @@ const migration = read(
 const hardeningMigration = read(
   'supabase/migrations/20261129163836_harden_realtime_public_booking_helper.sql',
 );
+const billingAndAnnouncementsMigration = read(
+  'supabase/migrations/20261202100000_dashboard_billing_and_announcements.sql',
+);
 const provider = read(
   'app/dashboard/_components/DashboardNotificationsProvider.tsx',
 );
