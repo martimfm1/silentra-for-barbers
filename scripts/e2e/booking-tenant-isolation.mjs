@@ -780,6 +780,27 @@ async function runLegacyLoyaltyBridgeE2E(browser, shop, otherShop, authIdentity)
   assert.ifError(triggerLinkError);
   assert.equal(triggerLinkedMember.auth_user_id, authIdentity.id, 'Legacy inserts matching verified aliases must be linked by the trigger.');
 
+  // Even if an older mobile build reaches the legacy join RPC directly with
+  // a different verified alias, the BEFORE trigger binds it to the same Auth
+  // identity and the partial unique index rejects the second active programme.
+  const legacySecondProgrammeAttempt = await admin.rpc('join_loyalty_program', {
+    p_barbershop_id: otherShop.id,
+    p_email: triggerAlias,
+    p_name: 'Legacy second programme attempt',
+  });
+  assert.equal(legacySecondProgrammeAttempt.error?.message, 'LOYALTY_ALREADY_ENROLLED');
+  const { data: otherShopAuthMembers, error: otherShopAuthMembersError } = await admin
+    .from('loyalty_members')
+    .select('id,status')
+    .eq('barbershop_id', otherShop.id)
+    .eq('auth_user_id', authIdentity.id);
+  assert.ifError(otherShopAuthMembersError);
+  assert.deepEqual(
+    otherShopAuthMembers?.map((member) => ({ id: member.id, status: member.status })),
+    [{ id: triggerLinkedMember.id, status: 'inactive' }],
+    'Legacy enrollment must not create another active member for this Auth identity.',
+  );
+
   const { data: migratedLegacyCheck, error: migratedLegacyCheckError } = await admin.rpc(
     'is_legacy_loyalty_identity_available',
     { p_email: historicalEmail },
