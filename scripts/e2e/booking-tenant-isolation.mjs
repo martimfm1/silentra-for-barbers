@@ -40,30 +40,28 @@ function report(label) {
 }
 
 async function api(page, method, path, body, extraHeaders = {}) {
-  return page.evaluate(async (input) => {
-    // Always resolve API paths against the known loopback origin. Some E2E
-    // pages briefly render about:blank during auth redirects, where a relative
-    // fetch cannot be resolved even though the same-origin cookie jar exists.
-    const url = new URL(input.path, input.baseUrl).toString();
-    const response = await fetch(url, {
-      method: input.method,
-      credentials: 'same-origin',
-      cache: 'no-store',
+  const response = await page.context().request.fetch(
+    new URL(path, baseUrl).toString(),
+    {
+      method,
       headers: {
-        ...(input.body === undefined ? {} : { 'Content-Type': 'application/json' }),
-        ...input.extraHeaders,
+        Origin: baseUrl,
+        Referer: baseUrl + '/',
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...extraHeaders,
       },
-      body: input.body === undefined ? undefined : JSON.stringify(input.body),
-    });
-    const text = await response.text();
-    let data = null;
-    try {
-      data = text ? JSON.parse(text) : null;
-    } catch {
-      data = { raw: text.slice(0, 400) };
-    }
-    return { status: response.status, data };
-  }, { method, path, body, extraHeaders, baseUrl });
+      data: body === undefined ? undefined : body,
+      failOnStatusCode: false,
+    },
+  );
+  const text = await response.text();
+  let data = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = { raw: text.slice(0, 400) };
+  }
+  return { status: response.status(), data };
 }
 
 function assertStatus(response, expected, label) {
