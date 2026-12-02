@@ -434,6 +434,8 @@ const requestValidationChecks = [
       ".is('auth_user_id', null)",
       "from('loyalty_members')",
       'LOYALTY_IDENTITY_CONFLICT',
+      ".in('email', verifiedEmails)",
+      'Link all historical memberships',
     ],
     label: 'Loyalty member access is linked only to verified customer Auth email aliases and enforces AAL2',
   },
