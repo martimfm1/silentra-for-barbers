@@ -1928,7 +1928,7 @@ export function BookingDrawerCanonical({
                   </p>
                 ) : null}
                 <div
-                  className="rounded-xl border border-white/10 bg-white/[0.02] p-3"
+                  className={`rounded-xl border border-white/10 bg-white/[0.02] p-3 ${customerState === 'suggestion' ? 'hidden' : ''}`}
                   aria-live="polite"
                 >
                   {customerState === 'checking' && (
