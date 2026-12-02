@@ -135,6 +135,9 @@ jobs:
       - name: Run synthetic onboarding, invite, booking and tenant-isolation journeys
         run: node scripts/e2e/booking-tenant-isolation.mjs
 
+      - name: Run synthetic TOTP AAL1/AAL2 and PostgREST MFA assurance journey
+        run: node scripts/e2e/customer-mfa-assurance.mjs
+
       - name: Show production server logs after E2E failure
         if: failure()
         shell: bash
