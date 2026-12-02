@@ -94,6 +94,27 @@ async function POST__unobserved(request: Request) {
       },
     });
 
+    const { error: dashboardNotificationError } = await admin
+      .from('dashboard_notifications')
+      .insert({
+        barbershop_id: profile.barbershop_id,
+        recipient_user_id: user.id,
+        type: 'billing.alert',
+        metadata: {
+          title: 'Pedido de renovação criado',
+          description: 'Recebemos o teu pedido de renovação antecipada. Vais receber um email assim que o link de pagamento estiver disponível.',
+          href: '/dashboard/billing',
+          category: 'renewal',
+          requestId: renewal.id,
+        },
+      });
+    if (dashboardNotificationError) {
+      console.error('[EARLY_RENEWAL_DASHBOARD_NOTIFICATION_FAILED]', {
+        requestId: renewal.id,
+        code: dashboardNotificationError.code ?? null,
+      });
+    }
+
     const notification = await ManualPaymentService.notifyAdmin(renewal, {
       customerName: profile.name_complete || profile.email || 'Cliente',
       customerEmail: profile.email || '',
