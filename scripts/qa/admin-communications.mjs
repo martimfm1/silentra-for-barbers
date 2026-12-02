@@ -24,6 +24,7 @@ assert.match(communicationsApi, /assertSameOrigin\(request\)/);
 assert.match(communicationsApi, /type: 'platform\.announcement'/);
 assert.match(communicationsApi, /\.neq\('role', 'client'\)/);
 assert.match(communicationsApi, /selectedShopIds/);
+assert.match(communicationsApi, /parsed\.pathname !== '\/dashboard'/);
 assert.match(communicationsApi, /12000/);
 assert.match(notificationMigration, /'billing\.alert'/);
 assert.match(notificationMigration, /'platform\.announcement'/);
