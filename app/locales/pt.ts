@@ -609,6 +609,8 @@ export const pt = {
     closeBooking: 'Fechar marcação',
     newBooking: 'Nova marcação',
     closeBlock: 'Fechar bloqueio',
+    blockAllDay: 'Dia completo',
+    blockAllDayDescription: 'Torna o profissional indisponível durante todo o dia.'.
     blockTimeDescription:
       'Define o profissional, a data e o intervalo que deve ficar indisponível.',
     blockProfessional: 'Profissional',
