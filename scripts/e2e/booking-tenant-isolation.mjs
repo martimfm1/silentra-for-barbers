@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { chromium } from 'playwright';
 
@@ -111,6 +111,144 @@ async function waitForRealtimeSilence(subscriptions, label) {
         ' (expected ' + expectedCounts[index] + ', received ' + subscription.events.length + ').',
     );
   }
+}
+
+
+
+function decodeTotpSecret(secret) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const normalized = secret.replace(/=+$/g, '').replace(/\\s+/g, '').toUpperCase();
+  let accumulator = 0;
+  let bitsRemaining = 0;
+  const bytes = [];
+
+  for (const character of normalized) {
+    const value = alphabet.indexOf(character);
+    assert.notEqual(value, -1, 'Supabase returned an invalid Base32 TOTP secret.');
+    accumulator = (accumulator << 5) | value;
+    bitsRemaining += 5;
+    if (bitsRemaining >= 8) {
+      bitsRemaining -= 8;
+      bytes.push((accumulator >> bitsRemaining) & 0xff);
+    }
+  }
+  return Buffer.from(bytes);
+}
+
+function generateTotpCode(secret, timestamp = Date.now()) {
+  const counter = BigInt(Math.floor(timestamp / 30_000));
+  const counterBytes = Buffer.alloc(8);
+  counterBytes.writeBigUInt64BE(counter);
+  const digest = createHmac('sha1', decodeTotpSecret(secret))
+    .update(counterBytes)
+    .digest();
+  const offset = digest[digest.length - 1] & 0x0f;
+  const binary = digest.readUInt32BE(offset) & 0x7fffffff;
+  return String(binary % 1_000_000).padStart(6, '0');
+}
+
+async function currentAuthTokens(client, label) {
+  const { data, error } = await client.auth.getSession();
+  assert.ifError(error);
+  assert.ok(data.session?.access_token && data.session?.refresh_token, label + ' must have an active Supabase session.');
+  return {
+    accessToken: data.session.access_token,
+    refreshToken: data.session.refresh_token,
+  };
+}
+
+async function runCustomerMfaE2E(page, customerIdentity) {
+  const setupClient = await createRealtimeClient(customerIdentity);
+  const { data: enrollment, error: enrollmentError } = await setupClient.auth.mfa.enroll({
+    factorType: 'totp',
+  });
+  assert.ifError(enrollmentError);
+  assert.ok(enrollment?.id && enrollment?.totp?.secret, 'Supabase did not return a TOTP factor and secret.');
+
+  const challenge = await setupClient.auth.mfa.challenge({ factorId: enrollment.id });
+  assert.ifError(challenge.error);
+  assert.ok(challenge.data?.id, 'Supabase did not create an MFA challenge.');
+
+  const verification = await setupClient.auth.mfa.verify({
+    factorId: enrollment.id,
+    challengeId: challenge.data.id,
+    code: generateTotpCode(enrollment.totp.secret),
+  });
+  assert.ifError(verification.error);
+
+  const verifiedAssurance = await setupClient.auth.mfa.getAuthenticatorAssuranceLevel();
+  assert.ifError(verifiedAssurance.error);
+  assert.equal(verifiedAssurance.data.currentLevel, 'aal2');
+  assert.equal(verifiedAssurance.data.nextLevel, 'aal2');
+
+  // A fresh password sign-in after TOTP is verified starts at AAL1. This is
+  // the exact state that must be blocked until the second factor is challenged.
+  const aal1Client = await createRealtimeClient(customerIdentity);
+  const aal1Assurance = await aal1Client.auth.mfa.getAuthenticatorAssuranceLevel();
+  assert.ifError(aal1Assurance.error);
+  assert.equal(aal1Assurance.data.currentLevel, 'aal1');
+  assert.equal(aal1Assurance.data.nextLevel, 'aal2');
+
+  const aal1Profile = await aal1Client
+    .from('users')
+    .select('id')
+    .eq('id', customerIdentity.id)
+    .maybeSingle();
+  assert.ifError(aal1Profile.error);
+  assert.equal(aal1Profile.data, null, 'AAL1 PostgREST reads must be blocked after TOTP is verified.');
+
+  const aal1Tokens = await currentAuthTokens(aal1Client, 'AAL1');
+  const aal1Portal = await api(
+    page,
+    'POST',
+    '/api/customer-portal/session',
+    undefined,
+    {
+      Authorization: 'Bearer ' + aal1Tokens.accessToken,
+      'x-supabase-refresh-token': aal1Tokens.refreshToken,
+    },
+  );
+  const aal1PortalBody = assertStatus(aal1Portal, 403, 'Customer portal session must require MFA at AAL1');
+  assert.equal(aal1PortalBody.code, 'MFA_REQUIRED');
+
+  const aal2Profile = await setupClient
+    .from('users')
+    .select('id')
+    .eq('id', customerIdentity.id)
+    .maybeSingle();
+  assert.ifError(aal2Profile.error);
+  assert.equal(aal2Profile.data?.id, customerIdentity.id, 'AAL2 PostgREST reads must succeed for the same identity.');
+
+  const aal2Tokens = await currentAuthTokens(setupClient, 'AAL2');
+  const aal2Portal = assertStatus(
+    await api(
+      page,
+      'POST',
+      '/api/customer-portal/session',
+      undefined,
+      {
+        Authorization: 'Bearer ' + aal2Tokens.accessToken,
+        'x-supabase-refresh-token': aal2Tokens.refreshToken,
+      },
+    ),
+    200,
+    'Customer portal session after TOTP verification',
+  );
+  assert.equal(aal2Portal.email, customerIdentity.email);
+  assert.ok(aal2Portal.sessionToken);
+
+  const { data: storedSession, error: storedSessionError } = await admin
+    .from('booking_portal_sessions')
+    .select('auth_assurance_level')
+    .eq('auth_user_id', customerIdentity.id)
+    .eq('email', customerIdentity.email)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  assert.ifError(storedSessionError);
+  assert.equal(storedSession?.auth_assurance_level, 'aal2');
+
+  report('TOTP enrolment, AAL1 PostgREST denial, MFA_REQUIRED portal guard and AAL2 session issuance passed.');
 }
 
 function assertLoopbackUrl(value, label) {
@@ -874,8 +1012,10 @@ async function main() {
 
     const date = nextWorkingDate();
     const portalCustomer = await createIdentity('client', 'customer-portal');
+    const mfaCustomer = await createIdentity('client', 'customer-mfa');
     const portalEmail = portalCustomer.email;
     createdPortalEmails.add(portalEmail);
+    createdPortalEmails.add(mfaCustomer.email);
 
     // Realtime subscriptions use the same local Supabase stack as the app and
     // real Auth JWTs. No production account or remote tenant is ever used.
@@ -997,6 +1137,7 @@ async function main() {
       'Reconnected Tenant A event must remain tenant-scoped',
     );
     report('Supabase Realtime private tenant isolation, public minimal payloads, customer denial, two tabs and resubscribe passed.');
+    await runCustomerMfaE2E(pageA, mfaCustomer);
     const appointmentA = bookingA.booking.id;
     const appointmentB = bookingB.booking.id;
 
