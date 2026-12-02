@@ -582,8 +582,32 @@ assert.ok(
   'The selected local date and time must be stored as an absolute timestamp.',
 );
 assert.ok(
-  historicalAppointmentDialog.includes("max={localDateValue()}"),
-  'The date picker must not allow dates after today.',
+  historicalAppointmentDialog.includes('buildPastDays(locale)') &&
+    historicalAppointmentDialog.includes('oneMonthBefore(today)'),
+  'Historical date selection must cover the last calendar month and include today.',
+);
+assert.ok(
+  historicalAppointmentDialog.includes('setCalendarExpanded') &&
+    historicalAppointmentDialog.includes("day.weekdayShort"),
+  'Historical date selection must use the expandable day picker used by booking drawers.',
+);
+for (const field of ['email', 'phone', 'name']) {
+  assert.ok(
+    historicalAppointmentDialog.includes("checkForExistingClient('" + field + "'"),
+    'The historical client form must look for exact matches by ' + field + '.',
+  );
+}
+assert.ok(
+  historicalAppointmentDialog.includes('<AlertDialog') &&
+    historicalAppointmentDialog.includes('continueWithoutMatchingClient') &&
+    historicalAppointmentDialog.includes('selectMatchedClient'),
+  'Matching customer profiles must require confirmation before they are linked.',
+);
+assert.ok(
+  historicalAppointmentDialog.includes('normalizeName') &&
+    historicalAppointmentDialog.includes('normalizePhone') &&
+    historicalAppointmentDialog.includes('normalizeEmail'),
+  'Customer matching must normalize names, phone numbers and emails.',
 );
 assert.ok(
   historicalAppointmentDialog.includes('serviceDurationMinutes * 60_000 > Date.now()'),
@@ -596,6 +620,15 @@ assert.ok(
 assert.ok(
   historicalAppointmentApi.includes('dateHour.getTime() + durationMinutes * 60_000 > Date.now()'),
   'The API must independently reject future appointment timestamps.',
+);
+assert.ok(
+  historicalAppointmentApi.includes('dateHour < oneMonthBefore(new Date())'),
+  'The API must independently enforce the one-month historical date window.',
+);
+assert.doesNotMatch(
+  historicalAppointmentApi,
+  /possibleClients|normalizePhone/,
+  'A declined customer match must stay manual; the API must not silently link a profile.',
 );
 assert.ok(
   historicalAppointmentApi.includes('requireTenantAuthorization'),

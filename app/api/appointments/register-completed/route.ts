@@ -25,13 +25,17 @@ function hasAgendaGrant(value: unknown): boolean {
   return permissions.agenda === true || permissions.appointments === true;
 }
 
-function normalizePhone(value: string) {
-  let digits = value.replace(/\D/g, '');
-  if (digits.startsWith('00')) digits = digits.slice(2);
-  if (digits.startsWith('351') && digits.length === 12) {
-    digits = digits.slice(3);
-  }
-  return digits;
+function oneMonthBefore(date: Date) {
+  const result = new Date(date);
+  const preferredDay = result.getUTCDate();
+  result.setUTCDate(1);
+  result.setUTCMonth(result.getUTCMonth() - 1);
+  const lastDayOfPreviousMonth = new Date(
+    Date.UTC(result.getUTCFullYear(), result.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  result.setUTCDate(Math.min(preferredDay, lastDayOfPreviousMonth));
+  result.setUTCHours(0, 0, 0, 0);
+  return result;
 }
 
 async function POST__unobserved(request: Request) {
@@ -186,6 +190,13 @@ async function POST__unobserved(request: Request) {
       );
     }
 
+    if (dateHour < oneMonthBefore(new Date())) {
+      return NextResponse.json(
+        { success: false, error: 'Só podes registar atendimentos do último mês.' },
+        { status: 400 },
+      );
+    }
+
     if (!PAYMENT_METHODS.has(paymentMethod)) {
       return NextResponse.json(
         { success: false, error: 'Seleciona um método de pagamento válido.' },
@@ -281,25 +292,6 @@ async function POST__unobserved(request: Request) {
       resolvedClientPhone = String(client.num_phone ?? '').trim().slice(0, 40);
       resolvedClientEmail = String(client.email ?? '').trim().toLowerCase() || null;
       manualBirthDate = client.birth_date ?? null;
-    } else if (resolvedClientEmail && resolvedClientPhone) {
-      const { data: possibleClients, error: clientLookupError } = await admin
-        .from('users')
-        .select('id,num_phone')
-        .eq('barbershop_id', barbershopId)
-        .eq('role', 'client')
-        .eq('email', resolvedClientEmail)
-        .limit(20);
-      if (clientLookupError) {
-        return NextResponse.json(
-          { success: false, error: 'Não foi possível validar os dados do cliente.' },
-          { status: 503 },
-        );
-      }
-      const normalizedPhone = normalizePhone(resolvedClientPhone);
-      resolvedClientId =
-        (possibleClients ?? []).find(
-          (client) => normalizePhone(String(client.num_phone ?? '')) === normalizedPhone,
-        )?.id ?? null;
     }
 
     const bufferMinutes = Math.min(
