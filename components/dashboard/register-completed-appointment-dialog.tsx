@@ -239,13 +239,18 @@ export function RegisterCompletedAppointmentDialog({
     const uniqueMatches = Array.from(
       new Map(matchingClients.map((client) => [client.id, client])).values(),
     );
+    const notDismissedMatches = uniqueMatches.filter(
+      (client) => !dismissedMatchesRef.current.has('client:' + client.id),
+    );
 
-    if (uniqueMatches.length > 0) {
+    if (notDismissedMatches.length > 0) {
       setPendingClientMatch({
-        matches: uniqueMatches,
+        matches: notDismissedMatches,
         matchedBy: field,
         lookupKey,
       });
+    } else if (uniqueMatches.length > 0) {
+      dismissedMatchesRef.current.add(lookupKey);
     }
   };
 
@@ -260,6 +265,9 @@ export function RegisterCompletedAppointmentDialog({
   const continueWithoutMatchingClient = () => {
     if (pendingClientMatch) {
       dismissedMatchesRef.current.add(pendingClientMatch.lookupKey);
+      pendingClientMatch.matches.forEach((client) => {
+        dismissedMatchesRef.current.add('client:' + client.id);
+      });
     }
     setPendingClientMatch(null);
   };
