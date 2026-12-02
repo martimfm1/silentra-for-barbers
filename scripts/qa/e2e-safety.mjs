@@ -118,6 +118,8 @@ assert.doesNotMatch(runner, /page\.evaluate\([^]*SUPABASE_SERVICE_ROLE_KEY/, 'Se
 
 assert.ok(runner.includes('runLegacyLoyaltyBridgeE2E'), 'E2E must exercise the restricted legacy loyalty compatibility bridge.');
 assert.ok(runner.includes("new URL(page.url()).origin") && runner.includes("await page.goto(baseUrl + '/', { waitUntil: 'domcontentloaded' })"), 'E2E must navigate blank pages to the validated same-origin site before browser fetches.');
+assert.ok(runner.includes("serviceDurationInput.fill('30')") && runner.indexOf("serviceDurationInput.fill('30')") < runner.indexOf('serviceNameInput.fill(expectedServiceName)'), 'E2E must fill numeric onboarding inputs before the controlled service-name input.');
+assert.ok(runner.includes("document.querySelector('#price')?.value === '25'") && runner.includes("document.querySelector('#first-service-name')?.value === expected"), 'E2E must wait for React to reflect each onboarding input value before asserting the persisted draft.');
 assert.ok(runner.includes('new URL(input.path, input.baseUrl)') && runner.includes("credentials: 'same-origin'"), 'E2E API requests must use browser same-origin fetch and preserve the live authenticated cookie session.');
 assert.ok(runner.includes('Legacy loyalty cookie for customer without Supabase Auth'), 'E2E must prove non-Auth customers retain access to legacy loyalty sessions.');
 assert.ok(runner.includes('Legacy loyalty cookie must not authorize an Auth identity'), 'E2E must prove old loyalty sessions cannot authorize migrated Auth customers.');
