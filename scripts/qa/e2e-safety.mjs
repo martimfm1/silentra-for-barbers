@@ -117,7 +117,8 @@ assert.doesNotMatch(runner, /page\.evaluate\([^]*SUPABASE_SERVICE_ROLE_KEY/, 'Se
 
 
 assert.ok(runner.includes('runLegacyLoyaltyBridgeE2E'), 'E2E must exercise the restricted legacy loyalty compatibility bridge.');
-assert.ok(runner.includes('new URL(input.path, input.baseUrl)') && runner.includes('baseUrl });'), 'E2E API requests must resolve paths against the validated loopback origin, including about:blank auth transitions.');
+assert.ok(runner.includes('page.context().request.fetch') && runner.includes('new URL(path, baseUrl)'), 'E2E API requests must use the browser context cookie jar and resolve paths against the validated loopback origin.');
+assert.ok(runner.includes('Origin: baseUrl') && runner.includes("Referer: baseUrl + '/'"), 'E2E API requests must preserve the same-origin CSRF contract when using Playwright APIRequestContext.');
 assert.ok(runner.includes('Legacy loyalty cookie for customer without Supabase Auth'), 'E2E must prove non-Auth customers retain access to legacy loyalty sessions.');
 assert.ok(runner.includes('Legacy loyalty cookie must not authorize an Auth identity'), 'E2E must prove old loyalty sessions cannot authorize migrated Auth customers.');
 assert.ok(runner.includes('/api/loyalty/verify-code') && runner.includes('CUSTOMER_AUTH_REQUIRED'), 'E2E must prove a valid legacy OTP cannot create a session for a migrated Auth identity.');
