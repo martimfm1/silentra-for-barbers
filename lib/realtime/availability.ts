@@ -19,6 +19,20 @@ function isAvailabilityRealtimeEvent(
 ): value is AvailabilityRealtimeEvent {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const payload = value as Record<string, unknown>;
+  const allowedKeys = new Set(['changedAt', 'id']);
+  if (Object.keys(payload).some((key) => !allowedKeys.has(key))) return false;
+
+  // Supabase Realtime currently adds the internal realtime.messages.id to
+  // the received payload for database Broadcasts. It is not an appointment
+  // ID and is stripped before the event reaches UI callbacks.
+  if (
+    payload.id !== undefined &&
+    (typeof payload.id !== 'string' ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.id))
+  ) {
+    return false;
+  }
+
   return (
     typeof payload.changedAt === 'string' &&
     Number.isFinite(Date.parse(payload.changedAt))
@@ -47,7 +61,8 @@ export function subscribeToBarbershopAvailabilityChanges({
     })
     .on('broadcast', { event: 'availability.changed' }, (message) => {
       if (!isAvailabilityRealtimeEvent(message.payload)) return;
-      onEvent(message.payload);
+      const payload = message.payload as AvailabilityRealtimeEvent;
+      onEvent({ changedAt: payload.changedAt });
     })
     .subscribe((status, error) => {
       onStatus?.(status, error instanceof Error ? error : undefined);
