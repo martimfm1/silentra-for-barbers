@@ -680,7 +680,7 @@ async function runLegacyLoyaltyBridgeE2E(browser, shop, otherShop, authIdentity)
 
   const { data: existingVerifiedEmails, error: verifiedLookupError } = await admin
     .from('customer_account_emails')
-    .select('id,email')
+    .select('id,email,is_current')
     .eq('auth_user_id', authIdentity.id);
   assert.ifError(verifiedLookupError);
   if (!(existingVerifiedEmails ?? []).some((row) =>
@@ -691,7 +691,7 @@ async function runLegacyLoyaltyBridgeE2E(browser, shop, otherShop, authIdentity)
       .insert({
         auth_user_id: authIdentity.id,
         email: historicalEmail,
-        is_current: true,
+        is_current: !(existingVerifiedEmails ?? []).some((row) => row.is_current === true),
       });
     assert.ifError(verifiedEmailError);
   }
@@ -771,7 +771,7 @@ async function runLegacyLoyaltyBridgeE2E(browser, shop, otherShop, authIdentity)
   const { data: triggerLinkedMember, error: triggerLinkError } = await admin
     .from('loyalty_members')
     .insert({
-      barbershop_id: shop.id,
+      barbershop_id: otherShop.id,
       email: ' ' + triggerAlias.toUpperCase() + ' ',
       name: 'Trigger-linked E2E ' + runId,
       points_balance: 3,
