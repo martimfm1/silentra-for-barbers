@@ -2057,7 +2057,7 @@ export default function PlatformAdminConsole() {
                         </div>
                         <div className="flex shrink-0 flex-col gap-2 sm:items-end">
                           {subscription.hasPendingRequest ? (
-                            <span className="rounded-full border border-amber-400/20 bg-amber-400/[0.06] px-3 py-1.5 text-[11px] font-semibold text-amber-200">Renovação pendente</span>
+                            <span className="rounded-full border border-amber-400/20 bg-amber-400/[0.06] px-3 py-1.5 text-[11px] font-semibold text-amber-200">Pedido pendente</span>
                           ) : (
                             <button type="button" onClick={() => void createEarlyRenewal(subscription)} disabled={creatingRenewalFor !== null} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-300 disabled:cursor-wait disabled:opacity-50">
                               {creatingRenewalFor === subscription.id ? <RefreshCw className="size-3.5 animate-spin" /> : <TimerReset className="size-3.5" />}
