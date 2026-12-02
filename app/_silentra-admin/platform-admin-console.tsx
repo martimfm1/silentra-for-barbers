@@ -152,6 +152,7 @@ const tabs = [
   { id: 'shops', label: 'Barbearias', icon: Building2 },
   { id: 'plans', label: 'Planos e acessos', icon: KeyRound },
   { id: 'subscriptions', label: 'Subscrições', icon: Database },
+  { id: 'renewals', label: 'Renovações', icon: TimerReset },
   { id: 'payments', label: 'Pagamentos', icon: CreditCard },
   { id: 'payment_requests', label: 'Pedidos de pagamento', icon: MailCheck },
   { id: 'moneyflow', label: 'MoneyFlow', icon: WalletCards },
@@ -164,7 +165,7 @@ type Tab = (typeof tabs)[number]['id'];
 
 const navigationGroups: { label: string; items: Tab[] }[] = [
   { label: 'Visão geral', items: ['overview'] },
-  { label: 'Negócio', items: ['shops', 'plans', 'subscriptions'] },
+  { label: 'Negócio', items: ['shops', 'plans', 'subscriptions', 'renewals'] },
   { label: 'Financeiro', items: ['payments', 'payment_requests', 'moneyflow'] },
   { label: 'Acompanhamento', items: ['support'] },
   { label: 'Sistema', items: ['api_health', 'diagnostics'] },
@@ -178,6 +179,8 @@ const tabDescriptions: Record<Tab, string> = {
   plans: 'Gere os planos efetivos, acessos especiais e respetivas condições.',
   subscriptions:
     'Acompanha pedidos, renovações, estados e histórico de subscrições.',
+  renewals:
+    'Cria renovações antecipadas para subscrições manuais ainda ativas, sem perder o período já pago.',
   payments: 'Configura o método de cobrança e acompanha a operação financeira.',
   payment_requests:
     'Trata pedidos de pagamento, confirma transferências e resolve pendências.',
@@ -242,6 +245,20 @@ type ManualRequest = {
     email: string | null;
   } | null;
   barbershop: { id: string; name: string } | null;
+};
+
+type RenewableSubscription = {
+  id: string;
+  barbershopId: string;
+  barbershopName: string;
+  userId: string;
+  customerName: string;
+  customerEmail: string;
+  plan: 'pro' | 'enterprise';
+  status: string;
+  currentPeriodEnd: string;
+  billingInterval: 'month' | 'year';
+  hasPendingRequest: boolean;
 };
 
 function formatMoney(value: number, currency = 'EUR') {
@@ -348,6 +365,9 @@ export default function PlatformAdminConsole() {
   const [rejectReason, setRejectReason] = useState('');
   const [paymentAction, setPaymentAction] = useState(false);
   const [requestsRefreshKey, setRequestsRefreshKey] = useState(0);
+  const [renewableSubscriptions, setRenewableSubscriptions] = useState<RenewableSubscription[]>([]);
+  const [renewalsLoading, setRenewalsLoading] = useState(false);
+  const [creatingRenewalFor, setCreatingRenewalFor] = useState<string | null>(null);
 
   const load = useCallback(
     async (search = query) => {
@@ -499,6 +519,51 @@ export default function PlatformAdminConsole() {
     void loadPaymentMode();
     void loadRequests();
   }, [manualRequestFilter, requestsRefreshKey]);
+
+  const loadRenewals = useCallback(async () => {
+    setRenewalsLoading(true);
+    try {
+      const response = await fetch('/api/silentra-admin/renewals', { cache: 'no-store' });
+      const payload = (await response.json()) as { renewals?: RenewableSubscription[]; error?: string };
+      if (!response.ok || !Array.isArray(payload.renewals)) {
+        throw new Error(payload.error || 'Não foi possível carregar as subscrições renováveis.');
+      }
+      setRenewableSubscriptions(payload.renewals);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao carregar renovações.');
+    } finally {
+      setRenewalsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (tab === 'renewals') void loadRenewals();
+  }, [tab, loadRenewals, requestsRefreshKey]);
+
+  const createEarlyRenewal = async (subscription: RenewableSubscription) => {
+    if (subscription.hasPendingRequest || creatingRenewalFor) return;
+    const confirmed = window.confirm(
+      `Criar um pedido de renovação antecipada para ${subscription.barbershopName}? O novo período começa apenas quando terminar o período atual.`,
+    );
+    if (!confirmed) return;
+    try {
+      setCreatingRenewalFor(subscription.id);
+      setError(null);
+      const response = await fetch('/api/silentra-admin/renewals', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subscriptionId: subscription.id }),
+      });
+      const payload = (await response.json()) as { ok?: boolean; error?: string };
+      if (!response.ok || !payload.ok) throw new Error(payload.error || 'Não foi possível criar a renovação.');
+      setMessage(`Pedido de renovação criado para ${subscription.barbershopName}. Já está disponível em Pedidos de pagamento.`);
+      setRequestsRefreshKey((value) => value + 1);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Não foi possível criar a renovação.');
+    } finally {
+      setCreatingRenewalFor(null);
+    }
+  };
 
   const searchResults = useMemo(() => data?.recentShops ?? [], [data]);
 
@@ -1946,6 +2011,69 @@ export default function PlatformAdminConsole() {
                         </p>
                       </div>
                     )}
+                  </div>
+                </div>
+              </section>
+            ) : null}
+
+            {tab === 'renewals' ? (
+              <section className="space-y-5">
+                <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-emerald-400/[0.08] via-white/[0.025] to-transparent p-5">
+                  <div className="flex items-start gap-3">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/[0.08]">
+                      <TimerReset className="size-5 text-emerald-300" />
+                    </div>
+                    <div>
+                      <h2 className="text-lg font-semibold text-white">Renovação antecipada</h2>
+                      <p className="mt-1 max-w-3xl text-xs leading-5 text-zinc-400">
+                        Cria pedidos de renovação para planos manuais antes da data de fim. O pagamento é tratado em Pedidos de pagamento e o novo período começa no fim do período já pago — nunca perdes dias.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+                  <div className="mb-4 flex items-center justify-between gap-3">
+                    <div>
+                      <h3 className="font-semibold text-white">Subscrições elegíveis</h3>
+                      <p className="mt-1 text-xs text-zinc-500">Apenas subscrições manuais ativas com uma data de fim futura.</p>
+                    </div>
+                    <button type="button" onClick={() => void loadRenewals()} disabled={renewalsLoading} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs text-zinc-300 hover:bg-white/[0.06] disabled:opacity-50">
+                      <RefreshCw className={`size-3.5 ${renewalsLoading ? 'animate-spin' : ''}`} /> Atualizar
+                    </button>
+                  </div>
+                  <div className="space-y-2">
+                    {renewableSubscriptions.map((subscription) => (
+                      <div key={subscription.id} className="flex flex-col gap-4 rounded-2xl border border-white/8 bg-black/15 p-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-zinc-100">{subscription.barbershopName}</p>
+                          <p className="mt-1 truncate text-xs text-zinc-500">{subscription.customerName} · {subscription.customerEmail}</p>
+                          <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-zinc-500">
+                            <span className="rounded-full border border-emerald-400/20 bg-emerald-400/[0.06] px-2 py-1 font-semibold uppercase text-emerald-200">{subscription.plan}</span>
+                            <span>{subscription.billingInterval === 'year' ? 'Anual' : 'Mensal'}</span>
+                            <span>·</span>
+                            <span>Termina a {formatDate(subscription.currentPeriodEnd)}</span>
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 flex-col gap-2 sm:items-end">
+                          {subscription.hasPendingRequest ? (
+                            <span className="rounded-full border border-amber-400/20 bg-amber-400/[0.06] px-3 py-1.5 text-[11px] font-semibold text-amber-200">Renovação pendente</span>
+                          ) : (
+                            <button type="button" onClick={() => void createEarlyRenewal(subscription)} disabled={creatingRenewalFor !== null} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-300 disabled:cursor-wait disabled:opacity-50">
+                              {creatingRenewalFor === subscription.id ? <RefreshCw className="size-3.5 animate-spin" /> : <TimerReset className="size-3.5" />}
+                              Criar renovação
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                    {!renewalsLoading && renewableSubscriptions.length === 0 ? (
+                      <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center">
+                        <CheckCircle2 className="mx-auto size-8 text-emerald-300/60" />
+                        <p className="mt-3 text-sm font-medium text-zinc-300">Não existem subscrições elegíveis.</p>
+                        <p className="mt-1 text-xs text-zinc-600">As subscrições manuais ativas aparecerão aqui.</p>
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               </section>
