@@ -1051,7 +1051,8 @@ async function main() {
     const realtimeStaffA = await createRealtimeClient(staffLink);
     const realtimeStaffB = await createRealtimeClient(staffTenantB);
     const realtimeCustomer = await createRealtimeClient(portalCustomer);
-    const realtimeAnonymous = await createRealtimeClient();
+    const realtimeAnonymousA = await createRealtimeClient();
+    const realtimeAnonymousB = await createRealtimeClient();
 
     const ownerAAppointmentEvents = subscribePrivateBroadcast(
       realtimeOwnerA,
@@ -1102,16 +1103,29 @@ async function main() {
       'Customer must not read staff appointment events',
     );
     const anonymousAvailabilityA = subscribePrivateBroadcast(
-      realtimeAnonymous,
+      realtimeAnonymousA,
       'barbershop:' + shopA.id + ':availability',
       'availability.changed',
       'Anonymous Tenant A availability',
     );
     const anonymousAvailabilityB = subscribePrivateBroadcast(
-      realtimeAnonymous,
+      realtimeAnonymousB,
       'barbershop:' + shopB.id + ':availability',
       'Anonymous Tenant B availability',
     );
+
+    assert.notEqual(shopA.id, shopB.id, 'The isolated E2E tenants must have different barbershop IDs.');
+    const { data: activePublicShops, error: activePublicShopsError } = await admin
+      .from('shops')
+      .select('barbershop_id,is_active')
+      .in('barbershop_id', [shopA.id, shopB.id]);
+    assert.ifError(activePublicShopsError);
+    for (const shopId of [shopA.id, shopB.id]) {
+      assert.ok(
+        activePublicShops?.some((shop) => shop.barbershop_id === shopId && shop.is_active === true),
+        'Realtime anonymous availability requires an active public shop for tenant ' + shopId,
+      );
+    }
 
     await Promise.all([
       waitForRealtimeStatus(ownerAAppointmentEvents, 'SUBSCRIBED', 'Tenant A owner channel'),
