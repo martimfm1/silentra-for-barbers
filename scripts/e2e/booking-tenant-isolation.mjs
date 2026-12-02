@@ -117,7 +117,7 @@ async function waitForRealtimeSilence(subscriptions, label) {
 
 function decodeTotpSecret(secret) {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-  const normalized = secret.replace(/=+$/g, '').replace(/\\s+/g, '').toUpperCase();
+  const normalized = secret.replace(/=+$/g, '').replace(/\s+/g, '').toUpperCase();
   let accumulator = 0;
   let bitsRemaining = 0;
   const bytes = [];
