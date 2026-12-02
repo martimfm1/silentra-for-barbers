@@ -20,3 +20,115 @@ WHERE lower(trim(member.email)) = lower(trim(account_email.email))
 
 COMMENT ON COLUMN public.loyalty_members.auth_user_id IS
   'Verified Supabase Auth identity for the loyalty member. Used together with the Auth-backed customer portal session; loyalty member IDs and point history remain stable.';
+
+-- Enforce one active loyalty membership per verified customer identity.
+-- Production preflight on 2 Dec 2026 found no duplicate active memberships
+-- for any verified identity.
+CREATE UNIQUE INDEX IF NOT EXISTS loyalty_members_one_active_auth_user_uidx
+  ON public.loyalty_members (auth_user_id)
+  WHERE auth_user_id IS NOT NULL AND status = 'active';
+
+-- Auth-backed enrollment is serialized by identity, not email. This closes the
+-- race where two simultaneous joins using different verified email aliases
+-- could otherwise create active memberships in different barbershops.
+CREATE OR REPLACE FUNCTION public.join_loyalty_program_for_auth_user(
+  p_auth_user_id uuid,
+  p_barbershop_id uuid,
+  p_email text,
+  p_name text DEFAULT NULL
+)
+RETURNS public.loyalty_members
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_email text := pg_catalog.lower(pg_catalog.btrim(coalesce(p_email, '')));
+  v_member public.loyalty_members;
+  v_active_member public.loyalty_members;
+BEGIN
+  IF p_auth_user_id IS NULL OR v_email = '' OR pg_catalog.length(v_email) > 254 THEN
+    RAISE EXCEPTION 'LOYALTY_EMAIL_INVALID';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM public.customer_account_emails AS verified_email
+    WHERE verified_email.auth_user_id = p_auth_user_id
+      AND pg_catalog.lower(pg_catalog.btrim(verified_email.email)) = v_email
+  ) THEN
+    RAISE EXCEPTION 'LOYALTY_EMAIL_NOT_VERIFIED';
+  END IF;
+
+  PERFORM pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(p_auth_user_id::text, 0)
+  );
+
+  SELECT * INTO v_active_member
+  FROM public.loyalty_members AS member
+  WHERE member.auth_user_id = p_auth_user_id
+    AND member.status = 'active'
+  LIMIT 1
+  FOR UPDATE;
+
+  IF FOUND THEN
+    IF v_active_member.barbershop_id = p_barbershop_id THEN
+      RETURN v_active_member;
+    END IF;
+    RAISE EXCEPTION 'LOYALTY_ALREADY_ENROLLED';
+  END IF;
+
+  SELECT * INTO v_member
+  FROM public.loyalty_members AS member
+  WHERE member.barbershop_id = p_barbershop_id
+    AND pg_catalog.lower(pg_catalog.btrim(member.email)) = v_email
+  ORDER BY member.updated_at DESC
+  LIMIT 1
+  FOR UPDATE;
+
+  IF FOUND THEN
+    IF v_member.auth_user_id IS NOT NULL
+       AND v_member.auth_user_id <> p_auth_user_id THEN
+      RAISE EXCEPTION 'LOYALTY_IDENTITY_CONFLICT';
+    END IF;
+
+    UPDATE public.loyalty_members AS member
+    SET auth_user_id = p_auth_user_id
+    WHERE member.id = v_member.id
+      AND (member.auth_user_id IS NULL OR member.auth_user_id = p_auth_user_id);
+
+    IF v_member.status = 'active' THEN
+      SELECT * INTO v_member
+      FROM public.loyalty_members AS member
+      WHERE member.id = v_member.id;
+      RETURN v_member;
+    END IF;
+  END IF;
+
+  v_member := public.join_loyalty_program(p_barbershop_id, v_email, p_name);
+
+  UPDATE public.loyalty_members AS member
+  SET auth_user_id = p_auth_user_id
+  WHERE member.id = v_member.id
+    AND (member.auth_user_id IS NULL OR member.auth_user_id = p_auth_user_id);
+
+  SELECT * INTO v_member
+  FROM public.loyalty_members AS member
+  WHERE member.id = v_member.id
+    AND member.auth_user_id = p_auth_user_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'LOYALTY_IDENTITY_CONFLICT';
+  END IF;
+
+  RETURN v_member;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.join_loyalty_program_for_auth_user(uuid, uuid, text, text)
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.join_loyalty_program_for_auth_user(uuid, uuid, text, text)
+  TO service_role;
+
+COMMENT ON FUNCTION public.join_loyalty_program_for_auth_user(uuid, uuid, text, text) IS
+  'Auth-backed loyalty enrollment. Requires an email verified for the Auth identity, serializes joins by identity, and enforces one active program across barbershops.';
