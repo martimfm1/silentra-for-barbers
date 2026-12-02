@@ -839,6 +839,29 @@ export class ManualPaymentService {
       created_at: sentAt,
     });
 
+    const { error: dashboardNotificationError } = await admin
+      .from('dashboard_notifications')
+      .insert({
+        barbershop_id: row.barbershop_id,
+        recipient_user_id: customer.id,
+        type: 'billing.alert',
+        metadata: {
+          title: row.request_type === 'RENEWAL' ? 'Link da renovação disponível' : 'Link de pagamento disponível',
+          description: row.request_type === 'RENEWAL'
+            ? 'O link para pagar a renovação antecipada já está disponível. O período que já tens pago será preservado.'
+            : 'O link para concluir o pagamento da tua subscrição já está disponível.',
+          href: '/dashboard/billing',
+          category: 'payment',
+          requestId: row.id,
+        },
+      });
+    if (dashboardNotificationError) {
+      console.error('[MANUAL_PAYMENT_DASHBOARD_NOTIFICATION_FAILED]', {
+        requestId: row.id,
+        code: dashboardNotificationError.code ?? null,
+      });
+    }
+
     return { sent: true as const, messageId: emailResult.messageId };
   }
 
