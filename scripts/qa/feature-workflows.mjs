@@ -5,6 +5,8 @@ import path from 'node:path';
 const read = (file) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 const dashboardPage = read('app/dashboard/page.tsx');
+const analyticsPage = read('app/dashboard/analytics/page.tsx');
+const posOverviewPage = read('app/dashboard/pos/overview/page.tsx');
 const automationPage = read('app/dashboard/automations/page.tsx');
 const automationSidebar = read(
   'app/dashboard/_components/DashboardSidebar.tsx',
@@ -324,8 +326,21 @@ assert.ok(
     dashboardPage.includes('hasChartActivity') &&
     dashboardPage.includes("appointment.status !== 'cancelled'") &&
     dashboardPage.includes('point.bookings / maxBookings') &&
+    dashboardPage.includes('bookingAxisTicks') &&
+    dashboardPage.includes('Eixo Y · Marcações') &&
+    dashboardPage.includes('Eixo X · Dia da semana') &&
     !dashboardPage.includes('maxRevenue'),
-  'Dashboard overview must render a clear single-metric weekday booking chart with an empty state.',
+  'Dashboard overview must render a labeled single-metric weekday booking chart with an empty state.',
+);
+assert.ok(
+  analyticsPage.includes('HorizontalAxisScale') &&
+    analyticsPage.includes('Eixo Y · Faturação (€)') &&
+    analyticsPage.includes('Eixo X · Período') &&
+    analyticsPage.includes('Faixa etária') &&
+    analyticsPage.includes('Faturação (€)') &&
+    posOverviewPage.includes('Eixo Y · Artigo') &&
+    posOverviewPage.includes('Eixo X · Percentagem da faturação'),
+  'Analytics and POS charts must expose labeled X/Y axes and readable value scales.',
 );
 assert.ok(
   automationPage.includes('MarketingWorkspace initialView="automation"') &&
