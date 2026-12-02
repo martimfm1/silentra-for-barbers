@@ -708,7 +708,24 @@ async function runLegacyLoyaltyBridgeE2E(browser, shop, authIdentity) {
     'A legacy session must be rejected whenever its email already exists in auth.users.',
   );
 
-  report('Legacy loyalty cookie remains available only to customers without any Supabase Auth identity; Auth accounts are denied.');
+  const malformedBearerResponse = assertStatus(
+    await api(
+      legacyPage,
+      'GET',
+      '/api/loyalty/me?slug=' + encodeURIComponent(shop.slug),
+      undefined,
+      { Authorization: 'Bearer invalid-legacy-token' },
+    ),
+    200,
+    'Malformed Authorization must not downgrade into a legacy loyalty cookie',
+  );
+  assert.equal(
+    malformedBearerResponse.authenticated,
+    false,
+    'An explicit malformed Authorization header must prevent fallback to cookie auth.',
+  );
+
+  report('Legacy loyalty cookie remains available only to customers without any Supabase Auth identity; Auth accounts and malformed Bearer downgrade attempts are denied.');
 }
 
 async function main() {
