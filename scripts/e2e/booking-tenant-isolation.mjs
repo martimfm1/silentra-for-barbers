@@ -92,7 +92,7 @@ GROUP BY topic, event, private
 ORDER BY topic, event;`;
   return execFileSync(
     'pnpm',
-    ['exec', 'supabase', 'db', 'query', '--read-only', '--output', 'json', sql],
+    ['exec', 'supabase', 'db', 'query', '--local', '--output', 'json', sql],
     {
       encoding: 'utf8',
       timeout: 15_000,
