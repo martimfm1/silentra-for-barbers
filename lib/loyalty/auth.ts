@@ -3,11 +3,25 @@ import {
   getCustomerAuthContext,
   linkCustomerAuthIdentity,
 } from '@/lib/customer-booking-portal';
+import { getLoyaltySession } from '@/lib/loyalty/session';
 
 export type LoyaltyAuthState =
   | { status: 'unauthenticated' }
   | { status: 'mfa_required' }
   | { status: 'identity_conflict' }
+  | {
+      status: 'legacy_authenticated';
+      email: string;
+      admin: ReturnType<typeof createAdminClient>;
+      member: {
+        id: string;
+        barbershop_id: string;
+        email: string;
+        name: string | null;
+        points_balance: number;
+        status: string;
+      };
+    }
   | {
       status: 'authenticated';
       auth: { userId: string; email: string };
@@ -24,14 +38,43 @@ export type LoyaltyAuthState =
 
 /**
  * Resolve loyalty access from the customer's verified Supabase Auth identity.
- * Legacy loyalty cookies and loyalty_sessions are deliberately never read.
+ * Legacy sessions are accepted only for email addresses that have never had
+ * a Supabase Auth identity. Accounts in Auth must always use Auth/AAL2.
  */
 export async function resolveLoyaltyAuth(
   request: Request,
   barbershopId: string,
 ): Promise<LoyaltyAuthState> {
   const auth = await getCustomerAuthContext(request);
-  if (!auth) return { status: 'unauthenticated' };
+  if (!auth) {
+    // An explicitly supplied Authorization header, even if malformed or
+    // expired, must never downgrade into the cookie-only legacy session.
+    if (request.headers.has('authorization')) {
+      return { status: 'unauthenticated' };
+    }
+
+    const legacy = await getLoyaltySession(barbershopId);
+    if (!legacy) return { status: 'unauthenticated' };
+
+    const admin = createAdminClient();
+    const { data: member, error: memberError } = await admin.rpc(
+      'get_legacy_loyalty_member',
+      {
+        p_barbershop_id: barbershopId,
+        p_email: legacy.email,
+      },
+    );
+    if (memberError) throw memberError;
+    const legacyMember = Array.isArray(member) ? member[0] : member;
+    if (!legacyMember?.id) return { status: 'unauthenticated' };
+
+    return {
+      status: 'legacy_authenticated',
+      email: legacy.email.trim().toLowerCase(),
+      admin,
+      member: legacyMember,
+    };
+  }
 
   if (auth.nextLevel === 'aal2' && auth.currentLevel !== 'aal2') {
     return { status: 'mfa_required' };
@@ -80,7 +123,12 @@ export async function resolveLoyaltyAuth(
   };
 }
 
-export function loyaltyAuthFailure(state: Exclude<LoyaltyAuthState, { status: 'authenticated' }>) {
+export function loyaltyAuthFailure(
+  state: Exclude<
+    LoyaltyAuthState,
+    { status: 'authenticated' | 'legacy_authenticated' }
+  >,
+) {
   if (state.status === 'mfa_required') {
     return {
       status: 403,
