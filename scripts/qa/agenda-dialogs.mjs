@@ -586,7 +586,7 @@ assert.ok(
   'The date picker must not allow dates after today.',
 );
 assert.ok(
-  historicalAppointmentDialog.includes('localDateTime.getTime() >= Date.now()'),
+  historicalAppointmentDialog.includes('serviceDurationMinutes * 60_000 > Date.now()'),
   'The form must reject appointments that have not happened yet.',
 );
 assert.ok(
@@ -594,7 +594,7 @@ assert.ok(
   'Historical appointments must be inserted as completed.',
 );
 assert.ok(
-  historicalAppointmentApi.includes('dateHour.getTime() >= Date.now()'),
+  historicalAppointmentApi.includes('dateHour.getTime() + durationMinutes * 60_000 > Date.now()'),
   'The API must independently reject future appointment timestamps.',
 );
 assert.ok(
