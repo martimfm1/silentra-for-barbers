@@ -15,7 +15,12 @@ function safeDashboardHref(value: unknown): string | null {
     throw new Error('O link tem de ser um caminho interno da dashboard.');
   }
   const parsed = new URL(value, 'https://silentra.invalid');
-  if (parsed.origin !== 'https://silentra.invalid' || parsed.username || parsed.password) {
+  if (
+    parsed.origin !== 'https://silentra.invalid' ||
+    parsed.username ||
+    parsed.password ||
+    (parsed.pathname !== '/dashboard' && !parsed.pathname.startsWith('/dashboard/'))
+  ) {
     throw new Error('O link indicado não é válido.');
   }
   return parsed.pathname + parsed.search + parsed.hash;
