@@ -798,9 +798,27 @@ async function runLegacyLoyaltyBridgeE2E(browser, shop, otherShop, authIdentity)
   assert.ifError(triggerLinkError);
   assert.equal(triggerLinkedMember.auth_user_id, authIdentity.id, 'Legacy inserts matching verified aliases must be linked by the trigger.');
 
-  // Even if an older mobile build reaches the legacy join RPC directly with
-  // a different verified alias, the BEFORE trigger binds it to the same Auth
-  // identity and the partial unique index rejects the second active programme.
+  // The legacy SECURITY DEFINER function is service-role-only. A customer
+  // JWT must never be able to invoke it directly and bypass the OTP endpoint.
+  const authenticatedLoyaltyClient = await createRealtimeClient(authIdentity);
+  const authenticatedLegacyJoinAttempt = await authenticatedLoyaltyClient.rpc(
+    'join_loyalty_program',
+    {
+      p_barbershop_id: otherShop.id,
+      p_email: triggerAlias,
+      p_name: 'Direct authenticated RPC attempt',
+    },
+  );
+  assert.ok(
+    authenticatedLegacyJoinAttempt.error &&
+      (authenticatedLegacyJoinAttempt.error.code === '42501' ||
+        /permission denied|not allowed/i.test(authenticatedLegacyJoinAttempt.error.message)),
+    'Authenticated customers must not execute the legacy SECURITY DEFINER enrollment RPC directly.',
+  );
+
+  // The service-role-only legacy path remains temporarily available to older
+  // server endpoints, but its trigger binds verified aliases and the unique
+  // index rejects a second active programme.
   const legacySecondProgrammeAttempt = await admin.rpc('join_loyalty_program', {
     p_barbershop_id: otherShop.id,
     p_email: triggerAlias,
