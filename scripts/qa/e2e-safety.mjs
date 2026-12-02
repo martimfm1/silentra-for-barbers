@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const workflow = readFileSync('.github/workflows/isolated-e2e.yml', 'utf8');
 const runner = readFileSync('scripts/e2e/booking-tenant-isolation.mjs', 'utf8');
+const mfaRunner = readFileSync('scripts/e2e/customer-mfa-assurance.mjs', 'utf8');
 const loginPage = readFileSync('app/login/page.tsx', 'utf8');
 const siteNavbar = readFileSync('components/site-navbar.tsx', 'utf8');
 const onboardingPage = readFileSync('app/onboarding/page.tsx', 'utf8');
@@ -114,5 +115,12 @@ assert.match(runner, /\/api\/appointments\/.*\/reschedule/, 'E2E must exercise r
 assert.match(runner, /\/api\/appointments\/.*\/complete/, 'E2E must exercise completion.');
 assert.doesNotMatch(runner, /https:\/\/barbers\.silentra\.me/i, 'E2E must never target production.');
 assert.doesNotMatch(runner, /page\.evaluate\([^]*SUPABASE_SERVICE_ROLE_KEY/, 'Service-role credentials must never be exposed in browser JavaScript.');
+
+assert.ok(mfaRunner.includes("auth.mfa.enroll({") && mfaRunner.includes("auth.mfa.challenge({") && mfaRunner.includes("auth.mfa.verify({"), 'MFA E2E must enroll, challenge and verify a real synthetic TOTP factor.');
+assert.ok(mfaRunner.includes("currentLevel, 'aal1'") && mfaRunner.includes("nextLevel, 'aal2'"), 'MFA E2E must obtain a fresh AAL1 session after a factor is verified.');
+assert.ok(mfaRunner.includes("createPortalSessionRequest(403, 'MFA_REQUIRED')"), 'MFA E2E must verify that the private portal endpoint rejects AAL1.');
+assert.ok(mfaRunner.includes('postgrestRows') && mfaRunner.includes("length,\n    0"), 'MFA E2E must prove that RLS hides the authenticated profile at AAL1.');
+assert.ok(mfaRunner.includes("currentLevel, 'aal2'") && mfaRunner.includes("createPortalSessionRequest(200, null)"), 'MFA E2E must verify AAL2 access and successful portal session creation.');
+assert.ok(mfaRunner.includes('MFA_E2E_CLEANUP_FAILED') && mfaRunner.includes('admin.auth.admin.deleteUser'), 'MFA E2E must clean up all synthetic identities and fail on cleanup errors.');
 
 console.log('Isolated authenticated E2E safety contracts passed.');
