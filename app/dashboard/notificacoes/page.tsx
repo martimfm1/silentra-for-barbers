@@ -43,6 +43,8 @@ function notificationCopy(
     typeof notification.metadata.paymentStatus === 'string'
       ? notification.metadata.paymentStatus
       : null;
+  const customTitle = typeof notification.metadata.title === 'string' ? notification.metadata.title : null;
+  const customDescription = typeof notification.metadata.description === 'string' ? notification.metadata.description : null;
 
   const copy = {
     pt: {
@@ -102,6 +104,8 @@ function notificationCopy(
         description: 'O estado do plano ou da subscrição foi atualizado.',
         action: 'Ver plano',
       },
+      'billing.alert': { title: customTitle || 'Atualização de faturação', description: customDescription || 'Existe uma atualização sobre a tua subscrição.', action: 'Ver faturação' },
+      'platform.announcement': { title: customTitle || 'Comunicado Silentra', description: customDescription || 'Tens uma nova mensagem da Silentra.', action: 'Abrir dashboard' },
     },
     en: {
       'appointment.created': {
@@ -160,12 +164,19 @@ function notificationCopy(
         description: 'Your plan or subscription status has changed.',
         action: 'View plan',
       },
+      'billing.alert': { title: customTitle || 'Billing update', description: customDescription || 'There is an update about your subscription.', action: 'View billing' },
+      'platform.announcement': { title: customTitle || 'Silentra announcement', description: customDescription || 'You have a new message from Silentra.', action: 'Open dashboard' },
     },
   } as const;
 
   const text = copy[locale][notification.type];
+  const customHref = typeof notification.metadata.href === 'string' && notification.metadata.href.startsWith('/dashboard/') && !notification.metadata.href.startsWith('//') ? notification.metadata.href : null;
   const href =
-    notification.type === 'subscription.updated'
+    notification.type === 'billing.alert'
+      ? customHref || '/dashboard/billing'
+      : notification.type === 'platform.announcement'
+        ? customHref || '/dashboard'
+        : notification.type === 'subscription.updated'
       ? '/dashboard/billing'
       : notification.type === 'review.received'
         ? '/dashboard'
@@ -192,6 +203,8 @@ function NotificationIcon({ notification }: { notification: DashboardNotificatio
   if (type === 'payment.refunded') return <RotateCcw className={className} />;
   if (type === 'payment.voided') return <Ban className={className} />;
   if (type === 'payment.updated') return status === 'awaiting_review' ? <Clock3 className={className} /> : status === 'confirmed' ? <BadgeCheck className={className} /> : status === 'rejected' ? <AlertTriangle className={className} /> : status === 'expired' ? <TimerOff className={className} /> : <CreditCard className={className} />;
+  if (type === 'billing.alert') return <CreditCard className={className} />;
+  if (type === 'platform.announcement') return <Bell className={className} />;
   return <RefreshIcon className={className} />;
 }
 
@@ -319,6 +332,8 @@ export default function NotificationsPage() {
             ['reviews', language === 'pt' ? 'Avaliações' : 'Reviews', language === 'pt' ? 'Quando um cliente deixa uma avaliação.' : 'When a customer leaves a review.'],
             ['payments', language === 'pt' ? 'Pagamentos' : 'Payments', language === 'pt' ? 'Vendas, reembolsos, anulações e pré-pagamentos.' : 'Sales, refunds, voids and prepayments.'],
             ['subscription', language === 'pt' ? 'Plano e subscrição' : 'Plan and subscription', language === 'pt' ? 'Alterações ao estado do teu plano.' : 'Changes to your plan status.'],
+            ['billing', language === 'pt' ? 'Alertas de faturação' : 'Billing alerts', language === 'pt' ? 'Renovações, pagamentos e avisos de fim de subscrição.' : 'Renewals, payments and subscription expiry alerts.'],
+            ['announcements', language === 'pt' ? 'Comunicados Silentra' : 'Silentra announcements', language === 'pt' ? 'Mensagens enviadas pela equipa Silentra.' : 'Messages sent by the Silentra team.'],
           ] as const).map(([key, title, description]) => (
             <label key={key} className="flex min-w-0 cursor-pointer items-start gap-3 rounded-xl px-3 py-3 transition hover:bg-white/[0.035]">
               <input

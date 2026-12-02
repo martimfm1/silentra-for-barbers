@@ -200,6 +200,41 @@ async function processEvent(
         ? 'A tua subscrição Silentra termina amanhã'
         : `A tua subscrição Silentra termina daqui a ${event.days_before} dias`;
 
+  const { data: existingDashboardAlert, error: existingAlertError } = await admin
+    .from('dashboard_notifications')
+    .select('id')
+    .eq('recipient_user_id', owner.id)
+    .eq('type', 'billing.alert')
+    .contains('metadata', { reminderOutboxId: event.id })
+    .maybeSingle();
+  if (!existingAlertError && !existingDashboardAlert) {
+    const { error: dashboardAlertError } = await admin
+      .from('dashboard_notifications')
+      .insert({
+        barbershop_id: subscription.barbershop_id,
+        recipient_user_id: owner.id,
+        type: 'billing.alert',
+        metadata: {
+          title: locale === 'en'
+            ? event.days_before === 1 ? 'Subscription ends tomorrow' : `Subscription ends in ${event.days_before} days`
+            : event.days_before === 1 ? 'A subscrição termina amanhã' : `A subscrição termina daqui a ${event.days_before} dias`,
+          description: locale === 'en'
+            ? `Your ${subscription.plan} plan is scheduled to end on ${new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'Europe/Lisbon' }).format(new Date(event.period_end))}. Review your renewal options to avoid interruption.`
+            : `O teu plano ${subscription.plan} está previsto terminar a ${new Intl.DateTimeFormat('pt-PT', { dateStyle: 'medium', timeZone: 'Europe/Lisbon' }).format(new Date(event.period_end))}. Consulta as opções de renovação para evitares uma interrupção.`,
+          href: '/dashboard/billing',
+          category: 'expiry',
+          reminderOutboxId: event.id,
+          daysRemaining: event.days_before,
+        },
+      });
+    if (dashboardAlertError) {
+      console.error('[SUBSCRIPTION_EXPIRY_DASHBOARD_ALERT_FAILED]', {
+        eventId: event.id,
+        code: dashboardAlertError.code ?? null,
+      });
+    }
+  }
+
   const result = await sendEmail(
     { email: recipient, userId: owner.id },
     {

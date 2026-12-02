@@ -10,7 +10,7 @@ import { subscribeToDashboardNotifications } from '@/lib/realtime/notifications'
 export type DashboardNotificationType =
   | 'appointment.created' | 'appointment.cancelled' | 'appointment.rescheduled'
   | 'review.received' | 'payment.received' | 'payment.refunded' | 'payment.voided'
-  | 'payment.updated' | 'subscription.updated';
+  | 'payment.updated' | 'subscription.updated' | 'billing.alert' | 'platform.announcement';
 
 export type DashboardNotification = {
   id: string;
@@ -27,10 +27,12 @@ export type NotificationToastPreferences = {
   reviews: boolean;
   payments: boolean;
   subscription: boolean;
+  billing: boolean;
+  announcements: boolean;
 };
 
 const DEFAULT_TOAST_PREFERENCES: NotificationToastPreferences = {
-  enabled: true, appointments: true, reviews: true, payments: true, subscription: true,
+  enabled: true, appointments: true, reviews: true, payments: true, subscription: true, billing: true, announcements: true,
 };
 
 type DashboardNotificationsContextValue = {
@@ -50,7 +52,18 @@ type DashboardNotificationsContextValue = {
 const DashboardNotificationsContext = createContext<DashboardNotificationsContextValue | null>(null);
 
 function destination(item: DashboardNotification) {
-  if (item.type === 'subscription.updated') return '/dashboard/billing';
+  if (item.type === 'subscription.updated' || item.type === 'billing.alert') {
+    const href = item.metadata.href;
+    return typeof href === 'string' && href.startsWith('/dashboard/') && !href.startsWith('//')
+      ? href
+      : '/dashboard/billing';
+  }
+  if (item.type === 'platform.announcement') {
+    const href = item.metadata.href;
+    return typeof href === 'string' && href.startsWith('/dashboard/') && !href.startsWith('//')
+      ? href
+      : '/dashboard';
+  }
   if (item.type === 'review.received') return '/dashboard';
   if (['payment.received', 'payment.refunded', 'payment.voided'].includes(item.type)) return '/dashboard/pos';
   return item.entity_id ? `/dashboard/agenda?appointment=${item.entity_id}` : '/dashboard/agenda';
@@ -70,6 +83,8 @@ function presentToast(item: DashboardNotification, locale: 'pt' | 'en') {
     'payment.voided': ['Payment voided', 'A payment was voided in the point of sale.'],
     'payment.updated': [status === 'awaiting_review' ? 'Prepayment needs review' : status === 'confirmed' ? 'Prepayment confirmed' : status === 'rejected' ? 'Prepayment rejected' : status === 'expired' ? 'Prepayment expired' : 'Prepayment updated', status === 'awaiting_review' ? 'An MB WAY prepayment is waiting for your confirmation.' : status === 'confirmed' ? 'The MB WAY prepayment was confirmed.' : status === 'rejected' ? 'The MB WAY prepayment was rejected.' : status === 'expired' ? 'The MB WAY prepayment expired.' : 'The prepayment status changed.'],
     'subscription.updated': ['Plan updated', 'Your subscription status has changed.'],
+    'billing.alert': [typeof item.metadata.title === 'string' ? item.metadata.title : 'Billing update', typeof item.metadata.description === 'string' ? item.metadata.description : 'There is an update about your subscription.'],
+    'platform.announcement': [typeof item.metadata.title === 'string' ? item.metadata.title : 'Silentra announcement', typeof item.metadata.description === 'string' ? item.metadata.description : 'You have a new message from Silentra.'],
   } : {
     'appointment.created': ['Nova marcação', 'Foi adicionada uma nova marcação à agenda.'],
     'appointment.cancelled': ['Marcação cancelada', 'Uma marcação da agenda foi cancelada.'],
@@ -80,6 +95,8 @@ function presentToast(item: DashboardNotification, locale: 'pt' | 'en') {
     'payment.voided': ['Pagamento anulado', 'Um pagamento foi anulado no ponto de venda.'],
     'payment.updated': [status === 'awaiting_review' ? 'Pré-pagamento por validar' : status === 'confirmed' ? 'Pré-pagamento confirmado' : status === 'rejected' ? 'Pré-pagamento rejeitado' : status === 'expired' ? 'Pré-pagamento expirado' : 'Pré-pagamento atualizado', status === 'awaiting_review' ? 'Tens um pré-pagamento MB WAY à espera de confirmação.' : status === 'confirmed' ? 'O pré-pagamento MB WAY foi confirmado.' : status === 'rejected' ? 'O pré-pagamento MB WAY foi rejeitado.' : status === 'expired' ? 'O pré-pagamento MB WAY expirou.' : 'O estado do pré-pagamento foi alterado.'],
     'subscription.updated': ['Plano atualizado', 'O estado do teu plano ou subscrição foi alterado.'],
+    'billing.alert': [typeof item.metadata.title === 'string' ? item.metadata.title : 'Atualização de faturação', typeof item.metadata.description === 'string' ? item.metadata.description : 'Existe uma atualização sobre a tua subscrição.'],
+    'platform.announcement': [typeof item.metadata.title === 'string' ? item.metadata.title : 'Comunicado Silentra', typeof item.metadata.description === 'string' ? item.metadata.description : 'Tens uma nova mensagem da Silentra.'],
   };
   const [title, description] = messages[item.type];
   const icon = item.type === 'appointment.created' ? <CalendarPlus className="size-5" />
@@ -90,11 +107,11 @@ function presentToast(item: DashboardNotification, locale: 'pt' | 'en') {
     : item.type === 'payment.refunded' ? <RotateCcw className="size-5" />
     : item.type === 'payment.voided' ? <Ban className="size-5" />
     : item.type === 'payment.updated' ? (status === 'awaiting_review' ? <Clock3 className="size-5" /> : status === 'confirmed' ? <BadgeCheck className="size-5" /> : status === 'rejected' ? <AlertCircle className="size-5" /> : status === 'expired' ? <TimerOff className="size-5" /> : <CreditCard className="size-5" />)
-    : <RefreshCw className="size-5" />;
+    : item.type === 'platform.announcement' ? <AlertCircle className="size-5" /> : <RefreshCw className="size-5" />;
   const accent = item.type.startsWith('appointment.') ? 'border-sky-400/25 bg-sky-400/10 text-sky-300'
     : item.type === 'review.received' ? 'border-amber-400/25 bg-amber-400/10 text-amber-300'
     : item.type.startsWith('payment.') ? 'border-violet-400/25 bg-violet-400/10 text-violet-300'
-    : 'border-emerald-400/25 bg-emerald-400/10 text-emerald-300';
+    : item.type === 'platform.announcement' ? 'border-sky-400/25 bg-sky-400/10 text-sky-300' : 'border-emerald-400/25 bg-emerald-400/10 text-emerald-300';
   toast(title, {
     description,
     icon: <span className={`grid size-9 shrink-0 place-items-center rounded-xl border ${accent}`}>{icon}</span>,
@@ -104,10 +121,12 @@ function presentToast(item: DashboardNotification, locale: 'pt' | 'en') {
   });
 }
 
-function category(type: DashboardNotificationType): 'appointments' | 'reviews' | 'payments' | 'subscription' {
+function category(type: DashboardNotificationType): 'appointments' | 'reviews' | 'payments' | 'subscription' | 'billing' | 'announcements' {
   if (type.startsWith('appointment.')) return 'appointments';
   if (type === 'review.received') return 'reviews';
   if (type.startsWith('payment.')) return 'payments';
+  if (type === 'billing.alert') return 'billing';
+  if (type === 'platform.announcement') return 'announcements';
   return 'subscription';
 }
 
@@ -121,6 +140,8 @@ function loadPreferences(userId: string): NotificationToastPreferences {
       reviews: typeof value.reviews === 'boolean' ? value.reviews : true,
       payments: typeof value.payments === 'boolean' ? value.payments : true,
       subscription: typeof value.subscription === 'boolean' ? value.subscription : true,
+      billing: typeof value.billing === 'boolean' ? value.billing : true,
+      announcements: typeof value.announcements === 'boolean' ? value.announcements : true,
     };
   } catch { return DEFAULT_TOAST_PREFERENCES; }
 }

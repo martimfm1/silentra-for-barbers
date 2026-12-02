@@ -660,6 +660,7 @@ export class ManualPaymentService {
       promotionCode: requestRow.promotion_code,
       currency: requestRow.currency,
       requestId: requestRow.id,
+      requestType: requestRow.request_type,
       createdAt: requestRow.created_at,
       adminUrl: adminPath,
     });
@@ -667,7 +668,9 @@ export class ManualPaymentService {
     const result = await sendEmail(
       { email: adminEmail },
       {
-        subject: 'Novo pedido de subscrição — Silentra',
+        subject: requestRow.request_type === 'RENEWAL'
+          ? 'Pedido de renovação antecipada — Silentra'
+          : 'Novo pedido de subscrição — Silentra',
         body: template.text,
         html: template.html,
         senderName: 'Silentra Billing',
@@ -761,7 +764,9 @@ export class ManualPaymentService {
       promotionCode: row.promotion_code,
       currency: row.currency,
       requestId: row.id,
+      requestType: row.request_type,
       paymentLink: link,
+      dashboardUrl: new URL('/dashboard/billing', getBillingEmailBaseUrl()).toString(),
     });
 
     const emailResult = await sendEmail(
@@ -770,7 +775,9 @@ export class ManualPaymentService {
         userId: customer.id,
       },
       {
-        subject: 'Pagamento da tua subscrição Silentra',
+        subject: row.request_type === 'RENEWAL'
+            ? 'Pagamento da renovação Silentra'
+            : 'Pagamento da tua subscrição Silentra',
         body: template.text,
         html: template.html,
         senderName: 'Silentra Billing',
@@ -831,6 +838,29 @@ export class ManualPaymentService {
       },
       created_at: sentAt,
     });
+
+    const { error: dashboardNotificationError } = await admin
+      .from('dashboard_notifications')
+      .insert({
+        barbershop_id: row.barbershop_id,
+        recipient_user_id: customer.id,
+        type: 'billing.alert',
+        metadata: {
+          title: row.request_type === 'RENEWAL' ? 'Link da renovação disponível' : 'Link de pagamento disponível',
+          description: row.request_type === 'RENEWAL'
+            ? 'O link para pagar a renovação antecipada já está disponível. O período que já tens pago será preservado.'
+            : 'O link para concluir o pagamento da tua subscrição já está disponível.',
+          href: '/dashboard/billing',
+          category: 'payment',
+          requestId: row.id,
+        },
+      });
+    if (dashboardNotificationError) {
+      console.error('[MANUAL_PAYMENT_DASHBOARD_NOTIFICATION_FAILED]', {
+        requestId: row.id,
+        code: dashboardNotificationError.code ?? null,
+      });
+    }
 
     return { sent: true as const, messageId: emailResult.messageId };
   }
@@ -938,6 +968,7 @@ export class ManualPaymentService {
       );
     }
 
+    const activatedRequest = await this.getRequest(requestId);
     let emailSent = true;
     let receiptEmailSent = false;
     let receiptDocumentId: string | null = null;
@@ -971,7 +1002,9 @@ export class ManualPaymentService {
         const result = await sendEmail(
           { email: user.data.email, userId: confirmation.user_id },
           {
-            subject: 'A tua subscrição Silentra está ativa',
+            subject: activatedRequest?.request_type === 'RENEWAL'
+              ? 'A tua renovação Silentra foi confirmada'
+              : 'A tua subscrição Silentra está ativa',
             body: 'O teu pagamento foi confirmado e a subscrição está ativa.',
             html: customerSubscriptionActivatedEmail({
               customerName: user.data.name_complete,
@@ -982,6 +1015,7 @@ export class ManualPaymentService {
               price: Number(confirmation.price),
               currency: confirmation.currency,
               requestId: confirmation.request_id,
+              requestType: activatedRequest?.request_type ?? null,
               startedAt: confirmation.started_at,
               expiresAt: confirmation.expires_at,
               dashboardUrl: new URL(
@@ -1060,6 +1094,31 @@ export class ManualPaymentService {
       .select('id,name_complete,email')
       .eq('id', row.user_id)
       .maybeSingle();
+
+    if (customer) {
+      const { error: dashboardNotificationError } = await admin
+        .from('dashboard_notifications')
+        .insert({
+          barbershop_id: row.barbershop_id,
+          recipient_user_id: customer.id,
+          type: 'billing.alert',
+          metadata: {
+            title: 'Pedido de pagamento não aprovado',
+            description: reason?.trim()
+              ? `O pedido de subscrição foi rejeitado. Nota da equipa: ${reason.trim().slice(0, 400)}`
+              : 'O pedido de subscrição foi rejeitado. Consulta a área de faturação para veres os próximos passos.',
+            href: '/dashboard/billing',
+            category: 'rejected',
+            requestId: row.id,
+          },
+        });
+      if (dashboardNotificationError) {
+        console.error('[MANUAL_PAYMENT_REJECTION_DASHBOARD_NOTIFICATION_FAILED]', {
+          requestId: row.id,
+          code: dashboardNotificationError.code ?? null,
+        });
+      }
+    }
 
     if (customer?.email) {
       const template = customerPaymentRejectedEmail({

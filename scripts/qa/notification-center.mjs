@@ -8,6 +8,9 @@ const migration = read(
 const hardeningMigration = read(
   'supabase/migrations/20261129163836_harden_realtime_public_booking_helper.sql',
 );
+const billingAndAnnouncementsMigration = read(
+  'supabase/migrations/20261202100000_dashboard_billing_and_announcements.sql',
+);
 const provider = read(
   'app/dashboard/_components/DashboardNotificationsProvider.tsx',
 );
@@ -22,6 +25,15 @@ const clientShell = read('components/client-shell.tsx');
 const toastStyles = read('app/globals.css');
 
 assert.match(migration, /create table if not exists public\.dashboard_notifications/i);
+
+assert.match(billingAndAnnouncementsMigration, /dashboard_notifications_type_check/i);
+assert.match(billingAndAnnouncementsMigration, /'billing[.]alert'/i);
+assert.match(billingAndAnnouncementsMigration, /'platform[.]announcement'/i);
+assert.match(billingAndAnnouncementsMigration, /grant select, insert on public[.]dashboard_notifications to service_role/i);
+assert.match(provider, /'billing[.]alert'/);
+assert.match(provider, /'platform[.]announcement'/);
+assert.match(page, /'billing[.]alert'/);
+assert.match(page, /'platform[.]announcement'/);
 assert.match(migration, /recipient_user_id uuid not null references auth\.users/i);
 assert.match(migration, /barbershop_id uuid not null references public\.barbershops/i);
 assert.match(migration, /enable row level security/i);

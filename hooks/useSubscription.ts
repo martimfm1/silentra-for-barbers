@@ -25,6 +25,7 @@ export interface SubscriptionData {
 
 export interface ManualSubscriptionRequest {
   id: string;
+  requestType: 'NEW' | 'RENEWAL' | 'CHANGE';
   plan: 'pro' | 'enterprise';
   billingInterval: 'month' | 'year';
   status:
@@ -115,6 +116,7 @@ async function fetchSubscription(): Promise<SubscriptionQueryResult> {
     manualRequest: json.manualRequest
       ? {
           id: json.manualRequest.id,
+          requestType: json.manualRequest.request_type ?? 'NEW',
           plan: json.manualRequest.plan,
           billingInterval: json.manualRequest.billing_interval,
           status: json.manualRequest.status,

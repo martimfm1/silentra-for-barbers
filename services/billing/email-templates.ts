@@ -12,6 +12,7 @@ export type BillingEmailContext = {
   promotionCode?: string | null;
   currency?: string;
   requestId?: string | null;
+  requestType?: 'NEW' | 'RENEWAL' | 'CHANGE' | null;
   createdAt?: string | null;
   paymentLink?: string | null;
   startedAt?: string | null;
@@ -265,6 +266,7 @@ export function adminPaymentRequestEmail(context: BillingEmailContext) {
     safeUrl(context.adminUrl) ??
     new URL('/silentra-admin', getBaseUrl()).toString();
   const name = context.customerName || context.customerEmail || 'Cliente';
+  const isRenewal = context.requestType === 'RENEWAL';
   const promotionDetails: Array<[string, string]> =
     (context.discountAmount ?? 0) > 0
       ? [
@@ -283,6 +285,7 @@ export function adminPaymentRequestEmail(context: BillingEmailContext) {
     ['Cliente', name],
     ['Email', context.customerEmail || '—'],
     ['Barbearia', context.barbershopName || '—'],
+    ['Tipo de pedido', isRenewal ? 'Renovação antecipada' : context.requestType === 'CHANGE' ? 'Alteração de plano' : 'Nova subscrição'],
     ['Plano', planLabel(context.plan)],
     ['Período', intervalLabel(context.billingInterval)],
     ...promotionDetails,
@@ -292,10 +295,12 @@ export function adminPaymentRequestEmail(context: BillingEmailContext) {
   ]);
 
   return shell({
-    preheader: `Novo pedido ${planLabel(context.plan)} de ${name}.`,
-    eyebrow: 'Billing · Novo pedido',
-    title: 'Novo pedido de subscrição',
-    intro: `Existe um pedido de ${escapeHtml(planLabel(context.plan))} que precisa da tua atenção.`,
+    preheader: `${isRenewal ? 'Renovação antecipada' : 'Novo pedido'} · ${planLabel(context.plan)} · ${name}.`,
+    eyebrow: isRenewal ? 'Billing · Renovação' : 'Billing · Novo pedido',
+    title: isRenewal ? 'Pedido de renovação antecipada' : 'Novo pedido de subscrição',
+    intro: isRenewal
+      ? `Foi solicitada uma renovação antecipada de ${escapeHtml(planLabel(context.plan))}. O novo período só começa quando terminar o período atual.`
+      : `Existe um pedido de ${escapeHtml(planLabel(context.plan))} que precisa da tua atenção.`,
     content,
     cta: { label: 'Abrir no Control Center', href: adminUrl },
     footer:
@@ -305,7 +310,9 @@ export function adminPaymentRequestEmail(context: BillingEmailContext) {
 
 export function customerPaymentLinkEmail(context: BillingEmailContext) {
   const name = context.customerName || 'Cliente';
+  const isRenewal = context.requestType === 'RENEWAL';
   const link = safeUrl(context.paymentLink);
+  const dashboardUrl = safeUrl(context.dashboardUrl) ?? new URL('/dashboard/billing', getBaseUrl()).toString();
   const requestRef = reference(context.requestId);
   const promotionDetails: Array<[string, string]> =
     (context.discountAmount ?? 0) > 0
@@ -324,23 +331,27 @@ export function customerPaymentLinkEmail(context: BillingEmailContext) {
 
   const content =
     details([
+      ...(isRenewal ? [['Tipo de pedido', 'Renovação antecipada'] as [string, string]] : []),
       ['Plano', planLabel(context.plan)],
       ['Período', intervalLabel(context.billingInterval)],
       ...promotionDetails,
       ['Total a pagar', money(context.price, context.currency)],
       ['Referência', requestRef],
     ]) +
-    `<p style="margin:18px 0 0;color:#71717a;font-size:12px;line-height:1.7">Usa apenas o botão acima para concluir o pagamento. A Silentra nunca te pede a palavra-passe ou códigos de autenticação através deste email.</p>`;
+    `<p style="margin:18px 0 0;color:#71717a;font-size:12px;line-height:1.7">${isRenewal ? 'Esta renovação é antecipada: o tempo que já tens pago não se perde; o novo período começa no fim do atual.' : 'Usa apenas o botão acima para concluir o pagamento.'} A Silentra nunca te pede a palavra-passe ou códigos de autenticação através deste email.</p><p style="margin:12px 0 0;color:#71717a;font-size:12px;line-height:1.7"><a href="${escapeHtml(dashboardUrl)}" style="color:#52525b;text-decoration:underline">Consultar faturação e estado do pedido</a></p>`;
 
   return shell({
-    preheader: `Pagamento de ${money(context.price, context.currency)} para ativar ${planLabel(context.plan)}.`,
-    eyebrow: 'Billing · Pagamento',
-    title: 'O teu pagamento está pronto',
-    intro: `Olá, ${escapeHtml(name)}. O link de pagamento da tua ${escapeHtml(planLabel(context.plan))} já está disponível.`,
+    preheader: `${isRenewal ? 'Renovação' : 'Pagamento'} de ${money(context.price, context.currency)} · ${planLabel(context.plan)}.`,
+    eyebrow: isRenewal ? 'Billing · Renovação' : 'Billing · Pagamento',
+    title: isRenewal ? 'A tua renovação está pronta' : 'O teu pagamento está pronto',
+    intro: isRenewal
+      ? `Olá, ${escapeHtml(name)}. O pagamento para renovar antecipadamente a tua ${escapeHtml(planLabel(context.plan))} já está disponível.`
+      : `Olá, ${escapeHtml(name)}. O link de pagamento da tua ${escapeHtml(planLabel(context.plan))} já está disponível.`,
     content,
-    cta: link ? { label: 'Efetuar pagamento', href: link } : undefined,
-    footer:
-      'Depois da confirmação do pagamento, a tua subscrição será ativada pela equipa Silentra.',
+    cta: link ? { label: isRenewal ? 'Pagar renovação' : 'Efetuar pagamento', href: link } : { label: 'Consultar faturação', href: dashboardUrl },
+    footer: isRenewal
+      ? 'Depois da confirmação, o novo período será acrescentado ao fim do período atual. Não perdes os dias que ainda tens disponíveis.'
+      : 'Depois da confirmação do pagamento, a tua subscrição será ativada pela equipa Silentra.',
   });
 }
 
@@ -350,7 +361,9 @@ export function customerSubscriptionActivatedEmail(
   const dashboardUrl =
     safeUrl(context.dashboardUrl) ??
     new URL('/dashboard/billing', getBaseUrl()).toString();
+  const isRenewal = context.requestType === 'RENEWAL';
   const content = details([
+    ...(isRenewal ? [['Tipo', 'Renovação antecipada'] as [string, string]] : []),
     ['Plano', planLabel(context.plan)],
     ['Período', intervalLabel(context.billingInterval)],
     ['Valor', money(context.price, context.currency)],
@@ -360,14 +373,17 @@ export function customerSubscriptionActivatedEmail(
   ]);
 
   return shell({
-    preheader: `A tua subscrição ${planLabel(context.plan)} está ativa.`,
-    eyebrow: 'Billing · Ativa',
-    title: 'Subscrição ativada',
-    intro: `O pagamento foi confirmado e a tua subscrição está agora ativa.`,
+    preheader: `${isRenewal ? 'A renovação' : 'A subscrição'} ${planLabel(context.plan)} está ativa.`,
+    eyebrow: isRenewal ? 'Billing · Renovação ativa' : 'Billing · Ativa',
+    title: isRenewal ? 'Renovação confirmada' : 'Subscrição ativada',
+    intro: isRenewal
+      ? 'O pagamento foi confirmado e o novo período foi acrescentado ao fim do período que já tinhas pago.'
+      : 'O pagamento foi confirmado e a tua subscrição está agora ativa.',
     content,
     cta: { label: 'Abrir faturação', href: dashboardUrl },
-    footer:
-      'Podes consultar o estado da tua subscrição e a próxima renovação na área de faturação.',
+    footer: isRenewal
+      ? 'O tempo restante do período anterior foi preservado. Consulta a nova data de renovação na área de faturação.'
+      : 'Podes consultar o estado da tua subscrição e a próxima renovação na área de faturação.',
   });
 }
 
@@ -504,7 +520,7 @@ export function customerSubscriptionExpiryReminderEmail(
       : `Olá ${escapeHtml(name)}. A tua subscrição ${escapeHtml(planLabel(context.plan))} termina ${days === 1 ? 'amanhã' : `daqui a ${days} dias`}. Para continuares a utilizar o plano, consulta as opções de renovação na área de faturação.`,
     content,
     cta: {
-      label: isEnglish ? 'Manage subscription' : 'Gerir subscrição',
+      label: isEnglish ? 'Renew / manage subscription' : 'Renovar / gerir subscrição',
       href: dashboardUrl,
     },
     footer: isEnglish
