@@ -987,9 +987,11 @@ async function main() {
     await Promise.all([
       waitForRealtimeEvent(ownerAAppointmentEvents, 2, 'Tenant A primary tab after reconnect test'),
       waitForRealtimeEvent(reconnectedOwnerATab2, 1, 'Tenant A reconnected second tab event'),
-      waitForRealtimeEvent(anonymousAvailabilityA, 3, 'Anonymous Tenant A invalidation after reconnect test'),
+      waitForRealtimeEvent(anonymousAvailabilityA, 2, 'Anonymous Tenant A invalidation after reconnect test'),
     ]);
     assert.equal(reconnectedOwnerATab2.events[0].appointmentId, reconnectBooking.booking.id);
+    assert.equal(ownerAAppointmentEvents.events[1].appointmentId, reconnectBooking.booking.id);
+    assert.equal(customerAppointmentEvents.events.length, 0);
     await waitForRealtimeSilence(
       [ownerBAppointmentEvents, anonymousAvailabilityB],
       'Reconnected Tenant A event must remain tenant-scoped',
