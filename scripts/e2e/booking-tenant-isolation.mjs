@@ -1112,6 +1112,12 @@ async function main() {
     );
     assert.notEqual(anonymousAvailabilityA.events[0].id, bookingA.booking.id);
     assert.ok(Number.isFinite(Date.parse(anonymousAvailabilityA.events[0].changedAt)));
+    assert.ok(
+      !Object.keys(anonymousAvailabilityA.events[0]).some((key) =>
+        /appointment|customer|client|email|phone|name|operation/i.test(key),
+      ),
+      'Anonymous availability must never expose booking or customer information.',
+    );
     await waitForRealtimeSilence(
       [ownerBAppointmentEvents, anonymousAvailabilityB, customerAppointmentEvents],
       'Tenant A booking must not reach Tenant B or customer channels',
@@ -1135,6 +1141,12 @@ async function main() {
     );
     assert.notEqual(anonymousAvailabilityB.events[0].id, bookingB.booking.id);
     assert.ok(Number.isFinite(Date.parse(anonymousAvailabilityB.events[0].changedAt)));
+    assert.ok(
+      !Object.keys(anonymousAvailabilityB.events[0]).some((key) =>
+        /appointment|customer|client|email|phone|name|operation/i.test(key),
+      ),
+      'Anonymous availability must never expose booking or customer information.',
+    );
     await waitForRealtimeSilence(
       [ownerAAppointmentEvents, ownerASecondTabEvents, anonymousAvailabilityA, customerAppointmentEvents],
       'Tenant B booking must not reach Tenant A or customer channels',
