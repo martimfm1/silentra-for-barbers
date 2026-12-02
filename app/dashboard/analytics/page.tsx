@@ -1347,7 +1347,7 @@ function HorizontalAxisScale({
   formatValue: (value: number) => string;
 }) {
   return (
-    <div className="mb-3 space-y-1.5" aria-label={yLabel + ' by ' + xLabel}>
+    <div role="group" aria-label={yLabel + ' by ' + xLabel} className="mb-3 space-y-1.5">
       <div className="flex items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
         <span className="min-w-0">{yLabel}</span>
         <span className="shrink-0 text-right">{xLabel}</span>
