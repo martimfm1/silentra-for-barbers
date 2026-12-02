@@ -88,6 +88,19 @@ async function waitForRealtimeStatus(subscription, expectedStatus, label) {
   );
 }
 
+async function waitForRealtimeDenial(subscription, label) {
+  const status = await Promise.race([
+    subscription.ready,
+    wait(10_000).then(() => null),
+  ]);
+  assert.ok(
+    status && ['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(status),
+    label + ' expected a terminal authorization denial, received ' + status +
+      (subscription.error ? ' (' + String(subscription.error.message ?? subscription.error) + ')' : ''),
+  );
+  return status;
+}
+
 async function waitForRealtimeEvent(subscription, expectedCount, label) {
   const deadline = Date.now() + 10_000;
   while (Date.now() < deadline) {
@@ -1110,34 +1123,14 @@ async function main() {
       waitForRealtimeStatus(anonymousAvailabilityB, 'SUBSCRIBED', 'Anonymous Tenant B availability'),
     ]);
     const [staffACrossTenantStatus, staffBCrossTenantStatus] = await Promise.all([
-      Promise.race([
-        staffAAttemptTenantB.ready,
-        wait(5_000).then(() => 'NO_SUBSCRIPTION'),
-      ]),
-      Promise.race([
-        staffBAttemptTenantA.ready,
-        wait(5_000).then(() => 'NO_SUBSCRIPTION'),
-      ]),
+      waitForRealtimeDenial(staffAAttemptTenantB, 'Tenant A barber cross-tenant channel'),
+      waitForRealtimeDenial(staffBAttemptTenantA, 'Tenant B barber cross-tenant channel'),
     ]);
-    assert.notEqual(
-      staffACrossTenantStatus,
-      'SUBSCRIBED',
-      'Tenant A barber must not join Tenant B appointment channel.',
-    );
-    assert.notEqual(
-      staffBCrossTenantStatus,
-      'SUBSCRIBED',
-      'Tenant B barber must not join Tenant A appointment channel.',
-    );
+    assert.ok(staffACrossTenantStatus && staffBCrossTenantStatus);
 
-    const customerJoinStatus = await Promise.race([
-      customerAppointmentEvents.ready,
-      wait(5_000).then(() => 'NO_SUBSCRIPTION'),
-    ]);
-    assert.notEqual(
-      customerJoinStatus,
-      'SUBSCRIBED',
-      'An authenticated customer without staff permissions must not join the private appointments channel.',
+    await waitForRealtimeDenial(
+      customerAppointmentEvents,
+      'Authenticated customer without staff permissions',
     );
 
     const bookingA = await createPublicBooking(pageA, shopA, date, '10:00', 'a-main', false);
