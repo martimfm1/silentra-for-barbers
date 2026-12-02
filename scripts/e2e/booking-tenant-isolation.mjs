@@ -1100,10 +1100,12 @@ async function main() {
     assert.equal(ownerAAppointmentEvents.events[0].appointmentId, bookingA.booking.id);
     assert.equal(ownerAAppointmentEvents.events[0].operation, 'INSERT');
     assert.equal(ownerASecondTabEvents.events[0].appointmentId, bookingA.booking.id);
+    console.log('E2E_PUBLIC_AVAILABILITY_PAYLOAD_A ' + JSON.stringify(anonymousAvailabilityA.events[0]));
     assert.equal(
       Object.keys(anonymousAvailabilityA.events[0]).sort().join(','),
       'changedAt',
-      'Anonymous availability events must contain only an invalidation timestamp.',
+      'Anonymous availability events must contain only changedAt; received ' +
+        JSON.stringify(anonymousAvailabilityA.events[0]),
     );
     await waitForRealtimeSilence(
       [ownerBAppointmentEvents, anonymousAvailabilityB, customerAppointmentEvents],
@@ -1116,10 +1118,12 @@ async function main() {
       waitForRealtimeEvent(anonymousAvailabilityB, 1, 'Anonymous Tenant B availability broadcast'),
     ]);
     assert.equal(ownerBAppointmentEvents.events[0].appointmentId, bookingB.booking.id);
+    console.log('E2E_PUBLIC_AVAILABILITY_PAYLOAD_B ' + JSON.stringify(anonymousAvailabilityB.events[0]));
     assert.equal(
       Object.keys(anonymousAvailabilityB.events[0]).sort().join(','),
       'changedAt',
-      'Anonymous availability events must contain only an invalidation timestamp.',
+      'Anonymous availability events must contain only changedAt; received ' +
+        JSON.stringify(anonymousAvailabilityB.events[0]),
     );
     await waitForRealtimeSilence(
       [ownerAAppointmentEvents, ownerASecondTabEvents, anonymousAvailabilityA, customerAppointmentEvents],
