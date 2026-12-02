@@ -278,6 +278,8 @@ for (const marker of [
   'join_loyalty_program_for_auth_user',
   'pg_advisory_xact_lock',
   'LOYALTY_EMAIL_NOT_VERIFIED',
+  'private.attach_loyalty_member_auth_identity',
+  'loyalty_members_attach_auth_identity',
 ]) {
   if (!loyaltyMemberAuthMigration.includes(marker)) {
     failures.push(`20261129235500_customer_loyalty_auth_identity.sql: missing ${marker}`);
