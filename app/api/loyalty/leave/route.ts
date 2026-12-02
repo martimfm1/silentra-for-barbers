@@ -1,7 +1,9 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
+import { assertSameOrigin } from '@/services/billing/http';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { clearLoyaltyCookie, getLoyaltySession } from '@/lib/loyalty/session';
+import { clearLoyaltyCookie } from '@/lib/loyalty/session';
+import { loyaltyAuthFailure, resolveLoyaltyAuth } from '@/lib/loyalty/auth';
 import { requireTenantAuthorization } from '@/lib/security/tenant-guard';
 import { getLoyaltyTenantBySlug } from '@/lib/loyalty/public-tenant';
 import { readJsonObject } from '@/lib/security/request-validation';
@@ -9,6 +11,16 @@ import { readJsonObject } from '@/lib/security/request-validation';
 export const runtime = 'nodejs';
 
 async function POST__unobserved(request: Request) {
+  if (!request.headers.get('authorization')) {
+    try {
+      assertSameOrigin(request);
+    } catch {
+      return NextResponse.json(
+        { error: 'A origem do pedido não pôde ser validada.' },
+        { status: 403, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+  }
   try {
     const bodyResult = await readJsonObject(request, {
       maxBytes: 2 * 1024,
@@ -36,17 +48,25 @@ async function POST__unobserved(request: Request) {
       allowPublicTenant: true,
     });
 
-    const session = await getLoyaltySession(tenant.barbershopId);
-    if (!session)
+    const identity = await resolveLoyaltyAuth(request, tenant.barbershopId);
+    if (identity.status !== 'authenticated') {
+      const failure = loyaltyAuthFailure(identity);
+      return NextResponse.json(failure.body, {
+        status: failure.status,
+        headers: { 'Cache-Control': 'no-store' },
+      });
+    }
+    if (!identity.member || identity.member.status !== 'active') {
       return NextResponse.json(
-        { error: 'Não estás autenticado na fidelização.' },
-        { status: 401 },
+        { error: 'Não tens uma adesão ativa nesta barbearia.' },
+        { status: 404, headers: { 'Cache-Control': 'no-store' } },
       );
+    }
 
     const admin = createAdminClient();
     const { data, error } = await admin.rpc('leave_loyalty_program', {
       p_barbershop_id: tenant.barbershopId,
-      p_email: session.email,
+      p_email: identity.member.email,
     });
 
     if (error) {
