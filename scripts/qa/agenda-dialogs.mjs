@@ -602,7 +602,7 @@ assert.ok(
   'Historical appointment creation must verify tenant access.',
 );
 assert.ok(
-  historicalAppointmentApi.includes('hasPlanFeature(plan, \'appointments\')'),
+  historicalAppointmentApi.includes("hasPlanFeature(plan, 'appointments')"),
   'Historical appointment creation must enforce the agenda plan feature.',
 );
 assert.ok(
@@ -616,8 +616,7 @@ assert.doesNotMatch(
   'Historical appointments must not send booking, confirmation or review emails.',
 );
 assert.ok(
-  historicalAppointmentDialog.includes('não ocupa a agenda') ||
-    historicalAppointmentDialog.includes('não bloqueia a agenda'),
+  historicalAppointmentDialog.includes('Não bloqueia a agenda'),
   'The dialog must explain that historical appointments do not reserve calendar capacity.',
 );
 assert.ok(
