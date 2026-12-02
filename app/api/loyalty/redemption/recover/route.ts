@@ -34,7 +34,10 @@ async function GET__unobserved(request: Request) {
     });
 
     const identity = await resolveLoyaltyAuth(request, tenant.barbershopId);
-    if (identity.status !== 'authenticated') {
+    if (
+      identity.status !== 'authenticated' &&
+      identity.status !== 'legacy_authenticated'
+    ) {
       const failure = loyaltyAuthFailure(identity);
       return response({ ...failure.body, requestId }, failure.status);
     }
