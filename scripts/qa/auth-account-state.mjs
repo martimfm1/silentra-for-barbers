@@ -124,6 +124,10 @@ assert.match(supabaseProxy, /code: 'MFA_REQUIRED'/);
 const customerSessionRoute = read('app/api/customer-portal/session/route.ts');
 const customerSessionRevokeRoute = read('app/api/customer-portal/security/revoke-sessions/route.ts');
 const customerIdentityMigration = read('supabase/migrations/20261129231000_customer_auth_identity_and_portal_sessions.sql');
+const loyaltyIdentityMigration = read('supabase/migrations/20261202170000_loyalty_members_auth_identity.sql');
+const loyaltyAuth = read('lib/loyalty/auth.ts');
+const loyaltyStore = read('app/barbershops/[slug]/loyalty/loyalty-store.tsx');
+
 
 assert.match(otpRequest, /auth\.admin\.generateLink\(/);
 assert.match(otpRequest, /type: 'magiclink'/);
@@ -154,6 +158,20 @@ assert.match(customerSessionRevokeRoute, /getCustomerAuthContext\(/);
 assert.match(customerSessionRevokeRoute, /assertSameOrigin/);
 assert.match(customerSessionRevokeRoute, /auth_user_id/);
 assert.match(portalSecurity, /auth_user_id/);
+assert.match(portalSecurity, /!user\.email_confirmed_at/);
+assert.match(loyaltyAuth, /getCustomerAuthContext\(request\)/);
+assert.match(loyaltyAuth, /auth\.nextLevel === 'aal2' && auth\.currentLevel !== 'aal2'/);
+assert.match(loyaltyAuth, /linkCustomerAuthIdentity\(auth\.userId, auth\.email\)/);
+assert.match(loyaltyAuth, /LOYALTY_IDENTITY_CONFLICT/);
+assert.match(loyaltyIdentityMigration, /REFERENCES auth\.users\(id\)/);
+assert.match(loyaltyIdentityMigration, /FROM public\.customer_account_emails/);
+assert.match(loyaltyIdentityMigration, /member\.auth_user_id IS NULL/);
+assert.match(loyaltyStore, /api\/customer-portal\/request-code/);
+assert.match(loyaltyStore, /api\/customer-portal\/verify-code/);
+assert.match(loyaltyStore, /api\/loyalty\/join/);
+assert.match(loyaltyStore, /data\.mfaRequired/);
+assert.match(mfaPage, /isLoyaltyDestination/);
+
 assert.match(portalSecurity, /customer_account_emails/);
 assert.match(portalSecurity, /auth\.admin\.mfa\.listFactors\(/);
 assert.match(portalSecurity, /if \(authorization !== null\)/);
