@@ -941,6 +941,7 @@ export class ManualPaymentService {
       );
     }
 
+    const activatedRequest = await this.getRequest(requestId);
     let emailSent = true;
     let receiptEmailSent = false;
     let receiptDocumentId: string | null = null;
@@ -985,7 +986,7 @@ export class ManualPaymentService {
               price: Number(confirmation.price),
               currency: confirmation.currency,
               requestId: confirmation.request_id,
-              requestType: confirmation.request_type,
+              requestType: activatedRequest?.request_type ?? null,
               startedAt: confirmation.started_at,
               expiresAt: confirmation.expires_at,
               dashboardUrl: new URL(
