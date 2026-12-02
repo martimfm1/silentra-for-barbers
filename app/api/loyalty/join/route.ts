@@ -71,8 +71,7 @@ async function POST__unobserved(request: Request) {
         .from('loyalty_members')
         .select('id, barbershop_id')
         .eq('auth_user_id', identity.auth.userId)
-        .eq('status', 'active')
-        .limit(1);
+        .eq('status', 'active');
     if (activeLookupError) throw activeLookupError;
     if (
       otherActiveMemberships?.some(
@@ -139,7 +138,7 @@ async function POST__unobserved(request: Request) {
       .update({ auth_user_id: identity.auth.userId })
       .eq('id', joinedMember.id)
       .eq('barbershop_id', tenant.barbershopId)
-      .or('auth_user_id.is.null,auth_user_id.eq.' + identity.auth.userId);
+      .is('auth_user_id', null);
     if (linkError) throw linkError;
 
     return NextResponse.json(
