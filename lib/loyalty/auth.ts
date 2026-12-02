@@ -80,6 +80,12 @@ export async function resolveLoyaltyAuth(
     .update({ auth_user_id: auth.userId })
     .is('auth_user_id', null)
     .in('email', verifiedEmails);
+  if (linkError?.code === '23505') {
+    // A verified identity may have accumulated more than one active legacy
+    // membership under different aliases. Do not select or merge balances
+    // automatically; surface a conflict for deliberate reconciliation.
+    return { status: 'identity_conflict' };
+  }
   if (linkError) throw linkError;
 
   const { data: members, error: memberError } = await admin
