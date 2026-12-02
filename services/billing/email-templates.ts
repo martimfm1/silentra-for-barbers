@@ -192,52 +192,26 @@ function shell(input: {
 }) {
   const ctaHref = input.cta ? safeUrl(input.cta.href) : null;
 
+  // Billing templates provide message content only. The shared Brevo renderer
+  // owns the single brand header, card, footer and responsive email layout.
   return {
     html: `<!doctype html>
 <html lang="${input.lang === 'en' ? 'en' : 'pt-PT'}">
-  <body style="margin:0;padding:0;background:#f5f5f4;color:#18181b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif">
+  <body>
     <span style="display:none!important;visibility:hidden;opacity:0;height:0;width:0;overflow:hidden;color:transparent">${escapeHtml(input.preheader)}</span>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;background:#f5f5f4">
-      <tr>
-        <td align="center" style="padding:32px 16px">
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:620px">
-            <tr>
-              <td style="padding:0 4px 14px;color:#71717a;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase">
-                SILENTRA
-              </td>
-            </tr>
-            <tr>
-              <td style="background:#ffffff;border:1px solid #e4e4e7;border-radius:22px;overflow:hidden">
-                <div style="height:6px;background:linear-gradient(90deg,#18181b 0%,#52525b 55%,#a1a1aa 100%)"></div>
-                <div style="padding:30px 30px 32px">
-                  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:28px">
-                    <tr><td><div style="font-size:19px;font-weight:850;letter-spacing:-.06em;color:#18181b">SILENTRA<span style="color:#a1a1aa">.</span></div><div style="margin-top:4px;color:#a1a1aa;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase">you think. we do.</div></td><td align="right" valign="middle"><span style="display:inline-block;padding:7px 10px;border:1px solid #e4e4e7;border-radius:999px;color:#71717a;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">${escapeHtml(input.eyebrow)}</span></td></tr>
-                  </table>
-                  <h1 style="margin:0 0 13px;font-size:29px;line-height:1.13;letter-spacing:-.045em;color:#09090b">${escapeHtml(input.title)}</h1>
-                  <p style="margin:0;color:#52525b;font-size:15px;line-height:1.75">${input.intro}</p>
-                  <div style="margin-top:26px;padding:20px;background:#fafafa;border:1px solid #eeeeef;border-radius:15px">${input.content}</div>
-                  ${
-                    ctaHref
-                      ? `<div style="margin-top:26px">
-                    <a href="${escapeHtml(ctaHref)}" style="display:block;padding:15px 20px;background:#18181b;color:#ffffff;text-decoration:none;border-radius:12px;font-size:14px;font-weight:750;text-align:center;letter-spacing:-.01em">${escapeHtml(input.cta!.label)} &nbsp;→</a>
-                  </div>`
-                      : ''
-                  }
-                  <div style="margin-top:28px;padding-top:19px;border-top:1px solid #eeeeef;color:#71717a;font-size:12px;line-height:1.75">
-                    ${input.footer ?? 'Este email foi enviado pela Silentra. Se não reconheces esta ação, contacta o suporte.'}
-                  </div>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:14px 4px 0;color:#a1a1aa;font-size:11px;line-height:1.6;text-align:center">
-                Silentra · Gestão e agendamento para barbearias
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-    </table>
+    <h1 style="margin:0 0 13px;font-size:29px;line-height:1.13;letter-spacing:-.045em;color:#09090b">${escapeHtml(input.title)}</h1>
+    <p style="margin:0;color:#52525b;font-size:15px;line-height:1.75">${input.intro}</p>
+    <div style="margin-top:26px;padding:20px;background:#fafafa;border:1px solid #eeeeef;border-radius:15px">${input.content}</div>
+    ${
+      ctaHref
+        ? `<div style="margin-top:26px">
+          <a href="${escapeHtml(ctaHref)}" style="display:block;padding:15px 20px;background:#18181b;color:#ffffff;text-decoration:none;border-radius:12px;font-size:14px;font-weight:750;text-align:center;letter-spacing:-.01em">${escapeHtml(input.cta!.label)} &nbsp;→</a>
+        </div>`
+        : ''
+    }
+    <p style="margin:24px 0 0;padding-top:18px;border-top:1px solid #eeeeef;color:#71717a;font-size:12px;line-height:1.75">
+      ${input.footer ?? 'Este email foi enviado pela Silentra. Se não reconheces esta ação, contacta o suporte.'}
+    </p>
   </body>
 </html>`,
     text: `${input.title}
