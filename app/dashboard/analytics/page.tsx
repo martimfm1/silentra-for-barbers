@@ -22,7 +22,6 @@ import {
   Lock,
   RefreshCw,
   Scissors,
-  Sparkles,
   Target,
   TrendingUp,
   Users,
@@ -357,7 +356,6 @@ export default function AnalyticsPage() {
     analytics && analytics.activeClientsInPeriod > 0
       ? analytics.revenue / analytics.activeClientsInPeriod
       : 0;
-  const cancellationRate = analytics?.cancellationRate ?? 0;
   const dailyAverage =
     analytics && dateDifference(from, to) > 0
       ? analytics.appointments / dateDifference(from, to)
