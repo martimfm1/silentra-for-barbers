@@ -14,6 +14,104 @@ const browserContexts = [];
 const createdPortalEmails = new Set();
 const passed = [];
 
+
+const realtimeClients = new Set();
+const realtimeChannels = [];
+
+async function createRealtimeClient(identity = null) {
+  const client = createClient(supabaseUrl, anonKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+  realtimeClients.add(client);
+
+  if (identity) {
+    const { error } = await client.auth.signInWithPassword({
+      email: identity.email,
+      password: identity.password,
+    });
+    assert.ifError(error);
+  }
+  return client;
+}
+
+function subscribePrivateBroadcast(client, topic, eventName, label) {
+  let resolveReady;
+  const ready = new Promise((resolve) => {
+    resolveReady = resolve;
+  });
+  const entry = {
+    topic,
+    label,
+    events: [],
+    status: 'JOINING',
+    error: null,
+    ready,
+    channel: null,
+    client,
+  };
+
+  entry.channel = client
+    .channel(topic, { config: { private: true } })
+    .on('broadcast', { event: eventName }, (message) => {
+      entry.events.push(message.payload);
+    })
+    .subscribe((status, error) => {
+      entry.status = status;
+      entry.error = error ?? null;
+      if (['SUBSCRIBED', 'CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(status)) {
+        resolveReady(status);
+      }
+    });
+
+  realtimeChannels.push(entry);
+  return entry;
+}
+
+function wait(milliseconds) {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+async function waitForRealtimeStatus(subscription, expectedStatus, label) {
+  const status = await Promise.race([
+    subscription.ready,
+    wait(10_000).then(() => 'WAIT_TIMEOUT'),
+  ]);
+  assert.equal(
+    status,
+    expectedStatus,
+    label + ' expected ' + expectedStatus + ', received ' + status +
+      (subscription.error ? ' (' + String(subscription.error.message ?? subscription.error) + ')' : ''),
+  );
+}
+
+async function waitForRealtimeEvent(subscription, expectedCount, label) {
+  const deadline = Date.now() + 10_000;
+  while (Date.now() < deadline) {
+    if (subscription.events.length >= expectedCount) return subscription.events;
+    await wait(50);
+  }
+  throw new Error(
+    label + ' did not receive ' + expectedCount + ' event(s); status=' +
+      subscription.status + ', received=' + subscription.events.length,
+  );
+}
+
+async function waitForRealtimeSilence(subscriptions, label) {
+  await wait(750);
+  for (const subscription of subscriptions) {
+    assert.equal(
+      subscription.events.length,
+      0,
+      label + ': unexpected event in ' + subscription.label +
+        ' (' + subscription.events.length + ' received).',
+    );
+  }
+}
+
 function assertLoopbackUrl(value, label) {
   const parsed = new URL(value);
   assert.ok(
@@ -774,15 +872,131 @@ async function main() {
     report('Enterprise waitlist create, duplicate guard, tenant isolation and cancellation passed.');
 
     const date = nextWorkingDate();
+    const portalCustomer = await createIdentity('client', 'customer-portal');
+    const portalEmail = portalCustomer.email;
+    createdPortalEmails.add(portalEmail);
+
+    // Realtime subscriptions use the same local Supabase stack as the app and
+    // real Auth JWTs. No production account or remote tenant is ever used.
+    const realtimeOwnerA = await createRealtimeClient(ownerA);
+    const realtimeOwnerATab2 = await createRealtimeClient(ownerA);
+    const realtimeOwnerB = await createRealtimeClient(ownerB);
+    const realtimeCustomer = await createRealtimeClient(portalCustomer);
+    const realtimeAnonymous = await createRealtimeClient();
+
+    const ownerAAppointmentEvents = subscribePrivateBroadcast(
+      realtimeOwnerA,
+      'barbershop:' + shopA.id + ':appointments',
+      'appointment.changed',
+      'Tenant A owner appointments',
+    );
+    const ownerASecondTabEvents = subscribePrivateBroadcast(
+      realtimeOwnerATab2,
+      'barbershop:' + shopA.id + ':appointments',
+      'appointment.changed',
+      'Tenant A owner second tab',
+    );
+    const ownerBAppointmentEvents = subscribePrivateBroadcast(
+      realtimeOwnerB,
+      'barbershop:' + shopB.id + ':appointments',
+      'appointment.changed',
+      'Tenant B owner appointments',
+    );
+    const customerAppointmentEvents = subscribePrivateBroadcast(
+      realtimeCustomer,
+      'barbershop:' + shopA.id + ':appointments',
+      'appointment.changed',
+      'Customer must not read staff appointment events',
+    );
+    const anonymousAvailabilityA = subscribePrivateBroadcast(
+      realtimeAnonymous,
+      'barbershop:' + shopA.id + ':availability',
+      'availability.changed',
+      'Anonymous Tenant A availability',
+    );
+    const anonymousAvailabilityB = subscribePrivateBroadcast(
+      realtimeAnonymous,
+      'barbershop:' + shopB.id + ':availability',
+      'Anonymous Tenant B availability',
+    );
+
+    await Promise.all([
+      waitForRealtimeStatus(ownerAAppointmentEvents, 'SUBSCRIBED', 'Tenant A owner channel'),
+      waitForRealtimeStatus(ownerASecondTabEvents, 'SUBSCRIBED', 'Tenant A second tab channel'),
+      waitForRealtimeStatus(ownerBAppointmentEvents, 'SUBSCRIBED', 'Tenant B owner channel'),
+      waitForRealtimeStatus(anonymousAvailabilityA, 'SUBSCRIBED', 'Anonymous Tenant A availability'),
+      waitForRealtimeStatus(anonymousAvailabilityB, 'SUBSCRIBED', 'Anonymous Tenant B availability'),
+    ]);
+    const customerJoinStatus = await Promise.race([
+      customerAppointmentEvents.ready,
+      wait(5_000).then(() => 'NO_SUBSCRIPTION'),
+    ]);
+    assert.notEqual(
+      customerJoinStatus,
+      'SUBSCRIBED',
+      'An authenticated customer without staff permissions must not join the private appointments channel.',
+    );
+
     const bookingA = await createPublicBooking(pageA, shopA, date, '10:00', 'a-main', false);
     const bookingB = await createPublicBooking(pageB, shopB, date, '10:00', 'b-main', false);
+    await Promise.all([
+      waitForRealtimeEvent(ownerAAppointmentEvents, 1, 'Tenant A owner appointment broadcast'),
+      waitForRealtimeEvent(ownerASecondTabEvents, 1, 'Tenant A second-tab appointment broadcast'),
+      waitForRealtimeEvent(anonymousAvailabilityA, 1, 'Anonymous Tenant A availability broadcast'),
+      waitForRealtimeEvent(ownerBAppointmentEvents, 1, 'Tenant B owner appointment broadcast'),
+      waitForRealtimeEvent(anonymousAvailabilityB, 1, 'Anonymous Tenant B availability broadcast'),
+    ]);
+
+    assert.equal(ownerAAppointmentEvents.events[0].appointmentId, bookingA.booking.id);
+    assert.equal(ownerAAppointmentEvents.events[0].operation, 'INSERT');
+    assert.equal(ownerASecondTabEvents.events[0].appointmentId, bookingA.booking.id);
+    assert.equal(ownerBAppointmentEvents.events[0].appointmentId, bookingB.booking.id);
+    assert.equal(
+      Object.keys(anonymousAvailabilityA.events[0]).sort().join(','),
+      'changedAt',
+      'Anonymous availability events must contain only an invalidation timestamp.',
+    );
+    assert.equal(
+      Object.keys(anonymousAvailabilityB.events[0]).sort().join(','),
+      'changedAt',
+      'Anonymous availability events must contain only an invalidation timestamp.',
+    );
+    await waitForRealtimeSilence(
+      [ownerAAppointmentEvents, ownerASecondTabEvents, anonymousAvailabilityA],
+      'Tenant B booking must not reach Tenant A channels',
+    );
+    await waitForRealtimeSilence(
+      [ownerBAppointmentEvents, anonymousAvailabilityB],
+      'Tenant A booking must not reach Tenant B channels',
+    );
+    assert.equal(customerAppointmentEvents.events.length, 0);
+
+    // Simulate a tab disconnect/reconnect: dispose its old channel, subscribe
+    // again, and verify that the next committed database event is received.
+    await realtimeOwnerATab2.removeChannel(ownerASecondTabEvents.channel);
+    const reconnectedOwnerATab2 = subscribePrivateBroadcast(
+      realtimeOwnerATab2,
+      'barbershop:' + shopA.id + ':appointments',
+      'appointment.changed',
+      'Tenant A reconnected second tab',
+    );
+    await waitForRealtimeStatus(reconnectedOwnerATab2, 'SUBSCRIBED', 'Reconnected Tenant A channel');
+    const reconnectBooking = await createPublicBooking(pageA, shopA, date, '15:00', 'a-reconnect', false);
+    await Promise.all([
+      waitForRealtimeEvent(ownerAAppointmentEvents, 2, 'Tenant A primary tab after reconnect test'),
+      waitForRealtimeEvent(reconnectedOwnerATab2, 1, 'Tenant A reconnected second tab event'),
+      waitForRealtimeEvent(anonymousAvailabilityA, 3, 'Anonymous Tenant A invalidation after reconnect test'),
+    ]);
+    assert.equal(reconnectedOwnerATab2.events[0].appointmentId, reconnectBooking.booking.id);
+    await waitForRealtimeSilence(
+      [ownerBAppointmentEvents, anonymousAvailabilityB],
+      'Reconnected Tenant A event must remain tenant-scoped',
+    );
+    report('Supabase Realtime private tenant isolation, public minimal payloads, customer denial, two tabs and resubscribe passed.');
     const appointmentA = bookingA.booking.id;
     const appointmentB = bookingB.booking.id;
 
-    const portalCustomer = await createIdentity('client', 'customer-portal');
     const portalBooking = await createPublicBooking(pageA, shopA, date, '12:00', 'portal', false);
-    const portalEmail = portalCustomer.email;
-    createdPortalEmails.add(portalEmail);
 
     // Generate a real Supabase Auth magic-link OTP without delivering an email.
     // The test then exercises the same verification and portal-session APIs
@@ -1023,6 +1237,14 @@ async function main() {
 
     console.log('E2E_RESULT ' + JSON.stringify({ runId, passed }));
   } finally {
+    await Promise.allSettled(
+      realtimeChannels.map((subscription) =>
+        subscription.client.removeChannel(subscription.channel),
+      ),
+    );
+    await Promise.allSettled(
+      [...realtimeClients].map((client) => client.auth.signOut({ scope: 'local' })),
+    );
     await Promise.allSettled(browserContexts.map((context) => context.close()));
     await browser.close().catch(() => undefined);
 
