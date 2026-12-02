@@ -90,6 +90,10 @@ assert.ok(runner.includes('anonymousAvailabilityA') && runner.includes("['change
 assert.ok(runner.includes('const realtimeAnonymousA = await createRealtimeClient();') && runner.includes('const realtimeAnonymousB = await createRealtimeClient();'), 'E2E must isolate anonymous subscriptions per tenant so a multi-topic client cannot mask tenant delivery.');
 assert.ok(runner.includes('activePublicShopsError') && runner.includes('is_active === true'), 'E2E must prove both tenants have an active public shop before subscribing to anonymous availability.');
 assert.ok(runner.includes('readLocalRealtimeMessages') && runner.includes('FROM realtime.messages') && runner.includes('E2E_TENANT_B_REALTIME_DB_MESSAGES'), 'E2E must inspect local realtime.messages to distinguish trigger insertion from WebSocket/RLS delivery failures.');
+assert.ok(runner.includes('readLocalAvailabilityAuthorization') && runner.includes('SET LOCAL ROLE anon'), 'E2E must evaluate availability RLS under the real anon database role.');
+assert.ok(runner.includes('SET LOCAL realtime.topic TO') && runner.includes('realtime.topic()'), 'E2E must set the tenant topic used by the Realtime authorization policy.');
+assert.ok(runner.includes('private.is_public_booking_tenant') && runner.includes('visible_broadcasts'), 'E2E must distinguish active-tenant helper results from rows visible under anonymous RLS.');
+assert.ok(runner.includes('E2E_PUBLIC_AVAILABILITY_RLS_A') && runner.includes('E2E_PUBLIC_AVAILABILITY_RLS_B'), 'E2E must compare read authorization for both isolated public tenants.');
 assert.ok(runner.includes("'--local'") && runner.includes("'supabase', 'db', 'query'") && runner.includes('FROM realtime.messages'), 'Realtime diagnostics must query only the disposable local database.');
 assert.ok(runner.includes('const sql = ') && runner.includes('SELECT topic, event, private, count(*)::int AS message_count'), 'Realtime diagnostics must remain a SELECT-only query.');
 assert.ok(runner.includes('must never expose booking or customer information'), 'E2E must assert that public availability never exposes appointment or customer fields.');
