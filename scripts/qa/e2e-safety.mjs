@@ -115,4 +115,10 @@ assert.match(runner, /\/api\/appointments\/.*\/complete/, 'E2E must exercise com
 assert.doesNotMatch(runner, /https:\/\/barbers\.silentra\.me/i, 'E2E must never target production.');
 assert.doesNotMatch(runner, /page\.evaluate\([^]*SUPABASE_SERVICE_ROLE_KEY/, 'Service-role credentials must never be exposed in browser JavaScript.');
 
+
+assert.ok(runner.includes('runLegacyLoyaltyBridgeE2E'), 'E2E must exercise the restricted legacy loyalty compatibility bridge.');
+assert.ok(runner.includes('Legacy loyalty cookie for customer without Supabase Auth'), 'E2E must prove non-Auth customers retain access to legacy loyalty sessions.');
+assert.ok(runner.includes('Legacy loyalty cookie must not authorize an Auth identity'), 'E2E must prove old loyalty sessions cannot authorize migrated Auth customers.');
+assert.ok(runner.includes('Malformed Authorization must not downgrade into a legacy loyalty cookie'), 'E2E must prevent invalid Bearer headers from falling back to legacy cookie auth.');
+
 console.log('Isolated authenticated E2E safety contracts passed.');
