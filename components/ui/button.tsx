@@ -11,7 +11,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'bg-primary text-primary-foreground shadow-[0_8px_24px_rgba(16,185,129,0.10)] hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-[0_12px_30px_rgba(16,185,129,0.14)]',
+          'bg-primary text-zinc-950 shadow-[0_8px_24px_rgba(16,185,129,0.10)] hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-[0_12px_30px_rgba(16,185,129,0.14)]',
         outline:
           'border-white/10 bg-white/[0.025] backdrop-blur-sm hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.055] hover:text-foreground aria-expanded:bg-white/[0.06] aria-expanded:text-foreground dark:bg-transparent',
         secondary:
