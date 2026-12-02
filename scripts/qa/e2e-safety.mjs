@@ -89,6 +89,11 @@ assert.ok(runner.includes('subscribePrivateBroadcast') && runner.includes('barbe
 assert.ok(runner.includes('anonymousAvailabilityA') && runner.includes('Object.keys(anonymousAvailabilityA.events[0]).sort().join(\',\')'), 'E2E must verify anonymous availability receives only the minimal invalidation payload.');
 assert.ok(runner.includes('customerJoinStatus') && runner.includes('customerAppointmentEvents.events.length'), 'E2E must prove a customer identity cannot subscribe to staff appointment channels.');
 assert.ok(runner.includes('reconnectedOwnerATab2') && runner.includes('removeChannel(ownerASecondTabEvents.channel)'), 'E2E must test channel teardown and resubscription after a disconnect.');
+assert.ok(runner.includes('auth.mfa.enroll') && runner.includes('auth.mfa.challenge') && runner.includes('auth.mfa.verify'), 'E2E must enrol and verify a real synthetic TOTP factor.');
+assert.ok(runner.includes("currentLevel, 'aal1'") && runner.includes("nextLevel, 'aal2'") && runner.includes("currentLevel, 'aal2'"), 'E2E must cover both AAL1 and AAL2 assurance levels.');
+assert.ok(runner.includes('AAL1 PostgREST reads must be blocked') && runner.includes('AAL2 PostgREST reads must succeed'), 'E2E must validate the AAL2 restrictive RLS policy through PostgREST.');
+assert.ok(runner.includes('MFA_REQUIRED') && runner.includes('auth_assurance_level') && runner.includes("storedSession?.auth_assurance_level, 'aal2'"), 'E2E must reject AAL1 portal sessions and persist AAL2 assurance.');
+
 assert.ok(runner.includes('Rejeitar opcionais') && runner.includes('dismissCookieConsent'), 'E2E must dismiss the cookie-consent overlay before interacting with onboarding forms.');
 assert.match(runner, /assertLoopbackUrl/, 'E2E runner must reject remote targets.');
 assert.match(runner, /127\.0\.0\.1/, 'E2E runner must enforce loopback-only services.');
