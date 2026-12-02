@@ -96,7 +96,7 @@ assert.ok(runner.includes('customerAppointmentEvents') && runner.includes('Authe
 assert.ok(runner.includes('waitForRealtimeDenial') && runner.includes('customerAppointmentEvents'), 'E2E must prove a customer identity receives terminal authorization denial instead of subscribing to staff appointment channels.');
 assert.ok(runner.includes('staffAAppointmentEvents') && runner.includes('staffBAppointmentEvents'), 'E2E must prove staff with agenda permission can join their own tenant appointment channel.');
 assert.ok(runner.includes('staffACrossTenantStatus') && runner.includes('staffBCrossTenantStatus'), 'E2E must prove barbers cannot join appointment channels belonging to other tenants.');
-assert.ok(runner.includes('waitForRealtimeDenial') && runner.includes("['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED']"), 'E2E must distinguish a terminal authorization denial from an unverified timeout.');
+assert.ok(runner.includes('waitForRealtimeDenial') && runner.includes("status,\n    'CHANNEL_ERROR'"), 'E2E must require an explicit CHANNEL_ERROR; timeout or closed socket cannot count as authorization denial.');
 assert.ok(runner.includes('reconnectedOwnerATab2') && runner.includes('removeChannel(ownerASecondTabEvents.channel)'), 'E2E must test channel teardown and resubscription after a disconnect.');
 assert.ok(runner.includes('auth.mfa.enroll') && runner.includes('auth.mfa.challenge') && runner.includes('auth.mfa.verify'), 'E2E must enrol and verify a real synthetic TOTP factor.');
 assert.ok(runner.includes("currentLevel, 'aal1'") && runner.includes("nextLevel, 'aal2'") && runner.includes("currentLevel, 'aal2'"), 'E2E must cover both AAL1 and AAL2 assurance levels.');
