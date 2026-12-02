@@ -58,10 +58,16 @@ export function RegisterCompletedAppointmentDialog({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const selectedClient = clients.find((client) => client.id === clientId);
+  const selectedService = services.find((service) => service.id === serviceId);
+  const rawServiceDuration = Number(selectedService?.duration ?? 30);
+  const serviceDurationMinutes = Number.isFinite(rawServiceDuration)
+    ? Math.min(Math.max(Math.round(rawServiceDuration), 1), 1440)
+    : 30;
   const hasPastSelection = Boolean(
     date &&
       time &&
-      new Date(date + 'T' + time + ':00').getTime() < Date.now(),
+      new Date(date + 'T' + time + ':00').getTime() +
+        serviceDurationMinutes * 60_000 <= Date.now(),
   );
 
   useEffect(() => {
@@ -95,12 +101,12 @@ export function RegisterCompletedAppointmentDialog({
     const localDateTime = new Date(date + 'T' + time + ':00');
     if (
       Number.isNaN(localDateTime.getTime()) ||
-      localDateTime.getTime() >= Date.now()
+      localDateTime.getTime() + serviceDurationMinutes * 60_000 > Date.now()
     ) {
       toast.error(
         isEnglish
-          ? 'The appointment date and time must already have passed.'
-          : 'A data e a hora do atendimento têm de estar no passado.',
+          ? 'The full service duration must already have elapsed.'
+          : 'O atendimento tem de estar totalmente terminado.',
       );
       return;
     }
@@ -388,8 +394,8 @@ export function RegisterCompletedAppointmentDialog({
             </div>
             <p className="text-[11px] leading-5 text-zinc-500">
               {isEnglish
-                ? 'Only dates and times that have already passed can be registered.'
-                : 'Só podes registar datas e horas que já tenham passado.'}
+                ? 'Only appointments whose full service duration has elapsed can be registered.'
+                : 'Só podes registar atendimentos cuja duração completa já tenha terminado.'}
             </p>
           </section>
 
