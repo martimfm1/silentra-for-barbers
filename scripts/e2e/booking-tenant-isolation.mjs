@@ -101,6 +101,36 @@ ORDER BY topic, event;`;
   ).trim();
 }
 
+function readLocalAvailabilityAuthorization(shopId) {
+  assert.match(shopId, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  const topic = 'barbershop:' + shopId + ':availability';
+  const sql = `BEGIN;
+SET LOCAL ROLE anon;
+SET LOCAL realtime.topic TO '${topic}';
+SELECT jsonb_build_object(
+  'database_role', current_user,
+  'requested_topic', realtime.topic(),
+  'public_booking_tenant', private.is_public_booking_tenant('${shopId}'::uuid),
+  'visible_broadcasts', (
+    SELECT count(*)::int
+    FROM realtime.messages
+    WHERE topic = '${topic}'
+      AND event = 'availability.changed'
+      AND inserted_at > now() - interval '3 minutes'
+  )
+) AS authorization_diagnostic;
+ROLLBACK;`;
+  return execFileSync(
+    'pnpm',
+    ['exec', 'supabase', 'db', 'query', '--local', '--output', 'json', sql],
+    {
+      encoding: 'utf8',
+      timeout: 15_000,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    },
+  ).trim();
+}
+
 async function waitForRealtimeStatus(subscription, expectedStatus, label) {
   const status = await Promise.race([
     subscription.ready,
@@ -1228,6 +1258,14 @@ async function main() {
     console.log(
       'E2E_TENANT_B_REALTIME_DB_MESSAGES ' +
       readLocalRealtimeMessages([shopA.id, shopB.id]),
+    );
+    console.log(
+      'E2E_PUBLIC_AVAILABILITY_RLS_A ' +
+      readLocalAvailabilityAuthorization(shopA.id),
+    );
+    console.log(
+      'E2E_PUBLIC_AVAILABILITY_RLS_B ' +
+      readLocalAvailabilityAuthorization(shopB.id),
     );
     await Promise.all([
       waitForRealtimeEvent(ownerBAppointmentEvents, 1, 'Tenant B owner appointment broadcast'),
