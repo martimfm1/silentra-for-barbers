@@ -41,9 +41,11 @@ assert.match(loyaltyStore, /id="loyalty-reward-confirmation-title"/);
 
 assert.equal(
   (customerBookings.match(/useAccessibleDialog\(/g) ?? []).length,
-  2,
-  'Customer appointment details and rescheduling dialogs must use the shared behaviour.',
+  1,
+  'The appointment details dialog must use the shared custom-dialog behaviour.',
 );
+assert.match(customerBookings, /<Drawer[\s\S]*?open=\{Boolean\(reschedule\)\}[\s\S]*?onOpenChange=/);
+assert.match(customerBookings, /<DrawerContent[\s\S]*?className=/);
 assert.match(customerBookings, /ref=\{detailsDialogRef\}[\s\S]*?role="dialog"[\s\S]*?aria-labelledby="customer-appointment-details"/);
 assert.match(customerBookings, /ref=\{rescheduleDialogRef\}[\s\S]*?role="dialog"[\s\S]*?aria-labelledby="customer-reschedule-title"/);
 assert.match(customerBookings, /id="customer-reschedule-title"/);
