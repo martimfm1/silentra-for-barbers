@@ -252,3 +252,77 @@ GRANT EXECUTE ON FUNCTION public.link_loyalty_members_to_auth_identity(uuid)
 
 COMMENT ON FUNCTION public.link_loyalty_members_to_auth_identity(uuid) IS
   'Atomically links loyalty members to a verified customer Auth identity using normalized current and previous email aliases.';
+
+
+-- Temporary backwards-compatible authorization for clients that have never
+-- created a Supabase Auth identity. Any email present in auth.users or in the
+-- verified alias table must use Auth instead; this prevents old OTP cookies
+-- from bypassing MFA for migrated accounts.
+CREATE OR REPLACE FUNCTION public.is_legacy_loyalty_identity_available(
+  p_email text
+)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT
+    pg_catalog.length(pg_catalog.btrim(coalesce(p_email, ''))) BETWEEN 3 AND 254
+    AND NOT EXISTS (
+      SELECT 1
+      FROM auth.users AS auth_user
+      WHERE pg_catalog.lower(pg_catalog.btrim(auth_user.email)) =
+            pg_catalog.lower(pg_catalog.btrim(p_email))
+    )
+    AND NOT EXISTS (
+      SELECT 1
+      FROM public.customer_account_emails AS verified_email
+      WHERE pg_catalog.lower(pg_catalog.btrim(verified_email.email)) =
+            pg_catalog.lower(pg_catalog.btrim(p_email))
+    );
+$function$;
+
+REVOKE ALL ON FUNCTION public.is_legacy_loyalty_identity_available(text)
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.is_legacy_loyalty_identity_available(text)
+  TO service_role;
+
+CREATE OR REPLACE FUNCTION public.get_legacy_loyalty_member(
+  p_barbershop_id uuid,
+  p_email text
+)
+RETURNS public.loyalty_members
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_member public.loyalty_members;
+BEGIN
+  IF NOT public.is_legacy_loyalty_identity_available(p_email) THEN
+    RETURN NULL;
+  END IF;
+
+  SELECT *
+  INTO v_member
+  FROM public.loyalty_members AS member
+  WHERE member.barbershop_id = p_barbershop_id
+    AND member.status = 'active'
+    AND member.auth_user_id IS NULL
+    AND pg_catalog.lower(pg_catalog.btrim(member.email)) =
+        pg_catalog.lower(pg_catalog.btrim(p_email))
+  LIMIT 1;
+
+  RETURN v_member;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.get_legacy_loyalty_member(uuid, text)
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.get_legacy_loyalty_member(uuid, text)
+  TO service_role;
+
+COMMENT ON FUNCTION public.is_legacy_loyalty_identity_available(text) IS
+  'True only for email addresses that have no Auth identity at all. Temporary bridge for legacy loyalty OTP clients; migrated accounts must use Supabase Auth and MFA.';
