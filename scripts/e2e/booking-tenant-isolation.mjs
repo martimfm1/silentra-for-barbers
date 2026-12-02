@@ -1101,12 +1101,17 @@ async function main() {
     assert.equal(ownerAAppointmentEvents.events[0].operation, 'INSERT');
     assert.equal(ownerASecondTabEvents.events[0].appointmentId, bookingA.booking.id);
     console.log('E2E_PUBLIC_AVAILABILITY_PAYLOAD_A ' + JSON.stringify(anonymousAvailabilityA.events[0]));
-    assert.equal(
-      Object.keys(anonymousAvailabilityA.events[0]).sort().join(','),
-      'changedAt',
-      'Anonymous availability events must contain only changedAt; received ' +
-        JSON.stringify(anonymousAvailabilityA.events[0]),
+    assert.deepEqual(
+      Object.keys(anonymousAvailabilityA.events[0]).sort(),
+      ['changedAt', 'id'],
+      'Anonymous availability may contain only changedAt plus Supabase’s internal message id.',
     );
+    assert.match(
+      anonymousAvailabilityA.events[0].id,
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+    );
+    assert.notEqual(anonymousAvailabilityA.events[0].id, bookingA.booking.id);
+    assert.ok(Number.isFinite(Date.parse(anonymousAvailabilityA.events[0].changedAt)));
     await waitForRealtimeSilence(
       [ownerBAppointmentEvents, anonymousAvailabilityB, customerAppointmentEvents],
       'Tenant A booking must not reach Tenant B or customer channels',
@@ -1119,12 +1124,17 @@ async function main() {
     ]);
     assert.equal(ownerBAppointmentEvents.events[0].appointmentId, bookingB.booking.id);
     console.log('E2E_PUBLIC_AVAILABILITY_PAYLOAD_B ' + JSON.stringify(anonymousAvailabilityB.events[0]));
-    assert.equal(
-      Object.keys(anonymousAvailabilityB.events[0]).sort().join(','),
-      'changedAt',
-      'Anonymous availability events must contain only changedAt; received ' +
-        JSON.stringify(anonymousAvailabilityB.events[0]),
+    assert.deepEqual(
+      Object.keys(anonymousAvailabilityB.events[0]).sort(),
+      ['changedAt', 'id'],
+      'Anonymous availability may contain only changedAt plus Supabase’s internal message id.',
     );
+    assert.match(
+      anonymousAvailabilityB.events[0].id,
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+    );
+    assert.notEqual(anonymousAvailabilityB.events[0].id, bookingB.booking.id);
+    assert.ok(Number.isFinite(Date.parse(anonymousAvailabilityB.events[0].changedAt)));
     await waitForRealtimeSilence(
       [ownerAAppointmentEvents, ownerASecondTabEvents, anonymousAvailabilityA, customerAppointmentEvents],
       'Tenant B booking must not reach Tenant A or customer channels',
