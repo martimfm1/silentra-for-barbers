@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BellRing, Building2, Check, CheckCheck, Loader2, Mail, Megaphone, RefreshCw, Send, ShieldCheck } from 'lucide-react';
 
 type Shop = { id: string; name: string; slug: string | null };
@@ -24,7 +24,7 @@ export default function CommunicationsConsole() {
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -52,9 +52,9 @@ export default function CommunicationsConsole() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(); }, [load]);
 
   const filteredShops = useMemo(() => {
     const query = shopSearch.trim().toLowerCase();
