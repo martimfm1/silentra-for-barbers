@@ -124,7 +124,7 @@ assert.match(supabaseProxy, /code: 'MFA_REQUIRED'/);
 const customerSessionRoute = read('app/api/customer-portal/session/route.ts');
 const customerSessionRevokeRoute = read('app/api/customer-portal/security/revoke-sessions/route.ts');
 const customerIdentityMigration = read('supabase/migrations/20261129231000_customer_auth_identity_and_portal_sessions.sql');
-const loyaltyIdentityMigration = read('supabase/migrations/20261202170000_loyalty_members_auth_identity.sql');
+const loyaltyIdentityMigration = read('supabase/migrations/20261129235500_customer_loyalty_auth_identity.sql');
 const loyaltyAuth = read('lib/loyalty/auth.ts');
 const loyaltyStore = read('app/barbershops/[slug]/loyalty/loyalty-store.tsx');
 
