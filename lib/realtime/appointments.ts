@@ -62,7 +62,13 @@ export function subscribeToBarbershopAppointmentChanges({
     })
     .on('broadcast', { event: 'appointment.changed' }, (message) => {
       if (!isAppointmentRealtimeEvent(message.payload)) return;
-      onEvent(message.payload);
+      // Supabase may add transport envelope metadata; expose only the
+      // validated application fields to dashboard consumers.
+      onEvent({
+        appointmentId: message.payload.appointmentId,
+        operation: message.payload.operation,
+        occurredAt: message.payload.occurredAt,
+      });
     })
     .subscribe((status, error) => {
       onStatus?.(status, error instanceof Error ? error : undefined);
