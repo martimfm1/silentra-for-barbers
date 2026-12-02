@@ -11,7 +11,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 
 function safeDashboardHref(value: unknown): string | null {
   if (value === null || value === undefined || value === '') return null;
-  if (typeof value !== 'string' || value.length > 300 || !value.startsWith('/dashboard/')) {
+  if (typeof value !== 'string' || value.length > 300 || (value !== '/dashboard' && !value.startsWith('/dashboard/'))) {
     throw new Error('O link tem de ser um caminho interno da dashboard.');
   }
   const parsed = new URL(value, 'https://silentra.invalid');
@@ -64,7 +64,10 @@ async function POST__unobserved(request: Request) {
     const message = typeof body?.message === 'string' ? body.message.trim() : '';
     const target = body?.target;
     const rawShopIds = Array.isArray(body?.shopIds) ? body.shopIds : [];
-    const shopIds = [...new Set(rawShopIds.filter((id): id is string => typeof id === 'string' && UUID_RE.test(id)))];
+    if (rawShopIds.some((id) => typeof id !== 'string' || !UUID_RE.test(id))) {
+      return NextResponse.json({ error: 'A seleção contém uma barbearia inválida.' }, { status: 400 });
+    }
+    const shopIds = [...new Set(rawShopIds as string[])];
     if (title.length < 3 || title.length > 100) {
       return NextResponse.json({ error: 'O título deve ter entre 3 e 100 caracteres.' }, { status: 400 });
     }
