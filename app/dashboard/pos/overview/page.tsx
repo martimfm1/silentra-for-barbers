@@ -403,7 +403,7 @@ export default function SalesOverviewPage() {
                 </p>
               ) : (
                 <div className="space-y-3">
-                  <div className="mb-3 space-y-1.5" aria-label={locale === 'en' ? 'Items by revenue share' : 'Artigos por percentagem da faturação'}>
+                  <div role="group" aria-label={locale === 'en' ? 'Items by revenue share' : 'Artigos por percentagem da faturação'} className="mb-3 space-y-1.5">
                     <div className="flex items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
                       <span>{locale === 'en' ? 'Y axis · Item' : 'Eixo Y · Artigo'}</span>
                       <span>{locale === 'en' ? 'X axis · Revenue share' : 'Eixo X · Percentagem da faturação'}</span>
