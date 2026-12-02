@@ -426,9 +426,22 @@ async function createBarbershop(page, owner, suffix) {
     }
   }, { timeout: 15_000 }).catch(() => null);
 
-  await serviceNameInput.fill(expectedServiceName);
-  await servicePriceInput.fill('25');
+  // Fill the numeric controls first and the text field last. This keeps the
+  // browser's number-input normalization from racing the controlled text input
+  // while React is flushing several back-to-back form changes.
   await serviceDurationInput.fill('30');
+  await page.waitForFunction(
+    () => document.querySelector('#first-service-duration')?.value === '30',
+  );
+  await servicePriceInput.fill('25');
+  await page.waitForFunction(
+    () => document.querySelector('#price')?.value === '25',
+  );
+  await serviceNameInput.fill(expectedServiceName);
+  await page.waitForFunction(
+    (expected) => document.querySelector('#first-service-name')?.value === expected,
+    expectedServiceName,
+  );
   const serviceInputState = {
     name: await serviceNameInput.inputValue(),
     price: await servicePriceInput.inputValue(),
