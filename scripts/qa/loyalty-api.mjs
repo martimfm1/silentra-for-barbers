@@ -192,8 +192,11 @@ const checks = [
     markers: [
       'assertSameOrigin(request)',
       'resolveLoyaltyAuth(request, tenant.barbershopId)',
-      "admin.rpc('join_loyalty_program'",
-      'auth_user_id: identity.auth.userId',
+      "identity.admin.rpc(",
+      "'join_loyalty_program_for_auth_user'",
+      'p_auth_user_id: identity.auth.userId',
+      'joinedMember.auth_user_id !== identity.auth.userId',
+      'LOYALTY_IDENTITY_CONFLICT',
     ],
   },
   {
