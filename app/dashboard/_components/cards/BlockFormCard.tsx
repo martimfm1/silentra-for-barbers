@@ -42,6 +42,7 @@ export function BlockScheduleForm({
   onSubmit,
 }: BlockScheduleFormProps) {
   const { t } = useLanguage();
+  const allDay = blockFormData.start_time === '00:00' && blockFormData.end_time === '23:59';
 
   return (
     <div className="relative -m-1 overflow-hidden rounded-2xl bg-zinc-950 sm:-m-2">
@@ -153,7 +154,32 @@ export function BlockScheduleForm({
             </Popover>
           </div>
 
-          <div className="min-w-0">
+          <div className="sm:col-span-2 flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-3">
+            <div className="min-w-0">
+              <label htmlFor="block-all-day" className="text-sm font-medium text-zinc-200">
+                {t('agenda.blockAllDay')}
+              </label>
+              <p className="mt-0.5 text-xs leading-5 text-zinc-500">
+                {t('agenda.blockAllDayDescription')}
+              </p>
+            </div>
+            <input
+              id="block-all-day"
+              type="checkbox"
+              checked={allDay}
+              onChange={(event) => {
+                const enabled = event.target.checked;
+                setBlockFormData({
+                  ...blockFormData,
+                  start_time: enabled ? '00:00' : '09:00',
+                  end_time: enabled ? '23:59' : '18:00',
+                });
+              }}
+              className="size-5 shrink-0 accent-rose-500"
+            />
+          </div>
+
+          <div className={cn('min-w-0', allDay && 'hidden')}>
             <label htmlFor="block-start-time" className={labelClassName}>
               <span className="inline-flex items-center gap-2">
                 <Clock3 className="size-3.5" aria-hidden="true" />
@@ -175,7 +201,7 @@ export function BlockScheduleForm({
             />
           </div>
 
-          <div className="min-w-0">
+          <div className={cn('min-w-0', allDay && 'hidden')}>
             <label htmlFor="block-end-time" className={labelClassName}>
               <span className="inline-flex items-center gap-2">
                 <Clock3 className="size-3.5" aria-hidden="true" />

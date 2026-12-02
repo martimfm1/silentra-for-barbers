@@ -124,6 +124,22 @@ assert.ok(agendaCalendar.includes('onDeleteBlock?: (blockId: string) => Promise<
 assert.ok(agendaCalendar.includes("t('agenda.confirmRemoveBlock')"));
 assert.ok(agendaCalendar.includes("t('agenda.removeBlock')"));
 assert.ok(agenda.includes('onDeleteBlock={handleDeleteScheduleBlock}'));
+assert.ok(agenda.includes("timeZone: 'Europe/Lisbon'"));
+assert.ok(agenda.includes('function getLisbonAppointmentParts'));
+const blockCreateHandler = agenda.slice(
+  agenda.indexOf('const handleCreateBlock'),
+  agenda.indexOf('const handleDeleteScheduleBlock'),
+);
+assert.ok(blockCreateHandler.includes("['pending', 'scheduled']"));
+assert.ok(blockCreateHandler.includes('appointment.duration_minutes ?? 30'));
+assert.ok(blockCreateHandler.includes('window.confirm('));
+assert.ok(blockCreateHandler.includes("method: 'DELETE', credentials: 'same-origin'"));
+assert.ok(blockCreateHandler.includes('if (!confirmed) return false;'));
+assert.ok(blockCreateHandler.includes('Other recurring bookings will remain unchanged.'));
+assert.ok(blockCreateHandler.includes('fetchInitialData({ silent: true })'));
+assert.ok(blockForm.includes('id="block-all-day"'));
+assert.ok(blockForm.includes("start_time: enabled ? '00:00' : '09:00'"));
+assert.ok(blockForm.includes("end_time: enabled ? '23:59' : '18:00'"));
 assert.ok(hook.includes("toast.success(t('agenda.blockRemoved'))"));
 assert.ok(pt.includes("removeBlock: 'Remover bloqueio'"));
 assert.ok(en.includes("removeBlock: 'Remove block'"));
