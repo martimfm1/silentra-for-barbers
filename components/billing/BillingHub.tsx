@@ -214,6 +214,14 @@ export function BillingHub() {
   };
 
   const handleEarlyRenewal = async () => {
+    const confirmed = await confirm({
+      title: locale === 'en' ? 'Request an early renewal?' : 'Pedir renovação antecipada?',
+      description: locale === 'en'
+        ? 'A renewal payment request will be created. Your current paid time is preserved and the new period only starts when it ends.'
+        : 'Será criado um pedido de pagamento. O período que já tens pago é preservado e a nova subscrição só começa quando terminar.',
+      confirmLabel: locale === 'en' ? 'Continue' : 'Continuar',
+    });
+    if (!confirmed) return;
     try {
       setRenewing(true);
       const response = await fetch('/api/billing/renew', {
