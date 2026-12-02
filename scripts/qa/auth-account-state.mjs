@@ -127,6 +127,7 @@ const customerIdentityMigration = read('supabase/migrations/20261129231000_custo
 const loyaltyIdentityMigration = read('supabase/migrations/20261129235500_customer_loyalty_auth_identity.sql');
 const loyaltyAuth = read('lib/loyalty/auth.ts');
 const loyaltyStore = read('app/barbershops/[slug]/loyalty/loyalty-store.tsx');
+const mobileAuthContract = read('docs/customer-auth-mobile-contract.md');
 
 
 assert.match(otpRequest, /auth\.admin\.generateLink\(/);
@@ -151,6 +152,15 @@ assert.match(customerAppointmentsRoute, /\.eq\('role', 'client'\)[\s\S]*\.eq\('a
 const customerAppointmentDetailRoute = read('app/api/customer-portal/appointments/[appointmentId]/route.ts');
 assert.match(customerAppointmentDetailRoute, /\.eq\('role', 'client'\)[\s\S]*\.eq\('id', appointment\.client_id\)/);
 assert.match(otpVerify, /mfaRequired/);
+assert.match(otpVerify, /clientPlatform === 'mobile'/);
+assert.match(otpVerify, /accessToken: data\.session\.access_token/);
+assert.match(otpVerify, /refreshToken: data\.session\.refresh_token/);
+assert.match(portalSecurity, /x-supabase-refresh-token/);
+assert.match(mobileAuthContract, /clientPlatform/);
+assert.match(mobileAuthContract, /x-supabase-refresh-token/);
+assert.match(mobileAuthContract, /MFA_REQUIRED/);
+assert.match(mobileAuthContract, /sessionToken/);
+assert.match(mobileAuthContract, /Access Token Supabase mais o Refresh Token/);
 assert.match(customerSessionRoute, /getCustomerAuthContext\(/);
 assert.match(customerSessionRoute, /MFA_REQUIRED/);
 assert.match(customerSessionRoute, /assertSameOrigin/);
