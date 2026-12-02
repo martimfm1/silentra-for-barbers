@@ -89,6 +89,8 @@ assert.ok(runner.includes('subscribePrivateBroadcast') && runner.includes('barbe
 assert.ok(runner.includes('anonymousAvailabilityA') && runner.includes("['changedAt', 'id']") && runner.includes('Supabase’s internal message id'), 'E2E must verify anonymous availability exposes only the changedAt payload plus the Supabase transport message id.');
 assert.ok(runner.includes('must never expose booking or customer information'), 'E2E must assert that public availability never exposes appointment or customer fields.');
 assert.ok(runner.includes('customerJoinStatus') && runner.includes('customerAppointmentEvents.events.length'), 'E2E must prove a customer identity cannot subscribe to staff appointment channels.');
+assert.ok(runner.includes('staffAAppointmentEvents') && runner.includes('staffBAppointmentEvents'), 'E2E must prove staff with agenda permission can join their own tenant appointment channel.');
+assert.ok(runner.includes('staffACrossTenantStatus') && runner.includes('staffBCrossTenantStatus'), 'E2E must prove barbers cannot join appointment channels belonging to other tenants.');
 assert.ok(runner.includes('reconnectedOwnerATab2') && runner.includes('removeChannel(ownerASecondTabEvents.channel)'), 'E2E must test channel teardown and resubscription after a disconnect.');
 assert.ok(runner.includes('auth.mfa.enroll') && runner.includes('auth.mfa.challenge') && runner.includes('auth.mfa.verify'), 'E2E must enrol and verify a real synthetic TOTP factor.');
 assert.ok(runner.includes("currentLevel, 'aal1'") && runner.includes("nextLevel, 'aal2'") && runner.includes("currentLevel, 'aal2'"), 'E2E must cover both AAL1 and AAL2 assurance levels.');
