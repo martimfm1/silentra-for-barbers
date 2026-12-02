@@ -64,6 +64,15 @@ BEGIN
     pg_catalog.hashtextextended(p_auth_user_id::text, 0)
   );
 
+  IF NOT EXISTS (
+    SELECT 1
+    FROM public.loyalty_settings AS settings
+    WHERE settings.barbershop_id = p_barbershop_id
+      AND settings.enabled = true
+  ) THEN
+    RAISE EXCEPTION 'LOYALTY_PROGRAM_UNAVAILABLE';
+  END IF;
+
   SELECT * INTO v_active_member
   FROM public.loyalty_members AS member
   WHERE member.auth_user_id = p_auth_user_id
@@ -78,6 +87,8 @@ BEGIN
     RAISE EXCEPTION 'LOYALTY_ALREADY_ENROLLED';
   END IF;
 
+  -- Find and reactivate a historical member using normalized email matching.
+  -- This preserves the original member ID, points and transaction history.
   SELECT * INTO v_member
   FROM public.loyalty_members AS member
   WHERE member.barbershop_id = p_barbershop_id
@@ -93,16 +104,19 @@ BEGIN
     END IF;
 
     UPDATE public.loyalty_members AS member
-    SET auth_user_id = p_auth_user_id
+    SET auth_user_id = p_auth_user_id,
+        status = 'active',
+        name = coalesce(nullif(pg_catalog.btrim(p_name), ''), member.name),
+        updated_at = pg_catalog.now()
     WHERE member.id = v_member.id
-      AND (member.auth_user_id IS NULL OR member.auth_user_id = p_auth_user_id);
+      AND (member.auth_user_id IS NULL OR member.auth_user_id = p_auth_user_id)
+    RETURNING member.* INTO v_member;
 
-    IF v_member.status = 'active' THEN
-      SELECT * INTO v_member
-      FROM public.loyalty_members AS member
-      WHERE member.id = v_member.id;
-      RETURN v_member;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'LOYALTY_IDENTITY_CONFLICT';
     END IF;
+
+    RETURN v_member;
   END IF;
 
   v_member := public.join_loyalty_program(p_barbershop_id, v_email, p_name);
@@ -110,12 +124,8 @@ BEGIN
   UPDATE public.loyalty_members AS member
   SET auth_user_id = p_auth_user_id
   WHERE member.id = v_member.id
-    AND (member.auth_user_id IS NULL OR member.auth_user_id = p_auth_user_id);
-
-  SELECT * INTO v_member
-  FROM public.loyalty_members AS member
-  WHERE member.id = v_member.id
-    AND member.auth_user_id = p_auth_user_id;
+    AND (member.auth_user_id IS NULL OR member.auth_user_id = p_auth_user_id)
+  RETURNING member.* INTO v_member;
 
   IF NOT FOUND THEN
     RAISE EXCEPTION 'LOYALTY_IDENTITY_CONFLICT';
@@ -178,3 +188,67 @@ EXECUTE FUNCTION private.attach_loyalty_member_auth_identity();
 
 COMMENT ON FUNCTION private.attach_loyalty_member_auth_identity() IS
   'Automatically binds loyalty rows to the unique customer Auth identity owning an already verified email alias, including legacy OTP enrollment writes.';
+
+
+-- Link every historical member whose normalized email matches any verified
+-- alias for this Auth identity. The update is atomic: a conflicting identity
+-- or duplicate active memberships aborts the whole operation.
+CREATE OR REPLACE FUNCTION public.link_loyalty_members_to_auth_identity(
+  p_auth_user_id uuid
+)
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF p_auth_user_id IS NULL OR NOT EXISTS (
+    SELECT 1
+    FROM auth.users AS auth_user
+    JOIN public.customer_account_emails AS verified_email
+      ON verified_email.auth_user_id = auth_user.id
+    WHERE auth_user.id = p_auth_user_id
+  ) THEN
+    RAISE EXCEPTION 'LOYALTY_EMAIL_NOT_VERIFIED';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM public.loyalty_members AS member
+    JOIN public.customer_account_emails AS verified_email
+      ON pg_catalog.lower(pg_catalog.btrim(verified_email.email)) =
+         pg_catalog.lower(pg_catalog.btrim(member.email))
+    WHERE verified_email.auth_user_id = p_auth_user_id
+      AND member.auth_user_id IS NOT NULL
+      AND member.auth_user_id <> p_auth_user_id
+  ) THEN
+    RAISE EXCEPTION 'LOYALTY_IDENTITY_CONFLICT';
+  END IF;
+
+  BEGIN
+    UPDATE public.loyalty_members AS member
+    SET auth_user_id = p_auth_user_id
+    WHERE member.auth_user_id IS NULL
+      AND EXISTS (
+        SELECT 1
+        FROM public.customer_account_emails AS verified_email
+        WHERE verified_email.auth_user_id = p_auth_user_id
+          AND pg_catalog.lower(pg_catalog.btrim(verified_email.email)) =
+              pg_catalog.lower(pg_catalog.btrim(member.email))
+      );
+  EXCEPTION
+    WHEN unique_violation THEN
+      RAISE EXCEPTION 'LOYALTY_IDENTITY_CONFLICT';
+  END;
+
+  RETURN true;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.link_loyalty_members_to_auth_identity(uuid)
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.link_loyalty_members_to_auth_identity(uuid)
+  TO service_role;
+
+COMMENT ON FUNCTION public.link_loyalty_members_to_auth_identity(uuid) IS
+  'Atomically links loyalty members to a verified customer Auth identity using normalized current and previous email aliases.';
