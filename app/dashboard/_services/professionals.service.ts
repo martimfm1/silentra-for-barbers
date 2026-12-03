@@ -15,6 +15,7 @@ export interface UpdateProfessionalPayload {
   name: string;
   active?: boolean;
   commission_percentage?: number;
+  buffer_minutes?: number | null;
   weekly_schedule?: WeeklySchedule | null;
 }
 
