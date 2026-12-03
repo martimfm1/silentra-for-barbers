@@ -12,7 +12,7 @@ const TOUCH_KEYS = ['source', 'medium', 'campaign', 'content', 'term', 'referrer
 
 type Touch = Record<(typeof TOUCH_KEYS)[number], string | null>;
 
-function validTouch(value: unknown): value is Touch {
+function normalizeTouch(value: unknown): Touch | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const record = value as Record<string, unknown>;
   return TOUCH_KEYS.every((key) =>
