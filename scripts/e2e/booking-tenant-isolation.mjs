@@ -37,9 +37,11 @@ async function createRealtimeClient(identity = null) {
     assert.ifError(error);
     // Private staff channels use the signed-in Supabase JWT for RLS.
     await client.realtime.setAuth();
+  } else {
+    // Public availability uses no user identity, but explicitly initializes
+    // Realtime with the project's anonymous API JWT.
+    await client.realtime.setAuth(anonKey);
   }
-  // Anonymous availability channels are deliberately public; visitors do not
-  // need an Auth identity or Realtime authorization JWT to receive invalidations.
   return client;
 }
 
@@ -1179,6 +1181,13 @@ async function main() {
       'Anonymous Tenant B availability',
     );
 
+    const anonymousTenantBProbe = subscribePublicBroadcast(
+      realtimeAnonymousA,
+      'barbershop:' + shopB.id + ':availability',
+      'availability.changed',
+      'Tenant A client probe on public Tenant B topic',
+    );
+
     assert.notEqual(shopA.id, shopB.id, 'The isolated E2E tenants must have different barbershop IDs.');
     const { data: activePublicShops, error: activePublicShopsError } = await admin
       .from('shops')
@@ -1200,7 +1209,26 @@ async function main() {
       waitForRealtimeStatus(staffBAppointmentEvents, 'SUBSCRIBED', 'Tenant B barber agenda permission'),
       waitForRealtimeStatus(anonymousAvailabilityA, 'SUBSCRIBED', 'Anonymous Tenant A availability'),
       waitForRealtimeStatus(anonymousAvailabilityB, 'SUBSCRIBED', 'Anonymous Tenant B availability'),
+      waitForRealtimeStatus(anonymousTenantBProbe, 'SUBSCRIBED', 'Second anonymous client on Tenant B public topic'),
     ]);
+    const probeResult = await anonymousTenantBProbe.channel.send({
+      type: 'broadcast',
+      event: 'availability.changed',
+      payload: { changedAt: new Date().toISOString() },
+    });
+    assert.equal(probeResult, 'ok', 'A public availability topic must accept the minimal probe message.');
+    await waitForRealtimeEvent(
+      anonymousAvailabilityB,
+      1,
+      'Anonymous Tenant B receives public-client probe',
+    );
+    console.log('E2E_PUBLIC_TENANT_B_CLIENT_PROBE ' + JSON.stringify({
+      channelStatus: anonymousAvailabilityB.status,
+      result: probeResult,
+      received: anonymousAvailabilityB.events.length,
+    }));
+    anonymousAvailabilityB.events.length = 0;
+    await anonymousTenantBProbe.client.removeChannel(anonymousTenantBProbe.channel);
     const [staffACrossTenantStatus, staffBCrossTenantStatus] = await Promise.all([
       waitForRealtimeDenial(staffAAttemptTenantB, 'Tenant A barber cross-tenant channel'),
       waitForRealtimeDenial(staffBAttemptTenantA, 'Tenant B barber cross-tenant channel'),
