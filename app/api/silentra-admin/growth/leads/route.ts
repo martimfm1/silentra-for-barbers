@@ -67,8 +67,18 @@ async function PATCH__unobserved(request: Request) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) return fail('Pedido inválido.');
     const id = typeof body.id === 'string' ? body.id : '';
     const stage = typeof body.stage === 'string' ? body.stage : '';
+    const hasShopLink = Object.prototype.hasOwnProperty.call(body, 'barbershopId');
+    const barbershopId = typeof body.barbershopId === 'string' ? body.barbershopId : null;
     if (!/^[0-9a-f-]{36}$/i.test(id) || !STAGES.has(stage)) return fail('Lead ou estado inválido.');
-    const { data, error } = await admin.from('growth_leads').update({ stage, updated_at: new Date().toISOString() }).eq('id', id).select('id,stage,updated_at').maybeSingle();
+    if (hasShopLink && barbershopId !== null && !/^[0-9a-f-]{36}$/i.test(barbershopId)) return fail('Barbearia inválida.');
+    if (hasShopLink && barbershopId) {
+      const { data: shop, error: shopError } = await admin.from('barbershops').select('id').eq('id', barbershopId).maybeSingle();
+      if (shopError) throw shopError;
+      if (!shop) return fail('Barbearia não encontrada.', 404);
+    }
+    const updates: Record<string, unknown> = { stage, updated_at: new Date().toISOString() };
+    if (hasShopLink) updates.converted_barbershop_id = barbershopId;
+    const { data, error } = await admin.from('growth_leads').update(updates).eq('id', id).select('id,stage,converted_barbershop_id,updated_at').maybeSingle();
     if (error) throw error;
     if (!data) return fail('Lead não encontrado.', 404);
     return NextResponse.json({ ok: true, lead: data }, { headers: { 'Cache-Control': 'no-store' } });
