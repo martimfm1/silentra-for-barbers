@@ -260,7 +260,7 @@ async function GET__unobserved(
         .maybeSingle(),
       admin
         .from('professionals')
-        .select('id, name, active, weekly_schedule')
+        .select('id, name, active, weekly_schedule, buffer_minutes')
         .eq('id', professionalId)
         .eq('barbershop_id', barbershopId)
         .eq('active', true)
@@ -331,7 +331,10 @@ async function GET__unobserved(
       Math.max(Math.round(Number(serviceResult.data.buffer_minutes ?? 0) || 0), 0),
       120,
     );
-    const reservedDuration = serviceDuration + serviceBuffer;
+    const effectiveBuffer = professional.buffer_minutes == null
+      ? serviceBuffer
+      : Math.min(Math.max(Math.round(Number(professional.buffer_minutes) || 0), 0), 120);
+    const reservedDuration = serviceDuration + effectiveBuffer;
     const clock = getLisbonClock();
     const blocks = (blocksResult.data ?? []) as ScheduleBlockRow[];
     const activeAppointments = ((appointmentsResult.data ?? []) as AppointmentRow[])
