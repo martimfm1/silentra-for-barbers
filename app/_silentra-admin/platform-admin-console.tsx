@@ -842,6 +842,13 @@ export default function PlatformAdminConsole() {
                   <ArrowUpRight className="ml-auto hidden size-3 text-zinc-700 lg:block" />
                 </Link>
                 <Link
+                  href="/silentra-admin/growth"
+                  className="flex min-h-10 min-w-0 items-center gap-2.5 rounded-xl px-3 text-xs font-medium text-zinc-500 transition hover:bg-white/[0.04] hover:text-zinc-100"
+                >
+                  <TrendingUp className="size-4 text-emerald-300" /> Growth Intelligence
+                  <ArrowUpRight className="ml-auto hidden size-3 text-zinc-700 lg:block" />
+                </Link>
+                <Link
                   href="/silentra-admin/websites"
                   className="flex min-h-10 shrink-0 items-center gap-2.5 rounded-xl px-3 text-xs font-medium text-zinc-500 transition hover:bg-white/[0.04] hover:text-zinc-100"
                 >
