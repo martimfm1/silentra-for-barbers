@@ -10,12 +10,12 @@ const forwardMigration = read(
 );
 assert.match(
   forwardMigration,
-  /event => 'availability\\.changed'[\\s\\S]*?private => false/,
+  /event => 'availability\.changed'[\s\S]*?private => false/,
   'A forward-only migration must correct the already-deployed public availability Broadcast mode.',
 );
 assert.match(
   forwardMigration,
-  /event => 'appointment\\.changed'[\\s\\S]*?private => true/,
+  /event => 'appointment\.changed'[\s\S]*?private => true/,
   'Staff appointment Broadcasts must remain private in the forward-only migration.',
 );
 const schema = read('supabase/schema.sql');
