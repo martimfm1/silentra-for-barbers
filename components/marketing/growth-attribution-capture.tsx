@@ -39,7 +39,9 @@ function captureTouch(): Touch | null {
 
 export function GrowthAttributionCapture({ enabled }: { enabled: boolean }) {
   useEffect(() => {
-    if (!enabled) {\n      document.cookie = COOKIE + '=; Max-Age=0; Path=/; SameSite=Lax; Secure';\n      return;\n    }
+    if (!enabled) {
+      document.cookie = COOKIE + '=; Max-Age=0; Path=/; SameSite=Lax; Secure';
+      return;\n    }
     const touch = captureTouch();
     if (!touch) return;
     const current = readCookie();
