@@ -130,27 +130,29 @@ async function POST__unobserved(request: Request) {
           first_touch?: Record<string, unknown>;
           last_touch?: Record<string, unknown>;
         };
+        const firstTouch = attribution.first_touch;
+        const lastTouch = attribution.last_touch;
         const validTouch = (touch: Record<string, unknown> | undefined) =>
           !!touch && typeof touch === 'object' && !Array.isArray(touch);
         if (
           attribution.version === 1 &&
           typeof attribution.anonymous_id === 'string' &&
           /^[0-9a-f-]{36}$/i.test(attribution.anonymous_id) &&
-          validTouch(attribution.first_touch) &&
-          validTouch(attribution.last_touch)
+          validTouch(firstTouch) &&
+          validTouch(lastTouch)
         ) {
           const admin = createAdminClient();
-          const firstCaptured = typeof attribution.first_touch.captured_at === 'string'
-            ? attribution.first_touch.captured_at : null;
-          const lastCaptured = typeof attribution.last_touch.captured_at === 'string'
-            ? attribution.last_touch.captured_at : null;
+          const firstCaptured = typeof firstTouch.captured_at === 'string'
+            ? firstTouch.captured_at : null;
+          const lastCaptured = typeof lastTouch.captured_at === 'string'
+            ? lastTouch.captured_at : null;
           const { error: attributionError } = await admin
             .from('growth_attributions')
             .upsert({
               user_id: data.user.id,
               anonymous_id: attribution.anonymous_id,
-              first_touch: attribution.first_touch,
-              last_touch: attribution.last_touch,
+              first_touch: firstTouch,
+              last_touch: lastTouch,
               first_landed_at: firstCaptured,
               last_touched_at: lastCaptured,
               converted_at: new Date().toISOString(),
