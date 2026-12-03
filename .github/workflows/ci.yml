@@ -132,6 +132,9 @@ jobs:
       - name: Communication and growth contracts
         run: pnpm qa:communication-growth
 
+      - name: Growth Intelligence attribution and revenue contracts
+        run: pnpm qa:growth-intelligence
+
       - name: Closed-day localization contracts
         run: pnpm qa:closed-days
 
