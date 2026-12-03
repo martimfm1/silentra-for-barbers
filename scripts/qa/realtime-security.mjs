@@ -5,6 +5,19 @@ const read = (path) => readFileSync(path, 'utf8');
 const migration = read(
   'supabase/migrations/20261129143000_broadcast_appointment_changes.sql',
 );
+const forwardMigration = read(
+  'supabase/migrations/20261203020000_realtime_public_availability_forward_fix.sql',
+);
+assert.match(
+  forwardMigration,
+  /event => 'availability\.changed'[\s\S]*?private => false/,
+  'A forward-only migration must correct the already-deployed public availability Broadcast mode.',
+);
+assert.match(
+  forwardMigration,
+  /event => 'appointment\.changed'[\s\S]*?private => true/,
+  'Staff appointment Broadcasts must remain private in the forward-only migration.',
+);
 const schema = read('supabase/schema.sql');
 const appointmentTable = schema.match(
   /CREATE TABLE IF NOT EXISTS "public"\."appointments" \(([\s\S]*?)\n\);/,
@@ -45,16 +58,13 @@ assert.match(migration, /array\['agenda', 'appointments'\]::text\[\]/);
 assert.match(migration, /extension = 'broadcast'/);
 assert.match(migration, /realtime\.topic\(\)/);
 assert.match(migration, /case\s+when extension = 'broadcast'/i);
-assert.match(migration, /create policy barbershop_public_availability_broadcast_read/i);
-assert.match(migration, /for select\s+to anon, authenticated/i);
-assert.match(migration, /private\.is_public_booking_tenant\(/);
-assert.match(migration, /grant usage on schema private to anon, authenticated/i);
-assert.match(migration, /grant execute on function private\.is_public_booking_tenant\(uuid\)\s+to anon, authenticated/i);
-assert.doesNotMatch(migration, /create or replace function public\.is_public_booking_tenant/i);
+assert.doesNotMatch(migration, /is_public_booking_tenant/i);
 assert.doesNotMatch(migration, /for insert\s+to anon/i);
 assert.match(migration, /after insert or update or delete/i);
 assert.match(migration, /realtime\.send\(/);
-assert.match(migration, /private => true/);
+assert.match(migration, /private => true/, 'Staff appointment broadcasts must remain private.');
+const publicAvailabilitySend = migration.match(/realtime\.send\([\s\S]*?event => 'availability\.changed'[\s\S]*?\);/)?.[0] ?? '';
+assert.match(publicAvailabilitySend, /private => false/, 'Anonymous availability invalidations must use public Broadcast channels.');
 assert.match(migration, /'appointmentId'/);
 assert.match(migration, /'operation'/);
 assert.match(migration, /'occurredAt'/);
@@ -66,9 +76,13 @@ assert.match(topicHelper, /barbershop:\$\{barbershopId\}:appointments/);
 assert.match(subscriptionHelper, /config: \{ private: true \}/);
 assert.match(subscriptionHelper, /appointment\.changed/);
 assert.match(subscriptionHelper, /isAppointmentRealtimeEvent/);
-assert.match(availabilityHelper, /config: \{ private: true \}/);
+assert.match(availabilityHelper, /config: \{ private: false \}/);
+assert.doesNotMatch(availabilityHelper, /realtime\s*\.setAuth\(\)/, 'Anonymous public-booking Broadcast subscriptions must not require an Auth JWT.');
 assert.match(availabilityHelper, /availability\.changed/);
 assert.match(availabilityHelper, /changedAt/);
+assert.match(availabilityHelper, /allowedKeys = new Set\(\['changedAt', 'id'\]\)/);
+assert.match(availabilityHelper, /onEvent\(\{ changedAt: payload\.changedAt \}\)/);
+assert.match(availabilityHelper, /internal realtime\.messages\.id/);
 assert.match(publicBookingDrawer, /subscribeToBarbershopAvailabilityChanges/);
 assert.match(publicBookingDrawer, /cacheRef\.current\.clear\(\)/);
 assert.match(architecture, /PostgreSQL remains the source of truth/i);

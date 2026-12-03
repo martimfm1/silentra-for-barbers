@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { createHmac, randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { chromium } from 'playwright';
 
@@ -13,6 +14,322 @@ const createdBarbershopIds = new Set();
 const browserContexts = [];
 const createdPortalEmails = new Set();
 const passed = [];
+
+
+const realtimeClients = new Set();
+const realtimeChannels = [];
+
+async function createRealtimeClient(identity = null) {
+  const client = createClient(supabaseUrl, anonKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+  realtimeClients.add(client);
+
+  if (identity) {
+    const { error } = await client.auth.signInWithPassword({
+      email: identity.email,
+      password: identity.password,
+    });
+    assert.ifError(error);
+    // Private staff channels use the signed-in Supabase JWT for RLS.
+    await client.realtime.setAuth();
+  } else {
+    // Public availability uses no user identity, but explicitly initializes
+    // Realtime with the project's anonymous API JWT.
+    await client.realtime.setAuth(anonKey);
+  }
+  return client;
+}
+
+function subscribePrivateBroadcast(client, topic, eventName, label) {
+  let resolveReady;
+  const ready = new Promise((resolve) => {
+    resolveReady = resolve;
+  });
+  const entry = {
+    topic,
+    label,
+    events: [],
+    status: 'JOINING',
+    error: null,
+    ready,
+    channel: null,
+    client,
+  };
+
+  entry.channel = client
+    .channel(topic, { config: { private: true } })
+    .on('broadcast', { event: eventName }, (message) => {
+      entry.events.push(message.payload);
+    })
+    .subscribe((status, error) => {
+      entry.status = status;
+      entry.error = error ?? null;
+      if (['SUBSCRIBED', 'CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(status)) {
+        resolveReady(status);
+      }
+    });
+
+  realtimeChannels.push(entry);
+  return entry;
+}
+
+function subscribePublicBroadcast(client, topic, eventName, label) {
+  let resolveReady;
+  const ready = new Promise((resolve) => {
+    resolveReady = resolve;
+  });
+  const entry = {
+    topic,
+    label,
+    events: [],
+    status: 'JOINING',
+    error: null,
+    ready,
+    channel: null,
+    client,
+  };
+
+  entry.channel = client
+    .channel(topic, { config: { private: false } })
+    .on('broadcast', { event: eventName }, (message) => {
+      entry.events.push(message.payload);
+    })
+    .subscribe((status, error) => {
+      entry.status = status;
+      entry.error = error ?? null;
+      if (['SUBSCRIBED', 'CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(status)) {
+        resolveReady(status);
+      }
+    });
+
+  realtimeChannels.push(entry);
+  return entry;
+}
+
+function wait(milliseconds) {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+function readLocalRealtimeMessages(shopIds) {
+  const topics = shopIds
+    .flatMap((id) => [
+      'barbershop:' + id + ':appointments',
+      'barbershop:' + id + ':availability',
+    ])
+    .map((topic) => "'" + topic.replace(/'/g, "''") + "'")
+    .join(', ');
+  const sql = `SELECT topic, event, private, count(*)::int AS message_count
+FROM realtime.messages
+WHERE inserted_at > now() - interval '3 minutes'
+  AND topic IN (${topics})
+GROUP BY topic, event, private
+ORDER BY topic, event;`;
+  return execFileSync(
+    'pnpm',
+    ['exec', 'supabase', 'db', 'query', '--local', '--output', 'json', sql],
+    {
+      encoding: 'utf8',
+      timeout: 15_000,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    },
+  ).trim();
+}
+
+async function waitForRealtimeStatus(subscription, expectedStatus, label) {
+  const status = await Promise.race([
+    subscription.ready,
+    wait(10_000).then(() => 'WAIT_TIMEOUT'),
+  ]);
+  assert.equal(
+    status,
+    expectedStatus,
+    label + ' expected ' + expectedStatus + ', received ' + status +
+      (subscription.error ? ' (' + String(subscription.error.message ?? subscription.error) + ')' : ''),
+  );
+}
+
+async function waitForRealtimeDenial(subscription, label) {
+  const status = await Promise.race([
+    subscription.ready,
+    wait(10_000).then(() => null),
+  ]);
+  assert.equal(
+    status,
+    'CHANNEL_ERROR',
+    label + ' must return CHANNEL_ERROR for an authorization denial; a timeout or closed socket is not proof of isolation. Received ' +
+      status +
+      (subscription.error ? ' (' + String(subscription.error.message ?? subscription.error) + ')' : ''),
+  );
+  return status;
+}
+
+async function waitForRealtimeEvent(subscription, expectedCount, label) {
+  const deadline = Date.now() + 10_000;
+  while (Date.now() < deadline) {
+    if (subscription.events.length >= expectedCount) return subscription.events;
+    await wait(50);
+  }
+  throw new Error(
+    label + ' did not receive ' + expectedCount + ' event(s); status=' +
+      subscription.status + ', received=' + subscription.events.length,
+  );
+}
+
+async function waitForRealtimeSilence(subscriptions, label) {
+  const expectedCounts = subscriptions.map((subscription) => subscription.events.length);
+  await wait(750);
+  for (const [index, subscription] of subscriptions.entries()) {
+    assert.equal(
+      subscription.events.length,
+      expectedCounts[index],
+      label + ': received an unexpected additional event in ' + subscription.label +
+        ' (expected ' + expectedCounts[index] + ', received ' + subscription.events.length + ').',
+    );
+  }
+}
+
+
+
+function decodeTotpSecret(secret) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const normalized = secret.replace(/=+$/g, '').replace(/\s+/g, '').toUpperCase();
+  let accumulator = 0;
+  let bitsRemaining = 0;
+  const bytes = [];
+
+  for (const character of normalized) {
+    const value = alphabet.indexOf(character);
+    assert.notEqual(value, -1, 'Supabase returned an invalid Base32 TOTP secret.');
+    accumulator = (accumulator << 5) | value;
+    bitsRemaining += 5;
+    if (bitsRemaining >= 8) {
+      bitsRemaining -= 8;
+      bytes.push((accumulator >> bitsRemaining) & 0xff);
+    }
+  }
+  return Buffer.from(bytes);
+}
+
+function generateTotpCode(secret, timestamp = Date.now()) {
+  const counter = BigInt(Math.floor(timestamp / 30_000));
+  const counterBytes = Buffer.alloc(8);
+  counterBytes.writeBigUInt64BE(counter);
+  const digest = createHmac('sha1', decodeTotpSecret(secret))
+    .update(counterBytes)
+    .digest();
+  const offset = digest[digest.length - 1] & 0x0f;
+  const binary = digest.readUInt32BE(offset) & 0x7fffffff;
+  return String(binary % 1_000_000).padStart(6, '0');
+}
+
+async function currentAuthTokens(client, label) {
+  const { data, error } = await client.auth.getSession();
+  assert.ifError(error);
+  assert.ok(data.session?.access_token && data.session?.refresh_token, label + ' must have an active Supabase session.');
+  return {
+    accessToken: data.session.access_token,
+    refreshToken: data.session.refresh_token,
+  };
+}
+
+async function runCustomerMfaE2E(page, customerIdentity) {
+  const setupClient = await createRealtimeClient(customerIdentity);
+  const { data: enrollment, error: enrollmentError } = await setupClient.auth.mfa.enroll({
+    factorType: 'totp',
+  });
+  assert.ifError(enrollmentError);
+  assert.ok(enrollment?.id && enrollment?.totp?.secret, 'Supabase did not return a TOTP factor and secret.');
+
+  const challenge = await setupClient.auth.mfa.challenge({ factorId: enrollment.id });
+  assert.ifError(challenge.error);
+  assert.ok(challenge.data?.id, 'Supabase did not create an MFA challenge.');
+
+  const verification = await setupClient.auth.mfa.verify({
+    factorId: enrollment.id,
+    challengeId: challenge.data.id,
+    code: generateTotpCode(enrollment.totp.secret),
+  });
+  assert.ifError(verification.error);
+
+  const verifiedAssurance = await setupClient.auth.mfa.getAuthenticatorAssuranceLevel();
+  assert.ifError(verifiedAssurance.error);
+  assert.equal(verifiedAssurance.data.currentLevel, 'aal2');
+  assert.equal(verifiedAssurance.data.nextLevel, 'aal2');
+
+  // A fresh password sign-in after TOTP is verified starts at AAL1. This is
+  // the exact state that must be blocked until the second factor is challenged.
+  const aal1Client = await createRealtimeClient(customerIdentity);
+  const aal1Assurance = await aal1Client.auth.mfa.getAuthenticatorAssuranceLevel();
+  assert.ifError(aal1Assurance.error);
+  assert.equal(aal1Assurance.data.currentLevel, 'aal1');
+  assert.equal(aal1Assurance.data.nextLevel, 'aal2');
+
+  const aal1Profile = await aal1Client
+    .from('users')
+    .select('id')
+    .eq('id', customerIdentity.id)
+    .maybeSingle();
+  assert.ifError(aal1Profile.error);
+  assert.equal(aal1Profile.data, null, 'AAL1 PostgREST reads must be blocked after TOTP is verified.');
+
+  const aal1Tokens = await currentAuthTokens(aal1Client, 'AAL1');
+  const aal1Portal = await api(
+    page,
+    'POST',
+    '/api/customer-portal/session',
+    undefined,
+    {
+      Authorization: 'Bearer ' + aal1Tokens.accessToken,
+      'x-supabase-refresh-token': aal1Tokens.refreshToken,
+    },
+  );
+  const aal1PortalBody = assertStatus(aal1Portal, 403, 'Customer portal session must require MFA at AAL1');
+  assert.equal(aal1PortalBody.code, 'MFA_REQUIRED');
+
+  const aal2Profile = await setupClient
+    .from('users')
+    .select('id')
+    .eq('id', customerIdentity.id)
+    .maybeSingle();
+  assert.ifError(aal2Profile.error);
+  assert.equal(aal2Profile.data?.id, customerIdentity.id, 'AAL2 PostgREST reads must succeed for the same identity.');
+
+  const aal2Tokens = await currentAuthTokens(setupClient, 'AAL2');
+  const aal2Portal = assertStatus(
+    await api(
+      page,
+      'POST',
+      '/api/customer-portal/session',
+      undefined,
+      {
+        Authorization: 'Bearer ' + aal2Tokens.accessToken,
+        'x-supabase-refresh-token': aal2Tokens.refreshToken,
+      },
+    ),
+    200,
+    'Customer portal session after TOTP verification',
+  );
+  assert.equal(aal2Portal.email, customerIdentity.email);
+  assert.ok(aal2Portal.sessionToken);
+
+  const { data: storedSession, error: storedSessionError } = await admin
+    .from('booking_portal_sessions')
+    .select('auth_assurance_level')
+    .eq('auth_user_id', customerIdentity.id)
+    .eq('email', customerIdentity.email)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  assert.ifError(storedSessionError);
+  assert.equal(storedSession?.auth_assurance_level, 'aal2');
+
+  report('TOTP enrolment, AAL1 PostgREST denial, MFA_REQUIRED portal guard and AAL2 session issuance passed.');
+}
 
 function assertLoopbackUrl(value, label) {
   const parsed = new URL(value);
@@ -418,9 +735,22 @@ async function createBarbershop(page, owner, suffix) {
     }
   }, { timeout: 15_000 }).catch(() => null);
 
-  await serviceNameInput.fill(expectedServiceName);
-  await servicePriceInput.fill('25');
+  // Fill the numeric controls first and the text field last. This keeps the
+  // browser's number-input normalization from racing the controlled text input
+  // while React is flushing several back-to-back form changes.
   await serviceDurationInput.fill('30');
+  await page.waitForFunction(
+    () => document.querySelector('#first-service-duration')?.value === '30',
+  );
+  await servicePriceInput.fill('25');
+  await page.waitForFunction(
+    () => document.querySelector('#price')?.value === '25',
+  );
+  await serviceNameInput.fill(expectedServiceName);
+  await page.waitForFunction(
+    (expected) => document.querySelector('#first-service-name')?.value === expected,
+    expectedServiceName,
+  );
   const serviceInputState = {
     name: await serviceNameInput.inputValue(),
     price: await servicePriceInput.inputValue(),
@@ -774,15 +1104,273 @@ async function main() {
     report('Enterprise waitlist create, duplicate guard, tenant isolation and cancellation passed.');
 
     const date = nextWorkingDate();
+    const portalCustomer = await createIdentity('client', 'customer-portal');
+    const mfaCustomer = await createIdentity('client', 'customer-mfa');
+    const portalEmail = portalCustomer.email;
+    createdPortalEmails.add(portalEmail);
+    createdPortalEmails.add(mfaCustomer.email);
+
+    // Realtime subscriptions use the same local Supabase stack as the app and
+    // real Auth JWTs. No production account or remote tenant is ever used.
+    const realtimeOwnerA = await createRealtimeClient(ownerA);
+    const realtimeOwnerATab2 = await createRealtimeClient(ownerA);
+    const realtimeOwnerB = await createRealtimeClient(ownerB);
+    const realtimeStaffA = await createRealtimeClient(staffLink);
+    const realtimeStaffB = await createRealtimeClient(staffTenantB);
+    const realtimeCustomer = await createRealtimeClient(portalCustomer);
+    const realtimeAnonymousA = await createRealtimeClient();
+    const realtimeAnonymousB = await createRealtimeClient();
+
+    const ownerAAppointmentEvents = subscribePrivateBroadcast(
+      realtimeOwnerA,
+      'barbershop:' + shopA.id + ':appointments',
+      'appointment.changed',
+      'Tenant A owner appointments',
+    );
+    const ownerASecondTabEvents = subscribePrivateBroadcast(
+      realtimeOwnerATab2,
+      'barbershop:' + shopA.id + ':appointments',
+      'appointment.changed',
+      'Tenant A owner second tab',
+    );
+    const ownerBAppointmentEvents = subscribePrivateBroadcast(
+      realtimeOwnerB,
+      'barbershop:' + shopB.id + ':appointments',
+      'appointment.changed',
+      'Tenant B owner appointments',
+    );
+    const staffAAppointmentEvents = subscribePrivateBroadcast(
+      realtimeStaffA,
+      'barbershop:' + shopA.id + ':appointments',
+      'appointment.changed',
+      'Tenant A barber with agenda permission',
+    );
+    const staffAAttemptTenantB = subscribePrivateBroadcast(
+      realtimeStaffA,
+      'barbershop:' + shopB.id + ':appointments',
+      'appointment.changed',
+      'Tenant A barber must not join Tenant B',
+    );
+    const staffBAppointmentEvents = subscribePrivateBroadcast(
+      realtimeStaffB,
+      'barbershop:' + shopB.id + ':appointments',
+      'appointment.changed',
+      'Tenant B barber with agenda permission',
+    );
+    const staffBAttemptTenantA = subscribePrivateBroadcast(
+      realtimeStaffB,
+      'barbershop:' + shopA.id + ':appointments',
+      'appointment.changed',
+      'Tenant B barber must not join Tenant A',
+    );
+    const customerAppointmentEvents = subscribePrivateBroadcast(
+      realtimeCustomer,
+      'barbershop:' + shopA.id + ':appointments',
+      'appointment.changed',
+      'Customer must not read staff appointment events',
+    );
+    const anonymousAvailabilityA = subscribePublicBroadcast(
+      realtimeAnonymousA,
+      'barbershop:' + shopA.id + ':availability',
+      'availability.changed',
+      'Anonymous Tenant A availability',
+    );
+    const anonymousAvailabilityB = subscribePublicBroadcast(
+      realtimeAnonymousB,
+      'barbershop:' + shopB.id + ':availability',
+      'Anonymous Tenant B availability',
+    );
+
+    const anonymousTenantBProbe = subscribePublicBroadcast(
+      realtimeAnonymousA,
+      'barbershop:' + shopB.id + ':availability',
+      'availability.changed',
+      'Tenant A client probe on public Tenant B topic',
+    );
+
+    assert.notEqual(shopA.id, shopB.id, 'The isolated E2E tenants must have different barbershop IDs.');
+    const { data: activePublicShops, error: activePublicShopsError } = await admin
+      .from('shops')
+      .select('barbershop_id,is_active')
+      .in('barbershop_id', [shopA.id, shopB.id]);
+    assert.ifError(activePublicShopsError);
+    for (const shopId of [shopA.id, shopB.id]) {
+      assert.ok(
+        activePublicShops?.some((shop) => shop.barbershop_id === shopId && shop.is_active === true),
+        'Realtime anonymous availability requires an active public shop for tenant ' + shopId,
+      );
+    }
+
+    await Promise.all([
+      waitForRealtimeStatus(ownerAAppointmentEvents, 'SUBSCRIBED', 'Tenant A owner channel'),
+      waitForRealtimeStatus(ownerASecondTabEvents, 'SUBSCRIBED', 'Tenant A second tab channel'),
+      waitForRealtimeStatus(ownerBAppointmentEvents, 'SUBSCRIBED', 'Tenant B owner channel'),
+      waitForRealtimeStatus(staffAAppointmentEvents, 'SUBSCRIBED', 'Tenant A barber agenda permission'),
+      waitForRealtimeStatus(staffBAppointmentEvents, 'SUBSCRIBED', 'Tenant B barber agenda permission'),
+      waitForRealtimeStatus(anonymousAvailabilityA, 'SUBSCRIBED', 'Anonymous Tenant A availability'),
+      waitForRealtimeStatus(anonymousAvailabilityB, 'SUBSCRIBED', 'Anonymous Tenant B availability'),
+      waitForRealtimeStatus(anonymousTenantBProbe, 'SUBSCRIBED', 'Second anonymous client on Tenant B public topic'),
+    ]);
+    const probeResult = await anonymousTenantBProbe.channel.send({
+      type: 'broadcast',
+      event: 'availability.changed',
+      payload: { changedAt: new Date().toISOString() },
+    });
+    assert.equal(probeResult, 'ok', 'A public availability topic must accept the minimal probe message.');
+    await waitForRealtimeEvent(
+      anonymousAvailabilityB,
+      1,
+      'Anonymous Tenant B receives public-client probe',
+    );
+    console.log('E2E_PUBLIC_TENANT_B_CLIENT_PROBE ' + JSON.stringify({
+      channelStatus: anonymousAvailabilityB.status,
+      result: probeResult,
+      received: anonymousAvailabilityB.events.length,
+    }));
+    anonymousAvailabilityB.events.length = 0;
+    await anonymousTenantBProbe.client.removeChannel(anonymousTenantBProbe.channel);
+    const [staffACrossTenantStatus, staffBCrossTenantStatus] = await Promise.all([
+      waitForRealtimeDenial(staffAAttemptTenantB, 'Tenant A barber cross-tenant channel'),
+      waitForRealtimeDenial(staffBAttemptTenantA, 'Tenant B barber cross-tenant channel'),
+    ]);
+    assert.ok(staffACrossTenantStatus && staffBCrossTenantStatus);
+
+    await waitForRealtimeDenial(
+      customerAppointmentEvents,
+      'Authenticated customer without staff permissions',
+    );
+
     const bookingA = await createPublicBooking(pageA, shopA, date, '10:00', 'a-main', false);
+    await Promise.all([
+      waitForRealtimeEvent(ownerAAppointmentEvents, 1, 'Tenant A owner appointment broadcast'),
+      waitForRealtimeEvent(ownerASecondTabEvents, 1, 'Tenant A second-tab appointment broadcast'),
+      waitForRealtimeEvent(staffAAppointmentEvents, 1, 'Tenant A barber appointment broadcast'),
+      waitForRealtimeEvent(anonymousAvailabilityA, 1, 'Anonymous Tenant A availability broadcast'),
+    ]);
+    assert.equal(ownerAAppointmentEvents.events[0].appointmentId, bookingA.booking.id);
+    assert.equal(ownerAAppointmentEvents.events[0].operation, 'INSERT');
+    assert.equal(ownerASecondTabEvents.events[0].appointmentId, bookingA.booking.id);
+    assert.equal(staffAAppointmentEvents.events[0].appointmentId, bookingA.booking.id);
+    assert.equal(staffAAppointmentEvents.events[0].operation, 'INSERT');
+    console.log('E2E_PUBLIC_AVAILABILITY_PAYLOAD_A ' + JSON.stringify(anonymousAvailabilityA.events[0]));
+    assert.deepEqual(
+      Object.keys(anonymousAvailabilityA.events[0]).sort(),
+      ['changedAt', 'id'],
+      'Anonymous availability may contain only changedAt plus Supabase’s internal message id.',
+    );
+    assert.match(
+      anonymousAvailabilityA.events[0].id,
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+    );
+    assert.notEqual(anonymousAvailabilityA.events[0].id, bookingA.booking.id);
+    assert.ok(Number.isFinite(Date.parse(anonymousAvailabilityA.events[0].changedAt)));
+    assert.ok(
+      !Object.keys(anonymousAvailabilityA.events[0]).some((key) =>
+        /appointment|customer|client|email|phone|name|operation/i.test(key),
+      ),
+      'Anonymous availability must never expose booking or customer information.',
+    );
+    await waitForRealtimeSilence(
+      [ownerBAppointmentEvents, staffBAppointmentEvents, anonymousAvailabilityB, customerAppointmentEvents],
+      'Tenant A booking must not reach Tenant B staff/owner or customer channels',
+    );
+
     const bookingB = await createPublicBooking(pageB, shopB, date, '10:00', 'b-main', false);
+    const { data: tenantBAppointmentRow, error: tenantBAppointmentRowError } = await admin
+      .from('appointments')
+      .select('id,barbershop_id,status')
+      .eq('id', bookingB.booking.id)
+      .maybeSingle();
+    assert.ifError(tenantBAppointmentRowError);
+    assert.equal(tenantBAppointmentRow?.barbershop_id, shopB.id, 'Tenant B booking must persist under the expected shop ID.');
+    const { data: tenantBPublicShop, error: tenantBPublicShopError } = await admin
+      .from('shops')
+      .select('barbershop_id,is_active')
+      .eq('barbershop_id', shopB.id)
+      .maybeSingle();
+    assert.ifError(tenantBPublicShopError);
+    assert.equal(tenantBPublicShop?.is_active, true);
+    const realtimeRows = JSON.parse(
+      readLocalRealtimeMessages([shopA.id, shopB.id]),
+    );
+    assert.ok(Array.isArray(realtimeRows), 'Local Realtime diagnostics must return grouped message rows.');
+    for (const shopId of [shopA.id, shopB.id]) {
+      const availabilityMessage = realtimeRows.find(
+        (row) =>
+          row.topic === 'barbershop:' + shopId + ':availability' &&
+          row.event === 'availability.changed',
+      );
+      assert.ok(availabilityMessage, 'Expected one server availability broadcast for tenant ' + shopId + '.');
+      assert.equal(
+        availabilityMessage.private,
+        false,
+        'Anonymous booking availability must use a public Realtime channel so visitors without Auth accounts can subscribe.',
+      );
+    }
+    console.log(
+      'E2E_PUBLIC_AVAILABILITY_CHANNELS ' +
+      JSON.stringify(realtimeRows.filter((row) => row.event === 'availability.changed')),
+    );
+    await Promise.all([
+      waitForRealtimeEvent(ownerBAppointmentEvents, 1, 'Tenant B owner appointment broadcast'),
+      waitForRealtimeEvent(staffBAppointmentEvents, 1, 'Tenant B barber appointment broadcast'),
+      waitForRealtimeEvent(anonymousAvailabilityB, 1, 'Anonymous Tenant B availability broadcast'),
+    ]);
+    assert.equal(ownerBAppointmentEvents.events[0].appointmentId, bookingB.booking.id);
+    assert.equal(staffBAppointmentEvents.events[0].appointmentId, bookingB.booking.id);
+    assert.equal(staffBAppointmentEvents.events[0].operation, 'INSERT');
+    console.log('E2E_PUBLIC_AVAILABILITY_PAYLOAD_B ' + JSON.stringify(anonymousAvailabilityB.events[0]));
+    assert.deepEqual(
+      Object.keys(anonymousAvailabilityB.events[0]).sort(),
+      ['changedAt', 'id'],
+      'Anonymous availability may contain only changedAt plus Supabase’s internal message id.',
+    );
+    assert.match(
+      anonymousAvailabilityB.events[0].id,
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+    );
+    assert.notEqual(anonymousAvailabilityB.events[0].id, bookingB.booking.id);
+    assert.ok(Number.isFinite(Date.parse(anonymousAvailabilityB.events[0].changedAt)));
+    assert.ok(
+      !Object.keys(anonymousAvailabilityB.events[0]).some((key) =>
+        /appointment|customer|client|email|phone|name|operation/i.test(key),
+      ),
+      'Anonymous availability must never expose booking or customer information.',
+    );
+    await waitForRealtimeSilence(
+      [ownerAAppointmentEvents, ownerASecondTabEvents, staffAAppointmentEvents, anonymousAvailabilityA, customerAppointmentEvents],
+      'Tenant B booking must not reach Tenant A staff/owner or customer channels',
+    );
+
+    // Simulate a tab disconnect/reconnect: dispose its old channel, subscribe
+    // again, and verify that the next committed database event is received.
+    await realtimeOwnerATab2.removeChannel(ownerASecondTabEvents.channel);
+    const reconnectedOwnerATab2 = subscribePrivateBroadcast(
+      realtimeOwnerATab2,
+      'barbershop:' + shopA.id + ':appointments',
+      'appointment.changed',
+      'Tenant A reconnected second tab',
+    );
+    await waitForRealtimeStatus(reconnectedOwnerATab2, 'SUBSCRIBED', 'Reconnected Tenant A channel');
+    const reconnectBooking = await createPublicBooking(pageA, shopA, date, '15:00', 'a-reconnect', false);
+    await Promise.all([
+      waitForRealtimeEvent(ownerAAppointmentEvents, 2, 'Tenant A primary tab after reconnect test'),
+      waitForRealtimeEvent(reconnectedOwnerATab2, 1, 'Tenant A reconnected second tab event'),
+      waitForRealtimeEvent(anonymousAvailabilityA, 2, 'Anonymous Tenant A invalidation after reconnect test'),
+    ]);
+    assert.equal(reconnectedOwnerATab2.events[0].appointmentId, reconnectBooking.booking.id);
+    assert.equal(ownerAAppointmentEvents.events[1].appointmentId, reconnectBooking.booking.id);
+    assert.equal(customerAppointmentEvents.events.length, 0);
+    await waitForRealtimeSilence(
+      [ownerBAppointmentEvents, staffBAppointmentEvents, anonymousAvailabilityB],
+      'Reconnected Tenant A event must remain tenant-scoped',
+    );
+    report('Supabase Realtime private tenant isolation, public minimal payloads, customer denial, two tabs and resubscribe passed.');
+    await runCustomerMfaE2E(pageA, mfaCustomer);
     const appointmentA = bookingA.booking.id;
     const appointmentB = bookingB.booking.id;
 
-    const portalCustomer = await createIdentity('client', 'customer-portal');
     const portalBooking = await createPublicBooking(pageA, shopA, date, '12:00', 'portal', false);
-    const portalEmail = portalCustomer.email;
-    createdPortalEmails.add(portalEmail);
 
     // Generate a real Supabase Auth magic-link OTP without delivering an email.
     // The test then exercises the same verification and portal-session APIs
@@ -1023,6 +1611,14 @@ async function main() {
 
     console.log('E2E_RESULT ' + JSON.stringify({ runId, passed }));
   } finally {
+    await Promise.allSettled(
+      realtimeChannels.map((subscription) =>
+        subscription.client.removeChannel(subscription.channel),
+      ),
+    );
+    await Promise.allSettled(
+      [...realtimeClients].map((client) => client.auth.signOut({ scope: 'local' })),
+    );
     await Promise.allSettled(browserContexts.map((context) => context.close()));
     await browser.close().catch(() => undefined);
 
