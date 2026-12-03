@@ -397,9 +397,15 @@ assert.match(
 );
 assert.match(
   professionalBufferMigration,
-  /before insert or update of service_id, barbershop_id, professional_id, buffer_minutes on public\.appointments/i,
-  'Changing the assigned professional must recalculate the reservation snapshot.',
+  /before insert or update of service_id, barbershop_id, professional_id on public\.appointments/i,
+  'Changing the assigned professional must recalculate the reservation snapshot without rewriting historical buffers.',
 );
+assert.doesNotMatch(
+  professionalBufferMigration,
+  /before insert or update of service_id, barbershop_id, professional_id, buffer_minutes on public\.appointments/i,
+  'Updating a stored buffer snapshot directly must not trigger recalculation.',
+);
+
 assert.match(
   professionalBufferMigration,
   /coalesce\(professional\.buffer_minutes, s\.buffer_minutes, 0\)/i,
