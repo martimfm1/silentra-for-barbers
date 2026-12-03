@@ -774,8 +774,80 @@ async function main() {
     report('Enterprise waitlist create, duplicate guard, tenant isolation and cancellation passed.');
 
     const date = nextWorkingDate();
+
+    // Professional overrides replace the service default; NULL inherits it
+    // and an explicit zero remains a real (zero-minute) override.
+    const { error: serviceBufferAError } = await admin
+      .from('services')
+      .update({ buffer_minutes: 5 })
+      .eq('id', shopA.serviceId)
+      .eq('barbershop_id', shopA.id);
+    assert.ifError(serviceBufferAError);
+    const { error: professionalBufferAError } = await admin
+      .from('professionals')
+      .update({ buffer_minutes: 20 })
+      .eq('id', shopA.professionalId)
+      .eq('barbershop_id', shopA.id);
+    assert.ifError(professionalBufferAError);
+
+    const { error: serviceBufferBError } = await admin
+      .from('services')
+      .update({ buffer_minutes: 5 })
+      .eq('id', shopB.serviceId)
+      .eq('barbershop_id', shopB.id);
+    assert.ifError(serviceBufferBError);
+    const { error: professionalBufferBError } = await admin
+      .from('professionals')
+      .update({ buffer_minutes: null })
+      .eq('id', shopB.professionalId)
+      .eq('barbershop_id', shopB.id);
+    assert.ifError(professionalBufferBError);
+
     const bookingA = await createPublicBooking(pageA, shopA, date, '10:00', 'a-main', false);
     const bookingB = await createPublicBooking(pageB, shopB, date, '10:00', 'b-main', false);
+    const { data: overrideBooking, error: overrideBookingError } = await admin
+      .from('appointments')
+      .select('duration_minutes,buffer_minutes')
+      .eq('id', bookingA.booking.id)
+      .eq('barbershop_id', shopA.id)
+      .single();
+    assert.ifError(overrideBookingError);
+    assert.equal(Number(overrideBooking.duration_minutes), 30);
+    assert.equal(Number(overrideBooking.buffer_minutes), 20);
+
+    const { data: inheritedBooking, error: inheritedBookingError } = await admin
+      .from('appointments')
+      .select('duration_minutes,buffer_minutes')
+      .eq('id', bookingB.booking.id)
+      .eq('barbershop_id', shopB.id)
+      .single();
+    assert.ifError(inheritedBookingError);
+    assert.equal(Number(inheritedBooking.duration_minutes), 30);
+    assert.equal(Number(inheritedBooking.buffer_minutes), 5);
+
+    const { error: zeroOverrideError } = await admin
+      .from('professionals')
+      .update({ buffer_minutes: 0 })
+      .eq('id', shopA.professionalId)
+      .eq('barbershop_id', shopA.id);
+    assert.ifError(zeroOverrideError);
+    const zeroOverrideBooking = await createPublicBooking(
+      pageA,
+      shopA,
+      date,
+      '11:00',
+      'a-zero-buffer',
+      false,
+    );
+    const { data: zeroSnapshot, error: zeroSnapshotError } = await admin
+      .from('appointments')
+      .select('buffer_minutes')
+      .eq('id', zeroOverrideBooking.booking.id)
+      .eq('barbershop_id', shopA.id)
+      .single();
+    assert.ifError(zeroSnapshotError);
+    assert.equal(Number(zeroSnapshot.buffer_minutes), 0);
+    report('Public booking snapshots professional buffer overrides (20 min), explicit zero and service inheritance (5 min).');
     const appointmentA = bookingA.booking.id;
     const appointmentB = bookingB.booking.id;
 
