@@ -277,7 +277,7 @@ export default function GrowthConsole() {
               <section className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
                 <div className="mb-4">
                   <h3 className="font-semibold">Funil comercial</h3>
-                  <p className="mt-1 text-xs text-zinc-500">Progresso registado no CRM separado de eventos confirmados pelo Stripe</p>
+                  <p className="mt-1 text-xs text-zinc-500">Leads criados no período, agrupados pelo estado atual no CRM; eventos Stripe contam apenas inícios ocorridos no período</p>
                 </div>
                 <div className="grid gap-2 grid-cols-2 sm:grid-cols-3 xl:grid-cols-6">
                   {[
@@ -295,7 +295,7 @@ export default function GrowthConsole() {
                 <div className="mt-3 grid gap-2 sm:grid-cols-3">
                   <div className="rounded-xl border border-sky-400/15 bg-sky-400/[0.04] p-3"><p className="text-xs text-zinc-500">Trials iniciados · Stripe</p><p className="mt-1 text-xl font-semibold tabular-nums">{metrics.funnel.trialStartsConfirmed}</p></div>
                   <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.04] p-3"><p className="text-xs text-zinc-500">Subscrições pagas iniciadas · Stripe</p><p className="mt-1 text-xl font-semibold tabular-nums">{metrics.funnel.paidSubscriptionsConfirmed}</p></div>
-                  <div className="rounded-xl border border-white/10 bg-black/20 p-3"><p className="text-xs text-zinc-500">Convertidos no CRM com subscrição paga</p><p className="mt-1 text-xl font-semibold tabular-nums">{metrics.funnel.crmConvertedWithPaidSubscription}</p></div>
+                  <div className="rounded-xl border border-white/10 bg-black/20 p-3"><p className="text-xs text-zinc-500">Convertidos no CRM ligados a subscrição paga</p><p className="mt-1 text-xl font-semibold tabular-nums">{metrics.funnel.crmConvertedWithPaidSubscription}</p></div>
                 </div>
                 <p className="mt-3 text-xs text-zinc-600">“Convertido” e “Trial” no CRM são estados manuais, não prova de pagamento. Os números Stripe contam eventos de início de trial e de subscrição ativa no período; não representam necessariamente a mesma coorte de leads.</p>
               </section>
