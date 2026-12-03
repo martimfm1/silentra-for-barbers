@@ -498,6 +498,10 @@ export const enCopy = {
     teamLimitReached: 'Team limit reached',
     editBarber: 'Edit barber',
     commission: 'Commission (%)',
+    buffer: 'Individual buffer (minutes)',
+    bufferInherit: 'Inherit from service',
+    bufferHint: 'When set, this overrides the service buffer for this barber. Existing bookings keep their original value.',
+
     freeCommissionHint: 'On the free plan, commission is fixed at 100%.',
     loadingProfiles: 'Loading barber profiles',
     saveChanges: 'Save changes',
