@@ -42,6 +42,7 @@ type GrowthMetrics = {
     revenue: Array<{ currency: string; amountMinor: number; payments: number }>;
     spend: Array<{ currency: string; amountMinor: number; cacMinor: number | null; roiPercent: number | null }>;
   }>;
+  dailySeries: Array<{ date: string; leads: number; payingCustomers: number; payments: Array<{ currency: string; amountMinor: number; count: number }>; spend: Array<{ currency: string; amountMinor: number }> }>;
   dataQuality: { truncated: boolean; ltv: string; roiBasis?: string };
 };
 
@@ -264,6 +265,30 @@ export default function GrowthConsole() {
                 <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-4"><p className="text-xs text-zinc-500">Novos clientes pagantes atribuídos</p><p className="mt-2 text-2xl font-semibold tabular-nums">{metrics.totals.payingCustomers}</p></div>
                 <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-4"><p className="text-xs text-zinc-500">Pagamentos registados</p><p className="mt-2 text-2xl font-semibold tabular-nums">{metrics.totals.payments}</p></div>
                 <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-4"><p className="text-xs text-zinc-500">Investimento registado</p><div className="mt-2 space-y-1">{metrics.totals.spend.length ? metrics.totals.spend.map(item => <p key={item.currency} className="text-xl font-semibold tabular-nums">{money(item.amountMinor, item.currency)}</p>) : <p className="text-sm text-zinc-500">Sem custos</p>}</div></div>
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div><h3 className="font-semibold">Evolução diária</h3><p className="mt-1 text-xs text-zinc-500">Leads, novas subscrições pagas, pagamentos e investimento por dia</p></div>
+                  <span className="text-xs text-zinc-500">{metrics.dailySeries.length} dias</span>
+                </div>
+                {metrics.dailySeries.length ? (
+                  <div className="max-h-80 overflow-auto">
+                    <div className="min-w-[620px]">
+                      <div className="grid grid-cols-[1.2fr_repeat(4,1fr)] gap-3 border-b border-white/10 px-2 py-2 text-[10px] uppercase tracking-wider text-zinc-600">
+                        <span>Data</span><span className="text-right">Leads</span><span className="text-right">Clientes</span><span className="text-right">Pagamentos</span><span className="text-right">Investimento</span>
+                      </div>
+                      {metrics.dailySeries.slice().reverse().map(day => (
+                        <div key={day.date} className="grid grid-cols-[1.2fr_repeat(4,1fr)] gap-3 border-b border-white/[0.05] px-2 py-2 text-sm last:border-0">
+                          <span className="text-zinc-400">{new Date(day.date + 'T12:00:00').toLocaleDateString('pt-PT')}</span>
+                          <span className="text-right tabular-nums">{day.leads}</span>
+                          <span className="text-right tabular-nums">{day.payingCustomers}</span>
+                          <span className="text-right tabular-nums">{day.payments.reduce((sum, item) => sum + item.count, 0)}</span>
+                          <span className="text-right tabular-nums">{day.spend.length ? day.spend.map(item => money(item.amountMinor, item.currency)).join(' · ') : '—'}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : <p className="text-sm text-zinc-500">Sem dados diários neste período.</p>}
               </div>
               <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">Desempenho por canal</h3><span className="text-xs text-zinc-500">CAC e ROI de receita bruta, apenas com dados comparáveis</span></div>
