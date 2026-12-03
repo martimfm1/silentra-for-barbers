@@ -831,6 +831,19 @@ async function main() {
       .eq('id', shopA.professionalId)
       .eq('barbershop_id', shopA.id);
     assert.ifError(zeroOverrideError);
+    const { data: preservedSnapshot, error: preservedSnapshotError } = await admin
+      .from('appointments')
+      .select('buffer_minutes')
+      .eq('id', bookingA.booking.id)
+      .eq('barbershop_id', shopA.id)
+      .single();
+    assert.ifError(preservedSnapshotError);
+    assert.equal(
+      Number(preservedSnapshot.buffer_minutes),
+      20,
+      'Changing a professional buffer must not rewrite an existing appointment capacity snapshot.',
+    );
+
     const zeroOverrideBooking = await createPublicBooking(
       pageA,
       shopA,
