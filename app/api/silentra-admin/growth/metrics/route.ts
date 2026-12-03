@@ -65,7 +65,7 @@ async function GET__unobserved(request: Request) {
         .select('channel,campaign,amount_minor,currency,occurred_on,allocation_method')
         .gte('occurred_on', from).lte('occurred_on', to).limit(5000),
       admin.from('growth_leads')
-        .select('id,channel,campaign,stage,created_at')
+        .select('id,channel,campaign,stage,created_at,converted_barbershop_id')
         .gte('created_at', start).lt('created_at', end).limit(5000),
     ]);
     if (eventsError) throw eventsError;
@@ -232,6 +232,30 @@ async function GET__unobserved(request: Request) {
       return result;
     }, {} as Record<string, number>);
 
+    // CRM stages describe manual sales-pipeline progress, not verified conversions.
+    const crmStageOrder = ['new', 'contacted', 'demo', 'trial', 'converted', 'lost'] as const;
+    const crmPipeline = crmStageOrder.map(stage => ({
+      stage,
+      leads: leadStages[stage] ?? 0,
+      shareOfLeadsPercent: (leads ?? []).length > 0
+        ? Math.round(((leadStages[stage] ?? 0) / (leads ?? []).length) * 1000) / 10
+        : null,
+    }));
+    const trialShops = new Set<string>();
+    const paidShops = new Set<string>();
+    for (const event of events ?? []) {
+      if (!event.barbershop_id) continue;
+      if (event.event_type === 'trial_started') trialShops.add(event.barbershop_id);
+      if (event.event_type === 'subscription_started') paidShops.add(event.barbershop_id);
+    }
+    const crmConvertedShops = new Set(
+      (leads ?? [])
+        .filter(lead => lead.stage === 'converted' && lead.converted_barbershop_id)
+        .map(lead => lead.converted_barbershop_id as string),
+    );
+    const verifiedPaidFromCrm = [...crmConvertedShops].filter(shopId => paidShops.has(shopId)).length;
+
+
     const daily = new Map<string, {
       leads: number;
       payingShops: Set<string>;
@@ -291,6 +315,14 @@ async function GET__unobserved(request: Request) {
         payments: [...revenue.values()].reduce((sum, row) => sum + row.payments, 0),
         spend: [...spend.entries()].map(([currency, row]) => ({ currency, ...row })),
         revenue: [...revenue.entries()].map(([currency, row]) => ({ currency, ...row })),
+      },
+      funnel: {
+        crmPipeline,
+        crmConvertedMarked: leadStages.converted ?? 0,
+        trialStartsConfirmed: trialShops.size,
+        paidSubscriptionsConfirmed: paidShops.size,
+        crmConvertedWithPaidSubscription: verifiedPaidFromCrm,
+        interpretation: 'CRM stages are manual pipeline labels; trial and paid subscription counts come from Stripe lifecycle events.',
       },
       channels: channelMetrics,
       campaigns: campaignMetrics,
