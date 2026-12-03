@@ -1,13 +1,17 @@
 begin;
 
--- Replace bucket-wide write access with tenant-bound, authenticated writes.
--- Public reads remain available because these objects are used on public profiles.
+-- Keep public reads for profile images, but remove every client-side write path.
+-- Uploads now pass through the authenticated Node route, which validates and
+-- re-encodes the actual image bytes before using the service role.
 drop policy if exists "Permitir leitura publica no bucket avatar" on storage.objects;
 drop policy if exists "Permitir leitura publica no bucket banner" on storage.objects;
 drop policy if exists "Permitir update no bucket avatar" on storage.objects;
 drop policy if exists "Permitir update no bucket banner" on storage.objects;
 drop policy if exists "Permitir upload no bucket avatar" on storage.objects;
 drop policy if exists "Permitir upload no bucket banner" on storage.objects;
+drop policy if exists "Public can read barbershop media" on storage.objects;
+drop policy if exists "Barbershop owners and admins can upload own media" on storage.objects;
+drop policy if exists "Barbershop owners and admins can update own media" on storage.objects;
 
 create policy "Public can read barbershop media"
 on storage.objects
@@ -15,75 +19,7 @@ for select
 to public
 using (bucket_id in ('avatar', 'banner'));
 
-create policy "Barbershop owners and admins can upload own media"
-on storage.objects
-for insert
-to authenticated
-with check (
-  bucket_id in ('avatar', 'banner')
-  and array_length(storage.foldername(name), 1) = 1
-  and (
-    (bucket_id = 'avatar' and name = (storage.foldername(name))[1] || '/avatar.webp')
-    or (bucket_id = 'banner' and name = (storage.foldername(name))[1] || '/banner.webp')
-  )
-  and case
-    when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    then exists (
-      select 1
-      from public.users as actor
-      where actor.id = (select auth.uid())
-        and actor.barbershop_id = ((storage.foldername(name))[1])::uuid
-        and lower(coalesce(actor.role, '')) in ('owner', 'admin')
-    )
-    else false
-  end
-  and private.current_session_meets_mfa_assurance()
-);
-
-create policy "Barbershop owners and admins can update own media"
-on storage.objects
-for update
-to authenticated
-using (
-  bucket_id in ('avatar', 'banner')
-  and array_length(storage.foldername(name), 1) = 1
-  and (
-    (bucket_id = 'avatar' and name = (storage.foldername(name))[1] || '/avatar.webp')
-    or (bucket_id = 'banner' and name = (storage.foldername(name))[1] || '/banner.webp')
-  )
-  and case
-    when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    then exists (
-      select 1
-      from public.users as actor
-      where actor.id = (select auth.uid())
-        and actor.barbershop_id = ((storage.foldername(name))[1])::uuid
-        and lower(coalesce(actor.role, '')) in ('owner', 'admin')
-    )
-    else false
-  end
-  and private.current_session_meets_mfa_assurance()
-)
-with check (
-  bucket_id in ('avatar', 'banner')
-  and array_length(storage.foldername(name), 1) = 1
-  and (
-    (bucket_id = 'avatar' and name = (storage.foldername(name))[1] || '/avatar.webp')
-    or (bucket_id = 'banner' and name = (storage.foldername(name))[1] || '/banner.webp')
-  )
-  and case
-    when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    then exists (
-      select 1
-      from public.users as actor
-      where actor.id = (select auth.uid())
-        and actor.barbershop_id = ((storage.foldername(name))[1])::uuid
-        and lower(coalesce(actor.role, '')) in ('owner', 'admin')
-    )
-    else false
-  end
-  and private.current_session_meets_mfa_assurance()
-);
+revoke insert, update, delete on table storage.objects from anon, authenticated;
 
 -- Enforce the same module permissions at the database boundary as the
 -- dashboard/API. These RESTRICTIVE policies combine with existing tenant
