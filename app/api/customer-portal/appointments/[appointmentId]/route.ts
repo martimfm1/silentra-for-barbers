@@ -123,7 +123,7 @@ async function getAvailability(
   if (professionalResult.error || (professionalId && !professionalSchedule) || (professionalId && professionalId !== appointment.professional_id && professionalSchedule?.active !== true))
     throw new Error('PROFESSIONAL_SCHEDULE_LOOKUP_FAILED');
   const durationMinutes = serviceId === appointment.service_id
-    ? Math.max(1, Math.min(1440, Math.max(Number(appointment.duration_minutes ?? 0), Number(service.duration ?? 30)))
+    ? Math.max(1, Math.min(1440, Math.max(Number(appointment.duration_minutes ?? 0), Number(service.duration ?? 30))))
     : Math.max(1, Math.min(1440, Number(service.duration ?? 30)));
   const bufferMinutes = professionalSchedule?.buffer_minutes == null
     ? Math.max(0, Math.min(120, Number(service.buffer_minutes ?? 0)))
