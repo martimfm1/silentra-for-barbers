@@ -136,7 +136,7 @@ async function GET__unobserved(
         .eq('is_active', true),
       admin
         .from('professionals')
-        .select('id, name, active, weekly_schedule')
+        .select('id, name, active, weekly_schedule, buffer_minutes')
         .eq('barbershop_id', barbershopId)
         .eq('active', true)
         .order('name', { ascending: true }),
@@ -335,7 +335,13 @@ async function GET__unobserved(
       1440,
     );
     const serviceBuffer = Math.max(0, Math.min(120, Number(selectedService?.bufferMinutes ?? 0)));
-    const reservedDuration = serviceDuration + serviceBuffer;
+    const reservedDurationForProfessional = (professionalId: string) => {
+      const professional = professionalsData.find((item: any) => item.id === professionalId);
+      const effectiveBuffer = professional?.buffer_minutes == null
+        ? serviceBuffer
+        : Math.min(Math.max(Math.round(Number(professional.buffer_minutes) || 0), 0), 120);
+      return serviceDuration + effectiveBuffer;
+    };
     const activeAppointments = (
       (appointments ?? []) as AppointmentRow[]
     ).filter(
@@ -411,6 +417,7 @@ async function GET__unobserved(
       );
 
     for (const professional of professionals) {
+      const reservedDuration = reservedDurationForProfessional(professional.id);
       const schedule = professionalSchedules.get(professional.id) ?? shopSchedule;
       const daySchedule = getDailySchedule(schedule, selectedWeekday);
       if (daySchedule.day_off) continue;
@@ -551,6 +558,7 @@ async function GET__unobserved(
               );
             const daySlotsByProfessional: Record<string, string[]> = {};
             for (const item of professionals) {
+              const reservedDuration = reservedDurationForProfessional(item.id);
               daySlotsByProfessional[item.id] = [];
               const schedule =
                 professionalSchedules.get(item.id) ?? shopSchedule;
