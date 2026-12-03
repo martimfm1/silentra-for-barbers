@@ -91,6 +91,8 @@ export default function GrowthConsole() {
   const [savingLead, setSavingLead] = useState(false);
   const [metrics, setMetrics] = useState<GrowthMetrics | null>(null);
   const [metricsLoading, setMetricsLoading] = useState(true);
+  const [metricsTo, setMetricsTo] = useState(() => new Date().toISOString().slice(0, 10));
+  const [metricsFrom, setMetricsFrom] = useState(() => new Date(Date.now() - 89 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10));
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -111,7 +113,8 @@ export default function GrowthConsole() {
   const loadMetrics = useCallback(async () => {
     setMetricsLoading(true);
     try {
-      const response = await fetch('/api/silentra-admin/growth/metrics', { cache: 'no-store' });
+      const query = new URLSearchParams({ from: metricsFrom, to: metricsTo });
+      const response = await fetch('/api/silentra-admin/growth/metrics?' + query.toString(), { cache: 'no-store' });
       const payload = await response.json() as { ok?: boolean; error?: string } & Partial<GrowthMetrics>;
       if (!response.ok || !payload.ok || !payload.totals || !payload.channels || !payload.period || !payload.dataQuality) {
         throw new Error(payload.error || 'Não foi possível carregar as métricas.');
@@ -122,7 +125,7 @@ export default function GrowthConsole() {
     } finally {
       setMetricsLoading(false);
     }
-  }, []);
+  }, [metricsFrom, metricsTo]);
 
   const loadLeads = useCallback(async () => {
     try { const response = await fetch('/api/silentra-admin/growth/leads?limit=200', { cache: 'no-store' }); const payload = await response.json() as { ok?: boolean; leads?: Lead[]; barbershops?: ShopOption[] }; if (response.ok && Array.isArray(payload.leads)) { setLeads(payload.leads); setShops(Array.isArray(payload.barbershops) ? payload.barbershops : []); } } catch { /* Mantém a restante dashboard disponível. */ }
@@ -244,7 +247,15 @@ export default function GrowthConsole() {
               <h2 className="mt-1 text-xl font-semibold">Resultados atribuídos</h2>
               <p className="mt-1 text-xs text-zinc-500">{metrics ? `${new Date(metrics.period.from + 'T12:00:00').toLocaleDateString('pt-PT')} — ${new Date(metrics.period.to + 'T12:00:00').toLocaleDateString('pt-PT')}` : 'Últimos 90 dias'}</p>
             </div>
-            <button type="button" onClick={() => void loadMetrics()} className="min-h-9 rounded-lg border border-white/10 px-3 text-xs text-zinc-300 hover:bg-white/5">Atualizar métricas</button>
+            <div className="flex flex-wrap items-end gap-2">
+              <label className="text-xs text-zinc-500">De
+                <input type="date" value={metricsFrom} max={metricsTo} onChange={event => setMetricsFrom(event.target.value)} className="mt-1 block min-h-9 rounded-lg border border-white/10 bg-black/30 px-2 text-sm text-zinc-200" />
+              </label>
+              <label className="text-xs text-zinc-500">Até
+                <input type="date" value={metricsTo} min={metricsFrom} max={new Date().toISOString().slice(0, 10)} onChange={event => setMetricsTo(event.target.value)} className="mt-1 block min-h-9 rounded-lg border border-white/10 bg-black/30 px-2 text-sm text-zinc-200" />
+              </label>
+              <button type="button" onClick={() => void loadMetrics()} disabled={!metricsFrom || !metricsTo || metricsFrom > metricsTo || metricsLoading} className="min-h-9 rounded-lg border border-white/10 px-3 text-xs text-zinc-300 hover:bg-white/5 disabled:opacity-40">{metricsLoading ? 'A calcular…' : 'Aplicar período'}</button>
+            </div>
           </div>
           {metricsLoading ? <p className="text-sm text-zinc-500">A calcular métricas…</p> : metrics ? (
             <>
