@@ -35,7 +35,7 @@ async function GET__unobserved(request: Request) {
     const to = url.searchParams.get('to') ?? new Date().toISOString().slice(0, 10);
     const defaultFrom = new Date(Date.now() - 89 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     const from = url.searchParams.get('from') ?? defaultFrom;
-    const datePattern = /^\\d{4}-\\d{2}-\\d{2}$/;
+    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
     if (!datePattern.test(from) || !datePattern.test(to) || from > to) {
       return fail('Intervalo de datas inválido.');
     }
@@ -178,6 +178,7 @@ async function GET__unobserved(request: Request) {
       },
       channels: channelMetrics,
       dataQuality: {
+        roiBasis: 'gross_revenue_minus_marketing_spend',
         eventsLoaded: (events ?? []).length,
         attributionsLoaded: (attributions ?? []).length,
         costsLoaded: (costs ?? []).length,
