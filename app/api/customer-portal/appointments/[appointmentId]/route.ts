@@ -138,7 +138,13 @@ async function getAvailability(
     : shopSchedule;
   const daySchedule = getDailySchedule(effectiveSchedule, weekday);
   if (daySchedule.day_off)
-    return { availableSlots: [], closedDay: true, blockedIntervals: [] };
+    return {
+      availableSlots: [],
+      closedDay: true,
+      blockedIntervals: [],
+      durationMinutes,
+      bufferMinutes,
+    };
   const { data: blocks, error: blocksError } = await admin
     .from('schedule_blocks')
     .select('professional_id,start_time,end_time,reason')
