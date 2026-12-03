@@ -131,6 +131,67 @@ async function GET__unobserved(request: Request) {
       costByChannel.set(channel, currencies);
     }
 
+    const campaignKey = (channel: string, campaign: string | null) =>
+      `${channel.toLowerCase()}::${(campaign ?? '').trim().toLowerCase() || '(sem campanha)'}`;
+    const campaignRows = new Map<string, {
+      channel: string;
+      campaign: string | null;
+      acquired: Set<string>;
+      revenue: Map<string, { amountMinor: number; payments: number }>;
+      spend: Map<string, number>;
+    }>();
+    const getCampaignRow = (channel: string, campaign: string | null) => {
+      const key = campaignKey(channel, campaign);
+      let row = campaignRows.get(key);
+      if (!row) {
+        row = { channel, campaign, acquired: new Set<string>(), revenue: new Map(), spend: new Map() };
+        campaignRows.set(key, row);
+      }
+      return row;
+    };
+    for (const event of events ?? []) {
+      if (!event.barbershop_id) continue;
+      const attribution = attributionByShop.get(event.barbershop_id);
+      if (!attribution) continue;
+      const row = getCampaignRow(attribution.channel, attribution.campaign);
+      if (event.event_type === 'subscription_started') row.acquired.add(event.barbershop_id);
+      if (event.event_type !== 'payment_succeeded') continue;
+      const payload = event.payload && typeof event.payload === 'object'
+        ? event.payload as Record<string, unknown>
+        : {};
+      const amountMinor = Number(payload.amount_minor);
+      const currency = typeof payload.currency === 'string' ? payload.currency.toUpperCase() : '';
+      if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0 || !/^[A-Z]{3}$/.test(currency)) continue;
+      const total = row.revenue.get(currency) ?? { amountMinor: 0, payments: 0 };
+      total.amountMinor += amountMinor;
+      total.payments += 1;
+      row.revenue.set(currency, total);
+    }
+    for (const cost of costs ?? []) {
+      const row = getCampaignRow(cost.channel.toLowerCase(), cost.campaign?.trim() || null);
+      const currency = cost.currency.trim().toUpperCase();
+      row.spend.set(currency, (row.spend.get(currency) ?? 0) + Number(cost.amount_minor));
+    }
+    const campaignMetrics = [...campaignRows.values()]
+      .sort((a, b) => a.channel.localeCompare(b.channel) || (a.campaign ?? '').localeCompare(b.campaign ?? ''))
+      .map(row => ({
+        channel: row.channel,
+        campaign: row.campaign,
+        acquiredPayingCustomers: row.acquired.size,
+        revenue: [...row.revenue.entries()].map(([currency, value]) => ({ currency, ...value })),
+        spend: [...row.spend.entries()].map(([currency, amountMinor]) => {
+          const revenueMinor = row.revenue.get(currency)?.amountMinor ?? null;
+          return {
+            currency,
+            amountMinor,
+            cacMinor: row.acquired.size > 0 ? Math.round(amountMinor / row.acquired.size) : null,
+            roiPercent: revenueMinor !== null && amountMinor > 0
+              ? Math.round(((revenueMinor - amountMinor) / amountMinor) * 10000) / 100
+              : null,
+          };
+        }),
+      }));
+
     const channels = new Set([
       ...costByChannel.keys(),
       ...acquiredByChannel.keys(),
@@ -177,6 +238,7 @@ async function GET__unobserved(request: Request) {
         revenue: [...revenue.entries()].map(([currency, row]) => ({ currency, ...row })),
       },
       channels: channelMetrics,
+      campaigns: campaignMetrics,
       dataQuality: {
         roiBasis: 'gross_revenue_minus_marketing_spend',
         eventsLoaded: (events ?? []).length,
