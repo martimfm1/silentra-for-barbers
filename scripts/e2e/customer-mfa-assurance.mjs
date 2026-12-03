@@ -272,15 +272,26 @@ async function main() {
   const portal = await createPortalSessionRequest(200, null);
   const { data: sessions, error: sessionLookupError } = await admin
     .from('booking_portal_sessions')
-    .select('id')
+    .select('id,auth_assurance_level')
     .eq('auth_user_id', userId);
   assert.ifError(sessionLookupError);
+  assert.equal((sessions ?? []).length, 1, 'AAL2 portal session must exist before revocation.');
+  assert.equal(sessions?.[0]?.auth_assurance_level, 'aal2');
+
+  const revokeResult = await revokePortalSessionsRequest();
+  const { data: remainingSessions, error: remainingSessionsError } = await admin
+    .from('booking_portal_sessions')
+    .select('id')
+    .eq('auth_user_id', userId);
+  assert.ifError(remainingSessionsError);
+  assert.equal((remainingSessions ?? []).length, 0, 'Customer revocation must remove the identity portal sessions.');
 
   console.log('MFA_E2E_AAL2_ALLOWED ' + JSON.stringify({
     currentLevel: aal2.data.currentLevel,
     nextLevel: aal2.data.nextLevel,
     portalSessionCreated: Boolean(portal.sessionToken),
     portalSessionRows: (sessions ?? []).length,
+    portalSessionsRevoked: revokeResult.success && (remainingSessions ?? []).length === 0,
   }));
   console.log('MFA_ASSURANCE_E2E_RESULT ' + JSON.stringify({
     aal1: 'blocked',
