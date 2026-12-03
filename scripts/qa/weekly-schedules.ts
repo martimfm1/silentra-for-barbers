@@ -455,8 +455,9 @@ assert.ok(
   'Staff rescheduling must use the linked service duration for existing conflicts',
 );
 assert.ok(
-  customerPortalAppointmentApi.includes('getReservedAppointmentMinutes(appointment)'),
-  'Customer portal availability must use the linked service duration',
+  customerPortalAppointmentApi.includes('Math.max(Number(appointment.duration_minutes ?? 0), Number(service.duration ?? 30))') &&
+    customerPortalAppointmentApi.includes('professionalSchedule?.buffer_minutes == null'),
+  'Customer portal availability must preserve legacy service duration and apply professional buffer overrides',
 );
 assert.ok(
   customerPortalAppointmentApi.includes('getReservedAppointmentMinutes(item)'),
