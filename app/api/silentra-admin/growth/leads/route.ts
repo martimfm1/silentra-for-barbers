@@ -22,9 +22,13 @@ async function GET__unobserved(request: Request) {
     if (stage && !STAGES.has(stage)) return fail('Estado inválido.');
     let query = admin.from('growth_leads').select('id,business_name,contact_name,email,phone,channel,campaign,stage,notes,converted_barbershop_id,created_at,updated_at').order('created_at', { ascending: false }).limit(limit);
     if (stage) query = query.eq('stage', stage);
-    const { data, error } = await query;
+    const [{ data, error }, { data: shops, error: shopsError }] = await Promise.all([
+      query,
+      admin.from('barbershops').select('id,name').order('name', { ascending: true }).limit(250),
+    ]);
     if (error) throw error;
-    return NextResponse.json({ ok: true, leads: data ?? [], limit }, { headers: { 'Cache-Control': 'no-store' } });
+    if (shopsError) throw shopsError;
+    return NextResponse.json({ ok: true, leads: data ?? [], barbershops: shops ?? [], limit }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     if (error instanceof Error && error.name === 'PlatformAdminError') return fail('Not found', 404);
     console.error('[GROWTH_LEADS_GET_FAILED]', error instanceof Error ? error.message : 'UNKNOWN');
