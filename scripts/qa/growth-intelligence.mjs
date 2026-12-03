@@ -14,6 +14,8 @@ assert.ok(metrics.includes("from('growth_marketing_costs')"), 'Metrics must incl
 assert.ok(metrics.includes('Number.isSafeInteger(amountMinor)'), 'Revenue must reject malformed minor-unit values.');
 assert.ok(metrics.includes('currencyRevenue.get(currency)'), 'ROI must only compare revenue and spend in the same currency.');
 assert.ok(metrics.includes('cacMinor'), 'CAC must be calculated from channel spend and attributed paying customers.');
+assert.ok(metrics.includes('campaignMetrics') && metrics.includes('campaignKey'), 'Metrics must calculate campaign-level acquisition and revenue.');
+assert.ok(metrics.includes('roiBasis: \'gross_revenue_minus_marketing_spend\''), 'ROI basis must be explicit and gross-revenue based.');
 assert.ok(metrics.includes('ltv:') && metrics.includes('unavailable_without_complete_customer_cohorts'), 'LTV must not be fabricated without complete cohorts.');
 assert.ok(metrics.includes("Cache-Control': 'no-store'"), 'Metrics must not be cached.');
 assert.ok(webhook.includes("onConflict: 'event_key', ignoreDuplicates: true"), 'Stripe growth events must be idempotent.');
@@ -21,6 +23,7 @@ assert.ok(webhook.includes("eventType: 'payment_succeeded'"), 'Paid invoices mus
 assert.ok(webhook.includes("eventType: 'payment_failed'"), 'Failed invoices must feed growth events.');
 assert.ok(webhook.includes("subscription.status === 'active'"), 'Only active subscriptions may count as new paying customers.');
 assert.ok(consolePage.includes('Resultados atribuídos'), 'Growth console must display attributed results.');
+assert.ok(consolePage.includes('Desempenho por campanha'), 'Growth console must display campaign-level performance.');
 assert.ok(consolePage.includes('ROI'), 'Growth console must expose channel ROI when comparable data exists.');
 assert.ok(consolePage.includes('LTV ainda não disponível'), 'Growth console must explain why LTV is not reported.');
 assert.ok(foundation.includes('alter table public.growth_events enable row level security;'), 'Growth events must keep RLS enabled.');
