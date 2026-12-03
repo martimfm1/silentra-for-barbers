@@ -1006,9 +1006,12 @@ async function main() {
     assert.equal(unchangedA && unchangedA.date_hour.slice(11, 16), '10:00');
     report('Booking records are isolated in both directions across two tenants.');
 
+    // 11:00 is deliberately occupied by the explicit-zero-buffer fixture above.
+    // Move to the next free slot so this lifecycle assertion tests rescheduling,
+    // not the expected database overlap constraint.
     const rescheduled = await api(pageA, 'PATCH', '/api/appointments/' + appointmentA + '/reschedule', {
       date,
-      time: '11:00',
+      time: '11:30',
     });
     const rescheduleResult = assertStatus(rescheduled, 200, 'Owner reschedules pending booking');
     assert.equal(rescheduleResult.success, true);
@@ -1032,7 +1035,7 @@ async function main() {
       .maybeSingle();
     assert.ifError(finalError);
     assert.equal(finalAppointment && finalAppointment.status, 'completed');
-    assert.equal(finalAppointment && finalAppointment.date_hour.slice(11, 16), '11:00');
+    assert.equal(finalAppointment && finalAppointment.date_hour.slice(11, 16), '11:30');
 
     const activityA = await api(pageStaffLink, 'GET', '/api/appointments/' + appointmentA + '/activity');
     const activityResult = assertStatus(activityA, 200, 'Staff reads own tenant activity');
