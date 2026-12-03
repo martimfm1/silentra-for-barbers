@@ -35,10 +35,11 @@ async function createRealtimeClient(identity = null) {
       password: identity.password,
     });
     assert.ifError(error);
+    // Private staff channels use the signed-in Supabase JWT for RLS.
+    await client.realtime.setAuth();
   }
-  // Private channel RLS needs an initialized Realtime JWT. This is especially
-  // important for anonymous clients, which do not have a persisted Auth session.
-  await client.realtime.setAuth();
+  // Anonymous availability channels are deliberately public; visitors do not
+  // need an Auth identity or Realtime authorization JWT to receive invalidations.
   return client;
 }
 
@@ -75,6 +76,39 @@ function subscribePrivateBroadcast(client, topic, eventName, label) {
   return entry;
 }
 
+function subscribePublicBroadcast(client, topic, eventName, label) {
+  let resolveReady;
+  const ready = new Promise((resolve) => {
+    resolveReady = resolve;
+  });
+  const entry = {
+    topic,
+    label,
+    events: [],
+    status: 'JOINING',
+    error: null,
+    ready,
+    channel: null,
+    client,
+  };
+
+  entry.channel = client
+    .channel(topic, { config: { private: false } })
+    .on('broadcast', { event: eventName }, (message) => {
+      entry.events.push(message.payload);
+    })
+    .subscribe((status, error) => {
+      entry.status = status;
+      entry.error = error ?? null;
+      if (['SUBSCRIBED', 'CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(status)) {
+        resolveReady(status);
+      }
+    });
+
+  realtimeChannels.push(entry);
+  return entry;
+}
+
 function wait(milliseconds) {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
@@ -93,44 +127,6 @@ WHERE inserted_at > now() - interval '3 minutes'
   AND topic IN (${topics})
 GROUP BY topic, event, private
 ORDER BY topic, event;`;
-  return execFileSync(
-    'pnpm',
-    ['exec', 'supabase', 'db', 'query', '--local', '--output', 'json', sql],
-    {
-      encoding: 'utf8',
-      timeout: 15_000,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    },
-  ).trim();
-}
-
-function readLocalAvailabilityAuthorization(shopId) {
-  assert.match(shopId, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
-  const topic = 'barbershop:' + shopId + ':availability';
-  // Supabase db query sends one prepared statement at a time. A materialized
-  // CTE sets the anon role and topic within that same statement/transaction
-  // before the RLS-protected realtime.messages lookup executes.
-  const sql = `WITH auth_context AS MATERIALIZED (
-  SELECT
-    set_config('role', 'anon', true) AS role_setting,
-    set_config('realtime.topic', '${topic}', true) AS topic_setting
-),
-visible AS MATERIALIZED (
-  SELECT count(*)::int AS visible_broadcasts
-  FROM realtime.messages
-  CROSS JOIN auth_context
-  WHERE topic = '${topic}'
-    AND event = 'availability.changed'
-    AND inserted_at > now() - interval '3 minutes'
-)
-SELECT jsonb_build_object(
-  'database_role', current_setting('role'),
-  'requested_topic', realtime.topic(),
-  'public_booking_tenant', private.is_public_booking_tenant('${shopId}'::uuid),
-  'visible_broadcasts', visible.visible_broadcasts
-) AS authorization_diagnostic
-FROM auth_context
-CROSS JOIN visible;`;
   return execFileSync(
     'pnpm',
     ['exec', 'supabase', 'db', 'query', '--local', '--output', 'json', sql],
@@ -1171,13 +1167,13 @@ async function main() {
       'appointment.changed',
       'Customer must not read staff appointment events',
     );
-    const anonymousAvailabilityA = subscribePrivateBroadcast(
+    const anonymousAvailabilityA = subscribePublicBroadcast(
       realtimeAnonymousA,
       'barbershop:' + shopA.id + ':availability',
       'availability.changed',
       'Anonymous Tenant A availability',
     );
-    const anonymousAvailabilityB = subscribePrivateBroadcast(
+    const anonymousAvailabilityB = subscribePublicBroadcast(
       realtimeAnonymousB,
       'barbershop:' + shopB.id + ':availability',
       'Anonymous Tenant B availability',
@@ -1266,17 +1262,26 @@ async function main() {
       .maybeSingle();
     assert.ifError(tenantBPublicShopError);
     assert.equal(tenantBPublicShop?.is_active, true);
-    console.log(
-      'E2E_TENANT_B_REALTIME_DB_MESSAGES ' +
+    const realtimeRows = JSON.parse(
       readLocalRealtimeMessages([shopA.id, shopB.id]),
     );
+    assert.ok(Array.isArray(realtimeRows), 'Local Realtime diagnostics must return grouped message rows.');
+    for (const shopId of [shopA.id, shopB.id]) {
+      const availabilityMessage = realtimeRows.find(
+        (row) =>
+          row.topic === 'barbershop:' + shopId + ':availability' &&
+          row.event === 'availability.changed',
+      );
+      assert.ok(availabilityMessage, 'Expected one server availability broadcast for tenant ' + shopId + '.');
+      assert.equal(
+        availabilityMessage.private,
+        false,
+        'Anonymous booking availability must use a public Realtime channel so visitors without Auth accounts can subscribe.',
+      );
+    }
     console.log(
-      'E2E_PUBLIC_AVAILABILITY_RLS_A ' +
-      readLocalAvailabilityAuthorization(shopA.id),
-    );
-    console.log(
-      'E2E_PUBLIC_AVAILABILITY_RLS_B ' +
-      readLocalAvailabilityAuthorization(shopB.id),
+      'E2E_PUBLIC_AVAILABILITY_CHANNELS ' +
+      JSON.stringify(realtimeRows.filter((row) => row.event === 'availability.changed')),
     );
     await Promise.all([
       waitForRealtimeEvent(ownerBAppointmentEvents, 1, 'Tenant B owner appointment broadcast'),

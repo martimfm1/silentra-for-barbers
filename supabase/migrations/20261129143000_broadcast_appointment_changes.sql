@@ -22,53 +22,10 @@ create policy barbershop_appointments_broadcast_read
     end
   );
 
--- Anonymous booking clients may only receive availability invalidations for
--- active shops. The topic is private and there is deliberately no INSERT
--- policy for anon/authenticated, so browsers cannot forge availability events.
-create or replace function private.is_public_booking_tenant(
-  p_barbershop_id uuid
-)
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $function$
-  select exists (
-    select 1
-    from public.shops as shop
-    where shop.barbershop_id = p_barbershop_id
-      and shop.is_active = true
-  );
-$function$;
-
-grant usage on schema private to anon, authenticated;
-revoke all on function private.is_public_booking_tenant(uuid)
-  from public, anon, authenticated, service_role;
-grant execute on function private.is_public_booking_tenant(uuid)
-  to anon, authenticated;
-
-comment on function private.is_public_booking_tenant(uuid) is
-  'Read-only Realtime authorization helper: returns whether a barbershop has an active public booking shop.';
-
-drop policy if exists barbershop_public_availability_broadcast_read
-  on realtime.messages;
-
-create policy barbershop_public_availability_broadcast_read
-  on realtime.messages
-  for select
-  to anon, authenticated
-  using (
-    case
-      when extension = 'broadcast'
-        and realtime.topic() ~
-          '^barbershop:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:availability$'
-      then private.is_public_booking_tenant(
-        split_part(realtime.topic(), ':', 2)::uuid
-      )
-      else false
-    end
-  );
+-- Public booking visitors do not have Supabase Auth accounts. Availability
+-- invalidations therefore use a public Broadcast topic. Keep the payload
+-- deliberately opaque: it contains only changedAt, never booking/customer data.
+-- Public messages are hints only; clients refetch authoritative slots from the API.
 
 -- Broadcast only an opaque invalidation hint. Never send appointment rows:
 -- they contain customer contact details and other private booking information.
@@ -138,7 +95,7 @@ begin
         ),
         event => 'availability.changed',
         topic => 'barbershop:' || v_barbershop_id::text || ':availability',
-        private => true
+        private => false
       );
     exception
       when others then
@@ -168,6 +125,6 @@ for each row
 execute function public.broadcast_appointment_invalidation();
 
 comment on function public.broadcast_appointment_invalidation() is
-  'Best-effort private appointment and read-only public availability invalidations; never broadcasts appointment row data.';
+  'Best-effort private staff appointment and public minimal availability invalidations; never broadcasts appointment rows to visitors.';
 
 commit;
