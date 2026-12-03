@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { parseCookieConsent, COOKIE_CONSENT_COOKIE } from '@/lib/privacy/cookie-consent';
+import { COOKIE_CONSENT_COOKIE, parseCookieConsent } from '@/lib/privacy/cookie-consent';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -13,13 +13,40 @@ const TOUCH_KEYS = ['source', 'medium', 'campaign', 'content', 'term', 'referrer
 type Touch = Record<(typeof TOUCH_KEYS)[number], string | null>;
 
 function normalizeTouch(value: unknown): Touch | null {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const record = value as Record<string, unknown>;
-  return TOUCH_KEYS.every((key) =>
-    key === 'capturedAt'
-      ? typeof record[key] === 'string' && !Number.isNaN(Date.parse(record[key] as string))
-      : record[key] === null || (typeof record[key] === 'string' && (record[key] as string).length <= 300),
-  );
+  const capturedAtMs = typeof record.capturedAt === 'string'
+    ? Date.parse(record.capturedAt)
+    : Number.NaN;
+  const now = Date.now();
+  if (
+    !Number.isFinite(capturedAtMs) ||
+    capturedAtMs > now + 5 * 60_000 ||
+    capturedAtMs < now - MAX_AGE * 1000
+  ) return null;
+
+  const clean = (key: string, max: number): string | null => {
+    const item = record[key];
+    if (item === null || item === undefined || item === '') return null;
+    if (typeof item !== 'string' || item.length > max) return null;
+    return item;
+  };
+
+  const landingPath = clean('landingPath', 300);
+  if (!landingPath?.startsWith('/') || landingPath.includes('?') || landingPath.includes('#')) {
+    return null;
+  }
+
+  return {
+    source: clean('source', 160),
+    medium: clean('medium', 160),
+    campaign: clean('campaign', 160),
+    content: clean('content', 160),
+    term: clean('term', 160),
+    referrer: clean('referrer', 200),
+    landingPath,
+    capturedAt: new Date(capturedAtMs).toISOString(),
+  };
 }
 
 function consentAllowsMarketing(request: NextRequest) {
@@ -50,12 +77,14 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
-
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
+
   const input = body as Record<string, unknown>;
-  if (!validTouch(input.firstTouch) || !validTouch(input.lastTouch)) {
+  const firstTouch = normalizeTouch(input.firstTouch);
+  const lastTouch = normalizeTouch(input.lastTouch);
+  if (!firstTouch || !lastTouch) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
 
@@ -76,13 +105,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false }, { status: 503 });
   }
 
-  const firstTouch = existing?.first_touch ?? input.firstTouch;
+  const preservedFirstTouch = existing?.first_touch ?? firstTouch;
   const values = {
     anonymous_id: visitorId,
-    first_touch: firstTouch,
-    last_touch: input.lastTouch,
-    first_landed_at: firstTouch.capturedAt ?? input.firstTouch.capturedAt,
-    last_touched_at: input.lastTouch.capturedAt,
+    first_touch: preservedFirstTouch,
+    last_touch: lastTouch,
+    first_landed_at: preservedFirstTouch.capturedAt ?? firstTouch.capturedAt,
+    last_touched_at: lastTouch.capturedAt,
     updated_at: new Date().toISOString(),
   };
 
