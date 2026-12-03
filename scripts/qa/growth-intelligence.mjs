@@ -15,6 +15,9 @@ assert.ok(metrics.includes('Number.isSafeInteger(amountMinor)'), 'Revenue must r
 assert.ok(metrics.includes('currencyRevenue.get(currency)'), 'ROI must only compare revenue and spend in the same currency.');
 assert.ok(metrics.includes('dailySeries') && metrics.includes('payingShops'), 'Metrics must expose a real daily time series.');
 assert.ok(metrics.includes('dayCount > 366') && metrics.includes('fromDate.toISOString().slice(0, 10) !== from'), 'Date filters must reject invalid calendar dates and excessive ranges.');
+assert.ok(metrics.includes("event.event_type === 'trial_started'") && metrics.includes("event.event_type === 'subscription_started'"), 'Funnel must distinguish Stripe-confirmed trials and paid subscriptions.');
+assert.ok(metrics.includes('crmPipeline') && metrics.includes('crmConvertedWithPaidSubscription'), 'Funnel must separate CRM stages from verified paid subscriptions.');
+assert.ok(metrics.includes('interpretation:'), 'Funnel response must document the meaning of its metrics.');
 assert.ok(metrics.includes('cacMinor'), 'CAC must be calculated from channel spend and attributed paying customers.');
 assert.ok(metrics.includes('campaignMetrics') && metrics.includes('campaignKey'), 'Metrics must calculate campaign-level acquisition and revenue.');
 assert.ok(metrics.includes('roiBasis: \'gross_revenue_minus_marketing_spend\''), 'ROI basis must be explicit and gross-revenue based.');
@@ -25,6 +28,7 @@ assert.ok(webhook.includes("eventType: 'payment_succeeded'"), 'Paid invoices mus
 assert.ok(webhook.includes("eventType: 'payment_failed'"), 'Failed invoices must feed growth events.');
 assert.ok(webhook.includes("subscription.status === 'active'"), 'Only active subscriptions may count as new paying customers.');
 assert.ok(consolePage.includes('Resultados atribuídos'), 'Growth console must display attributed results.');
+assert.ok(consolePage.includes('Funil comercial') && consolePage.includes('Trials iniciados · Stripe') && consolePage.includes('Convertidos no CRM com subscrição paga'), 'Growth console must distinguish CRM stages from Stripe-confirmed funnel events.');
 assert.ok(consolePage.includes('Evolução diária') && consolePage.includes('metrics.dailySeries'), 'Growth console must display daily trends.');
 assert.ok(consolePage.includes('day.payments.map(item => money(item.amountMinor, item.currency))'), 'Daily trend must show revenue by currency, not just payment count.');
 assert.ok(consolePage.includes('Desempenho por campanha'), 'Growth console must display campaign-level performance.');
