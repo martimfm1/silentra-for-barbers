@@ -274,15 +274,16 @@ export default function GrowthConsole() {
                 {metrics.dailySeries.length ? (
                   <div className="max-h-80 overflow-auto">
                     <div className="min-w-[620px]">
-                      <div className="grid grid-cols-[1.2fr_repeat(4,1fr)] gap-3 border-b border-white/10 px-2 py-2 text-[10px] uppercase tracking-wider text-zinc-600">
-                        <span>Data</span><span className="text-right">Leads</span><span className="text-right">Clientes</span><span className="text-right">Pagamentos</span><span className="text-right">Investimento</span>
+                      <div className="grid grid-cols-[1.2fr_repeat(5,1fr)] gap-3 border-b border-white/10 px-2 py-2 text-[10px] uppercase tracking-wider text-zinc-600">
+                        <span>Data</span><span className="text-right">Leads</span><span className="text-right">Clientes</span><span className="text-right">Pagamentos</span><span className="text-right">Receita</span><span className="text-right">Investimento</span>
                       </div>
                       {metrics.dailySeries.slice().reverse().map(day => (
-                        <div key={day.date} className="grid grid-cols-[1.2fr_repeat(4,1fr)] gap-3 border-b border-white/[0.05] px-2 py-2 text-sm last:border-0">
+                        <div key={day.date} className="grid grid-cols-[1.2fr_repeat(5,1fr)] gap-3 border-b border-white/[0.05] px-2 py-2 text-sm last:border-0">
                           <span className="text-zinc-400">{new Date(day.date + 'T12:00:00').toLocaleDateString('pt-PT')}</span>
                           <span className="text-right tabular-nums">{day.leads}</span>
                           <span className="text-right tabular-nums">{day.payingCustomers}</span>
                           <span className="text-right tabular-nums">{day.payments.reduce((sum, item) => sum + item.count, 0)}</span>
+                          <span className="text-right tabular-nums">{day.payments.length ? day.payments.map(item => money(item.amountMinor, item.currency)).join(' · ') : '—'}</span>
                           <span className="text-right tabular-nums">{day.spend.length ? day.spend.map(item => money(item.amountMinor, item.currency)).join(' · ') : '—'}</span>
                         </div>
                       ))}
