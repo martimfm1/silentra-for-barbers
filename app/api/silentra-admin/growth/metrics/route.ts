@@ -90,7 +90,7 @@ async function GET__unobserved(request: Request) {
 
     const revenue = new Map<string, { amountMinor: number; payments: number }>();
     const acquiredByChannel = new Map<string, Set<string>>();
-    const revenueByChannel = new Map<string, { amountMinor: number; currency: string; payments: number }>();
+    const revenueByChannel = new Map<string, Map<string, { amountMinor: number; payments: number }>>();
     for (const event of events ?? []) {
       const payload = event.payload && typeof event.payload === 'object'
         ? event.payload as Record<string, unknown>
@@ -113,13 +113,12 @@ async function GET__unobserved(request: Request) {
       revenue.set(currency, total);
       const attribution = event.barbershop_id ? attributionByShop.get(event.barbershop_id) : null;
       if (attribution) {
-        const key = attribution.channel;
-        const row = revenueByChannel.get(key) ?? { amountMinor: 0, currency, payments: 0 };
-        if (row.currency === currency) {
-          row.amountMinor += amountMinor;
-          row.payments += 1;
-          revenueByChannel.set(key, row);
-        }
+        const currencies = revenueByChannel.get(attribution.channel) ?? new Map<string, { amountMinor: number; payments: number }>();
+        const row = currencies.get(currency) ?? { amountMinor: 0, payments: 0 };
+        row.amountMinor += amountMinor;
+        row.payments += 1;
+        currencies.set(currency, row);
+        revenueByChannel.set(attribution.channel, currencies);
       }
     }
 
@@ -140,20 +139,24 @@ async function GET__unobserved(request: Request) {
     const channelMetrics = [...channels].sort().map(channel => {
       const currencyCosts = costByChannel.get(channel) ?? new Map<string, number>();
       const acquired = acquiredByChannel.get(channel)?.size ?? 0;
-      const revenueRow = revenueByChannel.get(channel);
+      const currencyRevenue = revenueByChannel.get(channel) ?? new Map<string, { amountMinor: number; payments: number }>();
       return {
         channel,
         acquiredPayingCustomers: acquired,
-        revenueMinor: revenueRow?.amountMinor ?? 0,
-        revenueCurrency: revenueRow?.currency ?? null,
-        payments: revenueRow?.payments ?? 0,
-        spend: [...currencyCosts.entries()].map(([currency, amountMinor]) => ({
-          currency, amountMinor,
+        revenue: [...currencyRevenue.entries()].map(([currency, row]) => ({
+          currency, amountMinor: row.amountMinor, payments: row.payments,
         })),
-        cac: [...currencyCosts.entries()].map(([currency, amountMinor]) => ({
-          currency,
-          amountMinor: acquired > 0 ? Math.round(amountMinor / acquired) : null,
-        })),
+        spend: [...currencyCosts.entries()].map(([currency, amountMinor]) => {
+          const revenueMinor = currencyRevenue.get(currency)?.amountMinor ?? null;
+          return {
+            currency,
+            amountMinor,
+            cacMinor: acquired > 0 ? Math.round(amountMinor / acquired) : null,
+            roiPercent: revenueMinor !== null && amountMinor > 0
+              ? Math.round(((revenueMinor - amountMinor) / amountMinor) * 10000) / 100
+              : null,
+          };
+        }),
       };
     });
 
@@ -181,7 +184,7 @@ async function GET__unobserved(request: Request) {
         leadsLoaded: (leads ?? []).length,
         truncated: (events ?? []).length === 5000 || (attributions ?? []).length === 5000 || (costs ?? []).length === 5000 || (leads ?? []).length === 5000,
         ltv: 'unavailable_without_complete_customer_cohorts',
-        roi: 'not_reported_until_revenue_and_costs_are_matched_by_channel_and_currency',
+        roi: 'reported_per_channel_and_currency_only_when_both_revenue_and_costs_exist',
       },
     }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
