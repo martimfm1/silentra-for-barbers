@@ -384,6 +384,54 @@ assert.ok(serviceBufferMigration.includes('public.enqueue_booking_waitlist_vacan
 assert.ok(serviceBufferMigration.includes('public.sync_booking_waitlist_vacancies()'));
 assert.ok(serviceBufferMigration.includes('public.claim_booking_waitlist_vacancies(integer)'));
 
+const professionalBufferMigration = readFileSync(
+  'supabase/migrations/20261203010000_professional_buffer_overrides.sql',
+  'utf8',
+);
+assert.match(professionalBufferMigration, /add column if not exists buffer_minutes smallint/i);
+assert.match(professionalBufferMigration, /buffer_minutes is null or buffer_minutes between 0 and 120/i);
+assert.match(
+  professionalBufferMigration,
+  /coalesce\(professional\.buffer_minutes, service\.buffer_minutes, 0\)/i,
+  'The appointment snapshot trigger must prefer a professional override and otherwise inherit the service buffer.',
+);
+assert.match(
+  professionalBufferMigration,
+  /before insert or update of service_id, barbershop_id, professional_id, buffer_minutes on public\.appointments/i,
+  'Changing the assigned professional must recalculate the reservation snapshot.',
+);
+assert.match(
+  professionalBufferMigration,
+  /coalesce\(professional\.buffer_minutes, s\.buffer_minutes, 0\)/i,
+  'The atomic public-booking RPC must enforce the professional override inside the transaction.',
+);
+assert.match(professionalBufferMigration, /serialize_professional_buffer_update/);
+assert.match(professionalBufferMigration, /a_serialize_professional_buffer_update/);
+
+const professionalsTeamPage = readFileSync('app/dashboard/equipa/page.tsx', 'utf8');
+const professionalsService = readFileSync('app/dashboard/_services/professionals.service.ts', 'utf8');
+const professionalsHook = readFileSync('app/state/_hooks/dashboard/useProfessionals.ts', 'utf8');
+const professionalCapacity = readFileSync('lib/bookings/appointment-capacity.ts', 'utf8');
+const publicBookingProfessional = readFileSync('app/api/bookings/route.ts', 'utf8');
+const manualBookingAvailability = readFileSync(
+  'app/api/barbershops/[barbershopId]/booking-availability/route.ts',
+  'utf8',
+);
+const completedAppointmentApi = readFileSync('app/api/appointments/register-completed/route.ts', 'utf8');
+const customerBookingData = readFileSync('app/api/shops/[id]/booking-data/route.ts', 'utf8');
+assert.ok(professionalsTeamPage.includes('edit-professional-buffer'));
+assert.ok(professionalsTeamPage.includes('teamPage.bufferInherit'));
+assert.ok(professionalsService.includes('buffer_minutes?: number | null'));
+assert.ok(professionalsHook.includes('buffer_minutes: editingProfessional.buffer_minutes ?? null'));
+assert.ok(publicBookingProfessional.includes("selectedProfessional?.buffer_minutes == null"));
+assert.ok(manualBookingAvailability.includes('professional.buffer_minutes == null'));
+assert.ok(completedAppointmentApi.includes("select('id,buffer_minutes')"));
+assert.ok(customerBookingData.includes('reservedDurationForProfessional'));
+assert.ok(
+  professionalCapacity.includes('appointment.buffer_minutes == null'),
+  'A persisted zero-minute override must take precedence over a larger current service default.',
+);
+
 const serviceEditor = readFileSync(
   'app/dashboard/_components/cards/ServicesListCard.tsx',
   'utf8',
