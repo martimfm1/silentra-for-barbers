@@ -1,5 +1,3 @@
-import { createClient } from '@/lib/supabase/client';
-
 interface UploadImageOptions {
   file: File;
   bucket: 'avatar' | 'banner';
@@ -28,20 +26,13 @@ const SUPPORTED_IMAGE_TYPES = new Set([
   'image/avif',
 ]);
 
-const STORAGE_BUCKETS = {
-  avatar: 'avatar',
-  banner: 'banner',
-} as const;
-
 /**
- * Validates, decodes and converts a user image to WebP before uploading it.
- * The logical `avatar` bucket maps to the existing Supabase `avatar` bucket.
- * Avatar metadata is updated through a protected tenant-owned RPC.
+ * Validates and converts a user image to WebP, then uploads it through the
+ * authenticated server route. Browser clients never write to Storage directly.
  */
 export async function processAndUploadImage({
   file,
   bucket,
-  path,
   maxWidth = 1200,
   quality = 0.8,
 }: UploadImageOptions): Promise<{
@@ -100,52 +91,34 @@ export async function processAndUploadImage({
       };
     }
 
-    const supabase = createClient();
-    const storageBucket = STORAGE_BUCKETS[bucket];
-    const webpPath = path.replace(/\.[^/.]+$/, '') + '.webp';
+    const uploadFormData = new FormData();
+    uploadFormData.append('bucket', bucket);
+    uploadFormData.append('image', webpBlob, 'image.webp');
 
-    const { data: uploadData, error: uploadError } = await supabase.storage
-      .from(storageBucket)
-      .upload(webpPath, webpBlob, {
-        contentType: 'image/webp',
-        // Banner files are overwritten in place and are consumed by public pages.
-        // Keep their CDN cache short so a new Settings upload becomes visible quickly.
-        cacheControl: bucket === 'banner' ? '60' : '31536000',
-        upsert: true,
-      });
+    const uploadResponse = await fetch('/api/barbershops/media-upload', {
+      method: 'POST',
+      credentials: 'same-origin',
+      body: uploadFormData,
+    });
+    const uploadBody = await uploadResponse.json().catch(() => null);
 
-    if (uploadError) {
-      console.error(`[Upload Error - ${storageBucket}]`, {
-        message: uploadError.message,
-        name: uploadError.name,
-        statusCode: uploadError.statusCode,
-        path: webpPath,
-      });
+    if (
+      !uploadResponse.ok ||
+      typeof uploadBody?.publicUrl !== 'string' ||
+      typeof uploadBody?.path !== 'string'
+    ) {
       return {
         data: null,
         error: new Error(
-          uploadError.message ||
-            'Não foi possível carregar a imagem para o armazenamento.',
+          typeof uploadBody?.error === 'string'
+            ? uploadBody.error
+            : 'Não foi possível carregar a imagem para o armazenamento.',
         ),
       };
     }
 
-    const { data: publicUrlData } = supabase.storage
-      .from(storageBucket)
-      .getPublicUrl(webpPath);
-    const publicUrl = publicUrlData.publicUrl;
-
-    if (!publicUrl) {
-      console.error('[Upload Error] Supabase did not return a public URL', {
-        bucket: storageBucket,
-        path: webpPath,
-      });
-      return {
-        data: null,
-        error: new Error('Não foi possível obter o endereço da imagem.'),
-      };
-    }
-
+    const webpPath = uploadBody.path as string;
+    const publicUrl = uploadBody.publicUrl as string;
     if (bucket === 'avatar') {
       const avatarPath = /^([^/]+)\/avatar\.webp$/.exec(webpPath);
       const barbershopId = avatarPath?.[1];
@@ -167,13 +140,6 @@ export async function processAndUploadImage({
           barbershopId,
         });
 
-        const { error: cleanupError } = await supabase.storage
-          .from(storageBucket)
-          .remove([webpPath]);
-        if (cleanupError) {
-          console.warn('[Avatar Cleanup Error]', cleanupError);
-        }
-
         return {
           data: null,
           error: new Error(
@@ -186,7 +152,6 @@ export async function processAndUploadImage({
 
     return {
       data: {
-        ...uploadData,
         path: webpPath,
         publicUrl,
         storagePath: webpPath,
