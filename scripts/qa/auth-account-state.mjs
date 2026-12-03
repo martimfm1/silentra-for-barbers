@@ -124,6 +124,7 @@ assert.match(supabaseProxy, /code: 'MFA_REQUIRED'/);
 const customerSessionRoute = read('app/api/customer-portal/session/route.ts');
 const customerSessionRevokeRoute = read('app/api/customer-portal/security/revoke-sessions/route.ts');
 const customerIdentityMigration = read('supabase/migrations/20261129231000_customer_auth_identity_and_portal_sessions.sql');
+const customerBookingPortal = read('lib/customer-booking-portal.ts');
 
 assert.match(otpRequest, /auth\.admin\.generateLink\(/);
 assert.match(otpRequest, /type: 'magiclink'/);
@@ -171,6 +172,13 @@ assert.match(customerIdentityMigration, /auth_user\.id = profile\.id/);
 assert.match(customerPortalPage, /AccountSecuritySettings/);
 assert.match(customerPortalPage, /api\/customer-portal\/security\/revoke-sessions/);
 assert.match(customerPortalPage, /MFA_REQUIRED/);
+
+assert.match(authCallback, /syncCustomerEmailAfterAuthChange/, 'The Auth callback must synchronize verified customer email changes.');
+assert.match(customerBookingPortal, /customer_account_emails/, 'Customer Auth identity synchronization must preserve verified email aliases.');
+assert.match(customerBookingPortal, /update\(\{ email \}\)/, 'Customer email changes must update linked CRM profiles without changing their IDs.');
+assert.match(customerBookingPortal, /booking_portal_sessions[\s\S]*?delete\(\)[\s\S]*?eq\('auth_user_id', authUserId\)/, 'Verified email changes must revoke independent customer portal sessions.');
+assert.match(resetPassword, /revokeCustomerPortalSessionsForAuthUser\(user\.id\)/, 'Password recovery must revoke independent customer portal sessions.');
+assert.match(customerSessionRevokeRoute, /from\('booking_portal_sessions'\)[\s\S]*?delete\(\)[\s\S]*?eq\('auth_user_id', auth\.userId\)/, 'Customers must only revoke portal sessions linked to their own Auth identity.');
 
 console.log(
   '[AUTH_ACCOUNT_STATE_QA] login, registration, confirmation and enumeration protections verified',

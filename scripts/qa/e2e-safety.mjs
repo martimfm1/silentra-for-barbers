@@ -122,5 +122,7 @@ assert.ok(mfaRunner.includes("createPortalSessionRequest(403, 'MFA_REQUIRED')"),
 assert.ok(mfaRunner.includes('postgrestRows') && mfaRunner.includes("length,\n    0"), 'MFA E2E must prove that RLS hides the authenticated profile at AAL1.');
 assert.ok(mfaRunner.includes("currentLevel, 'aal2'") && mfaRunner.includes("createPortalSessionRequest(200, null)"), 'MFA E2E must verify AAL2 access and successful portal session creation.');
 assert.ok(mfaRunner.includes('MFA_E2E_CLEANUP_FAILED') && mfaRunner.includes('admin.auth.admin.deleteUser'), 'MFA E2E must clean up all synthetic identities and fail on cleanup errors.');
+assert.ok(mfaRunner.includes('/api/customer-portal/security/revoke-sessions') && mfaRunner.includes('revokePortalSessionsRequest'), 'MFA E2E must exercise authenticated revocation of customer portal sessions.');
+assert.ok(mfaRunner.includes('portalSessionsRevoked') && mfaRunner.includes('remainingSessions'), 'MFA E2E must verify that the customer session-revocation endpoint removes all linked portal sessions.');
 
 console.log('Isolated authenticated E2E safety contracts passed.');
