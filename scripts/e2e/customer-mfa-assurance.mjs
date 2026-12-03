@@ -121,6 +121,23 @@ async function createPortalSessionRequest(expectedStatus, expectedCode) {
   return body;
 }
 
+async function revokePortalSessionsRequest() {
+  const session = await currentSession();
+  const response = await fetch(baseUrl + '/api/customer-portal/security/revoke-sessions', {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + session.access_token,
+      'x-supabase-refresh-token': session.refresh_token,
+      Origin: baseUrl,
+      Referer: baseUrl + '/',
+    },
+  });
+  const body = await response.json().catch(() => ({}));
+  assert.equal(response.status, 200);
+  assert.equal(body.success, true);
+  return body;
+}
+
 async function main() {
   const { data: created, error: createError } =
     await admin.auth.admin.createUser({
