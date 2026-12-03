@@ -19,7 +19,8 @@ const checks = [
     name: 'Customer portal availability uses linked service capacity for legacy appointments',
     file: 'app/api/customer-portal/appointments/[appointmentId]/route.ts',
     test: (source) =>
-      source.includes('getReservedAppointmentMinutes(appointment)') &&
+      source.includes('Math.max(Number(appointment.duration_minutes ?? 0), Number(service.duration ?? 30))') &&
+      source.includes('professionalSchedule?.buffer_minutes == null') &&
       source.includes('getReservedAppointmentMinutes(item)'),
   },
   {
