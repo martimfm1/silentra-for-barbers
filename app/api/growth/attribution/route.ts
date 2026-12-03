@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { parseCookieConsent, COOKIE_CONSENT_COOKIE } from '@/lib/privacy/cookie-consent';
 
