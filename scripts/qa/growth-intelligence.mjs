@@ -26,6 +26,7 @@ assert.ok(webhook.includes("eventType: 'payment_failed'"), 'Failed invoices must
 assert.ok(webhook.includes("subscription.status === 'active'"), 'Only active subscriptions may count as new paying customers.');
 assert.ok(consolePage.includes('Resultados atribuídos'), 'Growth console must display attributed results.');
 assert.ok(consolePage.includes('Evolução diária') && consolePage.includes('metrics.dailySeries'), 'Growth console must display daily trends.');
+assert.ok(consolePage.includes('day.payments.map(item => money(item.amountMinor, item.currency))'), 'Daily trend must show revenue by currency, not just payment count.');
 assert.ok(consolePage.includes('Desempenho por campanha'), 'Growth console must display campaign-level performance.');
 assert.ok(consolePage.includes('metricsFrom') && consolePage.includes('metricsTo'), 'Growth console must support date range filters.');
 assert.ok(consolePage.includes('Aplicar período'), 'Date range filters must be explicitly applied.');
