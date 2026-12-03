@@ -8,7 +8,7 @@ import './silentra-responsive.css';
 import { cn } from '@/lib/utils';
 import { ClientShell } from '@/components/client-shell';
 import { ProductionLogGuard } from '@/app/production-log-guard';
-import { PwaRegistration } from '@/components/pwa-registration';
+import { PwaRegistration } from '@/components/pwa-registration';\nimport { GrowthAttributionCapture } from '@/components/marketing/growth-attribution-capture';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { guestMetadata } from '@/lib/site-metadata';
 import { Analytics } from '@vercel/analytics/next';
@@ -105,7 +105,7 @@ export default async function RootLayout({
         ) : null}
         <LanguageProvider initialLocale={initialLocale}>
           <ProductionLogGuard />
-          <PwaRegistration />
+          <PwaRegistration />\n          <GrowthAttributionCapture enabled={allowMarketing} />
           {enableVercelTelemetry && allowAnalytics ? <SpeedInsights /> : null}
           {enableVercelTelemetry && allowAnalytics ? <Analytics /> : null}
           <ClientShell>{children}</ClientShell>
