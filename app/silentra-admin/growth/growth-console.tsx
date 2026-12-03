@@ -42,6 +42,14 @@ type GrowthMetrics = {
     revenue: Array<{ currency: string; amountMinor: number; payments: number }>;
     spend: Array<{ currency: string; amountMinor: number; cacMinor: number | null; roiPercent: number | null }>;
   }>;
+  funnel: {
+    crmPipeline: Array<{ stage: string; leads: number; shareOfLeadsPercent: number | null }>;
+    crmConvertedMarked: number;
+    trialStartsConfirmed: number;
+    paidSubscriptionsConfirmed: number;
+    crmConvertedWithPaidSubscription: number;
+    interpretation: string;
+  };
   dailySeries: Array<{ date: string; leads: number; payingCustomers: number; payments: Array<{ currency: string; amountMinor: number; count: number }>; spend: Array<{ currency: string; amountMinor: number }> }>;
   dataQuality: { truncated: boolean; ltv: string; roiBasis?: string };
 };
@@ -266,6 +274,31 @@ export default function GrowthConsole() {
                 <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-4"><p className="text-xs text-zinc-500">Pagamentos registados</p><p className="mt-2 text-2xl font-semibold tabular-nums">{metrics.totals.payments}</p></div>
                 <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-4"><p className="text-xs text-zinc-500">Investimento registado</p><div className="mt-2 space-y-1">{metrics.totals.spend.length ? metrics.totals.spend.map(item => <p key={item.currency} className="text-xl font-semibold tabular-nums">{money(item.amountMinor, item.currency)}</p>) : <p className="text-sm text-zinc-500">Sem custos</p>}</div></div>
               </div>
+              <section className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
+                <div className="mb-4">
+                  <h3 className="font-semibold">Funil comercial</h3>
+                  <p className="mt-1 text-xs text-zinc-500">Progresso registado no CRM separado de eventos confirmados pelo Stripe</p>
+                </div>
+                <div className="grid gap-2 grid-cols-2 sm:grid-cols-3 xl:grid-cols-6">
+                  {[
+                    ['Novo', 'new'], ['Contactado', 'contacted'], ['Demo', 'demo'],
+                    ['Trial (CRM)', 'trial'], ['Convertido (CRM)', 'converted'], ['Perdido', 'lost'],
+                  ].map(([label, stage]) => {
+                    const row = metrics.funnel.crmPipeline.find(item => item.stage === stage);
+                    return <div key={stage} className="rounded-xl border border-white/[0.07] bg-black/20 p-3">
+                      <p className="text-xs text-zinc-500">{label}</p>
+                      <p className="mt-1 text-xl font-semibold tabular-nums">{row?.leads ?? 0}</p>
+                      <p className="mt-1 text-[11px] text-zinc-600">{row?.shareOfLeadsPercent == null ? '—' : row.shareOfLeadsPercent.toLocaleString('pt-PT') + '% dos leads'}</p>
+                    </div>;
+                  })}
+                </div>
+                <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                  <div className="rounded-xl border border-sky-400/15 bg-sky-400/[0.04] p-3"><p className="text-xs text-zinc-500">Trials iniciados · Stripe</p><p className="mt-1 text-xl font-semibold tabular-nums">{metrics.funnel.trialStartsConfirmed}</p></div>
+                  <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.04] p-3"><p className="text-xs text-zinc-500">Subscrições pagas iniciadas · Stripe</p><p className="mt-1 text-xl font-semibold tabular-nums">{metrics.funnel.paidSubscriptionsConfirmed}</p></div>
+                  <div className="rounded-xl border border-white/10 bg-black/20 p-3"><p className="text-xs text-zinc-500">Convertidos no CRM com subscrição paga</p><p className="mt-1 text-xl font-semibold tabular-nums">{metrics.funnel.crmConvertedWithPaidSubscription}</p></div>
+                </div>
+                <p className="mt-3 text-xs text-zinc-600">“Convertido” e “Trial” no CRM são estados manuais, não prova de pagamento. Os números Stripe contam eventos de início de trial e de subscrição ativa no período; não representam necessariamente a mesma coorte de leads.</p>
+              </section>
               <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div><h3 className="font-semibold">Evolução diária</h3><p className="mt-1 text-xs text-zinc-500">Leads, novas subscrições pagas, pagamentos e investimento por dia</p></div>
