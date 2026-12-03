@@ -1,0 +1,195 @@
+'use client';
+
+import Link from 'next/link';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, Plus, RefreshCw, TrendingUp } from 'lucide-react';
+
+type Cost = {
+  id: string;
+  channel: string;
+  campaign: string | null;
+  cost_category: string;
+  amount_minor: number;
+  currency: string;
+  occurred_on: string;
+  allocation_method: string;
+  notes: string | null;
+  created_at: string;
+};
+type Payload = { ok?: boolean; error?: string; costs?: Cost[]; totalsMinor?: Record<string, number> };
+
+const categories = [
+  ['paid_ads', 'Publicidade paga'],
+  ['agency', 'Agência'],
+  ['software', 'Software'],
+  ['influencer', 'Influenciadores'],
+  ['partnership', 'Parcerias'],
+  ['sales_time', 'Tempo comercial'],
+  ['outreach', 'Prospecção'],
+  ['event', 'Eventos'],
+  ['other', 'Outro'],
+] as const;
+const allocationLabels: Record<string, string> = {
+  direct: 'Direto',
+  shared: 'Partilhado',
+  estimated: 'Estimado',
+};
+function money(minor: number, currency = 'EUR') {
+  return new Intl.NumberFormat('pt-PT', { style: 'currency', currency }).format(minor / 100);
+}
+
+export default function GrowthConsole() {
+  const [costs, setCosts] = useState<Cost[]>([]);
+  const [totals, setTotals] = useState<Record<string, number>>({});
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [channel, setChannel] = useState('outreach');
+  const [campaign, setCampaign] = useState('');
+  const [category, setCategory] = useState('outreach');
+  const [amount, setAmount] = useState('');
+  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [allocation, setAllocation] = useState('direct');
+  const [notes, setNotes] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const response = await fetch('/api/silentra-admin/growth/costs?limit=250', { cache: 'no-store' });
+      const payload = (await response.json()) as Payload;
+      if (!response.ok || !Array.isArray(payload.costs)) throw new Error(payload.error || 'Não foi possível carregar os custos.');
+      setCosts(payload.costs);
+      setTotals(payload.totalsMinor ?? {});
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro inesperado.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const totalEntries = useMemo(() => Object.entries(totals), [totals]);
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSaving(true);
+    setError('');
+    setNotice('');
+    const amountNumber = Number(amount.replace(',', '.'));
+    if (!Number.isFinite(amountNumber) || amountNumber < 0 || Math.round(amountNumber * 100) !== amountNumber * 100) {
+      setError('Indica um valor válido com até duas casas decimais.');
+      setSaving(false);
+      return;
+    }
+    try {
+      const response = await fetch('/api/silentra-admin/growth/costs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          channel, campaign: campaign.trim() || null, costCategory: category,
+          amountMinor: Math.round(amountNumber * 100), currency: 'EUR',
+          occurredOn: date, allocationMethod: allocation, notes: notes.trim() || null,
+        }),
+      });
+      const payload = (await response.json()) as { ok?: boolean; error?: string };
+      if (!response.ok || !payload.ok) throw new Error(payload.error || 'Não foi possível guardar o custo.');
+      setAmount('');
+      setCampaign('');
+      setNotes('');
+      setNotice('Custo registado.');
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro inesperado.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <main className="min-h-screen bg-[#08090b] px-4 py-5 text-zinc-100 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl space-y-6">
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <Link href="/silentra-admin" className="mb-3 inline-flex items-center gap-2 text-sm text-zinc-500 hover:text-white"><ArrowLeft className="size-4" /> Silentra Admin</Link>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">Growth Intelligence</p>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight">Aquisição e custos</h1>
+            <p className="mt-1 max-w-2xl text-sm text-zinc-500">Regista investimento comercial e de marketing para preparar o cálculo fiável do CAC. Os valores aqui são custos registados, não CAC calculado.</p>
+          </div>
+          <button onClick={() => void load()} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-4 text-sm hover:bg-white/5"><RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} /> Atualizar</button>
+        </header>
+
+        {error ? <div role="alert" className="rounded-xl border border-red-400/20 bg-red-400/5 p-3 text-sm text-red-200">{error}</div> : null}
+        {notice ? <div role="status" className="rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-3 text-sm text-emerald-200">{notice}</div> : null}
+
+        <section className="grid gap-3 sm:grid-cols-2">
+          {totalEntries.length ? totalEntries.map(([currency, value]) => (
+            <div key={currency} className="rounded-2xl border border-white/10 bg-white/[0.035] p-5">
+              <p className="text-xs uppercase tracking-wider text-zinc-500">Custos registados · {currency}</p>
+              <p className="mt-2 text-3xl font-semibold">{money(value, currency)}</p>
+              <p className="mt-1 text-xs text-zinc-500">Soma dos últimos {costs.length} registos carregados</p>
+            </div>
+          )) : (
+            <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-5 sm:col-span-2">
+              <p className="text-sm text-zinc-400">Ainda não existem custos registados.</p>
+            </div>
+          )}
+        </section>
+
+        <section className="grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+          <form onSubmit={submit} className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.025] p-5">
+            <div className="flex items-center gap-2"><Plus className="size-4 text-emerald-300" /><h2 className="font-semibold">Registar custo</h2></div>
+            <label className="block text-sm text-zinc-400">Canal
+              <input required maxLength={60} value={channel} onChange={e => setChannel(e.target.value)} placeholder="ex.: instagram, google, outreach" className="mt-1 min-h-11 w-full rounded-xl border border-white/10 bg-black/30 px-3 text-white outline-none focus:border-emerald-400/50" />
+            </label>
+            <label className="block text-sm text-zinc-400">Campanha (opcional)
+              <input maxLength={120} value={campaign} onChange={e => setCampaign(e.target.value)} placeholder="Nome da campanha" className="mt-1 min-h-11 w-full rounded-xl border border-white/10 bg-black/30 px-3 text-white outline-none focus:border-emerald-400/50" />
+            </label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block text-sm text-zinc-400">Categoria
+                <select value={category} onChange={e => setCategory(e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-white/10 bg-[#111216] px-3 text-white">{categories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+              </label>
+              <label className="block text-sm text-zinc-400">Valor (€)
+                <input required inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0,00" className="mt-1 min-h-11 w-full rounded-xl border border-white/10 bg-black/30 px-3 text-white outline-none focus:border-emerald-400/50" />
+              </label>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block text-sm text-zinc-400">Data do custo
+                <input required type="date" value={date} onChange={e => setDate(e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-white/10 bg-black/30 px-3 text-white" />
+              </label>
+              <label className="block text-sm text-zinc-400">Imputação
+                <select value={allocation} onChange={e => setAllocation(e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-white/10 bg-[#111216] px-3 text-white"><option value="direct">Direto</option><option value="shared">Partilhado</option><option value="estimated">Estimado</option></select>
+              </label>
+            </div>
+            <label className="block text-sm text-zinc-400">Notas (opcional)
+              <textarea rows={3} maxLength={1000} value={notes} onChange={e => setNotes(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-white outline-none focus:border-emerald-400/50" />
+            </label>
+            <button disabled={saving} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 font-semibold text-black disabled:opacity-50"><Plus className="size-4" /> {saving ? 'A guardar…' : 'Guardar custo'}</button>
+          </form>
+
+          <section className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
+            <div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-semibold">Histórico de custos</h2><span className="text-xs text-zinc-500">{costs.length} registos</span></div>
+            {loading ? <p className="text-sm text-zinc-500">A carregar…</p> : costs.length ? (
+              <div className="space-y-2">
+                {costs.map(cost => (
+                  <article key={cost.id} className="rounded-xl border border-white/[0.07] bg-black/20 p-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div><p className="font-medium">{cost.campaign || cost.channel}</p><p className="mt-1 text-xs text-zinc-500">{cost.channel} · {categories.find(([key]) => key === cost.cost_category)?.[1] ?? cost.cost_category}</p></div>
+                      <p className="font-semibold tabular-nums">{money(Number(cost.amount_minor), cost.currency)}</p>
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-zinc-600"><span>{new Date(cost.occurred_on + 'T12:00:00').toLocaleDateString('pt-PT')}</span><span>{allocationLabels[cost.allocation_method] ?? cost.allocation_method}</span></div>
+                    {cost.notes ? <p className="mt-2 text-xs text-zinc-500">{cost.notes}</p> : null}
+                  </article>
+                ))}
+              </div>
+            ) : <p className="text-sm text-zinc-500">Sem custos para apresentar.</p>}
+            {costs.length === 250 ? <p className="mt-3 text-xs text-amber-300">A mostrar os 250 registos mais recentes. Usa filtros de período na próxima iteração.</p> : null}
+          </section>
+        </section>
+
+        <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4 text-sm text-zinc-500"><TrendingUp className="mr-2 inline size-4" /> O CAC só será apresentado depois de existir atribuição consistente de novos clientes pagantes e custos completos por período. Não inferimos conversões a partir destes registos.</div>
+      </div>
+    </main>
+  );
+}
