@@ -503,6 +503,10 @@ export const ptCopy = {
     teamLimitReached: 'Limite da equipa atingido',
     editBarber: 'Editar barbeiro',
     commission: 'Comissão (%)',
+    buffer: 'Buffer individual (minutos)',
+    bufferInherit: 'Herdar do serviço',
+    bufferHint: 'Quando definido, substitui o buffer do serviço para este barbeiro. As marcações existentes mantêm o valor original.',
+
     freeCommissionHint: 'No plano gratuito, a comissão é fixa em 100%.',
     loadingProfiles: 'A carregar perfis de barbeiro',
     saveChanges: 'Guardar alterações',
