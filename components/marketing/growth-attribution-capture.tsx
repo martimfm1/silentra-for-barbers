@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import {
   COOKIE_CONSENT_COOKIE,
   parseCookieConsent,
@@ -76,7 +76,6 @@ function readStored(): StoredAttribution | null {
 
 export function GrowthAttributionCapture() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
 
   useEffect(() => {
     if (!currentConsentAllowsMarketing()) return;
@@ -101,7 +100,7 @@ export function GrowthAttributionCapture() {
       keepalive: true,
       body: JSON.stringify(attribution),
     }).catch(() => undefined);
-  }, [pathname, searchParams]);
+  }, [pathname]);
 
   return null;
 }
