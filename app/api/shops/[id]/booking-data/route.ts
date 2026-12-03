@@ -233,6 +233,17 @@ async function GET__unobserved(
         );
       servicesData = legacy.data ?? [];
     }
+    if (professionalsResult.error) {
+      console.error(
+        '[BOOKING_PROFESSIONALS_ERROR]',
+        professionalsResult.error.code ?? 'UNKNOWN',
+      );
+      return NextResponse.json(
+        { error: 'Não foi possível carregar os barbeiros.' },
+        { status: 503 },
+      );
+    }
+    const professionalsData: any[] = professionalsResult.data ?? [];
     const selectedProfessionalBuffer = requestedProfessionalId
       ? professionalsData.find((professional: any) => professional.id === requestedProfessionalId)?.buffer_minutes
       : null;
@@ -250,17 +261,6 @@ async function GET__unobserved(
 
     // Read only professional columns that exist in the tenant-scoped schema.
     // The nullable buffer override inherits the selected service when absent.
-    if (professionalsResult.error) {
-      console.error(
-        '[BOOKING_PROFESSIONALS_ERROR]',
-        professionalsResult.error.code ?? 'UNKNOWN',
-      );
-      return NextResponse.json(
-        { error: 'Não foi possível carregar os barbeiros.' },
-        { status: 503 },
-      );
-    }
-    const professionalsData: any[] = professionalsResult.data ?? [];
     const professionals = professionalsData.map((professional: any) => ({
       id: professional.id,
       name: professional.name || 'Barbeiro',
