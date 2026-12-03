@@ -384,9 +384,7 @@ async function POST__unobserved(request: Request) {
               ? subscription.status === 'trialing'
                 ? 'trial_started'
                 : 'subscription_started'
-              : subscription.status === 'active' && subscription.cancel_at_period_end === false
-                ? 'subscription_reactivated'
-                : 'subscription_changed';
+              : 'subscription_changed';
         await recordGrowthStripeEvent({
           stripeEventId: event.id,
           eventType,
