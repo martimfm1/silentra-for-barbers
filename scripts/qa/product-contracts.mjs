@@ -19,7 +19,8 @@ const checks = [
     name: 'Customer portal availability uses linked service capacity for legacy appointments',
     file: 'app/api/customer-portal/appointments/[appointmentId]/route.ts',
     test: (source) =>
-      source.includes('getReservedAppointmentMinutes(appointment)') &&
+      source.includes('Math.max(Number(appointment.duration_minutes ?? 0), Number(service.duration ?? 30))') &&
+      source.includes('professionalSchedule?.buffer_minutes == null') &&
       source.includes('getReservedAppointmentMinutes(item)'),
   },
   {
@@ -31,6 +32,32 @@ const checks = [
       source.includes('duration_minutes: capacity.duration_minutes') &&
       source.includes('buffer_minutes: capacity.buffer_minutes') &&
       source.includes('payloads.map((payload) => {'),
+  },
+  {
+    name: 'Manual appointment capacity inherits service buffers or applies professional overrides',
+    file: 'app/dashboard/_services/appointments.service.ts',
+    test: (source) =>
+      source.includes("from('professionals')") &&
+      source.includes(".select('id,buffer_minutes')") &&
+      source.includes('professional?.buffer_minutes == null') &&
+      source.includes('getCapacitySelectionKey(selection.service_id, selection.professional_id)') &&
+      source.includes('buffer_minutes: capacity.buffer_minutes'),
+  },
+  {
+    name: 'Customer portal and staff reschedules use the selected professional buffer',
+    file: 'app/api/appointments/[appointmentId]/reschedule/route.ts',
+    test: (source) =>
+      source.includes("professionals(id,name,active,weekly_schedule,buffer_minutes)") &&
+      source.includes('selectedProfessional?.buffer_minutes == null') &&
+      source.includes('const reservedMinutes = durationMinutes + bufferMinutes'),
+  },
+  {
+    name: 'Customer portal reschedule availability returns the professional capacity snapshot',
+    file: 'app/api/customer-portal/appointments/[appointmentId]/route.ts',
+    test: (source) =>
+      source.includes('.select(\'weekly_schedule,active,buffer_minutes\')') &&
+      source.includes('const bufferMinutes = professionalSchedule?.buffer_minutes == null') &&
+      source.includes('slotStart + availability.durationMinutes + availability.bufferMinutes'),
   },
   {
     name: 'Public profile resolution fails closed when the canonical plan lookup is unavailable',

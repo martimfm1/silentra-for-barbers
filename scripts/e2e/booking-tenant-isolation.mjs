@@ -774,8 +774,93 @@ async function main() {
     report('Enterprise waitlist create, duplicate guard, tenant isolation and cancellation passed.');
 
     const date = nextWorkingDate();
+
+    // Professional overrides replace the service default; NULL inherits it
+    // and an explicit zero remains a real (zero-minute) override.
+    const { error: serviceBufferAError } = await admin
+      .from('services')
+      .update({ buffer_minutes: 5 })
+      .eq('id', shopA.serviceId)
+      .eq('barbershop_id', shopA.id);
+    assert.ifError(serviceBufferAError);
+    const { error: professionalBufferAError } = await admin
+      .from('professionals')
+      .update({ buffer_minutes: 20 })
+      .eq('id', shopA.professionalId)
+      .eq('barbershop_id', shopA.id);
+    assert.ifError(professionalBufferAError);
+
+    const { error: serviceBufferBError } = await admin
+      .from('services')
+      .update({ buffer_minutes: 5 })
+      .eq('id', shopB.serviceId)
+      .eq('barbershop_id', shopB.id);
+    assert.ifError(serviceBufferBError);
+    const { error: professionalBufferBError } = await admin
+      .from('professionals')
+      .update({ buffer_minutes: null })
+      .eq('id', shopB.professionalId)
+      .eq('barbershop_id', shopB.id);
+    assert.ifError(professionalBufferBError);
+
     const bookingA = await createPublicBooking(pageA, shopA, date, '10:00', 'a-main', false);
     const bookingB = await createPublicBooking(pageB, shopB, date, '10:00', 'b-main', false);
+    const { data: overrideBooking, error: overrideBookingError } = await admin
+      .from('appointments')
+      .select('duration_minutes,buffer_minutes')
+      .eq('id', bookingA.booking.id)
+      .eq('barbershop_id', shopA.id)
+      .single();
+    assert.ifError(overrideBookingError);
+    assert.equal(Number(overrideBooking.duration_minutes), 30);
+    assert.equal(Number(overrideBooking.buffer_minutes), 20);
+
+    const { data: inheritedBooking, error: inheritedBookingError } = await admin
+      .from('appointments')
+      .select('duration_minutes,buffer_minutes')
+      .eq('id', bookingB.booking.id)
+      .eq('barbershop_id', shopB.id)
+      .single();
+    assert.ifError(inheritedBookingError);
+    assert.equal(Number(inheritedBooking.duration_minutes), 30);
+    assert.equal(Number(inheritedBooking.buffer_minutes), 5);
+
+    const { error: zeroOverrideError } = await admin
+      .from('professionals')
+      .update({ buffer_minutes: 0 })
+      .eq('id', shopA.professionalId)
+      .eq('barbershop_id', shopA.id);
+    assert.ifError(zeroOverrideError);
+    const { data: preservedSnapshot, error: preservedSnapshotError } = await admin
+      .from('appointments')
+      .select('buffer_minutes')
+      .eq('id', bookingA.booking.id)
+      .eq('barbershop_id', shopA.id)
+      .single();
+    assert.ifError(preservedSnapshotError);
+    assert.equal(
+      Number(preservedSnapshot.buffer_minutes),
+      20,
+      'Changing a professional buffer must not rewrite an existing appointment capacity snapshot.',
+    );
+
+    const zeroOverrideBooking = await createPublicBooking(
+      pageA,
+      shopA,
+      date,
+      '11:00',
+      'a-zero-buffer',
+      false,
+    );
+    const { data: zeroSnapshot, error: zeroSnapshotError } = await admin
+      .from('appointments')
+      .select('buffer_minutes')
+      .eq('id', zeroOverrideBooking.booking.id)
+      .eq('barbershop_id', shopA.id)
+      .single();
+    assert.ifError(zeroSnapshotError);
+    assert.equal(Number(zeroSnapshot.buffer_minutes), 0);
+    report('Public booking snapshots professional buffer overrides (20 min), explicit zero and service inheritance (5 min).');
     const appointmentA = bookingA.booking.id;
     const appointmentB = bookingB.booking.id;
 
@@ -934,9 +1019,12 @@ async function main() {
     assert.equal(unchangedA && unchangedA.date_hour.slice(11, 16), '10:00');
     report('Booking records are isolated in both directions across two tenants.');
 
+    // 11:00 is deliberately occupied by the explicit-zero-buffer fixture above.
+    // Move to the next free slot so this lifecycle assertion tests rescheduling,
+    // not the expected database overlap constraint.
     const rescheduled = await api(pageA, 'PATCH', '/api/appointments/' + appointmentA + '/reschedule', {
       date,
-      time: '11:00',
+      time: '11:30',
     });
     const rescheduleResult = assertStatus(rescheduled, 200, 'Owner reschedules pending booking');
     assert.equal(rescheduleResult.success, true);
@@ -960,7 +1048,7 @@ async function main() {
       .maybeSingle();
     assert.ifError(finalError);
     assert.equal(finalAppointment && finalAppointment.status, 'completed');
-    assert.equal(finalAppointment && finalAppointment.date_hour.slice(11, 16), '11:00');
+    assert.equal(finalAppointment && finalAppointment.date_hour.slice(11, 16), '11:30');
 
     const activityA = await api(pageStaffLink, 'GET', '/api/appointments/' + appointmentA + '/activity');
     const activityResult = assertStatus(activityA, 200, 'Staff reads own tenant activity');

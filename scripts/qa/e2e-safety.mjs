@@ -110,6 +110,9 @@ assert.match(runner, /E2E_PAGE_ERROR/, 'E2E must surface uncaught browser errors
 assert.match(runner, /E2E_LOGIN_FORM_DIAGNOSTIC/, 'E2E must emit login-route diagnostics when hydration fails.');
 assert.match(runner, /E2E_BROWSER_CONSOLE_ERROR/, 'E2E must surface browser console errors.');
 assert.match(runner, /\/api\/bookings/, 'E2E must exercise public booking.');
+assert.ok(runner.includes(".update({ buffer_minutes: 20 })") && runner.includes("Number(overrideBooking.buffer_minutes), 20"), 'Public booking E2E must prove the atomic RPC snapshots a professional buffer override.');
+assert.ok(runner.includes(".update({ buffer_minutes: 0 })") && runner.includes("Number(zeroSnapshot.buffer_minutes), 0"), 'Public booking E2E must preserve an explicit zero-minute professional override.');
+assert.ok(runner.includes(".update({ buffer_minutes: null })") && runner.includes("Number(inheritedBooking.buffer_minutes), 5"), 'Public booking E2E must inherit the service buffer when the professional override is NULL.');
 assert.match(runner, /\/api\/appointments\/.*\/activity/, 'E2E must exercise tenant-scoped appointment activity.');
 assert.match(runner, /\/api\/appointments\/.*\/reschedule/, 'E2E must exercise rescheduling.');
 assert.match(runner, /\/api\/appointments\/.*\/complete/, 'E2E must exercise completion.');

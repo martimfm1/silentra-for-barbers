@@ -54,7 +54,7 @@ async function getAuthorizedAppointment(
   const { data: appointment, error } = await admin
     .from('appointments')
     .select(
-      `id,barbershop_id,date_hour,duration_minutes,buffer_minutes,customer_reschedule_count,status,manual_email,manual_name,client_id,professional_id,service_id,service_price,payment_status,payment_amount,barbershops(name,default_language,opening_time,closing_time,lunch_start,lunch_end,closed_days,weekly_schedule,time_limit_cancellation_hours,customer_reschedule_limit,minimum_booking_notice_minutes),services(id,name,price,duration,buffer_minutes,is_active),professionals(id,name,active,weekly_schedule)`,
+      `id,barbershop_id,date_hour,duration_minutes,buffer_minutes,customer_reschedule_count,status,manual_email,manual_name,client_id,professional_id,service_id,service_price,payment_status,payment_amount,barbershops(name,default_language,opening_time,closing_time,lunch_start,lunch_end,closed_days,weekly_schedule,time_limit_cancellation_hours,customer_reschedule_limit,minimum_booking_notice_minutes),services(id,name,price,duration,buffer_minutes,is_active),professionals(id,name,active,weekly_schedule,buffer_minutes)`,
     )
     .eq('id', appointmentId)
     .maybeSingle();
@@ -111,7 +111,7 @@ async function getAvailability(
     professionalId
       ? admin
           .from('professionals')
-          .select('weekly_schedule,active')
+          .select('weekly_schedule,active,buffer_minutes')
           .eq('id', professionalId)
           .eq('barbershop_id', appointment.barbershop_id)
           .maybeSingle()
@@ -122,9 +122,13 @@ async function getAvailability(
     throw new Error('BOOKING_SERVICE_NOT_AVAILABLE');
   if (professionalResult.error || (professionalId && !professionalSchedule) || (professionalId && professionalId !== appointment.professional_id && professionalSchedule?.active !== true))
     throw new Error('PROFESSIONAL_SCHEDULE_LOOKUP_FAILED');
-  const duration = serviceId !== appointment.service_id
-    ? Math.max(1, Math.min(1440, Number(service.duration ?? 30))) + Math.max(0, Math.min(120, Number(service.buffer_minutes ?? 0)))
-    : getReservedAppointmentMinutes(appointment);
+  const durationMinutes = serviceId === appointment.service_id
+    ? Math.max(1, Math.min(1440, Math.max(Number(appointment.duration_minutes ?? 0), Number(service.duration ?? 30))))
+    : Math.max(1, Math.min(1440, Number(service.duration ?? 30)));
+  const bufferMinutes = professionalSchedule?.buffer_minutes == null
+    ? Math.max(0, Math.min(120, Number(service.buffer_minutes ?? 0)))
+    : Math.max(0, Math.min(120, Number(professionalSchedule.buffer_minutes) || 0));
+  const duration = durationMinutes + bufferMinutes;
   const shopSchedule = normalizeWeeklySchedule(
     shop?.weekly_schedule,
     shop ?? undefined,
@@ -134,7 +138,13 @@ async function getAvailability(
     : shopSchedule;
   const daySchedule = getDailySchedule(effectiveSchedule, weekday);
   if (daySchedule.day_off)
-    return { availableSlots: [], closedDay: true, blockedIntervals: [] };
+    return {
+      availableSlots: [],
+      closedDay: true,
+      blockedIntervals: [],
+      durationMinutes,
+      bufferMinutes,
+    };
   const { data: blocks, error: blocksError } = await admin
     .from('schedule_blocks')
     .select('professional_id,start_time,end_time,reason')
@@ -240,9 +250,11 @@ async function getAvailability(
       ),
       closedDay: false,
       blockedIntervals,
+      durationMinutes,
+      bufferMinutes,
     };
   }
-  return { availableSlots: slots, closedDay: false, blockedIntervals };
+  return { availableSlots: slots, closedDay: false, blockedIntervals, durationMinutes, bufferMinutes };
 }
 
 async function GET__unobserved(
@@ -533,9 +545,7 @@ async function PATCH__unobserved(
     const availability = await getAvailability(admin, appointment, date, nextServiceId, nextProfessionalId);
     if (!availability.availableSlots.includes(slot)) {
       const slotStart = timeToMinutes(slot);
-      const slotEnd = slotStart + (serviceChanged
-        ? Math.max(1, Math.min(Number(nextService.duration ?? 30), 1440)) + Math.max(0, Math.min(Number(nextService.buffer_minutes ?? 0), 120))
-        : getReservedAppointmentMinutes(appointment));
+      const slotEnd = slotStart + availability.durationMinutes + availability.bufferMinutes;
       const block = availability.blockedIntervals.find(
         (item) =>
           item.startTime &&
@@ -560,23 +570,7 @@ async function PATCH__unobserved(
     const serviceDuration = serviceChanged
       ? Math.max(1, Math.min(1440, Math.round(Number(nextService.duration ?? 30))))
       : Math.max(1, Math.min(1440, Math.round(Math.max(Number(appointment.duration_minutes ?? 0), Number(nextService.duration ?? 30)))));
-    const serviceBuffer = serviceChanged
-      ? Math.max(
-          0,
-          Math.min(120, Math.round(Number(nextService.buffer_minutes ?? 0))),
-        )
-      : Math.max(
-          0,
-          Math.min(
-            120,
-            Math.round(
-              Math.max(
-                Number(appointment.buffer_minutes ?? 0),
-                Number(nextService.buffer_minutes ?? 0),
-              ),
-            ),
-          ),
-        );
+    const serviceBuffer = availability.bufferMinutes;
     if (new Date(appointment.date_hour).getTime() === new Date(newDateHour).getTime() && nextServiceId === appointment.service_id && nextProfessionalId === appointment.professional_id)
       return jsonError('A marcação já tem estes dados.', 409);
     let appointmentUpdate = admin

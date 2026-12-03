@@ -136,7 +136,7 @@ async function GET__unobserved(
         .eq('is_active', true),
       admin
         .from('professionals')
-        .select('id, name, active, weekly_schedule')
+        .select('id, name, active, weekly_schedule, buffer_minutes')
         .eq('barbershop_id', barbershopId)
         .eq('active', true)
         .order('name', { ascending: true }),
@@ -233,20 +233,6 @@ async function GET__unobserved(
         );
       servicesData = legacy.data ?? [];
     }
-    const services = servicesData.map((service: any) => ({
-      id: service.id,
-      barbershopId: service.barbershop_id || service.shop_id || shopId,
-      name: service.name || service.title || 'Serviço',
-      price: Number(service.price || service.cost || 0),
-      durationMinutes: Math.max(
-        1,
-        Number(service.duration || service.duration_minutes || 30),
-      ),
-      bufferMinutes: Math.max(0, Math.min(120, Number(service.buffer_minutes ?? 0))),
-    }));
-
-    // The live professionals table contains only id/barbershop_id/name/commission/active/created_at.
-    // Do not query user_id or role here; those columns do not exist and caused 42703.
     if (professionalsResult.error) {
       console.error(
         '[BOOKING_PROFESSIONALS_ERROR]',
@@ -258,6 +244,23 @@ async function GET__unobserved(
       );
     }
     const professionalsData: any[] = professionalsResult.data ?? [];
+    const selectedProfessionalBuffer = requestedProfessionalId
+      ? professionalsData.find((professional: any) => professional.id === requestedProfessionalId)?.buffer_minutes
+      : null;
+    const services = servicesData.map((service: any) => ({
+      id: service.id,
+      barbershopId: service.barbershop_id || service.shop_id || shopId,
+      name: service.name || service.title || 'Serviço',
+      price: Number(service.price || service.cost || 0),
+      durationMinutes: Math.max(
+        1,
+        Number(service.duration || service.duration_minutes || 30),
+      ),
+      bufferMinutes: Math.max(0, Math.min(120, Number(selectedProfessionalBuffer ?? service.buffer_minutes ?? 0))),
+    }));
+
+    // Read only professional columns that exist in the tenant-scoped schema.
+    // The nullable buffer override inherits the selected service when absent.
     const professionals = professionalsData.map((professional: any) => ({
       id: professional.id,
       name: professional.name || 'Barbeiro',
@@ -335,7 +338,13 @@ async function GET__unobserved(
       1440,
     );
     const serviceBuffer = Math.max(0, Math.min(120, Number(selectedService?.bufferMinutes ?? 0)));
-    const reservedDuration = serviceDuration + serviceBuffer;
+    const reservedDurationForProfessional = (professionalId: string) => {
+      const professional = professionalsData.find((item: any) => item.id === professionalId);
+      const effectiveBuffer = professional?.buffer_minutes == null
+        ? serviceBuffer
+        : Math.min(Math.max(Math.round(Number(professional.buffer_minutes) || 0), 0), 120);
+      return serviceDuration + effectiveBuffer;
+    };
     const activeAppointments = (
       (appointments ?? []) as AppointmentRow[]
     ).filter(
@@ -411,6 +420,7 @@ async function GET__unobserved(
       );
 
     for (const professional of professionals) {
+      const reservedDuration = reservedDurationForProfessional(professional.id);
       const schedule = professionalSchedules.get(professional.id) ?? shopSchedule;
       const daySchedule = getDailySchedule(schedule, selectedWeekday);
       if (daySchedule.day_off) continue;
@@ -551,6 +561,7 @@ async function GET__unobserved(
               );
             const daySlotsByProfessional: Record<string, string[]> = {};
             for (const item of professionals) {
+              const reservedDuration = reservedDurationForProfessional(item.id);
               daySlotsByProfessional[item.id] = [];
               const schedule =
                 professionalSchedules.get(item.id) ?? shopSchedule;

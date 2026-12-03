@@ -20,44 +20,91 @@ type AppointmentCapacitySnapshot = {
   buffer_minutes: number;
 };
 
+type AppointmentCapacitySelection = {
+  service_id: string;
+  professional_id: string | null;
+};
+
+function getCapacitySelectionKey(serviceId: string, professionalId: string | null) {
+  return `${serviceId}:${professionalId ?? ''}`;
+}
+
 /**
  * Manual dashboard bookings do not go through the public atomic-booking RPC.
- * Resolve and snapshot the selected service capacity before inserting so
- * recurring occurrences reserve the same duration as their service.
+ * Resolve service duration plus the selected professional's optional buffer
+ * override before inserting. A NULL professional buffer inherits the service.
  */
 async function getServiceCapacitySnapshots(
   barbershopId: string,
-  serviceIds: string[],
+  selections: AppointmentCapacitySelection[],
 ) {
-  const uniqueServiceIds = [...new Set(serviceIds)];
-  const { data: services, error } = await supabase
-    .from('services')
-    .select('id,duration,buffer_minutes')
-    .eq('barbershop_id', barbershopId)
-    .in('id', uniqueServiceIds);
+  const uniqueServiceIds = [...new Set(selections.map((selection) => selection.service_id))];
+  const uniqueProfessionalIds = [
+    ...new Set(
+      selections
+        .map((selection) => selection.professional_id)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  ];
+  const [{ data: services, error: serviceError }, professionalResult] = await Promise.all([
+    supabase
+      .from('services')
+      .select('id,duration,buffer_minutes')
+      .eq('barbershop_id', barbershopId)
+      .in('id', uniqueServiceIds),
+    uniqueProfessionalIds.length > 0
+      ? supabase
+          .from('professionals')
+          .select('id,buffer_minutes')
+          .eq('barbershop_id', barbershopId)
+          .in('id', uniqueProfessionalIds)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
 
-  if (error) return { data: null, error };
+  if (serviceError) return { data: null, error: serviceError };
+  if (professionalResult.error) return { data: null, error: professionalResult.error };
+
+  const servicesById = new Map((services ?? []).map((service) => [service.id, service]));
+  const professionalsById = new Map(
+    (professionalResult.data ?? []).map((professional) => [professional.id, professional]),
+  );
 
   const snapshots = new Map<string, AppointmentCapacitySnapshot>();
-  for (const service of services ?? []) {
-    const rawDuration = Number(service.duration ?? 30);
-    const rawBuffer = Number(service.buffer_minutes ?? 0);
-    snapshots.set(service.id, {
-      duration_minutes: Number.isFinite(rawDuration)
-        ? Math.min(Math.max(Math.round(rawDuration), 1), 1440)
-        : 30,
-      buffer_minutes: Number.isFinite(rawBuffer)
-        ? Math.min(Math.max(Math.round(rawBuffer), 0), 120)
-        : 0,
-    });
-  }
+  for (const selection of selections) {
+    const service = servicesById.get(selection.service_id);
+    if (!service) {
+      return {
+        data: null,
+        error: new Error('O serviço selecionado não pertence a esta barbearia.'),
+      };
+    }
+    const professional = selection.professional_id
+      ? professionalsById.get(selection.professional_id)
+      : null;
+    if (selection.professional_id && !professional) {
+      return {
+        data: null,
+        error: new Error('O barbeiro selecionado não pertence a esta barbearia.'),
+      };
+    }
 
-  const missingService = uniqueServiceIds.find((id) => !snapshots.has(id));
-  if (missingService) {
-    return {
-      data: null,
-      error: new Error('O serviço selecionado não pertence a esta barbearia.'),
-    };
+    const rawDuration = Number(service.duration ?? 30);
+    const rawServiceBuffer = Number(service.buffer_minutes ?? 0);
+    const rawBuffer =
+      professional?.buffer_minutes == null
+        ? rawServiceBuffer
+        : Number(professional.buffer_minutes);
+    snapshots.set(
+      getCapacitySelectionKey(selection.service_id, selection.professional_id),
+      {
+        duration_minutes: Number.isFinite(rawDuration)
+          ? Math.min(Math.max(Math.round(rawDuration), 1), 1440)
+          : 30,
+        buffer_minutes: Number.isFinite(rawBuffer)
+          ? Math.min(Math.max(Math.round(rawBuffer), 0), 120)
+          : 0,
+      },
+    );
   }
 
   return { data: snapshots, error: null };
@@ -93,7 +140,7 @@ export const appointmentService = {
   }) {
     const capacityResult = await getServiceCapacitySnapshots(
       payload.barbershop_id,
-      [payload.service_id],
+      [{ service_id: payload.service_id, professional_id: payload.professional_id }],
     );
     if (capacityResult.error || !capacityResult.data) {
       return {
@@ -101,7 +148,9 @@ export const appointmentService = {
         error: capacityResult.error ?? new Error('Não foi possível validar a duração do serviço.'),
       };
     }
-    const capacity = capacityResult.data.get(payload.service_id);
+    const capacity = capacityResult.data.get(
+      getCapacitySelectionKey(payload.service_id, payload.professional_id),
+    );
     if (!capacity) {
       return {
         data: null,
@@ -201,7 +250,10 @@ export const appointmentService = {
     }
     const capacityResult = await getServiceCapacitySnapshots(
       barbershopId,
-      payloads.map((payload) => payload.service_id),
+      payloads.map((payload) => ({
+        service_id: payload.service_id,
+        professional_id: payload.professional_id,
+      })),
     );
     if (capacityResult.error || !capacityResult.data) {
       return {
@@ -215,7 +267,9 @@ export const appointmentService = {
     // occurrence is created or none is, including when a slot conflicts.
     const variants = [
       payloads.map((payload) => {
-        const capacity = capacityByService.get(payload.service_id)!;
+        const capacity = capacityByService.get(
+          getCapacitySelectionKey(payload.service_id, payload.professional_id),
+        )!;
         return {
           ...payload,
           duration_minutes: capacity.duration_minutes,

@@ -15,9 +15,10 @@ function finiteNumber(value: unknown, fallback: number): number {
 }
 
 /**
- * Use the larger of the stored appointment snapshot and the linked service
- * capacity. Older dashboard-created recurring bookings could inherit the
- * database's 30-minute default instead of the selected service's duration.
+ * The appointment duration is kept at least as large as the linked service
+ * duration for legacy records. A non-null buffer_minutes value is an immutable
+ * capacity snapshot (including an explicit 0); only legacy rows without a
+ * snapshot inherit the linked service buffer.
  */
 export function getReservedAppointmentMinutes(
   appointment: AppointmentCapacitySource,
@@ -32,12 +33,11 @@ export function getReservedAppointmentMinutes(
     1440,
   );
 
-  const snapshotBuffer = finiteNumber(appointment.buffer_minutes, 0);
   const serviceBuffer = finiteNumber(service?.buffer_minutes, 0);
-  const buffer = Math.min(
-    Math.max(Math.round(snapshotBuffer), Math.round(serviceBuffer), 0),
-    120,
-  );
+  const snapshotBuffer = appointment.buffer_minutes == null
+    ? serviceBuffer
+    : finiteNumber(appointment.buffer_minutes, serviceBuffer);
+  const buffer = Math.min(Math.max(Math.round(snapshotBuffer), 0), 120);
 
   return duration + buffer;
 }

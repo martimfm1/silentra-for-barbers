@@ -210,7 +210,7 @@ async function PATCH__unobserved(
     const { data: appointment, error: appointmentError } = await admin
       .from('appointments')
       .select(
-        'id,status,date_hour,duration_minutes,buffer_minutes,professional_id,service_id,service_price,manual_email,manual_name,client_id,payment_status,payment_amount,services(id,name,price,duration,buffer_minutes),professionals(id,name,active,weekly_schedule)',
+        'id,status,date_hour,duration_minutes,buffer_minutes,professional_id,service_id,service_price,manual_email,manual_name,client_id,payment_status,payment_amount,services(id,name,price,duration,buffer_minutes),professionals(id,name,active,weekly_schedule,buffer_minutes)',
       )
       .eq('id', appointmentId)
       .eq('barbershop_id', barbershopId)
@@ -278,7 +278,7 @@ async function PATCH__unobserved(
       nextProfessionalId
         ? admin
             .from('professionals')
-            .select('id,name,active,weekly_schedule')
+            .select('id,name,active,weekly_schedule,buffer_minutes')
             .eq('id', nextProfessionalId)
             .eq('barbershop_id', barbershopId)
             .maybeSingle()
@@ -315,27 +315,15 @@ async function PATCH__unobserved(
     const durationMinutes = serviceChanged
       ? Math.max(1, Math.min(1440, Math.round(Number(selectedService.duration ?? 30))))
       : Math.max(1, Math.min(1440, Math.round(Math.max(Number(appointment.duration_minutes ?? 0), Number(selectedService.duration ?? 30)))));
-    const bufferMinutes = serviceChanged
-      ? Math.max(
-          0,
-          Math.min(120, Math.round(Number(selectedService.buffer_minutes ?? 0))),
-        )
-      : Math.max(
-          0,
-          Math.min(
-            120,
-            Math.round(
-              Math.max(
-                Number(appointment.buffer_minutes ?? 0),
-                Number(selectedService.buffer_minutes ?? 0),
-              ),
-            ),
-          ),
-        );
+    const serviceBufferMinutes = Math.max(
+      0,
+      Math.min(120, Math.round(Number(selectedService.buffer_minutes ?? 0))),
+    );
+    const bufferMinutes = selectedProfessional?.buffer_minutes == null
+      ? serviceBufferMinutes
+      : Math.max(0, Math.min(120, Math.round(Number(selectedProfessional.buffer_minutes) || 0)));
     const startMinutes = minutes(time);
-    const reservedMinutes = serviceChanged
-      ? durationMinutes + bufferMinutes
-      : getReservedAppointmentMinutes(appointment);
+    const reservedMinutes = durationMinutes + bufferMinutes;
     const endMinutes = startMinutes + Math.max(reservedMinutes, durationMinutes + bufferMinutes);
 
     const [
