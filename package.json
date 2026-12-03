@@ -72,7 +72,8 @@
     "qa:customer-pwa": "node scripts/qa/customer-pwa.mjs",
     "qa:realtime": "node scripts/qa/realtime-security.mjs",
     "qa:notification-center": "node scripts/qa/notification-center.mjs",
-    "qa:email-senders": "node scripts/qa/email-sender-routing.mjs"
+    "qa:email-senders": "node scripts/qa/email-sender-routing.mjs",
+    "qa:growth-intelligence": "node scripts/qa/growth-intelligence.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1063.0",
