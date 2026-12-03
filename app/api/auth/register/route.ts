@@ -1,6 +1,7 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';\nimport { createAdminClient } from '@/lib/supabase/admin';
+import { cookies } from 'next/headers';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@supabase/supabase-js';
 import { getAuthCallbackUrl, sanitizeInviteRedirect } from '@/lib/auth/email-confirmation';
 import { normalizeText } from '@/lib/validation';
