@@ -70,6 +70,7 @@ export function useProfessionals(
           name: editingProfessional.name.trim(),
           active: editingProfessional.active,
           commission_percentage: commission,
+          buffer_minutes: editingProfessional.buffer_minutes ?? null,
         },
       );
 
