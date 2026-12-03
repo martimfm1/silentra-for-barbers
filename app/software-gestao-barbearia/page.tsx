@@ -322,7 +322,7 @@ export default async function BarbershopManagementSoftwarePage() {
     <div className="min-h-screen overflow-x-clip bg-zinc-950 text-zinc-50 antialiased">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
       />
       <SiteNavbar />
       <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-28 sm:px-6 lg:px-8 lg:pt-36">
