@@ -24,6 +24,9 @@ assert.ok(webhook.includes("eventType: 'payment_failed'"), 'Failed invoices must
 assert.ok(webhook.includes("subscription.status === 'active'"), 'Only active subscriptions may count as new paying customers.');
 assert.ok(consolePage.includes('Resultados atribuídos'), 'Growth console must display attributed results.');
 assert.ok(consolePage.includes('Desempenho por campanha'), 'Growth console must display campaign-level performance.');
+assert.ok(consolePage.includes('metricsFrom') && consolePage.includes('metricsTo'), 'Growth console must support date range filters.');
+assert.ok(consolePage.includes('Aplicar período'), 'Date range filters must be explicitly applied.');
+assert.ok(consolePage.includes('URLSearchParams({ from: metricsFrom, to: metricsTo })'), 'Selected date range must be sent to metrics API.');
 assert.ok(consolePage.includes('ROI'), 'Growth console must expose channel ROI when comparable data exists.');
 assert.ok(consolePage.includes('LTV ainda não disponível'), 'Growth console must explain why LTV is not reported.');
 assert.ok(foundation.includes('alter table public.growth_events enable row level security;'), 'Growth events must keep RLS enabled.');
