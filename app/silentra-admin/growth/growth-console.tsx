@@ -35,6 +35,13 @@ type GrowthMetrics = {
     revenue: Array<{ currency: string; amountMinor: number; payments: number }>;
     spend: Array<{ currency: string; amountMinor: number; cacMinor: number | null; roiPercent: number | null }>;
   }>;
+  campaigns: Array<{
+    channel: string;
+    campaign: string | null;
+    acquiredPayingCustomers: number;
+    revenue: Array<{ currency: string; amountMinor: number; payments: number }>;
+    spend: Array<{ currency: string; amountMinor: number; cacMinor: number | null; roiPercent: number | null }>;
+  }>;
   dataQuality: { truncated: boolean; ltv: string; roiBasis?: string };
 };
 
@@ -256,6 +263,44 @@ export default function GrowthConsole() {
                     <div><p className="text-[11px] uppercase tracking-wider text-zinc-600">Receita e ROI</p>{channel.revenue.length ? channel.revenue.map(item => { const spend = channel.spend.find(cost => cost.currency === item.currency); return <p key={item.currency} className="mt-1 text-sm text-zinc-300">{money(item.amountMinor, item.currency)} · ROI {spend?.roiPercent === null || spend?.roiPercent === undefined ? '—' : `${spend.roiPercent.toLocaleString('pt-PT')}%`}</p>; }) : <p className="mt-1 text-sm text-zinc-500">Sem pagamentos atribuídos</p>}</div>
                   </div>
                 </article>)}</div> : <p className="text-sm text-zinc-500">Ainda não existem conversões pagantes atribuídas por canal.</p>}
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-semibold">Desempenho por campanha</h3>
+                  <span className="text-xs text-zinc-500">Atribuição de primeira interação</span>
+                </div>
+                {metrics.campaigns.length ? (
+                  <div className="space-y-2">
+                    {metrics.campaigns.map((campaign, index) => (
+                      <article key={campaign.channel + ':' + (campaign.campaign ?? 'none') + ':' + index} className="rounded-xl border border-white/[0.07] bg-black/20 p-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <p className="font-medium">{campaign.campaign || 'Sem campanha identificada'}</p>
+                            <p className="mt-1 text-xs capitalize text-zinc-500">{campaign.channel}</p>
+                          </div>
+                          <p className="text-xs text-zinc-500">{campaign.acquiredPayingCustomers} novos clientes pagantes</p>
+                        </div>
+                        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                          <div>
+                            <p className="text-[11px] uppercase tracking-wider text-zinc-600">Investimento · CAC</p>
+                            {campaign.spend.length ? campaign.spend.map(item => (
+                              <p key={item.currency} className="mt-1 text-sm text-zinc-300">
+                                {money(item.amountMinor, item.currency)} · CAC {item.cacMinor === null ? '—' : money(item.cacMinor, item.currency)}
+                              </p>
+                            )) : <p className="mt-1 text-sm text-zinc-500">Sem custos registados</p>}
+                          </div>
+                          <div>
+                            <p className="text-[11px] uppercase tracking-wider text-zinc-600">Receita · ROI bruto</p>
+                            {campaign.revenue.length ? campaign.revenue.map(item => {
+                              const spend = campaign.spend.find(cost => cost.currency === item.currency);
+                              return <p key={item.currency} className="mt-1 text-sm text-zinc-300">{money(item.amountMinor, item.currency)} · ROI {spend?.roiPercent == null ? '—' : spend.roiPercent.toLocaleString('pt-PT') + '%'}</p>;
+                            }) : <p className="mt-1 text-sm text-zinc-500">Sem receita atribuída</p>}
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                ) : <p className="text-sm text-zinc-500">Ainda não existem campanhas com custos ou conversões atribuídas.</p>}
               </div>
               <p className="text-xs text-zinc-600">O ROI compara receita bruta atribuída com investimento de marketing; não representa lucro nem desconta custos operacionais. LTV ainda não disponível: é necessário histórico completo de coortes e receita por cliente. {metrics.dataQuality.truncated ? 'Atenção: o limite de registos foi atingido; os resultados podem estar incompletos.' : 'Os resultados refletem apenas eventos e custos registados no sistema.'}</p>
             </>
