@@ -27,6 +27,7 @@ export interface Professional {
   id: string;
   name: string;
   commission_percentage?: number;
+  buffer_minutes?: number | null;
   active?: boolean;
 }
 
