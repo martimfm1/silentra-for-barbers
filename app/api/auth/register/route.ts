@@ -130,7 +130,9 @@ async function POST__unobserved(request: Request) {
           first_touch?: Record<string, unknown>;
           last_touch?: Record<string, unknown>;
         };
-        const validTouch = (touch: Record<string, unknown> | undefined) =>
+        const validTouch = (
+          touch: Record<string, unknown> | undefined,
+        ): touch is Record<string, unknown> =>
           !!touch && typeof touch === 'object' && !Array.isArray(touch);
         if (
           attribution.version === 1 &&
