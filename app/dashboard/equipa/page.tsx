@@ -584,6 +584,42 @@ export default function EquipaPage() {
                         </p>
                       )}
                     </div>
+                    <div className="grid gap-2">
+                      <label
+                        htmlFor="edit-professional-buffer"
+                        className="text-xs text-zinc-400"
+                      >
+                        {t('teamPage.buffer')}
+                      </label>
+                      <select
+                        id="edit-professional-buffer"
+                        className="min-h-11 rounded-lg border border-white/10 bg-zinc-900 p-2.5 text-sm text-white outline-none focus:border-purple-500/50"
+                        value={
+                          editingProfessional.buffer_minutes == null
+                            ? ''
+                            : String(editingProfessional.buffer_minutes)
+                        }
+                        onChange={(event) =>
+                          setEditingProfessional({
+                            ...editingProfessional,
+                            buffer_minutes:
+                              event.target.value === ''
+                                ? null
+                                : Number(event.target.value),
+                          })
+                        }
+                      >
+                        <option value="">{t('teamPage.bufferInherit')}</option>
+                        {[0, 5, 10, 15, 20, 30, 45, 60, 90, 120].map((minutes) => (
+                          <option key={minutes} value={minutes}>
+                            {minutes} min
+                          </option>
+                        ))}
+                      </select>
+                      <p className="text-xs leading-5 text-zinc-500">
+                        {t('teamPage.bufferHint')}
+                      </p>
+                    </div>
                     <DialogFooter>
                       <Button
                         aria-label={
