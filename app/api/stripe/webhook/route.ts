@@ -132,7 +132,9 @@ async function recordGrowthStripeEvent(input: {
   const customerId = stripeObjectId(input.subscription.customer);
   const mapping = input.subscription.metadata.barbershop_id?.trim()
     ? await hydrateBillingMappingFromMetadata(input.subscription.metadata)
-    : await BarbershopStripeService.findBarbershopByCustomerId(customerId);
+    : customerId
+      ? await BarbershopStripeService.findBarbershopByCustomerId(customerId)
+      : null;
   if (!mapping) return;
 
   const database = createAdminClient();
