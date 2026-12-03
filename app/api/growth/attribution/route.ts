@@ -105,7 +105,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false }, { status: 503 });
   }
 
-  const preservedFirstTouch = existing?.first_touch ?? firstTouch;
+  const preservedFirstTouch = (existing?.first_touch as Touch | null) ?? firstTouch;
   const values = {
     anonymous_id: visitorId,
     first_touch: preservedFirstTouch,
