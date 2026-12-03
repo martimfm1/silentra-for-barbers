@@ -1,5 +1,5 @@
 import { withApiObservability } from '@/lib/observability/api';
-import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';\nimport { cookies } from 'next/headers';\nimport { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@supabase/supabase-js';
 import { getAuthCallbackUrl, sanitizeInviteRedirect } from '@/lib/auth/email-confirmation';
 import { normalizeText } from '@/lib/validation';
@@ -114,6 +114,51 @@ async function POST__unobserved(request: Request) {
         { error: 'Não foi possível criar a conta. Tenta novamente.' },
         { status: 500 },
       );
+    }
+
+    // Persist attribution only when the visitor previously granted marketing consent.
+    // Attribution is best-effort: a tracking failure must never block account creation.
+    try {
+      const cookieStore = await cookies();
+      const rawAttribution = cookieStore.get('sil_growth_attribution')?.value;
+      if (rawAttribution) {
+        const attribution = JSON.parse(decodeURIComponent(rawAttribution)) as {
+          version?: number;
+          anonymous_id?: string;
+          first_touch?: Record<string, unknown>;
+          last_touch?: Record<string, unknown>;
+        };
+        const validTouch = (touch: Record<string, unknown> | undefined) =>
+          !!touch && typeof touch === 'object' && !Array.isArray(touch);
+        if (
+          attribution.version === 1 &&
+          typeof attribution.anonymous_id === 'string' &&
+          /^[0-9a-f-]{36}$/i.test(attribution.anonymous_id) &&
+          validTouch(attribution.first_touch) &&
+          validTouch(attribution.last_touch)
+        ) {
+          const admin = createAdminClient();
+          const firstCaptured = typeof attribution.first_touch.captured_at === 'string'
+            ? attribution.first_touch.captured_at : null;
+          const lastCaptured = typeof attribution.last_touch.captured_at === 'string'
+            ? attribution.last_touch.captured_at : null;
+          const { error: attributionError } = await admin
+            .from('growth_attributions')
+            .upsert({
+              user_id: data.user.id,
+              anonymous_id: attribution.anonymous_id,
+              first_touch: attribution.first_touch,
+              last_touch: attribution.last_touch,
+              first_landed_at: firstCaptured,
+              last_touched_at: lastCaptured,
+              converted_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            }, { onConflict: 'user_id' });
+          if (attributionError) throw attributionError;
+        }
+      }
+    } catch (attributionError) {
+      console.error('[GROWTH_ATTRIBUTION_REGISTER_FAILED]', attributionError instanceof Error ? attributionError.message : 'UNKNOWN');
     }
 
     return NextResponse.json(
