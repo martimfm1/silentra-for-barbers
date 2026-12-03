@@ -26,6 +26,48 @@ assert.match(brevoWebhook, /constantTimeSecretMatch\(headerSecret/);
 
 assert.match(read('next.config.ts'), /object-src 'none'; base-uri 'self'/);
 
+// Public JSON-LD must escape HTML's script-closing delimiter characters.
+const publicBarbershopPage = read('app/barbershops/[slug]/page.tsx');
+assert.match(
+  publicBarbershopPage,
+  /JSON\.stringify\(jsonLd\)\.replace\(\/<\/g, '\\\\u003c'\)/,
+);
+
+// Storage writes and module mutations must be tenant/permission scoped in RLS.
+const criticalHardeningMigration = read(
+  'supabase/migrations/20261203170000_harden_storage_and_module_write_permissions.sql',
+);
+assert.ok(criticalHardeningMigration.includes('private.has_barbershop_permission(barbershop_id'));
+assert.ok(criticalHardeningMigration.includes("'schedule_blocks', array['agenda', 'appointments']"));
+assert.ok(criticalHardeningMigration.includes("'marketing_campaigns', array['marketing']"));
+assert.ok(criticalHardeningMigration.includes('revoke insert, update, delete on table storage.objects from anon, authenticated'));
+
+const mediaUploadRoute = read('app/api/barbershops/media-upload/route.ts');
+assert.ok(mediaUploadRoute.includes("requireTenantAuthorization(request, ['owner', 'admin'])"));
+assert.ok(mediaUploadRoute.includes("metadata.format !== 'webp'"));
+assert.ok(mediaUploadRoute.includes('tenant.admin.storage'));
+assert.ok(mediaUploadRoute.includes('tenant.barbershopId'));
+assert.ok(mediaUploadRoute.includes('consumePublicRateLimit'));
+
+const imageUploadHelper = read('lib/utils/upload-image.ts');
+assert.ok(!imageUploadHelper.includes('createClient'));
+assert.ok(!imageUploadHelper.includes('supabase.storage'));
+assert.ok(imageUploadHelper.includes('/api/barbershops/media-upload'));
+
+for (const structuredDataPath of [
+  'app/page.tsx',
+  'app/plans/page.tsx',
+  'app/barbershops/[slug]/page.tsx',
+  'app/site/[slug]/page.tsx',
+  'app/software-gestao-barbearia/page.tsx',
+]) {
+  const structuredDataPage = read(structuredDataPath);
+  assert.ok(
+    structuredDataPage.includes(".replace(/</g, '\\\\u003c')"),
+    `Expected HTML-safe JSON-LD serialization in ${structuredDataPath}`,
+  );
+}
+
 const rateLimitMigration = read(
   'supabase/migrations/20261129135114_harden_public_rate_limit_rls.sql',
 );

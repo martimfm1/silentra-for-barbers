@@ -139,7 +139,7 @@ export default async function PlansPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqStructuredData),
+          __html: JSON.stringify(faqStructuredData).replace(/</g, '\\u003c'),
         }}
       />
       <SiteNavbar />
