@@ -214,10 +214,6 @@ async function processPaidSubscriptionInvoice(invoice: Stripe.Invoice, stripeEve
     return;
   }
 
-  // MoneyFlow currently links an EUR account in the Silentra finance context.
-  // Non-EUR invoices are deliberately left out rather than converted silently.
-  if (String(fields.currency ?? '').toUpperCase() !== 'EUR') return;
-
   const subscriptionId = stripeObjectId(
     fields.subscription ??
       fields.parent?.subscription_details?.subscription,
@@ -227,21 +223,14 @@ async function processPaidSubscriptionInvoice(invoice: Stripe.Invoice, stripeEve
   const subscription = await getStripeClient().subscriptions.retrieve(
     subscriptionId,
   );
-  // A subscription carrying a barbershop mapping is never platform revenue.
-  if (subscription.metadata.barbershop_id?.trim()) return;
-
-  const customerId = stripeObjectId(fields.customer);
-  if (!customerId) return;
-  const customerMapping =
-    await BarbershopStripeService.findBarbershopByCustomerId(customerId);
-  // Customer-linked invoices are operational barbershop revenue, not platform revenue.
-  if (customerMapping) return;
-
   const paidAt =
     fields.status_transitions?.paid_at ??
     fields.created ??
     Math.floor(Date.now() / 1000);
   const occurredAt = new Date(paidAt * 1000).toISOString();
+
+  // Growth Intelligence records real B2B subscription revenue in the invoice
+  // currency. The separate MoneyFlow platform ledger remains EUR-only.
   await recordGrowthStripeEvent({
     stripeEventId,
     eventType: 'payment_succeeded',
@@ -254,6 +243,21 @@ async function processPaidSubscriptionInvoice(invoice: Stripe.Invoice, stripeEve
       invoice_number: fields.number ?? null,
     },
   });
+
+  // MoneyFlow currently links an EUR account in the Silentra finance context.
+  // Non-EUR invoices are deliberately left out rather than converted silently.
+  if (String(fields.currency ?? '').toUpperCase() !== 'EUR') return;
+
+  // A subscription carrying a barbershop mapping is never platform revenue.
+  if (subscription.metadata.barbershop_id?.trim()) return;
+
+  const customerId = stripeObjectId(fields.customer);
+  if (!customerId) return;
+  const customerMapping =
+    await BarbershopStripeService.findBarbershopByCustomerId(customerId);
+  // Customer-linked invoices are operational barbershop revenue, not platform revenue.
+  if (customerMapping) return;
+
   const plan = subscription.metadata.plan?.trim().toLowerCase();
   const description = plan
     ? `Subscrição Silentra for Barbers · ${plan}`
