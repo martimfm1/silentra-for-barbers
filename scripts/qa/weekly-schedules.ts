@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { getLisbonDateTimeParts, getLisbonDayRange, toLisbonDateTimeUtc } from '../../lib/bookings/lisbon-time';
 import { readFileSync } from 'node:fs';
 import {
   appointmentsShareProfessionalCapacity,
@@ -172,6 +173,46 @@ const appointmentDashboardHook = readFileSync(
 );
 assert.ok(appointmentDashboardHook.includes('SCHEDULE_BLOCK_OVERLAPS_APPOINTMENT'));
 assert.ok(appointmentDashboardHook.includes('Não podes bloquear um horário que já tem uma marcação ativa.'));
+
+
+assert.equal(
+  toLisbonDateTimeUtc('2026-07-15', '14:00')?.toISOString(),
+  '2026-07-15T13:00:00.000Z',
+  'Summer bookings must convert Lisbon time (UTC+1) into the correct instant',
+);
+assert.equal(
+  toLisbonDateTimeUtc('2026-12-15', '14:00')?.toISOString(),
+  '2026-12-15T14:00:00.000Z',
+  'Winter bookings must retain Lisbon time (UTC+0)',
+);
+assert.equal(
+  toLisbonDateTimeUtc('2026-03-29', '01:30'),
+  null,
+  'A wall-clock time skipped by the spring DST transition must be rejected',
+);
+assert.deepEqual(getLisbonDayRange('2026-03-29'), {
+  start: '2026-03-29T00:00:00.000Z',
+  end: '2026-03-29T23:00:00.000Z',
+});
+assert.deepEqual(getLisbonDayRange('2026-10-25'), {
+  start: '2026-10-24T23:00:00.000Z',
+  end: '2026-10-26T00:00:00.000Z',
+});
+assert.deepEqual(
+  getLisbonDateTimeParts('2026-07-15T13:00:00.000Z'),
+  { date: '2026-07-15', minutes: 14 * 60 },
+  'UTC appointment timestamps must be compared using Lisbon wall-clock time',
+);
+const publicBookingAvailability = readFileSync(
+  'app/api/shops/[id]/booking-data/route.ts',
+  'utf8',
+);
+assert.ok(publicBookingAvailability.includes('getLisbonDateTimeParts(value)'));
+assert.ok(publicBookingAvailability.includes(".gte('date_hour', appointmentsStart)"));
+assert.ok(publicBookingAvailability.includes(".lt('date_hour', appointmentsEnd)"));
+const publicBookingCreation = readFileSync('app/api/bookings/route.ts', 'utf8');
+assert.ok(publicBookingCreation.includes('toLisbonDateTimeUtc(bookingDate, bookingTime)'));
+assert.ok(publicBookingCreation.includes('p_date_hour: bookingDateTime.toISOString()'));
 
 console.log('Weekly schedule QA passed: split shifts, breaks, duration, day off, shop-wide unassigned capacity and database-enforced schedule blocks.');
 
