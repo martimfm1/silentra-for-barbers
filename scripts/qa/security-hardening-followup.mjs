@@ -35,7 +35,7 @@ assert.match(
 
 // Storage writes and module mutations must be tenant/permission scoped in RLS.
 const criticalHardeningMigration = read(
-  'supabase/migrations/20261203150000_harden_storage_and_module_write_permissions.sql',
+  'supabase/migrations/20261203170000_harden_storage_and_module_write_permissions.sql',
 );
 assert.ok(criticalHardeningMigration.includes('private.has_barbershop_permission(barbershop_id'));
 assert.ok(criticalHardeningMigration.includes("'schedule_blocks', array['agenda', 'appointments']"));
