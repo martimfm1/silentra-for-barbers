@@ -56,6 +56,17 @@ const imageUploadHelper = read('lib/utils/upload-image.ts');
 assert.doesNotMatch(imageUploadHelper, /createClient|supabase\\.storage/);
 assert.match(imageUploadHelper, /\\/api\\/barbershops\\/media-upload/);
 
+for (const structuredDataPath of [
+  'app/page.tsx',
+  'app/plans/page.tsx',
+  'app/barbershops/[slug]/page.tsx',
+  'app/site/[slug]/page.tsx',
+  'app/software-gestao-barbearia/page.tsx',
+]) {
+  const structuredDataPage = read(structuredDataPath);
+  assert.match(structuredDataPage, /JSON\\.stringify[\\s\\S]*?\\.replace\\(\\/<\\/g, '\\\\u003c'\\)/);
+}
+
 const rateLimitMigration = read(
   'supabase/migrations/20261129135114_harden_public_rate_limit_rls.sql',
 );
