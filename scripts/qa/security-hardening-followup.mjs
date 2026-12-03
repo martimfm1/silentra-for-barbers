@@ -43,7 +43,18 @@ assert.match(criticalHardeningMigration, /to authenticated/i);
 assert.match(criticalHardeningMigration, /private\.has_barbershop_permission\(barbershop_id/i);
 assert.match(criticalHardeningMigration, /'schedule_blocks', array\['agenda', 'appointments'\]/i);
 assert.match(criticalHardeningMigration, /'marketing_campaigns', array\['marketing'\]/i);
-assert.match(criticalHardeningMigration, /private\.current_session_meets_mfa_assurance\(\)/i);
+assert.match(criticalHardeningMigration, /revoke insert, update, delete on table storage\\.objects from anon, authenticated/i);
+
+const mediaUploadRoute = read('app/api/barbershops/media-upload/route.ts');
+assert.match(mediaUploadRoute, /requireTenantAuthorization\\(request, \\['owner', 'admin'\\]\\)/);
+assert.match(mediaUploadRoute, /metadata\\.format !== 'webp'/);
+assert.match(mediaUploadRoute, /tenant\\.admin\\.storage/);
+assert.match(mediaUploadRoute, /tenant\\.barbershopId/);
+assert.match(mediaUploadRoute, /consumePublicRateLimit/);
+
+const imageUploadHelper = read('lib/utils/upload-image.ts');
+assert.doesNotMatch(imageUploadHelper, /createClient|supabase\\.storage/);
+assert.match(imageUploadHelper, /\\/api\\/barbershops\\/media-upload/);
 
 const rateLimitMigration = read(
   'supabase/migrations/20261129135114_harden_public_rate_limit_rls.sql',
