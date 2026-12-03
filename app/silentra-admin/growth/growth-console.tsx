@@ -19,6 +19,24 @@ type Cost = {
 type Payload = { ok?: boolean; error?: string; costs?: Cost[]; totalsMinor?: Record<string, number> };
 type Lead = { id: string; business_name: string; contact_name: string | null; email: string | null; phone: string | null; channel: string; campaign: string | null; stage: string; notes: string | null; converted_barbershop_id?: string | null; created_at: string };
 type ShopOption = { id: string; name: string };
+type GrowthMetrics = {
+  period: { from: string; to: string };
+  totals: {
+    leads: number;
+    leadStages: Record<string, number>;
+    payingCustomers: number;
+    payments: number;
+    spend: Array<{ currency: string; amountMinor: number; entries: number }>;
+    revenue: Array<{ currency: string; amountMinor: number; payments: number }>;
+  };
+  channels: Array<{
+    channel: string;
+    acquiredPayingCustomers: number;
+    revenue: Array<{ currency: string; amountMinor: number; payments: number }>;
+    spend: Array<{ currency: string; amountMinor: number; cacMinor: number | null; roiPercent: number | null }>;
+  }>;
+  dataQuality: { truncated: boolean; ltv: string };
+};
 
 const categories = [
   ['paid_ads', 'Publicidade paga'],
@@ -64,6 +82,8 @@ export default function GrowthConsole() {
   const [leadCampaign, setLeadCampaign] = useState('');
   const [leadNotes, setLeadNotes] = useState('');
   const [savingLead, setSavingLead] = useState(false);
+  const [metrics, setMetrics] = useState<GrowthMetrics | null>(null);
+  const [metricsLoading, setMetricsLoading] = useState(true);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -81,10 +101,26 @@ export default function GrowthConsole() {
     }
   }, []);
 
+  const loadMetrics = useCallback(async () => {
+    setMetricsLoading(true);
+    try {
+      const response = await fetch('/api/silentra-admin/growth/metrics', { cache: 'no-store' });
+      const payload = await response.json() as { ok?: boolean; error?: string } & Partial<GrowthMetrics>;
+      if (!response.ok || !payload.ok || !payload.totals || !payload.channels || !payload.period || !payload.dataQuality) {
+        throw new Error(payload.error || 'Não foi possível carregar as métricas.');
+      }
+      setMetrics(payload as GrowthMetrics);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao carregar métricas.');
+    } finally {
+      setMetricsLoading(false);
+    }
+  }, []);
+
   const loadLeads = useCallback(async () => {
     try { const response = await fetch('/api/silentra-admin/growth/leads?limit=200', { cache: 'no-store' }); const payload = await response.json() as { ok?: boolean; leads?: Lead[]; barbershops?: ShopOption[] }; if (response.ok && Array.isArray(payload.leads)) { setLeads(payload.leads); setShops(Array.isArray(payload.barbershops) ? payload.barbershops : []); } } catch { /* Mantém a restante dashboard disponível. */ }
   }, []);
-  useEffect(() => { void load(); void loadLeads(); }, [load, loadLeads]);
+  useEffect(() => { void load(); void loadLeads(); void loadMetrics(); }, [load, loadLeads, loadMetrics]);
 
   const createLead = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -193,6 +229,38 @@ export default function GrowthConsole() {
           </div>
           <button onClick={() => void load()} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-4 text-sm hover:bg-white/5"><RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} /> Atualizar</button>
         </header>
+
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">Performance</p>
+              <h2 className="mt-1 text-xl font-semibold">Resultados atribuídos</h2>
+              <p className="mt-1 text-xs text-zinc-500">{metrics ? `${new Date(metrics.period.from + 'T12:00:00').toLocaleDateString('pt-PT')} — ${new Date(metrics.period.to + 'T12:00:00').toLocaleDateString('pt-PT')}` : 'Últimos 90 dias'}</p>
+            </div>
+            <button type="button" onClick={() => void loadMetrics()} className="min-h-9 rounded-lg border border-white/10 px-3 text-xs text-zinc-300 hover:bg-white/5">Atualizar métricas</button>
+          </div>
+          {metricsLoading ? <p className="text-sm text-zinc-500">A calcular métricas…</p> : metrics ? (
+            <>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-4"><p className="text-xs text-zinc-500">Leads no período</p><p className="mt-2 text-2xl font-semibold tabular-nums">{metrics.totals.leads}</p></div>
+                <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-4"><p className="text-xs text-zinc-500">Novos clientes pagantes atribuídos</p><p className="mt-2 text-2xl font-semibold tabular-nums">{metrics.totals.payingCustomers}</p></div>
+                <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-4"><p className="text-xs text-zinc-500">Pagamentos registados</p><p className="mt-2 text-2xl font-semibold tabular-nums">{metrics.totals.payments}</p></div>
+                <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-4"><p className="text-xs text-zinc-500">Investimento registado</p><div className="mt-2 space-y-1">{metrics.totals.spend.length ? metrics.totals.spend.map(item => <p key={item.currency} className="text-xl font-semibold tabular-nums">{money(item.amountMinor, item.currency)}</p>) : <p className="text-sm text-zinc-500">Sem custos</p>}</div></div>
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">Desempenho por canal</h3><span className="text-xs text-zinc-500">CAC e ROI apenas quando existem dados comparáveis</span></div>
+                {metrics.channels.length ? <div className="space-y-3">{metrics.channels.map(channel => <article key={channel.channel} className="rounded-xl border border-white/[0.07] bg-black/20 p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium capitalize">{channel.channel}</p><p className="text-xs text-zinc-500">{channel.acquiredPayingCustomers} novos clientes pagantes atribuídos</p></div>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div><p className="text-[11px] uppercase tracking-wider text-zinc-600">Investimento e CAC</p>{channel.spend.length ? channel.spend.map(item => <p key={item.currency} className="mt-1 text-sm text-zinc-300">{money(item.amountMinor, item.currency)} investidos · CAC {item.cacMinor === null ? '—' : money(item.cacMinor, item.currency)}</p>) : <p className="mt-1 text-sm text-zinc-500">Sem custos registados</p>}</div>
+                    <div><p className="text-[11px] uppercase tracking-wider text-zinc-600">Receita e ROI</p>{channel.revenue.length ? channel.revenue.map(item => { const spend = channel.spend.find(cost => cost.currency === item.currency); return <p key={item.currency} className="mt-1 text-sm text-zinc-300">{money(item.amountMinor, item.currency)} · ROI {spend?.roiPercent === null || spend?.roiPercent === undefined ? '—' : `${spend.roiPercent.toLocaleString('pt-PT')}%`}</p>; }) : <p className="mt-1 text-sm text-zinc-500">Sem pagamentos atribuídos</p>}</div>
+                  </div>
+                </article>)}</div> : <p className="text-sm text-zinc-500">Ainda não existem conversões pagantes atribuídas por canal.</p>}
+              </div>
+              <p className="text-xs text-zinc-600">LTV ainda não disponível: é necessário histórico completo de coortes e receita por cliente. {metrics.dataQuality.truncated ? 'Atenção: o limite de registos foi atingido; os resultados podem estar incompletos.' : 'Os resultados refletem apenas eventos e custos registados no sistema.'}</p>
+            </>
+          ) : <p className="text-sm text-zinc-500">Não foi possível carregar as métricas. Atualiza para tentar novamente.</p>}
+        </section>
 
         {error ? <div role="alert" className="rounded-xl border border-red-400/20 bg-red-400/5 p-3 text-sm text-red-200">{error}</div> : null}
         {notice ? <div role="status" className="rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-3 text-sm text-emerald-200">{notice}</div> : null}
