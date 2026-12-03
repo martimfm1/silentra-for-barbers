@@ -26,20 +26,13 @@ const SUPPORTED_IMAGE_TYPES = new Set([
   'image/avif',
 ]);
 
-const STORAGE_BUCKETS = {
-  avatar: 'avatar',
-  banner: 'banner',
-} as const;
-
 /**
- * Validates, decodes and converts a user image to WebP before uploading it.
- * The logical `avatar` bucket maps to the existing Supabase `avatar` bucket.
- * Avatar metadata is updated through a protected tenant-owned RPC.
+ * Validates and converts a user image to WebP, then uploads it through the
+ * authenticated server route. Browser clients never write to Storage directly.
  */
 export async function processAndUploadImage({
   file,
   bucket,
-  path,
   maxWidth = 1200,
   quality = 0.8,
 }: UploadImageOptions): Promise<{
@@ -126,8 +119,6 @@ export async function processAndUploadImage({
 
     const webpPath = uploadBody.path as string;
     const publicUrl = uploadBody.publicUrl as string;
-    const uploadData = { path: webpPath };
-
     if (bucket === 'avatar') {
       const avatarPath = /^([^/]+)\/avatar\.webp$/.exec(webpPath);
       const barbershopId = avatarPath?.[1];
@@ -161,7 +152,6 @@ export async function processAndUploadImage({
 
     return {
       data: {
-        ...uploadData,
         path: webpPath,
         publicUrl,
         storagePath: webpPath,
