@@ -7,6 +7,7 @@ import './globals.css';
 import './silentra-responsive.css';
 import { cn } from '@/lib/utils';
 import { ClientShell } from '@/components/client-shell';
+import { GrowthAttributionCapture } from '@/components/marketing/growth-attribution-capture';
 import { ProductionLogGuard } from '@/app/production-log-guard';
 import { PwaRegistration } from '@/components/pwa-registration';
 import { LanguageProvider } from '@/context/LanguageContext';
@@ -104,6 +105,7 @@ export default async function RootLayout({
           <GoogleTagManager gtmId="GTM-PBCWTRT5" />
         ) : null}
         <LanguageProvider initialLocale={initialLocale}>
+          <GrowthAttributionCapture />
           <ProductionLogGuard />
           <PwaRegistration />
           {enableVercelTelemetry && allowAnalytics ? <SpeedInsights /> : null}
