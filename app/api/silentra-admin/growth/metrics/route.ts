@@ -36,12 +36,18 @@ async function GET__unobserved(request: Request) {
     const defaultFrom = new Date(Date.now() - 89 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     const from = url.searchParams.get('from') ?? defaultFrom;
     const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-    if (!datePattern.test(from) || !datePattern.test(to) || from > to) {
-      return fail('Intervalo de datas inválido.');
+    const fromDate = new Date(from + 'T00:00:00.000Z');
+    const toDate = new Date(to + 'T00:00:00.000Z');
+    const dayCount = Math.floor((toDate.getTime() - fromDate.getTime()) / 86400000) + 1;
+    if (!datePattern.test(from) || !datePattern.test(to) ||
+      Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime()) ||
+      fromDate.toISOString().slice(0, 10) !== from || toDate.toISOString().slice(0, 10) !== to ||
+      from > to || dayCount > 366) {
+      return fail('Intervalo inválido. Seleciona datas reais num máximo de 366 dias.');
     }
 
-    const start = new Date(from + 'T00:00:00.000Z').toISOString();
-    const end = new Date(new Date(to + 'T00:00:00.000Z').getTime() + 86400000).toISOString();
+    const start = fromDate.toISOString();
+    const end = new Date(toDate.getTime() + 86400000).toISOString();
     const [
       { data: events, error: eventsError },
       { data: attributions, error: attributionError },
@@ -226,6 +232,55 @@ async function GET__unobserved(request: Request) {
       return result;
     }, {} as Record<string, number>);
 
+    const daily = new Map<string, {
+      leads: number;
+      payingShops: Set<string>;
+      payments: Map<string, { amountMinor: number; count: number }>;
+      spend: Map<string, number>;
+    }>();
+    for (let cursor = fromDate.getTime(); cursor <= toDate.getTime(); cursor += 86400000) {
+      const day = new Date(cursor).toISOString().slice(0, 10);
+      daily.set(day, { leads: 0, payingShops: new Set(), payments: new Map(), spend: new Map() });
+    }
+    for (const lead of leads ?? []) {
+      const day = typeof lead.created_at === 'string' ? lead.created_at.slice(0, 10) : '';
+      const row = daily.get(day);
+      if (row) row.leads += 1;
+    }
+    for (const event of events ?? []) {
+      const day = typeof event.occurred_at === 'string' ? event.occurred_at.slice(0, 10) : '';
+      const row = daily.get(day);
+      if (!row) continue;
+      if (event.event_type === 'subscription_started' && event.barbershop_id) {
+        row.payingShops.add(event.barbershop_id);
+      }
+      if (event.event_type === 'payment_succeeded') {
+        const payload = event.payload && typeof event.payload === 'object'
+          ? event.payload as Record<string, unknown>
+          : {};
+        const amountMinor = Number(payload.amount_minor);
+        const currency = typeof payload.currency === 'string' ? payload.currency.toUpperCase() : '';
+        if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0 || !/^[A-Z]{3}$/.test(currency)) continue;
+        const total = row.payments.get(currency) ?? { amountMinor: 0, count: 0 };
+        total.amountMinor += amountMinor;
+        total.count += 1;
+        row.payments.set(currency, total);
+      }
+    }
+    for (const cost of costs ?? []) {
+      const row = daily.get(cost.occurred_on);
+      if (!row) continue;
+      const currency = cost.currency.trim().toUpperCase();
+      row.spend.set(currency, (row.spend.get(currency) ?? 0) + Number(cost.amount_minor));
+    }
+    const dailySeries = [...daily.entries()].map(([date, row]) => ({
+      date,
+      leads: row.leads,
+      payingCustomers: row.payingShops.size,
+      payments: [...row.payments.entries()].map(([currency, value]) => ({ currency, ...value })),
+      spend: [...row.spend.entries()].map(([currency, amountMinor]) => ({ currency, amountMinor })),
+    }));
+
     return NextResponse.json({
       ok: true,
       period: { from, to },
@@ -239,6 +294,7 @@ async function GET__unobserved(request: Request) {
       },
       channels: channelMetrics,
       campaigns: campaignMetrics,
+      dailySeries,
       dataQuality: {
         roiBasis: 'gross_revenue_minus_marketing_spend',
         eventsLoaded: (events ?? []).length,
