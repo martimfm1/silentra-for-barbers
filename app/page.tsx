@@ -79,7 +79,7 @@ function HomeStructuredData() {
         __html: JSON.stringify({
           '@context': 'https://schema.org',
           '@graph': graph,
-        }),
+        }).replace(/</g, '\\u003c'),
       }}
     />
   );
