@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const read = path => fs.readFileSync(path, 'utf8');
+const metrics = read('app/api/silentra-admin/growth/metrics/route.ts');
+const webhook = read('app/api/stripe/webhook/route.ts');
+const consolePage = read('app/silentra-admin/growth/growth-console.tsx');
+const foundation = read('supabase/migrations/20261203100000_growth_intelligence_foundation.sql');
+
+assert.ok(metrics.includes('requirePlatformAdmin'), 'Growth metrics must be platform-admin only.');
+assert.ok(metrics.includes("from('growth_events')"), 'Metrics must use persisted commercial events.');
+assert.ok(metrics.includes("from('growth_attributions')"), 'Metrics must join acquisition attribution.');
+assert.ok(metrics.includes("from('growth_marketing_costs')"), 'Metrics must include the marketing cost ledger.');
+assert.ok(metrics.includes('Number.isSafeInteger(amountMinor)'), 'Revenue must reject malformed minor-unit values.');
+assert.ok(metrics.includes('currencyRevenue.get(currency)'), 'ROI must only compare revenue and spend in the same currency.');
+assert.ok(metrics.includes('cacMinor'), 'CAC must be calculated from channel spend and attributed paying customers.');
+assert.ok(metrics.includes('ltv:') && metrics.includes('unavailable_without_complete_customer_cohorts'), 'LTV must not be fabricated without complete cohorts.');
+assert.ok(metrics.includes("Cache-Control': 'no-store'"), 'Metrics must not be cached.');
+assert.ok(webhook.includes("onConflict: 'event_key', ignoreDuplicates: true"), 'Stripe growth events must be idempotent.');
+assert.ok(webhook.includes("eventType: 'payment_succeeded'"), 'Paid invoices must feed growth revenue.');
+assert.ok(webhook.includes("eventType: 'payment_failed'"), 'Failed invoices must feed growth events.');
+assert.ok(webhook.includes("subscription.status === 'active'"), 'Only active subscriptions may count as new paying customers.');
+assert.ok(consolePage.includes('Resultados atribuídos'), 'Growth console must display attributed results.');
+assert.ok(consolePage.includes('ROI'), 'Growth console must expose channel ROI when comparable data exists.');
+assert.ok(consolePage.includes('LTV ainda não disponível'), 'Growth console must explain why LTV is not reported.');
+assert.ok(foundation.includes('alter table public.growth_events enable row level security;'), 'Growth events must keep RLS enabled.');
+assert.ok(foundation.includes('grant select, insert on public.growth_events to service_role;'), 'Growth events must remain service-role only.');
+
+console.log('[GROWTH_INTELLIGENCE_QA] Attribution, currency-safe CAC/ROI, Stripe revenue and LTV data-quality guards are present.');
