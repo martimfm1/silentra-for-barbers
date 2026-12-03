@@ -35,7 +35,7 @@ type GrowthMetrics = {
     revenue: Array<{ currency: string; amountMinor: number; payments: number }>;
     spend: Array<{ currency: string; amountMinor: number; cacMinor: number | null; roiPercent: number | null }>;
   }>;
-  dataQuality: { truncated: boolean; ltv: string };
+  dataQuality: { truncated: boolean; ltv: string; roiBasis?: string };
 };
 
 const categories = [
@@ -248,7 +248,7 @@ export default function GrowthConsole() {
                 <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-4"><p className="text-xs text-zinc-500">Investimento registado</p><div className="mt-2 space-y-1">{metrics.totals.spend.length ? metrics.totals.spend.map(item => <p key={item.currency} className="text-xl font-semibold tabular-nums">{money(item.amountMinor, item.currency)}</p>) : <p className="text-sm text-zinc-500">Sem custos</p>}</div></div>
               </div>
               <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">Desempenho por canal</h3><span className="text-xs text-zinc-500">CAC e ROI apenas quando existem dados comparáveis</span></div>
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">Desempenho por canal</h3><span className="text-xs text-zinc-500">CAC e ROI de receita bruta, apenas com dados comparáveis</span></div>
                 {metrics.channels.length ? <div className="space-y-3">{metrics.channels.map(channel => <article key={channel.channel} className="rounded-xl border border-white/[0.07] bg-black/20 p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium capitalize">{channel.channel}</p><p className="text-xs text-zinc-500">{channel.acquiredPayingCustomers} novos clientes pagantes atribuídos</p></div>
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -257,7 +257,7 @@ export default function GrowthConsole() {
                   </div>
                 </article>)}</div> : <p className="text-sm text-zinc-500">Ainda não existem conversões pagantes atribuídas por canal.</p>}
               </div>
-              <p className="text-xs text-zinc-600">LTV ainda não disponível: é necessário histórico completo de coortes e receita por cliente. {metrics.dataQuality.truncated ? 'Atenção: o limite de registos foi atingido; os resultados podem estar incompletos.' : 'Os resultados refletem apenas eventos e custos registados no sistema.'}</p>
+              <p className="text-xs text-zinc-600">O ROI compara receita bruta atribuída com investimento de marketing; não representa lucro nem desconta custos operacionais. LTV ainda não disponível: é necessário histórico completo de coortes e receita por cliente. {metrics.dataQuality.truncated ? 'Atenção: o limite de registos foi atingido; os resultados podem estar incompletos.' : 'Os resultados refletem apenas eventos e custos registados no sistema.'}</p>
             </>
           ) : <p className="text-sm text-zinc-500">Não foi possível carregar as métricas. Atualiza para tentar novamente.</p>}
         </section>
