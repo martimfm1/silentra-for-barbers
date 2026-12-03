@@ -446,8 +446,9 @@ assert.ok(publicBookingData.includes('serviceBuffer'));
 assert.ok(publicBookingData.includes('reservedDuration'));
 assert.ok(publicBookingApi.includes('selectedService.buffer_minutes'));
 assert.ok(
-  teamRescheduleApi.includes('getReservedAppointmentMinutes(appointment)'),
-  'Staff rescheduling must use the linked service duration for legacy appointments',
+  teamRescheduleApi.includes('services(id,name,price,duration,buffer_minutes)') &&
+    teamRescheduleApi.includes('Math.max(Number(appointment.duration_minutes ?? 0), Number(selectedService.duration ?? 30))'),
+  'Staff rescheduling must preserve legacy service duration when no appointment duration snapshot exists',
 );
 assert.ok(
   teamRescheduleApi.includes('getReservedAppointmentMinutes(item)'),
