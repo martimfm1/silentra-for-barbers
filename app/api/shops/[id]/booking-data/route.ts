@@ -233,6 +233,9 @@ async function GET__unobserved(
         );
       servicesData = legacy.data ?? [];
     }
+    const selectedProfessionalBuffer = requestedProfessionalId
+      ? professionalsData.find((professional: any) => professional.id === requestedProfessionalId)?.buffer_minutes
+      : null;
     const services = servicesData.map((service: any) => ({
       id: service.id,
       barbershopId: service.barbershop_id || service.shop_id || shopId,
@@ -242,11 +245,11 @@ async function GET__unobserved(
         1,
         Number(service.duration || service.duration_minutes || 30),
       ),
-      bufferMinutes: Math.max(0, Math.min(120, Number(service.buffer_minutes ?? 0))),
+      bufferMinutes: Math.max(0, Math.min(120, Number(selectedProfessionalBuffer ?? service.buffer_minutes ?? 0))),
     }));
 
-    // The live professionals table contains only id/barbershop_id/name/commission/active/created_at.
-    // Do not query user_id or role here; those columns do not exist and caused 42703.
+    // Read only professional columns that exist in the tenant-scoped schema.
+    // The nullable buffer override inherits the selected service when absent.
     if (professionalsResult.error) {
       console.error(
         '[BOOKING_PROFESSIONALS_ERROR]',
