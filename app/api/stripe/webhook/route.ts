@@ -379,14 +379,23 @@ async function POST__unobserved(request: Request) {
         await BarbershopStripeService.processWebhookEvent(event);
         const subscription = event.data.object as Stripe.Subscription;
         const occurredAt = new Date(event.created * 1000).toISOString();
+        const previousStatus = (
+          event.data.previous_attributes as
+            | Partial<Stripe.Subscription>
+            | null
+            | undefined
+        )?.status;
         const eventType =
           event.type === 'customer.subscription.deleted'
             ? 'subscription_cancelled'
-            : event.type === 'customer.subscription.created'
-              ? subscription.status === 'trialing'
-                ? 'trial_started'
-                : 'subscription_started'
-              : 'subscription_changed';
+            : subscription.status === 'trialing' &&
+                event.type === 'customer.subscription.created'
+              ? 'trial_started'
+              : subscription.status === 'active' &&
+                  (event.type === 'customer.subscription.created' ||
+                    (previousStatus && previousStatus !== 'active'))
+                ? 'subscription_started'
+                : 'subscription_changed';
         await recordGrowthStripeEvent({
           stripeEventId: event.id,
           eventType,
