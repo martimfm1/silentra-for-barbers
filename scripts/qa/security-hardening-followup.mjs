@@ -26,6 +26,25 @@ assert.match(brevoWebhook, /constantTimeSecretMatch\(headerSecret/);
 
 assert.match(read('next.config.ts'), /object-src 'none'; base-uri 'self'/);
 
+// Public JSON-LD must escape HTML's script-closing delimiter characters.
+const publicBarbershopPage = read('app/barbershops/[slug]/page.tsx');
+assert.match(
+  publicBarbershopPage,
+  /JSON\.stringify\(jsonLd\)\.replace\(\/<\/g, '\\\\u003c'\)/,
+);
+
+// Storage writes and module mutations must be tenant/permission scoped in RLS.
+const criticalHardeningMigration = read(
+  'supabase/migrations/20261203150000_harden_storage_and_module_write_permissions.sql',
+);
+assert.match(criticalHardeningMigration, /drop policy if exists "Permitir upload no bucket avatar"/i);
+assert.match(criticalHardeningMigration, /drop policy if exists "Permitir update no bucket banner"/i);
+assert.match(criticalHardeningMigration, /to authenticated/i);
+assert.match(criticalHardeningMigration, /private\.has_barbershop_permission\(barbershop_id/i);
+assert.match(criticalHardeningMigration, /'schedule_blocks', array\['agenda', 'appointments'\]/i);
+assert.match(criticalHardeningMigration, /'marketing_campaigns', array\['marketing'\]/i);
+assert.match(criticalHardeningMigration, /private\.current_session_meets_mfa_assurance\(\)/i);
+
 const rateLimitMigration = read(
   'supabase/migrations/20261129135114_harden_public_rate_limit_rls.sql',
 );
