@@ -256,7 +256,7 @@ async function POST__unobserved(request: Request) {
 
     const { data: professional, error: professionalError } = await admin
       .from('professionals')
-      .select('id')
+      .select('id,buffer_minutes')
       .eq('id', professionalId)
       .eq('barbershop_id', barbershopId)
       .maybeSingle();
@@ -294,10 +294,13 @@ async function POST__unobserved(request: Request) {
       manualBirthDate = client.birth_date ?? null;
     }
 
-    const bufferMinutes = Math.min(
+    const serviceBufferMinutes = Math.min(
       Math.max(Math.round(Number(service.buffer_minutes ?? 0)), 0),
       120,
     );
+    const bufferMinutes = professional.buffer_minutes == null
+      ? serviceBufferMinutes
+      : Math.min(Math.max(Math.round(Number(professional.buffer_minutes) || 0), 0), 120);
 
     const { data: appointment, error: insertError } = await admin
       .from('appointments')
