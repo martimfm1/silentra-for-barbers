@@ -122,6 +122,50 @@ async function hydrateBillingMappingFromMetadata(
   return { barbershopId, ownerUserId, customerId: resolvedCustomerId };
 }
 
+async function recordGrowthStripeEvent(input: {
+  stripeEventId: string;
+  eventType: 'subscription_started' | 'subscription_changed' | 'subscription_cancelled' | 'subscription_reactivated' | 'trial_started' | 'payment_succeeded' | 'payment_failed';
+  subscription: Stripe.Subscription;
+  occurredAt: string;
+  payload?: Record<string, unknown>;
+}) {
+  const customerId = stripeCustomerId(input.subscription.customer);
+  const mapping = input.subscription.metadata.barbershop_id?.trim()
+    ? await hydrateBillingMappingFromMetadata(input.subscription.metadata)
+    : await BarbershopStripeService.findBarbershopByCustomerId(customerId);
+  if (!mapping) return;
+
+  const database = createAdminClient();
+  const { data: localSubscription, error: subscriptionError } = await database
+    .from('subscriptions')
+    .select('id')
+    .eq('barbershop_id', mapping.barbershopId)
+    .maybeSingle();
+  if (subscriptionError) {
+    throw new BillingError('Could not resolve local subscription for growth event.', 'DB_READ_FAILED');
+  }
+
+  const { error } = await database.from('growth_events').upsert({
+    event_key: `stripe:${input.stripeEventId}`,
+    event_type: input.eventType,
+    user_id: mapping.ownerUserId,
+    barbershop_id: mapping.barbershopId,
+    subscription_id: localSubscription?.id ?? null,
+    occurred_at: input.occurredAt,
+    source: 'stripe',
+    payload: {
+      stripe_event_id: input.stripeEventId,
+      stripe_subscription_id: input.subscription.id,
+      plan: input.subscription.metadata.plan ?? null,
+      status: input.subscription.status,
+      ...input.payload,
+    },
+  }, { onConflict: 'event_key', ignoreDuplicates: true });
+  if (error) {
+    throw new BillingError('Could not persist Stripe growth event.', 'DB_WRITE_FAILED');
+  }
+}
+
 async function processCheckoutSessionCompleted(
   session: Stripe.Checkout.Session,
 ) {
@@ -164,7 +208,7 @@ function stripeObjectId(value: string | { id: string } | null | undefined) {
   return typeof value === 'string' ? value : value?.id ?? null;
 }
 
-async function processPaidSubscriptionInvoice(invoice: Stripe.Invoice) {
+async function processPaidSubscriptionInvoice(invoice: Stripe.Invoice, stripeEventId: string) {
   const fields = invoice as unknown as InvoiceMoneyFlowFields;
   if (!fields.id || !Number.isFinite(fields.amount_paid) || (fields.amount_paid ?? 0) <= 0) {
     return;
@@ -198,6 +242,18 @@ async function processPaidSubscriptionInvoice(invoice: Stripe.Invoice) {
     fields.created ??
     Math.floor(Date.now() / 1000);
   const occurredAt = new Date(paidAt * 1000).toISOString();
+  await recordGrowthStripeEvent({
+    stripeEventId,
+    eventType: 'payment_succeeded',
+    subscription,
+    occurredAt,
+    payload: {
+      stripe_invoice_id: fields.id,
+      amount_minor: fields.amount_paid,
+      currency: String(fields.currency ?? '').toUpperCase(),
+      invoice_number: fields.number ?? null,
+    },
+  });
   const plan = subscription.metadata.plan?.trim().toLowerCase();
   const description = plan
     ? `Subscrição Silentra for Barbers · ${plan}`
@@ -305,6 +361,7 @@ async function POST__unobserved(request: Request) {
       } else if (event.type === 'invoice.paid') {
         await processPaidSubscriptionInvoice(
           event.data.object as Stripe.Invoice,
+          event.id,
         );
       } else if (
         [
@@ -314,6 +371,49 @@ async function POST__unobserved(request: Request) {
         ].includes(event.type)
       ) {
         await BarbershopStripeService.processWebhookEvent(event);
+        const subscription = event.data.object as Stripe.Subscription;
+        const occurredAt = new Date(event.created * 1000).toISOString();
+        const eventType =
+          event.type === 'customer.subscription.deleted'
+            ? 'subscription_cancelled'
+            : event.type === 'customer.subscription.created'
+              ? subscription.status === 'trialing'
+                ? 'trial_started'
+                : 'subscription_started'
+              : subscription.status === 'active' && subscription.cancel_at_period_end === false
+                ? 'subscription_reactivated'
+                : 'subscription_changed';
+        await recordGrowthStripeEvent({
+          stripeEventId: event.id,
+          eventType,
+          subscription,
+          occurredAt,
+          payload: {
+            stripe_status: subscription.status,
+            cancel_at_period_end: subscription.cancel_at_period_end,
+            current_period_end: subscription.items.data[0]?.current_period_end ?? null,
+          },
+        });
+      } else if (event.type === 'invoice.payment_failed') {
+        const invoice = event.data.object as Stripe.Invoice;
+        const fields = invoice as unknown as InvoiceMoneyFlowFields & { amount_due?: number };
+        const subscriptionId = stripeObjectId(
+          fields.subscription ?? fields.parent?.subscription_details?.subscription,
+        );
+        if (subscriptionId) {
+          const subscription = await getStripeClient().subscriptions.retrieve(subscriptionId);
+          await recordGrowthStripeEvent({
+            stripeEventId: event.id,
+            eventType: 'payment_failed',
+            subscription,
+            occurredAt: new Date(event.created * 1000).toISOString(),
+            payload: {
+              stripe_invoice_id: fields.id,
+              amount_minor: fields.amount_due ?? null,
+              currency: String(fields.currency ?? '').toUpperCase(),
+            },
+          });
+        }
       }
     } catch (error) {
       await markWebhookFailed(event.id, error);
