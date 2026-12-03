@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ArrowLeft, Plus, RefreshCw, TrendingUp } from 'lucide-react';
 
 type Cost = {
@@ -72,14 +72,21 @@ export default function GrowthConsole() {
   useEffect(() => { void load(); }, [load]);
 
   const totalEntries = useMemo(() => Object.entries(totals), [totals]);
-  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSaving(true);
     setError('');
     setNotice('');
-    const amountNumber = Number(amount.replace(',', '.'));
-    if (!Number.isFinite(amountNumber) || amountNumber < 0 || Math.round(amountNumber * 100) !== amountNumber * 100) {
+    const normalizedAmount = amount.trim().replace(',', '.');
+    if (!/^\\d+(?:\\.\\d{1,2})?$/.test(normalizedAmount)) {
       setError('Indica um valor válido com até duas casas decimais.');
+      setSaving(false);
+      return;
+    }
+    const [whole, fraction = ''] = normalizedAmount.split('.');
+    const amountMinor = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+    if (!Number.isSafeInteger(amountMinor) || amountMinor < 0) {
+      setError('O valor indicado é demasiado elevado.');
       setSaving(false);
       return;
     }
@@ -89,7 +96,7 @@ export default function GrowthConsole() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           channel, campaign: campaign.trim() || null, costCategory: category,
-          amountMinor: Math.round(amountNumber * 100), currency: 'EUR',
+          amountMinor, currency: 'EUR',
           occurredOn: date, allocationMethod: allocation, notes: notes.trim() || null,
         }),
       });
