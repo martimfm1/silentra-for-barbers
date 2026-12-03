@@ -2,6 +2,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { getCurrentUser } from '@/lib/auth';
 import { NextResponse } from 'next/server';
 import { createRequestClient } from '@/lib/supabase/request';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { isRecord, normalizeText } from '@/lib/validation';
 import {
   WEEKDAY_KEYS,
@@ -178,6 +179,25 @@ async function POST__unobserved(request: Request) {
       return NextResponse.json(
         { error: 'O onboarding não confirmou todos os dados iniciais.' },
         { status: 500 },
+      );
+    }
+
+    // Link previously consented acquisition attribution to the created tenant.
+    // Onboarding must still succeed if optional analytics storage is unavailable.
+    try {
+      const admin = createAdminClient();
+      const { error: attributionError } = await admin
+        .from('growth_attributions')
+        .update({
+          barbershop_id: barbershopId,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('user_id', user.id);
+      if (attributionError) throw attributionError;
+    } catch (attributionError) {
+      console.error(
+        '[GROWTH_ATTRIBUTION_ONBOARDING_FAILED]',
+        attributionError instanceof Error ? attributionError.name : 'UNKNOWN',
       );
     }
 
