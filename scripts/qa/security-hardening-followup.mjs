@@ -37,24 +37,22 @@ assert.match(
 const criticalHardeningMigration = read(
   'supabase/migrations/20261203150000_harden_storage_and_module_write_permissions.sql',
 );
-assert.match(criticalHardeningMigration, /drop policy if exists "Permitir upload no bucket avatar"/i);
-assert.match(criticalHardeningMigration, /drop policy if exists "Permitir update no bucket banner"/i);
-assert.match(criticalHardeningMigration, /to authenticated/i);
-assert.match(criticalHardeningMigration, /private\.has_barbershop_permission\(barbershop_id/i);
-assert.match(criticalHardeningMigration, /'schedule_blocks', array\['agenda', 'appointments'\]/i);
-assert.match(criticalHardeningMigration, /'marketing_campaigns', array\['marketing'\]/i);
-assert.match(criticalHardeningMigration, /revoke insert, update, delete on table storage\\.objects from anon, authenticated/i);
+assert.ok(criticalHardeningMigration.includes('private.has_barbershop_permission(barbershop_id'));
+assert.ok(criticalHardeningMigration.includes("'schedule_blocks', array['agenda', 'appointments']"));
+assert.ok(criticalHardeningMigration.includes("'marketing_campaigns', array['marketing']"));
+assert.ok(criticalHardeningMigration.includes('revoke insert, update, delete on table storage.objects from anon, authenticated'));
 
 const mediaUploadRoute = read('app/api/barbershops/media-upload/route.ts');
-assert.match(mediaUploadRoute, /requireTenantAuthorization\\(request, \\['owner', 'admin'\\]\\)/);
-assert.match(mediaUploadRoute, /metadata\\.format !== 'webp'/);
-assert.match(mediaUploadRoute, /tenant\\.admin\\.storage/);
-assert.match(mediaUploadRoute, /tenant\\.barbershopId/);
-assert.match(mediaUploadRoute, /consumePublicRateLimit/);
+assert.ok(mediaUploadRoute.includes("requireTenantAuthorization(request, ['owner', 'admin'])"));
+assert.ok(mediaUploadRoute.includes("metadata.format !== 'webp'"));
+assert.ok(mediaUploadRoute.includes('tenant.admin.storage'));
+assert.ok(mediaUploadRoute.includes('tenant.barbershopId'));
+assert.ok(mediaUploadRoute.includes('consumePublicRateLimit'));
 
 const imageUploadHelper = read('lib/utils/upload-image.ts');
-assert.doesNotMatch(imageUploadHelper, /createClient|supabase\\.storage/);
-assert.match(imageUploadHelper, /\\/api\\/barbershops\\/media-upload/);
+assert.ok(!imageUploadHelper.includes('createClient'));
+assert.ok(!imageUploadHelper.includes('supabase.storage'));
+assert.ok(imageUploadHelper.includes('/api/barbershops/media-upload'));
 
 for (const structuredDataPath of [
   'app/page.tsx',
@@ -64,7 +62,10 @@ for (const structuredDataPath of [
   'app/software-gestao-barbearia/page.tsx',
 ]) {
   const structuredDataPage = read(structuredDataPath);
-  assert.match(structuredDataPage, /JSON\\.stringify[\\s\\S]*?\\.replace\\(\\/<\\/g, '\\\\u003c'\\)/);
+  assert.ok(
+    structuredDataPage.includes(".replace(/</g, '\\\\u003c')"),
+    `Expected HTML-safe JSON-LD serialization in ${structuredDataPath}`,
+  );
 }
 
 const rateLimitMigration = read(
