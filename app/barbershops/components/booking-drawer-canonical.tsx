@@ -1086,7 +1086,8 @@ export function BookingDrawerCanonical({
 
   return (
     <>
-      <Drawer open={isOpen} modal={!customerSuggestion} onOpenChange={(open) => !open && onClose()}>
+      {/* Keep Vaul modal mode stable across customer-lookup state changes. */}
+      <Drawer open={isOpen} modal onOpenChange={(open) => !open && onClose()}>
       <DrawerContent
         data-booking-theme={appearance}
         className={`mx-auto flex h-[min(90svh,48rem)] max-h-[90svh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl sm:h-auto sm:max-h-[92dvh] sm:rounded-t-3xl ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#171717]' : 'border-white/10 bg-zinc-950 text-zinc-100'}`}
