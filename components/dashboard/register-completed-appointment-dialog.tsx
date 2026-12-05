@@ -99,10 +99,9 @@ function buildPastDays(locale: 'pt' | 'en'): PastDay[] {
 
     days.push({
       dateStr: localDateValue(date),
-      weekdayShort: date
-        .toLocaleDateString(dateLocale, { weekday: 'short' })
-        .replace('.', '')
-        .toUpperCase(),
+      weekdayShort: locale === 'pt'
+        ? ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][date.getDay()]
+        : date.toLocaleDateString(dateLocale, { weekday: 'short' }).replace('.', '').toUpperCase(),
       dayNumeric: date.getDate(),
       monthShort: date
         .toLocaleDateString(dateLocale, { month: 'short' })
