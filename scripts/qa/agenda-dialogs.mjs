@@ -38,6 +38,9 @@ const appointmentCompletion = read(
 const appointmentCompletionRoute = read(
   'app/api/appointments/[appointmentId]/complete/route.ts',
 );
+const analyticsRoute = read('app/api/analytics/route.ts');
+const analyticsCsvExport = read('app/api/analytics/export/route.ts');
+const analyticsExcelExport = read('app/api/analytics/export-excel/route.ts');
 const appointmentConfirmRoute = read(
   'app/api/appointments/[appointmentId]/confirm/route.ts',
 );
@@ -533,6 +536,12 @@ assert.match(completedProductsApi, /description_products: descriptionProducts/);
 assert.match(completedProductsApi, /hasAgendaGrant/);
 assert.match(completedProductsMigration, /add column if not exists products_sold jsonb/i);
 assert.match(completedProductsMigration, /jsonb_typeof\(products_sold\) = 'array'/);
+assert.match(analyticsRoute, /row\.service_price \?\? row\.service\?\.price/);
+assert.match(analyticsRoute, /value_products,service_price/);
+assert.match(analyticsCsvExport, /value_products,service_price/);
+assert.match(analyticsCsvExport, /row\.service_price \?\? service\?\.price/);
+assert.match(analyticsExcelExport, /value_products,service_price/);
+assert.match(analyticsExcelExport, /row\.service_price \?\? service\?\.price/);
 assert.match(
   appointmentDetail,
   /activityError \? \([\s\S]*?role="alert"[\s\S]*?Activity history could not be loaded\.[\s\S]*?Try again[\s\S]*?Tentar novamente/,
