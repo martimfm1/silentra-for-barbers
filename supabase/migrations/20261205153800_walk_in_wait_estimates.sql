@@ -4,3 +4,5 @@ alter table public.barbershop_checkin_qr
 
 comment on column public.barbershop_checkin_qr.wait_time_adjustment_minutes is
   'Manual minute adjustment applied to calculated walk-in wait estimates for this barbershop.';
+
+notify pgrst, 'reload schema';
