@@ -136,5 +136,11 @@ async function PATCH__unobserved(request: Request) {
   }
 }
 
-export const GET = withApiObservability(GET__unobserved);
-export const PATCH = withApiObservability(PATCH__unobserved);
+export const GET = withApiObservability(
+  '/api/barbershops/check-in-qr',
+  GET__unobserved,
+);
+export const PATCH = withApiObservability(
+  '/api/barbershops/check-in-qr',
+  PATCH__unobserved,
+);
