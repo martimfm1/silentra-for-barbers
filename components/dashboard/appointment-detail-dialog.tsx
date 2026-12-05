@@ -1040,7 +1040,9 @@ export function AppointmentDetailDialog({
                           </div>
                           <div className="min-w-0 space-y-1.5">
                             <label htmlFor={`reschedule-professional-${appointment.id}`} className="text-xs font-medium text-zinc-300">
-                              {isEnglish ? 'Barber' : 'Barbeiro'}
+                              {appointment.status === 'completed'
+                                ? isEnglish ? 'Barber who performed the cut' : 'Barbeiro que realizou o corte'
+                                : isEnglish ? 'Barber' : 'Barbeiro'}
                             </label>
                             <select
                               id={`reschedule-professional-${appointment.id}`}
@@ -1068,7 +1070,9 @@ export function AppointmentDetailDialog({
                               htmlFor={`reschedule-date-${appointment.id}`}
                               className="text-xs font-medium text-zinc-300"
                             >
-                              {isEnglish ? 'New date' : 'Nova data'}
+                              {appointment.status === 'completed'
+                                ? isEnglish ? 'Actual date' : 'Data real'
+                                : isEnglish ? 'New date' : 'Nova data'}
                             </label>
                             <input
                               id={`reschedule-date-${appointment.id}`}
@@ -1087,7 +1091,9 @@ export function AppointmentDetailDialog({
                               htmlFor={`reschedule-time-${appointment.id}`}
                               className="text-xs font-medium text-zinc-300"
                             >
-                              {isEnglish ? 'New time' : 'Nova hora'}
+                              {appointment.status === 'completed'
+                                ? isEnglish ? 'Actual time' : 'Hora real'
+                                : isEnglish ? 'New time' : 'Nova hora'}
                             </label>
                             <input
                               id={`reschedule-time-${appointment.id}`}
