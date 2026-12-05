@@ -16,7 +16,7 @@ export function generateNextDays(count = 5): BookingDayOption[] {
     const day = String(d.getDate()).padStart(2, '0');
     const isoDate = `${year}-${month}-${day}`;
 
-    const rawWeekday = d.toLocaleDateString('pt-PT', { weekday: 'short' });
+    const rawWeekday = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][d.getDay()];
     const fullDate = d.toLocaleDateString('pt-PT', {
       weekday: 'long',
       day: 'numeric',
