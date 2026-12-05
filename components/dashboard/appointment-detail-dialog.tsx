@@ -1580,30 +1580,15 @@ export function AppointmentDetailDialog({
                   </ol>
                 )}
               </Section>
-              {appointment.users?.style_notes ||
-              appointment.description_products ? (
+              {appointment.users?.style_notes ? (
                 <Section title="Notas">
-                  <div className="space-y-2.5">
-                    {appointment.users?.style_notes ? (
-                      <div className="rounded-2xl border border-white/8 bg-white/[0.025] p-4">
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
-                          Preferências / notas do cliente
-                        </p>
-                        <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-zinc-300">
-                          {appointment.users.style_notes}
-                        </p>
-                      </div>
-                    ) : null}
-                    {appointment.description_products ? (
-                      <div className="rounded-2xl border border-white/8 bg-white/[0.025] p-4">
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
-                          Produtos adicionais
-                        </p>
-                        <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-zinc-300">
-                          {appointment.description_products}
-                        </p>
-                      </div>
-                    ) : null}
+                  <div className="rounded-2xl border border-white/8 bg-white/[0.025] p-4">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+                      Preferências / notas do cliente
+                    </p>
+                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-zinc-300">
+                      {appointment.users.style_notes}
+                    </p>
                   </div>
                 </Section>
               ) : null}
