@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(path, 'utf8');
 const migration = read('supabase/migrations/20261205160000_walk_in_checkin_queue.sql');
-const waitEstimateMigration = read('supabase/migrations/20261205153800_walk_in_wait_estimates.sql');
+const waitEstimateMigration = read('supabase/migrations/20261205160100_walk_in_wait_estimates.sql');
 const publicApi = read('app/api/check-in/[token]/route.ts');
 const qrManagementApi = read('app/api/barbershops/check-in-qr/route.ts');
 const queueApi = read('app/api/dashboard/walk-ins/route.ts');
