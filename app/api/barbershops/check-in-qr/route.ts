@@ -63,7 +63,7 @@ async function ensureQrRecord(
 
   const { data: created, error: createdError } = await tenant.admin
     .from('barbershop_checkin_qr')
-    .select('token, enabled')
+    .select('token, enabled, wait_time_adjustment_minutes')
     .eq('barbershop_id', tenant.barbershopId)
     .maybeSingle();
   if (createdError || !created) throw new Error('CHECKIN_QR_CREATE_FAILED');
@@ -140,7 +140,7 @@ async function PATCH__unobserved(request: Request) {
       .update(updates)
       .eq('barbershop_id', tenant.barbershopId)
       .eq('token', current.token)
-      .select('token, enabled')
+      .select('token, enabled, wait_time_adjustment_minutes')
       .maybeSingle();
     if (error) return errorResponse('Não foi possível guardar a configuração do check-in.', 503);
     if (!data) return errorResponse('O QR foi alterado por outro membro da equipa. Atualiza a página.', 409);
