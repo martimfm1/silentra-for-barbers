@@ -54,7 +54,7 @@ assert.match(queueApi, /no_show/);
 assert.match(queueApi, /services\(name, duration\)/);
 assert.match(queueApi, /estimateWaitMinutes/);
 assert.match(estimateHelper, /export function estimateWaitMinutes/);
-assert.match(estimateHelper, /previous\\.professional_id !== current\\.professional_id/);
+assert.match(estimateHelper, /previous\.professional_id !== current\.professional_id/);
 assert.match(queueApi, /wait_time_adjustment_minutes/);
 assert.match(queueApi, /previous\.professional_id !== current\.professional_id/);
 
