@@ -77,7 +77,7 @@ export function FooterSection() {
                 contact.silentra@gmail.com
               </a>
               <a
-                href="https://instagram.com/silentra.dev"
+                href="https://instagram.com/silentra.barbers"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-colors hover:text-zinc-50"
