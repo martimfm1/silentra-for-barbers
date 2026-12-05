@@ -11,6 +11,7 @@ import { sendBrevoEmail } from '@/lib/email/brevo';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
 import { findPublicBookingCustomer } from '@/lib/bookings/public-customer-profile';
+import { toLisbonDateTimeUtc } from '@/lib/bookings/lisbon-time';
 import { isBeforeMinimumBookingNotice } from '@/lib/bookings/minimum-notice';
 import {
   getDailySchedule,
@@ -175,6 +176,16 @@ async function POST__unobserved(request: Request) {
           success: false,
           error:
             'Confirma os dados, email, telefone e escolhe uma data e hora válidas.',
+        },
+        { status: 400 },
+      );
+
+    const bookingDateTime = toLisbonDateTimeUtc(bookingDate, bookingTime);
+    if (!bookingDateTime)
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Este horário não existe devido à mudança da hora. Escolhe outro horário.',
         },
         { status: 400 },
       );
@@ -475,7 +486,7 @@ async function POST__unobserved(request: Request) {
         p_barbershop_id: barbershopId,
         p_service_id: service,
         p_professional_id: normalizedProfessionalId,
-        p_date_hour: `${bookingDate}T${bookingTime}:00`,
+        p_date_hour: bookingDateTime.toISOString(),
         p_duration_minutes: durationMinutes,
         p_manual_name: name,
         p_manual_phone: phone,

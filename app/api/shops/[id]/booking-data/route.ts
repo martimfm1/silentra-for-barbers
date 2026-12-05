@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { isValidDate, UUID_PATTERN } from '@/lib/validation';
 import { isBeforeMinimumBookingNotice } from '@/lib/bookings/minimum-notice';
 import { getReservedAppointmentMinutes } from '@/lib/bookings/appointment-capacity';
+import { getLisbonDateTimeParts, getLisbonDayRange } from '@/lib/bookings/lisbon-time';
 import {
   appointmentsShareProfessionalCapacity,
   getDailySchedule,
@@ -52,12 +53,7 @@ function addDaysToDate(dateValue: string, days: number): string {
 function parseDateHour(
   value: string | null,
 ): { date: string; minutes: number } | null {
-  if (!value) return null;
-  const [date, timePart] = value.includes('T')
-    ? value.split('T')
-    : value.split(' ');
-  if (!date || !timePart) return null;
-  return { date, minutes: timeToMinutes(timePart.slice(0, 5)) };
+  return getLisbonDateTimeParts(value);
 }
 function overlaps(
   start: number,
@@ -117,8 +113,11 @@ async function GET__unobserved(
         { error: 'Configuração da barbearia indisponível.' },
         { status: 503 },
       );
-    const dayStart = `${date}T00:00:00`;
-    const dayEnd = `${date}T23:59:59`;
+    const requestedDayRange = getLisbonDayRange(date);
+    const appointmentsStart = requestedDayRange.start;
+    const appointmentsEnd = getLisbonDayRange(
+      addDaysToDate(availabilityEndDate, 1),
+    ).start;
     const [
       planResult,
       servicesResult,
@@ -161,8 +160,8 @@ async function GET__unobserved(
               'date_hour, duration_minutes, buffer_minutes, professional_id, status, payment_status, payment_expires_at, services(duration,buffer_minutes)',
             )
             .eq('barbershop_id', barbershopId)
-            .gte('date_hour', dayStart)
-            .lte('date_hour', `${availabilityEndDate}T23:59:59`)
+            .gte('date_hour', appointmentsStart)
+            .lt('date_hour', appointmentsEnd)
             .in('status', ['pending', 'scheduled'])
         : admin
             .from('appointments')
@@ -170,8 +169,8 @@ async function GET__unobserved(
               'date_hour, duration_minutes, buffer_minutes, professional_id, status, payment_status, payment_expires_at, services(duration,buffer_minutes)',
             )
             .eq('barbershop_id', barbershopId)
-            .gte('date_hour', dayStart)
-            .lte('date_hour', dayEnd)
+            .gte('date_hour', appointmentsStart)
+            .lt('date_hour', appointmentsEnd)
             .in('status', ['pending', 'scheduled']),
     ]);
     const effectivePlan = planResult.data;

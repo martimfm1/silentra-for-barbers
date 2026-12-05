@@ -1242,7 +1242,11 @@ const checks = [
       source.includes('addDaysToDate(date, 41)') &&
       source.includes(".gte('date', date)") &&
       source.includes('.lte(\'date\', availabilityEndDate)') &&
-      source.includes("`${availabilityEndDate}T23:59:59`") &&
+      source.includes('const appointmentsStart = requestedDayRange.start') &&
+      source.includes('getLisbonDayRange(') &&
+      source.includes('addDaysToDate(availabilityEndDate, 1)') &&
+      source.includes(".gte('date_hour', appointmentsStart)") &&
+      source.includes(".lt('date_hour', appointmentsEnd)") &&
       source.includes('appointmentsShareProfessionalCapacity') &&
       source.includes('isBeforeMinimumBookingNotice') &&
       source.includes('dayAvailability'),
