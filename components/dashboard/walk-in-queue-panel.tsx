@@ -76,7 +76,16 @@ export function WalkInQueuePanel() {
       if (!response.ok || !payload?.success) {
         throw new Error(payload?.error || (isEnglish ? 'Could not update the queue.' : 'Não foi possível atualizar a fila.'));
       }
-      setEntries((current) => current.filter((item) => item.id !== entry.id || !['completed', 'cancelled', 'no_show'].includes(status)));
+      const terminal = ['completed', 'cancelled', 'no_show'].includes(status);
+      setEntries((current) =>
+        terminal
+          ? current.filter((item) => item.id !== entry.id)
+          : current.map((item) =>
+              item.id === entry.id
+                ? { ...item, status: status as WalkInEntry['status'] }
+                : item,
+            ),
+      );
       toast.success(isEnglish ? 'Queue updated.' : 'Fila atualizada.');
     } catch (cause) {
       toast.error(cause instanceof Error ? cause.message : (isEnglish ? 'Could not update the queue.' : 'Não foi possível atualizar a fila.'));
