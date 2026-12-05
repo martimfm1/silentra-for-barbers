@@ -26,10 +26,14 @@ function download(href: string, filename: string) {
 }
 
 function WalkInCheckInQrCard() {
+  const { locale } = useLanguage();
+  const isEnglish = locale === 'en';
   const [config, setConfig] = useState<{
     enabled: boolean;
     url: string;
+    waitTimeAdjustmentMinutes: number;
   } | null>(null);
+  const [adjustmentInput, setAdjustmentInput] = useState('0');
   const [png, setPng] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -49,7 +53,9 @@ function WalkInCheckInQrCard() {
       setConfig({
         enabled: payload.enabled === true,
         url: payload.url,
+        waitTimeAdjustmentMinutes: Number.isInteger(payload.waitTimeAdjustmentMinutes) ? payload.waitTimeAdjustmentMinutes : 0,
       });
+      setAdjustmentInput(String(Number.isInteger(payload.waitTimeAdjustmentMinutes) ? payload.waitTimeAdjustmentMinutes : 0));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Não foi possível carregar o QR de check-in.');
     } finally {
@@ -81,7 +87,7 @@ function WalkInCheckInQrCard() {
     };
   }, [config?.url]);
 
-  const update = async (changes: { enabled?: boolean; rotate?: boolean }) => {
+  const update = async (changes: { enabled?: boolean; rotate?: boolean; waitTimeAdjustmentMinutes?: number }) => {
     setSaving(true);
     setError(null);
     try {
@@ -97,7 +103,9 @@ function WalkInCheckInQrCard() {
       setConfig({
         enabled: payload.enabled === true,
         url: payload.url,
+        waitTimeAdjustmentMinutes: Number.isInteger(payload.waitTimeAdjustmentMinutes) ? payload.waitTimeAdjustmentMinutes : 0,
       });
+      setAdjustmentInput(String(Number.isInteger(payload.waitTimeAdjustmentMinutes) ? payload.waitTimeAdjustmentMinutes : 0));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Não foi possível guardar o QR de check-in.');
     } finally {
@@ -133,8 +141,41 @@ function WalkInCheckInQrCard() {
             </span>
           </div>
           <p className="text-sm leading-6 text-zinc-400">
-            Imprime este código e coloca-o na receção. A fila fica disponível na agenda da equipa.
+            {isEnglish
+              ? 'Print this code and place it at reception. The queue is available in the team agenda.'
+              : 'Imprime este código e coloca-o na receção. A fila fica disponível na agenda da equipa.'}
           </p>
+          <div className="max-w-sm space-y-2 rounded-xl border border-white/10 bg-white/[0.025] p-3">
+            <label htmlFor="walk-in-wait-adjustment" className="text-sm font-medium text-zinc-200">
+              {isEnglish ? 'Manual wait adjustment (minutes)' : 'Ajuste manual da espera (minutos)'}
+            </label>
+            <div className="flex gap-2">
+              <Input
+                id="walk-in-wait-adjustment"
+                type="number"
+                min={-180}
+                max={180}
+                step={5}
+                value={adjustmentInput}
+                disabled={loading || saving}
+                onChange={(event) => setAdjustmentInput(event.target.value)}
+                aria-describedby="walk-in-wait-adjustment-hint"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                disabled={loading || saving || !config || !/^-?\d+$/.test(adjustmentInput) || Number(adjustmentInput) < -180 || Number(adjustmentInput) > 180 || Number(adjustmentInput) === config.waitTimeAdjustmentMinutes}
+                onClick={() => void update({ waitTimeAdjustmentMinutes: Number(adjustmentInput) })}
+              >
+                {isEnglish ? 'Save' : 'Guardar'}
+              </Button>
+            </div>
+            <p id="walk-in-wait-adjustment-hint" className="text-xs text-zinc-500">
+              {isEnglish
+                ? 'Adds or subtracts up to 180 minutes from reliable estimates. Estimates stay hidden when queue data is incomplete.'
+                : 'Adiciona ou retira até 180 minutos às estimativas fiáveis. A estimativa fica oculta quando faltam dados.'}
+            </p>
+          </div>
           {config?.url && (
             <div className="flex min-w-0 gap-2">
               <Input value={config.url} readOnly aria-label="Link público de check-in" />
