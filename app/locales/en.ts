@@ -1361,12 +1361,14 @@ export const en = {
     },
   },
   notFound: {
-    status: 'HTTP 404 · Page not found',
-    statusCode: 'Status code',
-    title: "This page doesn't exist",
+    status: '404 · Off the schedule',
+    titleLead: 'This cut',
+    titleAccent: 'doesn’t exist.',
     description:
-      'The route you requested was not found. It may have been moved, deleted, or the URL may be incorrect.',
-    backHome: 'Back to home',
-    footer: 'barbers.silentra.me · not found',
+      'The page you are looking for is off the schedule. Head back to Silentra or find your next barbershop.',
+    backHome: 'Back to Silentra',
+    explore: 'Explore barbershops',
+    sceneNote: 'Off the map, never off style.',
+    sceneTag: 'Made for your craft.',
   },
 } as const;
