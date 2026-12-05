@@ -1375,5 +1375,7 @@ export const pt = {
       'A página que procuras ficou fora da agenda. Volta à Silentra ou encontra a tua próxima barbearia.',
     backHome: 'Voltar à Silentra',
     explore: 'Explorar barbearias',
+    sceneNote: 'Fora da rota, nunca fora de estilo.',
+    sceneTag: 'Feito para a tua arte.',
   },
 } as const;
