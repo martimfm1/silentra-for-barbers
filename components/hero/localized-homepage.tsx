@@ -49,8 +49,8 @@ export function LocalizedHomepage() {
         freeNote: 'Plano Free com marcações ilimitadas',
         noCard: 'Sem cartão para começar',
         noAccount: 'Clientes reservam sem conta',
-        demoTitle: 'Exemplo ilustrativo de reserva',
-        available: 'Pré-visualização',
+        demoTitle: 'Reservas online sem complicações',
+        available: 'Reservas online',
         service: 'Serviço',
         time: 'Horário',
         summary: 'Resumo',
@@ -151,8 +151,8 @@ export function LocalizedHomepage() {
         freeNote: 'Unlimited bookings on Free',
         noCard: 'No card required',
         noAccount: 'Customers book without an account',
-        demoTitle: 'Illustrative booking preview',
-        available: 'Preview',
+        demoTitle: 'Online booking, made simple',
+        available: 'Online booking',
         service: 'Service',
         time: 'Time',
         summary: 'Summary',
@@ -335,7 +335,6 @@ export function LocalizedHomepage() {
                     {copy.available}
                   </span>
                 </div>
-                <p className="mt-4 text-[11px] leading-5 text-zinc-600">{pt ? 'Exemplo visual. Cada barbearia configura os seus próprios serviços, preços e horários.' : 'Visual example. Each barbershop sets its own services, prices and availability.'}</p>
                 <div className="mt-5">
                   <div className="flex items-center justify-between">
                     <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
