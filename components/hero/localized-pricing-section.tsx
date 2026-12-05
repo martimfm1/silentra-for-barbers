@@ -276,7 +276,7 @@ export function LocalizedPricingSection() {
   }, [billing, billingLoading, pt]);
 
   return (
-    <section id="planos" className="bg-white/[0.015]">
+    <section id="planos">
       <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80">
