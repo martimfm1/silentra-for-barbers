@@ -1368,12 +1368,12 @@ export const pt = {
     },
   },
   notFound: {
-    status: '404 · Fora da agenda',
-    titleLead: 'Este corte',
+    status: 'ERRO 404 · FORA DA ROTA',
+    titleLead: 'A página',
     titleAccent: 'não existe.',
     description:
-      'A página que procuras ficou fora da agenda. Volta à Silentra ou encontra a tua próxima barbearia.',
-    backHome: 'Voltar à Silentra',
+      'O endereço que abriste não corresponde a nenhuma página. Volta ao início ou descobre as barbearias na plataforma.',
+    backHome: 'Voltar à página inicial',
     explore: 'Explorar barbearias',
     sceneNote: 'Fora da rota, nunca fora de estilo.',
     sceneTag: 'Feito para a tua arte.',
