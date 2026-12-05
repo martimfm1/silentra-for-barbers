@@ -56,7 +56,6 @@ assert.match(queueApi, /estimateWaitMinutes/);
 assert.match(estimateHelper, /export function estimateWaitMinutes/);
 assert.match(estimateHelper, /previous\.professional_id !== current\.professional_id/);
 assert.match(queueApi, /wait_time_adjustment_minutes/);
-assert.match(queueApi, /previous\.professional_id !== current\.professional_id/);
 
 assert.match(publicPage, /Não precisas de criar conta|sem criar conta/i);
 assert.match(publicPage, /customerPhone/);
