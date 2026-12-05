@@ -131,7 +131,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
   const displayPrice = formatDisplayPrice(shop.price, locale);
 
   return (
-    <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/75 shadow-xl shadow-black/10 backdrop-blur-3xl transition-colors sm:hover:border-white/25">
+    <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-[1.35rem] border border-white/[0.08] bg-gradient-to-b from-zinc-900/90 to-zinc-950/95 shadow-xl shadow-black/20 backdrop-blur-3xl transition duration-300 sm:hover:-translate-y-0.5 sm:hover:border-emerald-300/20 sm:hover:shadow-2xl sm:hover:shadow-black/30">
       <button
         type="button"
         onClick={publicPageEnabled ? () => onNavigate?.(rawShop) : undefined}
@@ -139,7 +139,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
         className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-inset disabled:cursor-default"
         aria-label={publicPageEnabled ? t('directory.viewDetails', { shop: shop.name }) : undefined}
       >
-        <div className="relative h-32 w-full overflow-hidden border-b border-white/10 bg-zinc-900 sm:h-36">
+        <div className="relative h-36 w-full overflow-hidden border-b border-white/[0.07] bg-zinc-900 sm:h-40">
           <Image
             src={displayedBannerUrl}
             alt={`Banner ${shop.name || ''}`}
@@ -148,7 +148,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             quality={60}
             loading="lazy"
             onError={() => setBannerError(true)}
-            className="object-cover opacity-50 transition-transform duration-500 sm:group-hover:scale-105"
+            className="object-cover opacity-65 transition duration-700 group-hover:scale-[1.04] group-hover:opacity-80"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent" />
         </div>
@@ -185,7 +185,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             </div>
           </div>
           <div className="space-y-2.5">
-            <h3 className="truncate text-base font-extrabold text-white transition-colors sm:text-lg sm:group-hover:text-zinc-200">
+            <h3 className="truncate text-lg font-bold tracking-tight text-white transition-colors sm:text-xl sm:group-hover:text-emerald-100">
               {shop.name}
             </h3>
             <div className="space-y-1.5 text-xs text-zinc-400">
@@ -239,7 +239,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
           </div>
         </div>
       </button>
-      <div className="mt-auto grid grid-cols-1 gap-3 border-t border-white/10 bg-zinc-950/50 p-3.5 sm:grid-cols-[1fr_auto] sm:items-end sm:p-5">
+      <div className="mt-auto grid grid-cols-1 gap-3 border-t border-white/[0.07] bg-black/20 p-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-4">
         <div className="min-w-0">
           {displayPrice ? (
             <>
