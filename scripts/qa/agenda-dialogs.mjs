@@ -332,8 +332,13 @@ assert.match(
 );
 assert.ok(!calendarSync.includes('showInstructions'));
 assert.ok(calendarSync.includes('max-h-[min(90dvh,54rem)]'));
-assert.ok(selectComponent.includes('w-fit min-w-0 max-w-full'));
+assert.ok(selectComponent.includes('group/select flex w-full min-w-0 max-w-full'));
+assert.ok(!selectComponent.includes('w-fit min-w-0 max-w-full'));
+assert.ok(selectComponent.includes('h-11 min-h-11 rounded-xl'));
+assert.ok(selectComponent.includes('data-[state=open]:border-emerald-300/50'));
 assert.ok(selectComponent.includes('max-w-[calc(100vw-2rem)]'));
+assert.ok(settings.includes("dirty\n                    ? 'border border-emerald-200/70 bg-emerald-300"));
+assert.ok(settings.includes("bg-white/[0.04] text-zinc-400"));
 assert.ok(
   bookingForm.includes(
     'min-w-0 max-w-full rounded-xl border-white/10 bg-zinc-900',
