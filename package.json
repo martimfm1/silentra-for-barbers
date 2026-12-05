@@ -58,6 +58,7 @@
     "qa:service-management": "node scripts/qa/service-management.mjs",
     "qa:minimum-booking-notice": "node scripts/qa/minimum-booking-notice.mjs",
     "qa:waitlist": "node scripts/qa/waitlist.mjs",
+    "qa:walk-ins": "node scripts/qa/walk-in-checkin.mjs",
     "qa:csrf": "tsx scripts/qa/csrf-origin.ts",
     "qa:barber-booking-email": "node scripts/qa/barber-booking-email.mjs",
     "qa:admin-navigation": "node scripts/qa/silentra-admin-navigation.mjs",

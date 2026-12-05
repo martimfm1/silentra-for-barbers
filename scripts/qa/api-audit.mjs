@@ -71,6 +71,18 @@ const specializedGuards = [
     pattern: /\/webhooks\/brevo(?:\/email|\/sms)?\/route\.ts$/,
     markers: ['handleBrevoWebhook'],
   },
+  {
+    pattern: /\/check-in\/\[token\]\/route\.ts$/,
+    markers: [
+      'TOKEN_PATTERN',
+      'barbershop_checkin_qr',
+      'consumePublicRateLimit',
+      "'walk-in-checkin'",
+      ".eq('barbershop_id', resolved.barbershop.id)",
+      "status: 'waiting'",
+      'Cache-Control',
+    ],
+  },
 ];
 
 const routeSecurityChecks = [

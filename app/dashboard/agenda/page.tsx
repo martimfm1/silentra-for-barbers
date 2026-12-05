@@ -45,6 +45,7 @@ import { AgendaLinesSkeleton } from './agenda-view-skeletons';
 import { CalendarSyncCard } from '@/components/dashboard/calendar-sync-card';
 import { AgendaCalendarView } from './agenda-calendar-view';
 import { useAgendaViewPreference } from '@/app/dashboard/settings/agenda-view-settings';
+import { WalkInQueuePanel } from '@/components/dashboard/walk-in-queue-panel';
 
 const STATUS_FILTERS = [
   { id: 'all', label: 'agenda.all' },
@@ -934,6 +935,7 @@ export default function AgendaPage() {
         </div>
       </div>
       <div className="mx-auto mt-8 w-full max-w-7xl space-y-5 px-1">
+        <WalkInQueuePanel />
       </div>
       <Dialog open={bookingDialogOpen} onOpenChange={setBookingDialogOpen}>
         <DialogContent
