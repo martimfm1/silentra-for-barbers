@@ -25,6 +25,171 @@ function download(href: string, filename: string) {
   link.click();
 }
 
+function WalkInCheckInQrCard() {
+  const [config, setConfig] = useState<{
+    enabled: boolean;
+    url: string;
+    token: string;
+  } | null>(null);
+  const [png, setPng] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch('/api/barbershops/check-in-qr', {
+        cache: 'no-store',
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload || typeof payload.url !== 'string') {
+        throw new Error(payload?.error || 'Não foi possível carregar o QR de check-in.');
+      }
+      setConfig({
+        enabled: payload.enabled === true,
+        url: payload.url,
+        token: payload.token,
+      });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Não foi possível carregar o QR de check-in.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  useEffect(() => {
+    if (!config?.url) {
+      setPng('');
+      return;
+    }
+    let active = true;
+    void QRCode.toDataURL(config.url, {
+      width: 720,
+      margin: 2,
+      errorCorrectionLevel: 'M',
+    }).then((value) => {
+      if (active) setPng(value);
+    }).catch(() => {
+      if (active) setError('Não foi possível gerar a imagem do QR de check-in.');
+    });
+    return () => {
+      active = false;
+    };
+  }, [config?.url]);
+
+  const update = async (changes: { enabled?: boolean; rotate?: boolean }) => {
+    setSaving(true);
+    setError(null);
+    try {
+      const response = await fetch('/api/barbershops/check-in-qr', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(changes),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload || typeof payload.url !== 'string') {
+        throw new Error(payload?.error || 'Não foi possível guardar o QR de check-in.');
+      }
+      setConfig({
+        enabled: payload.enabled === true,
+        url: payload.url,
+        token: payload.token,
+      });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Não foi possível guardar o QR de check-in.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Check-in presencial por QR Code</CardTitle>
+        <CardDescription>
+          Os clientes podem entrar na fila ao chegar à barbearia, sem criar conta nem fazer uma marcação online.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-6 md:grid-cols-[220px_1fr]">
+        <div className="flex min-h-[220px] items-center justify-center rounded-2xl bg-white p-4">
+          {loading ? (
+            <Skeleton className="size-44" />
+          ) : png ? (
+            <img src={png} alt="QR Code para check-in presencial" className="aspect-square w-full max-w-48" />
+          ) : (
+            <div className="text-center text-xs text-zinc-500">QR indisponível</div>
+          )}
+        </div>
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-medium text-zinc-200">Estado do check-in</span>
+            <span className={config?.enabled
+              ? 'rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-xs text-emerald-300'
+              : 'rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-zinc-400'}>
+              {config?.enabled ? 'Ativo' : 'Pausado'}
+            </span>
+          </div>
+          <p className="text-sm leading-6 text-zinc-400">
+            Imprime este código e coloca-o na receção. A fila fica disponível na agenda da equipa.
+          </p>
+          {config?.url && (
+            <div className="flex min-w-0 gap-2">
+              <Input value={config.url} readOnly aria-label="Link público de check-in" />
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={() => void navigator.clipboard.writeText(config.url).then(() => toast.success('Link copiado.')).catch(() => toast.error('Não foi possível copiar o link.'))}
+                aria-label="Copiar link de check-in"
+              >
+                <Copy className="size-4" />
+              </Button>
+            </div>
+          )}
+          {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              disabled={loading || saving || !config}
+              onClick={() => void update({ enabled: !config?.enabled })}
+            >
+              {saving ? 'A guardar…' : config?.enabled ? 'Pausar check-in' : 'Ativar check-in'}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={loading || saving || !config}
+              onClick={() => {
+                if (window.confirm('Ao gerar um novo QR, o código antigo deixa de funcionar. Queres continuar?')) {
+                  void update({ rotate: true });
+                }
+              }}
+            >
+              <RefreshCw className="size-4" />
+              Gerar novo QR
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!png || !config}
+              onClick={() => download(png, 'check-in-presencial.png')}
+            >
+              <Download className="size-4" />
+              Descarregar QR
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function QrCodePage() {
   const { t } = useLanguage();
   const defaultText = t('qrCodePage.defaultText');
@@ -413,6 +578,7 @@ export default function QrCodePage() {
                 </CardDescription>
               </CardHeader>
             </Card>
+            <WalkInCheckInQrCard />
           </>
         )}
       </div>
