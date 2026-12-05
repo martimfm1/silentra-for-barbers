@@ -106,7 +106,7 @@ async function POST__unobserved(request: Request, context: RouteContext) {
       ? payload.value.professionalId
       : null;
   const customerName = normalizeText(payload.value.customerName, 120);
-  const customerPhone = normalizeText(payload.value.customerPhone, 30);
+  const customerPhone = normalizeText(payload.value.customerPhone, 30)?.replace(/\\D/g, '') ?? null;
   const customerEmail = normalizeText(payload.value.customerEmail, 254)?.toLowerCase() ?? null;
 
   if (
