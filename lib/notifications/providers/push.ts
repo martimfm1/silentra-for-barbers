@@ -49,7 +49,7 @@ function getVapidConfig() {
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim();
   const privateKey = process.env.VAPID_PRIVATE_KEY?.trim();
   const subject =
-    process.env.VAPID_SUBJECT?.trim() || 'mailto:contact.silentra@gmail.com';
+    process.env.VAPID_SUBJECT?.trim() || 'mailto:support@silentra.me';
   if (!publicKey || !privateKey || !isPushEnabled()) return null;
   const publicBytes = decodeBase64Url(publicKey);
   const privateBytes = decodeBase64Url(privateKey);

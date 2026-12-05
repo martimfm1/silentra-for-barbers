@@ -59,7 +59,7 @@ export default function BillingPolicyPage() {
         },
       ]}
       supportLabel={{ pt: 'Suporte de faturação', en: 'Billing support' }}
-      supportValue="contact.silentra@gmail.com"
+      supportValue="support@silentra.me"
       backLabel={{ pt: 'Voltar ao centro legal', en: 'Back to legal centre' }}
     />
   );

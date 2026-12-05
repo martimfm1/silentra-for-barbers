@@ -65,7 +65,7 @@ export default function DataProcessingPage() {
         pt: 'Pedidos DPA e privacidade',
         en: 'DPA and privacy requests',
       }}
-      supportValue="contact.silentra@gmail.com"
+      supportValue="support@silentra.me"
       backLabel={{ pt: 'Voltar ao centro legal', en: 'Back to legal centre' }}
     />
   );

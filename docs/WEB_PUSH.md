@@ -21,7 +21,7 @@ Add the output to Vercel for Production (and Preview if push should be tested th
 
 - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` — public key; safe to expose to the browser.
 - `VAPID_PRIVATE_KEY` — private key; secret, server-side only.
-- `VAPID_SUBJECT` — contact URI, normally `mailto:contact.silentra@gmail.com`.
+- `VAPID_SUBJECT` — contact URI, normally `mailto:support@silentra.me`.
 
 Redeploy after adding the variables. Do not rotate the key pair after users have subscribed unless you plan to ask them to subscribe again.
 

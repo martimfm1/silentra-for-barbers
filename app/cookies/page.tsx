@@ -61,7 +61,7 @@ export default function CookiePolicyPage() {
         },
       ]}
       supportLabel={{ pt: 'Contacto de privacidade', en: 'Privacy contact' }}
-      supportValue="contact.silentra@gmail.com"
+      supportValue="support@silentra.me"
       backLabel={{ pt: 'Voltar ao centro legal', en: 'Back to legal centre' }}
     />
   );

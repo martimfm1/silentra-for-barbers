@@ -8,7 +8,7 @@ const privateKey = ecdh.getPrivateKey('base64url');
 console.log('Add these values to your Vercel environment variables:');
 console.log(`NEXT_PUBLIC_VAPID_PUBLIC_KEY=${publicKey}`);
 console.log(`VAPID_PRIVATE_KEY=${privateKey}`);
-console.log('VAPID_SUBJECT=mailto:contact.silentra@gmail.com');
+console.log('VAPID_SUBJECT=mailto:support@silentra.me');
 console.log('');
 console.log(
   'Keep VAPID_PRIVATE_KEY secret. Generate one pair and reuse it across deployments.',

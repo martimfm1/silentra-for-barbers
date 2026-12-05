@@ -196,10 +196,10 @@ export function LegalCentrePage() {
             </p>
           </div>
           <a
-            href="mailto:contact.silentra@gmail.com"
+            href="mailto:support@silentra.me"
             className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] px-4 text-sm font-medium text-white hover:bg-white/[0.1]"
           >
-            contact.silentra@gmail.com
+            support@silentra.me
           </a>
         </section>
       </div>

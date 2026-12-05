@@ -137,7 +137,7 @@ assert.match(landingSettings, /showTeam/);
 assert.match(landingSettings, /showReviews/);
 assert.match(landingSettings, /showAmenities/);
 assert.match(landingSettings, /heroAlignment/);
-assert.match(landingSettings, /mailto:contact\.silentra@gmail\.com/);
+assert.match(landingSettings, /mailto:support@silentra\.me/);
 assert.match(settingsPage, /EnterpriseLandingPageSettingsCard/);
 assert.match(settingsPage, /plan === 'enterprise' \?/);
 assert.match(settingsPage, /enterpriseLandingDirty/);
