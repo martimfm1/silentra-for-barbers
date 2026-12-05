@@ -1368,5 +1368,7 @@ export const en = {
       'The page you are looking for is off the schedule. Head back to Silentra or find your next barbershop.',
     backHome: 'Back to Silentra',
     explore: 'Explore barbershops',
+    sceneNote: 'Off the map, never off style.',
+    sceneTag: 'Made for your craft.',
   },
 } as const;
