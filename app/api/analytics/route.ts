@@ -276,7 +276,7 @@ async function GET__unobserved(request: Request) {
         .reduce(
           (sum, row) =>
             sum +
-            Number(row.service?.price ?? 0) +
+            Number(row.service_price ?? row.service?.price ?? 0) +
             Number(row.value_products ?? 0),
           0,
         ),
