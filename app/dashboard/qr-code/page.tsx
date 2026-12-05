@@ -29,7 +29,6 @@ function WalkInCheckInQrCard() {
   const [config, setConfig] = useState<{
     enabled: boolean;
     url: string;
-    token: string;
   } | null>(null);
   const [png, setPng] = useState('');
   const [loading, setLoading] = useState(true);
@@ -50,7 +49,6 @@ function WalkInCheckInQrCard() {
       setConfig({
         enabled: payload.enabled === true,
         url: payload.url,
-        token: payload.token,
       });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Não foi possível carregar o QR de check-in.');
@@ -99,7 +97,6 @@ function WalkInCheckInQrCard() {
       setConfig({
         enabled: payload.enabled === true,
         url: payload.url,
-        token: payload.token,
       });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Não foi possível guardar o QR de check-in.');
