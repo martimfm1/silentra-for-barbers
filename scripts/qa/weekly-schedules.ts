@@ -198,6 +198,10 @@ assert.deepEqual(getLisbonDayRange('2026-10-25'), {
   start: '2026-10-24T23:00:00.000Z',
   end: '2026-10-26T00:00:00.000Z',
 });
+assert.deepEqual(getLisbonDayRange('2026-07-15'), {
+  start: '2026-07-14T23:00:00.000Z',
+  end: '2026-07-15T23:00:00.000Z',
+  }, 'Summer availability queries must include the first Lisbon hour and exclude the next day');
 assert.deepEqual(
   getLisbonDateTimeParts('2026-07-15T13:00:00.000Z'),
   { date: '2026-07-15', minutes: 14 * 60 },
@@ -463,6 +467,11 @@ const publicBookingProfessional = readFileSync('app/api/bookings/route.ts', 'utf
 const manualBookingAvailability = readFileSync(
   'app/api/barbershops/[barbershopId]/booking-availability/route.ts',
   'utf8',
+);
+assert.ok(
+  manualBookingAvailability.includes(".gte('date_hour', getLisbonDayRange(fromDate).start)") &&
+    manualBookingAvailability.includes(".lt('date_hour', getLisbonDayRange(lastDate).end)"),
+  'Manual availability must query appointment timestamps using Lisbon day boundaries, including DST.',
 );
 const completedAppointmentApi = readFileSync('app/api/appointments/register-completed/route.ts', 'utf8');
 const customerBookingData = readFileSync('app/api/shops/[id]/booking-data/route.ts', 'utf8');
