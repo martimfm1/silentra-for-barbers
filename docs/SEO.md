@@ -4,9 +4,10 @@
 
 - Metadata de base em português de Portugal, títulos e descrições comerciais e pré-visualização Open Graph/Twitter.
 - Canonical definido por página, sem herdar a homepage como canonical para rotas sem metadados próprios.
-- Landing page de intenção comercial em `/software-gestao-barbearia`, com conteúdo útil, ligações para registo e planos e FAQs visíveis.
+- Landing pages de intenção comercial em `/software-gestao-barbearia`, `/agenda-online-barbearia` e `/marcacoes-online-barbearia`, com conteúdo distinto em PT-PT/EN, ligações internas, CTAs medidos, FAQs visíveis e metadados próprios.
+- Ligações contextuais entre as páginas de intenção comercial e acesso às páginas de agenda/marcações a partir do footer global.
 - Dados estruturados Schema.org para a aplicação, a página, breadcrumbs e perguntas frequentes. Não são declaradas avaliações, números de clientes ou prémios inventados.
-- Sitemap com a landing page comercial e landing pages Enterprise activas, quando a base de dados está disponível.
+- Sitemap XML com homepage, páginas comerciais de intenção de pesquisa, planos, páginas legais necessárias e landing pages/perfis públicos publicados; exclui conteúdo privado.
 - Robots.txt com sitemap e sem bloquear páginas em que os motores de pesquisa precisam de ler as diretivas `noindex`.
 - Eventos de clique CTA enviados para o dataLayer do Google Tag Manager como `silentra_cta_click`, incluindo identificador, localização e destino sem dados pessoais.
 - Evento GA4 recomendado `sign_up` quando o backend confirma criação de conta; evento personalizado `silentra_subscription_activated` apenas depois de a página de sucesso confirmar uma subscrição `active`/`trialing` via API. A ativação não significa necessariamente pagamento liquidado.
@@ -15,7 +16,7 @@
 ## Ativação obrigatória após o merge/deploy
 
 1. **Google Search Console:** adiciona a propriedade de domínio `silentra.me` por DNS (recomendado) ou a propriedade URL-prefix `https://barbers.silentra.me/`. No caso do método HTML tag, define `GOOGLE_SITE_VERIFICATION` nas variáveis de ambiente de produção com o token de verificação fornecido pelo Google. Não coloques o token no repositório.
-2. **Sitemap:** submete `https://barbers.silentra.me/sitemap.xml` no Search Console e inspeciona a homepage, `/software-gestao-barbearia`, `/plans` e uma landing page Enterprise activa. Solicita indexação quando a versão publicada já estiver acessível.
+2. **Sitemap:** submete `https://barbers.silentra.me/sitemap.xml` no Search Console e inspeciona a homepage, `/software-gestao-barbearia`, `/agenda-online-barbearia`, `/marcacoes-online-barbearia` e `/plans`. Solicita indexação quando a versão publicada já estiver acessível.
 3. **Dados reais:** verifica os relatórios de páginas indexadas, consultas, CTR e posição. Corrige erros de cobertura, canonicals ou dados estruturados que o Search Console reportar.
 4. **GTM:** cria triggers de _Custom Event_ para `silentra_cta_click`, `sign_up` e `silentra_subscription_activated`; cria as tags GA4 correspondentes e envia apenas os parâmetros documentados no código. Testa em Preview/DebugView antes de publicar o container.
 5. **Conversões reais:** marca `sign_up` como evento-chave se quiseres medir criação de conta. Marca `silentra_subscription_activated` à parte para medir planos ativos/trialing, mas não o interpretes como receita. Para primeira cobrança paga, configura um evento separado a partir de confirmação fiável de pagamento no servidor/Stripe, com deduplicação e sem dados pessoais.

@@ -10,6 +10,8 @@ Use the public website as the canonical source for current product capabilities,
 
 - [Homepage](https://barbers.silentra.me/): Product identity and main public information.
 - [Product overview](https://barbers.silentra.me/software-gestao-barbearia): How the software helps a barbershop manage bookings, services, staff, customers and growth.
+- [Online booking calendar](https://barbers.silentra.me/agenda-online-barbearia): How barbershops can publish an online calendar, organise staff availability and receive booking requests.
+- [Online appointments](https://barbers.silentra.me/marcacoes-online-barbearia): How the booking page connects customer appointment requests with the barbershop dashboard.
 - [Plans and pricing](https://barbers.silentra.me/plans): Current Free, Pro and Enterprise plan details, eligibility, limits and commercial terms.
 - [Public barbershop directory](https://barbers.silentra.me/barbershops): Discover barbershops that have chosen to publish a public directory profile.
 - [Service status](https://barbers.silentra.me/status): Public availability information for the platform's monitored services.

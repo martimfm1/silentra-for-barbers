@@ -45,6 +45,18 @@ export function FooterSection() {
                   : 'Barbershop management software'}
               </Link>
               <Link
+                href="/agenda-online-barbearia"
+                className="transition-colors hover:text-zinc-50"
+              >
+                {pt ? 'Agenda online para barbearias' : 'Online booking calendar'}
+              </Link>
+              <Link
+                href="/marcacoes-online-barbearia"
+                className="transition-colors hover:text-zinc-50"
+              >
+                {pt ? 'Marcações online para barbearias' : 'Online booking system'}
+              </Link>
+              <Link
                 href="/barbershops"
                 className="transition-colors hover:text-zinc-50"
               >
