@@ -106,7 +106,7 @@ async function POST__unobserved(request: Request, context: RouteContext) {
       ? payload.value.professionalId
       : null;
   const customerName = normalizeText(payload.value.customerName, 120);
-  const customerPhone = normalizeText(payload.value.customerPhone, 30)?.replace(/\\D/g, '') ?? null;
+  const customerPhone = normalizeText(payload.value.customerPhone, 30)?.replace(/\D/g, '') ?? null;
   const customerEmail = normalizeText(payload.value.customerEmail, 254)?.toLowerCase() ?? null;
 
   if (
@@ -115,8 +115,8 @@ async function POST__unobserved(request: Request, context: RouteContext) {
     !customerName ||
     customerName.length < 2 ||
     !customerPhone ||
-    customerPhone.replace(/\\D/g, '').length < 7 ||
-    (customerEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(customerEmail))
+    customerPhone.replace(/\D/g, '').length < 7 ||
+    (customerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail))
   ) {
     return NextResponse.json(
       { error: 'Confirma o serviço e preenche o nome e o telefone corretamente.' },
