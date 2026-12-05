@@ -426,10 +426,7 @@ export function LocalizedHomepage() {
           ))}
         </div>
       </section>
-      <section
-        className=""
-        id="howitworks"
-      >
+      <section id="howitworks">
         <div className="mx-auto grid max-w-7xl md:grid-cols-2">
           <div className="border-b border-white/8 p-6 sm:p-8 lg:p-10 md:border-r">
             <div className="flex items-center gap-3">
