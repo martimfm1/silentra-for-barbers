@@ -34,6 +34,7 @@ import {
 import { StatusBadge } from '@/app/state/_components/shared/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { AppointmentCompletionDialog } from './appointment-completion-dialog';
+import { CompletedAppointmentProducts } from './completed-appointment-products';
 import type { Appointment, Professional, Service } from '@/types';
 
 type AppointmentActivity = {
@@ -52,6 +53,7 @@ function activityLabel(action: string, isEnglish: boolean): string {
     'appointment.rescheduled': ['Marcação atualizada', 'Booking updated'],
     'appointment.cancelled': ['Marcação cancelada', 'Booking cancelled'],
     'appointment.completed': ['Atendimento concluído', 'Appointment completed'],
+    'appointment.corrected': ['Dados do atendimento corrigidos', 'Appointment details corrected'],
     professional_appointment_reschedule: ['Marcação atualizada pelo barbeiro', 'Booking updated by barber'],
     customer_portal_reschedule: ['Marcação atualizada pelo cliente', 'Booking updated by customer'],
     customer_portal_cancel: ['Marcação cancelada pelo cliente', 'Booking cancelled by customer'],
@@ -130,6 +132,15 @@ function activityDetail(event: AppointmentActivity, isEnglish: boolean): string 
         : `Barbeiro: ${event.metadata.previousProfessionalName} → ${event.metadata.professionalName}`,
     );
   }
+  if (event.metadata.productsUpdated === true) {
+    const count = Number(event.metadata.productsCount ?? 0);
+    const total = Number(event.metadata.productsTotal ?? 0);
+    changes.push(
+      isEnglish
+        ? `${count} products · ${total.toFixed(2)} €`
+        : `${count} produtos · ${total.toFixed(2)} €`,
+    );
+  }
   if (typeof from === 'string' && typeof to === 'string') {
     const format = (value: string) =>
       new Date(value).toLocaleString(isEnglish ? 'en-GB' : 'pt-PT', {
@@ -176,6 +187,7 @@ type Props = {
   addCompletedAppointmentClient: (appointmentId: string) => void | Promise<void>;
   addingClientAppointmentId: string | null;
   locale?: string;
+  onRefreshData?: () => Promise<void>;
 };
 
 function DetailItem({
@@ -340,6 +352,7 @@ export function AppointmentDetailDialog({
   addCompletedAppointmentClient,
   addingClientAppointmentId,
   locale = 'pt',
+  onRefreshData,
 }: Props) {
   const [isEditingSchedule, setIsEditingSchedule] = useState(false);
   const [editDate, setEditDate] = useState('');
@@ -619,6 +632,7 @@ export function AppointmentDetailDialog({
   const isEnglish = locale === 'en';
   const canReschedule =
     appointment.status === 'pending' || appointment.status === 'scheduled';
+  const canEditSchedule = canReschedule || appointment.status === 'completed';
   const canConfirmBooking = appointment.status === 'pending';
   const isMbwayPrepaymentReview =
     appointment.payment_method === 'mbway' &&
@@ -630,13 +644,17 @@ export function AppointmentDetailDialog({
   const originalTime = toLocalTimeInputValue(appointment.date_hour);
   const today = toLocalDateInputValue(new Date());
   const scheduleStatusHint =
-    appointment.status === 'scheduled'
+    appointment.status === 'completed'
       ? isEnglish
-        ? 'The booking stays confirmed. The customer receives the updated service, barber and appointment time.'
-        : 'A marcação mantém-se confirmada. O cliente recebe o serviço, barbeiro e horário atualizados.'
-      : isEnglish
-        ? 'The booking stays pending. The customer receives the updated details without an automatic confirmation.'
-        : 'A marcação mantém-se pendente. O cliente recebe os detalhes atualizados, sem confirmação automática.';
+        ? 'Correct the historical date, time, service or barber who performed the appointment. No customer reschedule notifications are sent.'
+        : 'Corrige a data, hora, serviço ou barbeiro que realizou o atendimento. Não são enviadas notificações de reagendamento ao cliente.'
+      : appointment.status === 'scheduled'
+        ? isEnglish
+          ? 'The booking stays confirmed. The customer receives the updated service, barber and appointment time.'
+          : 'A marcação mantém-se confirmada. O cliente recebe o serviço, barbeiro e horário atualizados.'
+        : isEnglish
+          ? 'The booking stays pending. The customer receives the updated details without an automatic confirmation.'
+          : 'A marcação mantém-se pendente. O cliente recebe os detalhes atualizados, sem confirmação automática.';
   const dateLabel = date.toLocaleDateString('pt-PT', { dateStyle: 'full' });
   const timeLabel = date.toLocaleTimeString('pt-PT', {
     hour: '2-digit',
@@ -645,7 +663,7 @@ export function AppointmentDetailDialog({
 
   const handleScheduleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!canReschedule || !editDate || !editTime) return;
+    if (!canEditSchedule || !editDate || !editTime) return;
     setIsSavingSchedule(true);
     try {
       const completed = await onReschedule(
@@ -932,9 +950,13 @@ export function AppointmentDetailDialog({
                   </div>
                 </Section>
               ) : null}
-              {canReschedule ? (
+              {canEditSchedule ? (
                 <Section
-                  title={isEnglish ? 'Change booking' : 'Alterar marcação'}
+                  title={
+                    appointment.status === 'completed'
+                      ? isEnglish ? 'Correct appointment' : 'Corrigir atendimento'
+                      : isEnglish ? 'Change booking' : 'Alterar marcação'
+                  }
                 >
                   <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
                     {!isEditingSchedule ? (
@@ -959,9 +981,9 @@ export function AppointmentDetailDialog({
                             className="mr-2 size-4"
                             aria-hidden="true"
                           />
-                          {isEnglish
-                            ? 'Change booking details'
-                            : 'Alterar dados da marcação'}
+                          {appointment.status === 'completed'
+                            ? isEnglish ? 'Correct completed appointment' : 'Corrigir atendimento concluído'
+                            : isEnglish ? 'Change booking details' : 'Alterar dados da marcação'}
                         </Button>
                       </div>
                     ) : (
@@ -970,9 +992,13 @@ export function AppointmentDetailDialog({
                         className="space-y-4"
                       >
                         <p className="text-xs leading-5 text-zinc-400">
-                          {isEnglish
-                            ? 'Change the service, barber or time. The new duration and availability are checked before saving.'
-                            : 'Altera o serviço, barbeiro ou horário. A nova duração e disponibilidade são validadas antes de guardar.'}
+                          {appointment.status === 'completed'
+                            ? isEnglish
+                              ? 'Correct the actual service, barber, date and time for this completed appointment. Historical corrections do not change the appointment status.'
+                              : 'Corrige o serviço, barbeiro, data e hora reais deste atendimento concluído. A correção mantém o estado de concluído.'
+                            : isEnglish
+                              ? 'Change the service, barber or time. The new duration and availability are checked before saving.'
+                              : 'Altera o serviço, barbeiro ou horário. A nova duração e disponibilidade são validadas antes de guardar.'}
                         </p>
                         <div className="grid gap-3 sm:grid-cols-2">
                           <div className="min-w-0 space-y-1.5">
@@ -1036,7 +1062,7 @@ export function AppointmentDetailDialog({
                               id={`reschedule-date-${appointment.id}`}
                               type="date"
                               required
-                              min={today}
+                              min={appointment.status === 'completed' ? undefined : today}
                               value={editDate}
                               onChange={(event) =>
                                 setEditDate(event.target.value)
@@ -1571,6 +1597,13 @@ export function AppointmentDetailDialog({
               ) : null}
             </div>
             <div className="min-w-0 md:sticky md:top-0">
+              {appointment.status === 'completed' ? (
+                <CompletedAppointmentProducts
+                  appointment={appointment}
+                  locale={locale}
+                  onSaved={onRefreshData}
+                />
+              ) : null}
               <PaymentSummary
                 appointment={appointment}
                 servicePrice={servicePrice}
