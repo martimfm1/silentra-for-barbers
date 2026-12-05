@@ -786,7 +786,12 @@ export default function SettingsPageOrganized() {
                       ? t('settingsPage.saveChanges')
                       : t('settingsPage.allSaved')
                 }
-                className="min-h-10 w-10 shrink-0 rounded-xl bg-white px-0 text-zinc-950 hover:bg-zinc-100 sm:w-auto sm:px-4"
+                className={cn(
+                  'min-h-11 w-11 shrink-0 rounded-xl px-0 font-semibold transition-all focus-visible:border-emerald-200/70 focus-visible:ring-emerald-300/25 sm:w-auto sm:px-4',
+                  dirty
+                    ? 'border border-emerald-200/70 bg-emerald-300 text-zinc-950 shadow-[0_0_0_1px_rgba(110,231,183,0.22),0_10px_28px_rgba(16,185,129,0.20)] hover:-translate-y-0.5 hover:bg-emerald-200 hover:shadow-[0_12px_34px_rgba(16,185,129,0.30)]'
+                    : 'border border-white/10 bg-white/[0.04] text-zinc-400 shadow-none hover:border-white/15 hover:bg-white/[0.06]',
+                )}
               >
                 {saving ? (
                   <Spinner className="mr-0 size-4 sm:mr-2" />
