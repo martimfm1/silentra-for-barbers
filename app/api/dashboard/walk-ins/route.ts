@@ -38,7 +38,7 @@ function hasAgendaGrant(value: unknown): boolean {
 }
 
 async function agendaPermissionError(tenant: AuthorizedTenant) {
-  if (tenant.role === 'owner') return null;
+  if (tenant.role === 'owner' || tenant.role === 'admin') return null;
 
   const { data: grant, error: grantError } = await tenant.admin
     .from('barbershop_member_permissions')
