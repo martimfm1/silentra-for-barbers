@@ -14,6 +14,7 @@ type CheckInData = {
 type CheckInResult = {
   reference: string;
   position: number;
+  estimatedWaitMinutes: number | null;
 };
 
 function localizeError(message: string, isEnglish: boolean) {
@@ -97,7 +98,11 @@ export default function WalkInCheckInPage({
       if (!response.ok || !payload?.success) {
         throw new Error(localizeError(payload?.error || 'Não foi possível concluir o check-in. Tenta novamente.', isEnglish));
       }
-      setResult({ reference: payload.reference, position: payload.position });
+      setResult({
+        reference: payload.reference,
+        position: payload.position,
+        estimatedWaitMinutes: typeof payload.estimatedWaitMinutes === 'number' ? payload.estimatedWaitMinutes : null,
+      });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : (isEnglish ? 'Could not complete check-in.' : 'Não foi possível concluir o check-in.'));
     } finally {
@@ -130,6 +135,12 @@ export default function WalkInCheckInPage({
                 <Clock3 className="size-4" aria-hidden="true" />
                 <span>{isEnglish ? 'Current position: ' : 'Posição atual: '}{result.position}</span>
               </div>
+              {result.estimatedWaitMinutes !== null && (
+                <p className="mt-3 text-sm text-zinc-300">
+                  {isEnglish ? 'Estimated wait: ' : 'Espera estimada: '}
+                  <span className="font-semibold text-emerald-300">{result.estimatedWaitMinutes} min</span>
+                </p>
+              )}
             </div>
             <p className="text-sm leading-6 text-zinc-400">
               {isEnglish ? 'You are in the queue. The team will call you when it is your turn. No account is needed.' : 'Já estás na fila. A equipa chama-te quando chegar a tua vez. Não precisas de criar conta.'}
