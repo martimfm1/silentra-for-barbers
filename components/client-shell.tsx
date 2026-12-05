@@ -71,7 +71,8 @@ function PostHogUserIdentification() {
 
 export function ClientShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const showCookieConsent = !isDashboardRoute(pathname);
+  // Keep the landing page visually clean; consent is presented on the deeper public pages.
+  const showCookieConsent = !isDashboardRoute(pathname) && pathname !== '/';
 
   return (
     <HapticsProvider>
