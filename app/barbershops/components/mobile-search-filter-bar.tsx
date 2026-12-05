@@ -219,10 +219,10 @@ export function MobileSearchFilterBar({
                     <Star className="size-3 shrink-0 fill-amber-400 text-amber-400" />
                   ) : null}
                   {pill === 'All'
-                    ? 'Todas'
+                    ? t('directory.all')
                     : pill === 'Near Me'
-                      ? 'Perto'
-                      : 'Top'}
+                      ? t('directory.nearMe')
+                      : t('directory.topRated')}
                 </span>
               </button>
             ))}
@@ -231,7 +231,7 @@ export function MobileSearchFilterBar({
             className="text-[10px] font-medium text-zinc-500"
             htmlFor="mobile-marketplace-date"
           >
-            Data personalizada
+            {t('directory.day')}
           </label>
           <input
             id="mobile-marketplace-date"
