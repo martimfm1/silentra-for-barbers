@@ -100,30 +100,30 @@ const content = {
         'Acompanha a atividade e os indicadores disponíveis para perceber como está a evoluir a barbearia.',
       ],
     ],
-    workflowEyebrow: 'Como funciona',
-    workflowTitle: 'Começa de forma simples.',
+    workflowEyebrow: 'Vantagens da Silentra',
+    workflowTitle: 'Mais controlo em cada etapa da operação.',
     workflow: [
       [
-        '1. Cria o espaço',
-        'Regista a barbearia e configura os serviços, horários e informação pública.',
+        'Marcações sem fricção',
+        'Os clientes escolhem serviço e horário online, sem conta nem comissão por reserva.',
       ],
       [
-        '2. Partilha o link',
-        'Coloca a página de marcações na bio, no perfil social, no site ou num QR code.',
+        'Relações duradouras',
+        'Histórico, pontos, recompensas e aniversários ajudam a transformar visitas em clientes regulares.',
       ],
       [
-        '3. Gere num painel',
-        'Acompanha marcações e operação sem depender de conversas dispersas.',
+        'Controlo operacional',
+        'Agenda, equipa, clientes e métricas reunidos numa única plataforma.',
       ],
     ],
     whyTitle: 'Uma experiência mais simples para quem marca.',
     whyText:
-      'Um processo de reserva com menos passos facilita a decisão do cliente. A pessoa consulta a informação e avança pelo browser, enquanto tu manténs a agenda e os serviços organizados.',
+      'A Silentra acompanha toda a jornada do cliente — da primeira reserva à próxima visita — e mantém a agenda, a equipa e os indicadores do negócio alinhados.',
     benefits: [
-      'O cliente pode reservar sem criar conta.',
-      'A página pública ajuda a partilhar os serviços e a informação da barbearia.',
-      'A gestão diária fica centralizada num painel.',
-      'Podes começar no Free e comparar planos quando precisares de mais funcionalidades.',
+      'Reservas online sem conta para os clientes.',
+      'Sem comissões por marcação.',
+      'Histórico de clientes, pontos e recompensas para incentivar o regresso.',
+      'Planos que acompanham a dimensão e as necessidades da barbearia.',
     ],
     faqTitle: 'Perguntas frequentes',
     faqs: [
@@ -137,7 +137,7 @@ const content = {
       ],
       [
         'Posso começar sem pagar?',
-        'Sim. A Silentra disponibiliza um plano Free. Consulta a página de planos para ver as funcionalidades e condições atuais de cada opção.',
+        'Sim. O plano Free permite receber marcações ilimitadas, sem cartão e sem comissão por reserva.',
       ],
       [
         'Posso gerir uma equipa?',
@@ -150,7 +150,7 @@ const content = {
     ],
     closingTitle: 'A tua próxima marcação pode começar aqui.',
     closingText:
-      'Cria o espaço da tua barbearia, configura os serviços e dá aos clientes uma forma simples de reservar online.',
+      'Recebe marcações online, organiza a equipa e mantém a relação com os clientes numa só plataforma.'
     closingCta: 'Criar barbearia grátis',
   },
   en: {
@@ -195,30 +195,30 @@ const content = {
         'Track activity and the available metrics to understand how your barbershop is performing.',
       ],
     ],
-    workflowEyebrow: 'How it works',
-    workflowTitle: 'Get started without the complexity.',
+    workflowEyebrow: 'Why Silentra',
+    workflowTitle: 'More control across every part of your operation.',
     workflow: [
       [
-        '1. Create your space',
-        'Register your barbershop and configure services, opening hours and public information.',
+        'Effortless online bookings',
+        'Customers choose a service and time online, without an account or booking commission.',
       ],
       [
-        '2. Share your link',
-        'Put the booking page in your bio, social profile, website or QR code.',
+        'Stronger customer relationships',
+        'Customer history, points, rewards and birthday automations encourage repeat visits.',
       ],
       [
-        '3. Manage from one dashboard',
-        'Track bookings and daily operations without relying on scattered conversations.',
+        'Operational control',
+        'Schedules, staff, customers and business metrics in one platform.',
       ],
     ],
     whyTitle: 'A simpler booking experience for customers.',
     whyText:
-      'A booking flow with fewer steps makes it easier for customers to decide. They can check the information and continue in their browser while you keep the schedule and services organised.',
+      'Silentra supports the full customer journey — from the first booking to the next visit — while keeping schedules, staff and business performance aligned.',
     benefits: [
-      'Customers can book without creating an account.',
-      'A public page makes your services and information easier to share.',
-      'Daily management is centralised in one dashboard.',
-      'Start on Free and compare plans when you need more features.',
+      'Online bookings without a customer account.',
+      'No commission on bookings.',
+      'Customer history, points and rewards that encourage repeat visits.',
+      'Plans that grow with your barbershop and its team.',
     ],
     faqTitle: 'Frequently asked questions',
     faqs: [
@@ -232,7 +232,7 @@ const content = {
       ],
       [
         'Can I start without paying?',
-        'Yes. Silentra offers a Free plan. Visit the plans page to compare the current features and terms for each option.',
+        'Yes. The Free plan includes unlimited bookings, requires no card and has no booking commission.',
       ],
       [
         'Can I manage a team?',
@@ -245,7 +245,7 @@ const content = {
     ],
     closingTitle: 'Your next booking can start here.',
     closingText:
-      'Create your barbershop space, configure your services and give customers a simple way to book online.',
+      'Receive online bookings, organise your team and build lasting customer relationships in one platform.'
     closingCta: 'Create a free barbershop',
   },
 } as const;
