@@ -32,12 +32,14 @@ function response(token: string, enabled: boolean) {
   );
 }
 
-async function ensureQrRecord(tenant: {
-  admin: Awaited<ReturnType<typeof requireTenantAuthorization>> extends infer T
-    ? T extends { ok: true; admin: infer A } ? A : never
-    : never;
-  barbershopId: string;
-}) {
+type AuthorizedTenant = Extract<
+  Awaited<ReturnType<typeof requireTenantAuthorization>>,
+  { ok: true }
+>;
+
+async function ensureQrRecord(
+  tenant: Pick<AuthorizedTenant, 'admin' | 'barbershopId'>,
+) {
   const { data: current, error } = await tenant.admin
     .from('barbershop_checkin_qr')
     .select('token, enabled')
