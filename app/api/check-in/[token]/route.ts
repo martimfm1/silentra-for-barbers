@@ -217,46 +217,56 @@ async function POST__unobserved(request: Request, context: RouteContext) {
     return NextResponse.json({ error: 'Não foi possível concluir o check-in. Tenta novamente.' }, { status: 503 });
   }
 
-  const { count } = await resolved.admin
-    .from('walk_in_queue')
-    .select('id', { count: 'exact', head: true })
-    .eq('barbershop_id', resolved.barbershop.id)
-    .in('status', ['waiting', 'called'])
-    .lte('checked_in_at', entry.checked_in_at);
-
-  const [{ data: activeEntries, error: queueError }, { data: qrConfig, error: qrConfigError }] =
-    await Promise.all([
-      resolved.admin
-        .from('walk_in_queue')
-        .select('id, professional_id, status, started_at, services(duration)')
-        .eq('barbershop_id', resolved.barbershop.id)
-        .in('status', ['waiting', 'called', 'in_service'])
-        .order('checked_in_at', { ascending: true })
-        .limit(100),
-      resolved.admin
-        .from('barbershop_checkin_qr')
-        .select('wait_time_adjustment_minutes')
-        .eq('barbershop_id', resolved.barbershop.id)
-        .maybeSingle(),
-    ]);
-
+  let position = 1;
   let estimatedWaitMinutes: number | null = null;
-  if (!queueError && !qrConfigError && activeEntries) {
-    const currentIndex = activeEntries.findIndex((item) => item.id === entry.id);
-    if (currentIndex >= 0) {
-      estimatedWaitMinutes = estimateWaitMinutes(
-        activeEntries as WaitEstimateEntry[],
-        currentIndex,
-        qrConfig?.wait_time_adjustment_minutes ?? 0,
-      );
+  try {
+    const { count } = await resolved.admin
+      .from('walk_in_queue')
+      .select('id', { count: 'exact', head: true })
+      .eq('barbershop_id', resolved.barbershop.id)
+      .in('status', ['waiting', 'called'])
+      .lte('checked_in_at', entry.checked_in_at);
+    position = Math.max(1, count ?? 1);
+  } catch {
+    // The check-in is already persisted; never turn a successful insert into a failed response.
+  }
+
+  try {
+    const [{ data: activeEntries, error: queueError }, { data: qrConfig, error: qrConfigError }] =
+      await Promise.all([
+        resolved.admin
+          .from('walk_in_queue')
+          .select('id, professional_id, status, started_at, services(duration)')
+          .eq('barbershop_id', resolved.barbershop.id)
+          .in('status', ['waiting', 'called', 'in_service'])
+          .order('checked_in_at', { ascending: true })
+          .limit(100),
+        resolved.admin
+          .from('barbershop_checkin_qr')
+          .select('wait_time_adjustment_minutes')
+          .eq('barbershop_id', resolved.barbershop.id)
+          .maybeSingle(),
+      ]);
+
+    if (!queueError && !qrConfigError && activeEntries) {
+      const currentIndex = activeEntries.findIndex((item) => item.id === entry.id);
+      if (currentIndex >= 0) {
+        estimatedWaitMinutes = estimateWaitMinutes(
+          activeEntries as WaitEstimateEntry[],
+          currentIndex,
+          qrConfig?.wait_time_adjustment_minutes ?? 0,
+        );
+      }
     }
+  } catch {
+    // Estimates are optional. A transient lookup failure must not undo the customer's check-in.
   }
 
   return NextResponse.json(
     {
       success: true,
       reference: entry.id.slice(0, 8).toUpperCase(),
-      position: Math.max(1, count ?? 1),
+      position,
       estimatedWaitMinutes,
       checkedInAt: entry.checked_in_at,
     },
