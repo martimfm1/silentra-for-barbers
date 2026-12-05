@@ -3,6 +3,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { UUID_PATTERN } from '@/lib/validation';
+import { estimateWaitMinutes, type WaitEstimateEntry } from '@/lib/walk-ins/estimate-wait';
 
 const STAFF_ROLES = ['owner', 'admin', 'manager', 'barber', 'receptionist', 'staff'] as const;
 const ACTIVE_STATUSES = ['waiting', 'called', 'in_service'] as const;
@@ -66,49 +67,6 @@ async function agendaPermissionError(tenant: AuthorizedTenant) {
   return allowed ? null : jsonError('Sem permissão para gerir a fila da agenda.', 403);
 }
 
-function getServiceDuration(value: unknown): number | null {
-  const service = Array.isArray(value) ? value[0] : value;
-  if (!service || typeof service !== 'object') return null;
-  const duration = (service as { duration?: unknown }).duration;
-  return typeof duration === 'number' && Number.isFinite(duration) && duration > 0
-    ? duration
-    : null;
-}
-
-function estimateWaitMinutes(
-  entries: Array<{
-    professional_id: string | null;
-    status: QueueStatus;
-    started_at: string | null;
-    services: unknown;
-  }>,
-  index: number,
-  adjustment: number,
-): number | null {
-  const current = entries[index];
-  if (!current.professional_id || current.status === 'in_service') return null;
-
-  let total = 0;
-  for (const previous of entries.slice(0, index)) {
-    if (!previous.professional_id) return null;
-    if (previous.professional_id !== current.professional_id) continue;
-
-    const duration = getServiceDuration(previous.services);
-    if (duration === null) return null;
-
-    let remaining = duration;
-    if (previous.status === 'in_service') {
-      if (!previous.started_at) return null;
-      const startedAt = Date.parse(previous.started_at);
-      if (!Number.isFinite(startedAt)) return null;
-      remaining = Math.max(0, duration - Math.ceil((Date.now() - startedAt) / 60_000));
-    }
-    total += remaining;
-  }
-
-  return Math.max(0, Math.round(total + adjustment));
-}
-
 async function GET__unobserved(request: Request) {
   const tenant = await requireTenantAuthorization(request, STAFF_ROLES);
   if (!tenant.ok) {
@@ -146,12 +104,7 @@ async function GET__unobserved(request: Request) {
   const entries = queueEntries.map((entry, index) => ({
     ...entry,
     estimated_wait_minutes: estimateWaitMinutes(
-      queueEntries as Array<{
-        professional_id: string | null;
-        status: QueueStatus;
-        started_at: string | null;
-        services: unknown;
-      }>,
+      queueEntries as WaitEstimateEntry[],
       index,
       adjustment,
     ),
