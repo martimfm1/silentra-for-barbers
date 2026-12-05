@@ -13,6 +13,7 @@ const agenda = read('app/dashboard/agenda/page.tsx');
 
 assert.match(migration, /create table if not exists public\.barbershop_checkin_qr/i);
 assert.match(migration, /create table if not exists public\.walk_in_queue/i);
+assert.match(migration, /create unique index if not exists walk_in_queue_active_phone_uidx/i);
 assert.match(migration, /alter table public\.barbershop_checkin_qr enable row level security/i);
 assert.match(migration, /alter table public\.walk_in_queue enable row level security/i);
 assert.match(migration, /revoke all on table public\.barbershop_checkin_qr from public, anon, authenticated/i);
