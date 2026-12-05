@@ -90,10 +90,9 @@ function buildDays(locale: 'pt' | 'en', count = 42): BookingDayOption[] {
     });
     return {
       dateStr,
-      weekdayShort: date
-        .toLocaleDateString(dateLocale, { weekday: 'short' })
-        .replace('.', '')
-        .toUpperCase(),
+      weekdayShort: locale === 'pt'
+        ? ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][date.getDay()]
+        : date.toLocaleDateString(dateLocale, { weekday: 'short' }).replace('.', '').toUpperCase(),
       dayNumeric: date.getDate(),
       fullDateFormatted: (full.charAt(0).toUpperCase() + full.slice(1)).replace(/\s+de\s+/gi, ' '),
       isToday: index === 0,
