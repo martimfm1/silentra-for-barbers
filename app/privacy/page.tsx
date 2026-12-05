@@ -104,7 +104,7 @@ export default function PrivacyPage() {
         },
       ]}
       supportLabel={{ pt: 'Pedidos de privacidade', en: 'Privacy requests' }}
-      supportValue="contact.silentra@gmail.com"
+      supportValue="support@silentra.me"
       backLabel={{ pt: 'Voltar ao centro legal', en: 'Back to legal centre' }}
     />
   );
