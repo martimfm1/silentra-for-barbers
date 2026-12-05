@@ -68,7 +68,7 @@ const copy = {
     footer: 'Read the',
     policy: 'Cookie Policy',
     settingsSaved:
-      'Preferences take effect after the page reloads. You can change them from the Cookie Policy page.',
+      'Preferences are saved immediately. You can change them from the Cookie Policy page.',
   },
 } as const;
 
@@ -91,10 +91,7 @@ function persistConsent(choices: OptionalChoices) {
   };
   const secure = window.location.protocol === 'https:' ? '; Secure' : '';
   document.cookie = `${COOKIE_CONSENT_COOKIE}=${encodeURIComponent(JSON.stringify(consent))}; Max-Age=${COOKIE_CONSENT_MAX_AGE_SECONDS}; Path=/; SameSite=Lax${secure}`;
-
-  // A full navigation makes server-rendered third-party scripts follow the new
-  // server-validated preference, including when consent is withdrawn.
-  window.location.reload();
+  return consent;
 }
 
 export function CookieConsentManager() {
@@ -159,7 +156,11 @@ export function CookieConsentManager() {
     setPreferencesOpen(true);
   };
 
-  const saveChoices = (choices: OptionalChoices) => persistConsent(choices);
+  const saveChoices = (choices: OptionalChoices) => {
+    const consent = persistConsent(choices);
+    setSaved(consent);
+    setPreferencesOpen(false);
+  };
 
   return (
     <>
@@ -167,18 +168,18 @@ export function CookieConsentManager() {
         <aside
           aria-label={t.bannerTitle}
           aria-live="polite"
-          className="fixed inset-x-3 bottom-3 z-[120] mx-auto max-w-5xl rounded-2xl border border-white/15 bg-zinc-950/95 p-4 text-zinc-100 shadow-2xl shadow-black/50 backdrop-blur-2xl sm:inset-x-5 sm:bottom-5 sm:p-5"
+          className="fixed inset-x-2 bottom-2 z-[120] mx-auto max-w-3xl rounded-2xl border border-white/15 bg-zinc-950/95 p-3 text-zinc-100 shadow-2xl shadow-black/50 backdrop-blur-2xl sm:inset-x-5 sm:bottom-5 sm:p-4"
         >
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 rounded-xl border border-white/10 bg-white/[0.06] p-2 text-emerald-200">
-              <Cookie className="size-5" aria-hidden="true" />
+          <div className="flex items-start gap-2.5 sm:gap-3">
+            <span className="mt-0.5 rounded-lg border border-white/10 bg-white/[0.06] p-1.5 text-emerald-200 sm:rounded-xl sm:p-2">
+              <Cookie className="size-4 sm:size-5" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="text-base font-semibold">{t.bannerTitle}</h2>
-              <p className="mt-1 text-sm leading-6 text-zinc-300">
+              <h2 className="text-sm font-semibold sm:text-base">{t.bannerTitle}</h2>
+              <p className="mt-1 text-xs leading-5 text-zinc-300 sm:text-sm sm:leading-6">
                 {t.bannerBody}
               </p>
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="mt-1 text-[11px] text-zinc-500 sm:text-xs">
                 {t.footer}{' '}
                 <Link
                   className="underline underline-offset-4 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
@@ -188,13 +189,13 @@ export function CookieConsentManager() {
                 </Link>
                 .
               </p>
-              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div className="mt-3 grid grid-cols-1 gap-1.5 sm:mt-3 sm:grid-cols-3 sm:gap-2">
                 <button
                   type="button"
                   onClick={() =>
                     saveChoices({ analytics: true, marketing: true })
                   }
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2 text-sm font-semibold transition hover:bg-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-semibold transition hover:bg-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 sm:min-h-11 sm:px-4 sm:text-sm"
                 >
                   {t.accept}
                 </button>
