@@ -1,21 +1,19 @@
 begin;
 
-alter table public.barbershops
-  add column if not exists checkin_qr_token text,
-  add column if not exists checkin_qr_enabled boolean not null default false;
+-- Keep the bearer token in a server-only table. Do not add it to barbershops,
+-- whose existing read grants may expose ordinary profile columns to clients.
+create table if not exists public.barbershop_checkin_qr (
+  barbershop_id uuid primary key references public.barbershops(id) on delete cascade,
+  token text not null unique
+    check (char_length(token) between 32 and 128),
+  enabled boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
 
-alter table public.barbershops
-  drop constraint if exists barbershops_checkin_qr_token_length;
-alter table public.barbershops
-  add constraint barbershops_checkin_qr_token_length
-  check (
-    checkin_qr_token is null
-    or char_length(checkin_qr_token) between 32 and 128
-  );
-
-create unique index if not exists barbershops_checkin_qr_token_uidx
-  on public.barbershops (checkin_qr_token)
-  where checkin_qr_token is not null;
+alter table public.barbershop_checkin_qr enable row level security;
+revoke all on table public.barbershop_checkin_qr from public, anon, authenticated;
+grant select, insert, update, delete on table public.barbershop_checkin_qr to service_role;
 
 create table if not exists public.walk_in_queue (
   id uuid primary key default gen_random_uuid(),
@@ -59,13 +57,10 @@ alter table public.walk_in_queue enable row level security;
 revoke all on table public.walk_in_queue from public, anon, authenticated;
 grant select, insert, update, delete on table public.walk_in_queue to service_role;
 
+comment on table public.barbershop_checkin_qr is
+  'Server-only bearer tokens for public walk-in check-in QR codes. Rotate to revoke previously printed codes.';
 comment on table public.walk_in_queue is
   'Walk-in customers checked in at a barbershop. Access only through tenant-scoped server APIs; never expose queue records directly through the Data API.';
-
-comment on column public.barbershops.checkin_qr_token is
-  'Rotatable bearer token embedded in the physical walk-in check-in QR code. Read only by authorized server routes.';
-comment on column public.barbershops.checkin_qr_enabled is
-  'Whether public walk-in QR check-in is currently accepting new entries.';
 
 notify pgrst, 'reload schema';
 
