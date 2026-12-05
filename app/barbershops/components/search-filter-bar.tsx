@@ -37,6 +37,8 @@ export function SearchFilterBar({
   const [searchTerm, setSearchTerm] = useState(query);
   const [isLocating, setIsLocating] = useState(false);
 
+  useEffect(() => setSearchTerm(query), [query]);
+
   useEffect(() => {
     const timer = window.setTimeout(() => {
       if (searchTerm !== query) setQuery(searchTerm.trimStart());
@@ -86,10 +88,10 @@ export function SearchFilterBar({
     <div
       role="search"
       aria-label={t('directory.searchShops')}
-      className="glassmorphism flex flex-col gap-3 rounded-2xl border border-white/10 bg-zinc-900/80 p-3 shadow-xl backdrop-blur-md"
+      className="glassmorphism flex flex-col gap-3 rounded-2xl border border-white/[0.08] bg-zinc-950/85 p-3.5 shadow-2xl shadow-black/20 backdrop-blur-2xl"
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="relative flex min-w-0 flex-1 items-center rounded-xl bg-white/5 px-3.5 py-2.5 transition-all focus-within:bg-white/10 focus-within:ring-2 focus-within:ring-emerald-400/30">
+        <div className="relative flex min-w-0 flex-1 items-center min-h-12 rounded-xl border border-white/[0.07] bg-white/[0.035] px-3.5 py-2.5 transition-all focus-within:border-emerald-400/35 focus-within:bg-white/[0.06] focus-within:ring-2 focus-within:ring-emerald-400/15">
           <Search
             className="h-4 w-4 shrink-0 text-zinc-400"
             aria-hidden="true"
@@ -117,7 +119,7 @@ export function SearchFilterBar({
         </div>
 
         <div
-          className="flex shrink-0 items-center rounded-xl bg-white/5 p-1"
+          className="flex shrink-0 items-center rounded-xl border border-white/[0.06] bg-black/25 p-1"
           role="group"
           aria-label={t('directory.resultsView')}
         >
@@ -190,7 +192,7 @@ export function SearchFilterBar({
           <div className="h-5 w-px shrink-0 bg-white/10" />
 
           <div
-            className="flex shrink-0 items-center gap-1 rounded-xl bg-white/5 p-1"
+            className="flex shrink-0 items-center gap-1 rounded-xl border border-white/[0.06] bg-black/25 p-1"
             role="group"
             aria-label={t('directory.filters')}
           >
