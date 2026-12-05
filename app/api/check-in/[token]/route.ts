@@ -206,6 +206,12 @@ async function POST__unobserved(request: Request, context: RouteContext) {
     .select('id, checked_in_at')
     .single();
 
+  if (insertError?.code === '23505') {
+    return NextResponse.json(
+      { error: 'Já existe um check-in ativo com este número de telefone.' },
+      { status: 409 },
+    );
+  }
   if (insertError || !entry) {
     return NextResponse.json({ error: 'Não foi possível concluir o check-in. Tenta novamente.' }, { status: 503 });
   }
