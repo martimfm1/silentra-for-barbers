@@ -48,10 +48,10 @@ assert.match(queueApi, /\.eq\('barbershop_id', tenant\.barbershopId\)/);
 assert.match(queueApi, /TRANSITIONS/);
 assert.match(queueApi, /\.eq\('status', currentStatus\)/);
 assert.match(queueApi, /no_show/);
-assert.match(queueApi, /services\\(name, duration\\)/);
+assert.match(queueApi, /services\(name, duration\)/);
 assert.match(queueApi, /estimateWaitMinutes/);
 assert.match(queueApi, /wait_time_adjustment_minutes/);
-assert.match(queueApi, /previous\\.professional_id !== current\\.professional_id/);
+assert.match(queueApi, /previous\.professional_id !== current\.professional_id/);
 
 assert.match(publicPage, /Não precisas de criar conta|sem criar conta/i);
 assert.match(publicPage, /customerPhone/);
