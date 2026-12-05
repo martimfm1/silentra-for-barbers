@@ -11,7 +11,7 @@ const ALLOWED_STATUSES = ['waiting', 'called', 'in_service', 'completed', 'cance
 type QueueStatus = (typeof ALLOWED_STATUSES)[number];
 
 const TRANSITIONS: Record<QueueStatus, QueueStatus[]> = {
-  waiting: ['called', 'cancelled', 'no_show'],
+  waiting: ['called', 'cancelled'],
   called: ['waiting', 'in_service', 'cancelled', 'no_show'],
   in_service: ['completed', 'cancelled'],
   completed: [],
