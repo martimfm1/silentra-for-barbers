@@ -1,6 +1,7 @@
 'use client';
 
 import { use, useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { CheckCircle2, Clock3, Scissors } from 'lucide-react';
 
 type CheckInData = {
@@ -55,7 +56,7 @@ export default function WalkInCheckInPage({
     };
   }, [token]);
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting) return;
     setSubmitting(true);
@@ -219,11 +220,6 @@ export default function WalkInCheckInPage({
           </>
         )}
 
-        {error && !result && !loading && (
-          <p role="alert" className="mt-5 rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200">
-            {error}
-          </p>
-        )}
       </section>
     </main>
   );
