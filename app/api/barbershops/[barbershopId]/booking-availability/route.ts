@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { isValidDate, UUID_PATTERN } from '@/lib/validation';
 import { getReservedAppointmentMinutes } from '@/lib/bookings/appointment-capacity';
+import { getLisbonDayRange } from '@/lib/bookings/lisbon-time';
 import {
   appointmentsShareProfessionalCapacity,
   getDailySchedule,
@@ -276,8 +277,8 @@ async function GET__unobserved(
         .from('appointments')
         .select('date_hour, duration_minutes, buffer_minutes, professional_id, status, payment_status, payment_expires_at, manual_name, services(name,duration,buffer_minutes), users!fk_appointments_user(name_complete)')
         .eq('barbershop_id', barbershopId)
-        .gte('date_hour', `${fromDate}T00:00:00`)
-        .lte('date_hour', `${lastDate}T23:59:59`)
+        .gte('date_hour', getLisbonDayRange(fromDate).start)
+        .lt('date_hour', getLisbonDayRange(lastDate).end)
         .in('status', ['pending', 'scheduled']),
     ]);
 
