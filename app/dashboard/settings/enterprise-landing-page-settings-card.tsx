@@ -413,7 +413,7 @@ export function EnterpriseLandingPageSettingsCard({
           </div>
         </div>
         <a
-          href={`mailto:contact.silentra@gmail.com?subject=${encodeURIComponent(isPt ? 'Site personalizado Enterprise' : 'Enterprise bespoke website')}`}
+          href={`mailto:support@silentra.me?subject=${encodeURIComponent(isPt ? 'Site personalizado Enterprise' : 'Enterprise bespoke website')}`}
           className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[.05] px-4 text-xs font-semibold text-zinc-100 transition-colors hover:bg-white/[.09]"
         >
           <Mail className="size-4" aria-hidden="true" />
