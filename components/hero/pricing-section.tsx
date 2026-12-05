@@ -381,8 +381,8 @@ export function PricingSection({
           <p className="mt-2 text-xs leading-5 text-zinc-500">
             {paymentMode === 'MANUAL'
               ? english
-                ? 'You will receive payment instructions after your request is processed.'
-                : 'Recebe as instruções de pagamento depois de o pedido ser processado.'
+                ? 'Manual payments are available for eligible subscriptions.'
+                : 'Pagamento manual disponível para subscrições elegíveis.'
               : english
                 ? 'Promotional pricing is available to eligible new customers.'
                 : 'A promoção está disponível para novos utilizadores elegíveis.'}
@@ -396,8 +396,8 @@ export function PricingSection({
           <p className="mt-2 text-xs leading-5 text-zinc-500">
             {paymentMode === 'MANUAL'
               ? english
-                ? 'The request is linked to your barbershop and recorded as a manual payment.'
-                : 'O pedido fica associado à tua barbearia e o método é registado como manual.'
+                ? 'Your subscription and payment history stay linked to your barbershop.'
+                : 'A subscrição e o histórico de pagamentos ficam associados à tua barbearia.'
               : english
                 ? 'Subscriptions are managed by the barbershop with secure payment processing.'
                 : 'A subscrição é gerida pela barbearia com processamento seguro dos pagamentos.'}
