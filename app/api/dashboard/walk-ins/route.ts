@@ -66,6 +66,48 @@ async function agendaPermissionError(tenant: AuthorizedTenant) {
   return allowed ? null : jsonError('Sem permissão para gerir a fila da agenda.', 403);
 }
 
+function getServiceDuration(value: unknown): number | null {
+  const service = Array.isArray(value) ? value[0] : value;
+  if (!service || typeof service !== 'object') return null;
+  const duration = (service as { duration?: unknown }).duration;
+  return typeof duration === 'number' && Number.isFinite(duration) && duration > 0
+    ? duration
+    : null;
+}
+
+function estimateWaitMinutes(
+  entries: Array<{
+    professional_id: string | null;
+    status: QueueStatus;
+    started_at: string | null;
+    services: unknown;
+  }>,
+  index: number,
+  adjustment: number,
+): number | null {
+  const current = entries[index];
+  if (!current.professional_id || current.status === 'in_service') return null;
+
+  let total = 0;
+  for (const previous of entries.slice(0, index)) {
+    if (!previous.professional_id) return null;
+    if (previous.professional_id !== current.professional_id) continue;
+
+    const duration = getServiceDuration(previous.services);
+    if (duration === null) return null;
+
+    let remaining = duration;
+    if (previous.status === 'in_service' && previous.started_at) {
+      const startedAt = Date.parse(previous.started_at);
+      if (!Number.isFinite(startedAt)) return null;
+      remaining = Math.max(0, duration - Math.ceil((Date.now() - startedAt) / 60_000));
+    }
+    total += remaining;
+  }
+
+  return Math.max(0, Math.round(total + adjustment));
+}
+
 async function GET__unobserved(request: Request) {
   const tenant = await requireTenantAuthorization(request, STAFF_ROLES);
   if (!tenant.ok) {
@@ -79,7 +121,7 @@ async function GET__unobserved(request: Request) {
 
   const { data, error } = await tenant.admin
     .from('walk_in_queue')
-    .select('id, customer_name, customer_phone, customer_email, status, source, checked_in_at, called_at, started_at, service_id, professional_id, services(name), professionals(name)')
+    .select('id, customer_name, customer_phone, customer_email, status, source, checked_in_at, called_at, started_at, service_id, professional_id, services(name, duration), professionals(name)')
     .eq('barbershop_id', tenant.barbershopId)
     .in('status', [...ACTIVE_STATUSES])
     .order('checked_in_at', { ascending: true })
@@ -89,8 +131,33 @@ async function GET__unobserved(request: Request) {
     return jsonError('Não foi possível carregar a fila de atendimento.', 503);
   }
 
+  const { data: qrConfig, error: qrConfigError } = await tenant.admin
+    .from('barbershop_checkin_qr')
+    .select('wait_time_adjustment_minutes')
+    .eq('barbershop_id', tenant.barbershopId)
+    .maybeSingle();
+  if (qrConfigError) {
+    return jsonError('Não foi possível carregar a configuração da fila.', 503);
+  }
+
+  const queueEntries = data ?? [];
+  const adjustment = qrConfig?.wait_time_adjustment_minutes ?? 0;
+  const entries = queueEntries.map((entry, index) => ({
+    ...entry,
+    estimated_wait_minutes: estimateWaitMinutes(
+      queueEntries as Array<{
+        professional_id: string | null;
+        status: QueueStatus;
+        started_at: string | null;
+        services: unknown;
+      }>,
+      index,
+      adjustment,
+    ),
+  }));
+
   return NextResponse.json(
-    { entries: data ?? [] },
+    { entries },
     { headers: { 'Cache-Control': 'no-store' } },
   );
 }
