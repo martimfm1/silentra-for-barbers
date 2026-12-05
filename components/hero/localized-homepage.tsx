@@ -400,7 +400,7 @@ export function LocalizedHomepage() {
           </motion.div>
         </div>
       </section>
-      <section className="bg-white/[0.025]">
+      <section>
         <div className="mx-auto grid max-w-7xl gap-px px-4 sm:grid-cols-3 sm:px-6 lg:px-8">
           {[
             {
@@ -427,7 +427,7 @@ export function LocalizedHomepage() {
         </div>
       </section>
       <section
-        className="bg-white/[0.015]"
+        className=""
         id="howitworks"
       >
         <div className="mx-auto grid max-w-7xl md:grid-cols-2">
@@ -525,7 +525,7 @@ export function LocalizedHomepage() {
         </div>
       </section>
 
-      <section className="bg-white/[0.015]">
+      <section>
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
           <div className="max-w-3xl">
             <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80">
@@ -584,7 +584,7 @@ export function LocalizedHomepage() {
         </div>
       </section>
 
-      <section id="perguntas" className="bg-white/[0.015]">
+      <section id="perguntas">
         <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80">{pt ? 'Perguntas frequentes' : 'Frequently asked questions'}</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-white sm:text-4xl">{pt ? 'Sem letras pequenas naquilo que importa.' : 'No guesswork about the essentials.'}</h2>
@@ -604,7 +604,7 @@ export function LocalizedHomepage() {
           </div>
         </div>
       </section>
-      <section className="bg-white/[0.02]">
+      <section>
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-16 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:py-20">
           <div className="max-w-2xl">
             <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80">
