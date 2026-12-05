@@ -31,6 +31,13 @@ export interface Professional {
   active?: boolean;
 }
 
+export interface AppointmentProductSale {
+  name: string;
+  quantity: number;
+  unit_price: number;
+  total_price: number;
+}
+
 export interface Appointment {
   id: string;
   date_hour: string;
@@ -49,6 +56,7 @@ export interface Appointment {
   cancellation_actor_name?: string | null;
   value_products?: number;
   description_products?: string;
+  products_sold?: AppointmentProductSale[] | null;
   payment_method?: 'mbway' | 'card' | string;
   payment_status?:
     'awaiting_review' | 'confirmed' | 'rejected' | 'expired' | null;
