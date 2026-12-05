@@ -6,7 +6,7 @@ const path = '/agenda-online-barbearia';
 const description = 'Agenda online para barbearias: recebe marcações pelo browser, organiza horários, serviços e equipa num só painel. Os clientes reservam sem criar conta. Começa grátis com a Silentra.';
 
 export const metadata: Metadata = {
-  title: 'Agenda Online para Barbearias | Marcações 24/7 — Silentra',
+  title: 'Agenda Online para Barbearias',
   description,
   keywords: ['agenda online para barbearia', 'agenda digital para barbeiro', 'agenda de marcações barbearia', 'agenda online barbeiros', 'marcação online barbearia'],
   alternates: { canonical: SITE_URL + path },
