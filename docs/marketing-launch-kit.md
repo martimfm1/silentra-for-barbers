@@ -63,7 +63,7 @@ A Silentra não cobra comissão por marcação. Consulta os planos e condições
 ### Chamada para ação
 **Experimenta grátis:** https://barbers.silentra.me/
 
-**Dúvidas?** Fala connosco pelo WhatsApp: +351 963 671 355
+**Dúvidas?** Fala connosco pelo WhatsApp: +351 965 671 355
 
 ### QR code
 Gerar o QR code a partir do URL HTTPS da homepage. Testar com pelo menos dois telemóveis antes de imprimir. Manter o URL escrito por baixo do QR para quem não consegue digitalizar. Não imprimir QR codes para URLs de preview.
