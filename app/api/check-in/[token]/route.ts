@@ -228,5 +228,11 @@ async function POST__unobserved(request: Request, context: RouteContext) {
   );
 }
 
-export const GET = withApiObservability(GET__unobserved);
-export const POST = withApiObservability(POST__unobserved);
+export const GET = withApiObservability(
+  '/api/check-in/[token]',
+  GET__unobserved,
+);
+export const POST = withApiObservability(
+  '/api/check-in/[token]',
+  POST__unobserved,
+);
