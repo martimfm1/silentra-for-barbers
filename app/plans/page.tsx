@@ -50,7 +50,7 @@ const faqs = [
   ],
   [
     'Como funciona a oferta do Pro?',
-    'Novos utilizadores elegíveis podem ter o primeiro mês de Pro grátis numa subscrição mensal. A elegibilidade e o valor a pagar são confirmados no checkout antes de concluir.',
+    'Novos utilizadores elegíveis podem usufruir do primeiro mês de Pro grátis numa subscrição mensal, de acordo com as condições da oferta.',
   ],
   [
     'Como são tratados os pagamentos?',
@@ -97,7 +97,7 @@ const englishFaqs = [
   ],
   [
     'How does the Pro offer work?',
-    'Eligible new users may receive their first month of Pro free on a monthly subscription. Eligibility and the amount due are confirmed in checkout before you proceed.',
+    'Eligible new users can enjoy their first month of Pro free on a monthly subscription, subject to the offer terms.',
   ],
   [
     'How are payments handled?',
