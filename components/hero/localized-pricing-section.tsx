@@ -206,7 +206,6 @@ export function LocalizedPricingSection() {
     ? 'Válido para novos utilizadores elegíveis. Sem compromisso.'
     : 'Valid for eligible new users. No commitment.';
   const compare = pt ? 'Comparar planos em detalhe' : 'Compare plans in detail';
-  const included = pt ? 'Incluído' : 'Included';
 
   const ctaForPlan = useMemo(() => {
     return (plan: PlanKey) => {
@@ -408,12 +407,6 @@ export function LocalizedPricingSection() {
           </Link>
         </div>
 
-        <p className="mt-6 text-center text-xs text-zinc-600">
-          {included}:{' '}
-          {pt
-            ? 'preços mensais apresentados para comparação. O checkout mostra sempre o preço configurado na Stripe.'
-            : 'monthly pricing shown for comparison. Checkout always uses the price configured in Stripe.'}
-        </p>
       </div>
     </section>
   );
