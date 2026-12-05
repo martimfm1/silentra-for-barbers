@@ -187,7 +187,7 @@ export default function WalkInCheckInPage({
                     value={customerName}
                     onChange={(event) => setCustomerName(event.target.value)}
                     className="min-h-12 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-base text-white outline-none focus:border-emerald-400/60"
-                    placeholder="{isEnglish ? 'Your name' : 'O teu nome'}"
+                    placeholder={isEnglish ? 'Your name' : 'O teu nome'}
                   />
                 </label>
 
@@ -230,7 +230,9 @@ export default function WalkInCheckInPage({
                   disabled={submitting || !serviceId}
                   className="min-h-12 w-full rounded-xl bg-emerald-400 px-4 font-semibold text-zinc-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {submitting ? '{isEnglish ? 'Confirming…' : 'A confirmar…'}' : '{isEnglish ? 'Join the queue' : 'Entrar na fila'}'}
+                  {submitting
+                    ? isEnglish ? 'Confirming…' : 'A confirmar…'
+                    : isEnglish ? 'Join the queue' : 'Entrar na fila'}
                 </button>
                 <p className="text-center text-xs leading-5 text-zinc-500">
                   {isEnglish ? 'Your details are only used to manage this walk-in visit.' : 'Os teus dados são usados apenas para gerir este atendimento presencial.'}
