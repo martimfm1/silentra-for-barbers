@@ -963,9 +963,13 @@ export function AppointmentDetailDialog({
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-zinc-100">
-                            {isEnglish
-                              ? 'Need to change this time?'
-                              : 'Precisas de alterar este horário?'}
+                            {appointment.status === 'completed'
+                              ? isEnglish
+                                ? 'Need to correct this appointment?'
+                                : 'Precisas de corrigir este atendimento?'
+                              : isEnglish
+                                ? 'Need to change this time?'
+                                : 'Precisas de alterar este horário?'}
                           </p>
                           <p className="mt-1 text-xs leading-5 text-zinc-400">
                             {scheduleStatusHint}
