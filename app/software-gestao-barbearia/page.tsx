@@ -150,7 +150,7 @@ const content = {
     ],
     closingTitle: 'A tua próxima marcação pode começar aqui.',
     closingText:
-      'Recebe marcações online, organiza a equipa e mantém a relação com os clientes numa só plataforma.'
+      'Recebe marcações online, organiza a equipa e mantém a relação com os clientes numa só plataforma.',
     closingCta: 'Criar barbearia grátis',
   },
   en: {
@@ -245,7 +245,7 @@ const content = {
     ],
     closingTitle: 'Your next booking can start here.',
     closingText:
-      'Receive online bookings, organise your team and build lasting customer relationships in one platform.'
+      'Receive online bookings, organise your team and build lasting customer relationships in one platform.',
     closingCta: 'Create a free barbershop',
   },
 } as const;
