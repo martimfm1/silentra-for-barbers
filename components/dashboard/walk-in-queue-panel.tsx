@@ -166,8 +166,13 @@ export function WalkInQueuePanel() {
                   </Button>
                 )}
                 {entry.status !== 'in_service' && (
-                  <Button size="icon" variant="outline" onClick={() => void update(entry, 'no_show')} disabled={busyId === entry.id} aria-label={isEnglish ? 'Mark no-show' : 'Marcar falta'}>
+                  <Button size="icon" variant="outline" onClick={() => void update(entry, 'cancelled')} disabled={busyId === entry.id} aria-label={isEnglish ? 'Cancel queue entry' : 'Cancelar entrada'}>
                     <XCircle className="size-4" />
+                  </Button>
+                )}
+                {entry.status === 'called' && (
+                  <Button size="sm" variant="outline" onClick={() => void update(entry, 'no_show')} disabled={busyId === entry.id}>
+                    {isEnglish ? 'No-show' : 'Falta'}
                   </Button>
                 )}
               </div>
