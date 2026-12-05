@@ -34,7 +34,7 @@ export function SavingsCalculator() {
 
   return (
     <section id="calculadora-poupanca" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20" aria-labelledby="savings-calculator-title">
-      <div className="grid gap-8 overflow-hidden rounded-[1.75rem] border border-emerald-400/15 bg-gradient-to-br from-emerald-400/[0.08] via-zinc-900/80 to-zinc-950 p-6 sm:p-8 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:p-10">
+      <div className="relative grid gap-8 overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#101311] p-6 sm:p-8 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:p-10">
         <div>
           <div className="flex size-11 items-center justify-center rounded-xl border border-emerald-300/15 bg-emerald-300/10 text-emerald-200"><Calculator className="size-5" /></div>
           <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-emerald-200/75">{pt ? 'Faz as contas' : 'Run the numbers'}</p>
