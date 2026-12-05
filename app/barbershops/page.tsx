@@ -306,6 +306,19 @@ export default function BarbershopsDirectoryPage() {
                   <p className="mt-2 text-sm leading-6 text-zinc-500">
                     {t('directory.noResultsHint')}
                   </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery('');
+                      setActiveTag(null);
+                      setActiveDate('Today');
+                      setActiveFilter('All');
+                      setView('grid');
+                    }}
+                    className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-4 text-sm font-semibold text-zinc-200 transition hover:border-emerald-300/25 hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  >
+                    {t('directory.clear')}
+                  </button>
                 </div>
               ) : view === 'map' ? (
                 <div className="h-[calc(100svh-15rem)] min-h-[28rem] max-h-[38rem] overflow-hidden rounded-3xl border border-white/10 bg-zinc-900/60 shadow-2xl">
