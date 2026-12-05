@@ -25,7 +25,7 @@ export function generateNextDays(count = 5): BookingDayOption[] {
 
     days.push({
       dateStr: isoDate,
-      weekdayShort: rawWeekday.replace('.', '').toUpperCase(),
+      weekdayShort: rawWeekday,
       dayNumeric: d.getDate(),
       fullDateFormatted: fullDate.charAt(0).toUpperCase() + fullDate.slice(1),
       isToday: i === 0,
