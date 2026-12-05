@@ -21,13 +21,19 @@ function unavailable() {
 async function resolveCheckIn(token: string) {
   if (!TOKEN_PATTERN.test(token)) return null;
   const admin = createAdminClient();
-  const { data: barbershop, error } = await admin
-    .from('barbershops')
-    .select('id, name, checkin_qr_enabled')
-    .eq('checkin_qr_token', token)
+  const { data: qr, error: qrError } = await admin
+    .from('barbershop_checkin_qr')
+    .select('barbershop_id, enabled')
+    .eq('token', token)
     .maybeSingle();
+  if (qrError || !qr || qr.enabled !== true) return null;
 
-  if (error || !barbershop || barbershop.checkin_qr_enabled !== true) return null;
+  const { data: barbershop, error: barbershopError } = await admin
+    .from('barbershops')
+    .select('id, name')
+    .eq('id', qr.barbershop_id)
+    .maybeSingle();
+  if (barbershopError || !barbershop) return null;
 
   const { data: shop, error: shopError } = await admin
     .from('shops')
