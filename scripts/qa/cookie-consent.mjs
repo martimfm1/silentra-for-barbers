@@ -40,7 +40,8 @@ assert.match(consentManager, /analytics: true, marketing: true/);
 assert.match(consentManager, /role="dialog"/);
 assert.match(consentManager, /aria-modal="true"/);
 assert.match(consentManager, /href="\/cookies"/);
-assert.match(consentManager, /window\.location\.reload\(\)/);
+assert.match(consentManager, /setSaved\(consent\)/);
+assert.doesNotMatch(consentManager, /window\.location\.reload\(\)/, 'Saving consent must not reload the page.');
 assert.match(consentManager, /silentra:open-cookie-preferences/);
 assert.doesNotMatch(
   consentManager,
