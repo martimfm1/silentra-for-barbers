@@ -164,6 +164,7 @@ settings:
 
 overrides:
   browserslist: '>=4.28.7'
+  dompurify: 3.5.0
   sharp: 0.35.5
   source-map-js: '>=1.2.2'
 
