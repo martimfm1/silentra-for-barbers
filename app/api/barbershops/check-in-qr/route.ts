@@ -22,6 +22,51 @@ function createToken() {
   return randomBytes(32).toString('base64url');
 }
 
+function response(token: string, enabled: boolean) {
+  return NextResponse.json(
+    {
+      enabled,
+      url: `${PUBLIC_ORIGIN}/check-in/${encodeURIComponent(token)}`,
+    },
+    { headers: { 'Cache-Control': 'no-store' } },
+  );
+}
+
+async function ensureQrRecord(tenant: {
+  admin: Awaited<ReturnType<typeof requireTenantAuthorization>> extends infer T
+    ? T extends { ok: true; admin: infer A } ? A : never
+    : never;
+  barbershopId: string;
+}) {
+  const { data: current, error } = await tenant.admin
+    .from('barbershop_checkin_qr')
+    .select('token, enabled')
+    .eq('barbershop_id', tenant.barbershopId)
+    .maybeSingle();
+  if (error) throw new Error('CHECKIN_QR_READ_FAILED');
+  if (current) return current;
+
+  const { error: insertError } = await tenant.admin
+    .from('barbershop_checkin_qr')
+    .upsert(
+      {
+        barbershop_id: tenant.barbershopId,
+        token: createToken(),
+        enabled: false,
+      },
+      { onConflict: 'barbershop_id', ignoreDuplicates: true },
+    );
+  if (insertError) throw new Error('CHECKIN_QR_CREATE_FAILED');
+
+  const { data: created, error: createdError } = await tenant.admin
+    .from('barbershop_checkin_qr')
+    .select('token, enabled')
+    .eq('barbershop_id', tenant.barbershopId)
+    .maybeSingle();
+  if (createdError || !created) throw new Error('CHECKIN_QR_CREATE_FAILED');
+  return created;
+}
+
 async function GET__unobserved(request: Request) {
   const tenant = await requireTenantAuthorization(request, MANAGE_ROLES);
   if (!tenant.ok) {
@@ -31,50 +76,12 @@ async function GET__unobserved(request: Request) {
     );
   }
 
-  const { data: current, error } = await tenant.admin
-    .from('barbershops')
-    .select('id, checkin_qr_token, checkin_qr_enabled')
-    .eq('id', tenant.barbershopId)
-    .maybeSingle();
-  if (error || !current) return errorResponse('Não foi possível carregar o QR de check-in.', 503);
-
-  let token = current.checkin_qr_token;
-  if (!token) {
-    token = createToken();
-    const { error: updateError } = await tenant.admin
-      .from('barbershops')
-      .update({ checkin_qr_token: token })
-      .eq('id', tenant.barbershopId)
-      .is('checkin_qr_token', null);
-    if (updateError) return errorResponse('Não foi possível preparar o QR de check-in.', 503);
-
-    const { data: refreshed, error: refreshError } = await tenant.admin
-      .from('barbershops')
-      .select('checkin_qr_token, checkin_qr_enabled')
-      .eq('id', tenant.barbershopId)
-      .maybeSingle();
-    if (refreshError || !refreshed?.checkin_qr_token) {
-      return errorResponse('Não foi possível confirmar o QR de check-in.', 503);
-    }
-    token = refreshed.checkin_qr_token;
-    return NextResponse.json(
-      {
-        enabled: refreshed.checkin_qr_enabled === true,
-        url: `${PUBLIC_ORIGIN}/check-in/${encodeURIComponent(token)}`,
-        token,
-      },
-      { headers: { 'Cache-Control': 'no-store' } },
-    );
+  try {
+    const current = await ensureQrRecord(tenant);
+    return response(current.token, current.enabled === true);
+  } catch {
+    return errorResponse('Não foi possível carregar o QR de check-in.', 503);
   }
-
-  return NextResponse.json(
-    {
-      enabled: current.checkin_qr_enabled === true,
-      url: `${PUBLIC_ORIGIN}/check-in/${encodeURIComponent(token)}`,
-      token,
-    },
-    { headers: { 'Cache-Control': 'no-store' } },
-  );
 }
 
 async function PATCH__unobserved(request: Request) {
@@ -99,32 +106,32 @@ async function PATCH__unobserved(request: Request) {
     return errorResponse('Configuração de check-in inválida.', 400);
   }
 
-  const updates: Record<string, unknown> = {};
-  if (typeof payload.value.enabled === 'boolean') {
-    updates.checkin_qr_enabled = payload.value.enabled;
-  }
-  if (payload.value.rotate === true) {
-    updates.checkin_qr_token = createToken();
-  }
+  try {
+    const current = await ensureQrRecord(tenant);
+    const updates: { token?: string; enabled?: boolean; updated_at: string } = {
+      updated_at: new Date().toISOString(),
+    };
+    if (typeof payload.value.enabled === 'boolean') {
+      updates.enabled = payload.value.enabled;
+    }
+    if (payload.value.rotate === true) {
+      updates.token = createToken();
+    }
 
-  const { data, error } = await tenant.admin
-    .from('barbershops')
-    .update(updates)
-    .eq('id', tenant.barbershopId)
-    .select('checkin_qr_token, checkin_qr_enabled')
-    .maybeSingle();
-  if (error || !data?.checkin_qr_token) {
+    const { data, error } = await tenant.admin
+      .from('barbershop_checkin_qr')
+      .update(updates)
+      .eq('barbershop_id', tenant.barbershopId)
+      .eq('token', current.token)
+      .select('token, enabled')
+      .maybeSingle();
+    if (error) return errorResponse('Não foi possível guardar a configuração do check-in.', 503);
+    if (!data) return errorResponse('O QR foi alterado por outro membro da equipa. Atualiza a página.', 409);
+
+    return response(data.token, data.enabled === true);
+  } catch {
     return errorResponse('Não foi possível guardar a configuração do check-in.', 503);
   }
-
-  return NextResponse.json(
-    {
-      enabled: data.checkin_qr_enabled === true,
-      url: `${PUBLIC_ORIGIN}/check-in/${encodeURIComponent(data.checkin_qr_token)}`,
-      token: data.checkin_qr_token,
-    },
-    { headers: { 'Cache-Control': 'no-store' } },
-  );
 }
 
 export const GET = withApiObservability(GET__unobserved);
