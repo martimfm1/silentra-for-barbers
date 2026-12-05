@@ -51,20 +51,26 @@ async function GET__unobserved(_request: Request, context: RouteContext) {
   const resolved = await resolveCheckIn(token);
   if (!resolved) return unavailable();
 
-  const [servicesResult, professionalsResult] = await Promise.all([
-    resolved.admin
+  let servicesResult = await resolved.admin
+    .from('services')
+    .select('id, name, duration')
+    .eq('barbershop_id', resolved.barbershop.id)
+    .eq('is_active', true)
+    .order('name');
+  if (servicesResult.error?.code === '42703') {
+    servicesResult = await resolved.admin
       .from('services')
       .select('id, name, duration')
-      .eq('barbershop_id', resolved.barbershop.id)
+      .eq('shop_id', resolved.shop.id)
       .eq('is_active', true)
-      .order('name'),
-    resolved.admin
-      .from('professionals')
-      .select('id, name')
-      .eq('barbershop_id', resolved.barbershop.id)
-      .eq('active', true)
-      .order('name'),
-  ]);
+      .order('name');
+  }
+  const professionalsResult = await resolved.admin
+    .from('professionals')
+    .select('id, name')
+    .eq('barbershop_id', resolved.barbershop.id)
+    .eq('active', true)
+    .order('name');
 
   if (servicesResult.error || professionalsResult.error) {
     return NextResponse.json(
@@ -132,14 +138,23 @@ async function POST__unobserved(request: Request, context: RouteContext) {
     );
   }
 
-  const { data: service, error: serviceError } = await resolved.admin
+  let serviceQuery = await resolved.admin
     .from('services')
     .select('id')
     .eq('id', serviceId)
     .eq('barbershop_id', resolved.barbershop.id)
     .eq('is_active', true)
     .maybeSingle();
-  if (serviceError || !service) {
+  if (serviceQuery.error?.code === '42703') {
+    serviceQuery = await resolved.admin
+      .from('services')
+      .select('id')
+      .eq('id', serviceId)
+      .eq('shop_id', resolved.shop.id)
+      .eq('is_active', true)
+      .maybeSingle();
+  }
+  if (serviceQuery.error || !serviceQuery.data) {
     return NextResponse.json({ error: 'O serviço selecionado já não está disponível.' }, { status: 400 });
   }
 
