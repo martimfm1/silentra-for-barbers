@@ -9,7 +9,7 @@ export function FooterSection() {
   const pt = locale === 'pt';
 
   return (
-    <footer className="relative overflow-hidden lg:rounded-3xl lg:ml-12 lg:mr-12 lg:mb-12 border border-white/10 bg-zinc-900/70 px-6 py-8 backdrop-blur-xl sm:px-8 sm:py-10 lg:px-10">
+    <footer className="relative overflow-hidden lg:rounded-3xl lg:ml-12 lg:mr-12 lg:mb-12 bg-zinc-900/70 px-6 py-8 backdrop-blur-xl sm:px-8 sm:py-10 lg:px-10">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(34,197,94,0.12),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(255,255,255,0.06),transparent_22%)]" />
 
       <div className="relative grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
@@ -113,7 +113,7 @@ export function FooterSection() {
         </div>
       </div>
 
-      <div className="relative mt-8 flex flex-col gap-4 border-t border-white/10 pt-6 text-sm text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
+      <div className="relative mt-8 flex flex-col gap-4 pt-6 text-sm text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
         <p>
           © 2026{' '}
           <a
