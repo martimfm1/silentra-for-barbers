@@ -12,8 +12,6 @@ type TopicContent = {
   primaryCta: string;
   secondaryCta: string;
   sections: Array<{ title: string; body: string; bullets: string[] }>;
-  stepsTitle: string;
-  steps: Array<{ title: string; body: string }>;
   faqTitle: string;
   faqs: Array<{ question: string; answer: string }>;
   closingTitle: string;
@@ -106,18 +104,6 @@ export async function SeoTopicPage({ path, pageName, description, pt, en }: Prop
               </article>
             );
           })}
-        </section>
-
-        <section className="rounded-[2rem] border border-white/10 bg-white/[0.025] p-6 sm:p-10">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300">{locale === 'pt' ? 'Começa em poucos passos' : 'Get started in a few steps'}</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">{copy.stepsTitle}</h2>
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
-            {copy.steps.map((step, index) => <article key={step.title} className="border-l border-emerald-300/40 pl-4">
-              <span className="text-xs font-semibold text-emerald-300">0{index + 1}</span>
-              <h3 className="mt-2 font-semibold text-white">{step.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-zinc-400">{step.body}</p>
-            </article>)}
-          </div>
         </section>
 
         <section className="py-16 sm:py-20">
