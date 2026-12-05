@@ -9,6 +9,8 @@ const [
   metadata,
   homepage,
   landingPage,
+  agendaPage,
+  bookingsPage,
   sitemap,
   robots,
   trackedLink,
@@ -20,6 +22,8 @@ const [
   read('lib/site-metadata.ts'),
   read('app/page.tsx'),
   read('app/software-gestao-barbearia/page.tsx'),
+  read('app/agenda-online-barbearia/page.tsx'),
+  read('app/marcacoes-online-barbearia/page.tsx'),
   read('app/sitemap.ts'),
   read('app/robots.ts'),
   read('components/marketing/tracked-marketing-link.tsx'),
@@ -42,6 +46,12 @@ assert.match(landingPage, /alternates:\s*\{\s*canonical: PAGE_URL\s*\}/);
 assert.match(landingPage, /FAQPage/);
 assert.match(landingPage, /href="\/registo"/);
 assert.match(sitemap, /software-gestao-barbearia/);
+assert.match(agendaPage, /Agenda Online para Barbearias/);
+assert.match(agendaPage, /canonical: SITE_URL \+ path/);
+assert.match(bookingsPage, /Marcações Online para Barbearias/);
+assert.match(bookingsPage, /canonical: SITE_URL \+ path/);
+assert.match(sitemap, /agenda-online-barbearia/);
+assert.match(sitemap, /marcacoes-online-barbearia/);
 assert.match(sitemap, /barbershop_landing_pages/);
 assert.match(sitemap, /status', 'active'/);
 assert.match(robots, /sitemap\.xml/);
