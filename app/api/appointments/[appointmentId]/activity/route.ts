@@ -127,7 +127,44 @@ async function GET__unobserved(
     const events = rows.map((row) => {
       const metadata = row.metadata ?? {};
       const safeMetadata: Record<string, unknown> = {};
-      for (const key of ['from', 'to', 'previousStatus', 'newStatus', 'notificationSent', 'notificationSkipped', 'notificationRetryCount', 'notificationLastAttemptAt', 'notificationRetryFailed', 'notificationRetryStartedAt', 'barberEmailsAttempted', 'barberEmailsSent', 'barberEmailsFailed', 'barberEmailsUnknown', 'barberEmailStatus', 'barberPushTargets', 'barberPushSent', 'barberPushFailed', 'barberPushStatus', 'barberNotificationRetryCount', 'barberNotificationLastAttemptAt', 'barberNotificationRetryFailed', 'barberNotificationRetryStartedAt', 'reason']) {
+      for (const key of [
+        'from',
+        'to',
+        'previousStatus',
+        'newStatus',
+        'previousServiceId',
+        'serviceId',
+        'previousServiceName',
+        'serviceName',
+        'previousProfessionalId',
+        'professionalId',
+        'previousProfessionalName',
+        'professionalName',
+        'completedAppointmentCorrected',
+        'productsUpdated',
+        'productsCount',
+        'productsTotal',
+        'notificationSent',
+        'notificationSkipped',
+        'notificationRetryCount',
+        'notificationLastAttemptAt',
+        'notificationRetryFailed',
+        'notificationRetryStartedAt',
+        'barberEmailsAttempted',
+        'barberEmailsSent',
+        'barberEmailsFailed',
+        'barberEmailsUnknown',
+        'barberEmailStatus',
+        'barberPushTargets',
+        'barberPushSent',
+        'barberPushFailed',
+        'barberPushStatus',
+        'barberNotificationRetryCount',
+        'barberNotificationLastAttemptAt',
+        'barberNotificationRetryFailed',
+        'barberNotificationRetryStartedAt',
+        'reason',
+      ]) {
         if (metadata[key] !== undefined) safeMetadata[key] = metadata[key];
       }
       if (typeof metadata.barberNotificationRetryInProgress === 'boolean') {

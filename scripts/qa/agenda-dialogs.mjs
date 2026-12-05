@@ -38,6 +38,9 @@ const appointmentCompletion = read(
 const appointmentCompletionRoute = read(
   'app/api/appointments/[appointmentId]/complete/route.ts',
 );
+const analyticsRoute = read('app/api/analytics/route.ts');
+const analyticsCsvExport = read('app/api/analytics/export/route.ts');
+const analyticsExcelExport = read('app/api/analytics/export-excel/route.ts');
 const appointmentConfirmRoute = read(
   'app/api/appointments/[appointmentId]/confirm/route.ts',
 );
@@ -496,9 +499,49 @@ assert.match(
 );
 assert.match(
   appointmentDetail,
-  /\}, \[appointment\?\.id, open, activityRetryKey\]\);/,
-  'The activity request must be tied to the retry key and the currently open appointment.',
+  /appointment\?\.id,[\s\S]*?appointment\?\.products_sold,[\s\S]*?open,[\s\S]*?activityRetryKey/,
+  'The activity request must refresh after completed appointment details or sold products change.',
 );
+assert.match(
+  appointmentDetail,
+  /const canEditSchedule = canReschedule \|\| appointment\.status === 'completed'/,
+  'Completed appointments must expose the historical correction editor.',
+);
+assert.match(
+  appointmentDetail,
+  /<CompletedAppointmentProducts/,
+  'Completed appointments must expose the sold-products editor.',
+);
+assert.match(
+  agenda,
+  /payload\.corrected === true[\s\S]*?Dados do atendimento corrigidos/,
+  'A historical correction must keep the detail open and show a success message.',
+);
+const completedProducts = read(
+  'components/dashboard/completed-appointment-products.tsx',
+);
+const completedProductsApi = read(
+  'app/api/appointments/[appointmentId]/products/route.ts',
+);
+const completedProductsMigration = read(
+  'supabase/migrations/20261205170000_completed_appointment_products.sql',
+);
+assert.match(completedProducts, /Adicionar outro produto/);
+assert.match(completedProducts, /Preço unit\./);
+assert.match(completedProducts, /quantity/);
+assert.match(completedProductsApi, /status !== 'completed'/);
+assert.match(completedProductsApi, /products_sold: items/);
+assert.match(completedProductsApi, /value_products: valueProducts/);
+assert.match(completedProductsApi, /description_products: descriptionProducts/);
+assert.match(completedProductsApi, /hasAgendaGrant/);
+assert.match(completedProductsMigration, /add column if not exists products_sold jsonb/i);
+assert.match(completedProductsMigration, /jsonb_typeof\(products_sold\) = 'array'/);
+assert.match(analyticsRoute, /row\.service_price \?\? row\.service\?\.price/);
+assert.match(analyticsRoute, /value_products,service_price/);
+assert.match(analyticsCsvExport, /value_products,service_price/);
+assert.match(analyticsCsvExport, /row\.service_price \?\? service\?\.price/);
+assert.match(analyticsExcelExport, /value_products,service_price/);
+assert.match(analyticsExcelExport, /row\.service_price \?\? service\?\.price/);
 assert.match(
   appointmentDetail,
   /activityError \? \([\s\S]*?role="alert"[\s\S]*?Activity history could not be loaded\.[\s\S]*?Try again[\s\S]*?Tentar novamente/,

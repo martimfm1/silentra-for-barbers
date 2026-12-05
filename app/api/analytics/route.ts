@@ -15,6 +15,7 @@ type AppointmentRow = {
   date_hour: string;
   status: string;
   value_products: number | string | null;
+  service_price: number | string | null;
   payment_method: string | null;
   service: { name: string; price: number | string } | null;
   professional: { name: string } | null;
@@ -111,7 +112,7 @@ async function GET__unobserved(request: Request) {
       admin
         .from('appointments')
         .select(
-          'id,date_hour,status,value_products,payment_method,client_id,manual_birth_date,service:services(name,price),professional:professionals(name),user:users!fk_appointments_user(birth_date)',
+          'id,date_hour,status,value_products,service_price,payment_method,client_id,manual_birth_date,service:services(name,price),professional:professionals(name),user:users!fk_appointments_user(birth_date)',
         )
         .eq('barbershop_id', barbershopId)
         .gte('date_hour', from.toISOString())
@@ -130,7 +131,7 @@ async function GET__unobserved(request: Request) {
         .eq('role', 'client'),
       admin
         .from('appointments')
-        .select('status,value_products,service:services(price)')
+        .select('status,value_products,service_price,service:services(price)')
         .eq('barbershop_id', barbershopId)
         .gte('date_hour', previousFrom.toISOString())
         .lte('date_hour', previousTo.toISOString()),
@@ -163,7 +164,7 @@ async function GET__unobserved(request: Request) {
     const clientAgeGroups = new Map<string, Set<string>>();
 
     for (const row of completed) {
-      const rawServiceRevenue = Number(row.service?.price ?? 0);
+      const rawServiceRevenue = Number(row.service_price ?? row.service?.price ?? 0);
       const rawProductRevenue = Number(row.value_products ?? 0);
       const safeServiceRevenue = Number.isFinite(rawServiceRevenue)
         ? rawServiceRevenue
@@ -257,7 +258,7 @@ async function GET__unobserved(request: Request) {
       completed.reduce(
         (sum, row) =>
           sum +
-          Number(row.service?.price ?? 0) +
+          Number(row.service_price ?? row.service?.price ?? 0) +
           Number(row.value_products ?? 0),
         0,
       ),
@@ -267,6 +268,7 @@ async function GET__unobserved(request: Request) {
         (previousAppointments ?? []) as unknown as Array<{
           status: string;
           value_products: number | string | null;
+          service_price: number | string | null;
           service: { price: number | string } | null;
         }>
       )
@@ -274,7 +276,7 @@ async function GET__unobserved(request: Request) {
         .reduce(
           (sum, row) =>
             sum +
-            Number(row.service?.price ?? 0) +
+            Number(row.service_price ?? row.service?.price ?? 0) +
             Number(row.value_products ?? 0),
           0,
         ),

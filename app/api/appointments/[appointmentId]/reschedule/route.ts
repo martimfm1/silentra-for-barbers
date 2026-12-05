@@ -225,6 +225,195 @@ async function PATCH__unobserved(
         { success: false, error: 'Marcação não encontrada.' },
         { status: 404 },
       );
+
+    // Completed appointments are historical records. Correct their actual
+    // service details without applying future-slot availability rules or
+    // sending customer/barber reschedule notifications.
+    if (appointment.status === 'completed') {
+      const correctedDateHour = toLisbonISOString(date, time);
+      if (!correctedDateHour) {
+        return NextResponse.json(
+          {
+            success: false,
+            error:
+              'Esta hora local não existe devido à mudança de hora. Escolhe outra hora.',
+          },
+          { status: 400 },
+        );
+      }
+
+      const nextServiceId =
+        requestedServiceId === undefined
+          ? appointment.service_id
+          : requestedServiceId || null;
+      const nextProfessionalId =
+        requestedProfessionalId === undefined
+          ? appointment.professional_id
+          : requestedProfessionalId || null;
+      if (!nextServiceId) {
+        return NextResponse.json(
+          { success: false, error: 'Seleciona um serviço válido.' },
+          { status: 400 },
+        );
+      }
+
+      const [
+        { data: selectedService, error: selectedServiceError },
+        professionalResult,
+      ] = await Promise.all([
+        admin
+          .from('services')
+          .select('id,name,price,duration,buffer_minutes,is_active')
+          .eq('id', nextServiceId)
+          .eq('barbershop_id', barbershopId)
+          .maybeSingle(),
+        nextProfessionalId
+          ? admin
+              .from('professionals')
+              .select('id,name,active,buffer_minutes')
+              .eq('id', nextProfessionalId)
+              .eq('barbershop_id', barbershopId)
+              .maybeSingle()
+          : Promise.resolve({ data: null, error: null }),
+      ]);
+      const selectedProfessional = professionalResult.data;
+      const serviceChanged = nextServiceId !== appointment.service_id;
+      const professionalChanged =
+        nextProfessionalId !== appointment.professional_id;
+
+      if (
+        selectedServiceError ||
+        !selectedService ||
+        (serviceChanged && selectedService.is_active !== true)
+      ) {
+        return NextResponse.json(
+          { success: false, error: 'O serviço selecionado já não está disponível.' },
+          { status: 409 },
+        );
+      }
+      if (
+        professionalResult.error ||
+        (nextProfessionalId && !selectedProfessional) ||
+        (professionalChanged && selectedProfessional?.active !== true)
+      ) {
+        return NextResponse.json(
+          { success: false, error: 'O barbeiro selecionado já não está disponível.' },
+          { status: 409 },
+        );
+      }
+
+      const durationMinutes = Math.max(
+        1,
+        Math.min(
+          1440,
+          Math.round(
+            Number(
+              serviceChanged
+                ? selectedService.duration ?? 30
+                : appointment.duration_minutes ?? selectedService.duration ?? 30,
+            ),
+          ),
+        ),
+      );
+      const serviceBufferMinutes = Math.max(
+        0,
+        Math.min(120, Math.round(Number(selectedService.buffer_minutes ?? 0))),
+      );
+      const bufferMinutes =
+        selectedProfessional?.buffer_minutes == null
+          ? serviceBufferMinutes
+          : Math.max(
+              0,
+              Math.min(120, Math.round(Number(selectedProfessional.buffer_minutes) || 0)),
+            );
+
+      let correction = admin
+        .from('appointments')
+        .update({
+          date_hour: correctedDateHour,
+          service_id: nextServiceId,
+          professional_id: nextProfessionalId,
+          duration_minutes: durationMinutes,
+          buffer_minutes: bufferMinutes,
+          ...(serviceChanged
+            ? { service_price: Number(selectedService.price ?? 0) }
+            : {}),
+        })
+        .eq('id', appointmentId)
+        .eq('barbershop_id', barbershopId)
+        .eq('status', 'completed')
+        .eq('date_hour', appointment.date_hour);
+      correction = appointment.service_id
+        ? correction.eq('service_id', appointment.service_id)
+        : correction.is('service_id', null);
+      correction = appointment.professional_id
+        ? correction.eq('professional_id', appointment.professional_id)
+        : correction.is('professional_id', null);
+
+      const { data: updated, error: updateError } = await correction
+        .select('id,date_hour,status,service_id,professional_id,service_price,duration_minutes,buffer_minutes')
+        .maybeSingle();
+
+      if (updateError) {
+        console.error(
+          '[COMPLETED_APPOINTMENT_CORRECTION_ERROR]',
+          updateError.code ?? 'UNKNOWN',
+        );
+        return NextResponse.json(
+          { success: false, error: 'Não foi possível corrigir o atendimento.' },
+          { status: 503 },
+        );
+      }
+      if (!updated) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'O atendimento já foi alterado. Atualiza a agenda e tenta novamente.',
+          },
+          { status: 409 },
+        );
+      }
+
+      const previousService = Array.isArray(appointment.services)
+        ? appointment.services[0]
+        : appointment.services;
+      const previousProfessional = Array.isArray(appointment.professionals)
+        ? appointment.professionals[0]
+        : appointment.professionals;
+
+      await recordAppointmentActivity(admin, {
+        barbershopId,
+        appointmentId,
+        event: 'corrected',
+        actorType: 'staff',
+        actorId: tenant.userId,
+        metadata: {
+          from: appointment.date_hour,
+          to: correctedDateHour,
+          previousServiceId: appointment.service_id,
+          serviceId: nextServiceId,
+          previousServiceName: String(previousService?.name || 'Serviço').trim(),
+          serviceName: String(selectedService.name || 'Serviço').trim(),
+          previousProfessionalId: appointment.professional_id,
+          professionalId: nextProfessionalId,
+          previousProfessionalName: String(previousProfessional?.name || 'Sem preferência').trim(),
+          professionalName: String(selectedProfessional?.name || 'Sem preferência').trim(),
+          completedAppointmentCorrected: true,
+        },
+      });
+
+      return NextResponse.json(
+        {
+          success: true,
+          corrected: true,
+          appointment: updated,
+          notificationSent: false,
+          notificationSkipped: false,
+        },
+        { headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+
     if (!['pending', 'scheduled'].includes(appointment.status))
       return NextResponse.json(
         {
