@@ -283,7 +283,7 @@ export function LocalizedHomepage() {
                 <ArrowRight className="size-4" />
               </TrackedMarketingLink>
               <a
-                href="https://wa.me/351963671355?text=Ol%C3%A1%2C%20gostava%20de%20saber%20mais%20sobre%20a%20Silentra%20for%20Barbers."
+                href="https://wa.me/351965671355?text=Ol%C3%A1%2C%20gostava%20de%20saber%20mais%20sobre%20a%20Silentra%20for%20Barbers."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-5 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-400/15"
@@ -634,7 +634,7 @@ export function LocalizedHomepage() {
               <MapPin className="size-4" />
             </Link>
             <a
-              href="https://wa.me/351963671355?text=Ol%C3%A1%2C%20gostava%20de%20saber%20mais%20sobre%20a%20Silentra%20for%20Barbers."
+              href="https://wa.me/351965671355?text=Ol%C3%A1%2C%20gostava%20de%20saber%20mais%20sobre%20a%20Silentra%20for%20Barbers."
               target="_blank"
               rel="noopener noreferrer"
               aria-label={copy.whatsappLabel}
