@@ -59,7 +59,7 @@ export default function BookingTermsPage() {
         },
       ]}
       supportLabel={{ pt: 'Ajuda sobre a marcação', en: 'Booking support' }}
-      supportValue="contact.silentra@gmail.com"
+      supportValue="support@silentra.me"
       backLabel={{ pt: 'Voltar ao centro legal', en: 'Back to legal centre' }}
     />
   );
