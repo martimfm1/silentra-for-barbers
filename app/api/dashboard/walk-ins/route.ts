@@ -97,7 +97,8 @@ function estimateWaitMinutes(
     if (duration === null) return null;
 
     let remaining = duration;
-    if (previous.status === 'in_service' && previous.started_at) {
+    if (previous.status === 'in_service') {
+      if (!previous.started_at) return null;
       const startedAt = Date.parse(previous.started_at);
       if (!Number.isFinite(startedAt)) return null;
       remaining = Math.max(0, duration - Math.ceil((Date.now() - startedAt) / 60_000));
