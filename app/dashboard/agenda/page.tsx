@@ -148,7 +148,13 @@ export default function AgendaPage() {
       if (servicesRes.error) throw servicesRes.error;
       if (professionalsRes.error) throw professionalsRes.error;
       if (clientsRes.error) throw clientsRes.error;
-      setAppointments(appointmentsRes.data ?? []);
+      const nextAppointments = appointmentsRes.data ?? [];
+      setAppointments(nextAppointments);
+      setSelectedAppointment((current) =>
+        current
+          ? nextAppointments.find((appointment) => appointment.id === current.id) ?? current
+          : current,
+      );
       setServices(servicesRes.data ?? []);
       setProfessionals(professionalsRes.data ?? []);
       setClients(clientsRes.data ?? []);
@@ -394,6 +400,7 @@ export default function AgendaPage() {
           error?: string;
           notificationSent?: boolean;
           notificationSkipped?: boolean;
+          corrected?: boolean;
         };
         if (!response.ok || payload.success !== true) {
           throw new Error(
@@ -405,6 +412,14 @@ export default function AgendaPage() {
         }
 
         await fetchInitialData();
+        if (payload.corrected === true) {
+          toast.success(
+            locale === 'en'
+              ? 'Completed appointment details corrected.'
+              : 'Dados do atendimento corrigidos.',
+          );
+          return true;
+        }
         setSelectedAppointment(null);
         const newDateLabel = new Intl.DateTimeFormat(
           locale === 'en' ? 'en-GB' : 'pt-PT',
@@ -1032,6 +1047,7 @@ export default function AgendaPage() {
         services={services}
         professionals={professionals}
         onReschedule={handleRescheduleAppointment}
+        onRefreshData={fetchInitialData}
         onCancel={handleCancelSelectedAppointment}
         onCancelSeries={handleCancelAppointmentSeries}
         onOpenChange={(open) => {
