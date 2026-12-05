@@ -106,6 +106,25 @@ export function CompletedAppointmentProducts({
 
   const save = async () => {
     if (isSaving) return;
+    const hasIncompleteItem = items.some((item) => {
+      const isEmptyRow =
+        !item.name.trim() &&
+        item.quantity.trim() === '1' &&
+        !item.unitPrice.trim();
+      return (
+        !isEmptyRow &&
+        (!item.name.trim() || !item.quantity.trim() || !item.unitPrice.trim())
+      );
+    });
+    if (hasIncompleteItem) {
+      toast.error(
+        isEnglish
+          ? 'Complete the name, quantity and unit price for each product.'
+          : 'Preenche o nome, a quantidade e o preço unitário de cada produto.',
+      );
+      return;
+    }
+
     const normalized = items
       .filter(
         (item) =>
