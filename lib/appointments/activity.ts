@@ -9,7 +9,8 @@ export type AppointmentActivityEvent =
   | 'confirmed'
   | 'rescheduled'
   | 'cancelled'
-  | 'completed';
+  | 'completed'
+  | 'corrected';
 
 export async function recordAppointmentActivity(
   admin: AdminClient,
