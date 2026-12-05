@@ -172,6 +172,13 @@ async function PATCH__unobserved(request: Request, context: RouteContext) {
     const valueProducts = Math.round(
       items.reduce((sum, item) => sum + item.total_price, 0) * 100,
     ) / 100;
+    if (valueProducts > 99_999_999.99) {
+      return NextResponse.json(
+        { success: false, error: 'O total dos produtos excede o limite permitido.' },
+        { status: 400 },
+      );
+    }
+
     const descriptionProducts = items
       .map((item) => {
         const quantity = Number.isInteger(item.quantity)
