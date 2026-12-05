@@ -46,11 +46,11 @@ const faqs = [
   ],
   [
     'Posso mudar de plano quando quiser?',
-    'Sim. A escolha do plano e o checkout são feitos nesta página. Depois podes gerir o cancelamento na faturação.',
+    'Sim. Podes mudar de plano sempre que as necessidades da tua barbearia evoluírem, respeitando o período de faturação em curso.',
   ],
   [
     'Como funciona a oferta do Pro?',
-    'Novos utilizadores elegíveis podem ter o primeiro mês de Pro grátis numa subscrição mensal. A elegibilidade e o valor a pagar são confirmados no checkout antes de concluir.',
+    'Novos utilizadores elegíveis podem usufruir do primeiro mês de Pro grátis numa subscrição mensal, de acordo com as condições da oferta.',
   ],
   [
     'Como são tratados os pagamentos?',
@@ -93,11 +93,11 @@ const englishFaqs = [
   ],
   [
     'Can I change plans whenever I want?',
-    'Yes. Choose your plan and check out on this page. You can manage cancellation later in billing.',
+    'Yes. You can change plans as your barbershop grows, subject to the active billing period.',
   ],
   [
     'How does the Pro offer work?',
-    'Eligible new users may receive their first month of Pro free on a monthly subscription. Eligibility and the amount due are confirmed in checkout before you proceed.',
+    'Eligible new users can enjoy their first month of Pro free on a monthly subscription, subject to the offer terms.',
   ],
   [
     'How are payments handled?',
