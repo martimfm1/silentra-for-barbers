@@ -431,7 +431,15 @@ export function AppointmentDetailDialog({
     return () => {
       active = false;
     };
-  }, [appointment?.id, open, activityRetryKey]);
+  }, [
+    appointment?.id,
+    appointment?.date_hour,
+    appointment?.service_id,
+    appointment?.professional_id,
+    appointment?.products_sold,
+    open,
+    activityRetryKey,
+  ]);
 
   useEffect(() => {
     const hasInProgressRetry = activityEvents.some(
