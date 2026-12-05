@@ -81,6 +81,9 @@ jobs:
       - name: Customer waitlist contracts
         run: pnpm qa:waitlist
 
+      - name: Walk-in QR check-in and queue contracts
+        run: pnpm qa:walk-ins
+
       - name: Plan contracts
         run: pnpm qa:plans
 
