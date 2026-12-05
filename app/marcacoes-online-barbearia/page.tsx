@@ -6,7 +6,7 @@ const path = '/marcacoes-online-barbearia';
 const description = 'Sistema de marcações online para barbearias: página de reservas, calendário, serviços, equipa e gestão de clientes. Sem conta para o cliente e sem comissão por marcação.';
 
 export const metadata: Metadata = {
-  title: 'Marcações Online para Barbearias | Sistema de Reservas — Silentra',
+  title: 'Marcações Online para Barbearias',
   description,
   keywords: ['marcações online para barbearias', 'sistema de marcações barbearia', 'reservas online barbearia', 'programa de marcações para barbeiros', 'marcação de clientes barbearia'],
   alternates: { canonical: SITE_URL + path },
