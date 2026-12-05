@@ -11,7 +11,7 @@ assert.match(homepage, /SavingsCalculator/);
 assert.match(homepage, /A Silentra não cobra comissão por marcação/);
 assert.match(homepage, /Silentra does not charge a commission on bookings/);
 assert.match(homepage, /até 5 barbeiros/);
-assert.match(homepage, /wa\.me\/351963671355/);
+assert.match(homepage, /wa\.me\/351965671355/);
 assert.match(homepage, /whatsappLabel/);
 assert.match(homepage, /noopener noreferrer/);
 assert.match(homepage, /up to 5 barbers/);
