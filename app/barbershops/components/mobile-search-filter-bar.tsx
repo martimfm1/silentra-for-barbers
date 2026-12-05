@@ -93,10 +93,10 @@ export function MobileSearchFilterBar({
     <div
       role="search"
       aria-label={t('directory.searchShops')}
-      className="glassmorphism w-full min-w-0 rounded-2xl border border-white/10 bg-zinc-900/95 p-2 shadow-xl backdrop-blur-md"
+      className="glassmorphism w-full min-w-0 rounded-2xl border border-white/[0.08] bg-zinc-950/95 p-2.5 shadow-2xl shadow-black/20 backdrop-blur-2xl"
     >
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-2">
-        <div className="relative flex min-w-0 items-center rounded-xl border border-white/10 bg-black/25 px-2.5 focus-within:border-emerald-400/30 focus-within:ring-2 focus-within:ring-emerald-400/10">
+        <div className="relative flex min-w-0 items-center min-h-12 rounded-xl border border-white/[0.08] bg-white/[0.035] px-3 focus-within:border-emerald-400/35 focus-within:ring-2 focus-within:ring-emerald-400/15">
           <Search
             className="size-4 shrink-0 text-zinc-400"
             aria-hidden="true"
@@ -134,7 +134,7 @@ export function MobileSearchFilterBar({
         </button>
       </div>
 
-      <div className="mt-2 grid grid-cols-2 gap-2">
+      <div className="mt-2.5 grid grid-cols-2 gap-2">
         <div
           className="grid grid-cols-2 gap-1 rounded-xl bg-white/5 p-1"
           role="group"
@@ -180,7 +180,7 @@ export function MobileSearchFilterBar({
         </div>
       </div>
 
-      <div className=" mt-2 flex min-w-0 items-center justify-between gap-2 rounded-xl border border-white/8 bg-white/[0.025] px-2.5 py-1.5">
+      <div className="mt-2.5 flex min-w-0 items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2">
         <span className="min-w-0 truncate text-[11px] font-medium text-zinc-400">
           {t('directory.filterPrefix')}{' '}
           <span className="text-zinc-200">{filterLabel}</span>
