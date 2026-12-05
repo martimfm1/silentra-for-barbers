@@ -135,7 +135,7 @@ export default function BarbershopsDirectoryPage() {
       <div className="silentra-page-grid" aria-hidden="true" />
       <SiteNavbar />
       <main className="relative z-10 mx-auto w-full max-w-7xl px-3 pb-[max(4rem,env(safe-area-inset-bottom))] pt-[calc(5rem+env(safe-area-inset-top))] sm:px-6 sm:pb-16 sm:pt-28 lg:px-8 lg:pt-32">
-        <header className="silentra-section-block overflow-hidden rounded-[1.5rem] p-4 sm:rounded-[2rem] sm:p-8 lg:p-10 glassmorphism">
+        <header className="silentra-section-block overflow-hidden relative rounded-[1.5rem] border-white/[0.08] bg-gradient-to-br from-zinc-900/95 via-zinc-950/90 to-emerald-950/20 p-4 shadow-2xl shadow-black/20 sm:rounded-[2rem] sm:p-8 lg:p-10 glassmorphism">
           <div
             className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-emerald-300/30 to-transparent"
             aria-hidden="true"
@@ -156,7 +156,7 @@ export default function BarbershopsDirectoryPage() {
             </p>
           </div>
 
-          <div className="mt-4 grid gap-2 sm:mt-7 sm:gap-3 lg:max-w-4xl">
+          <div className="mt-5 grid gap-3 sm:mt-7 sm:gap-4 lg:max-w-5xl">
             <LocationRequest
               value={userLocation}
               onChange={setUserLocation}
@@ -247,8 +247,8 @@ export default function BarbershopsDirectoryPage() {
           )}
         </header>
 
-        <section className="mt-5 sm:mt-8">
-          <div className="mb-3 flex flex-col gap-2.5 sm:mb-4 sm:flex-row sm:items-center sm:justify-between">
+        <section className="mt-6 sm:mt-9">
+          <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4 sm:mb-5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div className="min-w-0">
               <p className="silentra-eyebrow mb-1">{t('directory.results')}</p>
               <p className="text-sm text-zinc-400" aria-live="polite">
@@ -296,7 +296,7 @@ export default function BarbershopsDirectoryPage() {
                   </button>
                 </div>
               ) : visibleShops.length === 0 ? (
-                <div className="silentra-section-block rounded-3xl border-dashed p-7 text-center sm:p-12">
+                <div className="silentra-section-block rounded-3xl border-dashed bg-zinc-950/50 p-8 text-center shadow-inner sm:p-14">
                   <div className="mx-auto flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] text-zinc-400">
                     <Search className="size-5" aria-hidden="true" />
                   </div>
@@ -317,7 +317,7 @@ export default function BarbershopsDirectoryPage() {
                   />
                 </div>
               ) : (
-                <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
+                <div className="grid gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
                   {visibleShops.map((shop) => (
                     <ShopCard
                       key={shop.id}
