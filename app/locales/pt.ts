@@ -1368,12 +1368,12 @@ export const pt = {
     },
   },
   notFound: {
-    status: 'HTTP 404 · Página não encontrada',
-    statusCode: 'Código de estado',
-    title: 'Esta página não existe',
+    status: '404 · Fora da agenda',
+    titleLead: 'Este corte',
+    titleAccent: 'não existe.',
     description:
-      'A rota que procuraste não foi encontrada. Pode ter sido movida, eliminada ou o URL pode estar incorreto.',
-    backHome: 'Voltar ao início',
-    footer: 'barbers.silentra.me · não encontrada',
+      'A página que procuras ficou fora da agenda. Volta à Silentra ou encontra a tua próxima barbearia.',
+    backHome: 'Voltar à Silentra',
+    explore: 'Explorar barbearias',
   },
 } as const;
