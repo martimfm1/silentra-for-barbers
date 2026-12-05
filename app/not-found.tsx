@@ -315,10 +315,10 @@ export default function NotFound() {
 
           <div className="pointer-events-none absolute bottom-[13%] left-[8%] hidden rounded-xl border border-white/[0.09] bg-[#0b1511]/75 px-4 py-3 shadow-[0_18px_45px_rgba(0,0,0,.32)] backdrop-blur-xl sm:block">
             <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-zinc-500">SILENTRA / 404</p>
-            <p className="mt-1 text-[11px] font-medium tracking-wide text-emerald-100/90">Lost, never out of style.</p>
+            <p className="mt-1 text-[11px] font-medium tracking-wide text-emerald-100/90">{t('notFound.sceneNote')}</p>
           </div>
           <div className="pointer-events-none absolute right-[6%] top-[16%] hidden rounded-full border border-emerald-200/15 bg-emerald-300/[0.07] px-3 py-2 text-[8px] font-semibold uppercase tracking-[0.2em] text-emerald-100/75 shadow-[0_0_35px_rgba(16,185,129,.07)] backdrop-blur-xl sm:block">
-            Made for the craft
+            {t('notFound.sceneTag')}
           </div>
         </motion.div>
       </section>
