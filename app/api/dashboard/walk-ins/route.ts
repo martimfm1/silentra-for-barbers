@@ -186,5 +186,11 @@ async function PATCH__unobserved(request: Request) {
   );
 }
 
-export const GET = withApiObservability(GET__unobserved);
-export const PATCH = withApiObservability(PATCH__unobserved);
+export const GET = withApiObservability(
+  '/api/dashboard/walk-ins',
+  GET__unobserved,
+);
+export const PATCH = withApiObservability(
+  '/api/dashboard/walk-ins',
+  PATCH__unobserved,
+);
