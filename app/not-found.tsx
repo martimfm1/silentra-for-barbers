@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import type { PointerEvent } from 'react';
 import {
   motion,
   useMotionValue,
@@ -30,7 +31,7 @@ export default function NotFound() {
     { stiffness: 90, damping: 22, mass: 0.8 },
   );
 
-  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (reducedMotion || event.pointerType !== 'mouse') return;
     const bounds = event.currentTarget.getBoundingClientRect();
     pointerX.set(((event.clientX - bounds.left) / bounds.width - 0.5) * 2);
@@ -217,9 +218,10 @@ export default function NotFound() {
           <div className="s404-sweep pointer-events-none absolute left-[20%] top-[9%] h-[82%] w-[14%] bg-gradient-to-r from-transparent via-emerald-100/[0.11] to-transparent blur-xl" />
 
           <motion.div
-            className="s404-hover relative z-10 w-[94%] max-w-[570px]"
+            className="relative z-10 w-[94%] max-w-[570px]"
             style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
           >
+            <div className="s404-hover w-full">
             <svg
               viewBox="0 0 620 620"
               className="s404-metal h-auto w-full overflow-visible"
@@ -308,6 +310,7 @@ export default function NotFound() {
               <circle cx="95" cy="285" r="2" fill="#a7f3d0" opacity=".7" />
               <circle cx="525" cy="285" r="2" fill="#a7f3d0" opacity=".7" />
             </svg>
+            </div>
           </motion.div>
 
           <div className="pointer-events-none absolute bottom-[13%] left-[8%] hidden rounded-xl border border-white/[0.09] bg-[#0b1511]/75 px-4 py-3 shadow-[0_18px_45px_rgba(0,0,0,.32)] backdrop-blur-xl sm:block">
