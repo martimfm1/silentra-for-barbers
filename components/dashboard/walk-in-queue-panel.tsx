@@ -19,7 +19,8 @@ type WalkInEntry = {
   started_at: string | null;
   service_id: string;
   professional_id: string | null;
-  services?: { name?: string | null } | null;
+  estimated_wait_minutes: number | null;
+  services?: { name?: string | null; duration?: number | null } | null;
   professionals?: { name?: string | null } | null;
 };
 
@@ -132,6 +133,16 @@ export function WalkInQueuePanel() {
                   <p className="mt-0.5 text-xs text-zinc-500">{entry.customer_phone}</p>
                   <p className="mt-2 text-sm text-zinc-300">{entry.services?.name || (isEnglish ? 'Service' : 'Serviço')}</p>
                   <p className="mt-0.5 text-xs text-zinc-500">{entry.professionals?.name || (isEnglish ? 'Any barber' : 'Qualquer profissional')} · {entry.source === 'qr' ? 'QR' : (isEnglish ? 'Staff' : 'Equipa')}</p>
+                  {entry.status !== 'in_service' && (
+                    <p className="mt-1 text-xs text-zinc-400">
+                      {entry.estimated_wait_minutes === null
+                        ? (isEnglish ? 'Wait estimate unavailable' : 'Estimativa de espera indisponível')
+                        : (isEnglish ? 'Estimated wait: ' : 'Espera estimada: ')}
+                      {entry.estimated_wait_minutes !== null
+                        ? `${entry.estimated_wait_minutes} min`
+                        : ''}
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="flex items-center gap-1.5 text-xs tabular-nums text-zinc-400">

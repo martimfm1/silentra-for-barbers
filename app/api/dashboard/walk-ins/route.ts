@@ -3,6 +3,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { UUID_PATTERN } from '@/lib/validation';
+import { estimateWaitMinutes, type WaitEstimateEntry } from '@/lib/walk-ins/estimate-wait';
 
 const STAFF_ROLES = ['owner', 'admin', 'manager', 'barber', 'receptionist', 'staff'] as const;
 const ACTIVE_STATUSES = ['waiting', 'called', 'in_service'] as const;
@@ -79,7 +80,7 @@ async function GET__unobserved(request: Request) {
 
   const { data, error } = await tenant.admin
     .from('walk_in_queue')
-    .select('id, customer_name, customer_phone, customer_email, status, source, checked_in_at, called_at, started_at, service_id, professional_id, services(name), professionals(name)')
+    .select('id, customer_name, customer_phone, customer_email, status, source, checked_in_at, called_at, started_at, service_id, professional_id, services(name, duration), professionals(name)')
     .eq('barbershop_id', tenant.barbershopId)
     .in('status', [...ACTIVE_STATUSES])
     .order('checked_in_at', { ascending: true })
@@ -89,8 +90,28 @@ async function GET__unobserved(request: Request) {
     return jsonError('Não foi possível carregar a fila de atendimento.', 503);
   }
 
+  const { data: qrConfig, error: qrConfigError } = await tenant.admin
+    .from('barbershop_checkin_qr')
+    .select('wait_time_adjustment_minutes')
+    .eq('barbershop_id', tenant.barbershopId)
+    .maybeSingle();
+  if (qrConfigError) {
+    return jsonError('Não foi possível carregar a configuração da fila.', 503);
+  }
+
+  const queueEntries = data ?? [];
+  const adjustment = qrConfig?.wait_time_adjustment_minutes ?? 0;
+  const entries = queueEntries.map((entry, index) => ({
+    ...entry,
+    estimated_wait_minutes: estimateWaitMinutes(
+      queueEntries as WaitEstimateEntry[],
+      index,
+      adjustment,
+    ),
+  }));
+
   return NextResponse.json(
-    { entries: data ?? [] },
+    { entries },
     { headers: { 'Cache-Control': 'no-store' } },
   );
 }
