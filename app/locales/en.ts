@@ -1361,12 +1361,12 @@ export const en = {
     },
   },
   notFound: {
-    status: '404 · Off the schedule',
-    titleLead: 'This cut',
+    status: 'ERROR 404 · OFF THE MAP',
+    titleLead: 'This page',
     titleAccent: 'doesn’t exist.',
     description:
-      'The page you are looking for is off the schedule. Head back to Silentra or find your next barbershop.',
-    backHome: 'Back to Silentra',
+      'The address you opened does not match an available page. Head back home or discover barbershops on the platform.',
+    backHome: 'Back to the homepage',
     explore: 'Explore barbershops',
     sceneNote: 'Off the map, never off style.',
     sceneTag: 'Made for your craft.',
