@@ -18,7 +18,13 @@ type Props = {
   onSaved?: () => Promise<void> | void;
 };
 
-function initialDrafts(appointment: Appointment): Draft[] {
+function initialDrafts(
+  appointment: Pick<
+    Appointment,
+    'products_sold' | 'description_products' | 'value_products'
+  >,
+  locale: string,
+): Draft[] {
   const saved = Array.isArray(appointment.products_sold)
     ? appointment.products_sold
     : [];
@@ -31,12 +37,15 @@ function initialDrafts(appointment: Appointment): Draft[] {
   }
 
   const legacyDescription = appointment.description_products?.trim() ?? '';
-  if (legacyDescription) {
+  const legacyValue = Number(appointment.value_products ?? 0);
+  if (legacyDescription || legacyValue > 0) {
     return [
       {
-        name: legacyDescription,
+        name:
+          legacyDescription ||
+          (locale === 'en' ? 'Unitemized product' : 'Produto sem detalhe'),
         quantity: '1',
-        unitPrice: Number(appointment.value_products ?? 0).toFixed(2),
+        unitPrice: legacyValue.toFixed(2),
       },
     ];
   }
@@ -56,18 +65,31 @@ export function CompletedAppointmentProducts({
   onSaved,
 }: Props) {
   const isEnglish = locale === 'en';
-  const [items, setItems] = useState<Draft[]>(() => initialDrafts(appointment));
+  const productsSold = appointment.products_sold;
+  const legacyDescription = appointment.description_products;
+  const legacyValue = appointment.value_products;
+  const [items, setItems] = useState<Draft[]>(() => initialDrafts(appointment, locale));
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    setItems(initialDrafts(appointment));
+    setItems(
+      initialDrafts(
+        {
+          products_sold: productsSold,
+          description_products: legacyDescription,
+          value_products: legacyValue,
+        },
+        locale,
+      ),
+    );
     setIsEditing(false);
   }, [
     appointment.id,
-    appointment.products_sold,
-    appointment.description_products,
-    appointment.value_products,
+    productsSold,
+    legacyDescription,
+    legacyValue,
+    locale,
   ]);
 
   const total = useMemo(
@@ -90,7 +112,7 @@ export function CompletedAppointmentProducts({
   };
 
   const startEditing = () => {
-    const current = initialDrafts(appointment);
+    const current = initialDrafts(appointment, locale);
     setItems(
       current.length > 0
         ? current
@@ -100,7 +122,7 @@ export function CompletedAppointmentProducts({
   };
 
   const cancelEditing = () => {
-    setItems(initialDrafts(appointment));
+    setItems(initialDrafts(appointment, locale));
     setIsEditing(false);
   };
 
