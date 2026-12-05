@@ -31,6 +31,11 @@ const nextConfig = {
       ? ['192.168.56.1', 'localhost:3000', '192.168.1.6']
       : [],
   poweredByHeader: false,
+  // Run TypeScript as a separate process before Next.js (see the build script).
+  // This avoids overlapping the checker with webpack on Vercel's memory-limited builder.
+  typescript: {
+    ignoreBuildErrors: true,
+  },
   // Sharp uses native binaries; keep it external to the Next.js server bundle.
   serverExternalPackages: ['sharp'],
   experimental: {
