@@ -531,7 +531,7 @@ assert.match(completedProductsApi, /products_sold: items/);
 assert.match(completedProductsApi, /value_products: valueProducts/);
 assert.match(completedProductsApi, /description_products: descriptionProducts/);
 assert.match(completedProductsApi, /hasAgendaGrant/);
-assert.match(completedProductsMigration, /add column if not exists products_sold jsonb/);
+assert.match(completedProductsMigration, /add column if not exists products_sold jsonb/i);
 assert.match(completedProductsMigration, /jsonb_typeof\(products_sold\) = 'array'/);
 assert.match(
   appointmentDetail,
