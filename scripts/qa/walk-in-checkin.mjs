@@ -11,6 +11,7 @@ const publicPage = read('app/check-in/[token]/page.tsx');
 const dashboardQr = read('app/dashboard/qr-code/page.tsx');
 const queuePanel = read('components/dashboard/walk-in-queue-panel.tsx');
 const agenda = read('app/dashboard/agenda/page.tsx');
+const estimateHelper = read('lib/walk-ins/estimate-wait.ts');
 
 assert.match(migration, /create table if not exists public\.barbershop_checkin_qr/i);
 assert.match(migration, /create table if not exists public\.walk_in_queue/i);
@@ -35,6 +36,8 @@ assert.match(publicApi, /\.eq\('barbershop_id', resolved\.barbershop\.id\)/);
 assert.match(publicApi, /status: 'waiting'/);
 assert.match(publicApi, /\.in\('status', \['waiting', 'called', 'in_service'\]\)/);
 assert.match(publicApi, /status: 201/);
+assert.match(publicApi, /estimatedWaitMinutes/);
+assert.match(publicApi, /estimateWaitMinutes/);
 assert.match(publicApi, /Cache-Control/);
 
 assert.match(qrManagementApi, /requireTenantAuthorization/);
@@ -50,6 +53,8 @@ assert.match(queueApi, /\.eq\('status', currentStatus\)/);
 assert.match(queueApi, /no_show/);
 assert.match(queueApi, /services\(name, duration\)/);
 assert.match(queueApi, /estimateWaitMinutes/);
+assert.match(estimateHelper, /export function estimateWaitMinutes/);
+assert.match(estimateHelper, /previous\\.professional_id !== current\\.professional_id/);
 assert.match(queueApi, /wait_time_adjustment_minutes/);
 assert.match(queueApi, /previous\.professional_id !== current\.professional_id/);
 
@@ -57,6 +62,8 @@ assert.match(publicPage, /Não precisas de criar conta|sem criar conta/i);
 assert.match(publicPage, /customerPhone/);
 assert.match(publicPage, /customerEmail/);
 assert.match(publicPage, /serviceId/);
+assert.match(publicPage, /estimatedWaitMinutes/);
+assert.match(publicPage, /Espera estimada/);
 assert.match(dashboardQr, /WalkInCheckInQrCard/);
 assert.match(dashboardQr, /Pausar check-in/);
 assert.match(dashboardQr, /Gerar novo QR/);
