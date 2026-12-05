@@ -49,6 +49,11 @@ create index if not exists walk_in_queue_shop_professional_idx
   on public.walk_in_queue (barbershop_id, professional_id, status, checked_in_at)
   where status in ('waiting', 'called', 'in_service');
 
+create unique index if not exists walk_in_queue_active_phone_uidx
+  on public.walk_in_queue (barbershop_id, customer_phone)
+  where status in ('waiting', 'called', 'in_service');
+
+
 create unique index if not exists walk_in_queue_appointment_uidx
   on public.walk_in_queue (appointment_id)
   where appointment_id is not null;
