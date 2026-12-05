@@ -287,7 +287,7 @@ async function GET__unobserved(request: Request) {
       const { data, error } = await admin
         .from('appointments')
         .select(
-          'date_hour,status,manual_name,manual_email,manual_phone,value_products,payment_method,service:services(name,price),professional:professionals(name)',
+          'date_hour,status,manual_name,manual_email,manual_phone,value_products,service_price,payment_method,service:services(name,price),professional:professionals(name)',
         )
         .eq('barbershop_id', barbershopId)
         .gte('date_hour', from.toISOString())
@@ -301,7 +301,7 @@ async function GET__unobserved(request: Request) {
       let cancelled = 0;
       const rows = (data ?? []).map((row: RowRecord) => {
         const service = relationRecord(row.service);
-        const servicePrice = Number(service?.price ?? 0);
+        const servicePrice = Number(row.service_price ?? service?.price ?? 0);
         const products = Number(row.value_products ?? 0);
         const total = servicePrice + products;
         revenue += Number.isFinite(total) ? total : 0;
