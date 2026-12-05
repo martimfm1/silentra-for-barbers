@@ -16,6 +16,8 @@ Customers use a normal web browser. They do not need to install a mobile app or 
 Canonical pages:
 - [Homepage](https://barbers.silentra.me/)
 - [Product overview](https://barbers.silentra.me/software-gestao-barbearia)
+- [Online booking calendar](https://barbers.silentra.me/agenda-online-barbearia)
+- [Online appointment booking system](https://barbers.silentra.me/marcacoes-online-barbearia)
 - [Plans and pricing](https://barbers.silentra.me/plans)
 - [Public barbershop directory](https://barbers.silentra.me/barbershops)
 
