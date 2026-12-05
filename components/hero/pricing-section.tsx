@@ -228,101 +228,31 @@ export function PricingSection({
       )}
 
       {showDecisionHeader ? (
-        <>
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.06] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-200">
-                <ShieldCheck className="size-3.5" aria-hidden="true" />{' '}
-                {english ? 'Plan selection and checkout' : 'Decisão e checkout'}
-              </div>
-              <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.045em] text-zinc-50 sm:text-4xl lg:text-5xl">
-                {english
-                  ? 'Choose your plan. Next: '
-                  : 'Escolhe o plano. O próximo passo é '}
-                {paymentMode === 'MANUAL'
-                  ? english
-                    ? 'a subscription request.'
-                    : 'o pedido de subscrição.'
-                  : english
-                    ? 'checkout.'
-                    : 'o checkout.'}
-              </h2>
-              <p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-400 sm:text-base">
-                {english
-                  ? 'Compare the essentials and choose the right plan for your barbershop. '
-                  : 'Compara o essencial e escolhe a fase certa da tua barbearia. '}
-                {paymentMode === 'MANUAL'
-                  ? english
-                    ? 'Your request is recorded and the team will send payment instructions.'
-                    : 'O pedido é registado e a equipa envia-te as instruções de pagamento.'
-                  : english
-                    ? 'Payment takes place in Silentra checkout.'
-                    : 'O pagamento acontece na experiência de checkout da Silentra.'}
-              </p>
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.06] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-200">
+              <ShieldCheck className="size-3.5" aria-hidden="true" />{' '}
+              {english ? 'Plans for every stage' : 'Planos para cada fase'}
             </div>
-            <Link
-              href="#comparacao"
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 text-sm font-semibold text-zinc-100 transition hover:border-white/20 hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-            >
-              {english ? 'Compare plans' : 'Ver comparação'}{' '}
-              <ArrowRight className="size-4" />
-            </Link>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.045em] text-zinc-50 sm:text-4xl lg:text-5xl">
+              {english
+                ? 'A plan that grows with your barbershop.'
+                : 'Um plano que acompanha o crescimento da tua barbearia.'}
+            </h2>
+            <p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-400 sm:text-base">
+              {english
+                ? 'From online bookings to advanced operations, choose the tools that fit your team.'
+                : 'Da agenda online à gestão avançada, escolhe as ferramentas certas para a tua equipa.'}
+            </p>
           </div>
-
-          <div
-            className="grid gap-2 sm:grid-cols-3"
-            aria-label={
-              english
-                ? 'Steps to subscribe to Silentra'
-                : 'Passos para aderir à Silentra'
-            }
+          <Link
+            href="#comparacao"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 text-sm font-semibold text-zinc-100 transition hover:border-white/20 hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
-            {[
-              [
-                '01',
-                english ? 'Choose' : 'Escolhe',
-                english
-                  ? 'Compare plans and find the right fit.'
-                  : 'Compara os planos e encontra o nível certo.',
-              ],
-              [
-                '02',
-                paymentMode === 'MANUAL'
-                  ? english
-                    ? 'Request'
-                    : 'Pedido'
-                  : 'Checkout',
-                paymentMode === 'MANUAL'
-                  ? english
-                    ? 'Submit your request and wait for payment instructions.'
-                    : 'Regista o pedido e aguarda as instruções de pagamento.'
-                  : english
-                    ? 'Review your details and complete payment with Silentra.'
-                    : 'Revê os dados e conclui o pagamento dentro da Silentra.',
-              ],
-              [
-                '03',
-                english ? 'Activate' : 'Ativa',
-                english
-                  ? 'Your subscription is linked to your barbershop and its team.'
-                  : 'A subscrição fica ligada à tua barbearia e respetiva equipa.',
-              ],
-            ].map(([step, title, text]) => (
-              <div
-                key={step}
-                className="rounded-2xl border border-white/8 bg-white/[0.02] p-4 sm:p-5"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="text-[10px] font-semibold tracking-[0.2em] text-emerald-300">
-                    {step}
-                  </span>
-                  <p className="text-sm font-semibold text-zinc-100">{title}</p>
-                </div>
-                <p className="mt-2 text-xs leading-5 text-zinc-500">{text}</p>
-              </div>
-            ))}
-          </div>
-        </>
+            {english ? 'Compare plans' : 'Ver comparação'}{' '}
+            <ArrowRight className="size-4" />
+          </Link>
+        </div>
       ) : null}
 
       {loadingPrices ? (
@@ -349,8 +279,8 @@ export function PricingSection({
           </p>
           <p className="mt-2 text-sm leading-6 text-zinc-500">
             {english
-              ? 'Checkout is temporarily unavailable. Try again without losing your place on this page.'
-              : 'O checkout está temporariamente indisponível. Tenta novamente sem perder o contexto desta página.'}
+              ? 'Subscription management is temporarily unavailable. Please try again later.'
+              : 'A gestão de subscrições está temporariamente indisponível. Tenta novamente mais tarde.'}
           </p>
           <button
             type="button"
@@ -454,8 +384,8 @@ export function PricingSection({
                 ? 'You will receive payment instructions after your request is processed.'
                 : 'Recebe as instruções de pagamento depois de o pedido ser processado.'
               : english
-                ? 'Any applicable offer is validated during checkout.'
-                : 'A oferta aplicável é validada no fluxo de checkout.'}
+                ? 'Promotional pricing is available to eligible new customers.'
+                : 'A promoção está disponível para novos utilizadores elegíveis.'}
           </p>
         </div>
         <div className="glassmorphism rounded-2xl border border-white/10 bg-white/[0.025] p-5">
@@ -469,8 +399,8 @@ export function PricingSection({
                 ? 'The request is linked to your barbershop and recorded as a manual payment.'
                 : 'O pedido fica associado à tua barbearia e o método é registado como manual.'
               : english
-                ? 'The subscription belongs to the barbershop and is processed by Stripe.'
-                : 'A subscrição pertence à barbearia e é processada pela Stripe.'}
+                ? 'Subscriptions are managed by the barbershop with secure payment processing.'
+                : 'A subscrição é gerida pela barbearia com processamento seguro dos pagamentos.'}
           </p>
         </div>
       </div>
