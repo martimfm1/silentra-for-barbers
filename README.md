@@ -383,7 +383,7 @@ Consulta a [página pública de estado](https://barbers.silentra.me/status) para
 Tens dúvidas, precisas de ajuda ou queres conhecer melhor a Silentra?
 
 - **Email:** [contact.silentra@gmail.com](mailto:contact.silentra@gmail.com)
-- **WhatsApp:** [+351 963 671 355](https://wa.me/351963671355)
+- **WhatsApp:** [+351 965 671 355](https://wa.me/351965671355)
 - **Instagram:** [@silentra.barbers](https://instagram.com/silentra.barbers)
 - **TikTok:** [@silentra.dev](https://tiktok.com/@silentra.dev)
 - **Facebook:** [silentra.dev](https://facebook.com/silentra.dev)
