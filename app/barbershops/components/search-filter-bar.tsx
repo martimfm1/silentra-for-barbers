@@ -37,6 +37,8 @@ export function SearchFilterBar({
   const [searchTerm, setSearchTerm] = useState(query);
   const [isLocating, setIsLocating] = useState(false);
 
+  useEffect(() => setSearchTerm(query), [query]);
+
   useEffect(() => {
     const timer = window.setTimeout(() => {
       if (searchTerm !== query) setQuery(searchTerm.trimStart());
