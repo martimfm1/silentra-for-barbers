@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { ArrowRight, CalendarDays, CheckCircle2, Clock3, UsersRound } from 'lucide-react';
