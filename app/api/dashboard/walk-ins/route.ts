@@ -26,6 +26,46 @@ function jsonError(message: string, status: number) {
   );
 }
 
+type AuthorizedTenant = Extract<
+  Awaited<ReturnType<typeof requireTenantAuthorization>>,
+  { ok: true }
+>;
+
+function hasAgendaGrant(value: unknown): boolean {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const permissions = value as Record<string, unknown>;
+  return permissions.agenda === true || permissions.appointments === true;
+}
+
+async function agendaPermissionError(tenant: AuthorizedTenant) {
+  if (tenant.role === 'owner') return null;
+
+  const { data: grant, error: grantError } = await tenant.admin
+    .from('barbershop_member_permissions')
+    .select('permissions')
+    .eq('barbershop_id', tenant.barbershopId)
+    .eq('user_id', tenant.userId)
+    .maybeSingle();
+  if (grantError) return jsonError('Não foi possível validar as permissões da agenda.', 503);
+
+  let allowed = grant ? hasAgendaGrant(grant.permissions) : false;
+  if (!grant) {
+    const { data: legacyGrant, error: legacyError } = await tenant.admin
+      .from('staff_permissions')
+      .select('allowed')
+      .eq('barbershop_id', tenant.barbershopId)
+      .eq('user_id', tenant.userId)
+      .in('permission', ['agenda', 'appointments'])
+      .eq('allowed', true)
+      .limit(1)
+      .maybeSingle();
+    if (legacyError) return jsonError('Não foi possível validar as permissões da agenda.', 503);
+    allowed = legacyGrant?.allowed === true;
+  }
+
+  return allowed ? null : jsonError('Sem permissão para gerir a fila da agenda.', 403);
+}
+
 async function GET__unobserved(request: Request) {
   const tenant = await requireTenantAuthorization(request, STAFF_ROLES);
   if (!tenant.ok) {
@@ -34,6 +74,8 @@ async function GET__unobserved(request: Request) {
       tenant.status,
     );
   }
+  const permissionError = await agendaPermissionError(tenant);
+  if (permissionError) return permissionError;
 
   const { data, error } = await tenant.admin
     .from('walk_in_queue')
@@ -61,6 +103,8 @@ async function PATCH__unobserved(request: Request) {
       tenant.status,
     );
   }
+  const permissionError = await agendaPermissionError(tenant);
+  if (permissionError) return permissionError;
 
   const payload = await readJsonObject(request, {
     maxBytes: 2 * 1024,
