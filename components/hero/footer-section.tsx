@@ -82,10 +82,10 @@ export function FooterSection() {
             </p>
             <div className="mt-4 grid gap-3 text-sm text-zinc-300">
               <a
-                href="mailto:contact.silentra@gmail.com"
+                href="mailto:support@silentra.me"
                 className="transition-colors hover:text-zinc-50"
               >
-                contact.silentra@gmail.com
+                support@silentra.me
               </a>
               <a
                 href="https://instagram.com/silentra.barbers"
