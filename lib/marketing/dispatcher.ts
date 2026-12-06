@@ -472,7 +472,7 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
       const [{ data: client }, { data: shop }] = await Promise.all([
         admin
           .from('users')
-          .select('name_complete')
+          .select('name_complete,num_phone')
           .eq('id', recipient.client_id)
           .eq('barbershop_id', campaign.barbershop_id)
           .maybeSingle(),
@@ -488,6 +488,25 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
           .from('marketing_campaign_recipients')
           .update({ status: 'skipped', error_message: 'Client not found.' })
           .eq('id', recipient.id);
+        continue;
+      }
+
+      // Consent is bound to the exact phone that opted in. If the CRM phone
+      // changes after a recipient was queued, never send to the old number.
+      if (
+        campaign.channel === 'sms' &&
+        normalizeSmsPhone(client.num_phone) !== smsDestination
+      ) {
+        const { error: skipError } = await admin
+          .from('marketing_campaign_recipients')
+          .update({
+            status: 'skipped',
+            next_attempt_at: null,
+            error_message: 'O número do cliente foi alterado desde que a campanha foi preparada.',
+          })
+          .eq('id', recipient.id)
+          .eq('status', 'sending');
+        if (skipError) throw skipError;
         continue;
       }
 
