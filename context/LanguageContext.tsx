@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import React, {
   createContext,
   useContext,
@@ -89,6 +90,7 @@ export function LanguageProvider({
   children: React.ReactNode;
   initialLocale?: Locale;
 }) {
+  const router = useRouter();
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
 
   useEffect(() => {
@@ -162,6 +164,7 @@ export function LanguageProvider({
     setLocaleState(newLocale);
     window.localStorage.setItem('locale', newLocale);
     document.cookie = `locale=${newLocale}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    router.refresh();
   };
 
   const t = useMemo(
