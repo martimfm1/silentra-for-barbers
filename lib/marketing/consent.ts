@@ -82,7 +82,7 @@ export function verifyMarketingUnsubscribeToken(
   try {
     const payload = JSON.parse(
       Buffer.from(encoded, 'base64url').toString('utf8'),
-    ) as Partial<EmailUnsubscribePayload & SmsUnsubscribePayload>;
+    ) as Record<string, unknown>;
 
     if (
       payload.version !== 1 ||
