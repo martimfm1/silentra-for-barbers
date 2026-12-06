@@ -21,6 +21,11 @@ const marketingEmailTemplate = read('lib/marketing/email-template.ts');
 const marketingUnsubscribeApi = read('app/api/marketing/unsubscribe/route.ts');
 const crmMarketingPreferenceApi = read('app/api/crm/clients/[clientId]/marketing-preference/route.ts');
 const clientDetailsDialog = read('components/dashboard/client-details-dialog.tsx');
+const smsConsentMigration = read('supabase/migrations/20261206201350_sms_communication_channel_consent.sql');
+const smsConsentHelper = read('lib/marketing/sms-consent.ts');
+const publicBookingApi = read('app/api/bookings/route.ts');
+const bookingDrawer = read('app/barbershops/components/booking-drawer-canonical.tsx');
+const birthdayDelivery = read('lib/marketing/birthday-delivery.ts');
 const marketingMigration = read('supabase/migrations/20261123010746_manual_marketing_campaigns_and_preferences.sql');
 const manualCampaignRetirement = read(
   'supabase/migrations/20261111130000_disable_manual_marketing_communications.sql',
@@ -128,6 +133,37 @@ assert.ok(marketingUnsubscribeApi.includes('verifyMarketingUnsubscribeToken'));
 assert.ok(crmMarketingPreferenceApi.includes('confirmedByCustomer !== true'));
 assert.ok(clientDetailsDialog.includes('Registar autorização'));
 assert.ok(clientDetailsDialog.includes('Revogar autorização'));
+
+// Promotional SMS is a separate, optional consent channel. Push remains
+// device-level and transactional; it is never used as marketing consent.
+assert.ok(smsConsentMigration.includes('create table if not exists public.marketing_sms_contact_preferences'));
+assert.ok(smsConsentMigration.includes('enable row level security'));
+assert.ok(smsConsentMigration.includes('from public, anon, authenticated'));
+assert.ok(smsConsentMigration.includes('to service_role'));
+assert.ok(smsConsentMigration.includes('mfa_assurance_required'));
+assert.ok(smsConsentMigration.includes('private.current_session_meets_mfa_assurance()'));
+assert.ok(smsConsentHelper.includes('normalizeSmsPhone'));
+assert.ok(marketingDispatcher.includes('marketing_sms_contact_preferences'));
+assert.ok(marketingDispatcher.includes('sms_consent_at'));
+assert.ok(marketingDispatcher.includes('sms_unsubscribed_at'));
+assert.ok(marketingDispatcher.includes('getMarketingSmsUnsubscribeUrl'));
+assert.ok(marketingDispatcher.includes('O cliente não tem autorização ativa para SMS promocional.'));
+assert.ok(crmMarketingPreferenceApi.includes("channel !== 'sms'"));
+assert.ok(crmMarketingPreferenceApi.includes('smsConsentedAt'));
+assert.ok(clientDetailsDialog.includes('Marketing por SMS'));
+assert.ok(clientDetailsDialog.includes('Registar autorização SMS'));
+assert.ok(clientDetailsDialog.includes('Revogar autorização SMS'));
+assert.match(bookingDrawer, /const \[marketingSmsConsent, setMarketingSmsConsent\] = useState\(false\)/);
+assert.ok(bookingDrawer.includes('customerMarketingSmsConsent: marketingSmsConsent'));
+assert.ok(publicBookingApi.includes('customerMarketingSmsConsent'));
+assert.ok(publicBookingApi.includes('marketing_sms_contact_preferences'));
+assert.ok(publicBookingApi.includes("sms_consent_source: 'public_booking'"));
+assert.ok(publicBookingApi.includes('if (marketingSmsConsent && smsPhone)'));
+assert.ok(marketingUnsubscribeApi.includes("if ('phone' in payload)"));
+assert.ok(marketingUnsubscribeApi.includes("from('marketing_sms_contact_preferences')"));
+assert.ok(marketingUnsubscribeApi.includes('sms_unsubscribed_at: now'));
+assert.ok(birthdayDelivery.includes(".eq('channel', 'email')"));
+assert.ok(!birthdayDelivery.includes('getMarketingSmsUnsubscribeUrl'));
 assert.ok(marketingMigration.includes('marketing_contact_preferences to service_role;'));
 assert.ok(marketingMigration.includes('marketing_campaign_monthly_usage to service_role;'));
 assert.ok(marketingMigration.includes('security invoker'));
