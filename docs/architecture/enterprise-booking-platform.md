@@ -1999,3 +1999,33 @@ Required target:
 3. Keep the payload minimal (event type, sale reference, no amount/customer data unless separately authorized).
 4. Emit payment-captured/refund-succeeded notifications from the canonical tender/refund ledger, not merely from setting sale status to completed/refunded.
 5. Keep RLS recipient-only plus MFA and test that a user assigned to location A receives no event for location B.
+
+
+
+### QA coverage gap — current tests can pass with commerce authorization flaws (2026-12-06)
+
+A targeted review of scripts/qa/database-security-contracts.mjs, security-audit.mjs, realtime-security.mjs, notification-center.mjs and related POS/report QA files confirms that the current QA suite does not assert the commerce-specific RLS/action/location requirements identified in this audit.
+
+#### Existing checks that are useful but incomplete
+
+- database-security-contracts.mjs verifies selected hardening migrations, appointment tenant policies, helper placement, owner-only team RPC, internal-table revokes, selected services/professionals grants, and server-side request-validation contracts. It does not assert the effective POS/inventory/commission/Marketplace read policies, client-role TRUNCATE privileges, or location membership checks for commerce data.
+- security-audit.mjs scans tracked source files for secrets/sensitive logs, validates selected request-validation patterns and MFA route coverage, and confirms that the MFA migration includes POS, inventory, commissions, Marketplace and locations among its protected tables. It does not inspect the actual commerce SELECT policy predicates or require action/location scope; including a table in the MFA list only proves MFA gating, not module authorization.
+- realtime-security.mjs verifies private tenant authorization for appointment Broadcast topics and minimal invalidation payloads. It does not cover POS payment notification recipients by location.
+- notification-center.mjs verifies per-user recipient isolation, MFA, permission-based event access and that payment event types are restricted to pos. It does not assert location scope or that payment events originate from a captured tender/refund ledger rather than POS status.
+- client-database.mjs verifies the POS client-history FK uses ON DELETE RESTRICT. It does not test POS transaction or line-item RLS/action access.
+- Search across scripts/qa found no assertions for policies pos_transactions_staff_read, pos_transaction_items_staff_read, inventory_products_staff_read, inventory_movements_staff_read, commissions_staff_read or marketplace_orders_staff_read; no tests call create_pos_transaction_atomic/refund_pos_transaction_atomic; no QA route contract targets /api/enterprise/pos in an end-to-end authorization test.
+- No deterministic transaction tests were found for duplicate requests, row-lock races, stock conservation, refunds greater than captured amount, cash close reconciliation or Marketplace retry idempotency.
+
+Therefore, the current static suite can pass while a same-tenant member without POS/Inventory/Commissions/Marketplace permission can still read commerce tables through the Data API, and while one-location managers can query other locations. It also does not catch the broad TRUNCATE grants or the unsafe default-refund behavior. This is a confirmed test coverage gap; it is not evidence that the full suite was executed in this audit.
+
+#### Required QA layers
+
+1. **Static migration contract:** assert each table's exact role grants and RLS policies. Fail if client roles have TRUNCATE/REFERENCES/TRIGGER or unapproved DML, if commerce SELECT policies omit action/location checks, or if new internal tables inherit broad default ACLs. Verify public booking/catalog reads remain intentionally available.
+2. **Data API integration:** create disposable owner/admin, cashier, inventory-only, finance-only, CRM-only and manager-at-location-A users; verify their allowed/denied SELECT/INSERT/UPDATE/DELETE paths using authenticated PostgREST sessions with MFA assurance. Assert A cannot read B's sales, commissions, orders, stock or movement history.
+3. **Server API authorization:** test each capability independently: checkout, sales read, discount, override, void, refund create/approve, stock receive/adjust/transfer, cash open/close, Marketplace fulfilment, commission view/override, financial export and customer-minimal lookup.
+4. **Database transaction behavior:** run concurrent same-product checkouts against limited stock; replay the same idempotency key and mutate its body; assert one sale/stock issue. Test partial/full refunds, no restock without physical return, cancellation/release idempotency, exact cash reconciliation and duplicate commission prevention.
+5. **Financial invariants:** complete appointment without payment and assert no captured sales; manually confirm MB WAY evidence and then collect only outstanding balance; cancel a booking with confirmed deposit and assert explicit refund/fee/credit outcome; Marketplace completed fulfilment without tender must not count as paid revenue.
+6. **Reporting and notifications:** compare canonical ledger sums across overview/periodic reports/platform admin/HTML/Excel; verify refunded/void rows and partial refund allocations. Verify location-A user receives no location-B payment notification; event appears only after captured payment/refund success.
+7. **Retention:** test direct hard DELETE denial for appointments, products, locations, POS sales and inventory movements; verify archive preserves historical snapshots and explicit tenant-erasure path is separately audited.
+
+Production currently has zero locations and location_members and zero POS sales/lines. These scenarios must run against a disposable Supabase project or isolated test schema, never by creating artificial fixtures or performing write tests in production.
