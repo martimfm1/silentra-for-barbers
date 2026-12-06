@@ -1,9 +1,6 @@
-'use client';
-
 import Link from 'next/link';
 import { TrackedMarketingLink } from '@/components/marketing/tracked-marketing-link';
 import { SavingsCalculator } from '@/components/marketing/savings-calculator';
-import { useLanguage } from '@/context/LanguageContext';
 import {
   ArrowRight,
   BarChart3,
@@ -21,7 +18,6 @@ import {
   Store,
   UsersRound,
 } from 'lucide-react';
-import { motion } from 'motion/react';
 
 const featureIcons = [
   CalendarDays,
@@ -34,8 +30,7 @@ const featureIcons = [
   Store,
 ];
 
-export function LocalizedHomepage() {
-  const { locale } = useLanguage();
+export function LocalizedHomepage({ locale }: { locale: 'pt' | 'en' }) {
   const pt = locale === 'pt';
 
   const copy = pt
@@ -309,12 +304,7 @@ export function LocalizedHomepage() {
             </div>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 18, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.55 }}
-            className="relative"
-          >
+          <div className="relative silentra-hero-preview">
             <div className="absolute -inset-12 bg-emerald-400/[0.035] blur-3xl" />
             <div className="relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-zinc-900/80 p-2 shadow-[0_35px_110px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:p-3">
               <div className="rounded-[1.25rem] border border-white/10 bg-black/25 p-4 sm:p-6">
@@ -397,7 +387,7 @@ export function LocalizedHomepage() {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
       <section>
@@ -489,7 +479,7 @@ export function LocalizedHomepage() {
         </div>
       </section>
 
-      <SavingsCalculator />
+      <SavingsCalculator locale={locale} />
 
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
         <div className="max-w-3xl">
@@ -505,19 +495,15 @@ export function LocalizedHomepage() {
         </div>
         <div className="mt-10 grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
           {copy.flow.map((item, index) => (
-            <motion.div
+            <div
               key={item}
-              initial={{ opacity: 0, y: 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ delay: index * 0.04 }}
               className="rounded-2xl border border-white/8 bg-white/[0.02] p-4"
             >
               <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
                 0{index + 1}
               </span>
               <p className="mt-7 text-sm font-semibold text-white">{item}</p>
-            </motion.div>
+            </div>
           ))}
         </div>
       </section>
