@@ -63,6 +63,7 @@ function activityLabel(action: string, isEnglish: boolean): string {
     'appointment.cancelled': ['Marcação cancelada', 'Booking cancelled'],
     'appointment.completed': ['Atendimento concluído', 'Appointment completed'],
     'appointment.corrected': ['Dados do atendimento corrigidos', 'Appointment details corrected'],
+    'appointment.notification_delivery': ['Estado de comunicação', 'Notification delivery status'],
     'appointment.attendance_classified': ['Assiduidade classificada manualmente', 'Attendance classified manually'],
     'appointment.attendance_classification_removed': ['Classificação de assiduidade removida', 'Attendance classification removed'],
     professional_appointment_reschedule: ['Marcação atualizada pelo barbeiro', 'Booking updated by barber'],
@@ -77,6 +78,48 @@ function activityNotificationDetail(
   event: AppointmentActivity,
   isEnglish: boolean,
 ): string | null {
+  if (event.action === 'appointment.notification_delivery') {
+    const typeLabels: Record<string, [string, string]> = {
+      booking_request: ['Pedido de marcação', 'Booking request'],
+      booking_confirmation: ['Confirmação', 'Confirmation'],
+      booking_cancellation: ['Cancelamento', 'Cancellation'],
+      booking_reschedule: ['Reagendamento', 'Rescheduling'],
+      appointment_reminder: ['Lembrete', 'Reminder'],
+      manual_push: ['Notificação manual', 'Manual notification'],
+    };
+    const statusLabels: Record<string, [string, string]> = {
+      accepted: ['Aceite pelo fornecedor', 'Accepted by provider'],
+      failed: ['Falhou', 'Failed'],
+      partial: ['Parcial', 'Partial'],
+      no_recipient: ['Sem destinatário', 'No recipient'],
+      not_configured: ['Canal não configurado', 'Channel not configured'],
+      no_subscriptions: ['Sem subscrição ativa', 'No active subscription'],
+      deferred: ['Adiado até validação do pagamento', 'Deferred until payment review'],
+    };
+    const type = typeof event.metadata.notificationType === 'string'
+      ? typeLabels[event.metadata.notificationType]
+      : null;
+    const channel = event.metadata.notificationChannel === 'email'
+      ? 'Email'
+      : event.metadata.notificationChannel === 'push'
+        ? 'Push'
+        : isEnglish ? 'Channel' : 'Canal';
+    const status = typeof event.metadata.notificationStatus === 'string'
+      ? statusLabels[event.metadata.notificationStatus]
+      : null;
+    const heading = type ? type[isEnglish ? 1 : 0] : isEnglish ? 'Notification' : 'Notificação';
+    const result = status ? status[isEnglish ? 1 : 0] : isEnglish ? 'Unknown status' : 'Estado desconhecido';
+    const sentCount = Number(event.metadata.notificationSentCount ?? 0);
+    const failedCount = Number(event.metadata.notificationFailedCount ?? 0);
+    const attemptedCount = Number(event.metadata.notificationAttemptedCount ?? 0);
+    const countDetail = event.metadata.notificationChannel === 'push' &&
+      (attemptedCount > 0 || failedCount > 0)
+      ? isEnglish
+        ? ` (${sentCount} accepted, ${failedCount} failed)`
+        : ` (${sentCount} aceites, ${failedCount} falharam)`
+      : '';
+    return `${heading} · ${channel}: ${result}${countDetail}`;
+  }
   if (event.metadata.barberNotificationRetryInProgress === true) {
     return isEnglish ? 'Retrying the barbershop push notification' : 'A repetir a notificação push da barbearia';
   }
