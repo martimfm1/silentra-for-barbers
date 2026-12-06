@@ -562,11 +562,11 @@ create or replace function public.prevent_pos_cash_movement_mutation()
 returns trigger
 language plpgsql
 set search_path = public
-as $
+as $function$
 begin
   raise exception using errcode = '55000', message = 'POS cash movements are immutable';
 end;
-$;
+$function$;
 
 drop trigger if exists pos_cash_movements_immutable on public.pos_cash_movements;
 create trigger pos_cash_movements_immutable
@@ -577,7 +577,7 @@ create or replace function public.guard_pos_cash_session_mutation()
 returns trigger
 language plpgsql
 set search_path = public
-as $
+as $function$
 begin
   if tg_op = 'DELETE' then
     raise exception using errcode = '55000', message = 'POS cash sessions cannot be deleted';
@@ -601,7 +601,7 @@ begin
 
   return new;
 end;
-$;
+$function$;
 
 drop trigger if exists pos_cash_sessions_guard on public.pos_cash_sessions;
 create trigger pos_cash_sessions_guard
