@@ -292,3 +292,39 @@ These findings were verified against the current `main` source and migrations on
 - A location manager cannot enumerate, read, mutate or infer another location's bookings, staff, customers, reports or schedule blocks.
 - Existing single-location organizations are backfilled to a default location without changing their public booking URL or customer experience.
 - Location quota enforcement remains correct under concurrent location-creation requests.
+
+## Recommended public identity and resource model (proposal to approve)
+
+Based on the existing production-facing URL and SEO structure, the lowest-risk model is:
+
+### One organization profile, multiple location booking contexts
+
+- Keep the existing unique `shops.barbershop_id` relationship: one canonical public brand/profile per organization.
+- Keep the organization's existing public slug and canonical URL stable.
+- Present all locations inside that public brand website, with location pages/routes nested under the organization profile (for example, `/barbershops/{organizationSlug}/{locationSlug}`) and a location selector in the booking flow.
+- Do not create a separate `shops` row per physical location in the first iteration. The current public profile resolver, profile settings API, reviews and SEO metadata all assume one shop per barbershop; changing that uniqueness would create a wide migration and URL compatibility surface.
+- Store location-specific address, phone, opening hours, timezone, booking rules and public visibility on `locations`. The organization profile remains the source of shared brand, logo, cover, global SEO and website-level content.
+- Each booking must identify `organizationId + locationId`. For legacy single-location tenants, resolve the default location server-side so existing links continue working.
+
+### Canonical professionals with multi-location assignments
+
+- Keep one canonical `professionals` row per person/worker within the organization.
+- Introduce a many-to-many `professional_locations` assignment table, with a unique constraint on (professional_id, location_id) and tenant-consistency enforcement.
+- Store location-specific working hours, breaks, buffers and optionally commission overrides on the assignment (or a linked schedule table), rather than duplicating the professional record.
+- A professional assigned to two locations cannot be booked at overlapping times across both locations. Add a travel-time buffer or explicit transition policy before allowing back-to-back bookings at different locations.
+
+### Shared service catalogue with location offerings
+
+- Keep an organization-level service catalogue to avoid duplicating service identities.
+- Add a `location_services` relation to control whether a service is offered at a location and optionally override price, duration and buffer.
+- If no override exists, inherit the organization's default service values.
+- The booking engine must validate that the selected service is offered at the selected location.
+
+### Appointment location and historical compatibility
+
+- Add nullable `appointments.location_id` first, backfill all existing appointments to the organization's default location, then require it for new Enterprise bookings through server-side validation and database constraints.
+- Keep the column nullable during the compatibility window; only consider NOT NULL after backfill verification and all old writers are migrated.
+- Use composite foreign keys or equivalent database constraints so appointment location, professional and service cannot point to another organization.
+- Preserve old booking URLs and infer the default location only for organizations that have exactly one active location. For organizations with multiple active locations, the customer must explicitly choose a location.
+
+This model keeps the existing public brand and URL stable, supports a single corporate website with many branch booking experiences, and avoids duplicate staff identities. It is the recommended direction, but schema changes should wait until the full dependency inventory and migration test plan are complete.
