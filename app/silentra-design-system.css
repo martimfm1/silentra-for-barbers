@@ -135,7 +135,6 @@
 }
 .dark :where([data-slot='dialog-content'], [data-slot='sheet-content'], [data-slot='drawer-content']) {
   box-shadow: var(--silentra-shadow-floating);
-  background: linear-gradient(155deg, oklch(0.22 0.008 285.8 / 0.985), oklch(0.13 0.005 286 / 0.99));
 }
 .dark :where([data-slot='popover-content'], [data-slot='dropdown-menu-content']) {
   box-shadow: var(--silentra-shadow-raised);
