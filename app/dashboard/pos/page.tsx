@@ -739,19 +739,29 @@ export default function POSPage() {
                           )
                           .join(', ') || '—'}
                       </p>
-                      <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/10 pt-3 text-sm">
-                        <span className="text-muted-foreground">
-                          {transaction.payment_method === 'cash'
-                            ? t('posPage.cash')
-                            : transaction.payment_method === 'card'
-                              ? t('posPage.card')
-                              : transaction.payment_method === 'transfer'
-                                ? t('posPage.transfer')
-                                : t('posPage.other')}
-                        </span>
-                        <span className="font-medium">
-                          {t('posPage.payment')}
-                        </span>
+                      <div className="mt-3 grid grid-cols-2 gap-3 border-t border-white/10 pt-3 text-sm">
+                        <div className="min-w-0">
+                          <p className="text-xs text-muted-foreground">
+                            {t('posPage.payment')}
+                          </p>
+                          <p className="mt-1 truncate font-medium">
+                            {transaction.payment_method === 'cash'
+                              ? t('posPage.cash')
+                              : transaction.payment_method === 'card'
+                                ? t('posPage.card')
+                                : transaction.payment_method === 'transfer'
+                                  ? t('posPage.transfer')
+                                  : t('posPage.other')}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">
+                            {t('posPage.items')}
+                          </p>
+                          <p className="mt-1 font-medium tabular-nums">
+                            {(transaction.pos_transaction_items ?? []).length}
+                          </p>
+                        </div>
                       </div>
                       {transaction.status === 'completed' ? (
                         <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
