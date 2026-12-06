@@ -229,3 +229,66 @@ The primary Enterprise integration value is:
 - Confirm whether multiple `shops` rows per barbershop are currently supported or assumed to be one.
 - Review existing location membership RLS and every consumer of `locations` / `location_members`.
 - Inspect current domain routing and custom website hosting before designing custom-domain support.
+
+## Confirmed technical findings — deeper booking and location audit
+
+These findings were verified against the current `main` source and migrations on 2026-12-06. They are repository findings, not a live-production schema verification.
+
+### A. Booking persistence is currently organization-wide, not location-aware
+
+- The baseline `public.appointments` definition contains `barbershop_id`, `service_id`, `professional_id`, `date_hour`, status and customer fields, but no `location_id`.
+- The current `create_booking_atomic` signature accepts `p_barbershop_id`, service, professional, time, duration and customer fields; it does not accept a location.
+- The RPC validates service and professional against the same `barbershop_id`, then serializes every booking for that entire barbershop with one advisory transaction lock.
+- Its overlap query also searches all active appointments for that barbershop. This is safe for the current single-location model but would incorrectly treat different locations as sharing one capacity pool if reused unchanged.
+- The RPC is service-role-only, which is a good boundary to preserve. Its validation and overlap logic must be extended atomically rather than bypassed by embed-specific inserts.
+
+### B. Public availability is also organization-wide
+
+- `app/api/shops/[id]/booking-data/route.ts` resolves a `shopId` to one `barbershop_id`.
+- It loads services, active professionals, schedule blocks and appointments by `barbershop_id`, with no location selector or location predicate in the inspected query path.
+- The current public booking POST accepts `shopId`, service and optional professional, but no location or integration identifier.
+- The current public booking and availability paths use Lisbon timezone helpers. The Enterprise target must move the source of timezone to the selected location while preserving the existing Lisbon behavior for legacy single-location tenants.
+
+### C. The current public shop model assumes one shop per barbershop
+
+- The baseline schema declares `shops.barbershop_id` as `UNIQUE`, so a barbershop cannot currently have a separate public `shops` profile per physical location.
+- The existing `locations` table is separate and does not currently bind a `shops` public booking profile to a location.
+- A multi-location design must decide whether to evolve `shops` into one public profile per location or retain one organization profile with location-specific public data elsewhere. Do not drop the uniqueness constraint until all consumers and slugs/SEO routes have been mapped.
+
+### D. Location management exists, but its authorization is not location-scoped
+
+- `app/api/enterprise/locations/route.ts` lists and creates locations using `requireModuleContext('multi_location', 'team')`, which returns one tenant `barbershopId`; it does not resolve a manager's assigned location set.
+- The original `locations_staff_all` RLS policy allows all rows in the tenant to authenticated users matching `get_my_barbershop_id()`.
+- The original `location_members_staff_all` policy likewise permits tenant-wide management of memberships.
+- The inspected `tenant-authorization.ts` resolves a single `users.barbershop_id` and role. It does not evaluate `location_members`.
+- Therefore location-level manager isolation is not implemented. Existing role/permission checks are tenant-level and must not be presented as location-scoped security.
+
+### E. Quota and concurrency considerations
+
+- Location creation currently counts rows and then inserts. The count/insert sequence is not transactionally serialized in the inspected route, so concurrent requests could race a location quota. Enterprise contract limits should be enforced in a database transaction or an atomic quota RPC.
+- Professional quota creation already uses a tenant advisory lock, with Free=1, Pro=5 and Enterprise unlimited. When professionals become assignable to several locations, quota remains organization-wide while location assignment becomes a separate relation.
+- The current booking advisory lock is also organization-wide. The future conflict guard should be scoped to the resource whose capacity is being reserved (professional + location where appropriate), while preserving a safe rule for unassigned bookings.
+
+### F. Integration and API status
+
+- No `booking_integrations` table or public embed loader was found in the repository search.
+- The current landing-page entitlement is not an embed integration registry.
+- The first embed release should therefore be a new integration surface, but it must call the shared Booking Engine and must not duplicate booking rules.
+
+## Revised implementation dependencies
+
+1. Decide and document the public identity model: organization profile plus location selector versus a public profile per location. This decision controls `shops`, slugs, SEO and booking URLs.
+2. Model the professional-to-location assignment explicitly. A professional should be an organization member/resource and may be assigned to multiple locations; do not duplicate the professional row for each branch.
+3. Add location scope to appointment persistence and all schedule/block/service relationships using additive migrations and safe backfills.
+4. Redesign atomic booking to validate organization, location, service, professional assignment, schedule and overlap inside one transaction.
+5. Introduce location-aware authorization helpers shared by API and RLS; preserve explicit organization-wide permissions for Owner/Admin.
+6. Build the embed registry and iframe loader only after the public booking contract and location identity are stable.
+7. Make Enterprise quota checks atomic, including location count and any contract-specific professional allowances.
+
+## Additional release gates
+
+- Two appointments for the same professional at different locations cannot overlap unless an explicitly modelled travel/buffer policy allows it.
+- A professional assigned to multiple locations has one canonical identity and location-specific availability/working hours.
+- A location manager cannot enumerate, read, mutate or infer another location's bookings, staff, customers, reports or schedule blocks.
+- Existing single-location organizations are backfilled to a default location without changing their public booking URL or customer experience.
+- Location quota enforcement remains correct under concurrent location-creation requests.
