@@ -67,7 +67,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          'fixed top-1/2 left-1/2 z-[10001] grid max-h-[calc(100dvh-max(1rem,env(safe-area-inset-top))-max(1rem,env(safe-area-inset-bottom)))] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 overflow-y-auto rounded-[var(--silentra-radius-dialog)] border border-[var(--silentra-border-medium)] bg-popover p-5 text-sm text-popover-foreground shadow-2xl ring-1 ring-foreground/5 outline-none will-change-[transform,opacity,filter] sm:max-w-md sm:p-6 dark:ring-foreground/10',
+          'fixed top-1/2 left-1/2 z-[10001] grid max-h-[calc(100dvh_-_max(1rem,_env(safe-area-inset-top))_-_max(1rem,_env(safe-area-inset-bottom)))] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 overflow-y-auto rounded-[var(--silentra-radius-dialog)] border border-[var(--silentra-border-medium)] bg-popover p-5 text-sm text-popover-foreground shadow-2xl ring-1 ring-foreground/5 outline-none will-change-[transform,opacity,filter] sm:max-w-md sm:p-6 dark:ring-foreground/10',
           className,
         )}
         {...props}
