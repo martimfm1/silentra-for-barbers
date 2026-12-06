@@ -1066,7 +1066,140 @@ async function main() {
       .maybeSingle();
     assert.ifError(cancelledError);
     assert.equal(cancelledRow && cancelledRow.status, 'cancelled');
-    report('Individual cancellation is persisted and verified.');
+    // Late cancellation classification is manual and only available once a
+    // cancellation has already been persisted. It must not change its status.
+    const lateCancellation = assertStatus(
+      await api(pageA, 'POST', '/api/appointments/' + cancellable.booking.id + '/attendance', {
+        outcome: 'late_cancelled',
+        note: 'Cliente cancelou pouco antes da hora marcada.',
+      }),
+      200,
+      'Owner manually classifies an already cancelled booking as late',
+    );
+    assert.equal(lateCancellation.success, true);
+    assert.equal(lateCancellation.attendance?.outcome, 'late_cancelled');
+    const { data: lateCancelledStatus, error: lateCancelledStatusError } = await admin
+      .from('appointments')
+      .select('status')
+      .eq('id', cancellable.booking.id)
+      .eq('barbershop_id', shopA.id)
+      .single();
+    assert.ifError(lateCancelledStatusError);
+    assert.equal(lateCancelledStatus.status, 'cancelled');
+
+    const lateCancellationActivity = assertStatus(
+      await api(pageA, 'GET', '/api/appointments/' + cancellable.booking.id + '/activity'),
+      200,
+      'Read late-cancellation audit history',
+    );
+    assert.equal(lateCancellationActivity.attendance?.outcome, 'late_cancelled');
+    assert.ok(lateCancellationActivity.events.some((event) =>
+      event.action === 'appointment.attendance_classified' &&
+      event.metadata?.outcome === 'late_cancelled' &&
+      event.metadata?.reason === 'Cliente cancelou pouco antes da hora marcada.',
+    ));
+
+    const noShow = await createPublicBooking(pageA, shopA, date, '15:00', 'a-no-show', false);
+    const noShowConfirmed = assertStatus(
+      await api(pageA, 'POST', '/api/appointments/' + noShow.booking.id + '/confirm'),
+      200,
+      'Confirm booking before a no-show decision',
+    );
+    assert.equal(noShowConfirmed.success, true);
+
+    const prematureNoShow = await api(
+      pageA,
+      'POST',
+      '/api/appointments/' + noShow.booking.id + '/attendance',
+      { outcome: 'no_show', note: 'Tentativa antes da hora marcada.' },
+    );
+    assertStatus(prematureNoShow, 409, 'No-show cannot be recorded before the booking time');
+
+    const pastStart = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const { data: pastAppointment, error: pastAppointmentError } = await admin
+      .from('appointments')
+      .update({ date_hour: pastStart })
+      .eq('id', noShow.booking.id)
+      .eq('barbershop_id', shopA.id)
+      .eq('status', 'scheduled')
+      .select('id,status,date_hour')
+      .maybeSingle();
+    assert.ifError(pastAppointmentError);
+    assert.ok(pastAppointment && pastAppointment.status === 'scheduled');
+
+    const noShowClassification = assertStatus(
+      await api(pageA, 'POST', '/api/appointments/' + noShow.booking.id + '/attendance', {
+        outcome: 'no_show',
+        note: 'Cliente não compareceu nem contactou a barbearia.',
+      }),
+      200,
+      'Owner manually records a no-show after its scheduled time',
+    );
+    assert.equal(noShowClassification.attendance?.outcome, 'no_show');
+
+    const duplicateNoShow = await api(
+      pageA,
+      'POST',
+      '/api/appointments/' + noShow.booking.id + '/attendance',
+      { outcome: 'no_show', note: 'Duplicação da classificação.' },
+    );
+    assertStatus(duplicateNoShow, 409, 'Duplicate attendance classification');
+
+    const noShowActivity = assertStatus(
+      await api(pageA, 'GET', '/api/appointments/' + noShow.booking.id + '/activity'),
+      200,
+      'Read manual no-show audit history',
+    );
+    assert.equal(noShowActivity.attendance?.outcome, 'no_show');
+    assert.equal(noShowActivity.attendance?.note, 'Cliente não compareceu nem contactou a barbearia.');
+    assert.ok(noShowActivity.events.some((event) =>
+      event.action === 'appointment.attendance_classified' &&
+      event.metadata?.outcome === 'no_show',
+    ));
+
+    const crossTenantAttendance = await api(
+      pageB,
+      'POST',
+      '/api/appointments/' + noShow.booking.id + '/attendance',
+      { outcome: 'no_show', note: 'Tentativa cross-tenant.' },
+    );
+    assert.ok([403, 404].includes(crossTenantAttendance.status));
+
+    const removedNoShow = assertStatus(
+      await api(pageA, 'POST', '/api/appointments/' + noShow.booking.id + '/attendance', {
+        outcome: 'remove',
+        note: 'Revisão manual: classificação removida após validação.',
+      }),
+      200,
+      'Owner removes an incorrect no-show classification with an audit reason',
+    );
+    assert.equal(removedNoShow.attendance, null);
+
+    const correctedActivity = assertStatus(
+      await api(pageA, 'GET', '/api/appointments/' + noShow.booking.id + '/activity'),
+      200,
+      'Read attendance correction history',
+    );
+    assert.equal(correctedActivity.attendance, null);
+    assert.ok(correctedActivity.events.some((event) =>
+      event.action === 'appointment.attendance_classified' &&
+      event.metadata?.outcome === 'no_show',
+    ));
+    assert.ok(correctedActivity.events.some((event) =>
+      event.action === 'appointment.attendance_classification_removed' &&
+      event.metadata?.previousOutcome === 'no_show' &&
+      event.metadata?.reason === 'Revisão manual: classificação removida após validação.',
+    ));
+    const { data: noShowStatus, error: noShowStatusError } = await admin
+      .from('appointments')
+      .select('status')
+      .eq('id', noShow.booking.id)
+      .eq('barbershop_id', shopA.id)
+      .single();
+    assert.ifError(noShowStatusError);
+    assert.equal(noShowStatus.status, 'scheduled');
+
+    report('Manual no-show and late-cancellation classifications, required reasons, tenant isolation and correction audit passed without changing appointment statuses.');
 
     const prepayment = await createPublicBooking(pageA, shopA, date, '16:00', 'a-mbway', true);
     assert.equal(prepayment.payment && prepayment.payment.method, 'mbway');
