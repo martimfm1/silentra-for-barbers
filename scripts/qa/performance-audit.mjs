@@ -381,13 +381,13 @@ assert.match(
   'An explicit checkout session should still be reconciled immediately.',
 );
 assert.match(
-  pricingSection,
-  /supabase\.auth\.getSession\(\)[\s\S]*if \(!session\?\.user\)/,
-  'The public pricing section should avoid billing API requests for anonymous visitors.',
+  pricingCta,
+  /supabase\\.auth\\.getSession\\(\\)[\\s\\S]*if \\(!session\\?\\.user\\)/,
+  'Pricing actions should avoid billing API requests for anonymous visitors.',
 );
 assert.match(
-  pricingSection,
-  /fetch\('\/api\/stripe\/subscription'/,
+  pricingCta,
+  /fetch\\('\\/api\\/stripe\\/subscription'/,
   'Authenticated pricing visitors should still load their billing context.',
 );
 
