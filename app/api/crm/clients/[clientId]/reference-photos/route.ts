@@ -27,6 +27,10 @@ const IMAGE_FORMATS = new Map([
 
 type Params = { params: Promise<{ clientId: string }> };
 
+function isUploadedFile(value: FormDataEntryValue | null): value is File {
+  return value !== null && typeof value !== 'string' && typeof value.arrayBuffer === 'function';
+}
+
 function hasValidImageSignature(contentType: string, bytes: Buffer) {
   if (contentType === 'image/jpeg') {
     return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
@@ -168,6 +172,17 @@ async function POST__unobserved(req: Request, { params }: Params) {
       return NextResponse.json({ error: 'Identificador de cliente inválido.' }, { status: 400 });
     }
 
+    const { data: client, error: clientError } = await getClient(
+      tenant.admin,
+      clientId,
+      tenant.barbershopId,
+    );
+    if (clientError) {
+      console.error('[CRM_REFERENCE_PHOTOS_CLIENT_LOOKUP_ERROR]', clientError.code ?? 'UNKNOWN');
+      return NextResponse.json({ error: 'Não foi possível validar o cliente.' }, { status: 503 });
+    }
+    if (!client) return NextResponse.json({ error: 'Cliente não encontrado.' }, { status: 404 });
+
     const contentLength = Number(req.headers.get('content-length') ?? 0);
     if (contentLength > MAX_REQUEST_BYTES) {
       return NextResponse.json({ error: 'A fotografia excede o limite de 2 MB.' }, { status: 413 });
@@ -184,7 +199,7 @@ async function POST__unobserved(req: Request, { params }: Params) {
         { status: 400 },
       );
     }
-    if (!(file instanceof File) || file.size < 1 || file.size > MAX_FILE_BYTES) {
+    if (!isUploadedFile(file) || file.size < 1 || file.size > MAX_FILE_BYTES) {
       return NextResponse.json({ error: 'Seleciona uma imagem até 2 MB.' }, { status: 400 });
     }
     const expectedFormat = IMAGE_FORMATS.get(file.type);
@@ -200,7 +215,16 @@ async function POST__unobserved(req: Request, { params }: Params) {
     const metadata = await sharp(bytes, {
       failOn: 'error',
       limitInputPixels: MAX_IMAGE_PIXELS,
-    }).metadata();
+    }).metadata().catch((imageError: unknown) => {
+      console.error(
+        '[CRM_REFERENCE_PHOTOS_IMAGE_DECODE_ERROR]',
+        imageError instanceof Error ? imageError.message.slice(0, 180) : 'UNKNOWN',
+      );
+      return null;
+    });
+    if (!metadata) {
+      return NextResponse.json({ error: 'Não foi possível descodificar a imagem.' }, { status: 415 });
+    }
     if (
       metadata.format !== expectedFormat ||
       !metadata.width ||
@@ -229,25 +253,24 @@ async function POST__unobserved(req: Request, { params }: Params) {
         withoutEnlargement: true,
       })
       .webp({ quality: 85, effort: 4 })
-      .toBuffer();
+      .toBuffer()
+      .catch((imageError: unknown) => {
+        console.error(
+          '[CRM_REFERENCE_PHOTOS_IMAGE_NORMALIZE_ERROR]',
+          imageError instanceof Error ? imageError.message.slice(0, 180) : 'UNKNOWN',
+        );
+        return null;
+      });
 
+    if (!normalizedImage) {
+      return NextResponse.json({ error: 'Não foi possível otimizar a imagem.' }, { status: 415 });
+    }
     if (normalizedImage.length === 0 || normalizedImage.length > MAX_FILE_BYTES) {
       return NextResponse.json(
         { error: 'A imagem otimizada excede o limite permitido. Escolhe uma imagem mais pequena.' },
         { status: 413 },
       );
     }
-
-    const { data: client, error: clientError } = await getClient(
-      tenant.admin,
-      clientId,
-      tenant.barbershopId,
-    );
-    if (clientError) {
-      console.error('[CRM_REFERENCE_PHOTOS_CLIENT_LOOKUP_ERROR]', clientError.code ?? 'UNKNOWN');
-      return NextResponse.json({ error: 'Não foi possível validar o cliente.' }, { status: 503 });
-    }
-    if (!client) return NextResponse.json({ error: 'Cliente não encontrado.' }, { status: 404 });
 
     let { data: consent, error: consentError } = await tenant.admin
       .from('client_reference_photo_consents')
@@ -330,7 +353,7 @@ async function POST__unobserved(req: Request, { params }: Params) {
     if (authorization) return authorization;
     console.error(
       '[CRM_REFERENCE_PHOTOS_UPLOAD_INTERNAL_ERROR]',
-      error instanceof Error ? error.name : 'UNKNOWN',
+      error instanceof Error ? `${error.name}: ${error.message.slice(0, 180)}` : 'UNKNOWN',
     );
     return NextResponse.json(
       { error: 'Não foi possível guardar a fotografia de referência.' },
