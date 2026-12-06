@@ -108,8 +108,11 @@ async function GET__unobserved(request: Request) {
     }
 
     const profileEmail = String(profile?.email ?? '').trim().toLowerCase();
-    if (profileEmail && emails.includes(profileEmail) && !emailPreferences.has(profileEmail)) {
-      emailPreferences.set(profileEmail, { email: profileEmail, enabled: false });
+    const accountEmail = profileEmail && emails.includes(profileEmail)
+      ? profileEmail
+      : session.email.trim().toLowerCase();
+    if (accountEmail && emails.includes(accountEmail) && !emailPreferences.has(accountEmail)) {
+      emailPreferences.set(accountEmail, { email: accountEmail, enabled: false });
     }
 
     const normalizedPhone = normalizeMarketingPhone(String(profile?.num_phone ?? ''));
