@@ -388,8 +388,8 @@ select
   location.id,
   actor.id,
   case
-    when pg_catalog.lower(coalesce(actor.role, '')) = 'owner' then 'owner'
-    when pg_catalog.lower(coalesce(actor.role, '')) in ('admin', 'manager') then 'manager'
+    when pg_catalog.lower(coalesce(actor.role::text, '')) = 'owner' then 'owner'
+    when pg_catalog.lower(coalesce(actor.role::text, '')) in ('admin', 'manager') then 'manager'
     else 'staff'
   end,
   location.parent_barbershop_id,
@@ -398,9 +398,9 @@ from public.locations as location
 join public.users as actor
   on actor.barbershop_id = location.parent_barbershop_id
 where location.active = true
-  and pg_catalog.lower(coalesce(actor.role, '')) <> 'client'
+  and pg_catalog.lower(coalesce(actor.role::text, '')) <> 'client'
   and (
-    pg_catalog.lower(coalesce(actor.role, '')) = 'owner'
+    pg_catalog.lower(coalesce(actor.role::text, '')) = 'owner'
     or location.is_default = true
   )
 on conflict (location_id, user_id) do nothing;
@@ -567,17 +567,17 @@ begin
       new.id,
       actor.id,
       case
-        when pg_catalog.lower(coalesce(actor.role, '')) = 'owner' then 'owner'
-        when pg_catalog.lower(coalesce(actor.role, '')) in ('admin', 'manager') then 'manager'
+        when pg_catalog.lower(coalesce(actor.role::text, '')) = 'owner' then 'owner'
+        when pg_catalog.lower(coalesce(actor.role::text, '')) in ('admin', 'manager') then 'manager'
         else 'staff'
       end,
       new.parent_barbershop_id,
       true
     from public.users as actor
     where actor.barbershop_id = new.parent_barbershop_id
-      and pg_catalog.lower(coalesce(actor.role, '')) <> 'client'
+      and pg_catalog.lower(coalesce(actor.role::text, '')) <> 'client'
       and (
-        pg_catalog.lower(coalesce(actor.role, '')) = 'owner'
+        pg_catalog.lower(coalesce(actor.role::text, '')) = 'owner'
         or (v_active_location_count = 1 and new.is_default = true)
       )
     on conflict (location_id, user_id) do nothing;
@@ -757,7 +757,7 @@ as $function$
     where location.id = p_location_id
       and location.active = true
       and (
-        pg_catalog.lower(coalesce(actor.role, '')) = 'owner'
+        pg_catalog.lower(coalesce(actor.role::text, '')) = 'owner'
         or membership.role = 'owner'
         or (
           membership.id is not null
@@ -1799,12 +1799,35 @@ with check (
       and service.barbershop_id = appointments.barbershop_id
   )
   and (
+    appointments.location_id is null
+    or exists (
+      select 1
+      from public.location_services as assignment
+      where assignment.barbershop_id = appointments.barbershop_id
+        and assignment.location_id = appointments.location_id
+        and assignment.service_id = appointments.service_id
+        and assignment.active = true
+    )
+  )
+  and (
     professional_id is null
     or exists (
       select 1 from public.professionals as professional
       where professional.id = appointments.professional_id
         and professional.barbershop_id = appointments.barbershop_id
         and professional.active = true
+    )
+  )
+  and (
+    appointments.location_id is null
+    or appointments.professional_id is null
+    or exists (
+      select 1
+      from public.professional_locations as assignment
+      where assignment.barbershop_id = appointments.barbershop_id
+        and assignment.location_id = appointments.location_id
+        and assignment.professional_id = appointments.professional_id
+        and assignment.active = true
     )
   )
   and (
@@ -1835,12 +1858,35 @@ with check (
       and service.barbershop_id = appointments.barbershop_id
   )
   and (
+    appointments.location_id is null
+    or exists (
+      select 1
+      from public.location_services as assignment
+      where assignment.barbershop_id = appointments.barbershop_id
+        and assignment.location_id = appointments.location_id
+        and assignment.service_id = appointments.service_id
+        and assignment.active = true
+    )
+  )
+  and (
     professional_id is null
     or exists (
       select 1 from public.professionals as professional
       where professional.id = appointments.professional_id
         and professional.barbershop_id = appointments.barbershop_id
         and professional.active = true
+    )
+  )
+  and (
+    appointments.location_id is null
+    or appointments.professional_id is null
+    or exists (
+      select 1
+      from public.professional_locations as assignment
+      where assignment.barbershop_id = appointments.barbershop_id
+        and assignment.location_id = appointments.location_id
+        and assignment.professional_id = appointments.professional_id
+        and assignment.active = true
     )
   )
   and (
@@ -2150,8 +2196,8 @@ select
   location.id,
   actor.id,
   case
-    when pg_catalog.lower(coalesce(actor.role, '')) = 'owner' then 'owner'
-    when pg_catalog.lower(coalesce(actor.role, '')) in ('admin', 'manager') then 'manager'
+    when pg_catalog.lower(coalesce(actor.role::text, '')) = 'owner' then 'owner'
+    when pg_catalog.lower(coalesce(actor.role::text, '')) in ('admin', 'manager') then 'manager'
     else 'staff'
   end,
   location.parent_barbershop_id,
@@ -2160,9 +2206,9 @@ from public.locations as location
 join public.users as actor
   on actor.barbershop_id = location.parent_barbershop_id
 where location.active = true
-  and pg_catalog.lower(coalesce(actor.role, '')) <> 'client'
+  and pg_catalog.lower(coalesce(actor.role::text, '')) <> 'client'
   and (
-    pg_catalog.lower(coalesce(actor.role, '')) = 'owner'
+    pg_catalog.lower(coalesce(actor.role::text, '')) = 'owner'
     or location.is_default = true
   )
 on conflict (location_id, user_id) do nothing;
@@ -2253,17 +2299,17 @@ begin
       new.id,
       actor.id,
       case
-        when pg_catalog.lower(coalesce(actor.role, '')) = 'owner' then 'owner'
-        when pg_catalog.lower(coalesce(actor.role, '')) in ('admin', 'manager') then 'manager'
+        when pg_catalog.lower(coalesce(actor.role::text, '')) = 'owner' then 'owner'
+        when pg_catalog.lower(coalesce(actor.role::text, '')) in ('admin', 'manager') then 'manager'
         else 'staff'
       end,
       new.parent_barbershop_id,
       true
     from public.users as actor
     where actor.barbershop_id = new.parent_barbershop_id
-      and pg_catalog.lower(coalesce(actor.role, '')) <> 'client'
+      and pg_catalog.lower(coalesce(actor.role::text, '')) <> 'client'
       and (
-        pg_catalog.lower(coalesce(actor.role, '')) = 'owner'
+        pg_catalog.lower(coalesce(actor.role::text, '')) = 'owner'
         or (v_active_location_count = 1 and new.is_default = true)
       )
     on conflict (location_id, user_id) do nothing;
@@ -2435,7 +2481,7 @@ as $function$
     where location.id = p_location_id
       and location.active = true
       and (
-        pg_catalog.lower(coalesce(actor.role, '')) = 'owner'
+        pg_catalog.lower(coalesce(actor.role::text, '')) = 'owner'
         or membership.role = 'owner'
         or (
           membership.id is not null
@@ -3976,8 +4022,8 @@ select
   location.id,
   actor.id,
   case
-    when pg_catalog.lower(coalesce(actor.role, '')) = 'owner' then 'owner'
-    when pg_catalog.lower(coalesce(actor.role, '')) in ('admin', 'manager') then 'manager'
+    when pg_catalog.lower(coalesce(actor.role::text, '')) = 'owner' then 'owner'
+    when pg_catalog.lower(coalesce(actor.role::text, '')) in ('admin', 'manager') then 'manager'
     else 'staff'
   end,
   location.parent_barbershop_id,
@@ -3986,9 +4032,9 @@ from public.locations as location
 join public.users as actor
   on actor.barbershop_id = location.parent_barbershop_id
 where location.active = true
-  and pg_catalog.lower(coalesce(actor.role, '')) <> 'client'
+  and pg_catalog.lower(coalesce(actor.role::text, '')) <> 'client'
   and (
-    pg_catalog.lower(coalesce(actor.role, '')) = 'owner'
+    pg_catalog.lower(coalesce(actor.role::text, '')) = 'owner'
     or location.is_default = true
   )
 on conflict (location_id, user_id) do nothing;
@@ -4079,17 +4125,17 @@ begin
       new.id,
       actor.id,
       case
-        when pg_catalog.lower(coalesce(actor.role, '')) = 'owner' then 'owner'
-        when pg_catalog.lower(coalesce(actor.role, '')) in ('admin', 'manager') then 'manager'
+        when pg_catalog.lower(coalesce(actor.role::text, '')) = 'owner' then 'owner'
+        when pg_catalog.lower(coalesce(actor.role::text, '')) in ('admin', 'manager') then 'manager'
         else 'staff'
       end,
       new.parent_barbershop_id,
       true
     from public.users as actor
     where actor.barbershop_id = new.parent_barbershop_id
-      and pg_catalog.lower(coalesce(actor.role, '')) <> 'client'
+      and pg_catalog.lower(coalesce(actor.role::text, '')) <> 'client'
       and (
-        pg_catalog.lower(coalesce(actor.role, '')) = 'owner'
+        pg_catalog.lower(coalesce(actor.role::text, '')) = 'owner'
         or (v_active_location_count = 1 and new.is_default = true)
       )
     on conflict (location_id, user_id) do nothing;
@@ -4261,7 +4307,7 @@ as $function$
     where location.id = p_location_id
       and location.active = true
       and (
-        pg_catalog.lower(coalesce(actor.role, '')) = 'owner'
+        pg_catalog.lower(coalesce(actor.role::text, '')) = 'owner'
         or membership.role = 'owner'
         or (
           membership.id is not null
