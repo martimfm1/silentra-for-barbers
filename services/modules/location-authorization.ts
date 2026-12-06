@@ -57,21 +57,14 @@ export async function resolveLocationAccessScope(
     };
   }
 
-  if (activeLocationIds.length === 0) {
-    return {
-      isOwner: false,
-      hasActiveLocations: false,
-      hasLocations: true,
-      locationIds: [],
-      historicalLocationIds: memberships.map((membership) => membership.location_id),
-    };
-  }
-
   const { data: memberships, error: membershipsError } = await admin
     .from('location_members')
     .select('location_id')
     .eq('user_id', userId)
-    .in('location_id', activeLocationIds);
+    .in(
+      'location_id',
+      (allLocations ?? []).map((location) => location.id),
+    );
 
   if (membershipsError) throw membershipsError;
 
