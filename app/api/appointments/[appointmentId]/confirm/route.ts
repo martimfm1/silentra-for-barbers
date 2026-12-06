@@ -275,14 +275,18 @@ async function POST__unobserved(
       }
     }
 
-    void dispatchAppointmentAutomations('booking_created', {
-      appointmentId: appointment.id,
-      barbershopId: barbershopId,
-      clientId: appointment.client_id,
-      manualEmail: appointment.manual_email,
-      manualName: appointment.manual_name,
-      serviceName: service?.name,
-    });
+    // Normal bookings already dispatch booking_created when they are created.
+    // Only MB WAY prepayments defer this event until the team validates payment.
+    if (isPrepaymentReview) {
+      void dispatchAppointmentAutomations('booking_created', {
+        appointmentId: appointment.id,
+        barbershopId: barbershopId,
+        clientId: appointment.client_id,
+        manualEmail: appointment.manual_email,
+        manualName: appointment.manual_name,
+        serviceName: service?.name,
+      });
+    }
 
     return NextResponse.json({
       success: true,
