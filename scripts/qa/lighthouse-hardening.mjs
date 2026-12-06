@@ -17,6 +17,7 @@ const [
   calculator,
   navbar,
   pwaInstallButton,
+  consentedAnalytics,
   languageSwitcher,
   clientShell,
   pricingSection,
@@ -35,6 +36,7 @@ const [
   read('components/marketing/savings-calculator.tsx'),
   read('components/site-navbar.tsx'),
   read('components/pwa-install-button.tsx'),
+  read('components/marketing/consented-analytics.tsx'),
   read('components/LanguageSwitcher.tsx'),
   read('components/client-shell.tsx'),
   read('components/hero/localized-pricing-section.tsx'),
@@ -128,6 +130,18 @@ assert.match(navbar, /<PwaInstallButton/,
   'The PWA installation guide must remain accessible from the mobile menu.');
 assert.match(pwaInstallButton, /export function PwaInstallButton/,
   'The deferred PWA module must retain its public component export.');
+assert.doesNotMatch(layout, /from ['"]@next\/third-parties\/google['"]/,
+  'The root layout must not statically import Google Tag Manager.');
+assert.doesNotMatch(layout, /from ['"]@vercel\/analytics\/next['"]/,
+  'The root layout must not statically import Vercel Analytics.');
+assert.doesNotMatch(layout, /from ['"]@vercel\/speed-insights\/next['"]/,
+  'The root layout must not statically import Speed Insights.');
+assert.match(consentedAnalytics, /dynamic\([\s\S]*@next\/third-parties\/google/,
+  'Google Tag Manager must live in a dynamically loaded chunk.');
+assert.match(consentedAnalytics, /dynamic\([\s\S]*@vercel\/analytics\/next/,
+  'Vercel Analytics must live in a dynamically loaded chunk.');
+assert.match(consentedAnalytics, /dynamic\([\s\S]*@vercel\/speed-insights\/next/,
+  'Speed Insights must live in a dynamically loaded chunk.');
 assert.doesNotMatch(languageSwitcher, /from ['"]motion\/react['"]/,
   'The language selector must not import the animation runtime.');
 assert.match(navbar, /navbar-enter/,
