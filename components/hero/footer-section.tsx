@@ -1,12 +1,11 @@
-'use client';
-
 import Link from 'next/link';
+import { cookies } from 'next/headers';
 import { Sparkles } from 'lucide-react';
-import { useLanguage } from '@/context/LanguageContext';
 
-export function FooterSection() {
-  const { locale } = useLanguage();
-  const pt = locale === 'pt';
+export async function FooterSection({ locale }: { locale?: 'pt' | 'en' } = {}) {
+  const storedLocale = (await cookies()).get('locale')?.value;
+  const resolvedLocale = locale ?? (storedLocale === 'en' ? 'en' : 'pt');
+  const pt = resolvedLocale === 'pt';
 
   return (
     <footer className="relative overflow-hidden border-t border-white/[0.07] px-6 py-12 sm:px-8 sm:py-14 lg:px-10">
@@ -129,6 +128,7 @@ export function FooterSection() {
           © 2026{' '}
           <a
             href="https://silentra.me/"
+            aria-label={pt ? 'Site institucional da Silentra' : 'Silentra corporate website'}
             className="transition-colors hover:text-zinc-300"
           >
             Silentra
