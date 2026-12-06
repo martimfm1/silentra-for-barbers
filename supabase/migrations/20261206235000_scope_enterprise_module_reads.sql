@@ -145,16 +145,18 @@ grant select on table
   public.location_members
 to authenticated;
 
--- New public-schema tables must not inherit client-side write access by
--- default. Keep SELECT defaults unchanged; explicit writes require explicit
--- GRANT statements in the migration that owns the table.
+-- Fail closed for future public tables and sequences created by the
+-- migration owners. New API-facing tables must declare their GRANTs explicitly
+-- in the migration that owns them instead of inheriting Supabase-wide defaults.
 alter default privileges for role postgres in schema public
-  revoke insert, update, delete, truncate, references, trigger, maintain
-  on tables from public, anon, authenticated;
-
+  revoke all on tables from public, anon, authenticated;
 alter default privileges for role supabase_admin in schema public
-  revoke insert, update, delete, truncate, references, trigger, maintain
-  on tables from public, anon, authenticated;
+  revoke all on tables from public, anon, authenticated;
+
+alter default privileges for role postgres in schema public
+  revoke all on sequences from public, anon, authenticated;
+alter default privileges for role supabase_admin in schema public
+  revoke all on sequences from public, anon, authenticated;
 
 do $enterprise_module_privilege_check$
 declare
@@ -261,13 +263,10 @@ begin
       'supabase_admin'::regrole
     )
       and defaults.defaclnamespace = 'public'::regnamespace
-      and defaults.defaclobjtype = 'r'
+      and defaults.defaclobjtype in ('r', 'S')
       and acl.grantee in ('anon'::regrole, 'authenticated'::regrole, 0)
-      and acl.privilege_type in (
-        'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER', 'MAINTAIN'
-      )
   ) then
-    raise exception 'public table default privileges must not grant client write access';
+    raise exception 'public table/sequence default privileges must not grant client access';
   end if;
 end;
 $enterprise_module_privilege_check$;
