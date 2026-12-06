@@ -662,7 +662,7 @@ async function GET__unobserved(
               }));
             const dayAppointmentIntervals = activeAppointments
               .map((appointment) => {
-                const parsed = parseDateHour(appointment.date_hour);
+                const parsed = parseDateHour(appointment.date_hour, timeZone);
                 if (!parsed || parsed.date !== availabilityDate) return null;
                 return {
                   start: parsed.minutes,
@@ -745,6 +745,8 @@ async function GET__unobserved(
                       availabilityDate,
                       minutesToTime(slotStart),
                       minimumNoticeMinutes,
+                      new Date(),
+                      timeZone,
                     ) ||
                     !isSlotWithinDailySchedule(
                       dailySchedule,
