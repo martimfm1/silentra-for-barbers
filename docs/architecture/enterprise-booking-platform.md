@@ -1702,6 +1702,9 @@ This is a release blocker for Enterprise multi-location financial reporting.
 - Current POS UI surfaces, duplicate catalogue/order pages, payment provider boundary, customer document capability, permission-editor mismatch and core retention/delete risks.
 - Portugal fiscal rules at product/engineering level from official sources; no legal opinion or provider decision is claimed.
 
+
+- Verified the existing audit_logs schema, effective grants, RLS, indexes, writer coverage, mutability and retention behavior. Confirmed no current POS/inventory/commission event writes; dedicated append-only financial events remain a design requirement.
+
 **Confirmed release blockers before storing real POS sales or enabling Enterprise multi-location financial access:**
 - POS transaction and line-item RLS currently permits same-tenant authenticated reads without the POS action permission (MFA policy still applies).
 - Analytics/periodic-report APIs do not consistently require a dedicated financial-report action and do not filter by authorized location.
