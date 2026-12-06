@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { MenuIcon } from '@/components/MenuIcon';
 import { BarberIcon } from './BarberIcon';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
-import { createClient } from '@/lib/supabase/client';
+import { hasSupabaseBrowserSession } from '@/lib/supabase/has-browser-session';
 import { useLanguage } from '@/context/LanguageContext';
 import { cn } from '@/lib/utils';
 import { lockBodyScroll } from '@/lib/ui/body-scroll-lock';
@@ -78,7 +78,6 @@ export function SiteNavbar() {
   const pathname = usePathname();
   const router = useRouter();
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const supabase = useMemo(() => createClient(), []);
   const prefersReducedMotion = useReducedMotion();
   const isMotionEnabled = !prefersReducedMotion;
   const microSpring = isMotionEnabled
@@ -87,33 +86,49 @@ export function SiteNavbar() {
 
   useEffect(() => {
     let mounted = true;
-    async function syncSession() {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      if (mounted) {
-        setUser(session?.user ?? null);
-        setLoading(false);
-      }
+    let unsubscribe: (() => void) | undefined;
+
+    if (!hasSupabaseBrowserSession()) {
+      setLoading(false);
+      return;
     }
-    void syncSession();
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(
-      (_event: AuthChangeEvent, session: Session | null) => {
+
+    void import('@/lib/supabase/client')
+      .then(({ createClient }) => {
         if (!mounted) return;
-        setUser(session?.user ?? null);
-        if (!session?.user) {
-          setNavigationRole('client');
-          setPermissions([]);
-        }
-      },
-    );
+
+        const supabase = createClient();
+        const {
+          data: { subscription },
+        } = supabase.auth.onAuthStateChange(
+          (_event: AuthChangeEvent, session: Session | null) => {
+            if (!mounted) return;
+            setUser(session?.user ?? null);
+            if (!session?.user) {
+              setNavigationRole('client');
+              setPermissions([]);
+            }
+          },
+        );
+        unsubscribe = () => subscription.unsubscribe();
+
+        return supabase.auth.getSession().then(
+          ({ data: { session } }) => {
+            if (!mounted) return;
+            setUser(session?.user ?? null);
+            setLoading(false);
+          },
+        );
+      })
+      .catch(() => {
+        if (mounted) setLoading(false);
+      });
+
     return () => {
       mounted = false;
-      subscription.unsubscribe();
+      unsubscribe?.();
     };
-  }, [supabase]);
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -366,7 +381,8 @@ export function SiteNavbar() {
         ? pathname === '/'
         : pathname === href || pathname.startsWith(`${href}/`);
   const handleLogout = async () => {
-    await supabase.auth.signOut({ scope: 'local' });
+    const { createClient } = await import('@/lib/supabase/client');
+    await createClient().auth.signOut({ scope: 'local' });
     setDropdownOpen(false);
     setOpen(false);
     setNavigationRole('client');
