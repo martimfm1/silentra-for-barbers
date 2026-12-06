@@ -35,7 +35,7 @@ assert.match(migration, /create or replace function public\.get_pos_cash_session
 assert.match(migration, /get_pos_cash_session_summary[\s\S]*?as \$\$[\s\S]*?\$\$;/i);
 assert.match(migration, /create_pos_transaction_with_cash_session_atomic[\s\S]*?as \$\$[\s\S]*?\$\$;/i);
 assert.match(migration, /^as \$\$/m);
-assert.doesNotMatch(migration, /^as \$|^\$;$/m);
+assert.doesNotMatch(migration, /^as \$$|^\$;$/m);
 assert.match(migration, /movement_count bigint/i);
 assert.match(route, /get_pos_cash_session_summary/);
 assert.match(migration, /create or replace function public\.create_pos_transaction_with_cash_session_atomic/i);
