@@ -382,6 +382,20 @@ const requestValidationChecks = [
     label: 'Public booking customer profile request validation',
   },
   {
+    file: 'app/api/appointments/[appointmentId]/attendance/route.ts',
+    markers: [
+      'readJsonObject(request',
+      "allowedKeys: ['outcome', 'note']",
+      'requireTenantAuthorization(request, ROLES)',
+      'hasAgendaGrant',
+      'resolveAccessPlanForUser',
+      'set_appointment_attendance_classification',
+      'p_barbershop_id: barbershopId',
+      'p_appointment_id: appointmentId',
+    ],
+    label: 'Manual attendance classification input validation and tenant authorization',
+  },
+  {
     file: 'app/api/loyalty/validate/route.ts',
     markers: [
       'readJsonObject(request',
