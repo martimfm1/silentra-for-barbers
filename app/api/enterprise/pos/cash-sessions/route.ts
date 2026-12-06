@@ -1,0 +1,249 @@
+import { withApiObservability } from '@/lib/observability/api';
+import { NextResponse } from 'next/server';
+import { readJsonObject } from '@/lib/security/request-validation';
+import { UUID_PATTERN } from '@/lib/validation';
+import {
+  moduleErrorResponse,
+  requireModuleContext,
+} from '@/services/modules/authorization';
+
+export const runtime = 'nodejs';
+
+const PRIVATE_HEADERS = {
+  'Cache-Control': 'private, no-store',
+  'X-Content-Type-Options': 'nosniff',
+} as const;
+
+function json(data: unknown, status = 200) {
+  return NextResponse.json(data, { status, headers: PRIVATE_HEADERS });
+}
+
+function optionalUuid(value: unknown): string | null | undefined {
+  if (value === undefined || value === null || value === '') return null;
+  return typeof value === 'string' && UUID_PATTERN.test(value)
+    ? value
+    : undefined;
+}
+
+async function GET__unobserved(request: Request) {
+  try {
+    const { admin, barbershopId } = await requireModuleContext(
+      'pos',
+      'pos',
+      request,
+    );
+    const locationId = optionalUuid(
+      new URL(request.url).searchParams.get('locationId'),
+    );
+    if (locationId === undefined) {
+      return json({ error: 'Location identifier is invalid' }, 400);
+    }
+
+    let query = admin
+      .from('pos_cash_sessions')
+      .select(
+        'id,barbershop_id,location_id,register_key,status,opening_float,opened_by,opened_at',
+      )
+      .eq('barbershop_id', barbershopId)
+      .eq('status', 'open');
+
+    query = locationId
+      ? query.eq('location_id', locationId)
+      : query.is('location_id', null);
+
+    const { data: session, error: sessionError } = await query.maybeSingle();
+    if (sessionError) throw sessionError;
+    if (!session) return json({ session: null, movements: [] });
+
+    const { data: movements, error: movementsError } = await admin
+      .from('pos_cash_movements')
+      .select(
+        'id,movement_type,amount,reason,pos_transaction_id,created_by,created_at',
+      )
+      .eq('barbershop_id', barbershopId)
+      .eq('cash_session_id', session.id)
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (movementsError) throw movementsError;
+
+    return json({
+      session,
+      movements: movements ?? [],
+    });
+  } catch (error) {
+    const response = moduleErrorResponse(error);
+    if (response) return response;
+    return json({ error: 'Unable to load the cash session' }, 500);
+  }
+}
+
+async function POST__unobserved(request: Request) {
+  try {
+    const { admin, barbershopId, userId } = await requireModuleContext(
+      'pos',
+      'pos',
+      request,
+    );
+    const bodyResult = await readJsonObject(request, {
+      maxBytes: 8 * 1024,
+      allowedKeys: [
+        'action',
+        'locationId',
+        'registerKey',
+        'openingFloat',
+        'idempotencyKey',
+        'cashSessionId',
+        'movementType',
+        'amount',
+        'reason',
+        'countedCash',
+        'closingNote',
+      ],
+    });
+    if (!bodyResult.ok) return bodyResult.response;
+    const body = bodyResult.value;
+    const action = typeof body.action === 'string' ? body.action : '';
+
+    if (action === 'open') {
+      const locationId = optionalUuid(body.locationId);
+      const idempotencyKey = optionalUuid(body.idempotencyKey);
+      const registerKey =
+        typeof body.registerKey === 'string' ? body.registerKey.trim() : 'main';
+      const openingFloat = body.openingFloat;
+
+      if (
+        locationId === undefined ||
+        !idempotencyKey ||
+        registerKey.length < 1 ||
+        registerKey.length > 40 ||
+        typeof openingFloat !== 'number' ||
+        !Number.isFinite(openingFloat) ||
+        openingFloat < 0 ||
+        openingFloat > 9_999_999_999.99
+      ) {
+        return json({ error: 'Invalid cash session opening details' }, 400);
+      }
+
+      const { data, error } = await admin.rpc(
+        'open_pos_cash_session_atomic',
+        {
+          p_barbershop_id: barbershopId,
+          p_location_id: locationId,
+          p_register_key: registerKey,
+          p_opening_float: openingFloat,
+          p_opened_by: userId,
+          p_idempotency_key: idempotencyKey,
+        },
+      );
+      if (error || !data) {
+        const message = error?.message ?? 'Unable to open the cash session';
+        if (/already open/i.test(message))
+          return json({ error: message, code: 'CASH_SESSION_ALREADY_OPEN' }, 409);
+        if (/does not belong/i.test(message))
+          return json({ error: message }, 403);
+        throw error ?? new Error(message);
+      }
+      return json({ session: data }, 201);
+    }
+
+    if (action === 'movement') {
+      const cashSessionId = optionalUuid(body.cashSessionId);
+      const idempotencyKey = optionalUuid(body.idempotencyKey);
+      const movementType =
+        typeof body.movementType === 'string' ? body.movementType : '';
+      const amount = body.amount;
+      const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
+
+      if (
+        !cashSessionId ||
+        !idempotencyKey ||
+        !['cash_in', 'cash_out'].includes(movementType) ||
+        typeof amount !== 'number' ||
+        !Number.isFinite(amount) ||
+        amount <= 0 ||
+        amount > 9_999_999_999.99 ||
+        reason.length < 1 ||
+        reason.length > 300
+      ) {
+        return json({ error: 'Invalid cash movement details' }, 400);
+      }
+
+      const { data, error } = await admin.rpc(
+        'record_pos_cash_movement_atomic',
+        {
+          p_barbershop_id: barbershopId,
+          p_cash_session_id: cashSessionId,
+          p_user_id: userId,
+          p_movement_type: movementType,
+          p_amount: amount,
+          p_reason: reason,
+          p_idempotency_key: idempotencyKey,
+        },
+      );
+      if (error || !data) {
+        const message = error?.message ?? 'Unable to record cash movement';
+        if (/already closed/i.test(message))
+          return json({ error: message, code: 'CASH_SESSION_CLOSED' }, 409);
+        if (/exceeds/i.test(message))
+          return json({ error: message, code: 'CASH_BALANCE_INSUFFICIENT' }, 409);
+        if (/does not belong/i.test(message))
+          return json({ error: message }, 403);
+        throw error ?? new Error(message);
+      }
+      return json({ movement: data }, 201);
+    }
+
+    if (action === 'close') {
+      const cashSessionId = optionalUuid(body.cashSessionId);
+      const countedCash = body.countedCash;
+      const closingNote =
+        typeof body.closingNote === 'string' ? body.closingNote.trim() : null;
+
+      if (
+        !cashSessionId ||
+        typeof countedCash !== 'number' ||
+        !Number.isFinite(countedCash) ||
+        countedCash < 0 ||
+        countedCash > 9_999_999_999.99 ||
+        (closingNote !== null && closingNote.length > 500)
+      ) {
+        return json({ error: 'Invalid cash session close details' }, 400);
+      }
+
+      const { data, error } = await admin.rpc(
+        'close_pos_cash_session_atomic',
+        {
+          p_barbershop_id: barbershopId,
+          p_cash_session_id: cashSessionId,
+          p_user_id: userId,
+          p_counted_cash: countedCash,
+          p_closing_note: closingNote,
+        },
+      );
+      if (error || !data) {
+        const message = error?.message ?? 'Unable to close the cash session';
+        if (/already closed/i.test(message))
+          return json({ error: message, code: 'CASH_SESSION_CLOSED' }, 409);
+        if (/does not belong/i.test(message))
+          return json({ error: message }, 403);
+        throw error ?? new Error(message);
+      }
+      return json({ session: data });
+    }
+
+    return json({ error: 'Unsupported cash session action' }, 400);
+  } catch (error) {
+    const response = moduleErrorResponse(error);
+    if (response) return response;
+    return json({ error: 'Unable to update the cash session' }, 500);
+  }
+}
+
+export const GET = withApiObservability(
+  '/api/enterprise/pos/cash-sessions',
+  GET__unobserved,
+);
+export const POST = withApiObservability(
+  '/api/enterprise/pos/cash-sessions',
+  POST__unobserved,
+);
