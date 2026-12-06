@@ -105,6 +105,9 @@ assert.doesNotMatch(
 );
 assert.ok(!homepage.startsWith("'use client';"), 'The public homepage content should remain a Server Component.');
 assert.ok(homepageProxy.includes("script-src 'self' 'nonce-") && homepageProxy.includes("'strict-dynamic'"), 'The homepage must use a nonce-based strict script policy.');
+assert.ok(homepageProxy.includes("await proxySupabase(cspRequest)"), 'The nonce-based homepage CSP must preserve the Supabase session proxy.');
+assert.ok(homepageProxy.includes("new NextRequest(request"), 'The CSP nonce and policy must be forwarded to the Next.js render request.');
+
 assert.ok(homepageProxy.includes("script-src-attr 'none'"), 'The homepage CSP must block inline event-handler attributes.');
 assert.ok(homepageProxy.includes("frame-ancestors 'self'"), 'The homepage CSP must restrict embedding to the same origin.');
 assert.ok(homepageProxy.includes("Cache-Control") && homepageProxy.includes("private, no-store"), 'Nonce-bearing homepage HTML must not be shared-cached.');
