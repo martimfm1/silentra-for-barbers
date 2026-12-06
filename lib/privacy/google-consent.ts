@@ -19,19 +19,23 @@ export function updateGoogleConsent(choices: GoogleConsentChoices): void {
   if (typeof window === 'undefined') return;
 
   window.dataLayer = window.dataLayer ?? [];
-  window.gtag =
+  const gtag =
     window.gtag ??
     ((...args: unknown[]) => {
       window.dataLayer?.push(args);
     });
+  window.gtag = gtag;
 
   const analyticsConsent = choices.analytics ? 'granted' : 'denied';
   const marketingConsent = choices.marketing ? 'granted' : 'denied';
 
-  window.gtag('consent', 'update', {
-    analytics_storage: analyticsConsent,
+  gtag('consent', 'update', {
     ad_storage: marketingConsent,
     ad_user_data: marketingConsent,
     ad_personalization: marketingConsent,
+    analytics_storage: analyticsConsent,
+    functionality_storage: 'granted',
+    personalization_storage: marketingConsent,
+    security_storage: 'granted',
   });
 }
