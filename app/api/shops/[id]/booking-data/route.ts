@@ -191,6 +191,10 @@ async function GET__unobserved(
     }
 
     const timeZone = selectedLocation?.timezone || 'Europe/Lisbon';
+    const drawerLocations =
+      selectedLocation && !publicLocations.some((location: any) => location.id === selectedLocation.id)
+        ? [...publicLocations, selectedLocation]
+        : publicLocations;
     const requestedDayRange = getZonedDayRange(date, timeZone);
     const appointmentsStart = requestedDayRange.start;
     const appointmentsEnd = getZonedDayRange(
@@ -795,7 +799,7 @@ async function GET__unobserved(
     return NextResponse.json(
       {
         plan: resolvedPlan,
-        locations: (publicLocations ?? []).map((location: any) => ({
+        locations: (drawerLocations ?? []).map((location: any) => ({
           id: location.id,
           name: location.name,
           address: location.address,
