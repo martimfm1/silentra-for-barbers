@@ -162,7 +162,7 @@ export function getDayOccupancy({
           professional.id,
           blocks,
         ),
-      ];
+      ] as const;
     }),
   );
   const capacityMinutes = [...capacityByProfessional.values()].reduce(
