@@ -118,7 +118,7 @@ export const appointmentService = {
       { barbershop_id: barbershopId },
       {
         select:
-          '*, users (name_complete, num_phone, email, birth_date, style_notes), services (name, price), professionals (name)',
+          '*, users (name_complete, num_phone, email, birth_date, style_notes), services (name, price, duration, buffer_minutes), professionals (name)',
         orderBy: { column: 'date_hour', ascending: false },
       },
     );
