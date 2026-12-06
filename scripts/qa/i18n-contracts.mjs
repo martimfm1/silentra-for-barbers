@@ -164,7 +164,7 @@ const localeTrees = Object.fromEntries(
 const failures = [];
 
 const languageContext = read('context/LanguageContext.tsx');
-if (!languageContext.includes('resolveTranslation(fallbackLocale, path)')) {
+if (!languageContext.includes('resolveTranslation(translations[fallbackLocale], path)')) {
   failures.push(
     'LanguageContext: missing fallback to the other supported locale',
   );
