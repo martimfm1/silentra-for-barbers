@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const migration = readFileSync(
+  'supabase/migrations/20261206220000_pos_cash_sessions.sql',
+  'utf8',
+);
+const route = readFileSync(
+  'app/api/enterprise/pos/cash-sessions/route.ts',
+  'utf8',
+);
+const saleRoute = readFileSync('app/api/enterprise/pos/route.ts', 'utf8');
+const page = readFileSync('app/dashboard/pos/page.tsx', 'utf8');
+
+assert.match(migration, /create table if not exists public\.pos_cash_sessions/i);
+assert.match(migration, /create table if not exists public\.pos_cash_movements/i);
+assert.match(migration, /pos_cash_sessions_one_open_register_uidx/i);
+assert.match(migration, /pos_cash_sessions_tenant_idempotency_uidx/i);
+assert.match(migration, /pos_cash_movements_tenant_idempotency_uidx/i);
+assert.match(migration, /pos_transactions_tenant_idempotency_uidx/i);
+assert.match(migration, /create or replace function public\.open_pos_cash_session_atomic/i);
+assert.match(migration, /create or replace function public\.record_pos_cash_movement_atomic/i);
+assert.match(migration, /create or replace function public\.close_pos_cash_session_atomic/i);
+assert.match(migration, /create or replace function public\.create_pos_transaction_with_cash_session_atomic/i);
+assert.match(migration, /before update or delete on public\.pos_cash_movements/i);
+assert.match(migration, /cash movements are immutable/i);
+assert.match(migration, /expected_cash = round\(v_expected_cash, 2\)/i);
+assert.match(migration, /variance = round\(p_counted_cash - v_expected_cash, 2\)/i);
+assert.match(migration, /revoke all on table public\.pos_cash_sessions from public, anon, authenticated/i);
+assert.match(migration, /grant execute on function public\.close_pos_cash_session_atomic[\s\S]*?to service_role/i);
+
+assert.match(route, /requireModuleContext\('pos', 'pos',\s*request\)/);
+assert.match(route, /readJsonObject\(request/);
+assert.match(route, /open_pos_cash_session_atomic/);
+assert.match(route, /record_pos_cash_movement_atomic/);
+assert.match(route, /close_pos_cash_session_atomic/);
+assert.match(route, /Cache-Control/);
+assert.doesNotMatch(route, /\.from\('pos_cash_sessions'\)\s*\.insert/);
+assert.doesNotMatch(route, /\.from\('pos_cash_movements'\)\s*\.insert/);
+
+assert.match(saleRoute, /create_pos_transaction_with_cash_session_atomic/);
+assert.match(saleRoute, /cashSessionId/);
+assert.match(saleRoute, /idempotencyKey/);
+assert.doesNotMatch(saleRoute, /create_pos_transaction_atomic/);
+
+assert.match(page, /openCashSession/);
+assert.match(page, /closeCashSession/);
+assert.match(page, /cashSessionId: cashSession\.id/);
+assert.match(page, /idempotencyKey/);
+assert.match(page, /disabled=\{!cart\.length \|\| submitting \|\| !cashSession/);
+
+console.log('POS cash sessions QA passed: atomic session lifecycle, append-only ledger and checkout linkage.');
