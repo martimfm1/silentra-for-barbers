@@ -1,8 +1,46 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { proxySupabase } from '@/lib/supabase/proxy';
 
+function createHomepageCspResponse(request: NextRequest) {
+  const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://www.googletagmanager.com https://www.google-analytics.com https://t.whop.tw`,
+    "script-src-attr 'none'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data:",
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.google-analytics.com https://*.googletagmanager.com https://*.doubleclick.net https://*.sentry.io https://*.posthog.com https://t.whop.tw",
+    "frame-src 'self' https://www.googletagmanager.com https://td.doubleclick.net https://www.google.com",
+    "worker-src 'self' blob:",
+    "manifest-src 'self'",
+    "media-src 'self' data: blob: https:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self' https:",
+    "frame-ancestors 'self'",
+  ].join('; ');
+
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set('x-nonce', nonce);
+  requestHeaders.set('Content-Security-Policy', csp);
+
+  const response = NextResponse.next({
+    request: { headers: requestHeaders },
+  });
+  response.headers.set('Content-Security-Policy', csp);
+  response.headers.set('Cache-Control', 'private, no-store, max-age=0');
+  return response;
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // The main marketing homepage is the only public route with a nonce-based
+  // script policy. Booking pages remain embeddable and retain their own policy.
+  if (pathname === '/') {
+    return createHomepageCspResponse(request);
+  }
 
   // Keep the existing onboarding client contract while routing the legacy
   // endpoint through the server-side, hashed and expiring invite flow.
@@ -17,6 +55,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    '/',
     '/api/stripe/subscription',
     '/api/support/conversations',
     '/api/modules/access',
