@@ -1027,3 +1027,34 @@ Inspected public profile resolver, profile page metadata, Enterprise landing pag
 - [ ] Booking availability and creation remain bound to the same selected location.
 
 No code, schema, SEO metadata, sitemap or production setting was changed.
+
+
+## Live SQL function audit — waitlist and outbox claims (2026-12-06)
+
+Inspected live definitions via pg_get_functiondef and EXECUTE ACLs. No function was invoked; all inspection was catalog/definition read-only.
+
+### Waitlist vacancy claim
+
+- claim_booking_waitlist_vacancies is SECURITY DEFINER and EXECUTE is granted only to postgres/service_role. It first recovers stale offers, then claims pending vacancies using FOR UPDATE SKIP LOCKED, bounded batches, attempt limit and 20-minute offer expiry.
+- It prevents overlapping active offers and checks appointments/schedule blocks before matching. These safeguards are important and must survive the location migration.
+- All overlap and matching predicates are tenant-wide: barbershop_id + shop/service/professional/date/time, without location_id.
+- Vacancy matching requires an active service/professional within the tenant, but does not check whether that service/professional is assigned to the vacancy's location.
+- Vacancy timestamps are persisted as date/time fields derived from UTC appointment timestamps. Claim horizon compares slot_date to a Europe/Lisbon date, while overlap comparisons reconstruct UTC timestamps. A location-aware implementation must use an unambiguous timestamptz instant internally and convert to each location's IANA timezone only for customer-facing date windows/formatting.
+- enqueue_booking_waitlist_vacancy is a SECURITY DEFINER trigger function. It selects the organization's shop, derives UTC slot_date/slot_time from the cancelled appointment, and upserts one vacancy per appointment. It has no location attribution.
+- The trigger function's EXECUTE ACL is postgres-only, as expected for a trigger.
+
+### Reminder and automation outbox claims
+
+- claim_appointment_reminder_events and claim_booking_automation_events are SECURITY DEFINER; EXECUTE is postgres/service_role only.
+- Both use bounded batches and FOR UPDATE SKIP LOCKED to prevent concurrent workers claiming the same rows.
+- Reminder claim returns id, appointment_id, barbershop_id, scheduled_for, reminder_type and attempts; it does not return location.
+- Automation claim returns id, appointment_id, barbershop_id, client_id and attempts; it does not return location.
+- Preserve service-role-only claims, bounded retries, lease recovery and HMAC-protected cron endpoints. Extend event context by resolving the appointment's immutable location (or storing a location snapshot), not by trusting an arbitrary client-provided location.
+
+### Permission and data minimization
+
+- Waitlist claim function returns customer name, email and phone to the trusted worker. Keep this payload confined to service-role workers and do not expose claim RPC output to authenticated browser clients.
+- Add location identity and timezone to the claim result only as server-derived values. Do not expand customer PII returned to workers beyond fields needed for offer delivery.
+- Tests must cover simultaneous claims, stale lease recovery, location-specific overlapping offers, location-specific professional assignments, DST transitions, and expiry across local midnight.
+
+No production functions, grants, queue rows or data were changed.
