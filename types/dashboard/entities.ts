@@ -73,6 +73,6 @@ export interface Appointment {
     birth_date?: string | null;
     style_notes?: string;
   };
-  services?: { name: string; price: number };
+  services?: { name: string; price: number; duration?: number | null; buffer_minutes?: number | null };
   professionals?: { name: string };
 }

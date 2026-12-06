@@ -24,7 +24,6 @@ import {
   format,
   isSameDay,
   isSameMonth,
-  isToday,
   startOfMonth,
   startOfWeek,
   subMonths,
@@ -41,6 +40,7 @@ import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { AgendaCalendarSkeleton } from './agenda-view-skeletons';
 import { getDailySchedule, normalizeWeeklySchedule } from '@/lib/scheduling/weekly-schedule';
+import { formatLisbonAppointmentTime, getDayOccupancy, getLisbonDayKey } from '@/lib/agenda/occupancy';
 
 type ScheduleConfig = {
   opening_time?: string | null;
@@ -136,16 +136,14 @@ function dayKey(date: Date) {
   return format(date, 'yyyy-MM-dd');
 }
 
-function formatTime(value?: string | null) {
-  return value ? value.slice(0, 5) : '—';
+function getLisbonCalendarDate() {
+  const value = getLisbonDayKey(new Date().toISOString()) ?? dayKey(new Date());
+  const [year, month, day] = value.split('-').map(Number);
+  return new Date(year, month - 1, day, 12, 0, 0, 0);
 }
 
-function occupancyLevel(appointments: Appointment[]) {
-  const active = appointments.filter((item) => item.status !== 'cancelled');
-  if (active.length === 0) return 'empty';
-  if (active.length <= 2) return 'light';
-  if (active.length <= 5) return 'busy';
-  return 'heavy';
+function formatTime(value?: string | null) {
+  return value ? value.slice(0, 5) : '—';
 }
 
 function occupancyLabel(level: string, t: (key: string) => string) {
@@ -193,8 +191,9 @@ export function AgendaCalendarView({
       : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const dateLocale = locale === 'pt' ? pt : enGB;
   const { barbershopId } = useBarbershop();
-  const [month, setMonth] = useState(() => new Date());
-  const [selectedDate, setSelectedDate] = useState(() => new Date());
+  const [month, setMonth] = useState(getLisbonCalendarDate);
+  const [selectedDate, setSelectedDate] = useState(getLisbonCalendarDate);
+  const todayKey = getLisbonDayKey(new Date().toISOString()) ?? dayKey(new Date());
   const [blocks, setBlocks] = useState<CalendarBlock[]>([]);
   const [config, setConfig] = useState<ScheduleConfig>({});
   const [loading, setLoading] = useState(true);
@@ -280,7 +279,8 @@ export function AgendaCalendarView({
   const appointmentsByDay = useMemo(() => {
     const map = new Map<string, Appointment[]>();
     for (const appointment of appointments) {
-      const key = dayKey(new Date(appointment.date_hour));
+      const key = getLisbonDayKey(appointment.date_hour);
+      if (!key) continue;
       const current = map.get(key) ?? [];
       current.push(appointment);
       current.sort(
@@ -324,6 +324,13 @@ export function AgendaCalendarView({
           ).day_off,
         )
       : getDailySchedule(shopSchedule, date.getDay()).day_off;
+  const occupancyByDay = useMemo(
+    () => new Map(calendarDays.map((date) => {
+      const key = dayKey(date);
+      return [key, getDayOccupancy({ date: key, appointments, professionals, shopSchedule, blocks })] as const;
+    })),
+    [appointments, blocks, calendarDays, professionals, shopSchedule],
+  );
   const selectedShopDay = getDailySchedule(shopSchedule, selectedDate.getDay());
   const selectedAppointments = (
     appointmentsByDay.get(dayKey(selectedDate)) ?? []
@@ -336,16 +343,18 @@ export function AgendaCalendarView({
   const selectedActive = selectedAppointments.filter(
     (item) => item.status !== 'cancelled',
   );
-  const selectedLevel = occupancyLevel(selectedAppointments);
-  const selectedCapacity = professionals.length * 8;
-  const selectedLoad = selectedCapacity
-    ? Math.min(
-        100,
-        Math.round((selectedActive.length / selectedCapacity) * 100),
-      )
-    : selectedActive.length > 0
-      ? 100
-      : 0;
+  const selectedOccupancy = useMemo(
+    () => getDayOccupancy({
+      date: dayKey(selectedDate),
+      appointments,
+      professionals,
+      shopSchedule,
+      blocks,
+    }),
+    [appointments, blocks, professionals, selectedDate, shopSchedule],
+  );
+  const selectedLevel = selectedOccupancy.level;
+  const selectedLoad = selectedOccupancy.percentage;
   const filterOptions: Array<{ key: keyof CalendarFilters; label: string }> = [
     { key: 'pending', label: t('agendaCalendar.filterPending') },
     { key: 'scheduled', label: t('agendaCalendar.filterScheduled') },
@@ -415,7 +424,7 @@ export function AgendaCalendarView({
                 variant="outline"
                 className="min-h-11 rounded-xl px-4"
                 onClick={() => {
-                  const value = new Date();
+                  const value = getLisbonCalendarDate();
                   setMonth(value);
                   setSelectedDate(value);
                 }}
@@ -599,7 +608,8 @@ export function AgendaCalendarView({
               const dayBlocks = calendarFilters.blocks
                 ? blocksByDay.get(key) ?? []
                 : [];
-              const level = occupancyLevel(dayAppointments);
+              const occupancy = occupancyByDay.get(key);
+              const level = occupancy?.level ?? 'empty';
               const dayIsClosed = isTeamDayOff(date);
               const isClosed = calendarFilters.daysOff && dayIsClosed;
               const generalDay = getDailySchedule(shopSchedule, date.getDay());
@@ -628,7 +638,7 @@ export function AgendaCalendarView({
                   <button
                     type="button"
                     onClick={() => setSelectedDate(date)}
-                    aria-current={isToday(date) ? 'date' : undefined}
+                    aria-current={key === todayKey ? 'date' : undefined}
                     aria-pressed={selected}
                     aria-label={t('agendaCalendar.daySummary', {
                       date: format(date, locale === 'pt' ? "EEEE, d 'de' MMMM" : 'EEEE, MMMM d', { locale: dateLocale }),
@@ -644,7 +654,7 @@ export function AgendaCalendarView({
                     <span
                       className={cn(
                         'flex size-7 items-center justify-center rounded-lg text-xs font-semibold tabular-nums',
-                        isToday(date)
+                        key === todayKey
                           ? 'bg-emerald-300 text-zinc-950 shadow-[0_0_18px_rgba(110,231,183,0.18)]'
                           : selected
                             ? 'bg-white/10 text-white'
@@ -674,11 +684,11 @@ export function AgendaCalendarView({
                     <div
                       className={cn(
                         'h-full rounded-full transition-[width]',
-                        level === 'empty' && 'w-0',
-                        level === 'light' && 'w-1/3 bg-emerald-300/80',
-                        level === 'busy' && 'w-2/3 bg-sky-300/80',
-                        level === 'heavy' && 'w-full bg-violet-300/80',
+                        level === 'light' && 'bg-emerald-300/80',
+                        level === 'busy' && 'bg-sky-300/80',
+                        level === 'heavy' && 'bg-violet-300/80',
                       )}
+                      style={{ width: `${occupancy?.percentage ?? 0}%` }}
                     />
                   </div>
                   <p className="mt-1 truncate text-[8px] font-medium text-zinc-600 sm:mt-2 sm:text-[10px]">
@@ -698,7 +708,7 @@ export function AgendaCalendarView({
                         }}
                         aria-label={t('agendaCalendar.appointmentAriaLabel', {
                           client: appointmentName(appointment, t),
-                          time: format(new Date(appointment.date_hour), 'HH:mm'),
+                          time: formatLisbonAppointmentTime(appointment.date_hour),
                           status: appointment.status === 'cancelled' ? t('agendaCalendar.cancelledStatus') : '',
                         })}
                         className={cn(
@@ -723,7 +733,7 @@ export function AgendaCalendarView({
                               : 'text-zinc-500',
                           )}
                         >
-                          {format(new Date(appointment.date_hour), 'HH:mm')} ·{' '}
+                          {formatLisbonAppointmentTime(appointment.date_hour)} ·{' '}
                           {appointmentName(appointment, t)}
                         </span>
                         <span
@@ -734,7 +744,7 @@ export function AgendaCalendarView({
                               : 'text-zinc-600',
                           )}
                         >
-                          {format(new Date(appointment.date_hour), 'HH:mm')}
+                          {formatLisbonAppointmentTime(appointment.date_hour)}
                         </span>
                       </button>
                     ))}
@@ -874,6 +884,9 @@ export function AgendaCalendarView({
               <p className="mt-1 text-lg font-semibold tabular-nums text-zinc-100">
                 {selectedLoad}%
               </p>
+              <p className="mt-1 text-[9px] leading-4 text-zinc-500">
+                {locale === 'en' ? 'Available' : 'Disponível'}: {Math.floor((selectedOccupancy?.availableMinutes ?? 0) / 60)}h {String((selectedOccupancy?.availableMinutes ?? 0) % 60).padStart(2, '0')}m
+              </p>
             </div>
           </div>
 
@@ -951,7 +964,7 @@ export function AgendaCalendarView({
                       type="button"
                       onClick={() => onAppointmentClick?.(appointment)}
                       disabled={!onAppointmentClick}
-                      aria-label={`${format(new Date(appointment.date_hour), 'HH:mm')} · ${appointmentName(appointment, t)} · ${appointment.services?.name ?? t('agendaCalendar.service')}`}
+                      aria-label={`${formatLisbonAppointmentTime(appointment.date_hour)} · ${appointmentName(appointment, t)} · ${appointment.services?.name ?? t('agendaCalendar.service')}`}
                       className="block w-full rounded-xl border border-white/10 bg-white/[0.025] p-3 text-left transition hover:border-emerald-300/25 hover:bg-white/[0.045] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60 disabled:cursor-default"
                     >
                       <div className="flex items-center gap-2">
@@ -967,7 +980,7 @@ export function AgendaCalendarView({
                           aria-hidden="true"
                         />
                         <span className="text-xs font-semibold tabular-nums text-zinc-200">
-                          {format(new Date(appointment.date_hour), 'HH:mm')}
+                          {formatLisbonAppointmentTime(appointment.date_hour)}
                         </span>
                         <span className="min-w-0 truncate text-[10px] text-zinc-600">
                           {appointment.services?.name ??
