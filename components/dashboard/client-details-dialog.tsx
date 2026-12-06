@@ -70,6 +70,10 @@ type MarketingPreference = {
   consentedAt: string | null;
   unsubscribedAt: string | null;
   email: string | null;
+  smsActive: boolean;
+  smsConsentedAt: string | null;
+  smsUnsubscribedAt: string | null;
+  phone: string | null;
 };
 
 type ClientDetails = {
@@ -168,6 +172,8 @@ export function ClientDetailsDialog({
     useState<MarketingPreference | null>(null);
   const [marketingConsentConfirmed, setMarketingConsentConfirmed] =
     useState(false);
+  const [smsMarketingConsentConfirmed, setSmsMarketingConsentConfirmed] =
+    useState(false);
   const [savingMarketingPreference, setSavingMarketingPreference] =
     useState(false);
 
@@ -183,6 +189,7 @@ export function ClientDetailsDialog({
     setSelectedTagId('');
     setMarketingPreference(null);
     setMarketingConsentConfirmed(false);
+    setSmsMarketingConsentConfirmed(false);
 
     void (async () => {
       try {
@@ -263,9 +270,13 @@ export function ClientDetailsDialog({
     return () => controller.abort();
   }, [clientId, open, t, loadRetryKey]);
 
-  async function updateMarketingPreference(consent: boolean) {
+  async function updateMarketingPreference(
+    consent: boolean,
+    channel: 'email' | 'sms' = 'email',
+  ) {
     if (!clientId || savingMarketingPreference) return;
-    if (consent && !marketingConsentConfirmed) return;
+    if (consent && channel === 'email' && !marketingConsentConfirmed) return;
+    if (consent && channel === 'sms' && !smsMarketingConsentConfirmed) return;
     setSavingMarketingPreference(true);
     try {
       const headers = await authHeaders(true, t('crm.sessionExpired'));
@@ -276,7 +287,12 @@ export function ClientDetailsDialog({
           headers,
           body: JSON.stringify({
             consent,
-            confirmedByCustomer: consent && marketingConsentConfirmed,
+            channel,
+            confirmedByCustomer:
+              consent &&
+              (channel === 'email'
+                ? marketingConsentConfirmed
+                : smsMarketingConsentConfirmed),
           }),
         },
       );
@@ -291,14 +307,23 @@ export function ClientDetailsDialog({
       }
       setMarketingPreference(payload.preference ?? null);
       setMarketingConsentConfirmed(false);
+      setSmsMarketingConsentConfirmed(false);
       toast.success(
-        consent
-          ? locale === 'pt'
-            ? 'Autorização de email registada.'
-            : 'Email permission recorded.'
-          : locale === 'pt'
-            ? 'Autorização de email revogada.'
-            : 'Email permission revoked.',
+        channel === 'email'
+          ? consent
+            ? locale === 'pt'
+              ? 'Autorização de email registada.'
+              : 'Email permission recorded.'
+            : locale === 'pt'
+              ? 'Autorização de email revogada.'
+              : 'Email permission revoked.'
+          : consent
+            ? locale === 'pt'
+              ? 'Autorização de SMS registada.'
+              : 'SMS permission recorded.'
+            : locale === 'pt'
+              ? 'Autorização de SMS revogada.'
+              : 'SMS permission revoked.',
       );
     } catch (saveError) {
       toast.error(
@@ -810,6 +835,107 @@ export function ClientDetailsDialog({
                       {locale === 'pt'
                         ? 'Regista apenas uma autorização dada pelo próprio cliente. O cliente pode cancelar a subscrição em qualquer email.'
                         : 'Only record permission given by the customer. They can unsubscribe from any campaign email.'}
+                    </p>
+                  </CardContent>
+                </Card>
+                <Card className="border-white/[0.09] bg-gradient-to-br from-white/[0.045] via-white/[0.025] to-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="flex items-center gap-2 text-base">
+                      <Phone className="size-4 text-emerald-300" />
+                      {locale === 'pt' ? 'Marketing por SMS' : 'SMS marketing'}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={
+                          marketingPreference.smsActive
+                            ? 'size-2 rounded-full bg-emerald-300'
+                            : 'size-2 rounded-full bg-zinc-500'
+                        }
+                        aria-hidden="true"
+                      />
+                      <p className="text-sm font-medium">
+                        {marketingPreference.smsActive
+                          ? locale === 'pt'
+                            ? 'Autorização ativa'
+                            : 'Permission active'
+                          : locale === 'pt'
+                            ? 'Sem autorização ativa'
+                            : 'No active permission'}
+                      </p>
+                    </div>
+                    {marketingPreference.smsActive && marketingPreference.smsConsentedAt ? (
+                      <p className="text-xs text-zinc-500">
+                        {locale === 'pt' ? 'Registada em' : 'Recorded on'}{' '}
+                        {formatDate(marketingPreference.smsConsentedAt, locale)}
+                      </p>
+                    ) : null}
+                    {!marketingPreference.phone ? (
+                      <p className="text-xs text-zinc-500">
+                        {locale === 'pt'
+                          ? 'Adiciona um número de telefone válido à ficha antes de registares a autorização.'
+                          : 'Add a valid phone number before recording permission.'}
+                      </p>
+                    ) : null}
+                    {marketingPreference.smsActive ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={savingMarketingPreference}
+                        onClick={() => void updateMarketingPreference(false, 'sms')}
+                      >
+                        {savingMarketingPreference
+                          ? locale === 'pt'
+                            ? 'A guardar…'
+                            : 'Saving…'
+                          : locale === 'pt'
+                            ? 'Revogar autorização SMS'
+                            : 'Revoke SMS permission'}
+                      </Button>
+                    ) : (
+                      <div className="space-y-3">
+                        <label className="flex items-start gap-2.5 text-xs leading-5 text-zinc-400">
+                          <input
+                            type="checkbox"
+                            checked={smsMarketingConsentConfirmed}
+                            onChange={(event) =>
+                              setSmsMarketingConsentConfirmed(event.target.checked)
+                            }
+                            disabled={!marketingPreference.phone || savingMarketingPreference}
+                            className="mt-0.5 size-4 shrink-0 accent-emerald-500"
+                          />
+                          <span>
+                            {locale === 'pt'
+                              ? 'O cliente confirmou expressamente que quer receber campanhas promocionais por SMS desta barbearia.'
+                              : 'The customer explicitly confirmed they want to receive promotional SMS from this barbershop.'}
+                          </span>
+                        </label>
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={
+                            !marketingPreference.phone ||
+                            !smsMarketingConsentConfirmed ||
+                            savingMarketingPreference
+                          }
+                          onClick={() => void updateMarketingPreference(true, 'sms')}
+                        >
+                          {savingMarketingPreference
+                            ? locale === 'pt'
+                              ? 'A guardar…'
+                              : 'Saving…'
+                            : locale === 'pt'
+                              ? 'Registar autorização SMS'
+                              : 'Record SMS permission'}
+                        </Button>
+                      </div>
+                    )}
+                    <p className="text-[11px] leading-4 text-zinc-500">
+                      {locale === 'pt'
+                        ? 'Regista apenas uma autorização dada pelo próprio cliente. Cada SMS promocional inclui um link para cancelar a subscrição. As mensagens operacionais da marcação são independentes.'
+                        : 'Only record permission given by the customer. Each promotional SMS includes an unsubscribe link. Operational booking messages are separate.'}
                     </p>
                   </CardContent>
                 </Card>
