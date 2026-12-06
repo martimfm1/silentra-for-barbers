@@ -59,7 +59,8 @@ async function GET__unobserved(request: Request) {
         'id,barbershop_id,location_id,register_key,status,opening_float,opened_by,opened_at',
       )
       .eq('barbershop_id', barbershopId)
-      .eq('status', 'open');
+      .eq('status', 'open')
+      .eq('register_key', 'main');
 
     query = locationId
       ? query.eq('location_id', locationId)
