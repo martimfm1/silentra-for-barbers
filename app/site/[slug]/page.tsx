@@ -154,7 +154,7 @@ const getLandingPageData = cache(
         .eq('active', true)
         .order('name', { ascending: true })
         .limit(20),
-      database
+      (database as any)
         .from('locations')
         .select('id, name, slug, address')
         .eq('parent_barbershop_id', barbershopId)
