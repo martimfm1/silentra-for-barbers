@@ -1,6 +1,7 @@
 'use client';
 
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
+import { ClientVisitInsights, type CRMClientInsights } from '@/app/dashboard/_components/ClientVisitInsights';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
@@ -63,6 +64,7 @@ export default function CRMClientPage({ params }: Props) {
   const [clientId, setClientId] = useState<string | null>(null);
   const [client, setClient] = useState<Client | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [insights, setInsights] = useState<CRMClientInsights | null>(null);
   const [notes, setNotes] = useState<Note[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
   const [note, setNote] = useState('');
@@ -75,6 +77,7 @@ export default function CRMClientPage({ params }: Props) {
   useEffect(() => {
     if (billingLoading || !allowed || !clientId) return;
     let cancelled = false;
+    setInsights(null);
     (async () => {
       try {
         const response = await fetch(`/api/crm/clients/${clientId}`, {
@@ -87,6 +90,7 @@ export default function CRMClientPage({ params }: Props) {
         if (!cancelled) {
           setClient(json.client);
           setAppointments(json.appointments ?? []);
+          setInsights((json.insights ?? null) as CRMClientInsights | null);
           setNotes(json.notes ?? []);
           setTags(json.tags ?? []);
         }
@@ -232,6 +236,7 @@ export default function CRMClientPage({ params }: Props) {
                 )}
               </CardContent>
             </Card>
+            <ClientVisitInsights insights={insights} />
             <Card className="border-white/10 bg-white/[0.03]">
               <CardHeader>
                 <CardTitle>{t('crmDetail.internalNotes')}</CardTitle>
