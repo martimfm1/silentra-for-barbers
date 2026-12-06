@@ -62,6 +62,7 @@ type PosItem = {
 };
 type Transaction = {
   id: string;
+  location_id: string | null;
   status: string;
   payment_method: string;
   subtotal: number;
@@ -452,6 +453,13 @@ export default function POSPage() {
         .includes(query);
     });
   }, [clients, clientId, clientSearch]);
+  const visibleTransactions = useMemo(
+    () =>
+      transactions.filter(
+        (transaction) => transaction.location_id === (locationId || null),
+      ),
+    [transactions, locationId],
+  );
   const {
     subtotal,
     discount: appliedDiscount,
@@ -1315,14 +1323,14 @@ export default function POSPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {transactions.length === 0 ? (
+            {visibleTransactions.length === 0 ? (
               <p className="py-10 text-center text-muted-foreground">
                 {t('posPage.noTransactions')}
               </p>
             ) : (
               <>
                 <div className="grid gap-3 sm:grid-cols-2 lg:hidden">
-                  {transactions.map((transaction) => (
+                  {visibleTransactions.map((transaction) => (
                     <article
                       key={transaction.id}
                       className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.025] p-4"
@@ -1437,7 +1445,7 @@ export default function POSPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/10">
-                    {transactions.map((transaction) => (
+                    {visibleTransactions.map((transaction) => (
                       <tr key={transaction.id}>
                         <td className="px-3 py-4 text-muted-foreground">
                           {new Date(transaction.created_at).toLocaleString(
