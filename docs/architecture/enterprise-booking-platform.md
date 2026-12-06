@@ -862,3 +862,46 @@ Inspected `app/api/enterprise/commissions/route.ts`, `app/api/analytics/route.ts
 - Exports must carry the same filters and accounting definitions as the on-screen reports and include a reproducible snapshot timestamp.
 
 No code, schema or production data was changed.
+
+
+## Customer portal and calendar feeds — reader trace (2026-12-06)
+
+Inspected customer portal appointment list/detail flows, customer-owned ICS feed settings/feed, and organization calendar feed.
+
+### Customer portal
+
+- Customer portal appointment listing combines appointments matched by verified portal email aliases and linked customer account IDs. It returns barbershop name/address, service/professional, price snapshot, status and cancellation/reschedule policy.
+- Rebooking URLs are built from the organization public profile and preserve service/professional, but not a location.
+- Customer appointment detail/reschedule logic loads shop, service, professional schedules, blocks and appointments at tenant scope. It uses organization weekly schedule and Lisbon timezone helpers; it cannot yet constrain a reschedule to the original location or allow a deliberate cross-location move.
+- Customer identity should remain organization-wide, but each booking and visit must retain location attribution. Customer portal history should show the correct location name/address and timezone; rebooking should default to the original location while making any permitted alternative explicit.
+- A customer should still be able to see their own bookings across several organizations/locations through the same account, without giving one location's staff visibility into another location's customer history.
+
+### Customer calendar feed
+
+- Customer calendar feed uses an opaque token stored as a hash and resolves the customer's verified email aliases/account IDs. It exports only that customer's own pending, scheduled and cancelled appointments, with service, organization name/address and status.
+- The feed has revocation through enable/disable and token versioning. Preserve this revocation model and avoid putting customer identifiers in feed URLs.
+- The feed currently has no location fields or explicit timezone metadata; event location is the organization address. Add the immutable appointment location's name/address and location timezone to the event once location attribution exists.
+
+### Organization calendar feed
+
+- Staff calendar feed uses a signed, versioned organization bearer token and can be disabled/revoked by changing its version. It exports tenant-wide upcoming appointments and schedule blocks, currently in `Europe/Lisbon`.
+- Feed rows are selected by `barbershop_id` only. Multi-location should support an organization-wide feed and, where useful, a separately scoped location feed. A location token must never retrieve another location's appointments or blocks.
+- The inspected feed includes client name, service and client `style_notes` in event data. Before expanding feed usage, review whether free-text style notes are necessary in an external calendar; default to minimum necessary event data and make any sensitive note inclusion explicit/configurable.
+- The feed uses the organization address and hardcoded Lisbon timezone. Each event should use the appointment's historical location name/address and location IANA timezone; schedule blocks need the same location dimension.
+
+### Reviews and public identity
+
+- Review claim links are resolved through the organization's public profile slug and shop-scoped hashed token, then exchanged for HttpOnly cookies. This is compatible with the approved single public identity per organization.
+- Keep the review/reputation profile organization-wide for SEO and public identity unless a separate product decision calls for location-specific review aggregation. Internal analytics can attribute an appointment/review to location where the verified source permits it; public identity must not split into competing organization profiles.
+
+### Required tests
+
+- [ ] Customer portal displays correct historical location/address and preserves it in rebooking links.
+- [ ] Customer reschedule remains within the appointment's location unless an explicit supported location change is selected and revalidated.
+- [ ] Customer ICS token only returns appointments belonging to that customer; revocation immediately disables old links.
+- [ ] Organization calendar feed remains tenant-wide; location-specific feed tokens are strictly location-scoped and revocable.
+- [ ] Calendar exports use each location's IANA timezone and correct historical address.
+- [ ] External calendar feed contains only minimum necessary customer data; style notes are excluded by default.
+- [ ] Public review claim and organization SEO slug remain compatible with the one-profile-per-organization decision.
+
+No code, schema or production data was changed.
