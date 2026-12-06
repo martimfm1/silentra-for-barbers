@@ -568,6 +568,23 @@ assert.ok(
   'Public booking availability must not return payment destination numbers when MB WAY prepayment is unavailable.',
 );
 
+
+const smsConsentMigration = await read(
+  'supabase/migrations/20261206201350_sms_communication_channel_consent.sql',
+);
+assert.ok(
+  smsConsentMigration.includes('create table if not exists public.marketing_sms_contact_preferences') &&
+    smsConsentMigration.includes('enable row level security') &&
+    smsConsentMigration.includes('revoke all on table public.marketing_sms_contact_preferences from public, anon, authenticated') &&
+    smsConsentMigration.includes('to service_role'),
+  'SMS marketing preferences must be RLS-protected and only available to trusted server-side code.',
+);
+assert.ok(
+  smsConsentMigration.includes('create policy mfa_assurance_required on public.marketing_sms_contact_preferences') &&
+    smsConsentMigration.includes('private.current_session_meets_mfa_assurance()'),
+  'SMS marketing preferences must also carry the restrictive MFA assurance guard for authenticated sessions.',
+);
+
 console.log(
   '[DATABASE_SECURITY_QA] tenant RLS, privileged RPCs, internal table grants and loyalty redemption contracts passed',
 );
