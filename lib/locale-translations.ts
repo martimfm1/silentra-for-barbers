@@ -5,7 +5,6 @@ import { enCopy } from '@/app/locales/en-copy';
 
 export type SupportedLocale = 'pt' | 'en';
 export type TranslationTree = Record<string, unknown>;
-export type TranslationCatalog = Record<SupportedLocale, TranslationTree>;
 
 function mergeTranslations(
   base: TranslationTree,
@@ -36,13 +35,21 @@ function mergeTranslations(
 }
 
 /**
- * Keep the full translation catalogue on the server and pass it to the
- * LanguageProvider as serialized data, rather than bundling locale modules
- * into every visitor's initial JavaScript.
+ * Resolve the active locale on the server and merge missing entries from the
+ * other locale as a fallback. Only one complete dictionary is serialized to
+ * the browser, reducing the initial RSC payload.
  */
-export function getTranslationCatalog(): TranslationCatalog {
-  return {
-    pt: mergeTranslations(pt as TranslationTree, ptCopy as TranslationTree),
-    en: mergeTranslations(en as TranslationTree, enCopy as TranslationTree),
-  };
+export function getTranslationsForLocale(
+  locale: SupportedLocale,
+): TranslationTree {
+  const primary =
+    locale === 'pt'
+      ? mergeTranslations(pt as TranslationTree, ptCopy as TranslationTree)
+      : mergeTranslations(en as TranslationTree, enCopy as TranslationTree);
+  const fallback =
+    locale === 'pt'
+      ? mergeTranslations(en as TranslationTree, enCopy as TranslationTree)
+      : mergeTranslations(pt as TranslationTree, ptCopy as TranslationTree);
+
+  return mergeTranslations(fallback, primary);
 }
