@@ -524,7 +524,7 @@ returns table (
 language sql
 security definer
 set search_path = public
-as $
+as $$
   select
     round(
       s.opening_float
@@ -548,7 +548,7 @@ as $
   where s.id = p_cash_session_id
     and s.barbershop_id = p_barbershop_id
   group by s.id;
-$;
+$$;
 
 create or replace function public.create_pos_transaction_with_cash_session_atomic(
   p_barbershop_id uuid,
@@ -566,7 +566,7 @@ returns public.pos_transactions
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   v_session public.pos_cash_sessions;
   v_transaction public.pos_transactions;
