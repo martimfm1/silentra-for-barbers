@@ -251,7 +251,10 @@ async function POST__unobserved(request: Request) {
           { status: 404 },
         );
       }
-    } else if ((activeLocations ?? []).length === 1) {
+    } else if (
+      (activeLocations ?? []).length === 1 &&
+      activeLocations![0].booking_enabled !== false
+    ) {
       // Preserve current single-location URLs without requiring a new query parameter.
       bookingLocation = activeLocations![0];
     } else if (publicLocations.length === 1) {
