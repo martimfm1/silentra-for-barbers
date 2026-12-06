@@ -229,5 +229,5 @@ ${isPending ? '' : `<p style="font-size:13px;font-weight:700;color:#fff;margin:0
   });
   return result.success
     ? result
-    : { success: false, error: result.error };
+    : { success: false, error: result.error, errorCode: result.errorCode };
 }
