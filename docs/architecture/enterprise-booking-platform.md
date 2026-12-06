@@ -1632,3 +1632,14 @@ Acceptance requirements:
 - Every action must be scoped to the sale's location and current operator's location membership; organization-wide owners/admins need explicit scope.
 - A cashier should see only permitted location(s) and the permitted level of history/detail. Cost/margin, customer PII and payment-provider metadata need field-level access where appropriate.
 - Add negative tests proving a checkout-only member cannot read history, refund, void, apply an over-limit discount or affect another location's transaction.
+
+
+#### Reversal API defaults malformed requests to full refund
+
+The current reversal route parses JSON with `request.json().catch(() => null)` and then computes:
+`mode = typeof body?.mode === 'string' ? body.mode : 'refund'`.
+Consequently, a missing body, malformed JSON or a body without a string `mode` defaults to `refund`. If the caller is authenticated, has the POS permission and supplies a valid completed transaction ID, the handler can invoke a full refund even though the request did not explicitly ask for one. The normal UI sends a mode explicitly, but the server contract must be safe independently of the UI.
+
+This must be treated as a high-priority API safety defect in the POS workstream. Require a bounded JSON object, an explicit allowlisted `mode`, a non-empty reason and the relevant action permission; reject malformed/missing mode with HTTP 400 before calling the RPC. Never default an absent destructive action to refund or void.
+
+The checkout route has a related validation weakness: it reads unbounded JSON via `request.json()`, silently truncates the item array to the first 100 entries with `.slice(0, 100)`, and does not use the shared bounded `readJsonObject`/allowed-key parser. A payload with more than 100 lines can be accepted with later cart lines silently omitted; a large or malformed payload receives weaker/less predictable handling. Define a documented line limit, reject over-limit rather than truncate, bound body bytes, validate identifier formats and monetary/quantity ranges, and preserve the transactional RPC as final authority.
