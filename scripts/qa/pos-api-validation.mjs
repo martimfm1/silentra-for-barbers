@@ -25,11 +25,12 @@ assert.match(reversalRoute, /readJsonObject\(request/);
 assert.match(reversalRoute, /maxBytes: 8 \* 1024/);
 assert.match(
   reversalRoute,
-  /allowedKeys: \['mode', 'cashSessionId', 'idempotencyKey'\]/,
+  /allowedKeys: ['mode', 'cashSessionId', 'idempotencyKey', 'reason']/,
 );
 assert.match(reversalRoute, /Reversal mode must be a string/);
 assert.match(reversalRoute, /reverse_pos_transaction_with_cash_session_atomic/);
-assert.match(reversalRoute, /An open cash session and idempotency key are required/);
+assert.match(reversalRoute, /An open cash session, idempotency key and reason are required/);
+assert.match(reversalRoute, /p_reason: reason/);
 assert.doesNotMatch(reversalRoute, /request\.json\(\)/);
 assert.match(reversalRoute, /Cache-Control': 'private, no-store'/);
 assert.match(reversalRoute, /canAccessHistoricalLocation\(scope, transaction\.location_id\)/);
