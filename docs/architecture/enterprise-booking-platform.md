@@ -1389,3 +1389,10 @@ A read-only schema/function scan found no generic merchant payment ledger, cash-
 - MB WAY appointment prepayment fields are booking-level manual review state, not a generic tender ledger, as already documented above.
 
 Do not reuse or broaden these tables implicitly. The POS needs its own settlement model or a deliberately shared accounting abstraction with explicit domain references, idempotency, location scope, refund semantics and retained snapshots. Keep Silentra's own subscription-payment documents separate from barber-to-customer commerce.
+
+
+### Current POS customer-document surface (2026-12-06)
+
+A targeted scan of the current POS page, overview, API routes and Portuguese locale strings found no POS invoice/receipt renderer, PDF/download action, browser print action or thermal-printer integration. The `Receipt` component in the checkout/history is only a Lucide icon/section marker; it does not generate a customer document. The current POS is therefore a sales recording/history surface, not a document-emission solution.
+
+This distinction matters for the redesign: adding a printable or shareable customer-facing "receipt" is a new product capability and must pass the fiscal classification in the Portugal boundary above before release. The initial redesign can keep detailed sale views internal to authenticated staff while the operator opens the barber's existing fiscal invoicing system/provider for customer documents. Do not silently add an unverified PDF, print template or email attachment as part of the visual redesign.
