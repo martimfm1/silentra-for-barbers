@@ -8,6 +8,7 @@ interface MenuIconProps {
 
 export function MenuIcon({ open, className = 'size-6' }: MenuIconProps) {
   return (
+    <span data-icon-swap data-state={open ? 'open' : 'closed'} className={className}>
     <motion.svg
       viewBox="0 0 24 24"
       fill="none"
@@ -15,7 +16,7 @@ export function MenuIcon({ open, className = 'size-6' }: MenuIconProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
       stroke="currentColor"
-      className={className}
+      className="size-full"
       aria-hidden="true"
     >
       <motion.line
@@ -53,5 +54,6 @@ export function MenuIcon({ open, className = 'size-6' }: MenuIconProps) {
         transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
       />
     </motion.svg>
+    </span>
   );
 }
