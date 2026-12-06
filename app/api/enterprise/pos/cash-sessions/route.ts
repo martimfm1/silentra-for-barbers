@@ -69,6 +69,17 @@ async function GET__unobserved(request: Request) {
     if (sessionError) throw sessionError;
     if (!session) return json({ session: null, movements: [] });
 
+    const { data: summaryRows, error: summaryError } = await admin.rpc(
+      'get_pos_cash_session_summary',
+      {
+        p_barbershop_id: barbershopId,
+        p_cash_session_id: session.id,
+      },
+    );
+    if (summaryError) throw summaryError;
+    const summary = Array.isArray(summaryRows) ? summaryRows[0] : summaryRows;
+    if (!summary) throw new Error('Unable to calculate the cash drawer balance');
+
     const { data: movements, error: movementsError } = await admin
       .from('pos_cash_movements')
       .select(
@@ -81,7 +92,7 @@ async function GET__unobserved(request: Request) {
     if (movementsError) throw movementsError;
 
     return json({
-      session,
+      session: { ...session, ...summary },
       movements: movements ?? [],
     });
   } catch (error) {
