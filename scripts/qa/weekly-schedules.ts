@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { getLisbonDateTimeParts, getLisbonDayRange, toLisbonDateTimeUtc } from '../../lib/bookings/lisbon-time';
 import { readFileSync } from 'node:fs';
+import type { Appointment, Professional } from '../../types/dashboard/entities';
+import { formatLisbonAppointmentTime, getDayOccupancy, getLisbonDayKey } from '../../lib/agenda/occupancy';
 import {
   appointmentsShareProfessionalCapacity,
   createDefaultWeeklySchedule,
@@ -32,6 +34,83 @@ assert.equal(
   false,
   'Appointments assigned to different barbers may use the same time',
 );
+
+const occupancySchedule = createDefaultWeeklySchedule();
+occupancySchedule.wednesday = {
+  day_off: false,
+  work_intervals: [{ start: '09:00', end: '17:00' }],
+  break_intervals: [{ start: '13:00', end: '14:00' }],
+};
+const occupancyProfessionals = [
+  { id: 'barber-a', name: 'Barbeiro A', active: true },
+  { id: 'barber-b', name: 'Barbeiro B', active: true },
+] as Professional[];
+const assignedOccupancy = getDayOccupancy({
+  date: '2026-07-15',
+  appointments: [
+    {
+      id: 'booking-a',
+      date_hour: '2026-07-15T13:00:00.000Z',
+      status: 'scheduled',
+      duration_minutes: 60,
+      buffer_minutes: 15,
+      professional_id: 'barber-a',
+    },
+    {
+      id: 'booking-cancelled',
+      date_hour: '2026-07-15T14:00:00.000Z',
+      status: 'cancelled',
+      duration_minutes: 120,
+      buffer_minutes: 0,
+      professional_id: 'barber-b',
+    },
+  ] as Appointment[],
+  professionals: occupancyProfessionals,
+  shopSchedule: occupancySchedule,
+  blocks: [],
+});
+assert.equal(assignedOccupancy.capacityMinutes, 840);
+assert.equal(assignedOccupancy.bookedMinutes, 75);
+assert.equal(assignedOccupancy.percentage, 9);
+assert.equal(assignedOccupancy.availableMinutes, 765);
+assert.equal(assignedOccupancy.level, 'light');
+
+const unassignedOccupancy = getDayOccupancy({
+  date: '2026-07-15',
+  appointments: [
+    {
+      id: 'booking-unassigned',
+      date_hour: '2026-07-15T13:00:00.000Z',
+      status: 'pending',
+      duration_minutes: 60,
+      buffer_minutes: 15,
+      professional_id: null,
+    },
+  ] as Appointment[],
+  professionals: occupancyProfessionals,
+  shopSchedule: occupancySchedule,
+  blocks: [],
+});
+assert.equal(unassignedOccupancy.bookedMinutes, 150);
+assert.equal(unassignedOccupancy.percentage, 18);
+
+const blockedCapacity = getDayOccupancy({
+  date: '2026-07-15',
+  appointments: [],
+  professionals: occupancyProfessionals,
+  shopSchedule: occupancySchedule,
+  blocks: [
+    {
+      date: '2026-07-15',
+      professional_id: 'barber-a',
+      start_time: '09:00:00',
+      end_time: '10:00:00',
+    },
+  ],
+});
+assert.equal(blockedCapacity.capacityMinutes, 780);
+assert.equal(getLisbonDayKey('2026-07-15T23:30:00.000Z'), '2026-07-16');
+assert.equal(formatLisbonAppointmentTime('2026-07-15T13:00:00.000Z'), '14:00');
 
 const defaultSchedule = createDefaultWeeklySchedule();
 assert.equal(
