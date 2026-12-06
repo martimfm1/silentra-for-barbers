@@ -1121,14 +1121,23 @@ async function main() {
 
     await assertTenantCannotAccess(pageB, appointmentA, 'Tenant B owner');
     await assertTenantCannotAccess(pageA, appointmentB, 'Tenant A owner');
+
+    // The full browser journey can outlive the staff session created earlier.
+    // Re-authenticate fresh contexts so this assertion verifies tenant isolation,
+    // not a stale-session 401.
+    const staffActivityPageA = await newPage(browser);
+    const staffActivityPageB = await newPage(browser);
+    await login(staffActivityPageA, staffLink, '/dashboard');
+    await login(staffActivityPageB, staffTenantB, '/dashboard');
+
     const staffBCrossTenantActivity = await api(
-      pageStaffB,
+      staffActivityPageB,
       'GET',
       '/api/appointments/' + appointmentA + '/activity',
     );
     assert.ok([403, 404].includes(staffBCrossTenantActivity.status), 'Tenant B staff must not read Tenant A appointment activity.');
     const staffACrossTenantActivity = await api(
-      pageStaffLink,
+      staffActivityPageA,
       'GET',
       '/api/appointments/' + appointmentB + '/activity',
     );
