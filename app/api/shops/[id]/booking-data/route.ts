@@ -143,7 +143,7 @@ async function GET__unobserved(
         { status: 503 },
       );
 
-    const { data: activeLocations, error: locationsError } = await admin
+    const { data: activeLocations, error: locationsError } = await (admin as any)
       .from('locations')
       .select('id,name,slug,address,phone,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,minimum_booking_notice_minutes,mbway_enabled,mbway_phone,is_default,public_visibility,booking_enabled,active')
       .eq('parent_barbershop_id', barbershopId)
