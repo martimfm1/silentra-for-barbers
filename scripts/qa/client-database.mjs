@@ -29,6 +29,7 @@ const [
   clientVisitInsights,
   crmClientPage,
   crmInsightsMigration,
+  clientProfileDialog,
 ] = await Promise.all([
   read('app/dashboard/clientes/page.tsx'),
   read('app/dashboard/_components/cards/ClientsListCard.tsx'),
@@ -63,6 +64,7 @@ const [
   read('app/dashboard/_components/ClientVisitInsights.tsx'),
   read('app/dashboard/crm/[clientId]/page.tsx'),
   read('supabase/migrations/20261206213400_crm_client_visit_preferences.sql'),
+  read('app/dashboard/_components/ClientProfileDialog.tsx'),
 ]);
 
 // The standard clients page provides server-side search and pagination.
@@ -221,7 +223,7 @@ assert.match(clientVisitInsights, /mostFrequentProfessional/);
 assert.match(clientVisitInsights, /mostFrequentService/);
 assert.match(clientVisitInsights, /topProducts/);
 assert.match(clientVisitInsights, /visitInsightsMethodology/);
-assert.match(clientProfile, /ClientVisitInsights/);
+assert.match(clientProfileDialog, /ClientVisitInsights/);
 assert.match(clientProfile, /\/insights/);
 assert.match(crmClientPage, /ClientVisitInsights/);
 assert.match(crmClientPage, /json\.insights/);
