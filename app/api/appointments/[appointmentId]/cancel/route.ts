@@ -7,7 +7,7 @@ import { requireTenantAuthorization } from '@/services/modules/tenant-authorizat
 import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
 import { sendAppointmentCancellationEmail } from '@/lib/brevo/appointment-cancellation';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
-import { recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
+import { classifyEmailDelivery, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
 
 const ROLES = [
   'owner',
@@ -287,11 +287,11 @@ async function DELETE__unobserved(
       channel: 'email',
       type: 'booking_cancellation',
       provider: 'brevo',
-      status: customerEmail ? emailResult?.success ? 'accepted' : 'failed' : 'no_recipient',
+      status: customerEmail && emailResult ? classifyEmailDelivery(emailResult) : 'no_recipient',
       attemptedCount: customerEmail ? 1 : 0,
       sentCount: emailResult?.success ? 1 : 0,
-      failedCount: customerEmail && !emailResult?.success ? 1 : 0,
-      errorCode: customerEmail && !emailResult?.success ? 'EMAIL_SEND_FAILED' : null,
+      failedCount: customerEmail && emailResult && !emailResult.success && classifyEmailDelivery(emailResult) === 'failed' ? 1 : 0,
+      errorCode: customerEmail && emailResult && !emailResult.success ? emailResult.errorCode ?? 'EMAIL_SEND_FAILED' : null,
     });
     await recordAppointmentNotificationDelivery(tenant.admin, {
       barbershopId: tenant.barbershopId,
