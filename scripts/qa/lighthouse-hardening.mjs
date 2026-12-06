@@ -77,7 +77,7 @@ assert.match(proxy, /frame-ancestors 'self'/,
   'Non-embeddable pages must restrict framing to the same origin.');
 assert.match(proxy, /isEmbeddableBookingPage/,
   'Public barbershop booking pages must retain the embedding exception.');
-assert.match(proxy, /request\.headers\.entries\(\)/,
+assert.match(proxy, /new Headers\(request\.headers\)/,
   'The document proxy must preserve the incoming request headers.');
 assert.match(supabaseProxy, /securityRequestHeaders\?\.forEach/,
   'Authenticated page responses must preserve the generated CSP nonce.');
