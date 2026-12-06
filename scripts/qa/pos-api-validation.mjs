@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const route = readFileSync('app/api/enterprise/pos/route.ts', 'utf8');
+const reversalRoute = readFileSync(
+  'app/api/enterprise/pos/[transactionId]/reversal/route.ts',
+  'utf8',
+);
 
 assert.match(route, /readJsonObject\(request/);
 assert.match(route, /maxBytes: 64 \* 1024/);
@@ -13,5 +17,9 @@ assert.match(route, /quantity > 100_000/);
 assert.match(route, /unitPrice > 1_000_000_000/);
 assert.doesNotMatch(route, /request\.json\(\)/);
 assert.doesNotMatch(route, /body\.items\.slice\(/);
+assert.match(reversalRoute, /readJsonObject\(request/);
+assert.match(reversalRoute, /maxBytes: 8 \* 1024/);
+assert.match(reversalRoute, /allowedKeys: \['mode'\]/);
+assert.doesNotMatch(reversalRoute, /request\.json\(\)/);
 
 console.log('POS sale API QA passed: bounded JSON, strict fields, UUIDs and item limits.');
