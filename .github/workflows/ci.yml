@@ -49,11 +49,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          pnpm exec supabase migration new sms_communication_channel_consent
-          generated="$(find supabase/migrations -maxdepth 1 -type f -name '*_sms_communication_channel_consent.sql' -print -quit)"
+          smoke_name="cli_migration_naming_smoke_$"
+          pnpm exec supabase migration new "$smoke_name"
+          generated="$(find supabase/migrations -maxdepth 1 -type f -name "*_${smoke_name}.sql" -print -quit)"
           test -n "$generated"
           printf 'Supabase CLI generated migration path: %s\\n' "$generated"
-          rm "$generated"
+          rm -- "$generated"
 
       - name: Typecheck
         run: pnpm typecheck
