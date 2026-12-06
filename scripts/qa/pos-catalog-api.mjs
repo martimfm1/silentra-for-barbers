@@ -25,5 +25,9 @@ assert.match(page, /\/api\/enterprise\/pos\/catalog/);
 assert.doesNotMatch(page, /\.from\('inventory_products'\)/);
 assert.doesNotMatch(page, /\.from\('services'\)/);
 assert.doesNotMatch(page, /\.from\('users'\)/);
+assert.match(page, /setCatalogFilter/);
+assert.match(page, /aria-pressed=\{catalogFilter/);
+assert.match(page, /filteredClients/);
+assert.match(page, /Search by name or phone/);
 
 console.log('POS catalog API QA passed: authenticated tenant-scoped catalog and browser isolation.');
