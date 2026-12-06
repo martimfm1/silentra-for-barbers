@@ -38,6 +38,7 @@ const [
   clientInstrumentation,
   pricingCta,
   clientShell,
+  homepageProxy,
 ] = await Promise.all([
   read('next.config.ts'),
   read('app/layout.tsx'),
@@ -72,6 +73,7 @@ const [
   read('instrumentation-client.ts'),
   read('components/hero/pricing-cta.tsx'),
   read('components/client-shell.tsx'),
+  read('proxy.ts'),
 ]);
 
 assert.match(
@@ -95,6 +97,12 @@ assert.doesNotMatch(
   'Public shop images should use the Next Image optimizer.',
 );
 assert.ok(!homepage.startsWith("'use client';"), 'The public homepage content should remain a Server Component.');
+assert.ok(homepageProxy.includes("script-src 'self' 'nonce-") && homepageProxy.includes("'strict-dynamic'"), 'The homepage must use a nonce-based strict script policy.');
+assert.ok(homepageProxy.includes("script-src-attr 'none'"), 'The homepage CSP must block inline event-handler attributes.');
+assert.ok(homepageProxy.includes("frame-ancestors 'self'"), 'The homepage CSP must restrict embedding to the same origin.');
+assert.ok(homepageProxy.includes("Cache-Control") && homepageProxy.includes("private, no-store"), 'Nonce-bearing homepage HTML must not be shared-cached.');
+assert.ok(layout.includes('nonce={nonce}') && layout.includes("headers()"), 'Inline bootstrap scripts must receive the request nonce.');
+
 assert.ok(!pricingSection.startsWith("'use client';"), 'The public pricing cards should remain server-rendered.');
 assert.ok(clientShell.includes("import('@/components/providers/query-provider')"), 'React Query must be loaded on routes that need it, not in the marketing entry bundle.');
 assert.ok(clientShell.includes("import('@/lib/observability/posthog')"), 'PostHog identity must be loaded dynamically after analytics consent.');
