@@ -88,8 +88,13 @@ assert.doesNotMatch(
 );
 assert.match(
   layout,
-  /<Script id="whop-pixel" strategy="afterInteractive">/,
-  'The Whop pixel must not compete with critical first paint resources.',
+  /<Script id="whop-pixel" strategy="afterInteractive" nonce=\{nonce\}>/,
+  'The Whop pixel must be loaded after first paint with the request CSP nonce.',
+);
+assert.match(
+  layout,
+  /<GoogleTagManager gtmId=\{GOOGLE_TAG_MANAGER_ID\} nonce=\{nonce\} \/>/,
+  'Google Tag Manager must receive the per-request CSP nonce.',
 );
 assert.doesNotMatch(
   directoryCard + publicStorefront,
