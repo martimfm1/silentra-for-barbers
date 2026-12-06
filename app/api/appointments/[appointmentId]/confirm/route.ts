@@ -1,5 +1,5 @@
 import { withApiObservability } from '@/lib/observability/api';
-import { recordAppointmentActivity, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
+import { classifyEmailDelivery, recordAppointmentActivity, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
 import { NextResponse } from 'next/server';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { sendBookingConfirmationEmail } from '@/lib/brevo/brevo';
@@ -216,6 +216,7 @@ async function POST__unobserved(
     let emailSent = false;
     let emailError: string | null = null;
     let emailErrorCode: string | null = null;
+    let emailDeliveryStatus: 'accepted' | 'failed' | 'unknown' | 'no_recipient' = recipientEmail ? 'unknown' : 'no_recipient';
 
     if (recipientEmail) {
       try {
@@ -246,16 +247,18 @@ async function POST__unobserved(
           barbershopAddress: barbershop.address || 'Endereço sob consulta',
         });
         emailSent = result.success;
+        emailDeliveryStatus = classifyEmailDelivery(result);
         if (!result.success) {
           emailError = result.error;
-          emailErrorCode = 'EMAIL_SEND_FAILED';
+          emailErrorCode = result.errorCode ?? 'EMAIL_SEND_FAILED';
         }
       } catch (emailException) {
         emailError =
           emailException instanceof Error
             ? emailException.message
             : String(emailException);
-        emailErrorCode = 'EMAIL_SEND_FAILED';
+        emailErrorCode = 'EMAIL_OUTCOME_UNKNOWN';
+        emailDeliveryStatus = 'unknown';
         console.error('[APPOINTMENT_CONFIRM_EMAIL_ERROR]', {
           error: emailError,
           notificationFailed: true,
@@ -295,10 +298,10 @@ async function POST__unobserved(
       channel: 'email',
       type: 'booking_confirmation',
       provider: 'brevo',
-      status: recipientEmail ? emailSent ? 'accepted' : 'failed' : 'no_recipient',
+      status: emailDeliveryStatus,
       attemptedCount: recipientEmail ? 1 : 0,
       sentCount: emailSent ? 1 : 0,
-      failedCount: recipientEmail && !emailSent ? 1 : 0,
+      failedCount: emailDeliveryStatus === 'failed' ? 1 : 0,
       errorCode: emailErrorCode,
     });
     await recordAppointmentNotificationDelivery(admin, {
