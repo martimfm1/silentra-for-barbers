@@ -81,8 +81,7 @@ create unique index if not exists users_id_barbershop_uidx
 
 alter table public.location_members
   add column if not exists barbershop_id uuid,
-  add column if not exists active boolean not null default true,
-  add column if not exists permissions jsonb not null default '{}'::jsonb;
+  add column if not exists active boolean not null default true;
 
 update public.location_members as membership
 set barbershop_id = location.parent_barbershop_id
@@ -122,6 +121,31 @@ $$;
 
 create index if not exists location_members_tenant_user_active_idx
   on public.location_members (barbershop_id, user_id, active, location_id);
+
+
+create table if not exists public.location_member_permissions (
+  id uuid primary key default gen_random_uuid(),
+  barbershop_id uuid not null references public.barbershops(id) on delete cascade,
+  location_id uuid not null,
+  user_id uuid not null,
+  permissions jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint location_member_permissions_unique
+    unique (barbershop_id, location_id, user_id),
+  constraint location_member_permissions_json_object_check
+    check (pg_catalog.jsonb_typeof(permissions) = 'object'),
+  constraint location_member_permissions_location_tenant_fkey
+    foreign key (location_id, barbershop_id)
+    references public.locations (id, parent_barbershop_id)
+    on delete cascade,
+  constraint location_member_permissions_user_tenant_fkey
+    foreign key (user_id, barbershop_id)
+    references public.users (id, barbershop_id)
+    on delete cascade
+);
+create index if not exists location_member_permissions_lookup_idx
+  on public.location_member_permissions (barbershop_id, location_id, user_id);
 
 create table if not exists public.professional_locations (
   id uuid primary key default gen_random_uuid(),
@@ -264,6 +288,7 @@ begin
     from public.locations as location
     where location.parent_barbershop_id = new.parent_barbershop_id
       and location.active = true
+      and location.id is distinct from new.id
   ) then
     new.is_default := true;
   end if;
@@ -324,6 +349,80 @@ after insert or update of active
 on public.locations
 for each row execute function private.seed_location_catalog_assignments();
 
+
+-- Preserve the existing single-location team experience. New extra locations
+-- receive owners only; additional staff must be assigned explicitly by an owner.
+insert into public.location_members (location_id, user_id, role, barbershop_id, active)
+select
+  location.id,
+  actor.id,
+  case
+    when pg_catalog.lower(coalesce(actor.role, '')) = 'owner' then 'owner'
+    when pg_catalog.lower(coalesce(actor.role, '')) in ('admin', 'manager') then 'manager'
+    else 'staff'
+  end,
+  location.parent_barbershop_id,
+  true
+from public.locations as location
+join public.users as actor
+  on actor.barbershop_id = location.parent_barbershop_id
+where location.active = true
+  and pg_catalog.lower(coalesce(actor.role, '')) <> 'client'
+  and (
+    pg_catalog.lower(coalesce(actor.role, '')) = 'owner'
+    or location.is_default = true
+  )
+on conflict (location_id, user_id) do nothing;
+
+create or replace function private.seed_location_owner_memberships()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_active_location_count integer;
+begin
+  if new.active = true then
+    select count(*)::integer
+      into v_active_location_count
+    from public.locations as location
+    where location.parent_barbershop_id = new.parent_barbershop_id
+      and location.active = true;
+
+    insert into public.location_members (
+      location_id, user_id, role, barbershop_id, active
+    )
+    select
+      new.id,
+      actor.id,
+      case
+        when pg_catalog.lower(coalesce(actor.role, '')) = 'owner' then 'owner'
+        when pg_catalog.lower(coalesce(actor.role, '')) in ('admin', 'manager') then 'manager'
+        else 'staff'
+      end,
+      new.parent_barbershop_id,
+      true
+    from public.users as actor
+    where actor.barbershop_id = new.parent_barbershop_id
+      and pg_catalog.lower(coalesce(actor.role, '')) <> 'client'
+      and (
+        pg_catalog.lower(coalesce(actor.role, '')) = 'owner'
+        or (v_active_location_count = 1 and new.is_default = true)
+      )
+    on conflict (location_id, user_id) do nothing;
+  end if;
+
+  return new;
+end;
+$function$;
+
+drop trigger if exists locations_seed_owner_memberships on public.locations;
+create trigger locations_seed_owner_memberships
+after insert or update of active
+on public.locations
+for each row execute function private.seed_location_owner_memberships();
+
 create or replace function private.apply_appointment_location_context()
 returns trigger
 language plpgsql
@@ -363,6 +462,8 @@ begin
         where location.parent_barbershop_id = new.barbershop_id
           and location.active = true
         limit 1;
+      elsif v_location_count > 1 then
+        raise exception using errcode = '22023', message = 'BOOKING_LOCATION_REQUIRED';
       end if;
     end if;
   end if;
@@ -420,6 +521,8 @@ begin
         select location.id, location.timezone into v_location_id, v_timezone
         from public.locations as location
         where location.parent_barbershop_id = new.barbershop_id and location.active = true limit 1;
+      elsif v_location_count > 1 then
+        raise exception using errcode = '22023', message = 'SCHEDULE_BLOCK_LOCATION_REQUIRED';
       end if;
     end if;
   end if;
@@ -446,6 +549,67 @@ create trigger aa_apply_schedule_block_location_context
 before insert or update of location_id
 on public.schedule_blocks
 for each row execute function private.apply_schedule_block_location_context();
+
+
+create or replace function private.has_location_permission(
+  p_location_id uuid,
+  p_permission_aliases text[] default array[]::text[]
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select exists (
+    select 1
+    from public.locations as location
+    join public.users as actor
+      on actor.barbershop_id = location.parent_barbershop_id
+     and actor.id = (select auth.uid())
+    left join public.location_members as membership
+      on membership.location_id = location.id
+     and membership.barbershop_id = location.parent_barbershop_id
+     and membership.user_id = actor.id
+     and membership.active = true
+    left join public.location_member_permissions as local_permissions
+      on local_permissions.location_id = location.id
+     and local_permissions.barbershop_id = location.parent_barbershop_id
+     and local_permissions.user_id = actor.id
+    where location.id = p_location_id
+      and location.active = true
+      and (
+        pg_catalog.lower(coalesce(actor.role, '')) = 'owner'
+        or membership.role = 'owner'
+        or (
+          membership.id is not null
+          and (
+            coalesce(pg_catalog.cardinality(p_permission_aliases), 0) = 0
+            or (
+              local_permissions.id is not null
+              and exists (
+                select 1
+                from pg_catalog.unnest(
+                  coalesce(p_permission_aliases, array[]::text[])
+                ) as requested(permission_key)
+                where local_permissions.permissions ->> requested.permission_key = 'true'
+              )
+            )
+            or (
+              local_permissions.id is null
+              and private.has_barbershop_permission(
+                location.parent_barbershop_id,
+                p_permission_aliases
+              )
+            )
+          )
+        )
+      )
+  );
+$function$;
+
+revoke all on function private.has_location_permission(uuid, text[]) from public, anon;
+grant execute on function private.has_location_permission(uuid, text[]) to authenticated, service_role;
 
 -- Replace only the tenant-wide overlap scope with location-aware capacity. A
 -- legacy appointment/block with no location remains conservative and global;
@@ -520,6 +684,8 @@ begin
         from public.locations as location
         where location.parent_barbershop_id = p_barbershop_id and location.active = true
         limit 1;
+      elsif v_active_location_count > 1 then
+        raise exception using errcode = '22023', message = 'BOOKING_LOCATION_REQUIRED';
       end if;
     end if;
   else
@@ -1243,6 +1409,152 @@ revoke all on table public.professional_locations from public, anon, authenticat
 revoke all on table public.location_services from public, anon, authenticated;
 grant all on table public.professional_locations to service_role;
 grant all on table public.location_services to service_role;
+
+
+-- Replace organization-wide policies with location-aware authorization.
+-- Restrictive MFA policies remain in force.
+
+drop policy if exists appointments_staff_delete_tenant on public.appointments;
+drop policy if exists appointments_staff_insert_tenant on public.appointments;
+drop policy if exists appointments_staff_read_tenant on public.appointments;
+drop policy if exists appointments_staff_update_tenant on public.appointments;
+
+create policy appointments_location_read
+on public.appointments for select to authenticated
+using (
+  (location_id is null and private.has_barbershop_permission(barbershop_id, array['agenda','appointments']::text[]))
+  or (location_id is not null and private.has_location_permission(location_id, array['agenda','appointments']::text[]))
+);
+
+create policy appointments_location_insert
+on public.appointments for insert to authenticated
+with check (
+  (
+    (location_id is null and private.has_barbershop_permission(barbershop_id, array['agenda','appointments']::text[]))
+    or (location_id is not null and private.has_location_permission(location_id, array['agenda','appointments']::text[]))
+  )
+  and status = any(array['pending'::public.appointment_status, 'scheduled'::public.appointment_status])
+  and exists (
+    select 1 from public.services as service
+    where service.id = appointments.service_id
+      and service.barbershop_id = appointments.barbershop_id
+  )
+  and (
+    professional_id is null
+    or exists (
+      select 1 from public.professionals as professional
+      where professional.id = appointments.professional_id
+        and professional.barbershop_id = appointments.barbershop_id
+        and professional.active = true
+    )
+  )
+  and (
+    client_id is null
+    or exists (
+      select 1 from public.users as client
+      where client.id = appointments.client_id
+        and client.barbershop_id = appointments.barbershop_id
+        and client.role = 'client'
+    )
+  )
+);
+
+create policy appointments_location_update
+on public.appointments for update to authenticated
+using (
+  (location_id is null and private.has_barbershop_permission(barbershop_id, array['agenda','appointments']::text[]))
+  or (location_id is not null and private.has_location_permission(location_id, array['agenda','appointments']::text[]))
+)
+with check (
+  (
+    (location_id is null and private.has_barbershop_permission(barbershop_id, array['agenda','appointments']::text[]))
+    or (location_id is not null and private.has_location_permission(location_id, array['agenda','appointments']::text[]))
+  )
+  and exists (
+    select 1 from public.services as service
+    where service.id = appointments.service_id
+      and service.barbershop_id = appointments.barbershop_id
+  )
+  and (
+    professional_id is null
+    or exists (
+      select 1 from public.professionals as professional
+      where professional.id = appointments.professional_id
+        and professional.barbershop_id = appointments.barbershop_id
+        and professional.active = true
+    )
+  )
+  and (
+    client_id is null
+    or exists (
+      select 1 from public.users as client
+      where client.id = appointments.client_id
+        and client.barbershop_id = appointments.barbershop_id
+        and client.role = 'client'
+    )
+  )
+);
+
+create policy appointments_location_delete
+on public.appointments for delete to authenticated
+using (
+  (location_id is null and private.has_barbershop_permission(barbershop_id, array['agenda','appointments']::text[]))
+  or (location_id is not null and private.has_location_permission(location_id, array['agenda','appointments']::text[]))
+);
+
+drop policy if exists locations_staff_read on public.locations;
+create policy locations_member_read
+on public.locations for select to authenticated
+using (private.has_location_permission(id, array[]::text[]));
+
+drop policy if exists location_members_staff_read on public.location_members;
+create policy location_members_scoped_read
+on public.location_members for select to authenticated
+using (
+  user_id = (select auth.uid())
+  or private.has_location_permission(location_id, array['team','manage_professionals']::text[])
+);
+
+drop policy if exists "Permitir delete de bloqueios da barbearia" on public.schedule_blocks;
+drop policy if exists "Permitir escrita de bloqueios da barbearia" on public.schedule_blocks;
+drop policy if exists "Permitir leitura de bloqueios da barbearia" on public.schedule_blocks;
+drop policy if exists "Permitir update de bloqueios da barbearia" on public.schedule_blocks;
+drop policy if exists member_permission_guard_delete on public.schedule_blocks;
+drop policy if exists member_permission_guard_insert on public.schedule_blocks;
+drop policy if exists member_permission_guard_update on public.schedule_blocks;
+
+create policy schedule_blocks_location_read
+on public.schedule_blocks for select to authenticated
+using (
+  (location_id is null and private.has_barbershop_permission(barbershop_id, array['agenda','appointments']::text[]))
+  or (location_id is not null and private.has_location_permission(location_id, array['agenda','appointments']::text[]))
+);
+create policy schedule_blocks_location_insert
+on public.schedule_blocks for insert to authenticated
+with check (
+  (location_id is null and private.has_barbershop_permission(barbershop_id, array['agenda','appointments']::text[]))
+  or (location_id is not null and private.has_location_permission(location_id, array['agenda','appointments']::text[]))
+);
+create policy schedule_blocks_location_update
+on public.schedule_blocks for update to authenticated
+using (
+  (location_id is null and private.has_barbershop_permission(barbershop_id, array['agenda','appointments']::text[]))
+  or (location_id is not null and private.has_location_permission(location_id, array['agenda','appointments']::text[]))
+)
+with check (
+  (location_id is null and private.has_barbershop_permission(barbershop_id, array['agenda','appointments']::text[]))
+  or (location_id is not null and private.has_location_permission(location_id, array['agenda','appointments']::text[]))
+);
+create policy schedule_blocks_location_delete
+on public.schedule_blocks for delete to authenticated
+using (
+  (location_id is null and private.has_barbershop_permission(barbershop_id, array['agenda','appointments']::text[]))
+  or (location_id is not null and private.has_location_permission(location_id, array['agenda','appointments']::text[]))
+);
+
+alter table public.location_member_permissions enable row level security;
+revoke all on table public.location_member_permissions from public, anon, authenticated;
+grant all on table public.location_member_permissions to service_role;
 
 comment on column public.locations.timezone is 'IANA timezone used for local schedules, public booking and reminders.';
 comment on column public.locations.is_default is 'Default location used by legacy single-location booking URLs.';
