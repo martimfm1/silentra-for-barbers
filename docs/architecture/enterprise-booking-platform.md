@@ -1850,3 +1850,23 @@ This is a payment-integrity issue relevant to POS reconciliation:
 - All future payment/deposit field changes must be server-mediated with explicit action permission, state transition, actor, evidence reference and idempotent payment event; browser UPDATE should not be allowed for settlement fields.
 - Prefer column/trigger-level guardrails or revoke broad authenticated UPDATE in favour of scoped server actions if maintaining direct browser appointment edits becomes too risky. Preserve non-financial agenda edit paths via narrowly scoped APIs/RPCs.
 - Add negative Data API tests: agenda-only member cannot alter payment_method/payment_status/payment_amount, cannot mark an appointment paid, and cannot bypass confirmation timestamp/evidence; authorized payment-review action records one immutable event.
+
+
+#### Appointment hard-delete permission can erase operational evidence and detach financial links
+
+The live appointments RLS policy appointments_staff_delete_tenant allows authenticated DELETE when private.has_barbershop_permission(barbershop_id, ['agenda','appointments']) is true. Authenticated also has effective DELETE table privilege. The policy does not prohibit deleting completed or deposit-confirmed appointments, does not require owner approval, and does not check for linked financial/history records.
+
+A live FK scan found the following delete effects:
+- CASCADE delete: appointment_attendance_records, appointment_reminder_outbox, booking_automation_outbox, booking_waitlist_vacancies, review_submission_tokens.
+- SET NULL: booking_waitlist.linked_appointment_id, commissions.appointment_id, marketing_campaign_vouchers.appointment_id, pos_transactions.appointment_id, walk_in_queue.appointment_id.
+
+A hard delete can therefore erase attendance evidence, reminder/automation delivery state, vacancy history and review tokens, while silently detaching a commission or future POS sale from its booking source. The financial record may survive but no longer has a reliable appointment link. A confirmed manual deposit's only current amount/status fields live on appointments, so hard deleting that appointment can also erase the prepayment status and amount entirely.
+
+The normal agenda cancellation UI calls the dedicated DELETE /api/appointments/[appointmentId]/cancel route, which performs a status transition to cancelled rather than a table DELETE. The legacy appointmentService.delete helper exists but repository search found no caller. However, the effective PostgREST grant + RLS DELETE policy still allows a same-tenant agenda/appointments member to issue a direct hard DELETE; the absence of a UI caller does not remove that database API path. No live DELETE test was executed.
+
+Required remediation:
+1. Remove direct authenticated DELETE on appointments; use cancellation/archive status transitions for normal operations.
+2. If a legal hard-delete/erasure flow is required, route it through a dedicated owner/admin server action with retention/export checks and a preview of every dependent record.
+3. Preserve immutable appointment/source snapshots on commissions, POS financial events, payments, vouchers and attendance before any permitted erasure; do not silently SET NULL critical financial references.
+4. Keep audit/event evidence retained or legally redacted under an explicit retention policy. Hard deletion of a booking must not be a routine way to erase a payment or commission trail.
+5. Add negative Data API tests: agenda-only member cannot DELETE completed, cancelled or confirmed-prepayment appointments; owner/admin retention workflow is explicit and records its own audit event.
