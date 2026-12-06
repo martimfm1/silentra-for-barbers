@@ -154,6 +154,16 @@ export function BookingDrawerCanonical({
 }: BookingDrawerProps) {
   const { t, locale } = useLanguage();
   const days = useMemo(() => buildDays(locale), [locale]);
+  useEffect(() => {
+    if (!preselectedLocationId || preselectedLocationId === selectedLocationId) return;
+    setSelectedLocationId(preselectedLocationId);
+    setServiceId(selectedServiceId);
+    setProfessional(null);
+    setSelectedSlot(null);
+    setSlots([]);
+    cacheRef.current.clear();
+  }, [preselectedLocationId, selectedServiceId, selectedLocationId]);
+
   const [step, setStep] = useState<Step>(1);
   const [dayIndex, setDayIndex] = useState(0);
   const [calendarExpanded, setCalendarExpanded] = useState(false);
@@ -1109,6 +1119,15 @@ export function BookingDrawerCanonical({
       (!waitlistOnly && !selectedSlot)
     )
       return;
+    if (waitlistOnly && locations.length > 1) {
+      const message =
+        locale === 'pt'
+          ? 'A lista de espera ainda não está disponível por localização.'
+          : 'Location-specific waitlists are not available yet.';
+      setError(message);
+      toast.error(message);
+      return;
+    }
     if (!name.trim() || !phone.trim() || !email.trim())
       return toast.error(t('bookingDrawer.requiredFields'));
     if (!waitlistOnly && prepaymentPolicyPending)
@@ -1841,7 +1860,7 @@ export function BookingDrawerCanonical({
                         : 'Choose another day to see available times.'
                       : t('bookingDrawer.tryOtherDayBarber')}
                   </p>
-                  {shopPlan === 'enterprise' ? (
+                  {shopPlan === 'enterprise' && locations.length <= 1 ? (
                     <Button
                       type="button"
                       variant="outline"
@@ -1857,6 +1876,12 @@ export function BookingDrawerCanonical({
                         ? 'Join the waitlist'
                         : 'Entrar na lista de espera'}
                     </Button>
+                  ) : shopPlan === 'enterprise' && locations.length > 1 ? (
+                    <p className="mt-4 text-xs text-zinc-500">
+                      {locale === 'pt'
+                        ? 'A lista de espera por localização estará disponível numa atualização seguinte.'
+                        : 'Location-specific waitlists will be available in a later update.'}
+                    </p>
                   ) : null}
                 </div>
               )}
