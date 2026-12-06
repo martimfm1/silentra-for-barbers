@@ -83,7 +83,7 @@ export type CustomerWebPushDeliverySummary = {
 export function classifyEmailDelivery(result: {
   success: boolean;
   errorCode?: string;
-}): AppointmentNotificationStatus {
+}): 'accepted' | 'failed' | 'unknown' {
   if (result.success) return 'accepted';
   const errorCode = result.errorCode ?? '';
   const httpStatus = Number(/^BREVO_HTTP_([0-9]{3})$/.exec(errorCode)?.[1] ?? 0);
