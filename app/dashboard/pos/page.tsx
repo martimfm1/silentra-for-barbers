@@ -35,13 +35,11 @@ type Product = {
   unit_price: number;
   sku: string | null;
   stock_quantity: number;
-  active: boolean;
 };
 type Service = { id: string; name: string; price: number; duration: number };
 type Client = {
   id: string;
   name_complete: string;
-  email: string | null;
   num_phone: string | null;
 };
 type CartItem = {
