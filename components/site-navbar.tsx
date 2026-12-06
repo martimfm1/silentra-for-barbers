@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import type { AuthChangeEvent, Session, User } from '@supabase/supabase-js';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Button } from '@/components/ui/button';
 import { MenuIcon } from '@/components/MenuIcon';
 import { BarberIcon } from './BarberIcon';
@@ -13,8 +13,12 @@ import { createClient } from '@/lib/supabase/client';
 import { useLanguage } from '@/context/LanguageContext';
 import { cn } from '@/lib/utils';
 import { lockBodyScroll } from '@/lib/ui/body-scroll-lock';
+
+const PwaInstallButton = dynamic(
+  () => import('@/components/pwa-install-button').then((module) => module.PwaInstallButton),
+  { ssr: false, loading: () => null },
+);
 import { PwaInstallButton } from '@/components/pwa-install-button';
-import { NAVBAR_POPUP_TRANSITION, NAVBAR_TRANSITION } from './navbar-motion';
 
 type NavigationRole =
   | 'owner'
@@ -79,11 +83,6 @@ export function SiteNavbar() {
   const router = useRouter();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const supabase = useMemo(() => createClient(), []);
-  const prefersReducedMotion = useReducedMotion();
-  const isMotionEnabled = !prefersReducedMotion;
-  const microSpring = isMotionEnabled
-    ? { type: 'spring' as const, stiffness: 420, damping: 30, mass: 0.7 }
-    : { duration: 0 };
 
   useEffect(() => {
     let mounted = true;
@@ -376,30 +375,14 @@ export function SiteNavbar() {
 
   return (
     <>
-      <motion.header
-        initial={isMotionEnabled ? { opacity: 0, y: -10 } : false}
-        animate={{ opacity: 1, y: 0 }}
-        transition={
-          isMotionEnabled
-            ? { duration: 0.42, ease: 'easeOut' }
-            : { duration: 0 }
-        }
-        className="fixed inset-x-0 top-0 z-[200] px-3 pt-3 sm:px-4 sm:pt-4"
-      >
-        <motion.div
+      <header className="site-navbar-header fixed inset-x-0 top-0 z-[200] px-3 pt-3 sm:px-4 sm:pt-4">
+        <div
           className={cn(
-            'glassmorphism mx-auto flex h-[4.25rem] w-full max-w-7xl items-center rounded-2xl border px-2 shadow-2xl backdrop-blur-2xl',
+            'glassmorphism mx-auto flex h-[4.25rem] w-full max-w-7xl items-center rounded-2xl border px-2 shadow-2xl backdrop-blur-2xl transition-all duration-300',
             isScrolled
               ? 'border-white/15 bg-zinc-950/82 shadow-black/30'
               : 'border-white/10 bg-zinc-950/62 shadow-black/20',
           )}
-          animate={{
-            borderRadius: isScrolled ? 18 : 22,
-            boxShadow: isScrolled
-              ? '0 18px 60px rgba(0,0,0,0.30)'
-              : '0 14px 50px rgba(0,0,0,0.22)',
-          }}
-          transition={NAVBAR_TRANSITION}
         >
           <div className="flex min-w-0 flex-1 items-center gap-2 px-1 sm:gap-3 sm:px-2">
             <Link
@@ -408,16 +391,9 @@ export function SiteNavbar() {
               onClick={() => setOpen(false)}
               className="group flex min-h-11 min-w-0 shrink-0 items-center gap-2.5 rounded-xl px-2 text-zinc-100 transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25 sm:gap-3 sm:px-3"
             >
-              <motion.span
-                className="flex size-8 shrink-0 items-center justify-center text-zinc-100 sm:size-9"
-                whileHover={
-                  isMotionEnabled ? { rotate: -3, scale: 1.04 } : undefined
-                }
-                whileTap={isMotionEnabled ? { scale: 0.96 } : undefined}
-                transition={microSpring}
-              >
+              <span className="site-navbar-brand-icon flex size-8 shrink-0 items-center justify-center text-zinc-100 sm:size-9">
                 <BarberIcon className="size-7 sm:size-8" />
-              </motion.span>
+              </span>
               <span className="font-heading text-[1.02rem] font-semibold tracking-tight sm:text-lg">
                 Silentra
               </span>
@@ -428,19 +404,10 @@ export function SiteNavbar() {
               })}
               className="hidden min-w-0 items-center gap-1 lg:flex"
             >
-              {links.map((link, index) => {
+              {links.map((link) => {
                 const active = isActive(link.href);
                 return (
-                  <motion.div
-                    key={link.href}
-                    initial={isMotionEnabled ? { opacity: 0, y: -4 } : false}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={
-                      isMotionEnabled
-                        ? { delay: index * 0.035, duration: 0.22 }
-                        : { duration: 0 }
-                    }
-                  >
+                  <div key={link.href}>
                     <Link
                       href={link.href}
                       onClick={() => setOpen(false)}
@@ -452,22 +419,15 @@ export function SiteNavbar() {
                           : 'text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100',
                       )}
                     >
-                      <motion.span
-                        whileHover={isMotionEnabled ? { y: -1 } : undefined}
-                        transition={microSpring}
-                      >
-                        {link.label}
-                      </motion.span>
+                      <span className="site-navbar-link-label">{link.label}</span>
                       {active ? (
-                        <motion.span
-                          layoutId="navbar-active-indicator"
+                        <span
                           aria-hidden="true"
                           className="absolute inset-x-3 -bottom-px h-px bg-white/70"
-                          transition={microSpring}
                         />
                       ) : null}
                     </Link>
-                  </motion.div>
+                  </div>
                 );
               })}
               <span className="ml-1 h-6 w-px bg-white/8" aria-hidden="true" />
@@ -481,7 +441,7 @@ export function SiteNavbar() {
           >
             {!loading && user ? (
               <>
-                <motion.button
+                <button
                   type="button"
                   onClick={() => setDropdownOpen((current) => !current)}
                   aria-label={
@@ -490,9 +450,6 @@ export function SiteNavbar() {
                       : `Account of ${firstName}`
                   }
                   aria-expanded={dropdownOpen}
-                  whileHover={isMotionEnabled ? { scale: 1.03 } : undefined}
-                  whileTap={isMotionEnabled ? { scale: 0.96 } : undefined}
-                  transition={microSpring}
                   className={cn(
                     'flex size-10 items-center justify-center rounded-xl border text-sm font-semibold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25',
                     dropdownOpen
@@ -501,24 +458,9 @@ export function SiteNavbar() {
                   )}
                 >
                   {initial}
-                </motion.button>
-                <AnimatePresence>
+                </button>
                   {dropdownOpen ? (
-                    <motion.div
-                      initial={
-                        isMotionEnabled
-                          ? { opacity: 0, y: -6, scale: 0.97 }
-                          : false
-                      }
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={
-                        isMotionEnabled
-                          ? { opacity: 0, y: -6, scale: 0.97 }
-                          : undefined
-                      }
-                      transition={NAVBAR_POPUP_TRANSITION}
-                      className="absolute right-0 top-[calc(100%+0.65rem)] w-[min(19rem,calc(100vw-1.5rem))] bg-zinc-950/93 border-white/10 backdrop-blur-2xl mt-4 rounded-2xl p-1.5 text-zinc-200 shadow-2xl shadow-black/50"
-                    >
+                    <div className="navbar-dropdown-enter absolute right-0 top-[calc(100%+0.65rem)] w-[min(19rem,calc(100vw-1.5rem))] bg-zinc-950/93 border-white/10 backdrop-blur-2xl mt-4 rounded-2xl p-1.5 text-zinc-200 shadow-2xl shadow-black/50">
                       <div className="border-b border-white/8 px-3 py-3">
                         <div className="flex items-center justify-between gap-3">
                           <p className="truncate text-sm font-semibold text-white">
@@ -533,19 +475,8 @@ export function SiteNavbar() {
                         </p>
                       </div>
                       <div className="mt-1 grid gap-1">
-                        {links.map((link, index) => (
-                          <motion.div
-                            key={link.href}
-                            initial={
-                              isMotionEnabled ? { opacity: 0, x: -4 } : false
-                            }
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={
-                              isMotionEnabled
-                                ? { delay: index * 0.025, duration: 0.17 }
-                                : { duration: 0 }
-                            }
-                          >
+                        {links.map((link) => (
+                          <div key={link.href}>
                             <Link
                               href={link.href}
                               onClick={() => setDropdownOpen(false)}
@@ -558,7 +489,7 @@ export function SiteNavbar() {
                             >
                               {link.label}
                             </Link>
-                          </motion.div>
+                          </div>
                         ))}
                         <button
                           type="button"
@@ -568,9 +499,8 @@ export function SiteNavbar() {
                           {t('nav.logout', { defaultValue: 'Sair' })}
                         </button>
                       </div>
-                    </motion.div>
+                    </div>
                   ) : null}
-                </AnimatePresence>
               </>
             ) : !loading ? (
               <div className="hidden items-center gap-2 sm:flex">
@@ -600,11 +530,7 @@ export function SiteNavbar() {
             <div className="lg:hidden">
               <LanguageSwitcher />
             </div>
-            <motion.div
-              className="lg:hidden"
-              whileTap={isMotionEnabled ? { scale: 0.95 } : undefined}
-              transition={microSpring}
-            >
+            <div className="lg:hidden">
               <Button
                 type="button"
                 variant="outline"
@@ -621,20 +547,15 @@ export function SiteNavbar() {
               >
                 <MenuIcon open={open} className="size-5" />
               </Button>
-            </motion.div>
+            </div>
           </div>
-        </motion.div>
-      </motion.header>
+        </div>
+      </header>
 
-      <AnimatePresence>
-        {open ? (
-          <motion.div
+      {open ? (
+          <div
             id="site-navigation-overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={NAVBAR_TRANSITION}
-            className="glassmorphism fixed inset-0 z-[150] flex min-h-0 flex-col overflow-hidden bg-zinc-950/97 px-5 pb-6 pt-24 text-zinc-50 backdrop-blur-2xl sm:px-8 sm:pt-28"
+            className="site-navigation-overlay-enter glassmorphism fixed inset-0 z-[150] flex min-h-0 flex-col overflow-hidden bg-zinc-950/97 px-5 pb-6 pt-24 text-zinc-50 backdrop-blur-2xl sm:px-8 sm:pt-28"
             role="dialog"
             aria-modal="true"
             aria-label={t('dashboard.mainNavigation', {
@@ -723,9 +644,8 @@ export function SiteNavbar() {
                 </div>
               ) : null}
             </div>
-          </motion.div>
+          </div>
         ) : null}
-      </AnimatePresence>
     </>
   );
 }
