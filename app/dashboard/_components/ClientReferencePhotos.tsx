@@ -18,6 +18,7 @@ type ReferencePhotoPayload = {
   consentGranted: boolean;
   consent: { method: 'verbal' | 'written'; grantedAt: string } | null;
   photos: ReferencePhoto[];
+  cleanupPending?: boolean;
 };
 
 async function authHeaders(sessionExpiredMessage: string) {
@@ -302,6 +303,7 @@ export function ClientReferencePhotos({ clientId }: { clientId: string }) {
                     alt={t('crmDetail.referencePhotosImageAlt')}
                     fill
                     unoptimized
+                    loading="eager"
                     sizes="(max-width: 640px) 50vw, 25vw"
                     className="object-cover"
                   />
