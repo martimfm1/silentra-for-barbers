@@ -37,7 +37,7 @@ type Product = {
   image_url: string | null;
   unit_price: number;
   compare_at_price: number | null;
-  stock_quantity: number;
+  stock_status: 'available' | 'sold_out';
   marketplace_featured: boolean;
   marketplace_published_at?: string | null;
   marketplace_featured_until?: string | null;
@@ -56,6 +56,8 @@ type CheckoutForm = {
   postalCode: string;
   notes: string;
 };
+
+const MAX_PUBLIC_ORDER_QUANTITY = 50;
 
 const EMPTY_CHECKOUT: CheckoutForm = {
   name: '',
@@ -76,19 +78,31 @@ const getShop = (product: Product) =>
     ? product.barbershops[0]
     : product.barbershops;
 
-function isStoredCartItem(value: unknown): value is CartItem {
-  if (!value || typeof value !== 'object') return false;
-  const item = value as Partial<CartItem>;
-  return (
-    typeof item.id === 'string' &&
-    typeof item.barbershop_id === 'string' &&
-    typeof item.name === 'string' &&
-    Number.isFinite(Number(item.unit_price)) &&
-    Number.isFinite(Number(item.stock_quantity)) &&
-    Number.isInteger(item.quantity) &&
-    Number(item.quantity) > 0 &&
-    (item.barbershops == null || typeof item.barbershops === 'object')
-  );
+function normalizeStoredCartItem(value: unknown): CartItem | null {
+  if (!value || typeof value !== 'object') return null;
+  const item = value as Partial<CartItem> & { stock_quantity?: unknown };
+  if (
+    typeof item.id !== 'string' ||
+    typeof item.barbershop_id !== 'string' ||
+    typeof item.name !== 'string' ||
+    !Number.isFinite(Number(item.unit_price)) ||
+    !Number.isInteger(item.quantity) ||
+    Number(item.quantity) <= 0 ||
+    (item.barbershops != null && typeof item.barbershops !== 'object')
+  ) {
+    return null;
+  }
+
+  // Migrate old session carts without keeping the former exact-stock field.
+  const legacyStock = Number(item.stock_quantity);
+  const stock_status =
+    item.stock_status === 'available' || item.stock_status === 'sold_out'
+      ? item.stock_status
+      : Number.isFinite(legacyStock) && legacyStock > 0
+        ? 'available'
+        : 'sold_out';
+  const { stock_quantity: _legacyStock, ...product } = item;
+  return { ...product, stock_status } as CartItem;
 }
 
 export default function MarketplacePage() {
@@ -150,7 +164,13 @@ export default function MarketplacePage() {
       const stored = window.sessionStorage.getItem('silentra-marketplace-cart');
       if (stored) {
         const parsed: unknown = JSON.parse(stored);
-        if (Array.isArray(parsed)) setCart(parsed.filter(isStoredCartItem));
+        if (Array.isArray(parsed)) {
+          setCart(
+            parsed
+              .map(normalizeStoredCartItem)
+              .filter((item): item is CartItem => item !== null),
+          );
+        }
       }
     } catch {
       try {
@@ -218,7 +238,7 @@ export default function MarketplacePage() {
         }
       }
 
-      if (!product || product.stock_quantity <= 0) {
+      if (!product || product.stock_status !== 'available') {
         setError(t('storefront.productUnavailableForCart'));
         return;
       }
@@ -228,7 +248,7 @@ export default function MarketplacePage() {
           1,
           Number.isInteger(requestedQuantity) ? requestedQuantity : 1,
         ),
-        Number(product.stock_quantity),
+        MAX_PUBLIC_ORDER_QUANTITY,
       );
       const switchingShop =
         cart.length > 0 && cart[0].barbershop_id !== product.barbershop_id;
@@ -248,7 +268,7 @@ export default function MarketplacePage() {
                 ? {
                     ...item,
                     quantity: Math.min(
-                      Number(product!.stock_quantity),
+                      MAX_PUBLIC_ORDER_QUANTITY,
                       item.quantity + quantity,
                     ),
                   }
@@ -297,7 +317,7 @@ export default function MarketplacePage() {
                     ...item,
                     quantity: Math.min(
                       item.quantity + 1,
-                      Number(product.stock_quantity),
+                      MAX_PUBLIC_ORDER_QUANTITY,
                     ),
                   }
                 : item,
@@ -323,7 +343,7 @@ export default function MarketplacePage() {
                   ...item,
                   quantity: Math.min(
                     item.quantity + delta,
-                    Number(item.stock_quantity),
+                    MAX_PUBLIC_ORDER_QUANTITY,
                   ),
                 },
               ],
@@ -684,7 +704,7 @@ export default function MarketplacePage() {
                       )}
                     </div>
                     <div className="absolute bottom-3 left-3 rounded-full border border-white/10 bg-zinc-950/75 px-2.5 py-1 text-[10px] font-medium text-zinc-300 backdrop-blur">
-                      {Number(product.stock_quantity)} em stock
+                      {t('storefront.inStock')}
                     </div>
                   </div>
                   <div className="p-5">
