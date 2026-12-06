@@ -65,10 +65,10 @@ async function GET__unobserved(request: Request) {
     return jsonError('Não foi possível carregar as preferências de SMS.', 503);
   }
 
-  const preferenceRows = [...new Map(
-    [...(preferenceResult.data ?? []), ...(smsPreferences ?? [])]
-      .map((preference) => [preference.id, preference]),
-  ).values()];
+  const combinedPreferences = [...(preferenceResult.data ?? []), ...(smsPreferences ?? [])];
+  const preferenceRows = combinedPreferences.filter((preference, index) =>
+    combinedPreferences.findIndex((candidate) => candidate.id === preference.id) === index,
+  );
   const barbershopIds = [...new Set([
     ...profileRows.map((row) => row.barbershop_id),
     ...preferenceRows.map((row) => row.barbershop_id),
@@ -250,7 +250,8 @@ async function PUT__unobserved(request: Request) {
       .from('marketing_contact_preferences')
       .select('id')
       .eq('barbershop_id', barbershopId)
-      .eq('client_id', profile.id);
+      .eq('client_id', profile.id)
+      .not('sms_phone', 'is', null);
     if (smsRowsError) return jsonError('Não foi possível consultar a preferência de SMS.', 503);
 
     if (existingSmsRows?.length) {
