@@ -70,6 +70,25 @@ type Transaction = {
   created_at: string;
   pos_transaction_items?: PosItem[];
 };
+type Location = { id: string; name: string; slug: string };
+type CashSession = {
+  id: string;
+  location_id: string | null;
+  register_key: string;
+  status: 'open' | 'closed';
+  opening_float: number;
+  opened_at: string;
+  expected_cash?: number | null;
+  counted_cash?: number | null;
+  variance?: number | null;
+};
+type CashMovement = {
+  id: string;
+  movement_type: string;
+  amount: number;
+  reason: string | null;
+  created_at: string;
+};
 
 async function authHeaders(t: (key: string) => string) {
   const supabase = createClient();
@@ -97,6 +116,17 @@ export default function POSPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
+  const [locations, setLocations] = useState<Location[]>([]);
+  const [locationId, setLocationId] = useState('');
+  const [catalogReady, setCatalogReady] = useState(false);
+  const [cashSession, setCashSession] = useState<CashSession | null>(null);
+  const [cashMovements, setCashMovements] = useState<CashMovement[]>([]);
+  const [cashSessionLoading, setCashSessionLoading] = useState(false);
+  const [cashActionLoading, setCashActionLoading] = useState(false);
+  const [openingFloat, setOpeningFloat] = useState('0');
+  const [countedCash, setCountedCash] = useState('');
+  const [closingNote, setClosingNote] = useState('');
+  const checkoutIdempotencyRef = useRef<string | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [search, setSearch] = useState('');
@@ -135,6 +165,14 @@ export default function POSPage() {
       setProducts(catalogJson.products ?? []);
       setServices(catalogJson.services ?? []);
       setClients(catalogJson.clients ?? []);
+      const availableLocations = (catalogJson.locations ?? []) as Location[];
+      setLocations(availableLocations);
+      setLocationId((current) =>
+        current && availableLocations.some((location) => location.id === current)
+          ? current
+          : availableLocations[0]?.id ?? '',
+      );
+      setCatalogReady(true);
       setTransactions(json.transactions ?? []);
     } catch (error) {
       toast.error(
@@ -145,9 +183,132 @@ export default function POSPage() {
     }
   }
 
+  async function loadCashSession() {
+    setCashSessionLoading(true);
+    try {
+      const headers = await authHeaders(t);
+      const query = locationId
+        ? `?locationId=${encodeURIComponent(locationId)}`
+        : '';
+      const response = await fetch(
+        `/api/enterprise/pos/cash-sessions${query}`,
+        { headers, cache: 'no-store' },
+      );
+      const json = await response.json();
+      if (!response.ok)
+        throw new Error(json.error ?? 'Não foi possível carregar o caixa.');
+      setCashSession(json.session ?? null);
+      setCashMovements(json.movements ?? []);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : 'Erro ao carregar o caixa.',
+      );
+    } finally {
+      setCashSessionLoading(false);
+    }
+  }
+
+  async function openCashSession() {
+    if (cashActionLoading) return;
+    const float = Number(openingFloat);
+    if (!Number.isFinite(float) || float < 0) {
+      toast.error(locale === 'pt' ? 'Indica um fundo inicial válido.' : 'Enter a valid opening float.');
+      return;
+    }
+    setCashActionLoading(true);
+    try {
+      const response = await fetch('/api/enterprise/pos/cash-sessions', {
+        method: 'POST',
+        headers: {
+          ...(await authHeaders(t)),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          action: 'open',
+          locationId: locationId || null,
+          registerKey: 'main',
+          openingFloat: float,
+          idempotencyKey: crypto.randomUUID(),
+        }),
+      });
+      const json = await response.json();
+      if (!response.ok)
+        throw new Error(json.error ?? 'Não foi possível abrir o caixa.');
+      setCashSession(json.session);
+      setCountedCash('');
+      setClosingNote('');
+      toast.success(
+        locale === 'pt' ? 'Caixa aberto com sucesso.' : 'Cash session opened.',
+      );
+      await loadCashSession();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Erro ao abrir o caixa.');
+      await loadCashSession();
+    } finally {
+      setCashActionLoading(false);
+    }
+  }
+
+  async function closeCashSession() {
+    if (!cashSession || cashActionLoading) return;
+    const counted = Number(countedCash);
+    if (
+      countedCash.trim() === '' ||
+      !Number.isFinite(counted) ||
+      counted < 0
+    ) {
+      toast.error(
+        locale === 'pt' ? 'Indica o valor contado na gaveta.' : 'Enter the counted drawer amount.',
+      );
+      return;
+    }
+
+    setCashActionLoading(true);
+    try {
+      const response = await fetch('/api/enterprise/pos/cash-sessions', {
+        method: 'POST',
+        headers: {
+          ...(await authHeaders(t)),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          action: 'close',
+          cashSessionId: cashSession.id,
+          countedCash: counted,
+          closingNote: closingNote.trim() || null,
+        }),
+      });
+      const json = await response.json();
+      if (!response.ok)
+        throw new Error(json.error ?? 'Não foi possível fechar o caixa.');
+      const closed = json.session as CashSession;
+      const variance = Number(closed.variance ?? 0);
+      toast.success(
+        locale === 'pt'
+          ? `Caixa fechado. Esperado: ${money(Number(closed.expected_cash ?? 0), locale)} · Diferença: ${money(variance, locale)}`
+          : `Cash session closed. Expected: ${money(Number(closed.expected_cash ?? 0), locale)} · Variance: ${money(variance, locale)}`,
+      );
+      setCashSession(null);
+      setCashMovements([]);
+      setCountedCash('');
+      setClosingNote('');
+      await loadCashSession();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Erro ao fechar o caixa.');
+    } finally {
+      setCashActionLoading(false);
+    }
+  }
+
   useEffect(() => {
     if (!billingLoading && allowed) void loadData();
   }, [billingLoading, allowed]);
+
+  useEffect(() => {
+    if (!billingLoading && allowed && catalogReady) {
+      void loadCashSession();
+    }
+  }, [billingLoading, allowed, catalogReady, locationId]);
 
   const filteredProducts = useMemo(
     () =>
@@ -328,7 +489,18 @@ export default function POSPage() {
 
   async function checkout() {
     if (!cart.length || submitting) return;
+    if (!cashSession) {
+      toast.error(
+        locale === 'pt'
+          ? 'Abre uma sessão de caixa antes de registar uma venda.'
+          : 'Open a cash session before recording a sale.',
+      );
+      return;
+    }
     setSubmitting(true);
+    const idempotencyKey =
+      checkoutIdempotencyRef.current ??
+      (checkoutIdempotencyRef.current = crypto.randomUUID());
     try {
       const response = await fetch('/api/enterprise/pos', {
         method: 'POST',
@@ -340,6 +512,9 @@ export default function POSPage() {
           paymentMethod,
           discount: appliedDiscount,
           clientId: clientId || null,
+          locationId: locationId || null,
+          cashSessionId: cashSession.id,
+          idempotencyKey,
           items: cart.map(
             ({ key: _key, maxStock: _maxStock, ...item }) => item,
           ),
@@ -348,6 +523,7 @@ export default function POSPage() {
       const json = await response.json();
       if (!response.ok)
         throw new Error(json.error ?? t('posPage.checkoutError'));
+      checkoutIdempotencyRef.current = null;
       toast.success(
         t('posPage.saleCompleted', {
           total: money(json.transaction.total, locale),
@@ -357,7 +533,7 @@ export default function POSPage() {
       setDiscount(0);
       setClientId('');
       setClientSearch('');
-      await loadData();
+      await Promise.all([loadData(), loadCashSession()]);
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -485,6 +661,146 @@ export default function POSPage() {
             </Button>
           </div>
         </header>
+
+        <Card>
+          <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <CardTitle className="flex items-center gap-2">
+                <Receipt className="h-5 w-5" />
+                {locale === 'pt' ? 'Caixa' : 'Cash register'}
+              </CardTitle>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {locale === 'pt'
+                  ? 'Abre uma sessão antes de registar vendas. O fecho reconcilia os movimentos em segurança.'
+                  : 'Open a session before recording sales. Closing reconciles all drawer movements.'}
+              </p>
+            </div>
+            {locations.length > 0 ? (
+              <div className="w-full sm:max-w-xs">
+                <label
+                  htmlFor="pos-location"
+                  className="mb-1 block text-xs text-muted-foreground"
+                >
+                  {locale === 'pt' ? 'Localização' : 'Location'}
+                </label>
+                <select
+                  id="pos-location"
+                  className="h-10 w-full rounded-md border border-white/10 bg-background px-3 text-sm"
+                  value={locationId}
+                  onChange={(event) => {
+                    setLocationId(event.target.value);
+                    setCashSession(null);
+                    setCashMovements([]);
+                  }}
+                  disabled={cashActionLoading || submitting}
+                >
+                  {locations.map((location) => (
+                    <option key={location.id} value={location.id}>
+                      {location.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
+          </CardHeader>
+          <CardContent>
+            {cashSessionLoading ? (
+              <p className="py-3 text-sm text-muted-foreground">
+                {locale === 'pt' ? 'A carregar sessão de caixa…' : 'Loading cash session…'}
+              </p>
+            ) : cashSession ? (
+              <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-sm text-emerald-300">
+                      <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                      {locale === 'pt' ? 'Sessão aberta' : 'Session open'}
+                    </span>
+                    <span className="text-sm text-muted-foreground">
+                      {new Date(cashSession.opened_at).toLocaleString(
+                        locale === 'pt' ? 'pt-PT' : 'en-IE',
+                      )}
+                    </span>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {locale === 'pt' ? 'Fundo inicial' : 'Opening float'}:
+                    {' '}
+                    <span className="font-medium text-foreground tabular-nums">
+                      {money(Number(cashSession.opening_float), locale)}
+                    </span>
+                    {' · '}
+                    {cashMovements.length}{' '}
+                    {locale === 'pt' ? 'movimentos recentes' : 'recent movements'}
+                  </p>
+                  <div className="grid gap-2 sm:grid-cols-[150px_1fr]">
+                    <div>
+                      <label htmlFor="pos-counted-cash" className="text-xs text-muted-foreground">
+                        {locale === 'pt' ? 'Numerário contado (€)' : 'Counted cash (€)'}
+                      </label>
+                      <Input
+                        id="pos-counted-cash"
+                        className="mt-1"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={countedCash}
+                        onChange={(event) => setCountedCash(event.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="pos-closing-note" className="text-xs text-muted-foreground">
+                        {locale === 'pt' ? 'Nota de fecho (opcional)' : 'Closing note (optional)'}
+                      </label>
+                      <Input
+                        id="pos-closing-note"
+                        className="mt-1"
+                        maxLength={500}
+                        value={closingNote}
+                        onChange={(event) => setClosingNote(event.target.value)}
+                        placeholder={locale === 'pt' ? 'Ex.: diferença explicada…' : 'e.g. variance explanation…'}
+                      />
+                    </div>
+                  </div>
+                </div>
+                <Button
+                  variant="destructive"
+                  onClick={() => void closeCashSession()}
+                  disabled={cashActionLoading || countedCash.trim() === ''}
+                >
+                  {cashActionLoading
+                    ? (locale === 'pt' ? 'A fechar…' : 'Closing…')
+                    : (locale === 'pt' ? 'Fechar caixa' : 'Close register')}
+                </Button>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <div className="w-full sm:max-w-xs">
+                  <label htmlFor="pos-opening-float" className="text-sm text-muted-foreground">
+                    {locale === 'pt' ? 'Fundo inicial (€)' : 'Opening float (€)'}
+                  </label>
+                  <Input
+                    id="pos-opening-float"
+                    className="mt-1"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={openingFloat}
+                    onChange={(event) => setOpeningFloat(event.target.value)}
+                    disabled={cashActionLoading}
+                  />
+                </div>
+                <Button
+                  onClick={() => void openCashSession()}
+                  disabled={cashActionLoading || cashSessionLoading}
+                >
+                  {cashActionLoading
+                    ? (locale === 'pt' ? 'A abrir…' : 'Opening…')
+                    : (locale === 'pt' ? 'Abrir caixa' : 'Open register')}
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         <div className="grid gap-6 xl:grid-cols-[1fr_390px]">
           <Card>
@@ -762,7 +1078,7 @@ export default function POSPage() {
                 <Button
                   className="mt-5 w-full"
                   size="lg"
-                  disabled={!cart.length || submitting}
+                  disabled={!cart.length || submitting || !cashSession || cashSessionLoading}
                   onClick={() => void checkout()}
                 >
                   {submitting
