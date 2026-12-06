@@ -3,6 +3,10 @@ import { NextResponse } from 'next/server';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { UUID_PATTERN } from '@/lib/validation';
 import {
+  canAccessLocation,
+  resolveLocationAccessScope,
+} from '@/services/modules/location-authorization';
+import {
   moduleErrorResponse,
   requireModuleContext,
 } from '@/services/modules/authorization';
@@ -27,16 +31,25 @@ function optionalUuid(value: unknown): string | null | undefined {
 
 async function GET__unobserved(request: Request) {
   try {
-    const { admin, barbershopId } = await requireModuleContext(
+    const { admin, barbershopId, userId, role } = await requireModuleContext(
       'pos',
       'pos',
       request,
+    );
+    const scope = await resolveLocationAccessScope(
+      admin,
+      barbershopId,
+      userId,
+      role,
     );
     const locationId = optionalUuid(
       new URL(request.url).searchParams.get('locationId'),
     );
     if (locationId === undefined) {
       return json({ error: 'Location identifier is invalid' }, 400);
+    }
+    if (!canAccessLocation(scope, locationId)) {
+      return json({ error: 'You do not have access to this location' }, 403);
     }
 
     let query = admin
@@ -79,10 +92,16 @@ async function GET__unobserved(request: Request) {
 
 async function POST__unobserved(request: Request) {
   try {
-    const { admin, barbershopId, userId } = await requireModuleContext(
+    const { admin, barbershopId, userId, role } = await requireModuleContext(
       'pos',
       'pos',
       request,
+    );
+    const scope = await resolveLocationAccessScope(
+      admin,
+      barbershopId,
+      userId,
+      role,
     );
     const bodyResult = await readJsonObject(request, {
       maxBytes: 8 * 1024,
@@ -113,6 +132,7 @@ async function POST__unobserved(request: Request) {
 
       if (
         locationId === undefined ||
+        !canAccessLocation(scope, locationId) ||
         !idempotencyKey ||
         registerKey.length < 1 ||
         registerKey.length > 40 ||
@@ -168,6 +188,17 @@ async function POST__unobserved(request: Request) {
         return json({ error: 'Invalid cash movement details' }, 400);
       }
 
+      const { data: session, error: sessionError } = await admin
+        .from('pos_cash_sessions')
+        .select('location_id')
+        .eq('barbershop_id', barbershopId)
+        .eq('id', cashSessionId)
+        .maybeSingle();
+      if (sessionError) throw sessionError;
+      if (!session || !canAccessLocation(scope, session.location_id)) {
+        return json({ error: 'You do not have access to this cash session' }, 403);
+      }
+
       const { data, error } = await admin.rpc(
         'record_pos_cash_movement_atomic',
         {
@@ -208,6 +239,17 @@ async function POST__unobserved(request: Request) {
         (closingNote !== null && closingNote.length > 500)
       ) {
         return json({ error: 'Invalid cash session close details' }, 400);
+      }
+
+      const { data: session, error: sessionError } = await admin
+        .from('pos_cash_sessions')
+        .select('location_id')
+        .eq('barbershop_id', barbershopId)
+        .eq('id', cashSessionId)
+        .maybeSingle();
+      if (sessionError) throw sessionError;
+      if (!session || !canAccessLocation(scope, session.location_id)) {
+        return json({ error: 'You do not have access to this cash session' }, 403);
       }
 
       const { data, error } = await admin.rpc(
