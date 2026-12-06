@@ -128,7 +128,8 @@ assert.ok(clientShell.includes("import('@/components/privacy/cookie-consent-mana
 
 assert.ok(!pricingSection.includes("useLanguage") && !pricingSection.includes("createClient"), 'The static pricing section must not ship auth and locale context logic to the browser.');
 assert.ok(pricingSection.includes("<PricingCta"), 'Pricing actions must remain available through the isolated client island.');
-assert.ok(pricingCta.startsWith("'use client';") && pricingCta.includes("createClient()"), 'Only the plan actions should hydrate the authenticated billing context.');
+assert.ok(pricingCta.startsWith("'use client';") && pricingCta.includes("import('@/lib/supabase/client')"), 'Only the plan actions should load the Supabase SDK, and only on demand.');
+assert.ok(!pricingCta.includes("from '@/lib/supabase/client'"), 'The pricing CTA must not statically import Supabase into the homepage bundle.');
 
 const headingMonoConfig = layout.slice(
   layout.indexOf('const jetbrainsMonoHeading'),
