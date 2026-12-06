@@ -112,6 +112,19 @@ assert.equal(blockedCapacity.capacityMinutes, 780);
 assert.equal(getLisbonDayKey('2026-07-15T23:30:00.000Z'), '2026-07-16');
 assert.equal(formatLisbonAppointmentTime('2026-07-15T13:00:00.000Z'), '14:00');
 
+const agendaCalendarSource = readFileSync(
+  'app/dashboard/agenda/agenda-calendar-view.tsx',
+  'utf8',
+);
+assert.ok(agendaCalendarSource.includes('getLisbonDayKey(appointment.date_hour)'));
+assert.ok(agendaCalendarSource.includes('formatLisbonAppointmentTime(appointment.date_hour)'));
+assert.ok(agendaCalendarSource.includes('getDayOccupancy({'));
+assert.doesNotMatch(
+  agendaCalendarSource,
+  /format\(new Date\(appointment\.date_hour\), 'HH:mm'\)/,
+  'Agenda calendar times must not depend on the device timezone',
+);
+
 const defaultSchedule = createDefaultWeeklySchedule();
 assert.equal(
   isSlotWithinDailySchedule(getDailySchedule(defaultSchedule, 6), 9 * 60, 9 * 60 + 30),
