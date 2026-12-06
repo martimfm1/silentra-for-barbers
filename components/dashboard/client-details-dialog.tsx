@@ -735,6 +735,7 @@ export function ClientDetailsDialog({
               </Card>
 
               {marketingPreference ? (
+                <>
                 <Card className="border-white/[0.09] bg-gradient-to-br from-white/[0.045] via-white/[0.025] to-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]">
                   <CardHeader className="pb-3">
                     <CardTitle className="flex items-center gap-2 text-base">
@@ -939,6 +940,7 @@ export function ClientDetailsDialog({
                     </p>
                   </CardContent>
                 </Card>
+                </>
               ) : null}
 
               <ClientPlansManager clientId={client.id} />
