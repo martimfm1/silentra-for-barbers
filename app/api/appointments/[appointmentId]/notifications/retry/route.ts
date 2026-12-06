@@ -9,7 +9,7 @@ import { requireTenantAuthorization } from '@/services/modules/tenant-authorizat
 import { sendCustomerAppointmentRescheduledEmail } from '@/lib/brevo/appointment-change-notifications';
 import { sendAppointmentCancellationEmail } from '@/lib/brevo/appointment-cancellation';
 import { notifyBarberOfAppointmentChange } from '@/lib/brevo/appointment-change-notifications';
-import { recordAppointmentNotificationDelivery } from '@/lib/appointments/activity';
+import { classifyEmailDelivery, recordAppointmentNotificationDelivery } from '@/lib/appointments/activity';
 
 const ROLES = ['owner', 'admin', 'manager', 'barber', 'receptionist', 'staff'] as const;
 
