@@ -625,3 +625,21 @@ body:has(.silentra-dashboard-shell) {
     transition: none;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .language-switcher-enter {
+    animation: silentra-navbar-enter 160ms ease-out both;
+  }
+
+  .language-switcher-dropdown-enter {
+    transform-origin: top right;
+    animation: silentra-navbar-popup-enter 160ms ease-out both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .language-switcher-enter,
+  .language-switcher-dropdown-enter {
+    animation: none;
+  }
+}
