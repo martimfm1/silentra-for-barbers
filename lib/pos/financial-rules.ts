@@ -95,7 +95,7 @@ export function calculatePosTotals(
   );
 
   const discountCents = Math.min(
-    nonNegativeCents(requestedDiscount, 'Discount'),
+    Math.max(0, toCents(requestedDiscount)),
     subtotalCents,
   );
   const totalCents = subtotalCents - discountCents;
