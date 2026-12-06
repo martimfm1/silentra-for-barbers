@@ -95,6 +95,7 @@ function activityNotificationDetail(
       not_configured: ['Canal não configurado', 'Channel not configured'],
       no_subscriptions: ['Sem subscrição ativa', 'No active subscription'],
       deferred: ['Adiado até validação do pagamento', 'Deferred until payment review'],
+      unknown: ['Resultado incerto', 'Outcome uncertain'],
     };
     const type = typeof event.metadata.notificationType === 'string'
       ? typeLabels[event.metadata.notificationType]
