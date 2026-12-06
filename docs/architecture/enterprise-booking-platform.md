@@ -928,3 +928,58 @@ Read-only inspection of live `pg_policies`, RLS flags and relevant SECURITY DEFI
 - [ ] Keep public availability broadcasts non-sensitive; determine whether a location-specific topic is useful or whether organization-wide invalidation is simpler and safe.
 
 No production policy, function or data was changed.
+
+
+## Location administration and authorization — live audit (2026-12-06)
+
+Inspected both location CRUD APIs, module/tenant authorization helpers, live constraints, indexes, policies and row counts.
+
+### Duplicate location CRUD APIs
+
+Two active API surfaces manage the same locations table:
+
+- /api/enterprise/locations: GET/POST only; validates JSON size/allowed keys, but supports only name/slug/phone/address.
+- /api/barbershops/[barbershopId]/locations: GET/POST/PATCH/DELETE; accepts opening/closing times and active state, but uses permissive request.json() parsing and exposes physical DELETE.
+- Both count existing locations and then INSERT, with no transaction/advisory lock around quota enforcement. Concurrent requests can exceed the plan limit.
+- Both use requireModuleContext('multi_location','team'), which resolves tenant and module permission but does not check location membership. The owner is the only role automatically exempted from module permission checks in this helper.
+- The second endpoint checks the path tenant against the authenticated tenant, which is good; the first derives tenant from the session. They should converge into one canonical service/route with identical validation, authorization, quota and audit semantics.
+
+### Live authorization model gaps
+
+- location_members contains location_id, user_id and role (owner/manager/staff), unique per location/user. It has no tenant_id, no explicit permission set, and no constraint ensuring the referenced user belongs to the same tenant as the location.
+- Its live SELECT policy lets any authenticated user in a tenant read every membership row for that tenant; it does not restrict to the caller's own memberships. There are no authenticated write policies after hardening; mutations are server-mediated.
+- locations SELECT policy is tenant-wide, not membership-scoped.
+- barbershop_member_permissions is keyed only by user_id (one row per user), with a JSONB permission map and barbershop_id. It cannot represent different permissions at different locations without a new scoped layer.
+- services has public SELECT policy USING (true); this exposes all service rows to anon/public through the Data API, not only public services for the requested shop. Existing app paths may use server filtering, but the policy itself is globally permissive. Before adding location-specific service overrides, replace with a narrowly scoped public policy that only returns fields/rows intentionally public.
+- professionals has tenant-level authenticated read/write policies plus restrictive module permission guards; there is no location membership dimension.
+- professionals already has unique (barbershop_id,user_id) for linked user accounts, which supports one canonical professional identity per organization. Do not duplicate professional rows per location.
+
+### Live data/index snapshot
+
+- locations: 0 rows; location_members: 0 rows; barbershop_member_permissions: 0 rows.
+- professionals: 5 rows; services: 8 rows.
+- Location membership has unique (location_id,user_id) and a user index, but no composite tenant/location/user key.
+- Existing appointment foreign keys reference tenant, professional and service independently. They do not prove that the professional/service belongs to the same tenant as the appointment at the database FK level, nor can they express location assignment. Server/RPC checks remain essential; future composite tenant-scoped FKs should close this gap where compatible with existing IDs.
+- inventory_products.location_id currently cascades on location delete; POS transaction location uses SET NULL. Physical deletion is unsafe for historical integrity and should be removed from the canonical API in favour of archive/deactivation.
+
+### Target authorization model
+
+- Resolve tenant from the authenticated identity; resolve requested location from the tenant and verify active state.
+- Organization owner/admin receive explicit organization-wide access. Every other staff member must have a current location_members assignment for the selected location plus the relevant action permission.
+- Permission evaluation is intersection, not union: tenant/module entitlement AND role/action grant AND location membership. A location membership alone never grants access to billing, refunds, exports or other privileged actions.
+- Make membership tenant-safe using a composite relationship/constraint (location, tenant, user) or a controlled membership RPC that validates the user’s tenant on every write.
+- Add an explicit organization-level permission scope for owners/admins; don't infer organization-wide access from missing membership rows.
+- Use one canonical location administration API, transactionally enforce location quota with an organization advisory lock or DB-side quota RPC, and append audit events for assignment, removal, role and permission changes.
+- Archive locations; prohibit physical deletion when any operational/historical row references the location.
+
+### Tests required
+
+- [ ] User from tenant A cannot be added to location in tenant B.
+- [ ] Manager assigned to A cannot read/update B or list B's members.
+- [ ] Staff removed from A loses access immediately, including existing sessions and Realtime subscriptions.
+- [ ] Owner/admin can operate across locations only through explicit organization scope.
+- [ ] Concurrent location creation cannot exceed plan quota.
+- [ ] Legacy endpoint and canonical endpoint cannot diverge in validation or authorization; legacy route becomes a compatibility wrapper or is retired.
+- [ ] Public anonymous service query returns only intentionally public service data for the requested organization/location.
+
+No code, schema, policy or production data was changed.
