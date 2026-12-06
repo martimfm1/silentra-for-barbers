@@ -1511,3 +1511,18 @@ A repository search and route inspection confirmed that the current Stripe integ
 - Marketplace order creation records fulfilment and amount but has no tender/payment provider record. The email says the shop handles payment questions directly.
 
 Therefore, the POS architecture must treat payment capture/integration as a separate product capability from the existing Silentra subscription billing integration. It must not reuse Silentra's platform subscription Stripe customer or Checkout session as the barbershop merchant account. An integration decision must explicitly cover merchant onboarding/connected-account ownership, supported Portuguese payment methods, capture/refund webhooks, idempotency, settlement timing, fee reporting, provider outage recovery and reconciliation. The POS must continue to support accurately recorded external/manual tenders as a distinct state until a merchant payment provider is integrated; a method label alone must never imply provider-confirmed settlement.
+
+
+### Marketplace retry safety and order idempotency (2026-12-06)
+
+The public Marketplace checkout is also missing idempotent order creation:
+
+- `POST /api/marketplace/orders` validates the customer/cart, applies a public rate limit (5 attempts per 300 seconds per shop/email), then invokes `create_marketplace_order_atomic`.
+- The live RPC signature has no idempotency/request key parameter. Its database ACL is correctly restricted to postgres/service_role, but the operation itself has no replay key or request hash.
+- `marketplace_orders` has only the primary key plus lifecycle/shop indexes and a unique tracking-token hash. No tenant-scoped unique checkout key exists.
+- The RPC decrements shared inventory and inserts order/item records atomically. The subsequent API response and tracking/email steps occur after that committed database operation.
+- Therefore, if the client loses the HTTP response after the RPC commits and retries the same cart, the rate limit may allow the retry and a second Marketplace order can be created, with stock decremented again. Rate limiting reduces abuse but is not idempotency.
+
+Apply the same replay-safe pattern required by POS: client-generated stable request key scoped to tenant/checkout, normalized request hash, database uniqueness and a stored response/order reference. Reusing the same key/body returns the original order; reusing the key with a different body returns conflict. Ensure inventory is reserved exactly once. Email/tracking post-commit failures must not cause clients to submit a second order; expose the original order/tracking state on safe retry.
+
+This requirement is shared by POS checkout and public Marketplace order creation, even though their payment/fulfilment states remain distinct.
