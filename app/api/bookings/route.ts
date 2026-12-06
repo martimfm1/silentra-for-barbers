@@ -220,7 +220,7 @@ async function POST__unobserved(request: Request) {
       ? shop.barbershops[0]
       : shop.barbershops;
 
-    const { data: activeLocations, error: locationsError } = await admin
+    const { data: activeLocations, error: locationsError } = await (admin as any)
       .from('locations')
       .select('id,name,address,phone,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,minimum_booking_notice_minutes,auto_confirm_bookings,auto_confirm_manual_bookings,mbway_enabled,mbway_phone,is_default,public_visibility,booking_enabled,active')
       .eq('parent_barbershop_id', barbershopId)
@@ -287,7 +287,7 @@ async function POST__unobserved(request: Request) {
       );
 
     if (bookingLocation) {
-      const { data: serviceAssignment, error: serviceAssignmentError } = await admin
+      const { data: serviceAssignment, error: serviceAssignmentError } = await (admin as any)
         .from('location_services')
         .select('id')
         .eq('barbershop_id', barbershopId)
@@ -302,7 +302,7 @@ async function POST__unobserved(request: Request) {
         );
       }
       if (normalizedProfessionalId) {
-        const { data: professionalAssignment, error: professionalAssignmentError } = await admin
+        const { data: professionalAssignment, error: professionalAssignmentError } = await (admin as any)
           .from('professional_locations')
           .select('id')
           .eq('barbershop_id', barbershopId)
