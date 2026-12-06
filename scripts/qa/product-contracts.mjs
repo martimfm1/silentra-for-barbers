@@ -724,6 +724,7 @@ const checks = [
         'id="marketplace-tracking-token-bootstrap"',
       );
       const whopPixel = source.indexOf('id="whop-pixel"');
+      const consentedAnalytics = source.indexOf('<ConsentedAnalytics');
       return (
         source.includes('TRACKING_TOKEN_BOOTSTRAP_SCRIPT') &&
         source.includes('__SILENTRA_REVIEW_TOKEN__') &&
@@ -732,9 +733,21 @@ const checks = [
         source.includes('window.history.replaceState') &&
         bootstrap >= 0 &&
         whopPixel > bootstrap &&
-        source.includes('GoogleTagManager gtmId={GOOGLE_TAG_MANAGER_ID}')
+        consentedAnalytics > whopPixel &&
+        source.includes('enableGoogleTagManager={allowAnalytics && allowMarketing}')
       );
     },
+  },
+  {
+    name: 'Third-party analytics SDKs are deferred behind consent',
+    file: 'components/marketing/consented-analytics.tsx',
+    test: (source) =>
+      source.includes("import('@next/third-parties/google')") &&
+      source.includes("import('@vercel/analytics/next')") &&
+      source.includes("import('@vercel/speed-insights/next')") &&
+      source.includes('enableGoogleTagManager ?') &&
+      source.includes('enableVercelTelemetry ?') &&
+      source.includes('gtmId={GOOGLE_TAG_MANAGER_ID}'),
   },
   {
     name: 'Private order tracking page overrides public page headers',
