@@ -394,3 +394,53 @@ Repository search on the current default branch found these additional write sur
 - Existing direct-write behavior should either be moved behind a small set of explicit server commands or remain supported by RLS plus database-enforced tenant/location constraints. A hybrid must have one authoritative capacity rule in SQL.
 - Before narrowing any query to a location, decide the visibility rules for organization-wide owners/admins, assigned location managers, professionals assigned to multiple locations, receptionists and customer support.
 - Appointment cancellation/completion does not free or move the appointment to another location; retain its original location as historical attribution for reports, commissions, CRM and audit history.
+
+
+## Approved public identity model and existing Enterprise foundation audit (2026-12-06)
+
+### Decision approved
+
+The public identity model is now approved:
+
+- One public brand/profile and one organization-level website/SEO identity per barbershop organization.
+- Each physical location has its own public booking context and location-specific page under the organization identity, for example `/barbershops/{organizationSlug}/{locationSlug}`.
+- Customers can choose a location before choosing services, professionals and an available time. A direct location URL preselects that location.
+- The organization's external website can embed the same location-aware booking engine; the embed must not create a second booking implementation.
+- Existing single-location URLs remain valid and resolve to the default location server-side. Existing SEO canonicals and redirects must be preserved during rollout.
+
+### Existing location foundation — confirmed limitations
+
+The current `locations` table is a partial Enterprise foundation, not yet a booking/location domain model:
+
+- Columns currently include parent barbershop, name, slug, phone, address, opening/closing time, active and timestamps. There is no IANA timezone, public visibility, location-specific booking policy, full weekly schedule, SEO metadata, or location-specific media/branding contract.
+- `location_members` supports a user and role per location, but `services/modules/authorization.ts` and `services/modules/tenant-authorization.ts` resolve tenant-level context. The inspected module authorization does not load or enforce the user's `location_members` assignments.
+- RLS policies in `20260809000101_harden_pro_enterprise_rls_after_modules.sql` allow authenticated tenant members to read all locations and all location memberships in the tenant. That is tenant isolation, not location isolation.
+- The two location management APIs (`/api/enterprise/locations` and `/api/barbershops/[barbershopId]/locations`) duplicate creation/listing. The latter also supports update/delete. Both count locations before insert without a transaction/lock, so plan limits can race. Their validation and accepted fields differ.
+- Deleting a location cascades to `location_members` and `inventory_products`; POS transactions set their location to null. This destructive behavior must be reconsidered before location deletion is exposed as a normal operation, especially once appointments, service assignments and historical reports reference locations.
+- `shops` is the canonical public organization profile resolved by `lib/barbershops/public-profile.ts`; the current public API and `/barbershops/[slug]` page load services and opening hours at organization level. The public profile resolver uses one shop per barbershop. This fits the approved model, but public page data loading must become location-aware without duplicating the organization identity.
+- Existing Enterprise landing pages (`barbershop_landing_pages`) represent an organization website hosted by Silentra; they are not a booking embed registry and do not provide external-site origin authorization.
+
+### Existing location-aware modules and integrity gaps
+
+- POS transactions and inventory products already have nullable `location_id`. The POS RPC validates that a supplied location belongs to the organization, but the inspected function does not verify that a referenced appointment belongs to that same location or that a location-scoped product is sold from its assigned location.
+- Inventory GET currently returns products for the whole organization even though products can have a location. The write API checks that a supplied location belongs to the organization.
+- Commissions, appointments, services, schedule blocks, professionals and public reviews remain organization-scoped in the inspected base model. There is no `professional_locations` or `location_services` relation in the searched code.
+- Location assignment must be consistent across POS, inventory movements, commissions, appointments, reports and customer history. A transaction tied to an appointment should inherit or validate that appointment's location rather than accepting an unrelated client-supplied location.
+
+### Architecture constraints now considered fixed
+
+1. Organization-level identity remains canonical: one `shops` profile, one slug namespace and one SEO brand identity per organization.
+2. Location pages are subordinate booking contexts, not independent shops or separate tenants.
+3. Location-specific service availability/pricing, professionals, schedules, buffers, timezone, booking policies and visibility are explicit domain relationships, not duplicated organization records.
+4. Location membership becomes an authorization input. Tenant role and module permission remain necessary but are not sufficient for location-scoped operations.
+5. Owner/admin organization-wide access is distinct from manager/staff access limited to assigned locations. A professional assigned to multiple locations can see only the locations assigned to them, while capacity checks remain global for that human professional.
+6. Location creation and plan quota enforcement must be serialized in the database; a count-then-insert API check is not sufficient.
+7. Location deletion should be soft-deactivation/archival once it has historical operational records. Historical appointments, POS transactions, commissions and reports must retain their location attribution.
+8. The external embed uses an organization+location public identifier and an explicit allowlist of website origins; it must not expose tenant identifiers or private records as authorization credentials.
+
+### Next audit scope
+
+- Finish the table-by-table matrix for `locations`, `location_members`, `shops`, `barbershops`, `services`, `professionals`, `appointments`, `schedule_blocks`, `pos_transactions`, `inventory_products`, `inventory_movements`, `commissions`, reviews and all relevant RLS policies.
+- Trace all public profile, sitemap, metadata, canonical, directory, booking-data and availability readers before defining route compatibility.
+- Verify every location-aware POS/inventory writer and ensure transaction, product and appointment location consistency.
+- Inspect the live Supabase migration state and production schema before claiming the repository snapshot matches production. No live schema or production data has been changed as part of this audit.
