@@ -705,6 +705,95 @@ async function main() {
     assert.equal((listed.invites || []).length, 0, 'Used link and QR invites should no longer be listed as active.');
     report('Synthetic staff accepted link and QR invitations across two isolated tenants; membership survived refresh.');
 
+    // Exercise the real authenticated PostgREST role, not the service-role
+    // fixture client: normal manual booking INSERT must work, while payment
+    // data, direct UPDATE and hard DELETE must be rejected.
+    const staffDb = createClient(supabaseUrl, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const staffLogin = await staffDb.auth.signInWithPassword({
+      email: staffLink.email,
+      password: staffLink.password,
+    });
+    assert.ifError(staffLogin.error);
+    assert.ok(staffLogin.data.session?.access_token, 'Synthetic staff must obtain an authenticated JWT.');
+
+    const directInsertDay = nextWorkingDate();
+    const [insertYear, insertMonth, insertDate] = directInsertDay.split('-').map(Number);
+    const safeManualDate = new Date(Date.UTC(insertYear, insertMonth - 1, insertDate + 7, 11, 0, 0));
+    const manualAppointmentPayload = {
+      barbershop_id: shopA.id,
+      date_hour: safeManualDate.toISOString(),
+      status: 'pending',
+      client_id: null,
+      service_id: shopA.serviceId,
+      professional_id: shopA.professionalId,
+      manual_name: 'E2E Manual Booking ' + runId,
+      manual_phone: '912345678',
+      manual_birth_date: null,
+      manual_email: 'manual-booking-' + runId + '@e2e.invalid',
+    };
+
+    const forgedPaymentInsert = await staffDb
+      .from('appointments')
+      .insert({
+        ...manualAppointmentPayload,
+        payment_method: 'mbway',
+        payment_status: 'confirmed',
+        payment_amount: 25,
+        payment_reviewed_at: new Date().toISOString(),
+      })
+      .select('id')
+      .maybeSingle();
+    assert.ok(forgedPaymentInsert.error, 'Authenticated direct INSERT must reject payment fields.');
+    assert.equal(forgedPaymentInsert.error.code, '42501');
+    assert.match(
+      forgedPaymentInsert.error.message,
+      /APPOINTMENT_PAYMENT_FIELDS_SERVER_ONLY/,
+      'Authenticated direct INSERT must fail at the payment-field guard.',
+    );
+
+    const manualInsert = await staffDb
+      .from('appointments')
+      .insert(manualAppointmentPayload)
+      .select('id,status')
+      .single();
+    assert.ifError(manualInsert.error);
+    assert.ok(manualInsert.data?.id, 'Authorized manual booking INSERT must remain available.');
+
+    const directUpdate = await staffDb
+      .from('appointments')
+      .update({ payment_status: 'confirmed', payment_method: 'mbway', payment_amount: 25 })
+      .eq('id', manualInsert.data.id)
+      .select('id')
+      .maybeSingle();
+    assert.ok(directUpdate.error, 'Authenticated direct UPDATE must be denied.');
+    assert.equal(directUpdate.error.code, '42501');
+
+    const directDelete = await staffDb
+      .from('appointments')
+      .delete()
+      .eq('id', manualInsert.data.id)
+      .select('id')
+      .maybeSingle();
+    assert.ok(directDelete.error, 'Authenticated direct DELETE must be denied.');
+    assert.equal(directDelete.error.code, '42501');
+
+    const { data: preservedManualBooking, error: preservedManualBookingError } = await admin
+      .from('appointments')
+      .select('id,status,payment_method,payment_status,payment_amount')
+      .eq('id', manualInsert.data.id)
+      .eq('barbershop_id', shopA.id)
+      .maybeSingle();
+    assert.ifError(preservedManualBookingError);
+    assert.ok(preservedManualBooking, 'Denied direct mutations must preserve the manual appointment.');
+    assert.equal(preservedManualBooking.payment_method, null);
+    assert.equal(preservedManualBooking.payment_status, null);
+    assert.equal(preservedManualBooking.payment_amount, null);
+    report('Authenticated PostgREST allows manual booking INSERT but rejects payment-field INSERT, direct UPDATE and hard DELETE.');
+
+    await staffDb.auth.signOut();
+
     // Public-page layout must be measured without an authenticated session.
     // Reusing the owner dashboard tab can trigger auth refresh/redirects while
     // changing viewport sizes, destroying the browser execution context.
