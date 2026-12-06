@@ -37,6 +37,7 @@ const [
   landingPage,
   clientInstrumentation,
   pricingCta,
+  clientShell,
 ] = await Promise.all([
   read('next.config.ts'),
   read('app/layout.tsx'),
@@ -70,6 +71,7 @@ const [
   read('app/page.tsx'),
   read('instrumentation-client.ts'),
   read('components/hero/pricing-cta.tsx'),
+  read('components/client-shell.tsx'),
 ]);
 
 assert.match(
@@ -94,6 +96,10 @@ assert.doesNotMatch(
 );
 assert.ok(!homepage.startsWith("'use client';"), 'The public homepage content should remain a Server Component.');
 assert.ok(!pricingSection.startsWith("'use client';"), 'The public pricing cards should remain server-rendered.');
+assert.ok(clientShell.includes("import('@/components/providers/query-provider')"), 'React Query must be loaded on routes that need it, not in the marketing entry bundle.');
+assert.ok(clientShell.includes("import('@/lib/observability/posthog')"), 'PostHog identity must be loaded dynamically after analytics consent.');
+assert.ok(!clientShell.includes("from '@/lib/observability/posthog'"), 'The client shell must not statically import the PostHog SDK.');
+
 assert.ok(!pricingSection.includes("useLanguage") && !pricingSection.includes("createClient"), 'The static pricing section must not ship auth and locale context logic to the browser.');
 assert.ok(pricingSection.includes("<PricingCta"), 'Pricing actions must remain available through the isolated client island.');
 assert.ok(pricingCta.startsWith("'use client';") && pricingCta.includes("createClient()"), 'Only the plan actions should hydrate the authenticated billing context.');
