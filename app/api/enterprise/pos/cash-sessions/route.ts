@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { UUID_PATTERN } from '@/lib/validation';
 import {
+  canAccessHistoricalLocation,
   canAccessLocation,
   resolveLocationAccessScope,
 } from '@/services/modules/location-authorization';
@@ -48,7 +49,7 @@ async function GET__unobserved(request: Request) {
     if (locationId === undefined) {
       return json({ error: 'Location identifier is invalid' }, 400);
     }
-    if (!canAccessLocation(scope, locationId)) {
+    if (!canAccessHistoricalLocation(scope, locationId)) {
       return json({ error: 'You do not have access to this location' }, 403);
     }
 
@@ -198,7 +199,7 @@ async function POST__unobserved(request: Request) {
         .eq('id', cashSessionId)
         .maybeSingle();
       if (sessionError) throw sessionError;
-      if (!session || !canAccessLocation(scope, session.location_id)) {
+      if (!session || !canAccessHistoricalLocation(scope, session.location_id)) {
         return json({ error: 'You do not have access to this cash session' }, 403);
       }
 
@@ -251,7 +252,7 @@ async function POST__unobserved(request: Request) {
         .eq('id', cashSessionId)
         .maybeSingle();
       if (sessionError) throw sessionError;
-      if (!session || !canAccessLocation(scope, session.location_id)) {
+      if (!session || !canAccessHistoricalLocation(scope, session.location_id)) {
         return json({ error: 'You do not have access to this cash session' }, 403);
       }
 
