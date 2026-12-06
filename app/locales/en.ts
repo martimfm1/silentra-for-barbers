@@ -819,7 +819,7 @@ export const en = {
     noDescription:
       'The barbershop has not added a description for this product yet.',
     stockAvailable: 'Availability',
-    inStock: 'Available',
+    inStockBadge: 'Available',
     availabilityMessage: 'Available to order. Stock is confirmed at checkout.',
     unitsAvailable: '{count} unit(s) available',
     soldOutTemporarily: 'Temporarily out of stock',
@@ -899,6 +899,8 @@ export const en = {
       'Your cart contains products from another barbershop. To order from this barbershop, your current cart will be replaced. Continue?',
     productUnavailableForCart:
       'This product is no longer available to add to your cart.',
+    stockChangedAtCheckout:
+      'Available stock changed. Refresh your cart and try again.',
     orderEmailFailed:
       'We could not send the confirmation email, but your order was recorded.',
     receiptSent: 'We sent the receipt to your email.',
