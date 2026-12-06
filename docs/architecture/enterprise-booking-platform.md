@@ -528,3 +528,41 @@ A second read-only catalog query inspected policy mode (PERMISSIVE vs RESTRICTIV
 6. RLS tests must cover: same tenant/different location; same tenant/unassigned manager; multi-location professional; owner/admin; cross-tenant IDs; public anonymous booking reads; and service-role RPC access.
 
 These findings are an architectural gap, not evidence that the current tenant-level RLS permits cross-tenant reads. The missing boundary is within a tenant between physical locations.
+
+
+## Secondary booking domains — waitlist, walk-ins, reports and event queues (2026-12-06)
+
+Live production metadata confirms that location attribution is absent from the secondary systems surrounding appointments:
+
+| Domain | Current live columns | Enterprise requirement |
+|---|---|---|
+| `booking_waitlist` | tenant, shop, service, optional professional, preferred date/time, customer contact, linked appointment | Add location context; a vacancy in one location must never be offered as a vacancy in another. |
+| `booking_waitlist_vacancies` | appointment, tenant, shop, service, professional, slot date/time, duration, delivery state | Derive and persist location from the source appointment; match waitlist entries by location. |
+| `walk_in_queue` | tenant, shop, service, optional professional/appointment, customer contact and queue state | Add location; QR/check-in tokens and wait estimates must resolve to one location, not the whole organization. |
+| `appointment_reminder_outbox` | appointment, tenant, scheduled time, status and attempts | Keep location on the appointment and resolve local time/locale through that location when dispatching. |
+| `booking_automation_outbox` | appointment, tenant, client, event and status | Resolve location from the appointment; automations may have organization or location scope. |
+| `barbershop_period_reports` | tenant, period, immutable JSON snapshot | Add optional location dimension or explicitly distinguish organization-wide reports from location reports. |
+| `commissions` | tenant, professional, appointment, amounts and status | Derive location from appointment; preserve historical attribution if professional changes location later. |
+| `inventory_movements` | product, tenant, quantity, reason, reference and actor | Derive location from product/transaction and retain immutable stock movement history. |
+| `client_notes` / `client_plans` / loyalty | tenant and client; plans may reference services | Decide whether customer profile/notes/loyalty remain organization-wide (recommended) while appointment and financial history can be filtered by location. |
+
+### Behavioural rules
+
+- The customer record remains organization-wide: one customer identity and booking history across all locations. Staff visibility of customer data is nevertheless location-scoped according to assigned permissions.
+- A waitlist entry belongs to one location. If a customer is willing to visit multiple locations, represent that as explicit multiple preferences/entries, not implicit cross-location matching.
+- Waitlist vacancy generation must copy `appointments.location_id`; slot matching must include it, and notification links must reopen the same location booking context.
+- Walk-in QR codes and queue operations must identify a location. The existing tenant-level QR token and global wait-time adjustment are insufficient for multi-location operations.
+- Appointment reminders and automations derive timezone, location name, address and local booking URL from the appointment's immutable location attribution.
+- Periodic reports should support both organization-level consolidated summaries and per-location breakdowns without duplicating or double-counting appointments.
+- Commissions should snapshot the relevant location when generated or derive it from the immutable appointment location; moving a professional later must not rewrite historical attribution.
+- Inventory movements and POS sales must preserve the location where stock was held/sold. Transfers between locations should be explicit stock-transfer movements rather than silently changing a product's location.
+
+### Expanded reader/writer audit checklist
+
+- [ ] Waitlist create/list/decline/offer/claim/expiry routes and SQL claim function.
+- [ ] Walk-in QR issuance/rotation, public check-in, staff queue transitions and wait estimate calculation.
+- [ ] Reminder and automation outbox creation, retries, cron workers and notification templates.
+- [ ] Periodic report generation, snapshots, completion state and location-level aggregation.
+- [ ] Commissions, inventory movements, POS sales/refunds and completed appointment product sales.
+- [ ] Customer portal, loyalty, CRM notes/plans, review links and calendar feeds.
+- [ ] Realtime invalidation and dashboard notifications: recipient visibility by location.
