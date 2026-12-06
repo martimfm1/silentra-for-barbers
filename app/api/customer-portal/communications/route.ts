@@ -254,7 +254,8 @@ async function PUT__unobserved(request: Request) {
       .select('id')
       .eq('barbershop_id', barbershopId)
       .eq('client_id', profile.id)
-      .not('sms_phone', 'is', null);
+      .not('sms_phone', 'is', null)
+      .not('sms_consent_at', 'is', null);
     if (smsRowsError) return jsonError('Não foi possível consultar a preferência de SMS.', 503);
 
     if (existingSmsRows?.length) {
