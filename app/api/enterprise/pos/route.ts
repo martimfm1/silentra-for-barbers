@@ -96,6 +96,8 @@ async function POST__unobserved(request: Request) {
       normalized.some(
         (item) =>
           !item.description ||
+          (item.productId !== null && !UUID_PATTERN.test(item.productId)) ||
+          (item.serviceId !== null && !UUID_PATTERN.test(item.serviceId)) ||
           !Number.isFinite(item.quantity) ||
           item.quantity <= 0 ||
           !Number.isFinite(item.unitPrice) ||
