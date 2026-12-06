@@ -85,6 +85,10 @@ assert.match(layout, /GOOGLE_TAG_MANAGER_ID = 'GTM-TKB9KQQN'/);
 assert.match(layout, /id="google-consent-mode-bootstrap"/);
 assert.match(layout, /gtag\('consent', 'default'/);
 assert.match(layout, /gtag\('js', new Date\(\)\)/);
+assert.match(layout, /functionality_storage: 'granted'/);
+assert.match(layout, /security_storage: 'granted'/);
+assert.match(layout, /personalization_storage: '\\$\{allowMarketing/);
+assert.match(helperFile.result.content, /ad_user_data: marketingConsent/);
 assert.match(
   layout,
   /allowAnalytics && allowMarketing \?\s*\(\s*<GoogleTagManager gtmId=\{GOOGLE_TAG_MANAGER_ID\}/,
