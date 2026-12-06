@@ -1,5 +1,9 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
+import {
+  canAccessLocation,
+  resolveLocationAccessScope,
+} from '@/services/modules/location-authorization';
 import { readJsonObject } from '@/lib/security/request-validation';
 import {
   moduleErrorResponse,
@@ -17,9 +21,16 @@ type RouteContext = {
 
 async function POST__unobserved(request: Request, context: RouteContext) {
   try {
-    const { admin, barbershopId, userId } = await requireModuleContext(
+    const { admin, barbershopId, userId, role } = await requireModuleContext(
       'pos',
       'pos',
+      request,
+    );
+    const scope = await resolveLocationAccessScope(
+      admin,
+      barbershopId,
+      userId,
+      role,
     );
     const { transactionId } = await context.params;
 
@@ -53,6 +64,20 @@ async function POST__unobserved(request: Request, context: RouteContext) {
       return NextResponse.json(
         { error: 'Invalid reversal mode' },
         { status: 400 },
+      );
+    }
+
+    const { data: transaction, error: transactionError } = await admin
+      .from('pos_transactions')
+      .select('location_id')
+      .eq('id', transactionId)
+      .eq('barbershop_id', barbershopId)
+      .maybeSingle();
+    if (transactionError) throw transactionError;
+    if (!transaction || !canAccessLocation(scope, transaction.location_id)) {
+      return NextResponse.json(
+        { error: 'You do not have access to this transaction' },
+        { status: 403 },
       );
     }
 
