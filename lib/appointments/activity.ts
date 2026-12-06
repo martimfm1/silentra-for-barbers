@@ -61,7 +61,8 @@ export type AppointmentNotificationStatus =
   | 'no_recipient'
   | 'not_configured'
   | 'no_subscriptions'
-  | 'deferred';
+  | 'deferred'
+  | 'unknown';
 export type AppointmentNotificationType =
   | 'booking_request'
   | 'booking_confirmation'
