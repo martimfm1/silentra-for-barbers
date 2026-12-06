@@ -80,5 +80,15 @@ assert.match(navbar, /aria-label="Silentra for Barbers — início"/,
   'The product home link must not duplicate the institutional-site link name.');
 assert.match(styles, /prefers-reduced-motion: reduce/,
   'The CSS-only marketing entrance animation must respect reduced-motion preferences.');
+assert.doesNotMatch(languageContext, /from ['"]@\/app\/locales\//,
+  'Locale dictionaries must not be statically imported by the client provider.');
+assert.doesNotMatch(languageContext, /from ['"]@\/lib\/supabase\/client['"]/,
+  'Supabase must not be statically imported by the global language provider.');
+assert.match(languageContext, /await import\(['"]@\/lib\/supabase\/client['"]\)/,
+  'Supabase locale detection must stay in a deferred workspace-only chunk.');
+assert.match(layout, /getTranslationCatalog\(\)/,
+  'The translation catalogue must be assembled in the server layout.');
+assert.match(layout, /initialTranslations=\{initialTranslations\}/,
+  'The server-rendered locale catalogue must be passed to the language provider.');
 
 console.log('[LIGHTHOUSE_HARDENING_QA] server rendering, deferred observability, SVG, contrast and CSP contracts passed');
