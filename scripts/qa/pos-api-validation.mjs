@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const route = readFileSync('app/api/enterprise/pos/route.ts', 'utf8');
+
+assert.match(route, /readJsonObject\(request/);
+assert.match(route, /maxBytes: 64 \* 1024/);
+assert.match(route, /allowedKeys:/);
+assert.match(route, /body\.items\.length > 100/);
+assert.match(route, /UUID_PATTERN\.test/);
+assert.match(route, /description\.length > 200/);
+assert.match(route, /quantity > 100_000/);
+assert.match(route, /unitPrice > 1_000_000_000/);
+assert.doesNotMatch(route, /request\.json\(\)/);
+assert.doesNotMatch(route, /body\.items\.slice\(/);
+
+console.log('POS sale API QA passed: bounded JSON, strict fields, UUIDs and item limits.');
