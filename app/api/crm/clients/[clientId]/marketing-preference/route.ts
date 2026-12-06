@@ -2,6 +2,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { UUID_PATTERN } from '@/lib/validation';
 import { normalizeSmsPhone } from '@/lib/marketing/sms-consent';
+import type { createAdminClient } from '@/lib/supabase/admin';
 import { NextResponse } from 'next/server';
 import {
   moduleErrorResponse,
@@ -14,7 +15,7 @@ type Params = { params: Promise<{ clientId: string }> };
 type ClientContact = { id: string; email: string | null; num_phone: string | null };
 
 async function getPreference(
-  admin: Awaited<ReturnType<typeof requireModuleContext>>['admin'],
+  admin: ReturnType<typeof createAdminClient>,
   barbershopId: string,
   client: ClientContact,
 ) {
