@@ -1747,3 +1747,41 @@ A live schema and repository-wide audit-log scan confirms that Silentra has a se
 Use a dedicated append-only operational/financial event model (or a strictly constrained append-only subtype) with tenant + location, entity/source type + ID, action/event type, actor, reason, request/idempotency key, timestamp, currency and immutable event snapshots. Financial mutations, inventory movement, refund approval, cash movement and commission adjustments must be transactionally linked to their event evidence. Do not log card numbers, CVV, secrets or unnecessary customer PII. Keep audit_logs server-only and avoid putting fiscal/accounting records solely in its free-form JSONB metadata.
 
 A normal catalogue/location archive must preserve historic audit and financial references. Any tenant-level erasure must be an explicit, legally reviewed retention process with export/retention handling, not a side effect of deactivating a business or branch.
+
+
+### Appointment completion, cancellation and confirmed deposit reconciliation (2026-12-06)
+
+A live aggregate of appointment payment fields plus a review of booking, completion, cancellation, confirmation and reschedule routes confirms the current booking lifecycle is not a settlement ledger.
+
+#### Current live payment-field distribution
+
+There are 188 appointments in production. Grouped by appointment status/payment fields:
+- 65 completed, 61 cancelled and 48 scheduled rows have both payment_method/payment_status unset.
+- 4 completed rows have payment_method=mbway but no payment_status/payment_amount.
+- 3 completed rows have payment_method=cash but no payment_status/payment_amount.
+- 3 completed rows have payment_method=mbway, payment_status=confirmed and a total payment_amount of €53.
+- 2 cancelled rows have payment_method=mbway, payment_status=confirmed and a total payment_amount of €26.
+- 1 cancelled MB WAY row is expired (€13); 1 cancelled MB WAY row is rejected (€13).
+- Only 7/188 appointments have payment_amount populated; five are confirmed, one expired and one rejected. None of the 5 confirmed rows is missing a payment method or amount.
+
+This is an operational data snapshot, not proof of PSP settlement: the MB WAY review is manual confirmation of a customer's transfer evidence, not a provider webhook. The cash/MB WAY labels on completed appointments are also not provider settlement events.
+
+#### Route behaviour confirmed
+
+- Public booking with required MB WAY prepayment stores payment_method=mbway, payment_status=awaiting_review, payment_amount and a 15-minute expiry. The amount can be full, percentage or fixed.
+- Staff confirmation turns a pending appointment into scheduled and changes awaiting_review to confirmed, recording payment_reviewed_at. It does not create a payment/tender row or provider reference.
+- Staff cancellation marks an awaiting_review prepayment as rejected and stores a cancellation reason. However, when payment_status is already confirmed, the cancellation route updates appointment status to cancelled but leaves payment_status=confirmed and payment_amount unchanged. It does not create a refund, credit or retained-deposit record, nor does it call a payment provider.
+- Confirmation expiry changes awaiting_review to expired. The appointment may then be cancelled. There is no general captured/settled/refunded monetary state machine.
+- Appointment completion stores status=completed and a manually selected payment_method. It does not require the server to record an amount collected or remaining balance, nor does it link a tender/deposit to a payment allocation. The completion endpoint has no generic split-tender settlement contract.
+- Rescheduling blocks service changes while a prepayment is awaiting_review or confirmed, which protects one important price/deposit mismatch. Moving the same service/time within existing rules remains possible; any future reschedule/branch move must retain the payment/deposit obligation against the same economic booking and explicitly handle changed price or provider settlement.
+
+#### Implications and required target model
+
+1. Appointment status (scheduled/completed/cancelled) and financial status (unpaid/partially paid/paid/refund pending/partially refunded/refunded/credited/write-off) must be separate state dimensions.
+2. Store every deposit, balance payment, cash/card/MB WAY tender and refund in a payment ledger linked to the appointment's economic obligation and location. A manual MB WAY confirmation must have method=manual_external_transfer, evidence reference/actor/review timestamp, amount and idempotent settlement event; it must not be presented as processor-confirmed.
+3. At POS checkout, compute the outstanding balance from the booking obligation less successful tender allocations. Reject duplicate/overcollection. A deposit of €X followed by a balance tender of €Y should settle exactly the due amount (subject to explicitly authorized rounding/write-off), with one economic service revenue event.
+4. Cancellation with a confirmed deposit must require an explicit policy outcome: refund due, retain as cancellation fee, convert to customer credit, or mark manual review. Store the reason, actor, amount, liability and eventual refund/credit settlement. Do not silently leave a cancelled booking with an undifferentiated confirmed amount.
+5. The booking state transition must not erase a financial record. The POS and customer portal should show the outstanding/refund/credit state consistently.
+6. Existing historic appointments without payment_method/payment_status are legacy completion/payment facts only; do not infer payment amount/method or mark them paid solely from completed. Reconcile from source records where available and preserve unknown/unverified status when evidence is unavailable.
+
+The target accounting projection must keep booking completion, payment capture, deposit liability, earned revenue, cancellation fee, refund and customer credit as distinct events.
