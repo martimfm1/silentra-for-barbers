@@ -1162,3 +1162,60 @@ Before advertising fiscal invoicing, obtain Portugal-specific accounting/legal v
 - [ ] Produce the final schema/API/state-machine specification and migration/backfill plan; validate it on a disposable database before any production change.
 
 **No POS implementation, schema change, production mutation, merge or deployment was performed.**
+
+
+### Cross-channel stock, marketplace and appointment settlement trace (2026-12-06)
+
+This follow-up extends the POS audit across every confirmed stock writer, the marketplace order lifecycle, appointment completion/prepayment and financial reporting. It remains a read-only audit.
+
+#### Inventory and marketplace
+
+- The product management POST/PATCH endpoints write `inventory_products.stock_quantity` directly from the form payload. New products can therefore begin with an on-hand quantity without an opening ledger movement, and later edits can overwrite stock without an adjustment movement, actor/reason record or atomic coordination with a concurrent sale.
+- The Enterprise inventory create endpoint also accepts an initial stock quantity and inserts it directly into `inventory_products`. This must become an explicit opening balance / receipt / adjustment event rather than an untracked scalar write.
+- Confirmed stock-changing database paths are: POS sale RPC (decrement + `sale` movement), POS full reversal RPC (increment + `return` movement), marketplace order creation RPC (decrement + `sale` movement), and marketplace cancellation RPC (increment + `return` movement). The online marketplace and physical POS reuse the same product stock value. POS/marketplace stock writes are row-locked and transactional; catalogue stock edits bypass that ledger boundary.
+- Marketplace order creation reserves/decrements stock immediately when an order is submitted, not when a recorded payment is captured. Its schema has no payment method, payment status, amount-captured, settlement timestamp or provider payment reference. The order email explicitly describes itself as an order receipt, not an invoice. Order statuses (pending → confirmed/preparing/ready/shipped/delivered/completed) represent fulfilment progress, not proof of settlement.
+- Marketplace cancellation is a separate atomic operation: it restores all ordered item quantities and writes `return` movements for cancellable orders; completed orders cannot be cancelled. Preserve the existing status-event history and idempotent same-status handling, but connect cancellation/restock to explicit stock disposition and payment/refund records in the future.
+- The live marketplace schema confirms there are no financial-payment columns. The current two production marketplace orders are both `completed`; that status cannot be interpreted as paid because settlement is not represented in the table.
+
+#### Appointment completion, sold products and prepayments
+
+- Normal appointment completion updates the appointment itself with `status = completed`, one `payment_method` and an aggregate `value_products` / `description_products`. It does not create POS payment/tender records or stock movements. The API accepts only one payment method (`cash`, `mbway`, `card`).
+- The completed-appointment product editor stores `products_sold` snapshots and the aggregate `value_products`, but it does not reference `inventory_products`, decrement stock or create `inventory_movements`. Products can therefore appear as sold revenue without a corresponding inventory issue. This path must be consolidated into the same stock and payment ledger as the POS, while keeping legacy appointment snapshots readable.
+- The historical completed-appointment API inserts `status = completed`, `payment_method` and `value_products`, but does not insert `service_price`. Analytics prefers `appointments.service_price` and falls back to the current `services.price`; for these historical rows, a later catalogue price change can therefore alter the revenue attributed to an older visit. The redesign must preserve the historic sale price at the time of service.
+- MB WAY prepayments are manual review holds, not an integrated payment-provider ledger. Booking creation saves `payment_status = awaiting_review`, the configured amount in `payment_amount` and a short expiry; staff confirmation changes the payment status to `confirmed` after review. The schema stores no transaction/tender record for that receipt. The configured amount may be a partial percentage/fixed deposit, while later appointment completion stores only one method and not the amount of the remaining balance. Split settlement (deposit + remaining cash/card/MB WAY) cannot currently be reconciled.
+- The POS API/RPC accepts `appointmentId`, but the current checkout UI does not send it. Even when supplied through the API, the current contract does not establish how much of the appointment has already been paid, validate outstanding balance, prevent duplicate collection, or create a settlement allocation. Linking a POS sale to an appointment must not automatically create a second service revenue event.
+
+#### Commission and reporting findings
+
+- Appointment commission generation is a read-before-insert flow. It checks for an existing row by `barbershop_id + appointment_id`, then inserts; the live index scan found no unique constraint/index for that pair, so concurrent requests can race and create duplicates.
+- The appointment commission base is recalculated from the current `services.price + appointments.value_products`, rather than the captured `appointments.service_price`. The table snapshots `gross_amount` and `commission_percentage` once inserted and derives `commission_amount`, but contains no `location_id`, POS transaction/payment ID or generic source-event key. Manual commission creation accepts a client-supplied gross amount, with the professional's current rate applied. The future model requires explicit permissions/reason for manual overrides, source-event idempotency, and immutable snapshots of the relevant price/rate/location.
+- `/api/analytics` includes completed appointment service/product value, and for Enterprise adds completed POS transaction totals. POS service items can represent the same economic service already counted on the completed appointment. The current UI does not link checkout to the appointment, so the system has no reliable settlement relationship to prevent the same haircut/service being counted in both sources. Its appointment aggregates are organization-wide, without location attribution, while POS has `location_id`; per-location combined revenue is consequently incomplete.
+- The analytics Enterprise POS query is capped at 5,000 rows. The periodic-report POS loader uses a 10,000-row limit without pagination. High-volume periods can be truncated unless reports use a bounded cursor/paged or database aggregate query.
+- Periodic reports add completed appointment service + appointment products + completed POS totals, but `averageTicket` divides only appointment service/product revenue by completed appointment count and ignores POS sales. The numerator and population therefore do not describe the same revenue scope.
+- The HTML appointment export adds service + product value for every appointment row regardless of status, while only separately counting completed/cancelled rows. Its “revenue” summary can include scheduled and cancelled appointments. The HTML POS export sums every POS transaction total and discount regardless of status, so refunded/void rows can inflate its financial summary. The Excel POS export also includes every status in its rows, without a reconciled net-revenue summary. These must all consume the same canonical filtered accounting query.
+- Existing marketplace order value is not part of the current analytics/periodic-report revenue source. Because Marketplace has no payment ledger, its completed fulfilment status cannot safely be added as revenue until an actual payment/settlement state is introduced.
+
+#### Additional production snapshot (read-only, 2026-12-06)
+
+| Dataset | Rows |
+|---|---:|
+| `appointments` | 188 |
+| `appointments` with `status = completed` | 75 |
+| `appointments` with `payment_status = confirmed` | 5 |
+| `appointments` with `payment_status = awaiting_review` | 0 |
+| `marketplace_orders` | 2 |
+| `marketplace_orders` with `status = completed` | 2 |
+| `barbershop_period_reports` (current distribution) | 34 (21 day, 6 week, 7 month) |
+
+These are operational status counts only; they do not prove cash settlement. No customer-level data was copied into this document.
+
+#### Audit checklist update
+
+- [x] Trace the principal stock writers across POS sale/reversal, Marketplace create/cancel, product creation/edit and completed-appointment product capture. Remaining: confirm every legacy/rare admin path before migration implementation.
+- [x] Trace appointment completion and manual MB WAY prepayment state, commissions, analytics and current HTML/Excel/periodic-report consumers. Remaining: define and validate the single source-of-truth settlement policy and reconcile historical data.
+- [ ] Complete location-aware authorization review for every POS, stock, refund and reporting endpoint, including negative same-tenant cross-location tests.
+- [ ] Review retention, deletion/archive semantics and append-only guarantees for sales, line items, refunds and inventory movements.
+- [ ] Decide whether Silentra integrates an existing certified invoicing provider or keeps fiscal document issuance outside POS; confirm the decision with a Portuguese accounting professional.
+- [ ] Produce the final schema/API/state-machine specification and migration/backfill plan; validate it on a disposable database before any production change.
+
+**No application code, production schema, grants, policies, data, migration, merge or deployment was changed by this follow-up.**
