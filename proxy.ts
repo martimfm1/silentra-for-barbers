@@ -86,6 +86,7 @@ function buildContentSecurityPolicy(nonce: string, pathname: string) {
     "font-src 'self' data: https:",
     "connect-src 'self' https: wss:",
     "media-src 'self' data: blob: https:",
+    "worker-src 'self' blob:",
     "frame-src 'self' https:",
     "object-src 'none'",
     "base-uri 'self'",
@@ -130,14 +131,11 @@ export async function proxy(request: NextRequest) {
 
   const response = requiresSupabaseProxy(pathname)
     ? await proxySupabase(request, securityRequestHeaders)
-    : NextResponse.next({
-        request: {
-          headers: new Headers([
-            ...request.headers.entries(),
-            ...securityRequestHeaders.entries(),
-          ]),
-        },
-      });
+    : (() => {
+        const headers = new Headers(request.headers);
+        securityRequestHeaders.forEach((value, key) => headers.set(key, value));
+        return NextResponse.next({ request: { headers } });
+      })();
 
   response.headers.set('Content-Security-Policy', contentSecurityPolicy);
   return response;
