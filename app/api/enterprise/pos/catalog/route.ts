@@ -14,6 +14,7 @@ async function GET__unobserved() {
       { data: products, error: productsError },
       { data: services, error: servicesError },
       { data: clients, error: clientsError },
+      { data: locations, error: locationsError },
     ] = await Promise.all([
       admin
         .from('inventory_products')
@@ -36,10 +37,17 @@ async function GET__unobserved() {
         .eq('role', 'client')
         .order('name_complete')
         .limit(500),
+      admin
+        .from('locations')
+        .select('id,name,slug')
+        .eq('parent_barbershop_id', barbershopId)
+        .eq('active', true)
+        .order('name')
+        .limit(100),
     ]);
 
-    if (productsError || servicesError || clientsError) {
-      throw productsError ?? servicesError ?? clientsError;
+    if (productsError || servicesError || clientsError || locationsError) {
+      throw productsError ?? servicesError ?? clientsError ?? locationsError;
     }
 
     return NextResponse.json(
@@ -47,10 +55,12 @@ async function GET__unobserved() {
         products: products ?? [],
         services: services ?? [],
         clients: clients ?? [],
+        locations: locations ?? [],
         limits: {
           products: 1_000,
           services: 500,
           clients: 500,
+          locations: 100,
         },
       },
       {
