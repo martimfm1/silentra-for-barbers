@@ -783,3 +783,48 @@ Inspected public waitlist create/decline, staff waitlist management, waitlist va
 - [ ] Inspect all remaining waitlist SQL claim/release/expiry functions and live RLS/grants before finalizing migration plan.
 
 No code, schema or production data was changed.
+
+
+## Live verification — waitlist, walk-in, outboxes and periodic reports (2026-12-06)
+
+Read-only production catalog/schema/count queries were run for the seven tables below. RLS is enabled on all seven; `FORCE ROW LEVEL SECURITY` is false. No permissive policies were returned for these tables; the only policy returned was the restrictive MFA assurance policy on `barbershop_period_reports`. The current application uses server-side service-role APIs/RPCs for these paths.
+
+### Production row counts and state
+
+| Table | Rows / state |
+|---|---|
+| `booking_waitlist` | 0 |
+| `booking_waitlist_vacancies` | 65: 47 completed, 16 no_match, 2 pending |
+| `walk_in_queue` | 0 |
+| `barbershop_checkin_qr` | 0 |
+| `appointment_reminder_outbox` | 0 |
+| `booking_automation_outbox` | 72, all completed |
+| `barbershop_period_reports` | 33: 20 day, 6 week, 7 month |
+
+### Schema findings
+
+- Waitlist and vacancy rows have tenant/shop/service/professional/date/time, but no location. Vacancy is uniquely keyed by appointment and the queue indexes/matching are tenant/shop/service scoped.
+- Walk-in queue has tenant/shop/service/professional/appointment and customer/timing/state, but no location. The QR registry primary key is `barbershop_id`, enforcing one QR configuration per organization.
+- Reminder and booking automation outboxes carry appointment and tenant IDs, not location IDs.
+- Periodic report snapshots carry tenant, period type/start/end, JSON data and viewed/completed timestamps; there is no location dimension.
+- The waitlist/queue/QR/outbox tables have no permissive direct browser policies in the live catalog. Keep access mediated through the existing server-side boundaries.
+- Outbox idempotency/queue indexes are present: reminder uniqueness by appointment + scheduled time, automation uniqueness by appointment + event type, waitlist vacancy uniqueness by appointment, and active walk-in duplicate phone uniqueness by tenant.
+
+### Reporting calculation findings
+
+- `GET /api/periodic-reports` calculates and stores immutable closed-period snapshots per organization. It currently loads appointments and POS transactions by `barbershop_id` only and uses `Europe/Lisbon` for period boundaries.
+- Revenue currently adds completed appointment service revenue, appointment product revenue (`value_products`) and completed POS transaction totals. This needs a defined single-source-of-truth rule before appointment-linked POS is enabled, otherwise the same product/service can be counted twice if represented in both streams.
+- `averageTicket` currently divides service + appointment product revenue by completed appointment count; it excludes POS revenue and POS transaction count. The metric therefore does not represent the average of all sales in the combined revenue total.
+- Existing report snapshots are stored once per tenant/period with a unique key; preferences control popups, not retention. Preserve immutable historical snapshots and introduce location-aware snapshots as a new explicit dimension rather than silently rewriting old report JSON.
+- The current endpoint authorizes the dashboard module at tenant scope. A location-aware report API must enforce the selected location set and distinguish organization-wide financial reporting from a manager's assigned locations.
+
+### Migration and test implications
+
+- Existing live waitlist rows: none; 65 vacancy records are linked to appointments and must be backfilled from their source appointment once appointment locations exist.
+- Existing walk-in and QR rows: none; the new per-location QR model can be introduced without data backfill, while preserving token secrecy and rate limits.
+- Reminder outbox: no current rows; new events should derive location from the appointment.
+- Automation outbox: 72 completed rows; keep historical events immutable and resolve their location through the source appointment or a captured event snapshot.
+- Period reports: 33 historical tenant snapshots; preserve them unchanged. New per-location reporting needs a new key/model and tests proving consolidated totals equal the sum of location totals without double counting.
+- Validate outbox retries/leases, HMAC authorization, duplicate delivery protection, waitlist matching, walk-in state transitions, and report snapshot immutability after introducing location scope.
+
+No production data, schema or application code was changed.
