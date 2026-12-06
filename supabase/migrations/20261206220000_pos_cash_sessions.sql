@@ -4,11 +4,16 @@
 
 alter table public.pos_transactions
   add column if not exists cash_session_id uuid,
-  add column if not exists idempotency_key uuid;
+  add column if not exists idempotency_key uuid,
+  add column if not exists reversal_idempotency_key uuid;
 
 create unique index if not exists pos_transactions_tenant_idempotency_uidx
   on public.pos_transactions (barbershop_id, idempotency_key)
   where idempotency_key is not null;
+
+create unique index if not exists pos_transactions_tenant_reversal_idempotency_uidx
+  on public.pos_transactions (barbershop_id, reversal_idempotency_key)
+  where reversal_idempotency_key is not null;
 
 create table if not exists public.pos_cash_sessions (
   id uuid primary key default gen_random_uuid(),
@@ -556,6 +561,138 @@ end;
 $$;
 
 
+create or replace function public.reverse_pos_transaction_with_cash_session_atomic(
+  p_transaction_id uuid,
+  p_barbershop_id uuid,
+  p_user_id uuid,
+  p_mode text,
+  p_cash_session_id uuid,
+  p_idempotency_key uuid
+)
+returns public.pos_transactions
+language plpgsql
+security definer
+set search_path = public
+as $
+declare
+  v_transaction public.pos_transactions;
+  v_session public.pos_cash_sessions;
+  v_expected_cash numeric(12,2);
+begin
+  if p_transaction_id is null
+    or p_barbershop_id is null
+    or p_user_id is null
+    or p_cash_session_id is null
+    or p_idempotency_key is null
+    or p_mode not in ('refund', 'void')
+  then
+    raise exception using errcode = '22023', message = 'Invalid POS reversal details';
+  end if;
+
+  select * into v_transaction
+  from public.pos_transactions
+  where barbershop_id = p_barbershop_id
+    and reversal_idempotency_key = p_idempotency_key;
+
+  if found then
+    return v_transaction;
+  end if;
+
+  select * into v_transaction
+  from public.pos_transactions
+  where id = p_transaction_id
+    and barbershop_id = p_barbershop_id
+  for update;
+
+  if not found then
+    raise exception using errcode = '42501', message = 'Transaction does not belong to this barbershop';
+  end if;
+
+  if v_transaction.status <> 'completed' then
+    raise exception using errcode = '40901', message = 'Only completed transactions can be refunded or voided';
+  end if;
+
+  select * into v_session
+  from public.pos_cash_sessions
+  where id = p_cash_session_id
+    and barbershop_id = p_barbershop_id
+  for update;
+
+  if not found then
+    raise exception using errcode = '42501', message = 'Cash session does not belong to this barbershop';
+  end if;
+  if v_session.status <> 'open' then
+    raise exception using errcode = '55000', message = 'Cash session is already closed';
+  end if;
+
+  if v_transaction.location_id is not null
+    and v_transaction.location_id is distinct from v_session.location_id
+  then
+    raise exception using errcode = '42501', message = 'Cash session location does not match the transaction location';
+  end if;
+
+  if p_mode = 'refund'
+    and v_transaction.payment_method = 'cash'
+    and v_transaction.total > 0
+  then
+    select
+      v_session.opening_float
+      + coalesce(sum(
+          case
+            when movement_type in ('cash_sale', 'cash_in') then amount
+            when movement_type in ('cash_out', 'cash_refund') then -amount
+            else 0
+          end
+        ), 0)
+    into v_expected_cash
+    from public.pos_cash_movements
+    where cash_session_id = p_cash_session_id;
+
+    if v_expected_cash < v_transaction.total then
+      raise exception using errcode = '22023', message = 'Cash refund exceeds the expected drawer balance';
+    end if;
+  end if;
+
+  v_transaction := public.refund_pos_transaction_atomic(
+    p_transaction_id,
+    p_barbershop_id,
+    p_user_id,
+    p_mode
+  );
+
+  update public.pos_transactions
+  set reversal_idempotency_key = p_idempotency_key
+  where id = p_transaction_id
+  returning * into v_transaction;
+
+  if p_mode = 'refund'
+    and v_transaction.payment_method = 'cash'
+    and v_transaction.total > 0
+  then
+    insert into public.pos_cash_movements (
+      barbershop_id,
+      cash_session_id,
+      movement_type,
+      amount,
+      pos_transaction_id,
+      created_by,
+      idempotency_key
+    )
+    values (
+      p_barbershop_id,
+      p_cash_session_id,
+      'cash_refund',
+      v_transaction.total,
+      v_transaction.id,
+      p_user_id,
+      p_idempotency_key
+    );
+  end if;
+
+  return v_transaction;
+end;
+$;
+
 -- Cash movement rows are append-only. Corrections must be represented by a
 -- compensating movement rather than mutating the historical record.
 create or replace function public.prevent_pos_cash_movement_mutation()
@@ -610,6 +747,8 @@ for each row execute function public.guard_pos_cash_session_mutation();
 
 revoke all on function public.create_pos_transaction_atomic(uuid, uuid, uuid, uuid, text, numeric, uuid, jsonb)
   from public, anon, authenticated, service_role;
+revoke all on function public.refund_pos_transaction_atomic(uuid, uuid, uuid, text)
+  from public, anon, authenticated, service_role;
 revoke all on function public.open_pos_cash_session_atomic(uuid, uuid, text, numeric, uuid, uuid)
   from public, anon, authenticated;
 revoke all on function public.record_pos_cash_movement_atomic(uuid, uuid, uuid, text, numeric, text, uuid)
@@ -617,6 +756,8 @@ revoke all on function public.record_pos_cash_movement_atomic(uuid, uuid, uuid, 
 revoke all on function public.close_pos_cash_session_atomic(uuid, uuid, uuid, numeric, text)
   from public, anon, authenticated;
 revoke all on function public.create_pos_transaction_with_cash_session_atomic(uuid, uuid, uuid, uuid, text, numeric, uuid, jsonb, uuid, uuid)
+  from public, anon, authenticated;
+revoke all on function public.reverse_pos_transaction_with_cash_session_atomic(uuid, uuid, uuid, text, uuid, uuid)
   from public, anon, authenticated;
 
 grant execute on function public.open_pos_cash_session_atomic(uuid, uuid, text, numeric, uuid, uuid)
@@ -626,4 +767,6 @@ grant execute on function public.record_pos_cash_movement_atomic(uuid, uuid, uui
 grant execute on function public.close_pos_cash_session_atomic(uuid, uuid, uuid, numeric, text)
   to service_role;
 grant execute on function public.create_pos_transaction_with_cash_session_atomic(uuid, uuid, uuid, uuid, text, numeric, uuid, jsonb, uuid, uuid)
+  to service_role;
+grant execute on function public.reverse_pos_transaction_with_cash_session_atomic(uuid, uuid, uuid, text, uuid, uuid)
   to service_role;
