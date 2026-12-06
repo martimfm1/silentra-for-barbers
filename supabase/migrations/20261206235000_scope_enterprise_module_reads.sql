@@ -145,17 +145,14 @@ grant select on table
   public.location_members
 to authenticated;
 
--- Fail closed for future public tables and sequences created by the
--- migration owners. New API-facing tables must declare their GRANTs explicitly
--- in the migration that owns them instead of inheriting Supabase-wide defaults.
+-- Fail closed for future public tables and sequences created by postgres.
+-- Each new API-facing table must declare its GRANTs explicitly in its own
+-- migration. The deployed migration role is not a member of supabase_admin,
+-- so its independent default ACLs require a separately authorized admin change.
 alter default privileges for role postgres in schema public
-  revoke all on tables from public, anon, authenticated;
-alter default privileges for role supabase_admin in schema public
   revoke all on tables from public, anon, authenticated;
 
 alter default privileges for role postgres in schema public
-  revoke all on sequences from public, anon, authenticated;
-alter default privileges for role supabase_admin in schema public
   revoke all on sequences from public, anon, authenticated;
 
 do $enterprise_module_privilege_check$
@@ -258,15 +255,12 @@ begin
     select 1
     from pg_default_acl as defaults
     cross join lateral aclexplode(defaults.defaclacl) as acl
-    where defaults.defaclrole in (
-      'postgres'::regrole,
-      'supabase_admin'::regrole
-    )
+    where defaults.defaclrole = 'postgres'::regrole
       and defaults.defaclnamespace = 'public'::regnamespace
       and defaults.defaclobjtype in ('r', 'S')
       and acl.grantee in ('anon'::regrole, 'authenticated'::regrole, 0)
   ) then
-    raise exception 'public table/sequence default privileges must not grant client access';
+    raise exception 'postgres public table/sequence default privileges must not grant client access';
   end if;
 end;
 $enterprise_module_privilege_check$;
