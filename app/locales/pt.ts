@@ -1236,6 +1236,8 @@ export const pt = {
     referencePhotosDelete: 'Eliminar fotografia',
     referencePhotosWithdraw: 'Retirar consentimento e eliminar todas as fotografias',
     referencePhotosWithdrawConfirm: 'Registar que o cliente retirou o consentimento e eliminar permanentemente todas as fotografias de referência?',
+    referencePhotosCleanupPending: 'O consentimento está inativo, mas ainda falta limpar alguns ficheiros antigos. Repete a limpeza; os uploads ficam bloqueados até ficar concluída.',
+    referencePhotosRetryCleanup: 'Repetir limpeza das fotografias',
     referencePhotosWithdrawing: 'A eliminar fotografias…',
     referencePhotosLimitReached: 'Foi atingido o limite de fotografias ou de armazenamento deste cliente ou barbearia.',
     referencePhotosLoadError: 'Não foi possível carregar as fotografias de referência.',
