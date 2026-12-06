@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { GoogleTagManager } from '@next/third-parties/google';
 import Script from 'next/script';
 import { cookies, headers } from 'next/headers';
 import { Geist_Mono, Source_Sans_3, JetBrains_Mono } from 'next/font/google';
@@ -14,8 +13,7 @@ import { GrowthAttributionCapture } from '@/components/marketing/growth-attribut
 import { LanguageProvider } from '@/context/LanguageContext';
 import { guestMetadata } from '@/lib/site-metadata';
 import { getTranslationsForLocale } from '@/lib/locale-translations';
-import { Analytics } from '@vercel/analytics/next';
-import { SpeedInsights } from '@vercel/speed-insights/next';
+import { ConsentedAnalytics } from '@/components/marketing/consented-analytics';
 import {
   COOKIE_CONSENT_COOKIE,
   parseCookieConsent,
@@ -142,15 +140,14 @@ export default async function RootLayout({
             {WHOP_PIXEL_SCRIPT}
           </Script>
         ) : null}
-        {allowAnalytics && allowMarketing ? (
-          <GoogleTagManager gtmId={GOOGLE_TAG_MANAGER_ID} />
-        ) : null}
+        <ConsentedAnalytics
+          enableGoogleTagManager={allowAnalytics && allowMarketing}
+          enableVercelTelemetry={enableVercelTelemetry && allowAnalytics}
+        />
         <LanguageProvider initialLocale={initialLocale} initialTranslations={initialTranslations}>
           <ProductionLogGuard />
           <PwaRegistration />
           <GrowthAttributionCapture enabled={allowMarketing} />
-          {enableVercelTelemetry && allowAnalytics ? <SpeedInsights /> : null}
-          {enableVercelTelemetry && allowAnalytics ? <Analytics /> : null}
           <ClientShell>{children}</ClientShell>
         </LanguageProvider>
       </body>
