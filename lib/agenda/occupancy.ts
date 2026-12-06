@@ -39,37 +39,6 @@ export function formatLisbonAppointmentTime(value: string): string {
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 }
 
-function sumUnionMinutes(
-  start: number,
-  end: number,
-  intervals: Array<{ start: number; end: number }>,
-): number {
-  const sorted = intervals
-    .map((interval) => ({
-      start: Math.max(start, interval.start),
-      end: Math.min(end, interval.end),
-    }))
-    .filter((interval) => interval.end > interval.start)
-    .sort((a, b) => a.start - b.start);
-
-  let total = 0;
-  let currentStart: number | null = null;
-  let currentEnd = 0;
-  for (const interval of sorted) {
-    if (currentStart === null) {
-      currentStart = interval.start;
-      currentEnd = interval.end;
-    } else if (interval.start <= currentEnd) {
-      currentEnd = Math.max(currentEnd, interval.end);
-    } else {
-      total += currentEnd - currentStart;
-      currentStart = interval.start;
-      currentEnd = interval.end;
-    }
-  }
-  if (currentStart !== null) total += currentEnd - currentStart;
-  return total;
-}
 
 function getScheduleForProfessional(
   professional: Professional,
@@ -154,7 +123,7 @@ function getOverlapMinutes(
 /**
  * Measures booked minutes against the team's real working capacity.
  * Durations and buffer snapshots are used instead of appointment counts.
- * Unassigned bookings reserve the same interval for every active professional.
+ * Unassigned bookings reserve capacity for each professional whose shift overlaps.
  * Breaks and schedule blocks are removed from the bookable-capacity denominator.
  */
 export function getDayOccupancy({
