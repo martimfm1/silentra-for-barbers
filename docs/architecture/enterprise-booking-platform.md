@@ -1548,3 +1548,37 @@ Target requirements:
 6. Keep fulfillment states separate from tender/settlement state; a location assignment and a completed delivery still do not prove captured payment.
 
 The public Marketplace remains one organization storefront/brand identity; the order's fulfillment location is an operational assignment, not a second SEO identity.
+
+
+### POS action permissions and catalogue authorization mismatch (2026-12-06)
+
+A follow-up inspected `get_module_access_context`, the team permission editor, product APIs, the inventory API and the legacy advanced-permissions API.
+
+#### Confirmed mismatch
+
+- `requireModuleContext('pos', 'pos')` requires the exact canonical JSON permission `permissions.pos = true` for non-owners (or the matching legacy `staff_permissions.permission = 'pos'` if no canonical member-permission row exists). Owners bypass per-member permission checks as tenant administrators.
+- Product creation and product update/archive routes at `/api/marketplace/manage/products` and `/api/marketplace/manage/products/[productId]` use only this POS permission. Their request model includes `stockQuantity`, and the PATCH writes `inventory_products.stock_quantity` directly. Therefore a non-owner with POS access but without the separate inventory permission can still create/edit/archive catalogue products and overwrite stock through those product APIs.
+- The separate `/api/enterprise/inventory` endpoints require `requireModuleContext('inventory', 'inventory')`, but that guard does not protect the product CRUD route that also writes the same inventory table. This is inconsistent authorization for the same underlying resource and an alternate path around the inventory module permission.
+- The main `TeamMembersManager` UI only exposes 13 general permissions: dashboard, agenda, clients, services, team, messages, marketing, loyalty, automations, analytics, QR, settings and billing. It does not expose `pos`, `inventory` or `commissions` toggles.
+- The legacy `/api/enterprise/permissions` API supports `inventory`, `pos` and `commissions` in its allowlist and writes the legacy `staff_permissions` table, but repository search found no corresponding production UI caller. It is gated by `advanced_permissions` + `team`; the normal member editor persists canonical `barbershop_member_permissions` instead.
+- The canonical permission table is keyed by user/tenant only, with one JSONB object and no `location_id`. It cannot express different POS/stock actions at different branches.
+- Invite defaults and the canonical member editor's defaults do not include commerce permissions, so new members do not receive them by default. This is a safe default, but the absence of an integrated UI makes deliberate assignment unclear.
+
+#### Live production state
+
+- `barbershop_member_permissions`: 0 rows.
+- `staff_permissions`: 0 rows.
+- No live commerce permission grants or denials exist, so the mismatch is confirmed by code path rather than an observed misconfigured production member. Do not create a production user or permission fixture to test this.
+
+#### Required permission architecture
+
+Separate feature entitlements from action permissions and location scope:
+
+- Keep the plan feature gate at Enterprise for POS, inventory, commissions and Enterprise reporting.
+- Define granular actions, at minimum: `pos.checkout.create`, `pos.sales.read`, `pos.sales.void`, `pos.refunds.create`, `pos.refunds.approve`, `pos.discount.apply`, `pos.price.override`, `inventory.catalog.read`, `inventory.catalog.manage`, `inventory.stock.receive`, `inventory.stock.adjust`, `inventory.stock.transfer`, `inventory.stocktake.manage`, `marketplace.orders.read`, `marketplace.orders.fulfill`, `marketplace.settings.manage`, `cash.session.open`, `cash.session.close`, `cash.movement.create`, `commissions.read`, `commissions.override` and `reports.financial.export`.
+- Enforce each action in the server handler and transactional RPC; UI visibility is not authorization. A user with checkout permission must not implicitly be able to edit catalogue/stock, issue refunds, override prices or close a cash session.
+- Bind every action to organization + permitted location(s), with explicit owner/admin organization-wide scope. Add scoped membership and override rules instead of reusing a user-global JSON boolean as the only Enterprise authorization model.
+- Replace or consolidate the unused legacy `staff_permissions` API with one canonical permission-management interface. Remove split-brain permission storage after a compatibility/backfill plan; never let a missing canonical row silently inherit a contradictory legacy allow.
+- Add a dedicated permission editor UX grouped by operational responsibility (Checkout, Catalog/Stock, Cash, Refunds, Marketplace, Commissions, Reports), with safe defaults, confirmation for high-risk actions and explicit location assignment.
+
+**No team permission, API, route, table, function or production row was changed by this audit.**
