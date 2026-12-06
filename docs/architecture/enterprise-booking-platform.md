@@ -1643,3 +1643,19 @@ Consequently, a missing body, malformed JSON or a body without a string `mode` d
 This must be treated as a high-priority API safety defect in the POS workstream. Require a bounded JSON object, an explicit allowlisted `mode`, a non-empty reason and the relevant action permission; reject malformed/missing mode with HTTP 400 before calling the RPC. Never default an absent destructive action to refund or void.
 
 The checkout route has a related validation weakness: it reads unbounded JSON via `request.json()`, silently truncates the item array to the first 100 entries with `.slice(0, 100)`, and does not use the shared bounded `readJsonObject`/allowed-key parser. A payload with more than 100 lines can be accepted with later cart lines silently omitted; a large or malformed payload receives weaker/less predictable handling. Define a documented line limit, reject over-limit rather than truncate, bound body bytes, validate identifier formats and monetary/quantity ranges, and preserve the transactional RPC as final authority.
+
+
+#### POS sales data is directly readable through RLS without POS permission
+
+The live policy/grant verification found that this exposure is not limited to product catalogue reads:
+
+- `pos_transactions_staff_read` is a PERMISSIVE authenticated SELECT policy with only `barbershop_id = get_my_barbershop_id()`.
+- `pos_transaction_items_staff_read` is a PERMISSIVE authenticated SELECT policy that allows rows where the parent transaction belongs to `get_my_barbershop_id()`.
+- Both tables also have the RESTRICTIVE `mfa_assurance_required` policy. Therefore, a same-tenant authenticated member with an MFA-assured session can read all POS transactions and their line items through the Supabase Data API, regardless of `permissions.pos`.
+- Effective PostgreSQL grants for `authenticated` include SELECT on both tables. This does not depend on the server API route.
+- The HTTP `GET /api/enterprise/pos` correctly checks the POS permission, but that route-level guard does not protect direct browser/PostgREST SELECT where the RLS policy grants access.
+- The parent transaction data includes financial totals, payment method, status, operator/client/appointment references and location ID; line items include descriptions, quantities and unit prices. This is sensitive sales/operational data, and there is no location filter in the current policy.
+
+Production has 0 rows in `pos_transactions` and 0 rows in `pos_transaction_items`, so no actual sale history is exposed at present. The authorization flaw is nevertheless confirmed from effective grants and live RLS policy definitions and must be fixed before the first POS sale is stored.
+
+**Release blocker:** replace tenant-only SELECT policies with action-aware tenant + location checks (or revoke direct client SELECT and serve through authorized routes). Test both denial for a same-tenant member without POS/read-sales permission and acceptance for an explicitly authorized cashier/manager. Apply equivalent scope to child line-item rows, exports, realtime and all alternate query paths.
