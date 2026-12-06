@@ -827,6 +827,7 @@ async function POST__unobserved(request: Request) {
     let emailFailedCount = 0;
 
     if (appointment.status === 'scheduled') {
+      emailAttempted = true;
       try {
         const emailResult = await sendBookingConfirmationEmail({
           to: email,
@@ -841,7 +842,6 @@ async function POST__unobserved(request: Request) {
           barbershopName,
           barbershopAddress,
         });
-        emailAttempted = true;
         if (!emailResult.success) {
           emailDeliveryStatus = 'failed';
           emailFailedCount = 1;
@@ -854,6 +854,8 @@ async function POST__unobserved(request: Request) {
           emailSentCount = 1;
         }
       } catch (error) {
+        emailDeliveryStatus = 'failed';
+        emailFailedCount = 1;
         console.error('[BOOKING_CONFIRMATION_EMAIL_ERROR]', {
           appointmentId: appointment.id,
           error: error instanceof Error ? error.message : 'UNKNOWN',
@@ -861,6 +863,7 @@ async function POST__unobserved(request: Request) {
       }
     } else if (!isPrepayment) {
       emailDeliveryStatus = 'failed';
+      emailAttempted = true;
       const escapeEmailHtml = (value: string) =>
         value.replace(
           /[&<>"']/g,
@@ -881,7 +884,6 @@ async function POST__unobserved(request: Request) {
           subject: `Pedido de marcação recebido — ${barbershopName}`,
           htmlContent: `<!doctype html><html lang="pt"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>Recebemos o teu pedido de marcação</h1><p>Olá ${escapeEmailHtml(name)},</p><p>Recebemos o teu pedido para <strong>${escapeEmailHtml(selectedService.name || 'Serviço')}</strong> no dia <strong>${escapeEmailHtml(bookingDate)}</strong> às <strong>${escapeEmailHtml(bookingTime)}</strong>.</p><p>A marcação ainda não está confirmada. A barbearia irá analisar o pedido e receberás a confirmação quando for aceite.</p><p>Obrigado,<br>${escapeEmailHtml(barbershopName)}</p></body></html>`,
         });
-        emailAttempted = true;
         if (!emailResult.success) {
           emailDeliveryStatus = 'failed';
           emailFailedCount = 1;
@@ -894,6 +896,8 @@ async function POST__unobserved(request: Request) {
           emailSentCount = 1;
         }
       } catch (error) {
+        emailDeliveryStatus = 'failed';
+        emailFailedCount = 1;
         console.error('[BOOKING_REQUEST_EMAIL_ERROR]', {
           appointmentId: appointment.id,
           error: error instanceof Error ? error.message : 'UNKNOWN',
