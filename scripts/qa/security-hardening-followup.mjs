@@ -24,7 +24,7 @@ const brevoWebhook = read('lib/marketing/brevo-webhook.ts');
 assert.match(brevoWebhook, /constantTimeSecretMatch\(authorization/);
 assert.match(brevoWebhook, /constantTimeSecretMatch\(headerSecret/);
 
-assert.match(read('next.config.ts'), /object-src 'none'; base-uri 'self'/);
+assert.match(read('proxy.ts'), /object-src 'none'[\s\S]*base-uri 'self'/);
 
 // Public JSON-LD must escape HTML's script-closing delimiter characters.
 const publicBarbershopPage = read('app/barbershops/[slug]/page.tsx');
