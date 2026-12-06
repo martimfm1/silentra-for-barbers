@@ -77,7 +77,7 @@ export function LanguageSwitcher() {
   const menuLabel = locale === 'pt' ? 'Selecionar idioma' : 'Select language';
 
   return (
-    
+    <>
       {!mobileMenuOpen ? (
         <div
           key="language-switcher"
@@ -163,6 +163,6 @@ export function LanguageSwitcher() {
           
         </div>
       ) : null}
-    
+    </>
   );
 }
