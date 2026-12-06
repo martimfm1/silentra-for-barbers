@@ -46,7 +46,7 @@ visit_metrics as (
     max(date_hour) as last_visit_at,
     count(*) filter (where previous_visit_at is not null)::integer as interval_sample_count,
     percentile_cont(0.5) within group (
-      order by extract(epoch from (date_hour - previous_visit_at)) / 86400.0
+      order by (extract(epoch from (date_hour - previous_visit_at)) / 86400.0)::double precision
     ) filter (where previous_visit_at is not null) as median_interval_days
   from ordered_visits
 ),
