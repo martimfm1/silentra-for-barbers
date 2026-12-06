@@ -23,6 +23,7 @@ assert.match(migration, /pos_cash_sessions_tenant_idempotency_uidx/i);
 assert.match(migration, /pos_cash_movements_tenant_idempotency_uidx/i);
 assert.match(migration, /pos_transactions_tenant_idempotency_uidx/i);
 assert.match(migration, /create or replace function public\.open_pos_cash_session_atomic/i);
+assert.match(migration, /Cash session idempotency key was already used for different opening details/i);
 assert.match(migration, /create or replace function public\.record_pos_cash_movement_atomic/i);
 assert.match(migration, /create or replace function public\.close_pos_cash_session_atomic/i);
 assert.match(migration, /create or replace function public\.get_pos_cash_session_summary/i);
@@ -49,6 +50,8 @@ assert.match(migration, /reverse_pos_transaction_with_cash_session_atomic\([\s\S
 assert.match(migration, /v_transaction\.location_id is distinct from v_session\.location_id/i);
 assert.match(migration, /before update or delete on public\.pos_cash_movements/i);
 assert.match(migration, /cash movements are immutable/i);
+assert.match(migration, /v_existing\.reason is distinct from v_reason/i);
+assert.match(migration, /v_session\.closing_note is not distinct from v_note/i);
 assert.match(migration, /inventory_products_location_id_fkey[\s\S]*?on delete restrict/i);
 assert.match(migration, /pos_transactions_location_id_fkey[\s\S]*?on delete restrict/i);
 assert.match(migration, /locations_prevent_open_pos_cash_deactivation/i);
