@@ -1599,3 +1599,25 @@ body[data-dashboard-theme='true']
 }
 
 /* Sonner owns stacking, swipe and exit transforms. Do not override its animation or transform. */
+
+/* Small CSS-only entrance motion for the public marketing preview. */
+@keyframes marketing-hero-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.75rem, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.marketing-hero-enter {
+  animation: marketing-hero-enter 550ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marketing-hero-enter {
+    animation: none;
+  }
+}
