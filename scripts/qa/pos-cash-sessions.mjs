@@ -83,7 +83,10 @@ assert.match(route, /canAccessLocation\(scope, locationId\)/);
 assert.match(route, /canAccessHistoricalLocation/);
 assert.doesNotMatch(locationAuth, /return scope\.isOwner \|\|/);
 
-assert.match(route, /requireModuleContext\('pos', 'pos',\s*request\)/);
+assert.match(
+  route,
+  /requireModuleContext\(\s*'pos',\s*'pos',\s*request\s*\)/,
+);
 assert.match(route, /readJsonObject\(request/);
 assert.match(route, /open_pos_cash_session_atomic/);
 assert.match(route, /record_pos_cash_movement_atomic/);
