@@ -70,7 +70,7 @@ export async function resolveLocationAccessScope(
 
   return {
     isOwner: false,
-    hasActiveLocations: true,
+    hasActiveLocations: activeLocationIds.length > 0,
     hasLocations: true,
     locationIds: [
       ...new Set(
