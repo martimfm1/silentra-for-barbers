@@ -1375,7 +1375,7 @@ export default function POSPage() {
                             size="sm"
                             variant="outline"
                             className="w-full"
-                            disabled={reversing === transaction.id}
+                            disabled={reversing === transaction.id || !cashSession || cashSessionLoading}
                             onClick={() =>
                               void reverseTransaction(transaction, 'refund')
                             }
