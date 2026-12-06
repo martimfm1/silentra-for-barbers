@@ -444,3 +444,62 @@ The current `locations` table is a partial Enterprise foundation, not yet a book
 - Trace all public profile, sitemap, metadata, canonical, directory, booking-data and availability readers before defining route compatibility.
 - Verify every location-aware POS/inventory writer and ensure transaction, product and appointment location consistency.
 - Inspect the live Supabase migration state and production schema before claiming the repository snapshot matches production. No live schema or production data has been changed as part of this audit.
+
+
+## Live Supabase verification — production read-only inspection (2026-12-06)
+
+The linked production project `silentra for barbers` (`yzrdpwsfqsazxvwsjobf`, PostgreSQL 17.6) was inspected using read-only project, migration, table metadata and catalog queries. No SQL writes, migrations or data changes were executed.
+
+### Live schema and data snapshot
+
+The live migration history reaches `20261205205720_walk_in_wait_estimates`, matching the latest migration family inspected in the repository at the time of this audit. Relevant live row counts and schema facts:
+
+| Table | Rows | Live location support |
+|---|---:|---|
+| `barbershops` | 4 | Organization records; no location timezone column |
+| `shops` | 4 | One profile per barbershop; unique `barbershop_id` and unique slug |
+| `appointments` | 188 | No `location_id` column |
+| `services` | 9 | Organization-scoped; no location assignment relation |
+| `professionals` | 5 | Organization-scoped; no location assignment relation |
+| `schedule_blocks` | 24 | Organization-scoped; no `location_id` |
+| `locations` | 0 | Existing table, but no configured location rows |
+| `location_members` | 0 | Existing table, but no configured memberships |
+| `inventory_products` | 1 | Nullable `location_id` |
+| `inventory_movements` | 2 | No `location_id` |
+| `pos_transactions` | 0 | Nullable `location_id` |
+| `commissions` | 0 | No `location_id` |
+| `walk_in_queue` | 0 | No `location_id`; tied to organization and shop |
+
+All listed relevant tables have RLS enabled. This does not by itself prove location isolation: the live RLS policies and authorization code must be considered together.
+
+### Live trigger and capacity findings
+
+The live catalog confirms these appointment triggers:
+
+- BEFORE: populate service buffer snapshot; release expired MB WAY holds; apply manual booking confirmation; set service price; reject schedule-block conflicts; validate tenant references.
+- AFTER: broadcast appointment invalidation; dashboard notifications; completed-booking automation; waitlist vacancy enqueue/sync; CRM client sync; reminder sync; loyalty points.
+- AFTER: `zz_enforce_appointment_capacity_overlap`, which takes a tenant-wide advisory transaction lock and rejects overlapping active appointments when either booking is unassigned or both use the same professional. The trigger includes duration and buffer snapshots.
+- `schedule_blocks` has a BEFORE trigger rejecting overlap with appointments.
+
+The live database also retains `appointments_active_professional_overlap_excl`, a GiST exclusion constraint scoped by `barbershop_id` and professional (coalescing NULL to a sentinel). Its range calculation uses duration but not the buffer snapshot; the separate capacity trigger is the current buffer-aware guard. Both must be considered when designing location-aware concurrency and constraints.
+
+The live `create_booking_atomic` function still uses `Europe/Lisbon` when interpreting weekly working intervals, locks by organization ID, loads service/professional buffer values at organization scope and checks conflicts at organization scope. A location-aware replacement must update both the TypeScript availability layer and SQL function/trigger contract, while preserving all side effects above.
+
+### Live integrity and migration implications
+
+- Production currently has no location rows or location memberships, so there is no existing location data to backfill. However, the 188 existing appointments still need deterministic assignment to the new default location once the first location is provisioned.
+- The organization-level `shops` profile and URL can be preserved without creating one `shops` row per location.
+- Existing appointment foreign keys reference service/professional IDs but do not enforce same-organization composite relationships at the schema level; a new location layer should not introduce cross-tenant or cross-location references.
+- Inventory products currently have an `ON DELETE CASCADE` FK to locations, while POS transactions use `ON DELETE SET NULL`. This is inconsistent historical behavior. Prefer archived locations and immutable historical references instead of physical deletion.
+- POS's atomic RPC verifies that the supplied location belongs to the organization, but does not currently enforce that a linked appointment, service or location-scoped product is consistent with that same location.
+- The live schema snapshot is now verified against production for these key tables and triggers. Full policy-by-policy review and exhaustive reader/writer coverage remain open; the audit is not complete.
+
+### Migration strategy refined by production state
+
+1. Create/provision a deterministic default location per existing organization, but only when the feature rollout is ready; do not do this during the audit.
+2. Add nullable `appointments.location_id` and location timezone/policy fields additively. Backfill all 188 existing appointments to the default location in a controlled migration.
+3. Add location-service and professional-location relationships without duplicating canonical services or professional identities.
+4. Introduce location-aware availability and booking RPC/trigger logic while retaining the current tenant lock until concurrency regression tests pass.
+5. Update all staff/customer lifecycle writers, schedule blocks, waitlist, walk-in queue, POS, inventory, commissions, CRM, analytics, notifications and public feeds before enforcing location constraints.
+6. Implement location-scoped authorization and negative tests before enabling managers/staff to operate across locations.
+7. Only then add strict constraints for new appointments and activate public location pages and external embeds.
