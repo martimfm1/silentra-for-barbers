@@ -1668,3 +1668,26 @@ The checkout page directly queries `public.users` for customer rows (`id,name_co
 Do not solve this by granting cashiers broad `clients` or `team` CRM access. Add a purpose-limited capability such as `pos.customer.lookup` or `clients.lookup_minimal`, scoped to the current tenant/location and returning only the fields needed for checkout. Define whether phone/email/name search is available, mask data where possible and log customer lookup where appropriate. The sale API must independently validate any linked customer belongs to the tenant and is visible in the selected operational context.
 
 Acceptance test: a cashier with POS checkout and minimal customer lookup but without general CRM/team access can search/select a customer at their assigned location, cannot browse unrelated CRM fields or another location's restricted clients, and cannot use customer search without the designated action.
+
+
+### Enterprise analytics and periodic reports bypass action/location scope (2026-12-06)
+
+A route-level comparison of analytics, exports, periodic reports and the POS API found inconsistent authorization:
+
+- `GET /api/analytics` calls `requireModuleContext('advanced_analytics', undefined, request)`. This checks authentication/tenant and plan feature, but passes no member action permission. The TeamMembersManager exposes an `analytics` permission, but this route does not enforce it. The response includes appointment revenue, payment-method breakdown, per-professional performance, customer age groups and, on Enterprise, POS revenue/transaction totals grouped by `location_id`.
+- `GET /api/analytics/export` and `GET /api/analytics/export-excel` both require `requireModuleContext('advanced_analytics', 'analytics')`. Thus the dashboard analytics API and the exports disagree about whether the individual analytics permission is required.
+- `GET/PATCH /api/periodic-reports` require only `requireModuleContext('basic_dashboard', 'dashboard')`. The default invite permission object grants `dashboard: true`, and the generated periodic-report snapshots include service/product/POS revenue and average-ticket metrics. A user with dashboard access can therefore read and mark tenant-wide reports viewed/completed without a separate finance/report permission.
+- The analytics and periodic-report queries are organization-wide; neither resolves `location_members` or filters data to the member's assigned locations. Enterprise analytics even groups POS revenue by every location in the organization and returns the full list.
+- `GET /api/enterprise/reports` and POST require the more explicit `analytics` permission, which shows that the platform already distinguishes report configuration access but does not apply the same guard consistently to the live analytics data.
+- The POS overview page itself calls the POS endpoint and checks only plan access client-side; the protected endpoint then enforces `pos`. Other analytics/periodic routes can still expose POS-derived financial aggregates without requiring `pos` or `analytics` (periodic reports require only dashboard).
+
+Production currently has 0 POS transactions, so there is no actual POS revenue to disclose yet. Existing appointment data and reports are non-empty, and the same tenant-wide pattern already applies to those metrics.
+
+Required remediation:
+1. Use a dedicated action key for financial/report access (for example `reports.analytics.read`) and require it in every analytics/periodic report/dashboard API and export. Do not equate base dashboard access with financial report access.
+2. Resolve permitted location IDs for every report request and scope appointments, POS sales, client metrics, commissions and inventory to those locations. Organization-wide views require explicit owner/admin scope.
+3. Separate operational dashboard summaries from financial KPIs; define which roles may see revenue, average ticket, payment mix, individual professional performance, customer demographics and inventory valuation.
+4. Keep report snapshot access and mutation permissions separate: viewing, marking viewed, completing/dismissing and exporting are distinct actions.
+5. Add negative tests for a member with `dashboard=true` but `analytics=false`, an Enterprise member without POS access, and a manager assigned to one location attempting to obtain another location's report.
+
+This is a release blocker for Enterprise multi-location financial reporting.
