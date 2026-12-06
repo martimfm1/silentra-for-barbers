@@ -468,7 +468,7 @@ export const subprocessorsPolicy: LocalizedPolicy = {
       {
         title: '4. Email e comunicações',
         paragraphs: [
-          'Brevo — envio de email transacional e operacional, incluindo mensagens relacionadas com marcações, notificações e comunicações configuradas. Pode tratar o endereço de email, o nome do destinatário e metadados de entrega.',
+          'Brevo — envio de email transacional e operacional e, quando a barbearia ativa campanhas SMS com consentimento expresso do destinatário, envio de SMS promocional. Pode tratar o endereço de email ou número de telefone, o nome do destinatário e metadados de entrega.',
         ],
       },
       {
