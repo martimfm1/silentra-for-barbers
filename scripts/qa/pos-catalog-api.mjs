@@ -14,6 +14,9 @@ assert.equal(
   'products, services and clients must all be scoped to the authorized tenant',
 );
 assert.match(route, /\.eq\('parent_barbershop_id', barbershopId\)/);
+assert.match(route, /resolveLocationAccessScope/);
+assert.match(route, /canAccessLocation/);
+assert.match(route, /location_id\.is\.null,location_id\.eq/);
 assert.match(route, /locations: locations/);
 assert.match(route, /\.eq\('active', true\)/);
 assert.match(route, /\.eq\('is_active', true\)/);
