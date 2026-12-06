@@ -35,6 +35,7 @@ export function ClientReferencePhotos({ clientId }: { clientId: string }) {
   const [photos, setPhotos] = useState<ReferencePhoto[]>([]);
   const [consent, setConsent] = useState<ReferencePhotoPayload['consent']>(null);
   const [consentGranted, setConsentGranted] = useState(false);
+  const [cleanupPending, setCleanupPending] = useState(false);
   const [consentConfirmed, setConsentConfirmed] = useState(false);
   const [consentMethod, setConsentMethod] = useState<'verbal' | 'written'>('verbal');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -57,6 +58,8 @@ export function ClientReferencePhotos({ clientId }: { clientId: string }) {
       if (!response.ok) throw new Error(t('crmDetail.referencePhotosLoadError'));
       setConsentGranted(payload.consentGranted === true);
       setConsent(payload.consent ?? null);
+      setConsentMethod(payload.consent?.method ?? 'verbal');
+      setCleanupPending(payload.cleanupPending === true);
       setPhotos(Array.isArray(payload.photos) ? payload.photos : []);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : t('crmDetail.referencePhotosLoadError'));
@@ -78,6 +81,8 @@ export function ClientReferencePhotos({ clientId }: { clientId: string }) {
         if (cancelled) return;
         setConsentGranted(payload.consentGranted === true);
         setConsent(payload.consent ?? null);
+        setConsentMethod(payload.consent?.method ?? 'verbal');
+        setCleanupPending(payload.cleanupPending === true);
         setPhotos(Array.isArray(payload.photos) ? payload.photos : []);
       } catch (loadError) {
         if (!cancelled) {
@@ -94,7 +99,7 @@ export function ClientReferencePhotos({ clientId }: { clientId: string }) {
 
   async function uploadPhoto(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedFile || !consentConfirmed || saving) return;
+    if (!selectedFile || !consentConfirmed || cleanupPending || saving) return;
 
     setSaving(true);
     setError(null);
@@ -165,6 +170,7 @@ export function ClientReferencePhotos({ clientId }: { clientId: string }) {
       setPhotos([]);
       setConsent(null);
       setConsentGranted(false);
+      setCleanupPending(false);
       setConsentConfirmed(false);
       setSelectedFile(null);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -211,6 +217,21 @@ export function ClientReferencePhotos({ clientId }: { clientId: string }) {
           </div>
         </div>
 
+        {cleanupPending ? (
+          <div role="alert" className="flex flex-col gap-3 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] p-3 text-sm text-amber-100 sm:flex-row sm:items-center sm:justify-between">
+            <span>{t('crmDetail.referencePhotosCleanupPending')}</span>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-10 border-amber-300/25 text-amber-100 hover:bg-amber-300/10"
+              disabled={withdrawing}
+              onClick={() => void withdrawConsent()}
+            >
+              {withdrawing ? t('crmDetail.referencePhotosWithdrawing') : t('crmDetail.referencePhotosRetryCleanup')}
+            </Button>
+          </div>
+        ) : null}
+
         {error ? (
           <p role="alert" className="rounded-lg border border-red-400/20 bg-red-400/[0.06] px-3 py-2 text-sm text-red-200">
             {error}
@@ -244,6 +265,7 @@ export function ClientReferencePhotos({ clientId }: { clientId: string }) {
             <select
               value={consentMethod}
               onChange={(event) => setConsentMethod(event.currentTarget.value as 'verbal' | 'written')}
+              disabled={consentGranted}
               className="min-h-11 w-full rounded-xl border border-white/10 bg-black/20 px-3 text-foreground"
             >
               <option value="verbal">{t('crmDetail.referencePhotosVerbal')}</option>
@@ -254,7 +276,7 @@ export function ClientReferencePhotos({ clientId }: { clientId: string }) {
             <span className="text-xs text-muted-foreground">
               {t('crmDetail.referencePhotosCount').replace('{count}', String(photos.length))}
             </span>
-            <Button type="submit" disabled={!selectedFile || !consentConfirmed || saving || photos.length >= 4}>
+            <Button type="submit" disabled={!selectedFile || !consentConfirmed || cleanupPending || saving || photos.length >= 4}>
               <Upload className="mr-2 h-4 w-4" aria-hidden="true" />
               {saving ? t('crmDetail.referencePhotosUploading') : t('crmDetail.referencePhotosUpload')}
             </Button>
