@@ -1,5 +1,5 @@
 import { withApiObservability } from '@/lib/observability/api';
-import { recordAppointmentActivity } from '@/lib/appointments/activity';
+import { recordAppointmentActivity, noRecipientCustomerWebPushDelivery, unknownCustomerWebPushDelivery } from '@/lib/appointments/activity';
 import { NextResponse } from 'next/server';
 import { UUID_PATTERN, isValidDate } from '@/lib/validation';
 import { readJsonObject } from '@/lib/security/request-validation';
@@ -710,14 +710,9 @@ async function PATCH__unobserved(
     let notificationSent = false;
     let emailDeliveryStatus: 'accepted' | 'failed' | 'unknown' | 'no_recipient' = recipientEmail ? 'unknown' : 'no_recipient';
     let emailDeliveryErrorCode: string | null = null;
-    let pushDelivery = summarizeCustomerWebPushDelivery({
-      sent: 0,
-      failed: 1,
-      configured: true,
-      subscriptions: null,
-      attempted: 0,
-      lookupFailed: true,
-    });
+    let pushDelivery = recipientEmail
+      ? unknownCustomerWebPushDelivery()
+      : noRecipientCustomerWebPushDelivery();
     if (recipientEmail) {
       try {
         const emailResult = await sendCustomerAppointmentRescheduledEmail({
@@ -760,6 +755,7 @@ async function PATCH__unobserved(
         });
         pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
       } catch (pushError) {
+        pushDelivery = unknownCustomerWebPushDelivery();
         console.error('[PRO_APPOINTMENT_RESCHEDULE_PUSH_ERROR]', pushError instanceof Error ? pushError.name : 'UNKNOWN');
       }
     }
@@ -825,7 +821,7 @@ async function PATCH__unobserved(
       channel: 'push',
       type: 'booking_reschedule',
       provider: 'web_push',
-      status: recipientEmail ? pushDelivery.status : 'no_recipient',
+      status: pushDelivery.status,
       attemptedCount: pushDelivery.attemptedCount,
       sentCount: pushDelivery.sentCount,
       failedCount: pushDelivery.failedCount,
