@@ -162,6 +162,9 @@ jobs:
       - name: POS catalog SKU scanner contracts
         run: pnpm qa:pos-catalog
 
+      - name: POS catalog API tenant isolation
+        run: pnpm qa:pos-catalog-api
+
       - name: Button accessible-name audit
         run: pnpm qa:buttons
 
