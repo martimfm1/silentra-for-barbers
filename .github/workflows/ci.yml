@@ -57,6 +57,9 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Silentra visual design-system contracts
+        run: pnpm qa:design-system
+
       - name: API audit
         run: pnpm qa:api
 
