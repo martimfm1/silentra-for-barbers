@@ -29,6 +29,10 @@ const cappedDiscount = calculatePosTotals(
 );
 assert.equal(cappedDiscount.discountCents, 999);
 assert.equal(cappedDiscount.totalCents, 0);
+assert.equal(
+  calculatePosTotals([{ quantity: 1, unitPrice: 9.99 }], -5).discountCents,
+  0,
+);
 
 // Each line follows the database's two-decimal rounding boundary.
 assert.equal(
