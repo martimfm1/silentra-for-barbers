@@ -1717,3 +1717,30 @@ This is a release blocker for Enterprise multi-location financial reporting.
 - Finish remaining rare/legacy writer scan and remaining cross-platform Enterprise audit areas (waitlist, walk-ins, reminders, calendar/customer portal, realtime and embeds) before declaring the overall Enterprise audit complete.
 
 This checkpoint is not an approval to implement, migrate, merge or deploy.
+
+
+### POS audit trail and audit-log retention (2026-12-06)
+
+A live schema and repository-wide audit-log scan confirms that Silentra has a server-only public.audit_logs table, but it is not currently an audit ledger for POS, inventory or commissions.
+
+#### Existing audit-log model and controls
+
+- Columns: id, action, entity_type, entity_id, metadata, created_at, barbershop_id, actor_id, actor_type, actor_name.
+- There is no location_id, request/correlation ID, immutable event sequence, explicit reason column, or dedicated before/after state representation.
+- Current indexes cover primary key, action, entity type/entity ID, plus an appointment timeline index on tenant/entity/created_at for appointment events. There is no index for POS/inventory/location activity.
+- Live RLS is enabled, FORCE RLS false, no client policies exist; anon and authenticated have no table privileges; service_role has the server-side privileges. This is the intended server-only pattern and should be preserved for financial audit events.
+- Existing app writers cover appointment activity, platform subscription/payment administration, professional creation and loyalty redemption. No POS transaction, POS line, inventory product/movement or commission event writer was found.
+- Live audit_logs count is 298: 236 appointment activity rows; 0 rows for pos_transaction, inventory_product, inventory_movement or commission. The current POS/commission tables are also empty in production.
+
+#### Retention and mutability caveats
+
+- barbershop_id references barbershops(id) ON DELETE CASCADE; the protected tenant deletion function also explicitly deletes some audit rows associated by metadata/entity. Ordinary organization deletion can therefore remove the corresponding audit history. This may be required for a properly governed tenant erasure workflow, but it must not be confused with ordinary location/product archive.
+- Appointment notification-retry flows update audit_logs.metadata to rotate/remove retry tokens. So the generic table is not globally append-only today. A financial POS ledger should not inherit this mutable-token pattern.
+- The appointment timeline is best-effort: recordAppointmentActivity catches/logs insert failures so a successful booking operation is not failed by an audit-write outage. Financial settlement, stock ledger and approval events have stronger atomicity requirements; their critical audit event must commit in the same transaction as the business mutation, or the business mutation must fail.
+- Existing audit_logs is suitable for server-generated operational/admin audit events, but not a sufficient accounting journal or immutable POS event store. It has no location attribution and no dedicated monetary/payment/reference integrity.
+
+#### POS design rule
+
+Use a dedicated append-only operational/financial event model (or a strictly constrained append-only subtype) with tenant + location, entity/source type + ID, action/event type, actor, reason, request/idempotency key, timestamp, currency and immutable event snapshots. Financial mutations, inventory movement, refund approval, cash movement and commission adjustments must be transactionally linked to their event evidence. Do not log card numbers, CVV, secrets or unnecessary customer PII. Keep audit_logs server-only and avoid putting fiscal/accounting records solely in its free-form JSONB metadata.
+
+A normal catalogue/location archive must preserve historic audit and financial references. Any tenant-level erasure must be an explicit, legally reviewed retention process with export/retention handling, not a side effect of deactivating a business or branch.
