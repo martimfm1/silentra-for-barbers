@@ -29,6 +29,9 @@ assert.match(migration, /create or replace function public\.create_pos_transacti
 assert.match(migration, /create or replace function public\.reverse_pos_transaction_with_cash_session_atomic/i);
 assert.match(migration, /movement_type,\s*amount,\s*pos_transaction_id/i);
 assert.match(migration, /cash_refund/i);
+assert.match(migration, /reversal_cash_session_id uuid references public\.pos_cash_sessions/i);
+assert.match(migration, /Reversal idempotency key was already used for a different transaction or cash session/i);
+assert.match(migration, /v_transaction\.location_id is distinct from v_session\.location_id/i);
 assert.match(migration, /before update or delete on public\.pos_cash_movements/i);
 assert.match(migration, /cash movements are immutable/i);
 assert.match(migration, /expected_cash = round\(v_expected_cash, 2\)/i);
