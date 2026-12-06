@@ -21,6 +21,10 @@ export interface Service {
   buffer_minutes?: number;
   min_duration?: string | number;
   is_active?: boolean;
+  prepayment_enabled?: boolean;
+  prepayment_scope?: 'all' | 'new_clients' | 'returning_clients';
+  prepayment_amount_type?: 'full' | 'percentage' | 'fixed';
+  prepayment_amount?: number | string;
 }
 
 export interface Professional {
