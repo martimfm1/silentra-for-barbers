@@ -1,10 +1,7 @@
-'use client';
-
 import Link from 'next/link';
-import { ArrowRight, Check, Crown, Loader2, Sparkles } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { useLanguage } from '@/context/LanguageContext';
-import { createClient } from '@/lib/supabase/client';
+import { ArrowRight, Check, Crown, Sparkles } from 'lucide-react';
+import { PricingCta } from '@/components/hero/pricing-cta';
+
 
 type PlanKey = 'free' | 'pro' | 'enterprise';
 
@@ -17,70 +14,8 @@ type Plan = {
   features: string[];
 };
 
-type BillingContext = {
-  plan: PlanKey;
-  isBillingOwner: boolean;
-};
-
-export function LocalizedPricingSection() {
-  const { locale } = useLanguage();
+export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
   const pt = locale === 'pt';
-  const [billing, setBilling] = useState<BillingContext | null>(null);
-  const [billingLoading, setBillingLoading] = useState(true);
-
-  useEffect(() => {
-    let active = true;
-
-    async function loadBillingContext() {
-      try {
-        // Public visitors do not need a billing lookup. Read the local session
-        // first so anonymous page views never invoke the authenticated API.
-        const supabase = createClient();
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-
-        if (!active) return;
-        if (!session?.user) {
-          setBilling(null);
-          return;
-        }
-
-        const response = await fetch('/api/stripe/subscription', {
-          cache: 'no-store',
-        });
-        if (!active) return;
-        if (response.status === 401) {
-          setBilling(null);
-          return;
-        }
-
-        const payload = await response.json().catch(() => null);
-        if (!active) return;
-        if (!response.ok || !payload) {
-          setBilling(null);
-          return;
-        }
-
-        setBilling({
-          plan: (payload.plan === 'pro' || payload.plan === 'enterprise'
-            ? payload.plan
-            : 'free') as PlanKey,
-          isBillingOwner: payload.isBillingOwner === true,
-        });
-      } catch {
-        if (active) setBilling(null);
-      } finally {
-        if (active) setBillingLoading(false);
-      }
-    }
-
-    void loadBillingContext();
-
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const plans: Plan[] = pt
     ? [
@@ -207,8 +142,7 @@ export function LocalizedPricingSection() {
     : 'Valid for eligible new users. No commitment.';
   const compare = pt ? 'Comparar planos em detalhe' : 'Compare plans in detail';
 
-  const ctaForPlan = useMemo(() => {
-    return (plan: PlanKey) => {
+  return (plan: PlanKey) => {
       if (billingLoading) {
         return {
           label: '',
@@ -353,28 +287,11 @@ export function LocalizedPricingSection() {
                     </li>
                   ))}
                 </ul>
-                {cta.disabled ? (
-                  <button
-                    aria-label="Escolher plano"
-                    type="button"
-                    disabled
-                    className="mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 text-sm font-semibold text-zinc-500 disabled:cursor-default"
-                  >
-                    {billingLoading ? (
-                      <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                      cta.label
-                    )}
-                  </button>
-                ) : (
-                  <Link
-                    href={cta.href}
-                    className={`mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition ${plan.featured ? 'bg-white text-zinc-950 hover:bg-zinc-100' : 'border border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.07]'}`}
-                  >
-                    {cta.label}
-                    <ArrowRight className="size-4" />
-                  </Link>
-                )}
+                <PricingCta
+                  locale={locale}
+                  plan={plan.key}
+                  featured={plan.featured === true}
+                />
               </article>
             );
           })}
