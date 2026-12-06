@@ -1615,3 +1615,20 @@ Required remediation:
 - Move the checkout's catalogue/client reads behind an authorized server loader or add narrowly scoped RLS read policies that explicitly enforce action and location access.
 - Define whether a cashier may read product identity/prices but not stock/cost, or whether the same permission protects all stock quantities. Avoid returning cost/margin fields to checkout roles unless required.
 - Add an RLS/Data API test for an authenticated tenant member without POS/inventory access attempting to select product rows, alongside a positive allowed-cashier test.
+
+
+#### One POS permission currently authorizes checkout, history, full refund and void
+
+The current `GET /api/enterprise/pos`, `POST /api/enterprise/pos` and `POST /api/enterprise/pos/[transactionId]/reversal` all call the same `requireModuleContext('pos', 'pos')` guard. There is no separate read-sales, checkout, refund or void action permission. The reversal API accepts only `mode: refund | void` and calls the full-reversal RPC; it does not require a reason, elevated approval, second actor or separate capability. The POS UI exposes these actions to every user who passes the common POS feature/permission gate.
+
+Because the transaction history API and reversal RPC are tenant-wide and no location membership is resolved, a member with the POS permission can read the organization's last 200 transactions and fully refund/void any completed transaction in that tenant, including one created at another Enterprise location. The current stock reversal also restores all product lines in that transaction. This is a material privilege scope for a cashier role.
+
+The checkout API also accepts a user-supplied flat discount amount under the same POS permission. The RPC clamps it to the subtotal, so it cannot make the final amount negative, but there is no separate discount capability, ceiling, reason or approval. Server-side product/service prices are checked against the catalogue and client-submitted unit prices are not authoritative; this price-integrity check should be preserved.
+
+Acceptance requirements:
+- Checkout permission does not imply sales-history access, void permission, refund permission, discount override or cash-session close.
+- Refund creation and refund approval should be separately grantable for high-risk amounts/actions; require a reason and immutable actor/time audit event.
+- Void should be available only before the defined settlement/capture boundary; a settled transaction must use a linked refund/reversal event.
+- Every action must be scoped to the sale's location and current operator's location membership; organization-wide owners/admins need explicit scope.
+- A cashier should see only permitted location(s) and the permitted level of history/detail. Cost/margin, customer PII and payment-provider metadata need field-level access where appropriate.
+- Add negative tests proving a checkout-only member cannot read history, refund, void, apply an over-limit discount or affect another location's transaction.
