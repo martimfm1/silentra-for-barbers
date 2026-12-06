@@ -27,11 +27,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { calculatePosTotals } from '@/lib/pos/financial-rules';
+import { findPosProductByScanCode } from '@/lib/pos/catalog';
 
 type Product = {
   id: string;
   name: string;
   unit_price: number;
+  sku: string | null;
   stock_quantity: number;
   active: boolean;
 };
@@ -118,7 +120,7 @@ export default function POSPage() {
       ] = await Promise.all([
         supabase
           .from('inventory_products')
-          .select('id,name,unit_price,stock_quantity,active')
+          .select('id,name,sku,unit_price,stock_quantity,active')
           .eq('active', true)
           .order('name'),
         supabase
@@ -161,9 +163,13 @@ export default function POSPage() {
 
   const filteredProducts = useMemo(
     () =>
-      products.filter((p) =>
-        p.name.toLowerCase().includes(search.toLowerCase()),
-      ),
+      products.filter((p) => {
+        const query = search.trim().toLowerCase();
+        return (
+          p.name.toLowerCase().includes(query) ||
+          (p.sku ?? '').toLowerCase().includes(query)
+        );
+      }),
     [products, search],
   );
   const filteredServices = useMemo(
@@ -482,6 +488,17 @@ export default function POSPage() {
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter') return;
+                  const scannedProduct = findPosProductByScanCode(
+                    products,
+                    search,
+                  );
+                  if (!scannedProduct) return;
+                  event.preventDefault();
+                  addProduct(scannedProduct);
+                  setSearch('');
+                }}
                 placeholder={t('posPage.searchPlaceholder')}
               />
             </CardHeader>
@@ -500,6 +517,11 @@ export default function POSPage() {
                       className="rounded-xl border border-white/10 p-4 text-left transition hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <p className="font-medium">{p.name}</p>
+                      {p.sku ? (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          SKU {p.sku}
+                        </p>
+                      ) : null}
                       <p className="mt-1 text-sm text-muted-foreground">
                         {t('posPage.productAndStock', {
                           count: p.stock_quantity,
