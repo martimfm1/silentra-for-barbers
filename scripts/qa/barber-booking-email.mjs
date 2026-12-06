@@ -173,6 +173,10 @@ const [
   readFile('app/api/appointments/[appointmentId]/email/route.ts', 'utf8'),
   readFile('lib/notifications/providers/push.ts', 'utf8'),
 ]);
+assert.match(appointmentActivityModule, /classifyEmailDelivery/);
+assert.match(appointmentActivityModule, /BREVO_NETWORK_ERROR/);
+assert.match(appointmentActivityModule, /httpStatus >= 500/);
+assert.match(appointmentActivityModule, /return 'unknown'/);
 assert.match(appointmentActivityModule, /'notification_delivery'/);
 assert.match(appointmentActivityModule, /recordAppointmentNotificationDelivery/);
 assert.match(appointmentActivityModule, /summarizeCustomerWebPushDelivery/);
