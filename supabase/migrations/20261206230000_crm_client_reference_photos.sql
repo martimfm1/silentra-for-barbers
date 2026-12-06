@@ -15,7 +15,7 @@ values (
   'crm-client-reference-photos',
   false,
   2097152,
-  array['image/jpeg', 'image/png', 'image/webp']
+  array['image/webp']
 )
 on conflict (id) do update
 set
