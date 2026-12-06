@@ -40,6 +40,7 @@ assert.match(collectionApi, /Re-encode on the server to strip EXIF\/GPS/);
 assert.match(collectionApi, /MAX_FILE_BYTES = 2 \* 1024 \* 1024/);
 assert.match(collectionApi, /SIGNED_URL_SECONDS = 300/);
 assert.match(collectionApi, /createSignedUrl\(photo\.storage_path, SIGNED_URL_SECONDS\)/);
+assert.match(collectionApi, /cacheControl: '0'/);
 assert.match(collectionApi, /withdrawn_at/);
 assert.match(collectionApi, /withdrawn_by: tenant\.userId/);
 assert.match(photoApi, /\.eq\('client_id', clientId\)/);
