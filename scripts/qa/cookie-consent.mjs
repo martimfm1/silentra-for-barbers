@@ -81,10 +81,14 @@ assert.match(layout, /parseCookieConsent/);
 assert.match(layout, /allowMarketing \? \(/);
 assert.match(layout, /allowAnalytics && allowMarketing \? \(/);
 assert.match(layout, /enableVercelTelemetry && allowAnalytics/);
+assert.match(layout, /GOOGLE_TAG_MANAGER_ID = 'GTM-TKB9KQQN'/);
+assert.match(layout, /id="google-consent-mode-bootstrap"/);
+assert.match(layout, /gtag\('consent', 'default'/);
+assert.match(layout, /gtag\('js', new Date\(\)\)/);
 assert.match(
   layout,
-  /allowAnalytics && allowMarketing \?\s*\(\s*<GoogleTagManager gtmId="GTM-PBCWTRT5"/,
-  'Google Tag Manager must be gated by both analytics and marketing consent.',
+  /allowAnalytics && allowMarketing \?\s*\(\s*<GoogleTagManager gtmId=\{GOOGLE_TAG_MANAGER_ID\}/,
+  'Google Tag Manager must use the requested container and be gated by both analytics and marketing consent.',
 );
 assert.match(
   layout,
@@ -93,9 +97,10 @@ assert.match(
 );
 assert.doesNotMatch(
   layout,
-  /<GoogleTagManager gtmId="GTM-PBCWTRT5"\s*\/>\s*<LanguageProvider/,
+  /<GoogleTagManager gtmId=\{GOOGLE_TAG_MANAGER_ID\}\s*\/>\s*<LanguageProvider/,
   'Google Tag Manager must not be mounted unconditionally.',
 );
+assert.match(manager, /updateGoogleConsent\(choices\)/);
 
 assert.match(cookiePolicyPage, /cookiePolicy/);
 assert.match(cookiePolicy, /silentra_cookie_consent/);
