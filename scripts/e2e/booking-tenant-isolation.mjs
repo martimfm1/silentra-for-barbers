@@ -761,6 +761,26 @@ async function main() {
     assert.ifError(manualInsert.error);
     assert.ok(manualInsert.data?.id, 'Authorized manual booking INSERT must remain available.');
 
+    const { data: crmLinkedBooking, error: crmLinkedBookingError } = await admin
+      .from('appointments')
+      .select('client_id')
+      .eq('id', manualInsert.data.id)
+      .eq('barbershop_id', shopA.id)
+      .single();
+    assert.ifError(crmLinkedBookingError);
+    assert.ok(crmLinkedBooking.client_id, 'Manual booking must still create/link its CRM client.');
+
+    const { data: crmClient, error: crmClientError } = await admin
+      .from('users')
+      .select('id,role,barbershop_id,name_complete,num_phone,email')
+      .eq('id', crmLinkedBooking.client_id)
+      .eq('barbershop_id', shopA.id)
+      .single();
+    assert.ifError(crmClientError);
+    assert.equal(crmClient.role, 'client');
+    assert.equal(crmClient.name_complete, manualAppointmentPayload.manual_name);
+    assert.equal(crmClient.num_phone, manualAppointmentPayload.manual_phone);
+    assert.equal(crmClient.email, manualAppointmentPayload.manual_email);
     const directUpdate = await staffDb
       .from('appointments')
       .update({ payment_status: 'confirmed', payment_method: 'mbway', payment_amount: 25 })
@@ -790,7 +810,7 @@ async function main() {
     assert.equal(preservedManualBooking.payment_method, null);
     assert.equal(preservedManualBooking.payment_status, null);
     assert.equal(preservedManualBooking.payment_amount, null);
-    report('Authenticated PostgREST allows manual booking INSERT but rejects payment-field INSERT, direct UPDATE and hard DELETE.');
+    report('Authenticated PostgREST allows manual booking INSERT with CRM client linkage, rejects payment-field INSERT, direct UPDATE and hard DELETE.');
 
     await staffDb.auth.signOut();
 
