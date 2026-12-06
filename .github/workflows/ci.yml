@@ -75,6 +75,9 @@ jobs:
       - name: Service management, archiving and booking contracts
         run: pnpm qa:service-management
 
+      - name: Service prepayment configuration and booking contracts
+        run: pnpm qa:service-prepayments
+
       - name: Minimum booking notice contracts
         run: pnpm qa:minimum-booking-notice
 
