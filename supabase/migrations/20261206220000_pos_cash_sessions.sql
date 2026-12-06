@@ -5,7 +5,8 @@
 alter table public.pos_transactions
   add column if not exists cash_session_id uuid,
   add column if not exists idempotency_key uuid,
-  add column if not exists reversal_idempotency_key uuid;
+  add column if not exists reversal_idempotency_key uuid,
+  add column if not exists reversal_cash_session_id uuid references public.pos_cash_sessions(id) on delete restrict;
 
 create unique index if not exists pos_transactions_tenant_idempotency_uidx
   on public.pos_transactions (barbershop_id, idempotency_key)
@@ -595,6 +596,11 @@ begin
     and reversal_idempotency_key = p_idempotency_key;
 
   if found then
+    if v_transaction.id <> p_transaction_id
+      or v_transaction.reversal_cash_session_id is distinct from p_cash_session_id
+    then
+      raise exception using errcode = '22023', message = 'Reversal idempotency key was already used for a different transaction or cash session';
+    end if;
     return v_transaction;
   end if;
 
@@ -625,9 +631,7 @@ begin
     raise exception using errcode = '55000', message = 'Cash session is already closed';
   end if;
 
-  if v_transaction.location_id is not null
-    and v_transaction.location_id is distinct from v_session.location_id
-  then
+  if v_transaction.location_id is distinct from v_session.location_id then
     raise exception using errcode = '42501', message = 'Cash session location does not match the transaction location';
   end if;
 
@@ -660,7 +664,8 @@ begin
   );
 
   update public.pos_transactions
-  set reversal_idempotency_key = p_idempotency_key
+  set reversal_idempotency_key = p_idempotency_key,
+      reversal_cash_session_id = p_cash_session_id
   where id = p_transaction_id
   returning * into v_transaction;
 
