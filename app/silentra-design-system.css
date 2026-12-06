@@ -1,0 +1,144 @@
+/* Silentra visual system — shared across marketing, dashboard and customer journeys. */
+:root {
+  color-scheme: dark;
+  /* Shared concentric scale also drives Tailwind/shadcn rounded-* utilities. */
+  --radius-xs: 0.3rem;
+  --radius-sm: 0.45rem;
+  --radius-md: 0.6rem;
+  --radius-lg: 0.8rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.55rem;
+  --silentra-radius-control: 0.7rem;
+  --silentra-radius-card: 1rem;
+  --silentra-radius-panel: 1.35rem;
+  --silentra-radius-dialog: 1.65rem;
+  --silentra-border-soft: oklch(1 0 0 / 0.075);
+  --silentra-border-medium: oklch(1 0 0 / 0.12);
+  --silentra-shadow-rest: 0 1px 2px oklch(0 0 0 / 0.22), 0 8px 24px oklch(0 0 0 / 0.16);
+  --silentra-shadow-raised: 0 2px 5px oklch(0 0 0 / 0.24), 0 18px 48px oklch(0 0 0 / 0.28);
+  --silentra-shadow-floating: 0 8px 18px oklch(0 0 0 / 0.3), 0 32px 88px oklch(0 0 0 / 0.42);
+  --silentra-gradient-accent: linear-gradient(125deg, oklch(0.78 0.16 164), oklch(0.66 0.17 158) 52%, oklch(0.58 0.14 176));
+  --silentra-gradient-surface: linear-gradient(145deg, oklch(0.22 0.009 285.8 / 0.96), oklch(0.16 0.006 285.8 / 0.92));
+  --silentra-gradient-edge: linear-gradient(135deg, oklch(1 0 0 / 0.16), oklch(1 0 0 / 0.035) 48%, oklch(0.73 0.17 163 / 0.13));
+}
+
+/* 1 + 2. Concentric radii and transparent edge treatment. */
+:where([data-slot='card'], .silentra-section-block, .silentra-surface, .dashboard-card) {
+  border-radius: var(--silentra-radius-card);
+  border: 1px solid var(--silentra-border-soft);
+}
+:where([data-slot='dialog-content'], [data-slot='sheet-content'], [data-slot='drawer-content']) {
+  border: 1px solid var(--silentra-border-medium);
+  border-radius: var(--silentra-radius-dialog);
+}
+:where([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'], .silentra-control) {
+  border: 1px solid var(--silentra-border-soft);
+  border-radius: var(--silentra-radius-control);
+}
+:where([data-slot='button'], button.silentra-action-primary, button.silentra-action-secondary) {
+  border-radius: var(--silentra-radius-control);
+}
+
+/* 3 + 4. Perceptually balanced OKLCH palette and accent gradients. */
+:where(.silentra-gradient-text, .silentra-gradient-accent) {
+  background-image: var(--silentra-gradient-accent);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+:where(.silentra-gradient-panel, [data-silentra-depth='raised']) {
+  position: relative;
+  isolation: isolate;
+  background: var(--silentra-gradient-surface);
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  box-shadow: var(--silentra-shadow-rest);
+}
+:where(.silentra-gradient-panel)::before,
+:where([data-silentra-depth='raised'])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--silentra-gradient-edge);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* 5. Fine optical stroke keeps small and medium text crisp without fake bolding. */
+:where(h1, h2, h3, [data-slot='card-title']) {
+  -webkit-text-stroke: 0.12px currentColor;
+  text-rendering: optimizeLegibility;
+}
+
+/* 6. Fade masks for scroll edges and decorative layers. */
+.silentra-mask-fade-x {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.silentra-mask-fade-y {
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%, #000 88%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 9%, #000 88%, transparent);
+}
+.silentra-page-grid {
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 76%);
+  mask-image: linear-gradient(180deg, #000 0%, transparent 76%);
+}
+
+/* 7. A short blur crossfade for icons whose state changes (menu, status, actions). */
+[data-icon-swap] {
+  display: inline-grid;
+  place-items: center;
+}
+[data-icon-swap] > * {
+  grid-area: 1 / 1;
+  transition: opacity 180ms ease, filter 180ms ease, transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-icon-swap][data-state='changing'] > *,
+[data-icon-swap][data-changing='true'] > * {
+  filter: blur(3px);
+  opacity: 0.35;
+  transform: scale(0.88);
+}
+
+/* 8. Dark-mode depth comes from layered light, edges and ambient shadows, not flat black. */
+.dark :where([data-slot='card'], .dashboard-card, .silentra-section-block) {
+  box-shadow: var(--silentra-shadow-rest);
+}
+.dark :where([data-slot='dialog-content'], [data-slot='sheet-content'], [data-slot='drawer-content']) {
+  box-shadow: var(--silentra-shadow-floating);
+  background: linear-gradient(155deg, oklch(0.22 0.008 285.8 / 0.985), oklch(0.13 0.005 286 / 0.99));
+}
+.dark :where([data-slot='popover-content'], [data-slot='dropdown-menu-content']) {
+  box-shadow: var(--silentra-shadow-raised);
+}
+
+/* 9. Use the dynamic viewport on mobile so browser chrome and safe areas are respected. */
+:where(.silentra-page-shell, .silentra-dashboard-shell) {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+@supports (height: 100svh) {
+  @media (max-width: 767px) {
+    :where([data-slot='dialog-content'], [data-slot='sheet-content'], [data-slot='drawer-content'], [role='dialog']) {
+      max-height: calc(100dvh - max(1rem, env(safe-area-inset-top)) - max(1rem, env(safe-area-inset-bottom)));
+    }
+  }
+}
+
+/* 10. Explicit multiply blending for monochrome artwork placed on white surfaces only. */
+.silentra-blend-multiply,
+[data-blend-mode='multiply'] {
+  mix-blend-mode: multiply;
+}
+:where(.silentra-light-surface, [data-silentra-surface='light']) .silentra-blend-multiply,
+:where(.silentra-light-surface, [data-silentra-surface='light']) [data-blend-mode='multiply'] {
+  mix-blend-mode: multiply;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-icon-swap] > * { transition: none !important; filter: none !important; }
+}
