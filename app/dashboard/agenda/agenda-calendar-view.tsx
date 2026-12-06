@@ -24,7 +24,6 @@ import {
   format,
   isSameDay,
   isSameMonth,
-  isToday,
   startOfMonth,
   startOfWeek,
   subMonths,
@@ -137,6 +136,12 @@ function dayKey(date: Date) {
   return format(date, 'yyyy-MM-dd');
 }
 
+function getLisbonCalendarDate() {
+  const value = getLisbonDayKey(new Date().toISOString()) ?? dayKey(new Date());
+  const [year, month, day] = value.split('-').map(Number);
+  return new Date(year, month - 1, day, 12, 0, 0, 0);
+}
+
 function formatTime(value?: string | null) {
   return value ? value.slice(0, 5) : '—';
 }
@@ -186,8 +191,9 @@ export function AgendaCalendarView({
       : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const dateLocale = locale === 'pt' ? pt : enGB;
   const { barbershopId } = useBarbershop();
-  const [month, setMonth] = useState(() => new Date());
-  const [selectedDate, setSelectedDate] = useState(() => new Date());
+  const [month, setMonth] = useState(getLisbonCalendarDate);
+  const [selectedDate, setSelectedDate] = useState(getLisbonCalendarDate);
+  const todayKey = getLisbonDayKey(new Date().toISOString()) ?? dayKey(new Date());
   const [blocks, setBlocks] = useState<CalendarBlock[]>([]);
   const [config, setConfig] = useState<ScheduleConfig>({});
   const [loading, setLoading] = useState(true);
@@ -337,9 +343,18 @@ export function AgendaCalendarView({
   const selectedActive = selectedAppointments.filter(
     (item) => item.status !== 'cancelled',
   );
-  const selectedOccupancy = occupancyByDay.get(dayKey(selectedDate));
-  const selectedLevel = selectedOccupancy?.level ?? 'empty';
-  const selectedLoad = selectedOccupancy?.percentage ?? 0;
+  const selectedOccupancy = useMemo(
+    () => getDayOccupancy({
+      date: dayKey(selectedDate),
+      appointments,
+      professionals,
+      shopSchedule,
+      blocks,
+    }),
+    [appointments, blocks, professionals, selectedDate, shopSchedule],
+  );
+  const selectedLevel = selectedOccupancy.level;
+  const selectedLoad = selectedOccupancy.percentage;
   const filterOptions: Array<{ key: keyof CalendarFilters; label: string }> = [
     { key: 'pending', label: t('agendaCalendar.filterPending') },
     { key: 'scheduled', label: t('agendaCalendar.filterScheduled') },
@@ -409,7 +424,7 @@ export function AgendaCalendarView({
                 variant="outline"
                 className="min-h-11 rounded-xl px-4"
                 onClick={() => {
-                  const value = new Date();
+                  const value = getLisbonCalendarDate();
                   setMonth(value);
                   setSelectedDate(value);
                 }}
@@ -623,7 +638,7 @@ export function AgendaCalendarView({
                   <button
                     type="button"
                     onClick={() => setSelectedDate(date)}
-                    aria-current={isToday(date) ? 'date' : undefined}
+                    aria-current={key === todayKey ? 'date' : undefined}
                     aria-pressed={selected}
                     aria-label={t('agendaCalendar.daySummary', {
                       date: format(date, locale === 'pt' ? "EEEE, d 'de' MMMM" : 'EEEE, MMMM d', { locale: dateLocale }),
@@ -639,7 +654,7 @@ export function AgendaCalendarView({
                     <span
                       className={cn(
                         'flex size-7 items-center justify-center rounded-lg text-xs font-semibold tabular-nums',
-                        isToday(date)
+                        key === todayKey
                           ? 'bg-emerald-300 text-zinc-950 shadow-[0_0_18px_rgba(110,231,183,0.18)]'
                           : selected
                             ? 'bg-white/10 text-white'
