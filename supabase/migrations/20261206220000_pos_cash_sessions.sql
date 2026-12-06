@@ -489,6 +489,18 @@ begin
     raise exception using errcode = '42501', message = 'Cash session location does not match the sale location';
   end if;
 
+  if exists (
+    select 1
+    from jsonb_array_elements(p_items) as submitted(item)
+    join public.inventory_products product
+      on product.id = nullif(submitted.item->>'productId', '')::uuid
+    where product.barbershop_id = p_barbershop_id
+      and product.location_id is not null
+      and product.location_id is distinct from p_location_id
+  ) then
+    raise exception using errcode = '42501', message = 'Product stock belongs to a different location';
+  end if;
+
   select * into v_transaction
   from public.pos_transactions
   where barbershop_id = p_barbershop_id
