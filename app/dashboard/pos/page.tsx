@@ -130,6 +130,10 @@ export default function POSPage() {
   const [cashMovementAmount, setCashMovementAmount] = useState('');
   const [cashMovementReason, setCashMovementReason] = useState('');
   const [recordingCashMovement, setRecordingCashMovement] = useState(false);
+  const cashMovementIdempotencyRef = useRef<{
+    fingerprint: string;
+    key: string;
+  } | null>(null);
   const checkoutIdempotencyRef = useRef<string | null>(null);
   const reversalIdempotencyRef = useRef<Map<string, string>>(new Map());
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -297,6 +301,19 @@ export default function POSPage() {
     }
 
     setRecordingCashMovement(true);
+    const fingerprint = JSON.stringify({
+      cashSessionId: cashSession.id,
+      movementType: cashMovementType,
+      amount,
+      reason,
+    });
+    if (cashMovementIdempotencyRef.current?.fingerprint !== fingerprint) {
+      cashMovementIdempotencyRef.current = {
+        fingerprint,
+        key: crypto.randomUUID(),
+      };
+    }
+    const idempotencyKey = cashMovementIdempotencyRef.current.key;
     try {
       const response = await fetch('/api/enterprise/pos/cash-sessions', {
         method: 'POST',
@@ -310,12 +327,13 @@ export default function POSPage() {
           movementType: cashMovementType,
           amount,
           reason,
-          idempotencyKey: crypto.randomUUID(),
+          idempotencyKey,
         }),
       });
       const json = await response.json();
       if (!response.ok)
         throw new Error(json.error ?? 'Não foi possível registar o movimento.');
+      cashMovementIdempotencyRef.current = null;
       setCashMovementAmount('');
       setCashMovementReason('');
       toast.success(
@@ -698,7 +716,7 @@ export default function POSPage() {
       toast.success(
         mode === 'refund' ? t('posPage.refunded') : t('posPage.voided'),
       );
-      await loadData();
+      await Promise.all([loadData(), loadCashSession()]);
     } catch (error) {
       toast.error(
         error instanceof Error
