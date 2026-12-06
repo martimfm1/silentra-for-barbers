@@ -1,5 +1,5 @@
 import { withApiObservability } from '@/lib/observability/api';
-import { recordAppointmentActivity } from '@/lib/appointments/activity';
+import { classifyEmailDelivery, recordAppointmentActivity, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
 import { NextResponse } from 'next/server';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { sendBookingConfirmationEmail } from '@/lib/brevo/brevo';
@@ -215,6 +215,8 @@ async function POST__unobserved(
       'Cliente';
     let emailSent = false;
     let emailError: string | null = null;
+    let emailErrorCode: string | null = null;
+    let emailDeliveryStatus: 'accepted' | 'failed' | 'unknown' | 'no_recipient' = recipientEmail ? 'unknown' : 'no_recipient';
 
     if (recipientEmail) {
       try {
@@ -245,12 +247,18 @@ async function POST__unobserved(
           barbershopAddress: barbershop.address || 'Endereço sob consulta',
         });
         emailSent = result.success;
-        if (!result.success) emailError = result.error;
+        emailDeliveryStatus = classifyEmailDelivery(result);
+        if (!result.success) {
+          emailError = result.error;
+          emailErrorCode = result.errorCode ?? 'EMAIL_SEND_FAILED';
+        }
       } catch (emailException) {
         emailError =
           emailException instanceof Error
             ? emailException.message
             : String(emailException);
+        emailErrorCode = 'EMAIL_OUTCOME_UNKNOWN';
+        emailDeliveryStatus = 'unknown';
         console.error('[APPOINTMENT_CONFIRM_EMAIL_ERROR]', {
           error: emailError,
           notificationFailed: true,
@@ -258,9 +266,17 @@ async function POST__unobserved(
       }
     }
 
+    let pushDelivery = summarizeCustomerWebPushDelivery({
+      sent: 0,
+      failed: 1,
+      configured: true,
+      subscriptions: null,
+      attempted: 0,
+      lookupFailed: true,
+    });
     if (recipientEmail) {
       try {
-        await sendWebPushToCustomerEmail(recipientEmail, {
+        const pushResult = await sendWebPushToCustomerEmail(recipientEmail, {
           title: 'Marcação confirmada · ' + barbershop.name,
           body: (service?.name || 'Serviço') + ' · ' + new Intl.DateTimeFormat('pt-PT', {
             timeZone: 'Europe/Lisbon',
@@ -270,10 +286,37 @@ async function POST__unobserved(
           url: '/my-bookings',
           tag: 'customer-booking-' + appointment.id,
         });
+        pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
       } catch (pushError) {
         console.error('[APPOINTMENT_CONFIRM_CUSTOMER_PUSH_ERROR]', pushError instanceof Error ? pushError.name : 'UNKNOWN');
       }
     }
+
+    await recordAppointmentNotificationDelivery(admin, {
+      barbershopId,
+      appointmentId: appointment.id,
+      channel: 'email',
+      type: 'booking_confirmation',
+      provider: 'brevo',
+      status: emailDeliveryStatus,
+      attemptedCount: recipientEmail ? 1 : 0,
+      sentCount: emailSent ? 1 : 0,
+      failedCount: emailDeliveryStatus === 'failed' ? 1 : 0,
+      errorCode: emailErrorCode,
+    });
+    await recordAppointmentNotificationDelivery(admin, {
+      barbershopId,
+      appointmentId: appointment.id,
+      channel: 'push',
+      type: 'booking_confirmation',
+      provider: 'web_push',
+      status: recipientEmail ? pushDelivery.status : 'no_recipient',
+      attemptedCount: pushDelivery.attemptedCount,
+      sentCount: pushDelivery.sentCount,
+      failedCount: pushDelivery.failedCount,
+      subscriptionCount: pushDelivery.subscriptionCount,
+      errorCode: pushDelivery.errorCode,
+    });
 
     // Normal bookings already dispatch booking_created when they are created.
     // Only MB WAY prepayments defer this event until the team validates payment.

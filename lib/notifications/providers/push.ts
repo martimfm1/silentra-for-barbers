@@ -262,13 +262,29 @@ export async function sendWebPushToUser(
   return sendWebPushToUsers([userId], payload);
 }
 
+export type CustomerWebPushDeliveryResult = {
+  sent: number;
+  failed: number;
+  configured: boolean;
+  subscriptions: number | null;
+  attempted: number;
+  lookupFailed?: boolean;
+};
+
 export async function sendWebPushToCustomerEmail(
   email: string,
   payload: WebPushPayload,
-): Promise<{ sent: number; failed: number }> {
+): Promise<CustomerWebPushDeliveryResult> {
   const normalized = email.trim().toLowerCase();
-  if (!normalized || !isPushEnabled() || !isWebPushConfigured()) {
-    return { sent: 0, failed: 0 };
+  const configured = isPushEnabled() && isWebPushConfigured();
+  if (!normalized || !configured) {
+    return {
+      sent: 0,
+      failed: 0,
+      configured,
+      subscriptions: 0,
+      attempted: 0,
+    };
   }
 
   const admin = createAdminClient();
@@ -279,7 +295,14 @@ export async function sendWebPushToCustomerEmail(
 
   if (error) {
     console.error('[CUSTOMER_WEB_PUSH_SUBSCRIPTIONS_LOOKUP_FAILED]', error.code ?? 'UNKNOWN');
-    return { sent: 0, failed: 1 };
+    return {
+      sent: 0,
+      failed: 1,
+      configured: true,
+      subscriptions: null,
+      attempted: 0,
+      lookupFailed: true,
+    };
   }
 
   const subscriptions = (data ?? []) as StoredSubscription[];
@@ -307,5 +330,8 @@ export async function sendWebPushToCustomerEmail(
   return {
     sent: results.filter(Boolean).length,
     failed: results.filter((success) => !success).length,
+    configured: true,
+    subscriptions: subscriptions.length,
+    attempted: subscriptions.length,
   };
 }
