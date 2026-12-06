@@ -28,10 +28,7 @@ async function GET__unobserved(request: Request) {
 
   const admin = createAdminClient();
   const emails = verifiedEmails(session);
-  const [
-    { data: profiles, error: profileError },
-    { data: preferences, error: preferenceError },
-  ] = await Promise.all([
+  const [profileResult, preferenceResult] = await Promise.all([
     admin
       .from('users')
       .select('id,barbershop_id,email,num_phone')
@@ -45,16 +42,33 @@ async function GET__unobserved(request: Request) {
       .limit(500),
   ]);
 
-  if (profileError || preferenceError) {
+  if (profileResult.error || preferenceResult.error) {
     console.error('[CUSTOMER_COMMUNICATION_PREFERENCES_LOAD]', {
-      profile: profileError?.code ?? null,
-      preferences: preferenceError?.code ?? null,
+      profile: profileResult.error?.code ?? null,
+      preferences: preferenceResult.error?.code ?? null,
     });
     return jsonError('Não foi possível carregar as preferências.', 503);
   }
 
-  const profileRows = profiles ?? [];
-  const preferenceRows = preferences ?? [];
+  const profileRows = profileResult.data ?? [];
+  const profileIds = profileRows.map((profile) => profile.id);
+  const { data: smsPreferences, error: smsPreferenceError } = profileIds.length
+    ? await admin
+        .from('marketing_contact_preferences')
+        .select('id,barbershop_id,client_id,email,email_consent_at,email_unsubscribed_at,sms_phone,sms_consent_at,sms_unsubscribed_at')
+        .in('client_id', profileIds)
+        .limit(500)
+    : { data: [], error: null };
+
+  if (smsPreferenceError) {
+    console.error('[CUSTOMER_COMMUNICATION_SMS_PREFERENCES_LOAD]', smsPreferenceError.code ?? 'UNKNOWN');
+    return jsonError('Não foi possível carregar as preferências de SMS.', 503);
+  }
+
+  const preferenceRows = [...new Map(
+    [...(preferenceResult.data ?? []), ...(smsPreferences ?? [])]
+      .map((preference) => [preference.id, preference]),
+  ).values()];
   const barbershopIds = [...new Set([
     ...profileRows.map((row) => row.barbershop_id),
     ...preferenceRows.map((row) => row.barbershop_id),
