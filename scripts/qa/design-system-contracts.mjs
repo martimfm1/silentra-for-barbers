@@ -46,7 +46,10 @@ for (const source of [agenda, waitlist, directory, marketplace]) {
 // 7: the live mobile menu icon uses the blur crossfade and keeps reduced-motion support.
 assert.ok(menuIcon.includes('data-icon-swap'));
 assert.ok(menuIcon.includes("data-state={open ? 'open' : 'closed'}"));
-assert.ok(design.includes('@keyframes silentra-icon-state-blur'));
+assert.ok(design.includes('@keyframes silentra-icon-open'));
+assert.ok(design.includes('@keyframes silentra-icon-closed'));
+assert.ok(design.includes("[data-icon-swap][data-state='open']"));
+assert.ok(design.includes("[data-icon-swap][data-state='closed']"));
 assert.ok(design.includes('@media (prefers-reduced-motion: reduce)'));
 
 // 8: raised surfaces and floating layers have dark-mode depth tokens.
