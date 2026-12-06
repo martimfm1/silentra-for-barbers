@@ -80,7 +80,15 @@ async function POST__unobserved(request: Request, context: RouteContext) {
       throw error ?? new Error(message);
     }
 
-    return NextResponse.json({ transaction: data });
+    return NextResponse.json(
+      { transaction: data },
+      {
+        headers: {
+          'Cache-Control': 'private, no-store',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      },
+    );
   } catch (error) {
     const response = moduleErrorResponse(error);
     if (response) return response;
