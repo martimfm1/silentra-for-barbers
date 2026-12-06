@@ -55,7 +55,6 @@ type ServicePrepaymentPreview = {
   lookupKey: string;
   required: boolean;
   amount: number;
-  customerType: 'new' | 'returning';
 };
 type ManualPrepaymentInstructions = {
   bookingId: string;
@@ -926,7 +925,6 @@ export function BookingDrawerCanonical({
           return responseData as {
             required?: boolean;
             amount?: number;
-            customerType?: 'new' | 'returning';
           };
         })
         .then((responseData) => {
@@ -935,7 +933,6 @@ export function BookingDrawerCanonical({
             lookupKey,
             required: responseData.required === true,
             amount: Number(responseData.amount ?? 0),
-            customerType: responseData.customerType === 'returning' ? 'returning' : 'new',
           });
           setPrepaymentPreviewStatus('ready');
         })
