@@ -905,3 +905,26 @@ Inspected customer portal appointment list/detail flows, customer-owned ICS feed
 - [ ] Public review claim and organization SEO slug remain compatible with the one-profile-per-organization decision.
 
 No code, schema or production data was changed.
+
+
+## Realtime and dashboard notifications — live authorization audit (2026-12-06)
+
+Read-only inspection of live `pg_policies`, RLS flags and relevant SECURITY DEFINER functions.
+
+- RLS is enabled on `realtime.messages` and `dashboard_notifications`; FORCE RLS is false.
+- Staff appointment Broadcast topic is `barbershop:{barbershopId}:appointments`. Its SELECT policy validates the UUID topic and calls `private.has_barbershop_permission(barbershopId, ['agenda','appointments'])`. It has no location ID or location-membership check.
+- Public availability topic is `barbershop:{barbershopId}:availability`; its read policy checks whether the organization has public booking enabled. This payload is intentionally only an invalidation hint; keep it non-sensitive and read-only.
+- Dashboard notification SELECT/UPDATE policies require `recipient_user_id = auth.uid()` and `private.can_read_dashboard_notification(barbershop_id,type)`; an additional RESTRICTIVE MFA policy applies. The helper accepts tenant + event type, not a location.
+- Notification Realtime topic is `user:{userId}:notifications`, readable only by the matching authenticated user. Trigger functions are SECURITY DEFINER and execute is postgres-only; `can_read_dashboard_notification` is SECURITY DEFINER and executable by authenticated.
+- These controls provide tenant/user isolation today, but do not distinguish a manager who is assigned to location A from one who is not assigned to location B. The event metadata and access helper need an immutable location reference and must re-check current location membership/permission on read and subscription.
+- Do not put customer or appointment data into Broadcast payloads. Keep Broadcast as invalidation-only and refetch through an authorized, location-scoped API.
+
+### Required multi-location changes and tests
+
+- [ ] Define whether staff agenda channels are organization-wide or location-specific; managers subscribe only to assigned location topics, owner/admin can explicitly subscribe organization-wide.
+- [ ] Extend notification rows/events with location attribution where the source event has a location; organization-level events remain explicitly organization-scoped.
+- [ ] Update `can_read_dashboard_notification` and Realtime policies to validate current membership, not merely topic UUID or tenant role.
+- [ ] Test staff from same tenant but different locations, staff removed from a location, cross-tenant IDs, and owner/admin organization-wide access.
+- [ ] Keep public availability broadcasts non-sensitive; determine whether a location-specific topic is useful or whether organization-wide invalidation is simpler and safe.
+
+No production policy, function or data was changed.
