@@ -195,7 +195,7 @@ assert.match(appointmentDetailDialog, /notificationErrorCode/);
 assert.match(appointmentDetailDialog, /Código: \$\{errorCode\}/);
 assert.match(appointmentActivityModule, /unknownCustomerWebPushDelivery/);
 assert.match(appointmentActivityModule, /noRecipientCustomerWebPushDelivery/);
-assert.match(bookingRoute, /email \? unknownCustomerWebPushDelivery\(\) : noRecipientCustomerWebPushDelivery\(\)/);
+assert.match(bookingRoute, /email\\s*\\?\\s*unknownCustomerWebPushDelivery\\(\\)\\s*:\\s*noRecipientCustomerWebPushDelivery\\(\\)/);
 assert.match(pushProvider, /configured: boolean/);
 assert.match(pushProvider, /subscriptions: number \| null/);
 assert.match(pushProvider, /lookupFailed: true/);
