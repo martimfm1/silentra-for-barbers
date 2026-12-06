@@ -408,7 +408,8 @@ async function createBarbershop(page, owner, suffix) {
 
   const serviceForm = page.locator('form').filter({ has: page.locator('#first-service-name') });
   assert.equal(await serviceForm.count(), 1, 'Onboarding must render one first-service form.');
-  const serviceNameInput = serviceForm.locator('input#first-service-name[type="text"]');
+  const serviceNameInput = serviceForm.locator('input#first-service-name');
+  assert.equal(await serviceNameInput.evaluate((input) => input.type), 'text', 'The service name must be a text input.');
   const serviceNumericInputs = serviceForm.locator('input[type="number"]');
   assert.equal(await serviceNumericInputs.count(), 2, 'The first-service form must expose exactly two numeric inputs.');
   const servicePriceInput = serviceNumericInputs.nth(0);
