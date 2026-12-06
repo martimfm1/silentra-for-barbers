@@ -6,7 +6,10 @@ alter table public.pos_transactions
   add column if not exists cash_session_id uuid,
   add column if not exists idempotency_key uuid,
   add column if not exists reversal_idempotency_key uuid,
-  add column if not exists reversal_cash_session_id uuid;
+  add column if not exists reversal_cash_session_id uuid,
+  add column if not exists reversal_reason text,
+  add column if not exists reversed_by uuid references auth.users(id) on delete restrict,
+  add column if not exists reversed_at timestamptz;
 
 create unique index if not exists pos_transactions_tenant_idempotency_uidx
   on public.pos_transactions (barbershop_id, idempotency_key)
@@ -514,7 +517,8 @@ create or replace function public.create_pos_transaction_with_cash_session_atomi
   p_created_by uuid,
   p_items jsonb,
   p_cash_session_id uuid,
-  p_idempotency_key uuid
+  p_idempotency_key uuid,
+  p_reason text
 )
 returns public.pos_transactions
 language plpgsql
@@ -648,6 +652,9 @@ begin
     or p_user_id is null
     or p_cash_session_id is null
     or p_idempotency_key is null
+    or p_reason is null
+    or char_length(trim(p_reason)) < 3
+    or char_length(trim(p_reason)) > 300
     or p_mode not in ('refund', 'void')
   then
     raise exception using errcode = '22023', message = 'Invalid POS reversal details';
@@ -663,6 +670,7 @@ begin
       or v_transaction.reversal_cash_session_id is distinct from p_cash_session_id
       or v_transaction.status is distinct from
         case when p_mode = 'void' then 'void' else 'refunded' end
+      or v_transaction.reversal_reason is distinct from trim(p_reason)
     then
       raise exception using errcode = '22023', message = 'Reversal idempotency key was already used for a different transaction or cash session';
     end if;
@@ -748,7 +756,10 @@ begin
 
   update public.pos_transactions
   set reversal_idempotency_key = p_idempotency_key,
-      reversal_cash_session_id = p_cash_session_id
+      reversal_cash_session_id = p_cash_session_id,
+      reversal_reason = trim(p_reason),
+      reversed_by = p_user_id,
+      reversed_at = now()
   where id = p_transaction_id
   returning * into v_transaction;
 
@@ -760,6 +771,7 @@ begin
       cash_session_id,
       movement_type,
       amount,
+      reason,
       pos_transaction_id,
       created_by,
       idempotency_key
@@ -769,6 +781,7 @@ begin
       p_cash_session_id,
       'cash_refund',
       v_transaction.total,
+      trim(p_reason),
       v_transaction.id,
       p_user_id,
       p_idempotency_key
@@ -843,7 +856,7 @@ revoke all on function public.close_pos_cash_session_atomic(uuid, uuid, uuid, nu
   from public, anon, authenticated;
 revoke all on function public.create_pos_transaction_with_cash_session_atomic(uuid, uuid, uuid, uuid, text, numeric, uuid, jsonb, uuid, uuid)
   from public, anon, authenticated;
-revoke all on function public.reverse_pos_transaction_with_cash_session_atomic(uuid, uuid, uuid, text, uuid, uuid)
+revoke all on function public.reverse_pos_transaction_with_cash_session_atomic(uuid, uuid, uuid, text, uuid, uuid, text)
   from public, anon, authenticated;
 
 grant execute on function public.open_pos_cash_session_atomic(uuid, uuid, text, numeric, uuid, uuid)
@@ -854,5 +867,5 @@ grant execute on function public.close_pos_cash_session_atomic(uuid, uuid, uuid,
   to service_role;
 grant execute on function public.create_pos_transaction_with_cash_session_atomic(uuid, uuid, uuid, uuid, text, numeric, uuid, jsonb, uuid, uuid)
   to service_role;
-grant execute on function public.reverse_pos_transaction_with_cash_session_atomic(uuid, uuid, uuid, text, uuid, uuid)
+grant execute on function public.reverse_pos_transaction_with_cash_session_atomic(uuid, uuid, uuid, text, uuid, uuid, text)
   to service_role;
