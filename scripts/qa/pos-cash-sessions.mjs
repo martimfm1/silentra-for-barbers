@@ -38,6 +38,7 @@ assert.match(migration, /grant execute on function public\.close_pos_cash_sessio
 assert.match(locationAuth, /location_members/);
 assert.match(locationAuth, /scope\.locationIds\.includes\(locationId\)/);
 assert.match(locationAuth, /if \(locationId === null\) return false/);
+assert.match(locationAuth, /hasLocations/);
 assert.doesNotMatch(locationAuth, /return scope\.isOwner \|\|/);
 
 assert.match(route, /requireModuleContext\('pos', 'pos',\s*request\)/);
