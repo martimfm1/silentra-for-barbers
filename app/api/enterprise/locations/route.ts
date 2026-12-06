@@ -32,7 +32,7 @@ async function GET__unobserved() {
   }
 }
 
-asynasync function POST__unobserved(request: Request) {
+async function POST__unobserved(request: Request) {
   try {
     const { admin, barbershopId } = await requireModuleContext(
       'multi_location',
