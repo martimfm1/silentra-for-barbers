@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { GOOGLE_TAG_MANAGER_ID } from '@/lib/analytics/config';
 
 const GoogleTagManager = dynamic(
   () =>
@@ -34,7 +35,7 @@ export function ConsentedAnalytics({
   return (
     <>
       {enableGoogleTagManager ? (
-        <GoogleTagManager gtmId="GTM-PBCWTRT5" />
+        <GoogleTagManager gtmId={GOOGLE_TAG_MANAGER_ID} />
       ) : null}
       {enableVercelTelemetry ? (
         <>
