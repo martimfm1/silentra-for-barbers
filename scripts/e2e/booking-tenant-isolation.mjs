@@ -62,7 +62,7 @@ async function api(page, method, path, body, extraHeaders = {}) {
 }
 
 async function uploadCRMReferencePhoto(page, path) {
-  const pngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+nmQUAAAAASUVORK5CYII=';
+  const pngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==';
   return page.evaluate(async (input) => {
     const binary = atob(input.pngBase64);
     const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
