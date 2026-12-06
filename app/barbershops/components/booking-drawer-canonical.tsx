@@ -155,7 +155,7 @@ export function BookingDrawerCanonical({
   const { t, locale } = useLanguage();
   const days = useMemo(() => buildDays(locale), [locale]);
   useEffect(() => {
-    if (!preselectedLocationId || preselectedLocationId === selectedLocationId) return;
+    if (preselectedLocationId === selectedLocationId) return;
     setSelectedLocationId(preselectedLocationId);
     setServiceId(selectedServiceId);
     setProfessional(null);
