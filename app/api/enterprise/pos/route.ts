@@ -50,12 +50,33 @@ async function GET__unobserved(request: Request) {
       userId,
       role,
     );
+    const requestedLocationId = optionalUuid(
+      new URL(request.url).searchParams.get('locationId'),
+    );
+    if (requestedLocationId === undefined) {
+      return NextResponse.json(
+        { error: 'Location identifier is invalid' },
+        { status: 400 },
+      );
+    }
+    if (
+      requestedLocationId !== null &&
+      !canAccessHistoricalLocation(locationScope, requestedLocationId)
+    ) {
+      return NextResponse.json(
+        { error: 'You do not have access to this location' },
+        { status: 403 },
+      );
+    }
+
     let transactionsQuery = admin
       .from('pos_transactions')
       .select('*,pos_transaction_items(*)')
       .eq('barbershop_id', barbershopId);
 
-    if (locationScope.hasLocations && !locationScope.isOwner) {
+    if (requestedLocationId !== null) {
+      transactionsQuery = transactionsQuery.eq('location_id', requestedLocationId);
+    } else if (locationScope.hasLocations && !locationScope.isOwner) {
       if (locationScope.historicalLocationIds.length === 0) {
         return NextResponse.json(
           { transactions: [] },
