@@ -296,51 +296,48 @@ async function DELETE__unobserved(req: Request, { params }: Params) {
     }
     if (!client) return NextResponse.json({ error: 'Cliente não encontrado.' }, { status: 404 });
 
-    const { data: consent, error: consentError } = await tenant.admin
+    // Include withdrawn consent cycles too: if a previous Storage deletion
+    // failed, a later request must be able to retry cleanup without restoring
+    // access to those photos.
+    const { data: consents, error: consentError } = await tenant.admin
       .from('client_reference_photo_consents')
-      .select('id')
+      .select('id, withdrawn_at')
       .eq('barbershop_id', tenant.barbershopId)
-      .eq('client_id', clientId)
-      .is('withdrawn_at', null)
-      .maybeSingle();
+      .eq('client_id', clientId);
 
     if (consentError) {
       console.error('[CRM_REFERENCE_PHOTOS_CONSENT_LOOKUP_ERROR]', consentError.code ?? 'UNKNOWN');
       return NextResponse.json({ error: 'Não foi possível verificar o consentimento.' }, { status: 503 });
     }
-    if (!consent) {
-      return NextResponse.json({ success: true, withdrawn: false, deletedCount: 0 });
-    }
+
+    const activeConsentIds = (consents ?? [])
+      .filter((consent) => !consent.withdrawn_at)
+      .map((consent) => consent.id);
 
     const { data: photos, error: photosError } = await tenant.admin
       .from('client_reference_photos')
       .select('id, storage_path')
       .eq('barbershop_id', tenant.barbershopId)
-      .eq('client_id', clientId)
-      .eq('consent_id', consent.id);
+      .eq('client_id', clientId);
 
     if (photosError) {
       console.error('[CRM_REFERENCE_PHOTOS_WITHDRAW_LIST_ERROR]', photosError.code ?? 'UNKNOWN');
       return NextResponse.json({ error: 'Não foi possível preparar a eliminação das fotografias.' }, { status: 503 });
     }
 
-    const withdrawnAt = new Date().toISOString();
-    const { data: withdrawn, error: withdrawalError } = await tenant.admin
-      .from('client_reference_photo_consents')
-      .update({ withdrawn_at: withdrawnAt, withdrawn_by: tenant.userId })
-      .eq('id', consent.id)
-      .eq('barbershop_id', tenant.barbershopId)
-      .eq('client_id', clientId)
-      .is('withdrawn_at', null)
-      .select('id')
-      .maybeSingle();
+    if (activeConsentIds.length > 0) {
+      const { error: withdrawalError } = await tenant.admin
+        .from('client_reference_photo_consents')
+        .update({ withdrawn_at: new Date().toISOString(), withdrawn_by: tenant.userId })
+        .eq('barbershop_id', tenant.barbershopId)
+        .eq('client_id', clientId)
+        .in('id', activeConsentIds)
+        .is('withdrawn_at', null);
 
-    if (withdrawalError) {
-      console.error('[CRM_REFERENCE_PHOTOS_WITHDRAW_ERROR]', withdrawalError.code ?? 'UNKNOWN');
-      return NextResponse.json({ error: 'Não foi possível registar a retirada do consentimento.' }, { status: 503 });
-    }
-    if (!withdrawn) {
-      return NextResponse.json({ success: true, withdrawn: false, deletedCount: 0 });
+      if (withdrawalError) {
+        console.error('[CRM_REFERENCE_PHOTOS_WITHDRAW_ERROR]', withdrawalError.code ?? 'UNKNOWN');
+        return NextResponse.json({ error: 'Não foi possível registar a retirada do consentimento.' }, { status: 503 });
+      }
     }
 
     const paths = (photos ?? []).map((photo) => photo.storage_path);
@@ -358,8 +355,7 @@ async function DELETE__unobserved(req: Request, { params }: Params) {
         .from('client_reference_photos')
         .delete()
         .eq('barbershop_id', tenant.barbershopId)
-        .eq('client_id', clientId)
-        .eq('consent_id', consent.id);
+        .eq('client_id', clientId);
       if (deleteError) {
         console.error('[CRM_REFERENCE_PHOTOS_WITHDRAW_METADATA_ERROR]', deleteError.code ?? 'UNKNOWN');
         return NextResponse.json(
@@ -370,7 +366,11 @@ async function DELETE__unobserved(req: Request, { params }: Params) {
     }
 
     return NextResponse.json(
-      { success: true, withdrawn: true, deletedCount: paths.length },
+      {
+        success: true,
+        withdrawn: activeConsentIds.length > 0,
+        deletedCount: paths.length,
+      },
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (error) {
