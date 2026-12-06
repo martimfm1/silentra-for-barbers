@@ -1,6 +1,14 @@
 /* Silentra visual system — shared across marketing, dashboard and customer journeys. */
 :root {
   color-scheme: dark;
+  /* Shared concentric scale also drives Tailwind/shadcn rounded-* utilities. */
+  --radius-xs: 0.3rem;
+  --radius-sm: 0.45rem;
+  --radius-md: 0.6rem;
+  --radius-lg: 0.8rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.55rem;
   --silentra-radius-control: 0.7rem;
   --silentra-radius-card: 1rem;
   --silentra-radius-panel: 1.35rem;
