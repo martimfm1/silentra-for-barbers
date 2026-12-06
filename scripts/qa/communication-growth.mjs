@@ -17,6 +17,9 @@ const cancellationApi = read('app/api/marketing/campaigns/[campaignId]/cancel/ro
 const marketingDispatcher = read('lib/marketing/dispatcher.ts');
 const manualCampaignSendApi = read('app/api/marketing/campaigns/[campaignId]/send/route.ts');
 const marketingConsent = read('lib/marketing/consent.ts');
+const channelPreferencesMigration = read('supabase/migrations/20261206203000_marketing_channel_preferences.sql');
+const customerCommunicationsApi = read('app/api/customer-portal/communications/route.ts');
+const customerCommunicationPreferences = read('components/customer-portal/communication-preferences.tsx');
 const marketingEmailTemplate = read('lib/marketing/email-template.ts');
 const marketingUnsubscribeApi = read('app/api/marketing/unsubscribe/route.ts');
 const crmMarketingPreferenceApi = read('app/api/crm/clients/[clientId]/marketing-preference/route.ts');
@@ -123,6 +126,26 @@ assert.ok(marketingDispatcher.includes('marketing_contact_preferences'));
 assert.ok(marketingDispatcher.includes('getMarketingUnsubscribeUrl'));
 assert.ok(marketingConsent.includes('email_consent_at'));
 assert.ok(marketingConsent.includes('email_unsubscribed_at'));
+assert.ok(marketingConsent.includes('normalizeMarketingPhone'));
+assert.ok(channelPreferencesMigration.includes('sms_consent_at timestamptz'));
+assert.ok(channelPreferencesMigration.includes('sms_unsubscribed_at timestamptz'));
+assert.ok(channelPreferencesMigration.includes('grant select, insert, update, delete'));
+assert.ok(channelPreferencesMigration.includes('to service_role;'));
+assert.doesNotMatch(channelPreferencesMigration, /create policy/i);
+assert.ok(customerCommunicationsApi.includes('getPortalSession'));
+assert.ok(customerCommunicationsApi.includes('assertSameOrigin'));
+assert.ok(customerCommunicationsApi.includes('session.emails'));
+assert.ok(customerCommunicationsApi.includes("channel !== 'email' && channel !== 'sms'"));
+assert.ok(customerCommunicationsApi.includes('sms_phone'));
+assert.ok(customerCommunicationsApi.includes("sms_consent_source: 'customer_portal'"));
+assert.ok(customerCommunicationPreferences.includes('/api/customer-portal/communications'));
+assert.ok(customerCommunicationPreferences.includes("channel: 'email'"));
+assert.ok(customerCommunicationPreferences.includes("channel: 'sms'"));
+assert.ok(customerCommunicationPreferences.includes('Confirmações, alterações, cancelamentos e lembretes'));
+assert.ok(marketingDispatcher.includes('normalizeMarketingPhone'));
+assert.ok(marketingDispatcher.includes("not('sms_consent_at', 'is', null)"));
+assert.ok(marketingDispatcher.includes("is('sms_unsubscribed_at', null)"));
+assert.ok(marketingDispatcher.includes('Não tem autorização de marketing por SMS ativa.'));
 assert.ok(marketingEmailTemplate.includes('Cancelar subscrição'));
 assert.ok(marketingUnsubscribeApi.includes('verifyMarketingUnsubscribeToken'));
 assert.ok(crmMarketingPreferenceApi.includes('confirmedByCustomer !== true'));
@@ -163,5 +186,5 @@ assert.ok(productionOperations.includes('SECURITY INVOKER'));
 assert.ok(productionOperations.includes('A verificação foi read-only'));
 
 console.log(
-  '[COMMUNICATION_GROWTH_QA] Manual email campaigns are plan-gated, tenant-scoped, consent-gated, quota-limited and unsubscribable; legacy general messaging remains retired.',
+  '[COMMUNICATION_GROWTH_QA] Marketing consents are channel-specific, SMS delivery is consent-gated at queue and send time, and transactional booking notifications remain independent.',
 );
