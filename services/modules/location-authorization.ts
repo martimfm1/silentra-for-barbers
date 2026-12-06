@@ -7,6 +7,7 @@ export type LocationAccessScope = {
   hasActiveLocations: boolean;
   hasLocations: boolean;
   locationIds: string[];
+  historicalLocationIds: string[];
 };
 
 /**
@@ -42,6 +43,7 @@ export async function resolveLocationAccessScope(
       hasActiveLocations: activeLocationIds.length > 0,
       hasLocations,
       locationIds: activeLocationIds,
+      historicalLocationIds: (allLocations ?? []).map((location) => location.id),
     };
   }
 
@@ -51,6 +53,7 @@ export async function resolveLocationAccessScope(
       hasActiveLocations: false,
       hasLocations: false,
       locationIds: [],
+      historicalLocationIds: [],
     };
   }
 
@@ -60,6 +63,7 @@ export async function resolveLocationAccessScope(
       hasActiveLocations: false,
       hasLocations: true,
       locationIds: [],
+      historicalLocationIds: memberships.map((membership) => membership.location_id),
     };
   }
 
@@ -75,7 +79,16 @@ export async function resolveLocationAccessScope(
     isOwner: false,
     hasActiveLocations: true,
     hasLocations: true,
-    locationIds: [...new Set((memberships ?? []).map((membership) => membership.location_id))],
+    locationIds: [
+      ...new Set(
+        (memberships ?? [])
+          .map((membership) => membership.location_id)
+          .filter((id) => activeLocationIds.includes(id)),
+      ),
+    ],
+    historicalLocationIds: [
+      ...new Set((memberships ?? []).map((membership) => membership.location_id)),
+    ],
   };
 }
 
@@ -86,4 +99,20 @@ export function canAccessLocation(
   if (!scope.hasLocations) return locationId === null;
   if (locationId === null) return false;
   return scope.locationIds.includes(locationId);
+}
+
+
+/**
+ * Historical access is separate from active operational access.
+ * Members may inspect/close an already-open register and access their own
+ * historical transactions after a location is deactivated, but cannot open
+ * new sessions or create new sales there.
+ */
+export function canAccessHistoricalLocation(
+  scope: LocationAccessScope,
+  locationId: string | null,
+): boolean {
+  if (!scope.hasLocations) return locationId === null;
+  if (locationId === null) return false;
+  return scope.historicalLocationIds.includes(locationId);
 }
