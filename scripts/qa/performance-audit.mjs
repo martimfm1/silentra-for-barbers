@@ -39,6 +39,7 @@ const [
   pricingCta,
   clientShell,
   homepageProxy,
+  siteNavbar,
 ] = await Promise.all([
   read('next.config.ts'),
   read('app/layout.tsx'),
@@ -74,6 +75,7 @@ const [
   read('components/hero/pricing-cta.tsx'),
   read('components/client-shell.tsx'),
   read('proxy.ts'),
+  read('components/site-navbar.tsx'),
 ]);
 
 assert.match(
@@ -112,6 +114,14 @@ assert.ok(!pricingSection.startsWith("'use client';"), 'The public pricing cards
 assert.ok(clientShell.includes("import('@/components/providers/query-provider')"), 'React Query must be loaded on routes that need it, not in the marketing entry bundle.');
 assert.ok(clientShell.includes("import('@/lib/observability/posthog')"), 'PostHog identity must be loaded dynamically after analytics consent.');
 assert.ok(!clientShell.includes("from '@/lib/observability/posthog'"), 'The client shell must not statically import the PostHog SDK.');
+assert.ok(!siteNavbar.includes("from '@/lib/supabase/client'"), 'The navbar must not load Supabase in its initial JavaScript chunk.');
+assert.ok(siteNavbar.includes("import('@/lib/supabase/client')"), 'The navbar should load Supabase only during session synchronization.');
+assert.ok(siteNavbar.includes("import('@/components/pwa-install-button')"), 'The PWA installation guide should be loaded only when its menu is rendered.');
+assert.ok(!clientShell.includes("from '@/lib/supabase/client'"), 'ClientShell must not load Supabase in the initial JavaScript chunk.');
+assert.ok(clientShell.includes("import('@/lib/supabase/client')"), 'ClientShell should load Supabase only after analytics consent.');
+assert.ok(clientShell.includes("import('@/components/ui/sonner')"), 'The toast UI should be deferred from the marketing homepage.');
+assert.ok(clientShell.includes("import('@/components/privacy/cookie-consent-manager')"), 'The cookie manager should be deferred from the marketing homepage.');
+
 
 assert.ok(!pricingSection.includes("useLanguage") && !pricingSection.includes("createClient"), 'The static pricing section must not ship auth and locale context logic to the browser.');
 assert.ok(pricingSection.includes("<PricingCta"), 'Pricing actions must remain available through the isolated client island.');
