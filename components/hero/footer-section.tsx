@@ -1,8 +1,11 @@
 import Link from 'next/link';
+import { cookies } from 'next/headers';
 import { Sparkles } from 'lucide-react';
 
-export function FooterSection({ locale = 'pt' }: { locale?: 'pt' | 'en' }) {
-  const pt = locale === 'pt';
+export async function FooterSection({ locale }: { locale?: 'pt' | 'en' } = {}) {
+  const cookieLocale = (await cookies()).get('locale')?.value;
+  const activeLocale = locale ?? (cookieLocale === 'en' ? 'en' : 'pt');
+  const pt = activeLocale === 'pt';
 
   return (
     <footer className="relative overflow-hidden border-t border-white/[0.07] px-6 py-12 sm:px-8 sm:py-14 lg:px-10">
