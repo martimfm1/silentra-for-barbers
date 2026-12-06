@@ -1,7 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendMarketingEmail, sendBrevoSms } from '@/lib/marketing/brevo';
 import { isReviewRequestContent } from '@/lib/reviews/is-review-request';
-import { getMarketingUnsubscribeUrl } from '@/lib/marketing/consent';
+import { getMarketingUnsubscribeUrl, normalizeMarketingPhone } from '@/lib/marketing/consent';
 import { renderMarketingEmail } from '@/lib/marketing/email-template';
 import { DEFAULT_MARKETING_QUOTAS } from '@/lib/marketing/campaigns';
 
@@ -90,14 +90,59 @@ async function queueRecipients(
     .not(destinationField, 'is', null);
 
   if (targetClientId) query = query.eq('id', targetClientId);
-  const {
-    data: clients,
-    error,
-    count,
-  } = await query.limit(targetClientId ? 1 : 5000);
+  const { data: clients, error } = await query.limit(targetClientId ? 1 : 5000);
   if (error) throw error;
 
-  if (!clients?.length) {
+  const candidates = clients ?? [];
+  let eligibleClients = candidates;
+
+  if (campaign.channel === 'email') {
+    const emails = [...new Set(candidates
+      .map((client) => String(client.email ?? '').trim().toLowerCase())
+      .filter(Boolean))];
+    const eligibleEmails = new Set<string>();
+    for (let index = 0; index < emails.length; index += 200) {
+      const { data, error: preferenceError } = await admin
+        .from('marketing_contact_preferences')
+        .select('email')
+        .eq('barbershop_id', campaign.barbershop_id)
+        .not('email_consent_at', 'is', null)
+        .is('email_unsubscribed_at', null)
+        .in('email', emails.slice(index, index + 200));
+      if (preferenceError) throw preferenceError;
+      for (const preference of data ?? []) {
+        eligibleEmails.add(String(preference.email ?? '').trim().toLowerCase());
+      }
+    }
+    eligibleClients = candidates.filter((client) =>
+      eligibleEmails.has(String(client.email ?? '').trim().toLowerCase()),
+    );
+  } else {
+    const clientIds = candidates.map((client) => client.id);
+    const eligiblePhones = new Set<string>();
+    for (let index = 0; index < clientIds.length; index += 200) {
+      const { data, error: preferenceError } = await admin
+        .from('marketing_contact_preferences')
+        .select('client_id,sms_phone')
+        .eq('barbershop_id', campaign.barbershop_id)
+        .not('sms_consent_at', 'is', null)
+        .is('sms_unsubscribed_at', null)
+        .in('client_id', clientIds.slice(index, index + 200));
+      if (preferenceError) throw preferenceError;
+      for (const preference of data ?? []) {
+        const phone = normalizeMarketingPhone(String(preference.sms_phone ?? ''));
+        if (preference.client_id && phone) {
+          eligiblePhones.add(String(preference.client_id) + ':' + phone);
+        }
+      }
+    }
+    eligibleClients = candidates.filter((client) => {
+      const phone = normalizeMarketingPhone(String(client.num_phone ?? ''));
+      return Boolean(phone && eligiblePhones.has(String(client.id) + ':' + phone));
+    });
+  }
+
+  if (!eligibleClients.length) {
     const next =
       campaign.trigger_type === 'interval' &&
       campaign.interval_value &&
@@ -117,13 +162,13 @@ async function queueRecipients(
         updated_at: new Date().toISOString(),
       })
       .eq('id', campaign.id);
-    return { queued: 0, total: count ?? 0 };
+    return { queued: 0, total: 0 };
   }
 
   const { error: recipientError } = await admin
     .from('marketing_campaign_recipients')
     .upsert(
-      clients.map((client) => ({
+      eligibleClients.map((client) => ({
         campaign_id: campaign.id,
         client_id: client.id,
         destination:
@@ -144,14 +189,14 @@ async function queueRecipients(
       next_run_at: null,
       completed_at: null,
       last_run_at: new Date().toISOString(),
-      total_recipients: clients.length,
+      total_recipients: eligibleClients.length,
       sent_count: 0,
       failed_count: 0,
       updated_at: new Date().toISOString(),
     })
     .eq('id', campaign.id);
 
-  return { queued: clients.length, total: count ?? clients.length };
+  return { queued: eligibleClients.length, total: eligibleClients.length };
 }
 
 export async function queueCampaign(
@@ -411,14 +456,30 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
         continue;
       }
 
+      const { data: client, error: clientError } = await admin
+        .from('users')
+        .select('name_complete,num_phone')
+        .eq('id', recipient.client_id)
+        .eq('barbershop_id', campaign.barbershop_id)
+        .maybeSingle();
+      if (clientError) throw clientError;
+      if (!client) {
+        await admin
+          .from('marketing_campaign_recipients')
+          .update({ status: 'skipped', next_attempt_at: null, error_message: 'Client not found.' })
+          .eq('id', recipient.id);
+        continue;
+      }
+
       if (campaign.channel === 'email') {
         const { data: preference, error: preferenceError } = await admin
           .from('marketing_contact_preferences')
-          .select('email_consent_at,email_unsubscribed_at')
+          .select('id')
           .eq('barbershop_id', campaign.barbershop_id)
           .eq('email', recipient.destination.trim().toLowerCase())
           .not('email_consent_at', 'is', null)
           .is('email_unsubscribed_at', null)
+          .limit(1)
           .maybeSingle();
         if (preferenceError) throw preferenceError;
         if (!preference) {
@@ -427,7 +488,48 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
             .update({
               status: 'skipped',
               next_attempt_at: null,
-              error_message: 'O cliente não tem autorização de marketing ativa.',
+              error_message: 'O cliente não tem autorização de marketing por email ativa.',
+            })
+            .eq('id', recipient.id)
+            .eq('status', 'sending');
+          if (skipError) throw skipError;
+          continue;
+        }
+      } else {
+        const destinationPhone = normalizeMarketingPhone(recipient.destination);
+        const currentPhone = normalizeMarketingPhone(String(client.num_phone ?? ''));
+        if (!destinationPhone || destinationPhone !== currentPhone) {
+          const { error: skipError } = await admin
+            .from('marketing_campaign_recipients')
+            .update({
+              status: 'skipped',
+              next_attempt_at: null,
+              error_message: 'O número do cliente mudou ou não é válido.',
+            })
+            .eq('id', recipient.id)
+            .eq('status', 'sending');
+          if (skipError) throw skipError;
+          continue;
+        }
+
+        const { data: preference, error: preferenceError } = await admin
+          .from('marketing_contact_preferences')
+          .select('id')
+          .eq('barbershop_id', campaign.barbershop_id)
+          .eq('client_id', recipient.client_id)
+          .eq('sms_phone', destinationPhone)
+          .not('sms_consent_at', 'is', null)
+          .is('sms_unsubscribed_at', null)
+          .limit(1)
+          .maybeSingle();
+        if (preferenceError) throw preferenceError;
+        if (!preference) {
+          const { error: skipError } = await admin
+            .from('marketing_campaign_recipients')
+            .update({
+              status: 'skipped',
+              next_attempt_at: null,
+              error_message: 'O cliente não tem autorização de marketing por SMS ativa.',
             })
             .eq('id', recipient.id)
             .eq('status', 'sending');
@@ -436,27 +538,12 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
         }
       }
 
-      const [{ data: client }, { data: shop }] = await Promise.all([
-        admin
-          .from('users')
-          .select('name_complete')
-          .eq('id', recipient.client_id)
-          .eq('barbershop_id', campaign.barbershop_id)
-          .maybeSingle(),
-        admin
-          .from('barbershops')
-          .select('name,slug')
-          .eq('id', campaign.barbershop_id)
-          .maybeSingle(),
-      ]);
-
-      if (!client) {
-        await admin
-          .from('marketing_campaign_recipients')
-          .update({ status: 'skipped', error_message: 'Client not found.' })
-          .eq('id', recipient.id);
-        continue;
-      }
+      const { data: shop, error: shopError } = await admin
+        .from('barbershops')
+        .select('name,slug')
+        .eq('id', campaign.barbershop_id)
+        .maybeSingle();
+      if (shopError) throw shopError;
 
       const name = client.name_complete?.trim() || 'Cliente';
       const shopName = shop?.name?.trim() || 'A tua barbearia';

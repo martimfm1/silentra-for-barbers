@@ -78,6 +78,12 @@ export function getMarketingUnsubscribeUrl(barbershopId: string, email: string) 
   return baseUrl + '/api/marketing/unsubscribe?token=' + encodeURIComponent(token);
 }
 
+export function normalizeMarketingPhone(value: string): string {
+  let digits = value.trim().replace(/\D/g, '');
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  return digits.length >= 7 && digits.length <= 15 ? digits : '';
+}
+
 export async function getConsentedMarketingEmails(
   admin: AdminClient,
   barbershopId: string,

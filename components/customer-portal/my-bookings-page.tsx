@@ -16,6 +16,7 @@ import {
   Bell,
   CalendarPlus,
   CalendarCheck2,
+  Megaphone,
   ChevronDown,
   MapPin,
   RefreshCw,
@@ -27,6 +28,7 @@ import { AccountSecuritySettings } from '@/components/account/account-security-s
 import { LoyaltySummary } from '@/components/customer-portal/loyalty-summary';
 import { CustomerExperiencePanel } from '@/components/customer-portal/customer-experience-panel';
 import { CustomerBookingPreferences } from '@/components/customer-portal/booking-preferences';
+import { CustomerCommunicationPreferences } from '@/components/customer-portal/communication-preferences';
 import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
 import {
   Drawer,
@@ -914,6 +916,21 @@ export function MyBookingsPage({
                 </summary>
                 <div className="border-t border-emerald-200/15 p-3 sm:p-4">
                   <CustomerBookingPreferences />
+                </div>
+              </details>
+              <details className="overflow-hidden rounded-2xl border border-amber-200/25 bg-amber-200/[0.04]">
+                <summary className="flex min-h-16 cursor-pointer items-center gap-3 px-4 py-3 text-left text-base font-bold text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-200/40">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-200/10 text-amber-100">
+                    <Megaphone className="size-5" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block">Preferências de comunicação</span>
+                    <span className="mt-1 block text-sm font-normal text-zinc-300">Escolhe se queres receber campanhas por email ou SMS.</span>
+                  </span>
+                  <ChevronDown className="size-5 shrink-0 text-amber-100" aria-hidden="true" />
+                </summary>
+                <div className="border-t border-amber-200/15 p-3 sm:p-4">
+                  <CustomerCommunicationPreferences />
                 </div>
               </details>
               <details className="overflow-hidden rounded-2xl border border-sky-200/25 bg-sky-200/[0.04]">
