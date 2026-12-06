@@ -31,9 +31,14 @@ assert.ok(posthog.includes('before_send(event)'));
 assert.match(posthog, /disable_capture_url_hashes: true/);
 assert.match(posthog, /URL_PROPERTIES/);
 assert.match(posthog, /posthog\.capture\(event, properties\)/);
-assert.match(clientInstrumentation, /initializePostHog\(\)/);
-assert.match(clientInstrumentation, /isSentryEnabled\(\)/);
-assert.match(clientInstrumentation, /hasAnalyticsConsent\(\)/);
+assert.ok(clientInstrumentation.includes("initializePostHog()"));
+assert.ok(clientInstrumentation.includes("isSentryAllowed()"));
+assert.ok(clientInstrumentation.includes("hasAnalyticsConsent()"));
+assert.ok(clientInstrumentation.includes("import('@/lib/observability/posthog')"));
+assert.ok(clientInstrumentation.includes("import('@/lib/observability/sentry')"));
+assert.ok(!clientInstrumentation.includes("import * as Sentry from"));
+assert.ok(!clientInstrumentation.includes("import { initializePostHog }"));
+
 assert.match(sentry, /NEXT_PUBLIC_SENTRY_ENABLE_IN_DEV/);
 assert.match(sentry, /tracesSampleRate: 0\.1/);
 assert.match(sentry, /dataCollection: \{/);
