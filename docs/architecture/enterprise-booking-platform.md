@@ -1497,3 +1497,17 @@ Consolidate the current routes into a single coherent operational workspace, wit
 Navigation must be responsive and role-aware. A cashier should land directly in checkout; managers see operational tools for their assigned locations; owners/admins may explicitly switch organization-wide context. Avoid a 4-tab shell that hides or scatters required financial operations. The exact visual hierarchy and responsive interaction model will be specified during UX design after the domain/state machine is approved.
 
 **No UI routes/components or API handlers were modified in this audit.**
+
+
+### Stripe and merchant payment-provider boundary (2026-12-06)
+
+A repository search and route inspection confirmed that the current Stripe integration is for **Silentra's own B2B plan subscriptions**, not for a barbershop collecting money from its customer.
+
+- `/api/stripe/embedded-checkout` creates a Stripe Checkout Session with `mode: subscription`, a verified Silentra plan price, and metadata for the barbershop owner/subscription. The checkout return page explicitly says it is a subscription request.
+- The Stripe webhook resolves the subscription to the barbershop billing account and synchronizes the subscription record. Subscription invoice payments also feed Silentra growth/subscription revenue reporting.
+- No `PaymentIntent` creation/confirmation flow, Stripe Terminal integration, merchant connected-account payment flow or appointment/POS payment webhook was found in the repository search.
+- The POS stores `cash`, `card`, `transfer` or `other` as a manually selected payment-method label; this does not establish that a payment provider actually captured/settled the amount.
+- Appointment completion stores a manually selected `cash`, `mbway` or `card` label. The MB WAY prepayment process is manual proof/review with amount and expiry, not a PSP payment confirmation webhook.
+- Marketplace order creation records fulfilment and amount but has no tender/payment provider record. The email says the shop handles payment questions directly.
+
+Therefore, the POS architecture must treat payment capture/integration as a separate product capability from the existing Silentra subscription billing integration. It must not reuse Silentra's platform subscription Stripe customer or Checkout session as the barbershop merchant account. An integration decision must explicitly cover merchant onboarding/connected-account ownership, supported Portuguese payment methods, capture/refund webhooks, idempotency, settlement timing, fee reporting, provider outage recovery and reconciliation. The POS must continue to support accurately recorded external/manual tenders as a distinct state until a merchant payment provider is integrated; a method label alone must never imply provider-confirmed settlement.
