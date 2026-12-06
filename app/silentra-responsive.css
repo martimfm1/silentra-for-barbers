@@ -507,3 +507,48 @@ body:has(.silentra-dashboard-shell) {
   position: fixed !important;
   z-index: 50;
 }
+
+/* Lightweight motion for the public marketing experience and mobile menu. */
+@keyframes silentra-hero-preview-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .silentra-hero-preview {
+    animation: silentra-hero-preview-enter 550ms ease-out both;
+  }
+}
+
+.menu-icon__line {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 350ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 200ms ease-in-out;
+}
+
+.menu-icon__line--top.is-open {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.menu-icon__line--middle.is-open {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.menu-icon__line--bottom.is-open {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-icon__line {
+    transition-duration: 0.01ms;
+  }
+}
