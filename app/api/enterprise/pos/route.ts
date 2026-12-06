@@ -44,7 +44,15 @@ async function GET__unobserved() {
       .limit(200);
 
     if (error) throw error;
-    return NextResponse.json({ transactions: data ?? [] });
+    return NextResponse.json(
+      { transactions: data ?? [] },
+      {
+        headers: {
+          'Cache-Control': 'private, no-store',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      },
+    );
   } catch (error) {
     const response = moduleErrorResponse(error);
     if (response) return response;
@@ -227,7 +235,13 @@ async function POST__unobserved(request: Request) {
 
     return NextResponse.json(
       { transaction: { ...transaction, items: createdItems ?? [] } },
-      { status: 201 },
+      {
+        status: 201,
+        headers: {
+          'Cache-Control': 'private, no-store',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      },
     );
   } catch (error) {
     const response = moduleErrorResponse(error);
