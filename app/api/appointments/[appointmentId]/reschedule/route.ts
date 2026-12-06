@@ -11,6 +11,7 @@ import {
   sendCustomerAppointmentRescheduledEmail,
 } from '@/lib/brevo/appointment-change-notifications';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
+import { recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
 import { getReservedAppointmentMinutes } from '@/lib/bookings/appointment-capacity';
 import {
   appointmentsShareProfessionalCapacity,
@@ -707,6 +708,15 @@ async function PATCH__unobserved(
       client?.name_complete?.trim() ||
       'Cliente';
     let notificationSent = false;
+    let emailDeliveryErrorCode: string | null = null;
+    let pushDelivery = summarizeCustomerWebPushDelivery({
+      sent: 0,
+      failed: 1,
+      configured: true,
+      subscriptions: null,
+      attempted: 0,
+      lookupFailed: true,
+    });
     if (recipientEmail) {
       try {
         const emailResult = await sendCustomerAppointmentRescheduledEmail({
@@ -724,7 +734,9 @@ async function PATCH__unobserved(
           language: shop?.default_language === 'en' ? 'en' : 'pt',
         });
         notificationSent = emailResult.success;
+        if (!emailResult.success) emailDeliveryErrorCode = 'EMAIL_SEND_FAILED';
       } catch (emailError) {
+        emailDeliveryErrorCode = 'EMAIL_SEND_FAILED';
         console.error(
           '[PRO_APPOINTMENT_RESCHEDULE_EMAIL_ERROR]',
           emailError instanceof Error ? emailError.name : 'UNKNOWN',
@@ -733,7 +745,7 @@ async function PATCH__unobserved(
       if (!notificationSent)
         console.error('[PRO_APPOINTMENT_RESCHEDULE_EMAIL_FAILED]');
       try {
-        await sendWebPushToCustomerEmail(recipientEmail, {
+        const pushResult = await sendWebPushToCustomerEmail(recipientEmail, {
           title: shop?.default_language === 'en' ? 'Your appointment was changed' : 'A tua marcação foi alterada',
           body: String(selectedService.name || 'Serviço') + ' · ' + String(selectedProfessional?.name || 'Sem preferência') + ' · ' + new Intl.DateTimeFormat(shop?.default_language === 'en' ? 'en-GB' : 'pt-PT', {
             timeZone: 'Europe/Lisbon',
@@ -743,6 +755,7 @@ async function PATCH__unobserved(
           url: '/my-bookings',
           tag: 'customer-booking-' + appointment.id,
         });
+        pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
       } catch (pushError) {
         console.error('[PRO_APPOINTMENT_RESCHEDULE_PUSH_ERROR]', pushError instanceof Error ? pushError.name : 'UNKNOWN');
       }
@@ -790,6 +803,31 @@ async function PATCH__unobserved(
         barberPushSent: barberNotification.pushSent,
         barberPushFailed: barberNotification.pushFailed,
       },
+    });
+    await recordAppointmentNotificationDelivery(admin, {
+      barbershopId,
+      appointmentId,
+      channel: 'email',
+      type: 'booking_reschedule',
+      provider: 'brevo',
+      status: recipientEmail ? notificationSent ? 'accepted' : 'failed' : 'no_recipient',
+      attemptedCount: recipientEmail ? 1 : 0,
+      sentCount: notificationSent ? 1 : 0,
+      failedCount: recipientEmail && !notificationSent ? 1 : 0,
+      errorCode: emailDeliveryErrorCode,
+    });
+    await recordAppointmentNotificationDelivery(admin, {
+      barbershopId,
+      appointmentId,
+      channel: 'push',
+      type: 'booking_reschedule',
+      provider: 'web_push',
+      status: recipientEmail ? pushDelivery.status : 'no_recipient',
+      attemptedCount: pushDelivery.attemptedCount,
+      sentCount: pushDelivery.sentCount,
+      failedCount: pushDelivery.failedCount,
+      subscriptionCount: pushDelivery.subscriptionCount,
+      errorCode: pushDelivery.errorCode,
     });
     return NextResponse.json(
       {
