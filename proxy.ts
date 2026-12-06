@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { proxySupabase } from '@/lib/supabase/proxy';
 
-function createHomepageCspResponse(request: NextRequest) {
+function createHomepageCspRequest(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const csp = [
     "default-src 'self'",
@@ -25,16 +25,11 @@ function createHomepageCspResponse(request: NextRequest) {
   requestHeaders.set('x-nonce', nonce);
   requestHeaders.set('Content-Security-Policy', csp);
 
-  const response = NextResponse.next({
-    request: { headers: requestHeaders },
+  const cspRequest = new NextRequest(request, {
+    headers: requestHeaders,
   });
-  response.headers.set('Content-Security-Policy', csp);
-  response.headers.set(
-    'Content-Security-Policy-Report-Only',
-    "require-trusted-types-for 'script'; trusted-types nextjs nextjs#bundler",
-  );
-  response.headers.set('Cache-Control', 'private, no-store, max-age=0');
-  return response;
+
+  return { request: cspRequest, csp };
 }
 
 export async function proxy(request: NextRequest) {
@@ -43,7 +38,16 @@ export async function proxy(request: NextRequest) {
   // The main marketing homepage is the only public route with a nonce-based
   // script policy. Booking pages remain embeddable and retain their own policy.
   if (pathname === '/') {
-    return createHomepageCspResponse(request);
+    const { request: cspRequest, csp } = createHomepageCspRequest(request);
+    const response = await proxySupabase(cspRequest);
+
+    response.headers.set('Content-Security-Policy', csp);
+    response.headers.set(
+      'Content-Security-Policy-Report-Only',
+      "require-trusted-types-for 'script'; trusted-types nextjs nextjs#bundler",
+    );
+    response.headers.set('Cache-Control', 'private, no-store, max-age=0');
+    return response;
   }
 
   // Keep the existing onboarding client contract while routing the legacy
