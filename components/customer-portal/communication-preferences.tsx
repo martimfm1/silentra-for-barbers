@@ -15,6 +15,7 @@ type ShopPreference = {
   emails: EmailPreference[];
   smsEnabled: boolean;
   smsPhoneAvailable: boolean;
+  smsPhoneChanged: boolean;
 };
 
 type PreferencesResponse = {
@@ -159,9 +160,11 @@ export function CustomerCommunicationPreferences() {
                     <p className="mt-1 text-xs leading-5 text-zinc-500">
                       {!smsAvailable
                         ? 'O envio de SMS promocional não está configurado.'
-                        : !shop.smsPhoneAvailable
-                          ? 'Adiciona um número de telemóvel ao teu perfil para gerir esta opção.'
-                          : 'Número associado ao teu perfil de cliente.'}
+                        : shop.smsPhoneChanged
+                          ? 'O número autorizado é diferente do número atual do perfil. Revoga ou autoriza novamente para atualizar.'
+                          : !shop.smsPhoneAvailable
+                            ? 'Adiciona um número de telemóvel ao teu perfil para gerir esta opção.'
+                            : 'Número associado ao teu perfil de cliente.'}
                     </p>
                   </div>
                   <button
@@ -169,7 +172,7 @@ export function CustomerCommunicationPreferences() {
                     role="switch"
                     aria-checked={shop.smsEnabled}
                     aria-label={'Campanhas por SMS para ' + shop.barbershopName}
-                    disabled={busy !== null || !smsAvailable || !shop.smsPhoneAvailable}
+                    disabled={busy !== null || ((!smsAvailable || !shop.smsPhoneAvailable) && !shop.smsEnabled)}
                     onClick={() => void updatePreference({
                       barbershopId: shop.barbershopId,
                       channel: 'sms',
