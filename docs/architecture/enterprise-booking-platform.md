@@ -1464,3 +1464,36 @@ This finding now belongs to the cross-platform database-security workstream, not
 6. Roll out in a dedicated security migration after staging validation and a complete dependency map; this audit has not executed any revoke or default-privilege change.
 
 PostgreSQL documents that row policies apply to normal row reads/writes, but operations applying to the entire table such as `TRUNCATE` and `REFERENCES` are not subject to RLS: [Row Security Policies](https://www.postgresql.org/docs/current/ddl-rowsecurity.html). This explains why the present grants matter despite all 95 tables reporting RLS enabled.
+
+
+### POS navigation and operational surface audit (2026-12-06)
+
+A targeted UI/API review of the POS shell, checkout, catalogue, Marketplace store and order-management pages found a fragmented operational surface.
+
+#### Current navigation and duplicate routes
+
+- The shared `app/dashboard/pos/layout.tsx` navigation exposes four tabs only: checkout (`/dashboard/pos`), products (`/dashboard/pos/produtos`), Marketplace orders (`/dashboard/pos/pedidos`) and POS reports (`/dashboard/pos/overview`). There is no cash-session/closeout screen, inventory ledger/stocktake screen or refund workspace.
+- `/dashboard/pos/produtos` implements product CRUD, stock quantity editing, low-stock metrics, publication visibility, Enterprise Marketplace featured placement and Marketplace sales-mode settings.
+- `/dashboard/pos/loja` is a second store/catalogue workspace. It independently implements product CRUD/archive using the same `/api/marketplace/manage/products` routes; it also implements Marketplace order listing and its own status-advance/cancel operations using `/api/marketplace/orders` and `/api/marketplace/orders/[orderId]`.
+- `/dashboard/pos/pedidos` is a third operational surface for Marketplace orders. It repeats order listing, filters, status progression, cancellation and event timeline with its own UI logic and the same API routes. The main POS navigation points here, not to `/dashboard/pos/loja`; repository search found no production in-app link to the `loja` route outside QA references. Treat `loja` as a legacy/parallel route to consolidate or redirect, not as a second permanent workflow.
+- Both product interfaces allow `stockQuantity` to be edited through the same product API, which directly updates `inventory_products.stock_quantity` without appending an inventory adjustment event. The separate UI paths therefore multiply the number of ways to perform an unledgered stock correction.
+- The Marketplace orders API GET returns tenant-wide results capped at 200 with no date/location/cursor filters. Both order UIs load the same capped collection; high-volume history is incomplete.
+- The `/loja` page loads catalogue and orders together with `Promise.all`; one failed request blocks the whole page even if the other dataset loaded successfully. The dedicated `/pedidos` page avoids coupling product loading to order loading.
+- The dedicated Marketplace order email is labelled an order-received/confirmation receipt and explicitly states it is not an invoice. This is a Marketplace fulfilment message, not POS sale settlement or a POS fiscal document.
+
+#### Target POS information architecture
+
+Consolidate the current routes into a single coherent operational workspace, with one canonical implementation for each workflow:
+
+1. **Checkout** — fast product/service search, current location and cashier context, cart, linked client/appointment, professional attribution, discount approval, tender allocation, cash received/change, and idempotent completion.
+2. **Sales & payments** — one canonical ledger/history across in-person POS, appointment settlement and later Marketplace captured payments, but with visible channel/status distinctions. Searchable cursor-paginated history and complete immutable transaction detail; no Marketplace fulfilment order is shown as a paid sale until actual settlement exists.
+3. **Cash management** — open/register session, opening float, cash-in/out, cash receipts/refunds, expected vs counted balance, closeout and variance.
+4. **Products & inventory** — one catalogue CRUD surface; stock by location; opening balances, receiving, adjustments, stocktakes, transfers, low-stock rules, SKU/barcode/cost/tax metadata and archive. Marketplace publication is a sales-channel configuration within the same product record, not another product-management page.
+5. **Online orders** — one Marketplace order centre for fulfilment actions and status history. Keep order/fulfilment states distinct from payment settlement and refunds. Remove duplicate status-management UI from the legacy `loja` route and redirect old links once migration is complete.
+6. **Returns & refunds** — dedicated line/amount-aware financial refund workflow, physical return disposition, approval and traceability. Do not reuse Marketplace cancellation as a sale refund.
+7. **Reports & reconciliation** — dashboards backed by the canonical accounting projection; operational fulfilment KPIs separated from captured sales, refunds, net sales, tax, inventory cost, commissions and cash variance.
+8. **Settings & fiscal integration** — location-specific register settings, permission profiles, payment provider configuration and approved invoicing integration. Fiscal emission remains disabled until its legal/provider scope is validated.
+
+Navigation must be responsive and role-aware. A cashier should land directly in checkout; managers see operational tools for their assigned locations; owners/admins may explicitly switch organization-wide context. Avoid a 4-tab shell that hides or scatters required financial operations. The exact visual hierarchy and responsive interaction model will be specified during UX design after the domain/state machine is approved.
+
+**No UI routes/components or API handlers were modified in this audit.**
