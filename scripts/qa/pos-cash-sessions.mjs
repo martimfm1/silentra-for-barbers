@@ -25,6 +25,9 @@ assert.match(migration, /pos_transactions_tenant_idempotency_uidx/i);
 assert.match(migration, /create or replace function public\.open_pos_cash_session_atomic/i);
 assert.match(migration, /create or replace function public\.record_pos_cash_movement_atomic/i);
 assert.match(migration, /create or replace function public\.close_pos_cash_session_atomic/i);
+assert.match(migration, /create or replace function public\.get_pos_cash_session_summary/i);
+assert.match(migration, /movement_count bigint/i);
+assert.match(route, /get_pos_cash_session_summary/);
 assert.match(migration, /create or replace function public\.create_pos_transaction_with_cash_session_atomic/i);
 assert.match(migration, /create or replace function public\.reverse_pos_transaction_with_cash_session_atomic/i);
 assert.match(migration, /movement_type,\s*amount,\s*pos_transaction_id/i);
@@ -92,6 +95,8 @@ assert.doesNotMatch(saleRoute, /create_pos_transaction_atomic/);
 
 assert.match(page, /openCashSession/);
 assert.match(page, /closeCashSession/);
+assert.match(page, /Expected cash in drawer|Numerário esperado na gaveta/);
+assert.match(page, /cashSession\.expected_cash/);
 assert.match(page, /recordCashMovement/);
 assert.match(page, /reversalReason/);
 assert.match(page, /Motivo obrigatório para reembolso\/anulação/);
