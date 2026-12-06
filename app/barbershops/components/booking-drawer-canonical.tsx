@@ -39,7 +39,7 @@ import type {
   BookingDayOption,
   BookingDrawerProps,
   MarketplaceBookingResponse,
-  MarketplaceLocation,
+  BookingLocation,
   MarketplaceProfessional,
 } from '@/types/marketplace/booking';
 import type { MarketplaceService } from '@/types/marketplace/shops';
@@ -154,16 +154,6 @@ export function BookingDrawerCanonical({
 }: BookingDrawerProps) {
   const { t, locale } = useLanguage();
   const days = useMemo(() => buildDays(locale), [locale]);
-  useEffect(() => {
-    if (preselectedLocationId === selectedLocationId) return;
-    setSelectedLocationId(preselectedLocationId);
-    setServiceId(selectedServiceId);
-    setProfessional(null);
-    setSelectedSlot(null);
-    setSlots([]);
-    cacheRef.current.clear();
-  }, [preselectedLocationId, selectedServiceId, selectedLocationId]);
-
   const [step, setStep] = useState<Step>(1);
   const [dayIndex, setDayIndex] = useState(0);
   const [calendarExpanded, setCalendarExpanded] = useState(false);
@@ -174,11 +164,25 @@ export function BookingDrawerCanonical({
   const [professionals, setProfessionals] = useState<MarketplaceProfessional[]>(
     [],
   );
-  const [locations, setLocations] = useState<MarketplaceLocation[]>([]);
+  const [locations, setLocations] = useState<BookingLocation[]>([]);
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(
     preselectedLocationId,
   );
   const [requiresLocationSelection, setRequiresLocationSelection] = useState(false);
+  const previousPreselectedLocationIdRef = useRef(preselectedLocationId);
+  useEffect(() => {
+    if (previousPreselectedLocationIdRef.current === preselectedLocationId) return;
+    previousPreselectedLocationIdRef.current = preselectedLocationId;
+    setSelectedLocationId(preselectedLocationId);
+    setServiceId(selectedServiceId);
+    setProfessional(null);
+    setSelectedSlot(null);
+    setSlots([]);
+    setDayAvailability({});
+    setVerifiedDayAvailabilityKey(null);
+    cacheRef.current.clear();
+  }, [preselectedLocationId, selectedServiceId]);
+
   const [shopPlan, setShopPlan] = useState<
     'free' | 'pro' | 'enterprise' | null
   >(shop?.plan ?? null);
