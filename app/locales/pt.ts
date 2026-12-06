@@ -1195,6 +1195,7 @@ export const pt = {
     visitPatterns: 'Padrões de visita e preferências',
     visitPatternsDescription: 'Resumo calculado a partir das marcações concluídas.',
     noCompletedVisits: 'Ainda não existem visitas concluídas.',
+    insightsUnavailable: 'Não foi possível calcular os padrões de visita agora. O restante do perfil continua disponível.',
     usualInterval: 'Intervalo habitual entre visitas',
     daysUnit: 'dias',
     observedIntervals: 'intervalos observados',
