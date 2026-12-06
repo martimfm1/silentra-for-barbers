@@ -1832,3 +1832,21 @@ Required remediation:
 3. Return only minimal customer/order fields for staff who need fulfilment; customer PII should not be exposed merely because the user belongs to the tenant.
 4. Either revoke direct authenticated SELECT and serve through scoped server loaders, or apply carefully tested RLS functions that enforce action + tenant + location. Preserve intended owner/admin, public booking and mobile app paths.
 5. Test Data API denial for member without each module permission and for a location-A member querying location-B rows; positive tests for permitted roles/locations. Explicitly test that period reports remain denied directly while their server route permissions are tightened.
+
+
+#### Appointment RLS permits full-row financial updates outside settlement endpoints
+
+The live appointments table differs from POS/inventory: authenticated has SELECT/INSERT/UPDATE/DELETE/TRUNCATE grants, and RLS has an UPDATE policy whose USING and WITH CHECK clauses both only call private.has_barbershop_permission(barbershop_id, ['agenda','appointments']). The policy is tenant/permission-scoped but does not restrict which columns or allowed state transitions a member can update.
+
+Current database CHECK constraints only require payment_amount >= 0 and restrict payment_status to awaiting_review/confirmed/rejected/expired. They do not prove a bank transfer occurred, require payment_reviewed_at, bind the amount to the service/deposit configuration, prevent direct conversion to confirmed, or link a confirmation to a payment event/provider reference.
+
+Consequently, a member with agenda/appointments permission and an MFA-assured session can use the authenticated Data API UPDATE path to set/change appointment payment_method, payment_status and payment_amount (within basic column checks) without calling the dedicated MB WAY confirmation route. The route itself performs manual review and timestamps review; the RLS path does not enforce those semantics. It can also mutate other appointment columns subject to the existing triggers/checks. This is inferred from effective grants + RLS and schema constraints; no live staff account was used to make a test write.
+
+The app's legacy appointmentService.update/finalize helpers expose generic client-side update methods, but repository search found no direct callers of these helpers. This reduces evidence of routine UI use, but does not remove the direct PostgREST authorization path granted by RLS.
+
+This is a payment-integrity issue relevant to POS reconciliation:
+- A payment_status='confirmed' value on appointments is not sufficiently trustworthy as a standalone monetary ledger event.
+- A staff user with agenda permission may be able to fabricate/alter the manual confirmation and amount through direct API, bypassing evidence review metadata.
+- All future payment/deposit field changes must be server-mediated with explicit action permission, state transition, actor, evidence reference and idempotent payment event; browser UPDATE should not be allowed for settlement fields.
+- Prefer column/trigger-level guardrails or revoke broad authenticated UPDATE in favour of scoped server actions if maintaining direct browser appointment edits becomes too risky. Preserve non-financial agenda edit paths via narrowly scoped APIs/RPCs.
+- Add negative Data API tests: agenda-only member cannot alter payment_method/payment_status/payment_amount, cannot mark an appointment paid, and cannot bypass confirmation timestamp/evidence; authorized payment-review action records one immutable event.
