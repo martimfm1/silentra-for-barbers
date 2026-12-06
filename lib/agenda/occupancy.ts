@@ -83,15 +83,15 @@ function getScheduleForProfessional(
     : shopSchedule;
 }
 
-function getProfessionalCapacityMinutes(
+function getProfessionalAvailableIntervals(
   schedule: WeeklySchedule,
   weekday: number,
   date: string,
   professionalId: string,
   blocks: AgendaCapacityBlock[],
-): number {
+): Array<{ start: number; end: number }> {
   const day = getDailySchedule(schedule, weekday);
-  if (day.day_off) return 0;
+  if (day.day_off) return [];
 
   const dayBlocks = blocks
     .filter(
@@ -108,19 +108,47 @@ function getProfessionalCapacityMinutes(
         end: timeToMinutes(block.end_time.slice(0, 5)),
       };
     });
+  const unavailable = [
+    ...day.break_intervals.map((pause) => ({
+      start: timeToMinutes(pause.start),
+      end: timeToMinutes(pause.end),
+    })),
+    ...dayBlocks,
+  ];
 
-  return day.work_intervals.reduce((total, work) => {
+  return day.work_intervals.flatMap((work) => {
     const start = timeToMinutes(work.start);
     const end = timeToMinutes(work.end);
-    const unavailable = [
-      ...day.break_intervals.map((pause) => ({
-        start: timeToMinutes(pause.start),
-        end: timeToMinutes(pause.end),
-      })),
-      ...dayBlocks,
-    ];
-    return total + Math.max(0, end - start - sumUnionMinutes(start, end, unavailable));
-  }, 0);
+    const sorted = unavailable
+      .map((interval) => ({
+        start: Math.max(start, interval.start),
+        end: Math.min(end, interval.end),
+      }))
+      .filter((interval) => interval.end > interval.start)
+      .sort((a, b) => a.start - b.start);
+    const available: Array<{ start: number; end: number }> = [];
+    let cursor = start;
+    for (const interval of sorted) {
+      if (interval.start > cursor) {
+        available.push({ start: cursor, end: interval.start });
+      }
+      cursor = Math.max(cursor, interval.end);
+    }
+    if (cursor < end) available.push({ start: cursor, end });
+    return available;
+  });
+}
+
+function getOverlapMinutes(
+  start: number,
+  end: number,
+  intervals: Array<{ start: number; end: number }>,
+): number {
+  return intervals.reduce(
+    (total, interval) =>
+      total + Math.max(0, Math.min(end, interval.end) - Math.max(start, interval.start)),
+    0,
+  );
 }
 
 /**
@@ -154,39 +182,47 @@ export function getDayOccupancy({
       const schedule = activeProfessionals.length > 0
         ? getScheduleForProfessional(professional, shopSchedule)
         : shopSchedule;
+      const intervals = getProfessionalAvailableIntervals(
+        schedule,
+        weekday,
+        date,
+        professional.id,
+        blocks,
+      );
       return [
         professional.id,
-        getProfessionalCapacityMinutes(
-          schedule,
-          weekday,
-          date,
-          professional.id,
-          blocks,
-        ),
+        {
+          intervals,
+          minutes: intervals.reduce((total, interval) => total + interval.end - interval.start, 0),
+        },
       ] as const;
     }),
   );
   const capacityMinutes = [...capacityByProfessional.values()].reduce(
-    (total, minutes) => total + minutes,
+    (total, capacity) => total + capacity.minutes,
     0,
   );
 
-  const professionalsWorkingThatDay = [...capacityByProfessional.values()].filter(
-    (minutes) => minutes > 0,
-  ).length;
   let bookedMinutes = 0;
   for (const appointment of appointments) {
     if (appointment.status === 'cancelled') continue;
-    if (getLisbonDayKey(appointment.date_hour) !== date) continue;
+    const appointmentParts = getLisbonDateTimeParts(appointment.date_hour);
+    if (!appointmentParts || appointmentParts.date !== date) continue;
 
     const reservedMinutes = getReservedAppointmentMinutes(appointment);
+    const start = appointmentParts.minutes;
+    const end = start + reservedMinutes;
+    const assignedCapacity = appointment.professional_id
+      ? capacityByProfessional.get(appointment.professional_id)
+      : null;
+    const capacities = assignedCapacity
+      ? [assignedCapacity]
+      : appointment.professional_id && activeProfessionals.length > 0
+        ? []
+        : [...capacityByProfessional.values()];
 
-    if (!appointment.professional_id) {
-      bookedMinutes += reservedMinutes * professionalsWorkingThatDay;
-    } else if (capacityByProfessional.has(appointment.professional_id)) {
-      bookedMinutes += reservedMinutes;
-    } else if (activeProfessionals.length === 0) {
-      bookedMinutes += reservedMinutes;
+    for (const capacity of capacities) {
+      bookedMinutes += getOverlapMinutes(start, end, capacity.intervals);
     }
   }
 
