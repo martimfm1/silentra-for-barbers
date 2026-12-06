@@ -9,7 +9,7 @@ export type TermsDocument = {
   sections: LegalSection[];
 };
 
-export const TERMS_LAST_UPDATED = '1 de novembro de 2026';
+export const TERMS_LAST_UPDATED = '6 de dezembro de 2026';
 
 export const termsAndConditions: Record<'pt' | 'en', TermsDocument> = {
   pt: {
@@ -56,7 +56,7 @@ export const termsAndConditions: Record<'pt' | 'en', TermsDocument> = {
           'A Plataforma pode disponibilizar email, notificações push e outras funcionalidades de comunicação conforme o plano e a configuração da conta.',
           'Atualmente, as notificações push são utilizadas para alertar os barbeiros sobre eventos operacionais, incluindo novos bookings. A barbearia é responsável por utilizar estas funcionalidades de acordo com a legislação aplicável.',
           'Atualmente, a plataforma envia emails transacionais e automáticos relacionados com marcações e automações ativadas pela barbearia. O envio de emails manuais e campanhas compostas diretamente pela barbearia não está disponível.',
-          'Quando forem ativadas automações que contactem clientes, a barbearia é responsável por possuir uma base legal adequada, respeitar preferências de comunicação e cumprir as regras aplicáveis a comunicações comerciais.',
+          'As campanhas promocionais por email e SMS dependem de autorização expressa e separada para cada canal. A autorização de email não permite o envio de SMS promocional. Os SMS promocionais incluem um link de cancelamento e a revogação impede novos envios desse canal, incluindo mensagens que ainda estejam em fila. As notificações push utilizadas para acompanhar marcações são operacionais e não substituem o consentimento de marketing.',
         ],
       },
       {
@@ -174,7 +174,7 @@ export const termsAndConditions: Record<'pt' | 'en', TermsDocument> = {
           'The Platform may provide email, push notifications, and other communication features depending on the plan and account configuration.',
           'Push notifications are currently used to alert barbers about operational events, including new bookings. The barbershop is responsible for using these features in accordance with applicable law.',
           'The platform currently sends transactional and automated emails related to bookings and automations enabled by the barbershop. Manually composed customer emails and campaigns are not available.',
-          'When customer-facing automations are enabled, the barbershop is responsible for having an appropriate lawful basis, respecting communication preferences, and complying with applicable commercial-communication rules.',
+          'Promotional email and SMS campaigns require separate, explicit permission for each channel. Email permission does not authorize promotional SMS. Promotional SMS includes an unsubscribe link, and revocation prevents further sends through that channel, including messages still queued. Push notifications used to manage bookings are operational and do not replace marketing consent.',
         ],
       },
       {
