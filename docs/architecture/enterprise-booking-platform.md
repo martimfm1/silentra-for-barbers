@@ -362,3 +362,35 @@ A deeper trace of the internal agenda corrected and refined the initial booking-
 - Map the staff reschedule route and customer portal lifecycle to the same location-aware capacity contract.
 - Verify that all appointment writers preserve service duration and buffer snapshots.
 - Add regression tests proving direct multi-row INSERTs, RPC bookings, staff reschedules and customer reschedules cannot create cross-location professional overlaps.
+
+
+## Appointment lifecycle writer inventory — expanded (2026-12-06)
+
+Repository search on the current default branch found these additional write surfaces. This inventory is not yet a complete call-graph proof; each route still needs its authorization and side-effect contract documented before implementation.
+
+| Lifecycle operation | Current write surface | Enterprise concern |
+|---|---|---|
+| Public create | `POST /api/bookings` → `create_booking_atomic` | Add location and integration context to the RPC contract. |
+| Manual create | `appointmentService.create` → direct browser INSERT | Must resolve and validate location/service/professional assignment server-side or through trusted DB constraints. |
+| Recurring manual create | `appointmentService.createMany` → one multi-row browser INSERT | Preserve all-or-nothing series behavior and reject conflicts across every occurrence. |
+| Dashboard edit/delete/finalize | `appointmentService.update/delete/finalize` | Generic update/delete helpers need location-aware authorization and must not permit cross-location reassignment by ID. |
+| Staff reschedule | `/api/appointments/[appointmentId]/reschedule` | Revalidate location, service, professional assignment, timezone and capacity atomically. |
+| Customer portal reschedule/cancel | `/api/customer-portal/appointments/[appointmentId]` | Customer session must remain bound to the booking; preserve location context and customer-specific limits. |
+| Staff confirm/cancel/cancel-series/complete | `/api/appointments/[appointmentId]/confirm`, `cancel`, `cancel-series`, `complete` | Verify each mutation's permission scope and preserve notification, activity, payment and waitlist side effects. |
+| Booking cleanup / payment expiry | `/api/bookings` cleanup plus expiry SQL functions/triggers | Automated state changes must preserve location attribution and waitlist/notification effects. |
+
+### Existing database guarantees to preserve
+
+- The cross-lane appointment trigger serializes active appointment writes with the same tenant advisory lock used by `create_booking_atomic`; direct browser INSERT/UPDATE paths are therefore covered by a database guard, not merely by frontend validation.
+- Service-buffer migrations snapshot buffer values on appointments and extend overlap calculations to reserve service duration plus buffer.
+- Schedule-block triggers reject blocks that conflict with active appointments, and appointment writes reject conflicts with existing blocks.
+- These guarantees currently operate at organization scope because appointments and schedule blocks do not carry a first-class location. Enterprise must redesign the predicates without weakening their concurrency semantics.
+- A generic client-side `appointmentService.update(id, updates)` is a particularly sensitive boundary: the UI's selected location cannot be trusted as authorization. The database policy/trigger and/or a server command must derive and verify the actor's allowed location scope.
+
+### Migration design consequences
+
+- Do not simply add `location_id` and update the public route. The manual agenda, recurring bookings, reschedule endpoints, confirmation/cancellation routes, customer portal, waitlist, expiry jobs, analytics, CRM, calendar feeds and realtime events all consume appointment rows.
+- Prefer an additive compatibility period: nullable location column, deterministic default-location backfill, dual-read only where necessary, then migrate every writer and reader before enforcing non-null for new rows.
+- Existing direct-write behavior should either be moved behind a small set of explicit server commands or remain supported by RLS plus database-enforced tenant/location constraints. A hybrid must have one authoritative capacity rule in SQL.
+- Before narrowing any query to a location, decide the visibility rules for organization-wide owners/admins, assigned location managers, professionals assigned to multiple locations, receptionists and customer support.
+- Appointment cancellation/completion does not free or move the appointment to another location; retain its original location as historical attribution for reports, commissions, CRM and audit history.
