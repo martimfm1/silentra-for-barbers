@@ -40,6 +40,8 @@
   color: transparent;
 }
 :where(.silentra-gradient-panel, [data-silentra-depth='raised']) {
+  position: relative;
+  isolation: isolate;
   background: var(--silentra-gradient-surface);
   border: 1px solid transparent;
   background-clip: padding-box;
