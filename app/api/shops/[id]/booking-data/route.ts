@@ -4,7 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { isValidDate, UUID_PATTERN } from '@/lib/validation';
 import { isBeforeMinimumBookingNotice } from '@/lib/bookings/minimum-notice';
 import { getReservedAppointmentMinutes } from '@/lib/bookings/appointment-capacity';
-import { getZonedDateTimeParts, getZonedDayRange, getZonedNow, getZonedWeekday } from '@/lib/bookings/time-zone';
+import { getZonedDateTimeParts, getZonedDayRange, getZonedNow, getZonedWeekday, toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
 import {
   appointmentsShareProfessionalCapacity,
   getDailySchedule,
@@ -58,6 +58,33 @@ function parseDateHour(
 ): { date: string; minutes: number } | null {
   return getZonedDateTimeParts(value, timeZone);
 }
+
+function getLocalDayIntersection(
+  intervalStartMs: number,
+  intervalEndMs: number,
+  date: string,
+  timeZone: string,
+): { start: number; end: number } | null {
+  const day = getZonedDayRange(date, timeZone);
+  const dayStartMs = new Date(day.start).getTime();
+  const dayEndMs = new Date(day.end).getTime();
+  const startMs = Math.max(intervalStartMs, dayStartMs);
+  const endMs = Math.min(intervalEndMs, dayEndMs);
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) {
+    return null;
+  }
+
+  const start = getZonedDateTimeParts(new Date(startMs).toISOString(), timeZone);
+  const end = getZonedDateTimeParts(new Date(endMs).toISOString(), timeZone);
+  if (!start || !end) return null;
+
+  const startMinutes = start.date < date ? 0 : start.date > date ? 1440 : start.minutes;
+  const endMinutes = end.date > date ? 1440 : end.date < date ? 0 : end.minutes;
+  return endMinutes > startMinutes
+    ? { start: startMinutes, end: endMinutes }
+    : null;
+}
+
 function overlaps(
   start: number,
   end: number,
@@ -196,17 +223,20 @@ async function GET__unobserved(
         ? [...publicLocations, selectedLocation]
         : publicLocations;
     const requestedDayRange = getZonedDayRange(date, timeZone);
-    const appointmentsStart = requestedDayRange.start;
-    const appointmentsEnd = getZonedDayRange(
+    const appointmentsEndRange = getZonedDayRange(
       addDaysToDate(availabilityEndDate, 1),
       timeZone,
-    ).start;
-
-    const requestedDayRange = getLisbonDayRange(date);
-    const appointmentsStart = requestedDayRange.start;
-    const appointmentsEnd = getLisbonDayRange(
-      addDaysToDate(availabilityEndDate, 1),
-    ).start;
+    );
+    // A professional may be working in a different timezone at another branch.
+    // Read a 24-hour margin and intersect appointments with each local day below.
+    const appointmentsStart = new Date(
+      new Date(requestedDayRange.start).getTime() - 24 * 60 * 60 * 1000,
+    ).toISOString();
+    const appointmentsEnd = new Date(
+      new Date(appointmentsEndRange.start).getTime() + 24 * 60 * 60 * 1000,
+    ).toISOString();
+    const blocksStartDate = addDaysToDate(date, -1);
+    const blocksEndDate = addDaysToDate(availabilityEndDate, 1);
     const [
       planResult,
       servicesResult,
@@ -233,14 +263,15 @@ async function GET__unobserved(
             .from('schedule_blocks')
             .select('id, location_id, professional_id, date, start_time, end_time, reason')
             .eq('barbershop_id', barbershopId)
-            .gte('date', date)
-            .lte('date', availabilityEndDate)
+            .gte('date', blocksStartDate)
+            .lte('date', blocksEndDate)
             .order('start_time', { ascending: true })
         : admin
             .from('schedule_blocks')
             .select('id, location_id, professional_id, date, start_time, end_time, reason')
             .eq('barbershop_id', barbershopId)
-            .eq('date', date)
+            .gte('date', blocksStartDate)
+            .lte('date', blocksEndDate)
             .order('start_time', { ascending: true }),
       availabilityOverview
         ? admin
@@ -443,17 +474,7 @@ async function GET__unobserved(
         { status: 503 },
       );
     }
-    const blockedIntervals = ((blockRows ?? []) as ScheduleBlockRow[])
-      .filter((block) => block.date === date)
-      .map((block) => ({
-        id: block.id,
-        locationId: block.location_id ?? null,
-        professionalId: block.professional_id,
-        startTime: block.start_time ? block.start_time.slice(0, 5) : null,
-        endTime: block.end_time ? block.end_time.slice(0, 5) : null,
-        reason: block.reason?.trim() || 'Horário bloqueado',
-        allDay: !block.start_time || !block.end_time,
-      }));
+    const blockedIntervals = buildBlockedIntervalsForDate(date);
 
     if (appointmentsError) {
       console.error(
@@ -497,44 +518,86 @@ async function GET__unobserved(
           new Date(appointment.payment_expires_at).getTime() <= Date.now()
         ),
     );
+    const locationTimeZoneById = new Map(
+      (activeLocations ?? []).map((location: any) => [
+        location.id,
+        location.timezone || 'Europe/Lisbon',
+      ]),
+    );
+    const buildBlockedIntervalsForDate = (targetDate: string) =>
+      ((blockRows ?? []) as ScheduleBlockRow[])
+        .flatMap((block) => {
+          const blockTimeZone = block.location_id
+            ? locationTimeZoneById.get(block.location_id) ?? 'Europe/Lisbon'
+            : 'Europe/Lisbon';
+          const allDay = !block.start_time || !block.end_time;
+          const blockStart = toZonedDateTimeUtc(
+            block.date,
+            allDay ? '00:00' : block.start_time!.slice(0, 5),
+            blockTimeZone,
+          );
+          const blockEnd = allDay
+            ? toZonedDateTimeUtc(
+                addDaysToDate(block.date, 1),
+                '00:00',
+                blockTimeZone,
+              )
+            : toZonedDateTimeUtc(
+                block.date,
+                block.end_time!.slice(0, 5),
+                blockTimeZone,
+              );
+          if (!blockStart || !blockEnd) return [];
+          const interval = getLocalDayIntersection(
+            blockStart.getTime(),
+            blockEnd.getTime(),
+            targetDate,
+            timeZone,
+          );
+          if (!interval) return [];
+          return [{
+            id: block.id,
+            locationId: block.location_id ?? null,
+            professionalId: block.professional_id,
+            start: interval.start,
+            end: interval.end,
+            startTime: minutesToTime(interval.start),
+            endTime: minutesToTime(interval.end),
+            reason: block.reason?.trim() || 'Horário bloqueado',
+            allDay: interval.start === 0 && interval.end === 1440,
+          }];
+        });
     const appointmentIntervals = activeAppointments
-      .map((appointment) => {
-        const parsed = parseDateHour(appointment.date_hour, timeZone);
-        if (!parsed || parsed.date !== date) return null;
-        return {
-          start: parsed.minutes,
-          end: parsed.minutes + getReservedAppointmentMinutes(appointment),
+      .flatMap((appointment) => {
+        if (!appointment.date_hour) return [];
+        const startMs = new Date(appointment.date_hour).getTime();
+        if (!Number.isFinite(startMs)) return [];
+        const endMs =
+          startMs + getReservedAppointmentMinutes(appointment) * 60_000;
+        const interval = getLocalDayIntersection(startMs, endMs, date, timeZone);
+        if (!interval) return [];
+        return [{
+          ...interval,
           professionalId: appointment.professional_id,
           locationId: appointment.location_id ?? null,
-        };
-      })
-      .filter(Boolean) as Array<{
-      start: number;
-      end: number;
-      professionalId: string | null;
-      locationId: string | null;
-    }>;
+        }];
+      });
     const isBlockedForProfessional = (
       slotStart: number,
       slotEnd: number,
       professionalId: string | null,
     ) =>
       blockedIntervals.some((block) => {
-        if (
-          selectedLocation &&
-          block.locationId &&
-          block.locationId !== selectedLocation.id &&
-          block.professionalId !== professionalId
-        ) return false;
-        if (block.professionalId && block.professionalId !== professionalId)
-          return false;
+        const isGlobalBlock = block.professionalId === null;
+        const isSameLocation =
+          !selectedLocation ||
+          !block.locationId ||
+          block.locationId === selectedLocation.id;
+        const isSameProfessional = block.professionalId === professionalId;
+        if (!isSameLocation && !isSameProfessional && !isGlobalBlock) return false;
+        if (block.professionalId && !isSameProfessional) return false;
         if (block.allDay) return true;
-        return overlaps(
-          slotStart,
-          slotEnd,
-          timeToMinutes(block.startTime!),
-          timeToMinutes(block.endTime!),
-        );
+        return overlaps(slotStart, slotEnd, block.start, block.end);
       });
     const isBookedForProfessional = (
       slotStart: number,
@@ -546,6 +609,7 @@ async function GET__unobserved(
           selectedLocation &&
           appointment.locationId &&
           appointment.locationId !== selectedLocation.id &&
+          appointment.professionalId !== null &&
           appointment.professionalId !== professionalId
         ) return false;
         if (professionalId)
@@ -596,6 +660,8 @@ async function GET__unobserved(
               date,
               minutesToTime(slotStart),
               minimumNoticeMinutes,
+              now,
+              timeZone,
             ) ||
             !isSlotWithinDailySchedule(daySchedule, slotStart, slotEnd) ||
             !canProfessionalTakeSlot(slotStart, slotEnd, professional.id)
@@ -653,58 +719,43 @@ async function GET__unobserved(
             const availabilityDate = addDaysToDate(date, index);
             const weekday = getZonedWeekday(availabilityDate, timeZone) ?? new Date(`${availabilityDate}T12:00:00`).getDay();
             const dateIsToday = availabilityDate === todayPortugal;
-            const dayBlockedIntervals = (
-              (blockRows ?? []) as ScheduleBlockRow[]
-            )
-              .filter((block) => block.date === availabilityDate)
-              .map((block) => ({
-                locationId: block.location_id ?? null,
-                professionalId: block.professional_id,
-                startTime: block.start_time ? block.start_time.slice(0, 5) : null,
-                endTime: block.end_time ? block.end_time.slice(0, 5) : null,
-                allDay: !block.start_time || !block.end_time,
-              }));
+            const dayBlockedIntervals = buildBlockedIntervalsForDate(availabilityDate);
             const dayAppointmentIntervals = activeAppointments
-              .map((appointment) => {
-                const parsed = parseDateHour(appointment.date_hour, timeZone);
-                if (!parsed || parsed.date !== availabilityDate) return null;
-                return {
-                  start: parsed.minutes,
-                  end: parsed.minutes + getReservedAppointmentMinutes(appointment),
+              .flatMap((appointment) => {
+                if (!appointment.date_hour) return [];
+                const startMs = new Date(appointment.date_hour).getTime();
+                if (!Number.isFinite(startMs)) return [];
+                const endMs =
+                  startMs + getReservedAppointmentMinutes(appointment) * 60_000;
+                const interval = getLocalDayIntersection(
+                  startMs,
+                  endMs,
+                  availabilityDate,
+                  timeZone,
+                );
+                if (!interval) return [];
+                return [{
+                  ...interval,
                   professionalId: appointment.professional_id,
                   locationId: appointment.location_id ?? null,
-                };
-              })
-              .filter(Boolean) as Array<{
-              start: number;
-              end: number;
-              professionalId: string | null;
-              locationId: string | null;
-            }>;
+                }];
+              });
             const dayIsBlocked = (
               slotStart: number,
               slotEnd: number,
               professionalId: string,
             ) =>
               dayBlockedIntervals.some((block) => {
-                if (
-                  selectedLocation &&
-                  block.locationId &&
-                  block.locationId !== selectedLocation.id &&
-                  block.professionalId !== professionalId
-                ) return false;
-                if (
-                  block.professionalId &&
-                  block.professionalId !== professionalId
-                )
-                  return false;
+                const isGlobalBlock = block.professionalId === null;
+                const isSameLocation =
+                  !selectedLocation ||
+                  !block.locationId ||
+                  block.locationId === selectedLocation.id;
+                const isSameProfessional = block.professionalId === professionalId;
+                if (!isSameLocation && !isSameProfessional && !isGlobalBlock) return false;
+                if (block.professionalId && !isSameProfessional) return false;
                 if (block.allDay) return true;
-                return overlaps(
-                  slotStart,
-                  slotEnd,
-                  timeToMinutes(block.startTime!),
-                  timeToMinutes(block.endTime!),
-                );
+                return overlaps(slotStart, slotEnd, block.start, block.end);
               });
             const dayIsBooked = (
               slotStart: number,
@@ -713,7 +764,7 @@ async function GET__unobserved(
             ) =>
               dayAppointmentIntervals.some(
                 (appointment) =>
-                  (!selectedLocation || !appointment.locationId || appointment.locationId === selectedLocation.id || appointment.professionalId === professionalId) &&
+                  (!selectedLocation || !appointment.locationId || appointment.locationId === selectedLocation.id || appointment.professionalId === null || appointment.professionalId === professionalId) &&
                   appointmentsShareProfessionalCapacity(
                     professionalId,
                     appointment.professionalId,
