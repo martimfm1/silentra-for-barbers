@@ -20,6 +20,9 @@ const appointmentUpdateHardening = await read(
 const appointmentHardDeleteHardening = await read(
   'supabase/migrations/20261206230000_revoke_staff_appointment_hard_delete.sql',
 );
+const appointmentCrmSyncHardening = await read(
+  'supabase/migrations/20261206231700_fix_authenticated_appointment_crm_sync.sql',
+);
 const appointmentsService = await read('app/dashboard/_services/appointments.service.ts');
 const appointmentCancelRoute = await read(
   'app/api/appointments/[appointmentId]/cancel/route.ts',
@@ -644,6 +647,27 @@ assert.match(
   appointmentHardDeleteHardening,
   /before insert on public\.appointments[\s\S]*execute function private\.guard_authenticated_appointment_financial_insert/i,
   'The payment guard must run before manual appointment inserts.',
+);
+
+assert.match(
+  appointmentCrmSyncHardening,
+  /app\.silentra_crm_client_sync[\s\S]*old\.role = 'client'[\s\S]*new\.role = old\.role[\s\S]*new\.id = old\.id[\s\S]*new\.barbershop_id is not distinct from old\.barbershop_id/i,
+  'The CRM sync context may only enrich an existing client without changing identity, role or tenant.',
+);
+assert.match(
+  appointmentCrmSyncHardening,
+  /set_config\('app\.silentra_crm_client_sync', 'true', true\)/i,
+  'Only the private SECURITY DEFINER CRM sync may establish the transaction-local profile enrichment context.',
+);
+assert.match(
+  appointmentCrmSyncHardening,
+  /from public, anon, authenticated, service_role/i,
+  'The CRM sync RPC must remain unavailable to API roles.',
+);
+assert.match(
+  appointmentCrmSyncHardening,
+  /after insert or update of manual_name, manual_phone, manual_email[\s\S]*execute function public\.trigger_sync_appointment_crm_client/i,
+  'The CRM sync trigger must not recurse when its own internal write links client_id.',
 );
 assert.match(
   appointmentHardDeleteHardening,
