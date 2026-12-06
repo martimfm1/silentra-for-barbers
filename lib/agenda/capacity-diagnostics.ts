@@ -129,7 +129,7 @@ export function getAgendaCapacityDiagnostics({
 
   for (const professional of lanes) {
     const laneAppointments = active
-      .filter((item) => !item.professional_id || item.professional_id === professional.id)
+      .filter((item) => activeProfessionals.length === 0 || !item.professional_id || item.professional_id === professional.id)
       .map((appointment) => ({ appointment, interval: reservedInterval(appointment) }))
       .filter((item): item is { appointment: Appointment; interval: Interval } => Boolean(item.interval))
       .sort((a, b) => a.interval.start - b.interval.start || a.interval.end - b.interval.end);
