@@ -2,15 +2,8 @@ import { createClient } from '@/lib/supabase/client';
 import {
   insertRecord,
   listRecords,
-  updateRecord,
 } from '@/lib/db';
 import type { Appointment, Client } from '@/types';
-
-export interface FinalizeBookingPayload {
-  payment_method: string;
-  value_products: number;
-  description_products: string;
-}
 
 const supabase = createClient();
 
@@ -324,19 +317,6 @@ export const appointmentService = {
     });
     console.error('[Appointment Series Create Error]:', error.message);
     return { data: null, error };
-  },
-
-  async update(id: string, updates: Partial<Appointment>) {
-    return updateRecord<Appointment>(supabase, 'appointments', id, updates);
-  },
-
-  async finalize(id: string, payload: FinalizeBookingPayload) {
-    return updateRecord<Appointment>(supabase, 'appointments', id, {
-      status: 'completed',
-      payment_method: payload.payment_method,
-      value_products: payload.value_products,
-      description_products: payload.description_products,
-    });
   },
 
   async getClients(barbershopId: string) {
