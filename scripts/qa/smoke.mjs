@@ -89,6 +89,16 @@ async function checkRoute(route) {
         html.includes(`nonce="${nonce}"`),
       '/: scripts inline não receberam o nonce do pedido',
     );
+    const scripts = [...html.matchAll(/<script\\b([^>]*)>/gi)];
+    const executableInlineScriptsWithoutNonce = scripts.filter(([, attributes]) => {
+      const isExternal = /\\bsrc\\s*=/.test(attributes);
+      const hasNonce = /\\bnonce\\s*=/.test(attributes);
+      return !isExternal && !hasNonce;
+    });
+    assert(
+      executableInlineScriptsWithoutNonce.length === 0,
+      '/: existem scripts inline sem nonce, incluindo scripts de hidratação',
+    );
   }
 
   if (route === '/api/public/status') {
