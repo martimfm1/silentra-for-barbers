@@ -13,6 +13,7 @@ const cookiePreferencesLink = read(
 const legalDocumentPage = read('components/legal/legal-document-page.tsx');
 const cookiePolicyPage = read('app/cookies/page.tsx');
 const consentSchema = read('lib/privacy/cookie-consent.ts');
+const googleConsent = read('lib/privacy/google-consent.ts');
 const cookiePolicy = read('lib/legal/cookie-policy.ts');
 const termsPage = read('app/terms/page.tsx');
 const privacyPage = read('app/privacy/page.tsx');
@@ -81,10 +82,19 @@ assert.match(layout, /parseCookieConsent/);
 assert.match(layout, /allowMarketing \? \(/);
 assert.match(layout, /allowAnalytics && allowMarketing \? \(/);
 assert.match(layout, /enableVercelTelemetry && allowAnalytics/);
+assert.match(layout, /GOOGLE_TAG_MANAGER_ID = 'GTM-TKB9KQQN'/);
+assert.match(layout, /id="google-consent-mode-bootstrap"/);
+assert.match(layout, /gtag\('consent', 'default'/);
+assert.match(layout, /gtag\('js', new Date\(\)\)/);
+assert.match(layout, /functionality_storage: 'granted'/);
+assert.match(layout, /security_storage: 'granted'/);
+assert.match(layout, /personalization_storage: '\$\{allowMarketing/);
+assert.match(googleConsent, /ad_user_data: marketingConsent/);
+assert.match(googleConsent, /analytics_storage: analyticsConsent/);
 assert.match(
   layout,
-  /allowAnalytics && allowMarketing \?\s*\(\s*<GoogleTagManager gtmId="GTM-PBCWTRT5"/,
-  'Google Tag Manager must be gated by both analytics and marketing consent.',
+  /allowAnalytics && allowMarketing \?\s*\(\s*<GoogleTagManager gtmId=\{GOOGLE_TAG_MANAGER_ID\}/,
+  'Google Tag Manager must use the requested container and be gated by both analytics and marketing consent.',
 );
 assert.match(
   layout,
@@ -93,9 +103,10 @@ assert.match(
 );
 assert.doesNotMatch(
   layout,
-  /<GoogleTagManager gtmId="GTM-PBCWTRT5"\s*\/>\s*<LanguageProvider/,
+  /<GoogleTagManager gtmId=\{GOOGLE_TAG_MANAGER_ID\}\s*\/>\s*<LanguageProvider/,
   'Google Tag Manager must not be mounted unconditionally.',
 );
+assert.match(consentManager, /updateGoogleConsent\(choices\)/);
 
 assert.match(cookiePolicyPage, /cookiePolicy/);
 assert.match(cookiePolicy, /silentra_cookie_consent/);

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Cookie, Settings2, ShieldCheck, X } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
+import { updateGoogleConsent } from '@/lib/privacy/google-consent';
 import {
   COOKIE_CONSENT_COOKIE,
   COOKIE_CONSENT_MAX_AGE_SECONDS,
@@ -158,6 +159,7 @@ export function CookieConsentManager() {
 
   const saveChoices = (choices: OptionalChoices) => {
     const consent = persistConsent(choices);
+    updateGoogleConsent(choices);
     setSaved(consent);
     setPreferencesOpen(false);
   };

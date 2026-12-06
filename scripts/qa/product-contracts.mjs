@@ -732,7 +732,7 @@ const checks = [
         source.includes('window.history.replaceState') &&
         bootstrap >= 0 &&
         whopPixel > bootstrap &&
-        source.includes('GoogleTagManager gtmId="GTM-PBCWTRT5"')
+        source.includes('GoogleTagManager gtmId={GOOGLE_TAG_MANAGER_ID}')
       );
     },
   },
