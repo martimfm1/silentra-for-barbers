@@ -328,3 +328,37 @@ Based on the existing production-facing URL and SEO structure, the lowest-risk m
 - Preserve old booking URLs and infer the default location only for organizations that have exactly one active location. For organizations with multiple active locations, the customer must explicitly choose a location.
 
 This model keeps the existing public brand and URL stable, supports a single corporate website with many branch booking experiences, and avoids duplicate staff identities. It is the recommended direction, but schema changes should wait until the full dependency inventory and migration test plan are complete.
+
+
+## Additional findings — manual booking writes and database capacity guard (2026-12-06)
+
+A deeper trace of the internal agenda corrected and refined the initial booking-lifecycle assumption:
+
+- Public customer bookings call the service-role-only `create_booking_atomic` RPC from `app/api/bookings/route.ts`.
+- Internal manual bookings do **not** call that RPC. `appointmentService.create` in `app/dashboard/_services/appointments.service.ts` performs a browser Supabase INSERT after resolving service duration and professional buffer.
+- Recurring manual bookings use `appointmentService.createMany`, which sends the whole series as one multi-row INSERT. This is intentionally atomic at statement level, but it is still a separate write path from the public RPC.
+- Manual update, delete and completion operations also use the browser data client through the appointment service. Other dedicated API routes handle customer rescheduling/cancellation and staff rescheduling.
+- This does **not** mean manual bookings currently bypass all concurrency protection. Migration `20261119232316_enforce_cross_lane_appointment_capacity.sql` installs the database trigger `zz_enforce_appointment_capacity_overlap`. It obtains the same organization-level advisory lock as the public RPC and rejects overlapping active appointments when either booking is unassigned or both target the same professional.
+- Migration `20261121183504_service_buffer_capacity.sql` evolves the capacity guard and appointment buffer snapshots so service duration plus buffer is reserved. The database trigger is therefore a critical shared safety boundary for direct browser writes and must be retained or replaced by an equally strong database-level mechanism.
+- Schedule-block capacity is also enforced by database triggers introduced in `20261120173000_enforce_schedule_block_capacity.sql`; the public API's pre-check is not the only protection.
+
+### Enterprise implications
+
+1. Preserve a database-level serialized capacity guard for **every** appointment writer, including public booking, manual booking, recurring series, staff rescheduling and customer portal rescheduling.
+2. Refactor the public RPC and direct-write paths around one location-aware capacity model. Do not assume converting the manual UI to the public RPC is automatically safe: it must preserve customer linking, manual auto-confirmation, recurring-series atomicity, buffer snapshots, activity/notification triggers and current permissions.
+3. When appointments gain `location_id`, the overlap rule must distinguish:
+   - same professional at the same or different locations (still one human resource; prevent simultaneous bookings);
+   - unassigned bookings (define whether they reserve all eligible professionals only within the selected location);
+   - different professionals at different locations (independent capacity);
+   - travel time between locations (must be modelled before allowing adjacent bookings).
+4. All booking and schedule-block reads/writes must include location scope after migration. A location filter in the UI alone is insufficient.
+5. The current organization-wide advisory lock is safe but coarse. It can be retained during the first additive migration for correctness, then optimized only after cross-location concurrency tests prove the replacement lock strategy.
+6. Existing schedule and capacity SQL currently interprets weekly schedules using `Europe/Lisbon`. Location-specific IANA timezone support requires updating both TypeScript availability calculations and every relevant SQL function/trigger; changing only the public UI/API would leave a timezone inconsistency.
+
+### Newly confirmed open work
+
+- Inventory all direct appointment INSERT/UPDATE/DELETE writers, including recurring series and administrative corrections.
+- Inventory every function/trigger attached to `appointments` and `schedule_blocks`, and document trigger ordering and side effects.
+- Map the staff reschedule route and customer portal lifecycle to the same location-aware capacity contract.
+- Verify that all appointment writers preserve service duration and buffer snapshots.
+- Add regression tests proving direct multi-row INSERTs, RPC bookings, staff reschedules and customer reschedules cannot create cross-location professional overlaps.
