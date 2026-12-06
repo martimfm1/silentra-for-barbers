@@ -17,6 +17,13 @@ const serviceRoleUsersPrivileges = await read(
 const appointmentUpdateHardening = await read(
   'supabase/migrations/20261101230103_harden_appointment_update_rls.sql',
 );
+const appointmentHardDeleteHardening = await read(
+  'supabase/migrations/20261206230000_revoke_staff_appointment_hard_delete.sql',
+);
+const appointmentsService = await read('app/dashboard/_services/appointments.service.ts');
+const appointmentCancelRoute = await read(
+  'app/api/appointments/[appointmentId]/cancel/route.ts',
+);
 const privateHelperHardening = await read(
   'supabase/migrations/20261101230225_move_tenant_permission_helper_private.sql',
 );
@@ -566,6 +573,47 @@ assert.ok(
       "whatsappPhone: manualPrepaymentEnabled ? whatsappPhone :",
     ),
   'Public booking availability must not return payment destination numbers when MB WAY prepayment is unavailable.',
+);
+
+assert.match(
+  appointmentHardDeleteHardening,
+  /drop policy if exists appointments_staff_delete_tenant[\\s\\S]*on public\\.appointments/i,
+  'The legacy direct staff DELETE policy must be removed.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /revoke delete on table public\\.appointments from public, anon, authenticated/i,
+  'Public, anonymous and authenticated clients must not hard-delete appointments.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /has_table_privilege\\('authenticated', 'public\\.appointments', 'DELETE'\\)/i,
+  'The migration must verify authenticated DELETE is revoked.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /has_table_privilege\\('service_role', 'public\\.appointments', 'DELETE'\\)/i,
+  'The migration must preserve trusted backend DELETE capability.',
+);
+assert.doesNotMatch(
+  appointmentsService,
+  /deleteRecord|async delete\\s*\\(/,
+  'The dashboard appointment service must not expose the unused direct hard-delete helper.',
+);
+assert.match(
+  appointmentCancelRoute,
+  /\\.update\\(\\{/,
+  'Staff cancellation must remain an explicit logical state transition.',
+);
+assert.match(
+  appointmentCancelRoute,
+  /status:\\s*'cancelled'/,
+  'Staff cancellation must preserve appointments as cancelled historical rows.',
+);
+assert.doesNotMatch(
+  appointmentCancelRoute,
+  /\\.delete\\(/,
+  'The staff cancellation API must not hard-delete appointment records.',
 );
 
 console.log(
