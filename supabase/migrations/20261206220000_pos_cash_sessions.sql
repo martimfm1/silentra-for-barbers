@@ -640,7 +640,7 @@ returns public.pos_transactions
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   v_transaction public.pos_transactions;
   v_session public.pos_cash_sessions;
