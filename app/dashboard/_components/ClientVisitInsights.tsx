@@ -162,7 +162,7 @@ export function ClientVisitInsights({ insights, compact = false }: Props) {
                     <li key={product.name} className="flex items-center justify-between gap-3 text-sm">
                       <span className="min-w-0 truncate">{product.name}</span>
                       <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                        {product.purchaseCount} {t('crmDetail.purchases')} · {product.quantity}
+                        {product.purchaseCount} {t('crmDetail.productVisits')} · {product.quantity}
                       </span>
                     </li>
                   ))}
