@@ -11,6 +11,7 @@ assert.match(route, /readJsonObject\(request/);
 assert.match(route, /maxBytes: 64 \* 1024/);
 assert.match(route, /allowedKeys:/);
 assert.match(route, /body\.items\.length > 100/);
+assert.match(route, /allowedItemKeys/);
 assert.match(route, /UUID_PATTERN\.test/);
 assert.match(route, /description\.length > 200/);
 assert.match(route, /quantity > 100_000/);
@@ -20,6 +21,7 @@ assert.doesNotMatch(route, /body\.items\.slice\(/);
 assert.match(reversalRoute, /readJsonObject\(request/);
 assert.match(reversalRoute, /maxBytes: 8 \* 1024/);
 assert.match(reversalRoute, /allowedKeys: \['mode'\]/);
+assert.match(reversalRoute, /Reversal mode must be a string/);
 assert.doesNotMatch(reversalRoute, /request\.json\(\)/);
 
 console.log('POS sale API QA passed: bounded JSON, strict fields, UUIDs and item limits.');
