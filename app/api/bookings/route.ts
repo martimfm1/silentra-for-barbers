@@ -379,6 +379,63 @@ async function POST__unobserved(request: Request) {
       );
     isPrepayment = isPrepayment || serviceRequiresPrepayment;
 
+    let expectedPrepaymentAmountCents: number | null = null;
+    if (isPrepayment) {
+      const servicePriceCents = Math.round(Number(selectedService.price ?? 0) * 100);
+      if (!Number.isFinite(servicePriceCents) || servicePriceCents <= 0)
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'Este serviço não tem um valor válido para pré-pagamento.',
+          },
+          { status: 409 },
+        );
+
+      const prepaymentAmountType = serviceRequiresPrepayment
+        ? selectedService.prepayment_amount_type ?? 'full'
+        : 'full';
+      const configuredPrepaymentAmount = Number(selectedService.prepayment_amount ?? 0);
+      switch (prepaymentAmountType) {
+        case 'full':
+          expectedPrepaymentAmountCents = servicePriceCents;
+          break;
+        case 'percentage':
+          expectedPrepaymentAmountCents = Math.round(
+            servicePriceCents * configuredPrepaymentAmount / 100,
+          );
+          break;
+        case 'fixed':
+          expectedPrepaymentAmountCents = Math.round(
+            configuredPrepaymentAmount * 100,
+          );
+          break;
+        default:
+          return NextResponse.json(
+            { success: false, error: 'A configuração de pré-pagamento deste serviço é inválida.' },
+            { status: 409 },
+          );
+      }
+
+      if (
+        expectedPrepaymentAmountCents <= 0 ||
+        expectedPrepaymentAmountCents > servicePriceCents ||
+        (prepaymentAmountType === 'percentage' &&
+          (!Number.isFinite(configuredPrepaymentAmount) ||
+            configuredPrepaymentAmount <= 0 ||
+            configuredPrepaymentAmount > 100)) ||
+        (prepaymentAmountType === 'fixed' &&
+          (!Number.isFinite(configuredPrepaymentAmount) ||
+            configuredPrepaymentAmount <= 0))
+      )
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'O valor de pré-pagamento deste serviço não é válido.',
+          },
+          { status: 409 },
+        );
+    }
+
     if (isPrepayment) {
       const { data: effectivePlan, error: planError } = await admin.rpc(
         'get_effective_billing_plan_for_barbershop',
@@ -651,12 +708,18 @@ async function POST__unobserved(request: Request) {
     const paymentAmount = isPrepayment
       ? Number(appointment.payment_amount ?? 0)
       : 0;
+    const paymentAmountChanged =
+      isPrepayment &&
+      expectedPrepaymentAmountCents !== null &&
+      Math.round(paymentAmount * 100) !== expectedPrepaymentAmountCents;
     if (
       isPrepayment &&
       (appointment.status !== 'pending' ||
         appointment.payment_status !== 'awaiting_review' ||
         !paymentExpiresAt ||
         paymentAmount <= 0 ||
+        expectedPrepaymentAmountCents === null ||
+        paymentAmountChanged ||
         appointment.payment_method !== 'mbway')
     ) {
       const cancelledAt = new Date().toISOString();
@@ -667,8 +730,9 @@ async function POST__unobserved(request: Request) {
           payment_status: 'rejected',
           payment_reviewed_at: cancelledAt,
           cancelled_at: cancelledAt,
-          cancellation_reason:
-            'Metadados de pré-pagamento MB WAY não foram preparados.',
+          cancellation_reason: paymentAmountChanged
+            ? 'As condições de pré-pagamento foram alteradas durante a reserva.'
+            : 'Metadados de pré-pagamento MB WAY não foram preparados.',
           cancellation_actor: 'system',
           cancellation_actor_name: 'Sistema',
         })
@@ -689,13 +753,18 @@ async function POST__unobserved(request: Request) {
         hasPaymentAmount: paymentAmount > 0,
         paymentMethod: appointment.payment_method ?? null,
         paymentStatus: appointment.payment_status ?? null,
+        paymentAmountChanged,
+        expectedPaymentAmountCents: expectedPrepaymentAmountCents,
+        actualPaymentAmountCents: Math.round(paymentAmount * 100),
       });
       return NextResponse.json(
         {
           success: false,
-          error: 'Não foi possível preparar o pré-pagamento. Tenta novamente.',
+          error: paymentAmountChanged
+            ? 'O valor do pré-pagamento foi atualizado. Atualiza a página e confirma novamente.'
+            : 'Não foi possível preparar o pré-pagamento. Tenta novamente.',
         },
-        { status: 503 },
+        { status: paymentAmountChanged ? 409 : 503 },
       );
     }
 
