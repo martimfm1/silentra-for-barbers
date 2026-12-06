@@ -63,7 +63,7 @@ assert.equal(customerManifest.short_name, 'Marcações');
 assert.equal(customerManifest.start_url, '/my-bookings');
 assert.equal(customerManifest.id, '/my-bookings');
 
-console.log('Customer PWA, Web Push and calendar contracts passed.');
+
 
 
 assert.ok(pushSender.includes('configured: boolean'));
@@ -75,3 +75,5 @@ assert.ok(rescheduleRoute.includes('recordAppointmentNotificationDelivery'));
 assert.ok(cancelRoute.includes('recordAppointmentNotificationDelivery'));
 assert.ok(reminderWorker.includes('recordAppointmentNotificationDelivery'));
 assert.ok(manualCustomerPush.includes('summarizeCustomerWebPushDelivery'));
+
+console.log('Customer PWA, Web Push and calendar contracts passed.');
