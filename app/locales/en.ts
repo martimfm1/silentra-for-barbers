@@ -1191,6 +1191,7 @@ export const en = {
     visitPatterns: 'Visit patterns and preferences',
     visitPatternsDescription: 'Summary calculated from completed appointments.',
     noCompletedVisits: 'There are no completed visits yet.',
+    insightsUnavailable: 'Visit insights are temporarily unavailable. The rest of the customer profile is still available.',
     usualInterval: 'Usual interval between visits',
     daysUnit: 'days',
     observedIntervals: 'observed intervals',
