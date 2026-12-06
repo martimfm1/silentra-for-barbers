@@ -82,7 +82,7 @@ assert.match(layout, /parseCookieConsent/);
 assert.match(layout, /allowMarketing \? \(/);
 assert.match(layout, /allowAnalytics && allowMarketing \? \(/);
 assert.match(layout, /enableVercelTelemetry && allowAnalytics/);
-assert.match(layout, /GOOGLE_TAG_MANAGER_ID = 'GTM-TKB9KQQN'/);
+assert.match(layout, /GOOGLE_TAG_MANAGER_ID = 'GTM-PBCWTRT5'/);
 assert.match(layout, /id="google-consent-mode-bootstrap"/);
 assert.match(layout, /gtag\('consent', 'default'/);
 assert.match(layout, /gtag\('js', new Date\(\)\)/);
