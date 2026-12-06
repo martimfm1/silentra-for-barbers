@@ -1232,6 +1232,8 @@ export const en = {
     referencePhotosDelete: 'Delete photo',
     referencePhotosWithdraw: 'Withdraw consent and delete all photos',
     referencePhotosWithdrawConfirm: 'Record that the customer has withdrawn consent and permanently delete all of their reference photos?',
+    referencePhotosCleanupPending: 'Consent is inactive, but some old files still need cleanup. Retry to remove them; uploads stay blocked until cleanup succeeds.',
+    referencePhotosRetryCleanup: 'Retry photo cleanup',
     referencePhotosWithdrawing: 'Deleting photos…',
     referencePhotosLimitReached: 'The photo or storage limit for this customer or barbershop has been reached.',
     referencePhotosLoadError: 'Could not load reference photos.',
