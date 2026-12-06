@@ -16,6 +16,7 @@ const [
   layout,
   calculator,
   navbar,
+  pwaInstallButton,
   languageSwitcher,
   clientShell,
   pricingSection,
@@ -33,6 +34,7 @@ const [
   read('app/layout.tsx'),
   read('components/marketing/savings-calculator.tsx'),
   read('components/site-navbar.tsx'),
+  read('components/pwa-install-button.tsx'),
   read('components/LanguageSwitcher.tsx'),
   read('components/client-shell.tsx'),
   read('components/hero/localized-pricing-section.tsx'),
@@ -118,6 +120,14 @@ assert.match(sessionDetector, /sb-\$\{projectRef\}-auth-token/,
   'The session detector must use the active Supabase project cookie prefix.');
 assert.doesNotMatch(navbar, /from ['"]motion\/react['"]/,
   'The public navigation must not import the animation runtime.');
+assert.doesNotMatch(navbar, /from ['"]@\/components\/pwa-install-button['"]/,
+  'The public navigation must not eagerly import the PWA installation guide.');
+assert.match(navbar, /dynamic\([\s\S]*pwa-install-button/,
+  'The PWA installation guide must load as a separate chunk.');
+assert.match(navbar, /<PwaInstallButton/,
+  'The PWA installation guide must remain accessible from the mobile menu.');
+assert.match(pwaInstallButton, /export function PwaInstallButton/,
+  'The deferred PWA module must retain its public component export.');
 assert.doesNotMatch(languageSwitcher, /from ['"]motion\/react['"]/,
   'The language selector must not import the animation runtime.');
 assert.match(navbar, /navbar-enter/,
