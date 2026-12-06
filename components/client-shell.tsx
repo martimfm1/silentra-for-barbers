@@ -1,18 +1,30 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { Toaster } from '@/components/ui/sonner';
-import { QueryProvider } from '@/components/providers/query-provider';
 import { CookieConsentManager } from '@/components/privacy/cookie-consent-manager';
-import { CursorFollowHint } from '@/components/ui/cursor-follow-hint';
 import { HapticsProvider } from '@/components/haptics-provider';
 import { createClient } from '@/lib/supabase/client';
 import {
-  identifyProductUser,
-  resetProductUser,
-} from '@/lib/observability/posthog';
+  COOKIE_CONSENT_COOKIE,
+  parseCookieConsent,
+} from '@/lib/privacy/cookie-consent';
+
+const QueryProvider = dynamic(
+  () =>
+    import('@/components/providers/query-provider').then(
+      (module) => module.QueryProvider,
+    ),
+);
+const CursorFollowHint = dynamic(
+  () =>
+    import('@/components/ui/cursor-follow-hint').then(
+      (module) => module.CursorFollowHint,
+    ),
+);
 
 const dashboardRoutePrefixes = [
   '/dashboard',
@@ -24,9 +36,23 @@ const dashboardRoutePrefixes = [
 function isDashboardRoute(pathname: string | null) {
   return Boolean(
     pathname &&
-    dashboardRoutePrefixes.some(
-      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-    ),
+      dashboardRoutePrefixes.some(
+        (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+      ),
+  );
+}
+
+function hasAnalyticsConsent() {
+  const storedCookie = document.cookie
+    .split(';')
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${COOKIE_CONSENT_COOKIE}=`));
+
+  if (!storedCookie) return false;
+
+  return (
+    parseCookieConsent(storedCookie.slice(COOKIE_CONSENT_COOKIE.length + 1))
+      ?.analytics === true
   );
 }
 
@@ -34,16 +60,39 @@ function PostHogUserIdentification() {
   const identifiedUserId = useRef<string | null>(null);
 
   useEffect(() => {
+    if (!hasAnalyticsConsent()) return;
+
+    let active = true;
+    let posthogModule: typeof import('@/lib/observability/posthog') | null = null;
+    let posthogModulePromise:
+      | Promise<typeof import('@/lib/observability/posthog')>
+      | null = null;
+
+    const loadPostHog = () => {
+      if (!posthogModulePromise) {
+        posthogModulePromise = import('@/lib/observability/posthog').then(
+          (module) => {
+            posthogModule = module;
+            return module;
+          },
+        );
+      }
+      return posthogModulePromise;
+    };
+
     const supabase = createClient();
 
     const identifySession = (session: Session | null) => {
       const user = session?.user;
       if (!user || identifiedUserId.current === user.id) return;
 
-      if (identifiedUserId.current) resetProductUser();
+      void loadPostHog().then(({ identifyProductUser, resetProductUser }) => {
+        if (!active || identifiedUserId.current === user.id) return;
 
-      identifyProductUser({ id: user.id });
-      identifiedUserId.current = user.id;
+        if (identifiedUserId.current) resetProductUser();
+        identifyProductUser({ id: user.id });
+        identifiedUserId.current = user.id;
+      });
     };
 
     void supabase.auth
@@ -57,13 +106,16 @@ function PostHogUserIdentification() {
         if (session?.user) {
           identifySession(session);
         } else if (event === 'SIGNED_OUT') {
-          resetProductUser();
+          posthogModule?.resetProductUser();
           identifiedUserId.current = null;
         }
       },
     );
 
-    return () => subscription.unsubscribe();
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   return null;
@@ -71,15 +123,20 @@ function PostHogUserIdentification() {
 
 export function ClientShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const dashboardRoute = isDashboardRoute(pathname);
   // Keep the landing page visually clean; consent is presented on the deeper public pages.
-  const showCookieConsent = !isDashboardRoute(pathname) && pathname !== '/';
+  const showCookieConsent = !dashboardRoute && pathname !== '/';
 
   return (
     <HapticsProvider>
       <PostHogUserIdentification />
       <div className="min-h-screen text-zinc-50">
-        <QueryProvider>{children}</QueryProvider>
-        {isDashboardRoute(pathname) ? <CursorFollowHint /> : null}
+        {pathname === '/' ? (
+          children
+        ) : (
+          <QueryProvider>{children}</QueryProvider>
+        )}
+        {dashboardRoute ? <CursorFollowHint /> : null}
         <Toaster />
         {showCookieConsent ? <CookieConsentManager /> : null}
       </div>
