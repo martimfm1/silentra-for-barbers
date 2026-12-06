@@ -1705,7 +1705,7 @@ const checks = [
       source.includes("product.stock_status !== 'available'") &&
       source.includes('MAX_PUBLIC_ORDER_QUANTITY') &&
       !source.includes('Number(product.stock_quantity)') &&
-      !source.includes('Number(item.stock_quantity)'),
+      source.includes('const { stock_quantity: _legacyStock, ...product } = item'),
   },
   {
     name: 'Public marketplace product detail never displays exact stock or caps quantity from it',
