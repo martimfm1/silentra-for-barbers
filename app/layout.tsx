@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { GoogleTagManager } from '@next/third-parties/google';
 import Script from 'next/script';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { Geist_Mono, Source_Sans_3, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import './silentra-responsive.css';
@@ -54,7 +54,8 @@ export const viewport = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const cookieStore = await cookies();
+  const [cookieStore, requestHeaders] = await Promise.all([cookies(), headers()]);
+  const nonce = requestHeaders.get('x-nonce') ?? undefined;
   const storedLocale = cookieStore.get('locale')?.value;
   const initialLocale = storedLocale === 'en' ? 'en' : 'pt';
   const enableVercelTelemetry = process.env.NODE_ENV === 'production';
@@ -111,10 +112,12 @@ export default async function RootLayout({
         />
         <script
           id="google-consent-mode-bootstrap"
+          nonce={nonce}
           dangerouslySetInnerHTML={{ __html: googleConsentModeBootstrapScript }}
         />
         <script
           id="marketplace-tracking-token-bootstrap"
+          nonce={nonce}
           dangerouslySetInnerHTML={{ __html: TRACKING_TOKEN_BOOTSTRAP_SCRIPT }}
         />
       </head>
@@ -130,12 +133,12 @@ export default async function RootLayout({
           </noscript>
         ) : null}
         {allowMarketing ? (
-          <Script id="whop-pixel" strategy="afterInteractive">
+          <Script id="whop-pixel" strategy="afterInteractive" nonce={nonce}>
             {WHOP_PIXEL_SCRIPT}
           </Script>
         ) : null}
         {allowAnalytics && allowMarketing ? (
-          <GoogleTagManager gtmId={GOOGLE_TAG_MANAGER_ID} />
+          <GoogleTagManager gtmId={GOOGLE_TAG_MANAGER_ID} nonce={nonce} />
         ) : null}
         <LanguageProvider initialLocale={initialLocale}>
           <ProductionLogGuard />
