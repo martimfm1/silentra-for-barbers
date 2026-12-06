@@ -69,6 +69,9 @@ export default async function RootLayout({
       ad_user_data: 'denied',
       ad_personalization: 'denied',
       analytics_storage: 'denied',
+      functionality_storage: 'granted',
+      personalization_storage: 'denied',
+      security_storage: 'granted',
       wait_for_update: 500
     });
     window.gtag('js', new Date());
@@ -76,7 +79,10 @@ export default async function RootLayout({
       ad_storage: '${allowMarketing ? 'granted' : 'denied'}',
       ad_user_data: '${allowMarketing ? 'granted' : 'denied'}',
       ad_personalization: '${allowMarketing ? 'granted' : 'denied'}',
-      analytics_storage: '${allowAnalytics ? 'granted' : 'denied'}'
+      analytics_storage: '${allowAnalytics ? 'granted' : 'denied'}',
+      functionality_storage: 'granted',
+      personalization_storage: '${allowMarketing ? 'granted' : 'denied'}',
+      security_storage: 'granted'
     });
   `;
   // GTM can execute tags from multiple categories, so it loads only when the
