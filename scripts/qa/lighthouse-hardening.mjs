@@ -100,7 +100,7 @@ assert.doesNotMatch(languageContext, /from ['"]@\/lib\/supabase\/client['"]/,
   'Supabase must not be statically imported by the global language provider.');
 assert.match(languageContext, /await import\(['"]@\/lib\/supabase\/client['"]\)/,
   'Supabase locale detection must stay in a deferred workspace-only chunk.');
-assert.match(layout, /getTranslationsForLocale\(\)/,
+assert.match(layout, /getTranslationsForLocale\(initialLocale\)/,
   'The translation catalogue must be assembled in the server layout.');
 assert.match(layout, /initialTranslations=\{initialTranslations\}/,
   'The server-rendered locale catalogue must be passed to the language provider.');
