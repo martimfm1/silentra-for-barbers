@@ -622,6 +622,31 @@ assert.match(
 );
 assert.match(
   appointmentHardDeleteHardening,
+  /create or replace function private\.guard_authenticated_appointment_financial_insert/i,
+  'Authenticated manual booking INSERTs must not be able to set payment or product-sale data.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /security invoker[\s\S]*set search_path = ''/i,
+  'The payment insert guard must be an invoker trigger with an empty search path.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /auth\.role\(\) = 'authenticated'/i,
+  'Only direct authenticated Data API inserts are restricted by the payment guard.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /new\.payment_method[\s\S]*new\.payment_status[\s\S]*new\.payment_amount[\s\S]*new\.payment_expires_at[\s\S]*new\.payment_reviewed_at[\s\S]*new\.value_products[\s\S]*new\.description_products[\s\S]*new\.products_sold/i,
+  'The payment guard must protect settlement fields and product-sale snapshots on direct inserts.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /before insert on public\.appointments[\s\S]*execute function private\.guard_authenticated_appointment_financial_insert/i,
+  'The payment guard must run before manual appointment inserts.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
   /drop policy if exists appointments_staff_delete_tenant[\s\S]*on public\.appointments/i,
   'The legacy direct staff DELETE policy must be removed.',
 );
