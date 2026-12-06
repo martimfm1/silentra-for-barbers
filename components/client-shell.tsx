@@ -9,6 +9,7 @@ import { CookieConsentManager } from '@/components/privacy/cookie-consent-manage
 import { CursorFollowHint } from '@/components/ui/cursor-follow-hint';
 import { HapticsProvider } from '@/components/haptics-provider';
 import { createClient } from '@/lib/supabase/client';
+import { COOKIE_CONSENT_COOKIE, parseCookieConsent } from '@/lib/privacy/cookie-consent';
 
 const dashboardRoutePrefixes = [
   '/dashboard',
@@ -30,18 +31,11 @@ function hasAnalyticsConsent() {
   const storedCookie = document.cookie
     .split(';')
     .map((part) => part.trim())
-    .find((part) => part.startsWith('silentra_cookie_consent='));
+    .find((part) => part.startsWith(`${COOKIE_CONSENT_COOKIE}=`));
 
-  if (!storedCookie) return false;
-
-  try {
-    const parsed = JSON.parse(
-      decodeURIComponent(storedCookie.slice('silentra_cookie_consent='.length)),
-    );
-    return parsed?.analytics === true;
-  } catch {
-    return false;
-  }
+  return parseCookieConsent(
+    storedCookie?.slice(COOKIE_CONSENT_COOKIE.length + 1),
+  )?.analytics === true;
 }
 
 function PostHogUserIdentification() {
