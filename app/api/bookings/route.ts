@@ -8,6 +8,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { sendBookingConfirmationEmail } from '@/lib/brevo/brevo';
 import { notifyBarbersOfNewBooking } from '@/lib/brevo/barber-booking-notification';
 import { sendBrevoEmail } from '@/lib/email/brevo';
+import { normalizeSmsPhone } from '@/lib/marketing/sms-consent';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
 import { findPublicBookingCustomer } from '@/lib/bookings/public-customer-profile';
@@ -36,6 +37,7 @@ type BookingRequestBody = {
   customerEmail?: unknown;
   customerBirthDate?: unknown;
   customerMarketingEmailConsent?: unknown;
+  customerMarketingSmsConsent?: unknown;
   prepayment?: unknown;
 };
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -108,6 +110,7 @@ async function POST__unobserved(request: Request) {
         'customerEmail',
         'customerBirthDate',
         'customerMarketingEmailConsent',
+        'customerMarketingSmsConsent',
         'prepayment',
       ],
     });
@@ -124,6 +127,7 @@ async function POST__unobserved(request: Request) {
       customerEmail,
       customerBirthDate,
       customerMarketingEmailConsent,
+      customerMarketingSmsConsent,
       prepayment,
     } = payload as BookingRequestBody;
     let isPrepayment = prepayment === true;
@@ -136,6 +140,15 @@ async function POST__unobserved(request: Request) {
         { status: 400 },
       );
     const marketingEmailConsent = customerMarketingEmailConsent === true;
+    if (
+      customerMarketingSmsConsent !== undefined &&
+      typeof customerMarketingSmsConsent !== 'boolean'
+    )
+      return NextResponse.json(
+        { success: false, error: 'Preferência de SMS inválida.' },
+        { status: 400 },
+      );
+    const marketingSmsConsent = customerMarketingSmsConsent === true;
     if (prepayment !== undefined && typeof prepayment !== 'boolean')
       return NextResponse.json(
         { success: false, error: 'Opção de pré-pagamento inválida.' },
@@ -144,6 +157,7 @@ async function POST__unobserved(request: Request) {
     const name = normalizeText(customerName, 120);
     const phone = normalizeText(customerPhone, 30);
     const email = normalizeText(customerEmail, 254)?.toLowerCase();
+    const smsPhone = normalizeSmsPhone(phone);
     const birthDateInput =
       typeof customerBirthDate === 'string' ? customerBirthDate.trim() : '';
     if (birthDateInput && !isValidBirthDate(birthDateInput))
@@ -165,6 +179,7 @@ async function POST__unobserved(request: Request) {
       !UUID_PATTERN.test(service) ||
       !name ||
       !phone ||
+      (marketingSmsConsent && !smsPhone) ||
       !email ||
       !EMAIL_PATTERN.test(email) ||
       !isSafePublicBookingDate(bookingDate) ||
@@ -699,6 +714,29 @@ async function POST__unobserved(request: Request) {
       if (consentError) {
         // Marketing consent is optional: do not undo an already-created booking.
         console.error('[API_BOOKING_MARKETING_CONSENT_ERROR]', consentError.code ?? 'UNKNOWN');
+      }
+    }
+
+    if (marketingSmsConsent && smsPhone) {
+      const consentAt = new Date().toISOString();
+      const { error: smsConsentError } = await admin
+        .from('marketing_sms_contact_preferences')
+        .upsert(
+          {
+            barbershop_id: barbershopId,
+            client_id: existingCustomerId,
+            phone: smsPhone,
+            sms_consent_at: consentAt,
+            sms_consent_source: 'public_booking',
+            sms_unsubscribed_at: null,
+            sms_preference_updated_by: null,
+            updated_at: consentAt,
+          },
+          { onConflict: 'barbershop_id,phone' },
+        );
+      if (smsConsentError) {
+        // Consent is optional: do not undo an already-created booking.
+        console.error('[API_BOOKING_SMS_CONSENT_ERROR]', smsConsentError.code ?? 'UNKNOWN');
       }
     }
 
