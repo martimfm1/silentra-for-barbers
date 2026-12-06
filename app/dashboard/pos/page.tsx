@@ -820,7 +820,7 @@ export default function POSPage() {
                 </div>
                 <Button
                   onClick={() => void openCashSession()}
-                  disabled={cashActionLoading || cashSessionLoading}
+                  disabled={cashActionLoading || cashSessionLoading || !catalogReady}
                 >
                   {cashActionLoading
                     ? (locale === 'pt' ? 'A abrir…' : 'Opening…')
