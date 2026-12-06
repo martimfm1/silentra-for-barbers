@@ -30,6 +30,12 @@ const [
   idleCronDispatchMigration,
   subscriptionApi,
   pricingSection,
+  homepage,
+  footer,
+  menuIcon,
+  savingsCalculator,
+  landingPage,
+  clientInstrumentation,
 ] = await Promise.all([
   read('next.config.ts'),
   read('app/layout.tsx'),
@@ -56,6 +62,12 @@ const [
   read('supabase/migrations/20261129190000_optimize_idle_cron_dispatch.sql'),
   read('app/api/stripe/subscription/route.ts'),
   read('components/hero/localized-pricing-section.tsx'),
+  read('components/hero/localized-homepage.tsx'),
+  read('components/hero/footer-section.tsx'),
+  read('components/MenuIcon.tsx'),
+  read('components/marketing/savings-calculator.tsx'),
+  read('app/page.tsx'),
+  read('instrumentation-client.ts'),
 ]);
 
 assert.match(
@@ -78,6 +90,32 @@ assert.doesNotMatch(
   /\bunoptimized\b/,
   'Public shop images should use the Next Image optimizer.',
 );
+assert.ok(!homepage.startsWith("'use client';"), 'The public homepage content should remain a Server Component.');
+assert.match(
+  layout,
+  /JetBrains_Mono\\([\\s\\S]*?preload: false/,
+  'Non-critical heading mono font should not be preloaded.',
+);
+assert.match(
+  layout,
+  /Geist_Mono\\([\\s\\S]*?preload: false/,
+  'Non-critical UI mono font should not be preloaded.',
+);
+assert.match(
+  nextConfig,
+  /source: '\/',[\\s\\S]*?X-Frame-Options', value: 'SAMEORIGIN'/,
+  'The marketing homepage should be protected from cross-origin framing.',
+);
+
+assert.ok(!homepage.includes("motion/react") && !homepage.includes("<motion."), 'Static homepage sections must not pull the animation runtime into the initial bundle.');
+assert.ok(homepage.includes("<SavingsCalculator locale={locale} />"), 'The interactive savings calculator should receive its locale without a context dependency.');
+assert.ok(!footer.startsWith("'use client';"), 'The static public footer should remain server-rendered.');
+assert.ok(!menuIcon.includes("motion/react") && !menuIcon.includes("motion.line") && !menuIcon.includes("animate="), 'The mobile menu icon must not animate SVG geometry through JavaScript.');
+assert.ok(menuIcon.includes("menu-icon__line--top"), 'The menu icon should use the lightweight CSS transition classes.');
+assert.ok(savingsCalculator.includes("text-zinc-400"), 'Calculator explanatory text must meet the approved high-contrast palette.');
+assert.ok(landingPage.includes("await cookies()"), 'The homepage should resolve its locale from the server-side cookie.');
+assert.ok(clientInstrumentation.includes("import('@/lib/observability/posthog')"), 'PostHog should be dynamically imported after consent.');
+assert.ok(clientInstrumentation.includes("import('@/lib/observability/sentry')"), 'Sentry should be dynamically imported after consent.');
 
 assert.match(
   marketplaceApi,
