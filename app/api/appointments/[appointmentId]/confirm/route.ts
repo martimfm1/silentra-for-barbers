@@ -1,5 +1,5 @@
 import { withApiObservability } from '@/lib/observability/api';
-import { classifyEmailDelivery, recordAppointmentActivity, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
+import { classifyEmailDelivery, recordAppointmentActivity, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery, noRecipientCustomerWebPushDelivery, unknownCustomerWebPushDelivery } from '@/lib/appointments/activity';
 import { NextResponse } from 'next/server';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { sendBookingConfirmationEmail } from '@/lib/brevo/brevo';
@@ -266,14 +266,9 @@ async function POST__unobserved(
       }
     }
 
-    let pushDelivery = summarizeCustomerWebPushDelivery({
-      sent: 0,
-      failed: 1,
-      configured: true,
-      subscriptions: null,
-      attempted: 0,
-      lookupFailed: true,
-    });
+    let pushDelivery = recipientEmail
+      ? unknownCustomerWebPushDelivery()
+      : noRecipientCustomerWebPushDelivery();
     if (recipientEmail) {
       try {
         const pushResult = await sendWebPushToCustomerEmail(recipientEmail, {
@@ -288,6 +283,7 @@ async function POST__unobserved(
         });
         pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
       } catch (pushError) {
+        pushDelivery = unknownCustomerWebPushDelivery();
         console.error('[APPOINTMENT_CONFIRM_CUSTOMER_PUSH_ERROR]', pushError instanceof Error ? pushError.name : 'UNKNOWN');
       }
     }
@@ -310,7 +306,7 @@ async function POST__unobserved(
       channel: 'push',
       type: 'booking_confirmation',
       provider: 'web_push',
-      status: recipientEmail ? pushDelivery.status : 'no_recipient',
+      status: pushDelivery.status,
       attemptedCount: pushDelivery.attemptedCount,
       sentCount: pushDelivery.sentCount,
       failedCount: pushDelivery.failedCount,
