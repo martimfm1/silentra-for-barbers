@@ -32,6 +32,6 @@ assert.match(reversalRoute, /reverse_pos_transaction_with_cash_session_atomic/);
 assert.match(reversalRoute, /An open cash session and idempotency key are required/);
 assert.doesNotMatch(reversalRoute, /request\.json\(\)/);
 assert.match(reversalRoute, /Cache-Control': 'private, no-store'/);
-assert.match(reversalRoute, /canAccessLocation\(scope, transaction\.location_id\)/);
+assert.match(reversalRoute, /canAccessHistoricalLocation\(scope, transaction\.location_id\)/);
 
 console.log('POS sale API QA passed: bounded JSON, strict fields, UUIDs and item limits.');
