@@ -1,13 +1,25 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { createAdminClient } from '@/lib/supabase/admin';
+import { normalizeSmsPhone } from '@/lib/marketing/sms-consent';
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 
-type UnsubscribePayload = {
+type EmailUnsubscribePayload = {
   version: 1;
   barbershopId: string;
   email: string;
 };
+
+type SmsUnsubscribePayload = {
+  version: 1;
+  barbershopId: string;
+  channel: 'sms';
+  phone: string;
+};
+
+export type MarketingUnsubscribePayload =
+  | EmailUnsubscribePayload
+  | SmsUnsubscribePayload;
 
 function getSigningSecret() {
   const secret =
@@ -18,12 +30,7 @@ function getSigningSecret() {
   return secret;
 }
 
-export function createMarketingUnsubscribeToken(barbershopId: string, email: string) {
-  const payload: UnsubscribePayload = {
-    version: 1,
-    barbershopId,
-    email: email.trim().toLowerCase(),
-  };
+function signUnsubscribePayload(payload: MarketingUnsubscribePayload) {
   const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
   const signature = createHmac('sha256', getSigningSecret())
     .update(encoded)
@@ -31,7 +38,33 @@ export function createMarketingUnsubscribeToken(barbershopId: string, email: str
   return encoded + '.' + signature;
 }
 
-export function verifyMarketingUnsubscribeToken(token: string): UnsubscribePayload | null {
+export function createMarketingUnsubscribeToken(barbershopId: string, email: string) {
+  const payload: EmailUnsubscribePayload = {
+    version: 1,
+    barbershopId,
+    email: email.trim().toLowerCase(),
+  };
+  return signUnsubscribePayload(payload);
+}
+
+export function createMarketingSmsUnsubscribeToken(
+  barbershopId: string,
+  phone: string,
+) {
+  const normalizedPhone = normalizeSmsPhone(phone);
+  if (!normalizedPhone) throw new Error('SMS unsubscribe phone is invalid.');
+  const payload: SmsUnsubscribePayload = {
+    version: 1,
+    barbershopId,
+    channel: 'sms',
+    phone: normalizedPhone,
+  };
+  return signUnsubscribePayload(payload);
+}
+
+export function verifyMarketingUnsubscribeToken(
+  token: string,
+): MarketingUnsubscribePayload | null {
   const [encoded, suppliedSignature, extra] = token.split('.');
   if (!encoded || !suppliedSignature || extra) return null;
 
@@ -49,14 +82,37 @@ export function verifyMarketingUnsubscribeToken(token: string): UnsubscribePaylo
   try {
     const payload = JSON.parse(
       Buffer.from(encoded, 'base64url').toString('utf8'),
-    ) as Partial<UnsubscribePayload>;
+    ) as Partial<EmailUnsubscribePayload & SmsUnsubscribePayload>;
+
     if (
       payload.version !== 1 ||
       typeof payload.barbershopId !== 'string' ||
-      !/^[0-9a-f-]{36}$/i.test(payload.barbershopId) ||
+      !/^[0-9a-f-]{36}$/i.test(payload.barbershopId)
+    ) {
+      return null;
+    }
+
+    if (payload.channel === 'sms') {
+      const phone =
+        typeof payload.phone === 'string'
+          ? normalizeSmsPhone(payload.phone)
+          : null;
+      if (!phone || phone !== payload.phone) return null;
+      return {
+        version: 1,
+        barbershopId: payload.barbershopId,
+        channel: 'sms',
+        phone,
+      };
+    }
+
+    // Existing email tokens predate the optional channel field. Continue
+    // accepting them as email unsubscribe links.
+    if (
+      (payload.channel !== undefined && payload.channel !== 'email') ||
       typeof payload.email !== 'string' ||
       payload.email.length > 254 ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)
+      !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(payload.email)
     ) {
       return null;
     }
@@ -73,8 +129,16 @@ export function verifyMarketingUnsubscribeToken(token: string): UnsubscribePaylo
 export function getMarketingUnsubscribeUrl(barbershopId: string, email: string) {
   const baseUrl = (
     process.env.NEXT_PUBLIC_SITE_URL ?? 'https://barbers.silentra.me'
-  ).replace(/\/$/, '');
+  ).replace(/\\/$/, '');
   const token = createMarketingUnsubscribeToken(barbershopId, email);
+  return baseUrl + '/api/marketing/unsubscribe?token=' + encodeURIComponent(token);
+}
+
+export function getMarketingSmsUnsubscribeUrl(barbershopId: string, phone: string) {
+  const baseUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL ?? 'https://barbers.silentra.me'
+  ).replace(/\\/$/, '');
+  const token = createMarketingSmsUnsubscribeToken(barbershopId, phone);
   return baseUrl + '/api/marketing/unsubscribe?token=' + encodeURIComponent(token);
 }
 
