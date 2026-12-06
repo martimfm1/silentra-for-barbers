@@ -65,6 +65,7 @@ export default function CRMClientPage({ params }: Props) {
   const [client, setClient] = useState<Client | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [insights, setInsights] = useState<CRMClientInsights | null>(null);
+  const [insightsAvailable, setInsightsAvailable] = useState(true);
   const [notes, setNotes] = useState<Note[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
   const [note, setNote] = useState('');
@@ -78,6 +79,7 @@ export default function CRMClientPage({ params }: Props) {
     if (billingLoading || !allowed || !clientId) return;
     let cancelled = false;
     setInsights(null);
+    setInsightsAvailable(true);
     (async () => {
       try {
         const response = await fetch(`/api/crm/clients/${clientId}`, {
@@ -91,6 +93,7 @@ export default function CRMClientPage({ params }: Props) {
           setClient(json.client);
           setAppointments(json.appointments ?? []);
           setInsights((json.insights ?? null) as CRMClientInsights | null);
+          setInsightsAvailable(json.insightsAvailable !== false);
           setNotes(json.notes ?? []);
           setTags(json.tags ?? []);
         }
@@ -236,7 +239,7 @@ export default function CRMClientPage({ params }: Props) {
                 )}
               </CardContent>
             </Card>
-            <ClientVisitInsights insights={insights} />
+            <ClientVisitInsights insights={insights} unavailable={!insightsAvailable} />
             <Card className="border-white/10 bg-white/[0.03]">
               <CardHeader>
                 <CardTitle>{t('crmDetail.internalNotes')}</CardTitle>
