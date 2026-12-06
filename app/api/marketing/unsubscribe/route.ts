@@ -22,13 +22,16 @@ function page(
       safeToken +
       '"><button type="submit" style="border:0;border-radius:999px;background:#18181b;color:#fff;padding:14px 22px;font-weight:700;cursor:pointer;">Cancelar subscrição</button></form>'
     : '';
-  return new NextResponse(
-    '<!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + (channel === 'sms' ? 'Preferências de SMS' : 'Preferências de email') + '</title><body style="margin:0;background:#f4f2ed;font-family:Arial,sans-serif;color:#18181b;min-height:100vh;display:grid;place-items:center;padding:24px"><main style="max-width:480px;background:white;border:1px solid #e7e3db;border-radius:20px;padding:32px;box-shadow:0 16px 50px #00000010"><div style="font-size:11px;letter-spacing:2px;color:#a18752;font-weight:700">' + (channel === 'sms' ? 'PREFERÊNCIAS DE SMS' : 'PREFERÊNCIAS DE EMAIL') + '</div><h1 style="font-size:26px;margin:14px 0">Gerir subscrição</h1><p style="line-height:1.7;color:#52525b">' +
-      safeMessage +
-      '</p>' + content +
-      '<p style="margin-top:26px;color:#a1a1aa;font-size:11px">Silentra · Preferências de comunicação</p></main></body></html>',
-    { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } },
-  );
+  const channelTitle = channel === 'sms' ? 'Preferências de SMS' : 'Preferências de email';
+  const channelLabel = channel === 'sms' ? 'PREFERÊNCIAS DE SMS' : 'PREFERÊNCIAS DE EMAIL';
+  const html = `<!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${channelTitle}</title><body style="margin:0;background:#f4f2ed;font-family:Arial,sans-serif;color:#18181b;min-height:100vh;display:grid;place-items:center;padding:24px"><main style="max-width:480px;background:white;border:1px solid #e7e3db;border-radius:20px;padding:32px;box-shadow:0 16px 50px #00000010"><div style="font-size:11px;letter-spacing:2px;color:#a18752;font-weight:700">${channelLabel}</div><h1 style="font-size:26px;margin:14px 0">Gerir subscrição</h1><p style="line-height:1.7;color:#52525b">${safeMessage}</p>${content}<p style="margin-top:26px;color:#a1a1aa;font-size:11px">Silentra · Preferências de comunicação</p></main></body></html>`;
+  return new NextResponse(html, {
+    status,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+    },
+  });
 }
 
 export async function GET(request: NextRequest) {
