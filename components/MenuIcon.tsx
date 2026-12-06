@@ -1,5 +1,4 @@
 'use client';
-import { motion } from 'motion/react';
 
 interface MenuIconProps {
   open: boolean;
@@ -7,51 +6,20 @@ interface MenuIconProps {
 }
 
 export function MenuIcon({ open, className = 'size-6' }: MenuIconProps) {
+  const base =
+    'absolute left-1/2 h-[1.75px] w-[18px] -translate-x-1/2 rounded-full bg-current transition-[top,transform,opacity] duration-300 ease-in-out';
+
   return (
-    <motion.svg
-      viewBox="0 0 24 24"
-      fill="none"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      stroke="currentColor"
-      className={className}
-      aria-hidden="true"
-    >
-      <motion.line
-        x1="3"
-        y1="6"
-        x2="21"
-        y2="6"
-        animate={
-          open
-            ? { x1: 4, y1: 4, x2: 20, y2: 20 }
-            : { x1: 3, y1: 6, x2: 21, y2: 6 }
-        }
-        transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
+    <span className={`relative inline-block ${className}`} aria-hidden="true">
+      <span
+        className={`${base} ${open ? 'top-1/2 -translate-y-1/2 rotate-45' : 'top-[6px]'}`}
       />
-      <motion.line
-        x1="3"
-        y1="12"
-        x2="21"
-        y2="12"
-        animate={
-          open ? { opacity: 0, x1: 12, x2: 12 } : { opacity: 1, x1: 3, x2: 21 }
-        }
-        transition={{ duration: 0.2, ease: 'easeInOut' }}
+      <span
+        className={`${base} top-1/2 -translate-y-1/2 ${open ? 'scale-x-0 opacity-0' : 'scale-x-100 opacity-100'}`}
       />
-      <motion.line
-        x1="3"
-        y1="18"
-        x2="21"
-        y2="18"
-        animate={
-          open
-            ? { x1: 4, y1: 20, x2: 20, y2: 4 }
-            : { x1: 3, y1: 18, x2: 21, y2: 18 }
-        }
-        transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
+      <span
+        className={`${base} ${open ? 'top-1/2 -translate-y-1/2 -rotate-45' : 'top-[18px] -translate-y-1/2'}`}
       />
-    </motion.svg>
+    </span>
   );
 }
