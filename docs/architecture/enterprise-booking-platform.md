@@ -2029,3 +2029,16 @@ Therefore, the current static suite can pass while a same-tenant member without 
 7. **Retention:** test direct hard DELETE denial for appointments, products, locations, POS sales and inventory movements; verify archive preserves historical snapshots and explicit tenant-erasure path is separately audited.
 
 Production currently has zero locations and location_members and zero POS sales/lines. These scenarios must run against a disposable Supabase project or isolated test schema, never by creating artificial fixtures or performing write tests in production.
+
+
+#### Public Marketplace exposes exact stock quantities
+
+The public GET /api/marketplace/products selects stock_quantity and spreads the full product row into both list and detail responses. The public listing page and product detail page display exact quantity strings such as "X em stock"/"units available", and use that exact value to cap cart quantity and reject empty stock. These routes intentionally use a service-role client and filter to active/publicly published products; this is not an RLS bypass. It is an explicit public response design.
+
+Exact on-hand inventory is operationally sensitive: public visitors and competitors can scrape available quantities for every published product. For most commerce stores, the customer needs availability and a safe order quantity, not the seller's exact stock count.
+
+Target recommendation:
+- Public API exposes availability state or a coarse bucket (in stock / low stock / sold out), not the raw on-hand number by default.
+- Server-side order creation remains the authority for stock and quantity. Cart UI may use a documented maximum purchase quantity, but must not depend on exposing exact stock.
+- Let a shop explicitly opt into public quantity display if it has a legitimate business reason; default private.
+- Keep exact available/reserved/on-hand values restricted to authorized inventory/POS roles and location scope.
