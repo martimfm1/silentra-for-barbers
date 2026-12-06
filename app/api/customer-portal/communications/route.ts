@@ -343,13 +343,15 @@ async function PUT__unobserved(request: Request) {
   } else {
     // A revocation remains available if the CRM profile was detached from the
     // account after consent was recorded; only verified email aliases match.
-    const { data: existingRows, error: existingRowsError } = await admin
+    const smsRevocationQuery = admin
       .from('marketing_contact_preferences')
       .select('id')
       .eq('barbershop_id', barbershopId)
-      .in('email', emails)
       .not('sms_consent_at', 'is', null)
       .is('sms_unsubscribed_at', null);
+    const { data: existingRows, error: existingRowsError } = profile
+      ? await smsRevocationQuery.eq('client_id', profile.id)
+      : await smsRevocationQuery.in('email', emails);
     if (existingRowsError) return jsonError('Não foi possível consultar a preferência de SMS.', 503);
     if (existingRows?.length) {
       const { error } = await admin
