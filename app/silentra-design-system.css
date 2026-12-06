@@ -30,7 +30,12 @@
 }
 :where([data-slot='dialog-content'], [data-slot='sheet-content'], [data-slot='drawer-content']) {
   border: 1px solid var(--silentra-border-medium);
+}
+:where([data-slot='dialog-content']) {
   border-radius: var(--silentra-radius-dialog);
+}
+:where([data-slot='sheet-content'], [data-slot='drawer-content']) {
+  border-radius: var(--silentra-radius-panel);
 }
 :where([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'], .silentra-control) {
   border: 1px solid var(--silentra-border-soft);
@@ -77,10 +82,14 @@
 
 /* 6. Fade masks for scroll edges and decorative layers. */
 .silentra-mask-fade-x {
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
 }
 .silentra-mask-fade-y {
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
   -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%, #000 88%, transparent);
   mask-image: linear-gradient(180deg, transparent, #000 9%, #000 88%, transparent);
 }
@@ -131,10 +140,6 @@
 }
 
 /* 10. Explicit multiply blending for monochrome artwork placed on white surfaces only. */
-.silentra-blend-multiply,
-[data-blend-mode='multiply'] {
-  mix-blend-mode: multiply;
-}
 :where(.silentra-light-surface, [data-silentra-surface='light']) .silentra-blend-multiply,
 :where(.silentra-light-surface, [data-silentra-surface='light']) [data-blend-mode='multiply'] {
   mix-blend-mode: multiply;
