@@ -99,15 +99,17 @@ async function GET__unobserved(request: Request) {
     }
 
     const normalizedPhone = normalizeMarketingPhone(String(profile?.num_phone ?? ''));
-    const smsEnabled = Boolean(
-      profile &&
-      normalizedPhone &&
-      shopPreferences.some((preference) =>
-        preference.client_id === profile.id &&
-        normalizeMarketingPhone(String(preference.sms_phone ?? '')) === normalizedPhone &&
-        preference.sms_consent_at &&
-        !preference.sms_unsubscribed_at,
-      ),
+    const activeSmsPreference = profile
+      ? shopPreferences.find((preference) =>
+          preference.client_id === profile.id &&
+          preference.sms_consent_at &&
+          !preference.sms_unsubscribed_at,
+        ) ?? null
+      : null;
+    const smsEnabled = Boolean(activeSmsPreference);
+    const smsPhoneChanged = Boolean(
+      activeSmsPreference &&
+      normalizeMarketingPhone(String(activeSmsPreference.sms_phone ?? '')) !== normalizedPhone,
     );
 
     return {
@@ -116,6 +118,7 @@ async function GET__unobserved(request: Request) {
       emails: [...emailPreferences.values()].sort((a, b) => a.email.localeCompare(b.email)),
       smsEnabled,
       smsPhoneAvailable: Boolean(normalizedPhone),
+      smsPhoneChanged,
     };
   });
 
@@ -233,8 +236,7 @@ async function PUT__unobserved(request: Request) {
       .from('marketing_contact_preferences')
       .select('id')
       .eq('barbershop_id', barbershopId)
-      .eq('client_id', profile.id)
-      .eq('sms_phone', phone);
+      .eq('client_id', profile.id);
     if (smsRowsError) return jsonError('Não foi possível consultar a preferência de SMS.', 503);
 
     if (existingSmsRows?.length) {
@@ -243,6 +245,7 @@ async function PUT__unobserved(request: Request) {
         .update({
           ...(enabled
             ? {
+                sms_phone: phone,
                 sms_consent_at: new Date().toISOString(),
                 sms_consent_source: 'customer_portal',
                 sms_unsubscribed_at: null,
