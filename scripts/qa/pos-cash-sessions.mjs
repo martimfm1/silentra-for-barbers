@@ -24,6 +24,7 @@ assert.match(migration, /pos_cash_movements_tenant_idempotency_uidx/i);
 assert.match(migration, /pos_transactions_tenant_idempotency_uidx/i);
 assert.match(migration, /idempotency_fingerprint text/);
 assert.match(migration, /v_request_fingerprint/);
+assert.match(migration, /if jsonb_typeof\(p_items\) is distinct from 'array'[\s\S]*?jsonb_array_length\(p_items\) > 100/i);
 assert.match(migration, /Idempotency key was already used for a different cash session or sale payload/i);
 assert.match(migration, /create or replace function public\.open_pos_cash_session_atomic/i);
 assert.match(migration, /Cash session idempotency key was already used for different opening details/i);
@@ -117,6 +118,8 @@ assert.equal(
   2,
 );
 assert.match(page, /cashSessionId: cashSession\.id/);
+assert.match(page, /checkoutFingerprint/);
+assert.match(page, /cashMovementIdempotencyRef/);
 assert.match(page, /idempotencyKey/);
 assert.match(page, /disabled=\{!cart\.length \|\| submitting \|\| !cashSession/);
 
