@@ -1,7 +1,11 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendMarketingEmail, sendBrevoSms } from '@/lib/marketing/brevo';
 import { isReviewRequestContent } from '@/lib/reviews/is-review-request';
-import { getMarketingUnsubscribeUrl } from '@/lib/marketing/consent';
+import {
+  getMarketingSmsUnsubscribeUrl,
+  getMarketingUnsubscribeUrl,
+} from '@/lib/marketing/consent';
+import { normalizeSmsPhone } from '@/lib/marketing/sms-consent';
 import { renderMarketingEmail } from '@/lib/marketing/email-template';
 import { DEFAULT_MARKETING_QUOTAS } from '@/lib/marketing/campaigns';
 
@@ -436,6 +440,35 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
         }
       }
 
+      let smsDestination: string | null = null;
+      if (campaign.channel === 'sms') {
+        smsDestination = normalizeSmsPhone(recipient.destination);
+        const { data: preference, error: preferenceError } = smsDestination
+          ? await admin
+              .from('marketing_sms_contact_preferences')
+              .select('sms_consent_at,sms_unsubscribed_at')
+              .eq('barbershop_id', campaign.barbershop_id)
+              .eq('phone', smsDestination)
+              .not('sms_consent_at', 'is', null)
+              .is('sms_unsubscribed_at', null)
+              .maybeSingle()
+          : { data: null, error: null };
+        if (preferenceError) throw preferenceError;
+        if (!preference) {
+          const { error: skipError } = await admin
+            .from('marketing_campaign_recipients')
+            .update({
+              status: 'skipped',
+              next_attempt_at: null,
+              error_message: 'O cliente não tem autorização ativa para SMS promocional.',
+            })
+            .eq('id', recipient.id)
+            .eq('status', 'sending');
+          if (skipError) throw skipError;
+          continue;
+        }
+      }
+
       const [{ data: client }, { data: shop }] = await Promise.all([
         admin
           .from('users')
@@ -487,8 +520,9 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
               senderName: shopName,
             })
           : await sendBrevoSms({
-              to: recipient.destination,
-              content: body,
+              to: smsDestination!,
+              content: body + '\\n\\nCancelar SMS: ' +
+                getMarketingSmsUnsubscribeUrl(campaign.barbershop_id, smsDestination!),
               sender: process.env.BREVO_SMS_SENDER ?? shopName,
             });
 
