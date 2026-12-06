@@ -69,7 +69,7 @@ create unique index if not exists pos_cash_sessions_tenant_idempotency_uidx
 create unique index if not exists pos_cash_sessions_one_open_register_uidx
   on public.pos_cash_sessions (
     barbershop_id,
-    coalesce(location_id, '00000000-0000-0000-0000-000000000000'::uuid),
+    (coalesce(location_id, '00000000-0000-0000-0000-000000000000'::uuid)),
     register_key
   )
   where status = 'open';
@@ -467,7 +467,7 @@ begin
     and idempotency_key = p_idempotency_key;
 
   if found then
-    if v_transaction.cash_session_id <> p_cash_session_id then
+    if v_transaction.cash_session_id is distinct from p_cash_session_id then
       raise exception using errcode = '22023', message = 'Idempotency key belongs to a different cash session';
     end if;
     return v_transaction;
