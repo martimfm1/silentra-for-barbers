@@ -4,7 +4,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendBrevoEmail } from '@/lib/email/brevo';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
-import { classifyEmailDelivery, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
+import { classifyEmailDelivery, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery, unknownCustomerWebPushDelivery } from '@/lib/appointments/activity';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -296,14 +296,7 @@ async function GET__unobserved(request: Request) {
         if (result.deduplicated) deduplicated += 1;
         else sent += 1;
 
-        let pushDelivery = summarizeCustomerWebPushDelivery({
-          sent: 0,
-          failed: 1,
-          configured: true,
-          subscriptions: null,
-          attempted: 0,
-          lookupFailed: true,
-        });
+        let pushDelivery = unknownCustomerWebPushDelivery();
         try {
           const pushResult = await sendWebPushToCustomerEmail(recipient, {
             title: isEnglish ? 'Appointment reminder' : 'Lembrete de marcação',
@@ -313,6 +306,7 @@ async function GET__unobserved(request: Request) {
           });
           pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
         } catch (pushError) {
+          pushDelivery = unknownCustomerWebPushDelivery();
           console.error('[CUSTOMER_APPOINTMENT_REMINDER_PUSH_ERROR]', pushError instanceof Error ? pushError.name : 'UNKNOWN');
         }
         await recordAppointmentNotificationDelivery(admin, {
