@@ -1351,7 +1351,7 @@ export default function POSPage() {
                             ? t('posPage.transactionStatus.completed')
                             : transaction.status === 'refunded'
                               ? t('posPage.transactionStatus.refunded')
-                              : transaction.status === 'voided'
+                              : transaction.status === 'void' || transaction.status === 'voided'
                                 ? t('posPage.transactionStatus.voided')
                                 : transaction.status}
                         </span>
