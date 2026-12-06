@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import { MenuIcon } from '@/components/MenuIcon';
 import { BarberIcon } from './BarberIcon';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
-import { createClient } from '@/lib/supabase/client';
 import { useLanguage } from '@/context/LanguageContext';
 import { cn } from '@/lib/utils';
 import { lockBodyScroll } from '@/lib/ui/body-scroll-lock';
@@ -42,6 +41,9 @@ type NavPermission =
   | 'settings'
   | 'billing';
 type NavLink = { label: string; href: string; permission?: NavPermission };
+type SupabaseBrowserClient = ReturnType<
+  typeof import('@/lib/supabase/client').createClient
+>;
 
 const NAV_PERMISSIONS: NavPermission[] = [
   'dashboard',
@@ -81,37 +83,48 @@ export function SiteNavbar() {
   const pathname = usePathname();
   const router = useRouter();
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const supabase = useMemo(() => createClient(), []);
+  const supabaseClientRef = useRef<SupabaseBrowserClient | null>(null);
 
   useEffect(() => {
     let mounted = true;
-    async function syncSession() {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      if (mounted) {
-        setUser(session?.user ?? null);
-        setLoading(false);
-      }
-    }
-    void syncSession();
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(
-      (_event: AuthChangeEvent, session: Session | null) => {
+    let unsubscribe = () => {};
+
+    void import('@/lib/supabase/client')
+      .then(({ createClient }) => {
         if (!mounted) return;
-        setUser(session?.user ?? null);
-        if (!session?.user) {
-          setNavigationRole('client');
-          setPermissions([]);
-        }
-      },
-    );
+        const supabase = createClient();
+        supabaseClientRef.current = supabase;
+
+        void supabase.auth.getSession().then(({ data: { session } }) => {
+          if (!mounted) return;
+          setUser(session?.user ?? null);
+          setLoading(false);
+        });
+
+        const {
+          data: { subscription },
+        } = supabase.auth.onAuthStateChange(
+          (_event: AuthChangeEvent, session: Session | null) => {
+            if (!mounted) return;
+            setUser(session?.user ?? null);
+            if (!session?.user) {
+              setNavigationRole('client');
+              setPermissions([]);
+            }
+          },
+        );
+        unsubscribe = () => subscription.unsubscribe();
+      })
+      .catch(() => {
+        if (mounted) setLoading(false);
+      });
+
     return () => {
       mounted = false;
-      subscription.unsubscribe();
+      unsubscribe();
+      supabaseClientRef.current = null;
     };
-  }, [supabase]);
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -364,7 +377,7 @@ export function SiteNavbar() {
         ? pathname === '/'
         : pathname === href || pathname.startsWith(`${href}/`);
   const handleLogout = async () => {
-    await supabase.auth.signOut({ scope: 'local' });
+    await supabaseClientRef.current?.auth.signOut({ scope: 'local' });
     setDropdownOpen(false);
     setOpen(false);
     setNavigationRole('client');
