@@ -269,7 +269,6 @@ async function POST__unobserved(request: Request) {
           success: true,
           required,
           amount: Number((amountCents / 100).toFixed(2)),
-          customerType: hasCompletedVisit ? 'returning' : 'new',
         },
         { headers: { 'Cache-Control': 'no-store' } },
       );
