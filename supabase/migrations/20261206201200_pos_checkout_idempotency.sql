@@ -66,9 +66,12 @@ begin
   end if;
 
   if p_items is null
-    or pg_catalog.jsonb_typeof(p_items) is distinct from 'array'
-    or pg_catalog.jsonb_array_length(p_items) = 0
-    or jsonb_array_length(p_items) > 100 then
+    or pg_catalog.jsonb_typeof(p_items) is distinct from 'array' then
+    raise exception using errcode = '22023', message = 'POS items must be a JSON array';
+  end if;
+
+  if pg_catalog.jsonb_array_length(p_items) = 0
+    or pg_catalog.jsonb_array_length(p_items) > 100 then
     raise exception using errcode = '22023', message = 'At least one POS item is required';
   end if;
 
