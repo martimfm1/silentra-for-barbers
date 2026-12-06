@@ -46,6 +46,15 @@ type AppointmentActivity = {
   metadata: Record<string, unknown>;
 };
 
+type AppointmentAttendance = {
+  outcome: 'no_show' | 'late_cancelled';
+  note: string;
+  recordedAt: string;
+  recordedByName: string;
+};
+
+type AttendanceAction = 'no_show' | 'late_cancelled' | 'remove';
+
 function activityLabel(action: string, isEnglish: boolean): string {
   const labels: Record<string, [string, string]> = {
     'appointment.created': ['Marcação criada', 'Booking created'],
@@ -54,6 +63,8 @@ function activityLabel(action: string, isEnglish: boolean): string {
     'appointment.cancelled': ['Marcação cancelada', 'Booking cancelled'],
     'appointment.completed': ['Atendimento concluído', 'Appointment completed'],
     'appointment.corrected': ['Dados do atendimento corrigidos', 'Appointment details corrected'],
+    'appointment.attendance_classified': ['Assiduidade classificada manualmente', 'Attendance classified manually'],
+    'appointment.attendance_classification_removed': ['Classificação de assiduidade removida', 'Attendance classification removed'],
     professional_appointment_reschedule: ['Marcação atualizada pelo barbeiro', 'Booking updated by barber'],
     customer_portal_reschedule: ['Marcação atualizada pelo cliente', 'Booking updated by customer'],
     customer_portal_cancel: ['Marcação cancelada pelo cliente', 'Booking cancelled by customer'],
@@ -107,6 +118,24 @@ function activityNotificationDetail(
 }
 
 function activityDetail(event: AppointmentActivity, isEnglish: boolean): string | null {
+  if (event.action === 'appointment.attendance_classified') {
+    const outcome = event.metadata.outcome === 'no_show'
+      ? (isEnglish ? 'No-show recorded' : 'Falta registada')
+      : event.metadata.outcome === 'late_cancelled'
+        ? (isEnglish ? 'Late cancellation recorded' : 'Cancelamento tardio registado')
+        : null;
+    const reason = typeof event.metadata.reason === 'string' ? event.metadata.reason : '';
+    return [outcome, reason].filter(Boolean).join(' · ') || null;
+  }
+  if (event.action === 'appointment.attendance_classification_removed') {
+    const previous = event.metadata.previousOutcome === 'no_show'
+      ? (isEnglish ? 'No-show' : 'Falta')
+      : event.metadata.previousOutcome === 'late_cancelled'
+        ? (isEnglish ? 'Late cancellation' : 'Cancelamento tardio')
+        : (isEnglish ? 'Previous classification' : 'Classificação anterior');
+    const reason = typeof event.metadata.reason === 'string' ? event.metadata.reason : '';
+    return [isEnglish ? `Removed: ${previous}` : `Removida: ${previous}`, reason].filter(Boolean).join(' · ');
+  }
   const from = event.metadata.from;
   const to = event.metadata.to;
   const changes: string[] = [];
@@ -377,6 +406,12 @@ export function AppointmentDetailDialog({
   const [activityRetryKey, setActivityRetryKey] = useState(0);
   const [retryingActivityId, setRetryingActivityId] = useState<string | null>(null);
   const [activityRetryErrorId, setActivityRetryErrorId] = useState<string | null>(null);
+  const [attendanceRecord, setAttendanceRecord] = useState<AppointmentAttendance | null>(null);
+  const [attendanceLoaded, setAttendanceLoaded] = useState(false);
+  const [attendanceAction, setAttendanceAction] = useState<AttendanceAction | null>(null);
+  const [attendanceNote, setAttendanceNote] = useState('');
+  const [attendanceSubmitting, setAttendanceSubmitting] = useState(false);
+  const [attendanceError, setAttendanceError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!appointment) return;
@@ -389,12 +424,17 @@ export function AppointmentDetailDialog({
     setIsBookingConfirmationOpen(false);
     setIsConfirmingBooking(false);
     setIsResendingBookingEmail(false);
+    setAttendanceAction(null);
+    setAttendanceNote('');
+    setAttendanceError(null);
   }, [appointment?.id, appointment?.date_hour, open]);
 
   useEffect(() => {
     let active = true;
     if (!open || !appointment?.id) {
       setActivityEvents([]);
+      setAttendanceRecord(null);
+      setAttendanceLoaded(false);
       setActivityError(false);
       return () => {
         active = false;
@@ -403,6 +443,7 @@ export function AppointmentDetailDialog({
 
     setActivityLoading(true);
     setActivityError(false);
+    setAttendanceLoaded(false);
     fetch(`/api/appointments/${encodeURIComponent(appointment.id)}/activity`, {
       cache: 'no-store',
       headers: { Accept: 'application/json' },
@@ -419,10 +460,15 @@ export function AppointmentDetailDialog({
           setActivityEvents(
             Array.isArray(payload.events) ? payload.events : [],
           );
+          setAttendanceRecord(payload.attendance ?? null);
+          setAttendanceLoaded(true);
         }
       })
       .catch(() => {
-        if (active) setActivityError(true);
+        if (active) {
+          setActivityError(true);
+          setAttendanceLoaded(true);
+        }
       })
       .finally(() => {
         if (active) setActivityLoading(false);
@@ -462,6 +508,8 @@ export function AppointmentDetailDialog({
           Array.isArray(payload.events)
         ) {
           setActivityEvents(payload.events);
+          setAttendanceRecord(payload.attendance ?? null);
+          setAttendanceLoaded(true);
         }
       } catch {
         // Keep the last known activity state and retry on the next interval.
@@ -624,6 +672,66 @@ export function AppointmentDetailDialog({
     }
   };
 
+  const handleAttendanceSubmit = async () => {
+    if (!appointment || !attendanceAction || attendanceSubmitting) return;
+    const normalizedNote = attendanceNote.trim();
+    if (normalizedNote.length < 3 || normalizedNote.length > 500) {
+      setAttendanceError(
+        isEnglish
+          ? 'Enter a reason between 3 and 500 characters.'
+          : 'Indica uma justificação entre 3 e 500 caracteres.',
+      );
+      return;
+    }
+
+    setAttendanceSubmitting(true);
+    setAttendanceError(null);
+    try {
+      const response = await fetch(
+        `/api/appointments/${encodeURIComponent(appointment.id)}/attendance`,
+        {
+          method: 'POST',
+          cache: 'no-store',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            outcome: attendanceAction,
+            note: normalizedNote,
+          }),
+        },
+      );
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || payload?.success !== true) {
+        throw new Error(
+          typeof payload?.error === 'string'
+            ? payload.error
+            : isEnglish
+              ? 'The attendance record could not be saved.'
+              : 'Não foi possível guardar o registo de assiduidade.',
+        );
+      }
+
+      setAttendanceRecord(payload.attendance ?? null);
+      setAttendanceAction(null);
+      setAttendanceNote('');
+      setAttendanceError(null);
+      setActivityRetryKey((current) => current + 1);
+      if (onRefreshData) void onRefreshData().catch(() => undefined);
+    } catch (error) {
+      setAttendanceError(
+        error instanceof Error
+          ? error.message
+          : isEnglish
+            ? 'The attendance record could not be saved.'
+            : 'Não foi possível guardar o registo de assiduidade.',
+      );
+    } finally {
+      setAttendanceSubmitting(false);
+    }
+  };
+
   if (!appointment) return null;
   const date = new Date(appointment.date_hour);
   const clientName =
@@ -646,6 +754,20 @@ export function AppointmentDetailDialog({
     appointment.payment_method === 'mbway' &&
     appointment.payment_status === 'awaiting_review';
   const canCancel = canReschedule;
+  const appointmentStartHasPassed =
+    new Date(appointment.date_hour).getTime() <= Date.now();
+  const canRecordNoShow =
+    attendanceLoaded &&
+    !activityError &&
+    !attendanceRecord &&
+    appointment.status === 'scheduled' &&
+    appointmentStartHasPassed;
+  const canRecordLateCancellation =
+    attendanceLoaded &&
+    !activityError &&
+    !attendanceRecord &&
+    appointment.status === 'cancelled' &&
+    Boolean(appointment.cancelled_at);
   const canCancelSeries =
     canCancel && Boolean(appointment.recurrence_series_id) && Boolean(onCancelSeries);
   const originalDate = toLocalDateInputValue(appointment.date_hour);
@@ -1464,6 +1586,196 @@ export function AppointmentDetailDialog({
                   </div>
                 </Section>
               ) : null}
+                            <Section title={isEnglish ? 'Attendance record' : 'Registo de assiduidade'}>
+                <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+                  <p className="text-sm leading-6 text-zinc-400">
+                    {isEnglish
+                      ? 'Silentra never marks an absence or late cancellation automatically. A team member must make this classification and provide a reason.'
+                      : 'A Silentra nunca regista faltas ou cancelamentos tardios automaticamente. A classificação é sempre feita por um membro da equipa e exige uma justificação.'}
+                  </p>
+                  {activityLoading || !attendanceLoaded ? (
+                    <p className="mt-3 text-xs text-zinc-500">
+                      {isEnglish ? 'Loading attendance record…' : 'A carregar registo de assiduidade…'}
+                    </p>
+                  ) : activityError ? (
+                    <p className="mt-3 text-xs text-rose-300">
+                      {isEnglish
+                        ? 'The current attendance record is unavailable. Retry the activity history before changing it.'
+                        : 'O registo atual de assiduidade não está disponível. Volta a carregar o histórico antes de o alterar.'}
+                    </p>
+                  ) : attendanceRecord ? (
+                    <div className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/[0.045] p-4">
+                      <span className="inline-flex rounded-full border border-amber-300/20 bg-amber-300/10 px-2.5 py-1 text-[11px] font-semibold text-amber-200">
+                        {attendanceRecord.outcome === 'no_show'
+                          ? (isEnglish ? 'No-show recorded' : 'Falta registada')
+                          : (isEnglish ? 'Late cancellation recorded' : 'Cancelamento tardio registado')}
+                      </span>
+                      <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-zinc-200">
+                        {attendanceRecord.note}
+                      </p>
+                      <p className="mt-2 text-xs text-zinc-500">
+                        {(isEnglish ? 'Recorded by' : 'Registado por')} {attendanceRecord.recordedByName}
+                        {' · '}
+                        {new Date(attendanceRecord.recordedAt).toLocaleString(
+                          isEnglish ? 'en-GB' : 'pt-PT',
+                          { dateStyle: 'medium', timeStyle: 'short' },
+                        )}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="mt-4 min-h-10 border-white/10 bg-transparent text-zinc-200 hover:bg-white/[0.05]"
+                        onClick={() => {
+                          setAttendanceAction('remove');
+                          setAttendanceNote('');
+                          setAttendanceError(null);
+                        }}
+                        disabled={attendanceSubmitting}
+                      >
+                        {isEnglish ? 'Remove classification' : 'Remover classificação'}
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                      {canRecordNoShow ? (
+                        <Button
+                          type="button"
+                          className="min-h-11 bg-amber-300 text-zinc-950 hover:bg-amber-200"
+                          onClick={() => {
+                            setAttendanceAction('no_show');
+                            setAttendanceNote('');
+                            setAttendanceError(null);
+                          }}
+                        >
+                          {isEnglish ? 'Record no-show' : 'Registar falta'}
+                        </Button>
+                      ) : null}
+                      {canRecordLateCancellation ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="min-h-11 border-amber-300/20 bg-amber-300/[0.06] text-amber-100 hover:bg-amber-300/[0.1]"
+                          onClick={() => {
+                            setAttendanceAction('late_cancelled');
+                            setAttendanceNote('');
+                            setAttendanceError(null);
+                          }}
+                        >
+                          {isEnglish ? 'Classify as late cancellation' : 'Assinalar cancelamento tardio'}
+                        </Button>
+                      ) : null}
+                      {!canRecordNoShow && !canRecordLateCancellation ? (
+                        <p className="text-xs leading-5 text-zinc-500">
+                          {appointment.status === 'scheduled' && !appointmentStartHasPassed
+                            ? (isEnglish
+                                ? 'A no-show can only be recorded after the scheduled start time.'
+                                : 'Uma falta só pode ser registada depois da hora prevista para a marcação.')
+                            : appointment.status === 'cancelled'
+                              ? (isEnglish
+                                  ? 'A late-cancellation classification is available for this cancelled booking.'
+                                  : 'Podes classificar este cancelamento como tardio quando isso se justificar.')
+                              : (isEnglish
+                                  ? 'No attendance classification is available for this booking state.'
+                                  : 'Não existe uma classificação de assiduidade disponível para este estado da marcação.')}
+                        </p>
+                      ) : null}
+                    </div>
+                  )}
+                </div>
+                <AlertDialog
+                  open={attendanceAction !== null}
+                  onOpenChange={(nextOpen) => {
+                    if (!attendanceSubmitting && !nextOpen) {
+                      setAttendanceAction(null);
+                      setAttendanceNote('');
+                      setAttendanceError(null);
+                    }
+                  }}
+                >
+                  <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md border-white/10 bg-zinc-950 text-white">
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>
+                        {attendanceAction === 'no_show'
+                          ? (isEnglish ? 'Record this customer as a no-show?' : 'Registar esta marcação como falta?')
+                          : attendanceAction === 'late_cancelled'
+                            ? (isEnglish ? 'Classify this as a late cancellation?' : 'Assinalar este cancelamento como tardio?')
+                            : (isEnglish ? 'Remove this attendance classification?' : 'Remover esta classificação de assiduidade?')}
+                      </AlertDialogTitle>
+                      <AlertDialogDescription className="text-sm leading-6 text-zinc-400">
+                        {attendanceAction === 'no_show'
+                          ? (isEnglish
+                              ? 'This does not cancel the booking or change its status. It records a manual no-show decision in the activity history.'
+                              : 'Isto não cancela a marcação nem altera o seu estado. Regista apenas a decisão manual de falta no histórico.')
+                          : attendanceAction === 'late_cancelled'
+                            ? (isEnglish
+                                ? 'The booking is already cancelled. This adds a manual late-cancellation classification and reason.'
+                                : 'A marcação já está cancelada. Esta ação acrescenta uma classificação manual de cancelamento tardio e a respetiva justificação.')
+                            : (isEnglish
+                                ? 'The current classification will be removed, but its original entry and this correction will remain in the activity history.'
+                                : 'A classificação atual será removida, mas o registo original e esta correção ficam guardados no histórico de atividade.')}
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <div className="space-y-2">
+                      <label htmlFor="attendance-classification-note" className="text-xs font-medium text-zinc-300">
+                        {attendanceAction === 'remove'
+                          ? (isEnglish ? 'Reason for correction' : 'Justificação da correção')
+                          : (isEnglish ? 'Reason' : 'Justificação')}
+                      </label>
+                      <textarea
+                        id="attendance-classification-note"
+                        rows={3}
+                        maxLength={500}
+                        value={attendanceNote}
+                        onChange={(event) => {
+                          setAttendanceNote(event.target.value);
+                          setAttendanceError(null);
+                        }}
+                        placeholder={
+                          attendanceAction === 'no_show'
+                            ? (isEnglish ? 'e.g. Customer did not arrive or contact the shop.' : 'Ex.: O cliente não compareceu nem contactou a barbearia.')
+                            : attendanceAction === 'late_cancelled'
+                              ? (isEnglish ? 'e.g. Customer cancelled too close to the appointment.' : 'Ex.: O cliente cancelou demasiado perto da hora marcada.')
+                              : (isEnglish ? 'Explain why this classification is being removed.' : 'Explica por que motivo estás a remover esta classificação.')
+                        }
+                        className="min-h-24 w-full resize-y rounded-xl border border-white/10 bg-zinc-900 px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10"
+                      />
+                      <p className="text-[11px] text-zinc-500">
+                        {attendanceNote.trim().length}/500
+                      </p>
+                      {attendanceError ? (
+                        <p role="alert" className="text-xs leading-5 text-rose-300">
+                          {attendanceError}
+                        </p>
+                      ) : null}
+                    </div>
+                    <AlertDialogFooter className="flex-col-reverse sm:flex-row">
+                      <AlertDialogCancel
+                        disabled={attendanceSubmitting}
+                        className="min-h-11 border-white/10 bg-transparent text-zinc-200 hover:bg-white/[0.06]"
+                      >
+                        {isEnglish ? 'Keep as is' : 'Manter como está'}
+                      </AlertDialogCancel>
+                      <AlertDialogAction
+                        disabled={attendanceSubmitting || attendanceNote.trim().length < 3}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          void handleAttendanceSubmit();
+                        }}
+                        className="min-h-11 bg-amber-300 text-zinc-950 hover:bg-amber-200"
+                      >
+                        {attendanceSubmitting ? (
+                          <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Check className="mr-2 size-4" aria-hidden="true" />
+                        )}
+                        {attendanceSubmitting
+                          ? (isEnglish ? 'Saving…' : 'A guardar…')
+                          : (isEnglish ? 'Save classification' : 'Guardar classificação')}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </Section>
               <Section title={isEnglish ? 'Activity history' : 'Histórico de atividade'}>
                 {activityLoading ? (
                   <div className="space-y-3 rounded-2xl border border-white/8 bg-white/[0.025] p-4" aria-live="polite">
