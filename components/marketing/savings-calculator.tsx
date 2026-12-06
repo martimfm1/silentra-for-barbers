@@ -44,7 +44,7 @@ export function SavingsCalculator() {
           <p className="mt-3 max-w-xl text-sm leading-6 text-zinc-400">
             {pt ? 'Introduz o valor mensal que aparece na tua fatura atual. Compara-o com o Pro da Silentra, sem estimativas escondidas.' : 'Enter the monthly amount on your current invoice. Compare it with Silentra Pro, with no hidden estimates.'}
           </p>
-          <p className="mt-4 text-xs text-zinc-500">
+          <p className="mt-4 text-xs text-zinc-400">
             {pt ? 'O cálculo usa o valor que introduzires e o preço mensal apresentado para o Pro. Não representa uma cotação de outros fornecedores.' : 'The calculation uses your input and the listed Pro monthly price. It is not a quote from other providers.'}
           </p>
         </div>
@@ -53,9 +53,9 @@ export function SavingsCalculator() {
             {pt ? 'Quanto pagas atualmente por mês?' : 'How much do you currently pay per month?'}
           </label>
           <div className="mt-2 flex items-center rounded-xl border border-white/10 bg-white/[0.04] px-4 focus-within:border-emerald-300/40">
-            <span className="text-sm text-zinc-500">€</span>
-            <input id="current-booking-cost" type="text" inputMode="decimal" autoComplete="off" maxLength={9} value={currentMonthlyCost} onChange={(event) => setCurrentMonthlyCost(event.target.value)} placeholder={pt ? 'Ex.: 39,90' : 'e.g. 39.90'} className="min-h-12 w-full bg-transparent px-3 text-lg font-semibold text-white outline-none placeholder:text-zinc-600" />
-            <span className="text-xs text-zinc-500">{pt ? '/ mês' : '/ month'}</span>
+            <span className="text-sm text-zinc-400">€</span>
+            <input id="current-booking-cost" type="text" inputMode="decimal" autoComplete="off" maxLength={9} value={currentMonthlyCost} onChange={(event) => setCurrentMonthlyCost(event.target.value)} placeholder={pt ? 'Ex.: 39,90' : 'e.g. 39.90'} className="min-h-12 w-full bg-transparent px-3 text-lg font-semibold text-white outline-none placeholder:text-zinc-500" />
+            <span className="text-xs text-zinc-400">{pt ? '/ mês' : '/ month'}</span>
           </div>
           <div className="mt-5 flex items-center justify-between border-t border-white/8 pt-4 text-sm">
             <span className="text-zinc-400">Silentra Pro</span>
@@ -76,7 +76,7 @@ export function SavingsCalculator() {
               )}
             </div>
           ) : (
-            <p className="mt-4 text-xs leading-5 text-zinc-500">{pt ? 'Introduz o valor da tua fatura para veres a diferença.' : 'Enter your current invoice amount to see the difference.'}</p>
+            <p className="mt-4 text-xs leading-5 text-zinc-400">{pt ? 'Introduz o valor da tua fatura para veres a diferença.' : 'Enter your current invoice amount to see the difference.'}</p>
           )}
         </div>
       </div>
