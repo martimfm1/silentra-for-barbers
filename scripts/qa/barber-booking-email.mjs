@@ -154,7 +154,7 @@ assert.match(emailTransport, /data\?\.code === 'duplicate_parameter'/);
 assert.match(appointmentReminderRoute, /idempotencyKey: event\.id/);
 assert.match(appointmentReminderRoute, /if \(result\.deduplicated\) deduplicated \+= 1/);
 assert.match(appointmentReminderRoute, /await complete\(\);[\s\S]*?sendWebPushToCustomerEmail/);
-console.log('Barber booking email contracts passed.');
+
 
 
 // Transactional notification delivery must be auditable per channel without PII.
@@ -198,3 +198,5 @@ assert.match(manualCustomerPushRoute, /recordAppointmentNotificationDelivery\(te
 assert.match(manualCustomerEmailRoute, /recordAppointmentNotificationDelivery\(admin/);
 assert.match(notificationRetryRoute, /\.neq\('action', 'appointment\.notification_delivery'\)/);
 assert.match(notificationRetryRoute, /status: 'unknown'/);
+
+console.log('Barber booking email contracts passed.');
