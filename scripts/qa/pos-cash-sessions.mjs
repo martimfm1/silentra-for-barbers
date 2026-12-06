@@ -35,6 +35,10 @@ assert.match(migration, /Reversal idempotency key was already used for a differe
 assert.match(migration, /v_transaction\.location_id is distinct from v_session\.location_id/i);
 assert.match(migration, /before update or delete on public\.pos_cash_movements/i);
 assert.match(migration, /cash movements are immutable/i);
+assert.match(migration, /inventory_products_location_id_fkey[\s\S]*?on delete restrict/i);
+assert.match(migration, /pos_transactions_location_id_fkey[\s\S]*?on delete restrict/i);
+assert.match(migration, /locations_prevent_open_pos_cash_deactivation/i);
+assert.match(migration, /Location cannot be deactivated while a POS cash session is open/i);
 assert.match(migration, /create or replace function public\.reverse_pos_transaction_with_cash_session_atomic[\s\S]*?as \$\$[\s\S]*?\$\$;/i);
 assert.doesNotMatch(migration, /as \$\s*declare[\s\S]*?^\$;$/m);
 assert.match(migration, /status is distinct from[\s\S]*?case when p_mode = 'void' then 'void' else 'refunded' end/i);
