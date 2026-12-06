@@ -224,7 +224,7 @@ assert.match(clientVisitInsights, /mostFrequentService/);
 assert.match(clientVisitInsights, /topProducts/);
 assert.match(clientVisitInsights, /visitInsightsMethodology/);
 assert.match(clientProfileDialog, /ClientVisitInsights/);
-assert.match(clientProfile, /\/insights/);
+assert.match(clientProfileDialog, /\/insights/);
 assert.match(crmClientPage, /ClientVisitInsights/);
 assert.match(crmClientPage, /json\.insights/);
 
