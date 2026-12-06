@@ -1,5 +1,5 @@
 import { withApiObservability } from '@/lib/observability/api';
-import { recordAppointmentActivity, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
+import { classifyEmailDelivery, recordAppointmentActivity, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { getClientIp } from '@/lib/security/public-rate-limit';
 import { createHmac } from 'node:crypto';
@@ -820,7 +820,7 @@ async function POST__unobserved(request: Request) {
       }
     }
 
-    let emailDeliveryStatus: 'accepted' | 'failed' | 'deferred' | 'no_recipient' =
+    let emailDeliveryStatus: 'accepted' | 'failed' | 'unknown' | 'deferred' | 'no_recipient' =
       email ? (isPrepayment ? 'deferred' : 'failed') : 'no_recipient';
     let emailAttempted = false;
     let emailSentCount = 0;
@@ -842,9 +842,9 @@ async function POST__unobserved(request: Request) {
           barbershopName,
           barbershopAddress,
         });
+        emailDeliveryStatus = classifyEmailDelivery(emailResult);
         if (!emailResult.success) {
-          emailDeliveryStatus = 'failed';
-          emailFailedCount = 1;
+          emailFailedCount = emailDeliveryStatus === 'failed' ? 1 : 0;
           console.error('[BOOKING_CONFIRMATION_EMAIL_FAILED]', {
             appointmentId: appointment.id,
             error: emailResult.error,
@@ -854,8 +854,7 @@ async function POST__unobserved(request: Request) {
           emailSentCount = 1;
         }
       } catch (error) {
-        emailDeliveryStatus = 'failed';
-        emailFailedCount = 1;
+        emailDeliveryStatus = 'unknown';
         console.error('[BOOKING_CONFIRMATION_EMAIL_ERROR]', {
           appointmentId: appointment.id,
           error: error instanceof Error ? error.message : 'UNKNOWN',
@@ -884,9 +883,9 @@ async function POST__unobserved(request: Request) {
           subject: `Pedido de marcação recebido — ${barbershopName}`,
           htmlContent: `<!doctype html><html lang="pt"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>Recebemos o teu pedido de marcação</h1><p>Olá ${escapeEmailHtml(name)},</p><p>Recebemos o teu pedido para <strong>${escapeEmailHtml(selectedService.name || 'Serviço')}</strong> no dia <strong>${escapeEmailHtml(bookingDate)}</strong> às <strong>${escapeEmailHtml(bookingTime)}</strong>.</p><p>A marcação ainda não está confirmada. A barbearia irá analisar o pedido e receberás a confirmação quando for aceite.</p><p>Obrigado,<br>${escapeEmailHtml(barbershopName)}</p></body></html>`,
         });
+        emailDeliveryStatus = classifyEmailDelivery(emailResult);
         if (!emailResult.success) {
-          emailDeliveryStatus = 'failed';
-          emailFailedCount = 1;
+          emailFailedCount = emailDeliveryStatus === 'failed' ? 1 : 0;
           console.error('[BOOKING_REQUEST_EMAIL_FAILED]', {
             appointmentId: appointment.id,
             error: emailResult.error,
@@ -896,8 +895,7 @@ async function POST__unobserved(request: Request) {
           emailSentCount = 1;
         }
       } catch (error) {
-        emailDeliveryStatus = 'failed';
-        emailFailedCount = 1;
+        emailDeliveryStatus = 'unknown';
         console.error('[BOOKING_REQUEST_EMAIL_ERROR]', {
           appointmentId: appointment.id,
           error: error instanceof Error ? error.message : 'UNKNOWN',
@@ -915,7 +913,7 @@ async function POST__unobserved(request: Request) {
       attemptedCount: emailAttempted ? 1 : 0,
       sentCount: emailSentCount,
       failedCount: emailFailedCount,
-      errorCode: emailFailedCount > 0 ? 'EMAIL_SEND_FAILED' : null,
+      errorCode: emailDeliveryStatus === 'failed' ? 'EMAIL_SEND_FAILED' : emailDeliveryStatus === 'unknown' ? 'EMAIL_OUTCOME_UNKNOWN' : null,
     });
     await recordAppointmentNotificationDelivery(admin, {
       barbershopId,
