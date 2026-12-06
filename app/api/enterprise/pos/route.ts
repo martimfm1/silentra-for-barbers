@@ -129,6 +129,7 @@ async function POST__unobserved(request: Request) {
       .update(
         JSON.stringify({
           barbershopId,
+          createdBy: userId,
           locationId,
           clientId,
           appointmentId,
