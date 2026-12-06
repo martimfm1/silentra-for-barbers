@@ -41,6 +41,7 @@ import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { AgendaCalendarSkeleton } from './agenda-view-skeletons';
 import { getDailySchedule, normalizeWeeklySchedule } from '@/lib/scheduling/weekly-schedule';
+import { formatLisbonAppointmentTime, getDayOccupancy, getLisbonDayKey } from '@/lib/agenda/occupancy';
 
 type ScheduleConfig = {
   opening_time?: string | null;
@@ -138,14 +139,6 @@ function dayKey(date: Date) {
 
 function formatTime(value?: string | null) {
   return value ? value.slice(0, 5) : '—';
-}
-
-function occupancyLevel(appointments: Appointment[]) {
-  const active = appointments.filter((item) => item.status !== 'cancelled');
-  if (active.length === 0) return 'empty';
-  if (active.length <= 2) return 'light';
-  if (active.length <= 5) return 'busy';
-  return 'heavy';
 }
 
 function occupancyLabel(level: string, t: (key: string) => string) {
@@ -280,7 +273,8 @@ export function AgendaCalendarView({
   const appointmentsByDay = useMemo(() => {
     const map = new Map<string, Appointment[]>();
     for (const appointment of appointments) {
-      const key = dayKey(new Date(appointment.date_hour));
+      const key = getLisbonDayKey(appointment.date_hour);
+      if (!key) continue;
       const current = map.get(key) ?? [];
       current.push(appointment);
       current.sort(
@@ -324,6 +318,13 @@ export function AgendaCalendarView({
           ).day_off,
         )
       : getDailySchedule(shopSchedule, date.getDay()).day_off;
+  const occupancyByDay = useMemo(
+    () => new Map(calendarDays.map((date) => {
+      const key = dayKey(date);
+      return [key, getDayOccupancy({ date: key, appointments, professionals, shopSchedule, blocks })] as const;
+    })),
+    [appointments, blocks, calendarDays, professionals, shopSchedule],
+  );
   const selectedShopDay = getDailySchedule(shopSchedule, selectedDate.getDay());
   const selectedAppointments = (
     appointmentsByDay.get(dayKey(selectedDate)) ?? []
@@ -336,16 +337,9 @@ export function AgendaCalendarView({
   const selectedActive = selectedAppointments.filter(
     (item) => item.status !== 'cancelled',
   );
-  const selectedLevel = occupancyLevel(selectedAppointments);
-  const selectedCapacity = professionals.length * 8;
-  const selectedLoad = selectedCapacity
-    ? Math.min(
-        100,
-        Math.round((selectedActive.length / selectedCapacity) * 100),
-      )
-    : selectedActive.length > 0
-      ? 100
-      : 0;
+  const selectedOccupancy = occupancyByDay.get(dayKey(selectedDate));
+  const selectedLevel = selectedOccupancy?.level ?? 'empty';
+  const selectedLoad = selectedOccupancy?.percentage ?? 0;
   const filterOptions: Array<{ key: keyof CalendarFilters; label: string }> = [
     { key: 'pending', label: t('agendaCalendar.filterPending') },
     { key: 'scheduled', label: t('agendaCalendar.filterScheduled') },
@@ -599,7 +593,8 @@ export function AgendaCalendarView({
               const dayBlocks = calendarFilters.blocks
                 ? blocksByDay.get(key) ?? []
                 : [];
-              const level = occupancyLevel(dayAppointments);
+              const occupancy = occupancyByDay.get(key);
+              const level = occupancy?.level ?? 'empty';
               const dayIsClosed = isTeamDayOff(date);
               const isClosed = calendarFilters.daysOff && dayIsClosed;
               const generalDay = getDailySchedule(shopSchedule, date.getDay());
@@ -674,11 +669,11 @@ export function AgendaCalendarView({
                     <div
                       className={cn(
                         'h-full rounded-full transition-[width]',
-                        level === 'empty' && 'w-0',
-                        level === 'light' && 'w-1/3 bg-emerald-300/80',
-                        level === 'busy' && 'w-2/3 bg-sky-300/80',
-                        level === 'heavy' && 'w-full bg-violet-300/80',
+                        level === 'light' && 'bg-emerald-300/80',
+                        level === 'busy' && 'bg-sky-300/80',
+                        level === 'heavy' && 'bg-violet-300/80',
                       )}
+                      style={{ width: `${occupancy?.percentage ?? 0}%` }}
                     />
                   </div>
                   <p className="mt-1 truncate text-[8px] font-medium text-zinc-600 sm:mt-2 sm:text-[10px]">
@@ -698,7 +693,7 @@ export function AgendaCalendarView({
                         }}
                         aria-label={t('agendaCalendar.appointmentAriaLabel', {
                           client: appointmentName(appointment, t),
-                          time: format(new Date(appointment.date_hour), 'HH:mm'),
+                          time: formatLisbonAppointmentTime(appointment.date_hour),
                           status: appointment.status === 'cancelled' ? t('agendaCalendar.cancelledStatus') : '',
                         })}
                         className={cn(
@@ -723,7 +718,7 @@ export function AgendaCalendarView({
                               : 'text-zinc-500',
                           )}
                         >
-                          {format(new Date(appointment.date_hour), 'HH:mm')} ·{' '}
+                          {formatLisbonAppointmentTime(appointment.date_hour)} ·{' '}
                           {appointmentName(appointment, t)}
                         </span>
                         <span
@@ -734,7 +729,7 @@ export function AgendaCalendarView({
                               : 'text-zinc-600',
                           )}
                         >
-                          {format(new Date(appointment.date_hour), 'HH:mm')}
+                          {formatLisbonAppointmentTime(appointment.date_hour)}
                         </span>
                       </button>
                     ))}
@@ -873,6 +868,9 @@ export function AgendaCalendarView({
               </p>
               <p className="mt-1 text-lg font-semibold tabular-nums text-zinc-100">
                 {selectedLoad}%
+              </p>
+              <p className="mt-1 text-[9px] leading-4 text-zinc-500">
+                {locale === 'en' ? 'Available' : 'Disponível'}: {Math.floor((selectedOccupancy?.availableMinutes ?? 0) / 60)}h {String((selectedOccupancy?.availableMinutes ?? 0) % 60).padStart(2, '0')}m
               </p>
             </div>
           </div>
