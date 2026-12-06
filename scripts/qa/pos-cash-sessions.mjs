@@ -59,6 +59,7 @@ const reversalRoute = readFileSync(
 assert.match(reversalRoute, /reverse_pos_transaction_with_cash_session_atomic/);
 assert.match(reversalRoute, /cashSessionId/);
 assert.match(reversalRoute, /idempotencyKey/);
+assert.match(reversalRoute, /reverse_pos_transaction_with_cash_session_atomic/);
 assert.doesNotMatch(saleRoute, /create_pos_transaction_atomic/);
 
 assert.match(page, /openCashSession/);
