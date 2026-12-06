@@ -161,6 +161,24 @@ export function getZonedDateTimeParts(
   };
 }
 
+/** Returns the weekday index (Sunday=0) for a local calendar date. */
+export function getZonedWeekday(date: string, timeZone: string): number | null {
+  const localNoon = toZonedDateTimeUtc(date, '12:00', timeZone);
+  if (!localNoon) return null;
+  const weekday = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    weekday: 'short',
+  }).format(localNoon);
+  return ({ Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 })[weekday as
+    | 'Sun'
+    | 'Mon'
+    | 'Tue'
+    | 'Wed'
+    | 'Thu'
+    | 'Fri'
+    | 'Sat'] ?? null;
+}
+
 /** Returns the current calendar date and local wall-clock time in a timezone. */
 export function getZonedNow(
   timeZone: string,
