@@ -1,5 +1,5 @@
 import { withApiObservability } from '@/lib/observability/api';
-import { classifyEmailDelivery, recordAppointmentActivity, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
+import { classifyEmailDelivery, noRecipientCustomerWebPushDelivery, recordAppointmentActivity, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery, unknownCustomerWebPushDelivery } from '@/lib/appointments/activity';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { getClientIp } from '@/lib/security/public-rate-limit';
 import { createHmac } from 'node:crypto';
@@ -796,14 +796,9 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    let pushDelivery = summarizeCustomerWebPushDelivery({
-      sent: 0,
-      failed: 1,
-      configured: true,
-      subscriptions: null,
-      attempted: 0,
-      lookupFailed: true,
-    });
+    let pushDelivery = email
+      ? unknownCustomerWebPushDelivery()
+      : noRecipientCustomerWebPushDelivery();
     if (email) {
       try {
         const pushResult = await sendWebPushToCustomerEmail(email, {
@@ -816,6 +811,7 @@ async function POST__unobserved(request: Request) {
         });
         pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
       } catch (pushError) {
+        pushDelivery = unknownCustomerWebPushDelivery();
         console.error('[CUSTOMER_BOOKING_PUSH_ERROR]', pushError instanceof Error ? pushError.name : 'UNKNOWN');
       }
     }
