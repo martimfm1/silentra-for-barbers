@@ -33,6 +33,8 @@ assert.match(collectionApi, /\.eq\('role', 'client'\)/);
 assert.match(collectionApi, /consentConfirmed/);
 assert.match(collectionApi, /consentMethod !== 'verbal' && consentMethod !== 'written'/);
 assert.match(collectionApi, /hasValidImageSignature/);
+assert.match(collectionApi, /isUploadedFile/);
+assert.match(collectionApi, /CRM_REFERENCE_PHOTOS_IMAGE_DECODE_ERROR/);
 assert.match(collectionApi, /import sharp from 'sharp'/);
 assert.match(collectionApi, /limitInputPixels: MAX_IMAGE_PIXELS/);
 assert.match(collectionApi, /\.webp\(\{ quality: 85, effort: 4 \}\)/);
