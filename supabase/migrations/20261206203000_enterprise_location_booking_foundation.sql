@@ -337,7 +337,7 @@ $function$;
 
 drop trigger if exists locations_set_first_default on public.locations;
 create trigger locations_set_first_default
-before insert or update of is_default, active, timezone
+before insert or update of active, timezone
 on public.locations
 for each row execute function private.set_first_location_as_default();
 
@@ -1548,6 +1548,14 @@ begin
     else v_location.weekly_schedule
   end;
   v_active := coalesce((p_payload->>'active')::boolean, v_location.active);
+
+  if not v_active and v_location.active and (
+    select count(*) from public.locations as active_location
+    where active_location.parent_barbershop_id = p_parent_barbershop_id
+      and active_location.active = true
+  ) <= 1 then
+    raise exception using errcode = '22023', message = 'LAST_ACTIVE_LOCATION_REQUIRED';
+  end if;
 
   if pg_catalog.length(v_name) not between 1 and 120
     or v_slug !~ '^[a-z0-9-]{1,120}
