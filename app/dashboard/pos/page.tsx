@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
+import { calculatePosTotals } from '@/lib/pos/financial-rules';
 
 type Product = {
   id: string;
@@ -172,15 +173,11 @@ export default function POSPage() {
       ),
     [services, search],
   );
-  const subtotal = useMemo(
-    () => cart.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0),
-    [cart],
-  );
-  const appliedDiscount = Math.min(
-    Math.max(0, Number.isFinite(discount) ? discount : 0),
+  const {
     subtotal,
-  );
-  const total = Math.max(0, subtotal - appliedDiscount);
+    discount: appliedDiscount,
+    total,
+  } = useMemo(() => calculatePosTotals(cart, discount), [cart, discount]);
 
   function addProduct(product: Product) {
     const stock = Number(product.stock_quantity);
