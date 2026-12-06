@@ -106,7 +106,7 @@ assert.doesNotMatch(
   /<GoogleTagManager gtmId=\{GOOGLE_TAG_MANAGER_ID\}\s*\/>\s*<LanguageProvider/,
   'Google Tag Manager must not be mounted unconditionally.',
 );
-assert.match(manager, /updateGoogleConsent\(choices\)/);
+assert.match(consentManager, /updateGoogleConsent\(choices\)/);
 
 assert.match(cookiePolicyPage, /cookiePolicy/);
 assert.match(cookiePolicy, /silentra_cookie_consent/);
