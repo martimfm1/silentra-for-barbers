@@ -1343,3 +1343,24 @@ Preferred evaluation candidate: organization-level product identity/catalogue (S
 7. **Production rollout:** backup, migration dry-run, reconciliation report, staged rollout/rollback plan and post-deploy verification. No rollout until every release gate has an owner and passing evidence.
 
 This matrix is the acceptance baseline for the POS workstream. It does not mark the audit complete and does not authorize implementation.
+
+
+### QA and operational reporting consistency checks (2026-12-06)
+
+#### Automated QA coverage observed
+
+- Existing QA covers the POS route's presence in navigation, selected UI/locale contracts, product catalogue validation, the client-history FK preserving POS client references, Marketplace status-request validation, and notification event permissions.
+- The security QA checks the commission API's request validation/tenant binding and the Marketplace order status API. The notification QA checks the existing POS notification type allowlist.
+- The repository search did not find dedicated tests that exercise the POS sale RPC's full transactional behaviour, refund/void stock effects, idempotency, same-tenant location isolation, cash reconciliation, split tender, appointment settlement or report reconciliation. Existing coverage is predominantly source-contract/security-shape checks, not end-to-end ledger tests.
+- The new POS acceptance matrix above must be implemented as deterministic database/API tests against disposable tenants and locations. Source-string tests alone are insufficient for atomicity, race conditions, amount conservation or authorization guarantees.
+
+#### Additional platform-admin metric and notification findings
+
+- The live `get_platform_admin_reports(integer)` function calculates `marketplaceRevenue` by summing `marketplace_orders.total` where `status = 'completed'`. Marketplace status is fulfilment-only and the table contains no payment ledger. This metric is not verified cash/revenue; it should be renamed to fulfilled order value/GMV or excluded from financial revenue until settlement is recorded.
+- The same function includes POS `total` for `completed` or `paid` statuses. The live POS constraint currently allows `completed`, `refunded`, `void`; this is not a current data inconsistency, but future state changes must update the metric definition centrally instead of relying on legacy aliases.
+- The database trigger `private.create_payment_dashboard_notification` emits `payment.received` on POS insert with `completed`, `payment.refunded` when status becomes `refunded`, and `payment.voided` when status becomes `void`. The current notification permission helper allows POS users to read those types. The future partial-refund lifecycle must add an explicit notification event without misrepresenting an in-progress refund as a full refund.
+- Marketplace order status notifications and timeline events are operational fulfilment messages. They must not be interpreted by reporting or downstream consumers as payment settlement.
+
+#### Updated reporting rule
+
+All user-facing and platform-admin reporting must consume a canonical accounting projection/ledger with explicit event types and amounts: captured payment, refund, refund reversal, void, stock cost, commission liability and tax liability. Fulfilment state, appointment completion and booking counts must remain separate measures from payment settlement. Naming must distinguish gross order value, captured gross payments, refunds, net captured sales and recognized revenue rather than using a generic `revenue` label for mixed operational statuses.
