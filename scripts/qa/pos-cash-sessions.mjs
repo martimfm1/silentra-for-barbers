@@ -34,6 +34,9 @@ assert.match(migration, /Reversal idempotency key was already used for a differe
 assert.match(migration, /v_transaction\.location_id is distinct from v_session\.location_id/i);
 assert.match(migration, /before update or delete on public\.pos_cash_movements/i);
 assert.match(migration, /cash movements are immutable/i);
+assert.match(migration, /create or replace function public\.reverse_pos_transaction_with_cash_session_atomic[\s\S]*?as \$\$[\s\S]*?\$\$;/i);
+assert.doesNotMatch(migration, /as \$\s*declare[\s\S]*?^\$;$/m);
+assert.match(migration, /status is distinct from[\s\S]*?case when p_mode = 'void' then 'void' else 'refunded' end/i);
 assert.match(migration, /expected_cash = round\(v_expected_cash, 2\)/i);
 assert.match(migration, /variance = round\(p_counted_cash - v_expected_cash, 2\)/i);
 assert.match(migration, /revoke all on table public\.pos_cash_sessions from public, anon, authenticated/i);
