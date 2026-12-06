@@ -934,7 +934,9 @@ begin
       and (
         v_location_id is null or a.location_id is null
         or a.location_id = v_location_id
-        or (p_professional_id is not null and a.professional_id = p_professional_id)
+        or p_professional_id is null
+        or a.professional_id is null
+        or a.professional_id = p_professional_id
       )
       and a.status in (
         'pending'::public.appointment_status,
@@ -1154,8 +1156,8 @@ CREATE OR REPLACE FUNCTION public.enforce_appointment_schedule_block_capacity()
  SET search_path TO ''
 AS $function$
 declare
-  v_start timestamp without time zone;
-  v_end timestamp without time zone;
+  v_start timestamptz;
+  v_end timestamptz;
   v_duration integer;
   v_timezone text := 'Europe/Lisbon';
 begin
@@ -1170,8 +1172,6 @@ begin
     return new;
   end if;
 
-  -- Serialize appointment and block writes with the same tenant lock used by
-  -- create_booking_atomic and the cross-lane capacity guard.
   perform pg_catalog.pg_advisory_xact_lock(
     pg_catalog.hashtextextended(new.barbershop_id::text, 0)
   );
@@ -1188,23 +1188,26 @@ begin
     end if;
   end if;
 
-  v_start := new.date_hour at time zone v_timezone;
-  v_duration := greatest(1, least(coalesce(new.duration_minutes, 30), 1440)) + greatest(0, coalesce(new.buffer_minutes, 0));
+  v_start := new.date_hour;
+  v_duration := greatest(1, least(coalesce(new.duration_minutes, 30), 1440))
+    + greatest(0, coalesce(new.buffer_minutes, 0));
   v_end := v_start + pg_catalog.make_interval(mins => v_duration);
 
   if exists (
     select 1
     from public.schedule_blocks as block
+    left join public.locations as block_location
+      on block_location.id = block.location_id
+      and block_location.parent_barbershop_id = block.barbershop_id
     where block.barbershop_id = new.barbershop_id
       and (
         new.location_id is null
         or block.location_id is null
         or block.location_id = new.location_id
-        or (new.professional_id is not null and block.professional_id = new.professional_id)
+        or new.professional_id is null
+        or block.professional_id is null
+        or block.professional_id = new.professional_id
       )
-      and block.date between v_start::date and v_end::date
-      -- An unassigned booking reserves capacity across the entire shop.
-      -- An assigned booking only conflicts with its own professional's block.
       and (
         new.professional_id is null
         or block.professional_id is null
@@ -1213,14 +1216,19 @@ begin
       and (
         (
           (block.start_time is null or block.end_time is null)
-          and block.date::timestamp < v_end
-          and (block.date + 1)::timestamp > v_start
+          and
+          ((block.date::timestamp at time zone coalesce(block_location.timezone, 'Europe/Lisbon')) < v_end)
+          and
+          (((block.date + 1)::timestamp at time zone coalesce(block_location.timezone, 'Europe/Lisbon')) > v_start)
         )
-        or (
+        or
+        (
           block.start_time is not null
           and block.end_time is not null
-          and (block.date + block.start_time) < v_end
-          and (block.date + block.end_time) > v_start
+          and
+          (((block.date + block.start_time) at time zone coalesce(block_location.timezone, 'Europe/Lisbon')) < v_end)
+          and
+          (((block.date + block.end_time) at time zone coalesce(block_location.timezone, 'Europe/Lisbon')) > v_start)
         )
       )
   ) then
@@ -1287,7 +1295,9 @@ begin
         new.location_id is null
         or appointment.location_id is null
         or appointment.location_id = new.location_id
-        or (new.professional_id is not null and appointment.professional_id = new.professional_id)
+        or new.professional_id is null
+        or appointment.professional_id is null
+        or appointment.professional_id = new.professional_id
       )
       and appointment.status in (
         'pending'::public.appointment_status,
