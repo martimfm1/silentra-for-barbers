@@ -604,6 +604,7 @@ begin
       'client_id', p_client_id,
       'appointment_id', p_appointment_id,
       'payment_method', p_payment_method,
+      'created_by', p_created_by,
       'discount', round(greatest(coalesce(p_discount, 0), 0), 2),
       'items', coalesce((
         select jsonb_agg(
