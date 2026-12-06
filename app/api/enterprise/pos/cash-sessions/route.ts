@@ -132,7 +132,6 @@ async function POST__unobserved(request: Request) {
 
       if (
         locationId === undefined ||
-        !canAccessLocation(scope, locationId) ||
         !idempotencyKey ||
         registerKey.length < 1 ||
         registerKey.length > 40 ||
@@ -142,6 +141,10 @@ async function POST__unobserved(request: Request) {
         openingFloat > 9_999_999_999.99
       ) {
         return json({ error: 'Invalid cash session opening details' }, 400);
+      }
+
+      if (!canAccessLocation(scope, locationId)) {
+        return json({ error: 'You do not have access to this location' }, 403);
       }
 
       const { data, error } = await admin.rpc(
