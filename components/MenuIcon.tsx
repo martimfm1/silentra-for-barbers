@@ -1,5 +1,4 @@
 'use client';
-import { motion } from 'motion/react';
 
 interface MenuIconProps {
   open: boolean;
@@ -7,8 +6,10 @@ interface MenuIconProps {
 }
 
 export function MenuIcon({ open, className = 'size-6' }: MenuIconProps) {
+  const stateClass = open ? ' is-open' : '';
+
   return (
-    <motion.svg
+    <svg
       viewBox="0 0 24 24"
       fill="none"
       strokeWidth={1.75}
@@ -18,40 +19,27 @@ export function MenuIcon({ open, className = 'size-6' }: MenuIconProps) {
       className={className}
       aria-hidden="true"
     >
-      <motion.line
+      <line
         x1="3"
         y1="6"
         x2="21"
         y2="6"
-        animate={
-          open
-            ? { x1: 4, y1: 4, x2: 20, y2: 20 }
-            : { x1: 3, y1: 6, x2: 21, y2: 6 }
-        }
-        transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
+        className={'menu-icon__line menu-icon__line--top' + stateClass}
       />
-      <motion.line
+      <line
         x1="3"
         y1="12"
         x2="21"
         y2="12"
-        animate={
-          open ? { opacity: 0, x1: 12, x2: 12 } : { opacity: 1, x1: 3, x2: 21 }
-        }
-        transition={{ duration: 0.2, ease: 'easeInOut' }}
+        className={'menu-icon__line menu-icon__line--middle' + stateClass}
       />
-      <motion.line
+      <line
         x1="3"
         y1="18"
         x2="21"
         y2="18"
-        animate={
-          open
-            ? { x1: 4, y1: 20, x2: 20, y2: 4 }
-            : { x1: 3, y1: 18, x2: 21, y2: 18 }
-        }
-        transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
+        className={'menu-icon__line menu-icon__line--bottom' + stateClass}
       />
-    </motion.svg>
+    </svg>
   );
 }
