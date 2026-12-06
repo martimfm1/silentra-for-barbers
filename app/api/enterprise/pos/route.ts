@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import {
@@ -7,6 +8,7 @@ import {
 
 export const runtime = 'nodejs';
 const METHODS = ['cash', 'card', 'transfer', 'other'] as const;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 type ItemInput = {
   productId?: unknown;
@@ -51,8 +53,23 @@ async function POST__unobserved(request: Request) {
     const paymentMethod =
       typeof body?.paymentMethod === 'string' ? body.paymentMethod : '';
     const items = Array.isArray(body?.items)
-      ? (body.items.slice(0, 100) as ItemInput[])
+      ? (body.items as ItemInput[])
       : [];
+    const idempotencyKey = request.headers.get('idempotency-key')?.trim() ?? '';
+
+    if (items.length > 100) {
+      return NextResponse.json(
+        { error: 'A POS sale can contain at most 100 items' },
+        { status: 400 },
+      );
+    }
+
+    if (!UUID_PATTERN.test(idempotencyKey)) {
+      return NextResponse.json(
+        { error: 'A valid Idempotency-Key header is required' },
+        { status: 400 },
+      );
+    }
 
     if (
       !METHODS.includes(paymentMethod as (typeof METHODS)[number]) ||
@@ -93,24 +110,55 @@ async function POST__unobserved(request: Request) {
       typeof body?.discount === 'number' && Number.isFinite(body.discount)
         ? Math.max(0, body.discount)
         : 0;
+    const locationId =
+      typeof body?.locationId === 'string' ? body.locationId : null;
+    const clientId =
+      typeof body?.clientId === 'string' ? body.clientId : null;
+    const appointmentId =
+      typeof body?.appointmentId === 'string' ? body.appointmentId : null;
 
-    const { data: transaction, error } = await admin.rpc(
-      'create_pos_transaction_atomic',
+    if ([locationId, clientId, appointmentId].some(
+      (value) => value !== null && !UUID_PATTERN.test(value),
+    )) {
+      return NextResponse.json({ error: 'Invalid POS reference' }, { status: 400 });
+    }
+
+    const requestHash = createHash('sha256')
+      .update(
+        JSON.stringify({
+          barbershopId,
+          locationId,
+          clientId,
+          appointmentId,
+          paymentMethod,
+          discount: requestedDiscount,
+          items: normalized,
+        }),
+      )
+      .digest('hex');
+
+    const { data: result, error } = await admin.rpc(
+      'create_pos_transaction_idempotent_atomic',
       {
         p_barbershop_id: barbershopId,
-        p_location_id:
-          typeof body?.locationId === 'string' ? body.locationId : null,
-        p_client_id: typeof body?.clientId === 'string' ? body.clientId : null,
-        p_appointment_id:
-          typeof body?.appointmentId === 'string' ? body.appointmentId : null,
+        p_location_id: locationId,
+        p_client_id: clientId,
+        p_appointment_id: appointmentId,
         p_payment_method: paymentMethod,
         p_discount: requestedDiscount,
         p_created_by: userId,
         p_items: normalized,
+        p_idempotency_key: idempotencyKey,
+        p_request_hash: requestHash,
       },
     );
+    const rpcResult = result as
+      | { transaction?: Record<string, unknown>; replayed?: boolean }
+      | null;
+    const transaction = rpcResult?.transaction;
+    const replayed = rpcResult?.replayed === true;
 
-    if (error || !transaction) {
+    if (error || !transaction || typeof transaction.id !== 'string') {
       const message = error?.message ?? 'Unable to create POS transaction';
       if (/insufficient stock/i.test(message)) {
         return NextResponse.json(
@@ -127,6 +175,15 @@ async function POST__unobserved(request: Request) {
       if (/does not belong/i.test(message)) {
         return NextResponse.json({ error: message }, { status: 403 });
       }
+      if (/IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_REQUEST/i.test(message)) {
+        return NextResponse.json(
+          {
+            error: 'This checkout key was already used for a different sale.',
+            code: 'IDEMPOTENCY_KEY_CONFLICT',
+          },
+          { status: 409 },
+        );
+      }
       throw error ?? new Error(message);
     }
 
@@ -138,8 +195,8 @@ async function POST__unobserved(request: Request) {
     if (itemsError) throw itemsError;
 
     return NextResponse.json(
-      { transaction: { ...transaction, items: createdItems ?? [] } },
-      { status: 201 },
+      { transaction: { ...transaction, items: createdItems ?? [] }, replayed },
+      { status: replayed ? 200 : 201 },
     );
   } catch (error) {
     const response = moduleErrorResponse(error);
