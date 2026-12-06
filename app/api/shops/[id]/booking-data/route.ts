@@ -256,6 +256,10 @@ async function GET__unobserved(
         Number(service.duration || service.duration_minutes || 30),
       ),
       bufferMinutes: Math.max(0, Math.min(120, Number(selectedProfessionalBuffer ?? service.buffer_minutes ?? 0))),
+      prepaymentEnabled: service.prepayment_enabled === true,
+      prepaymentScope: service.prepayment_scope ?? 'all',
+      prepaymentAmountType: service.prepayment_amount_type ?? 'full',
+      prepaymentAmount: Number(service.prepayment_amount ?? 0),
     }));
 
     // Read only professional columns that exist in the tenant-scoped schema.
