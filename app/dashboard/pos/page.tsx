@@ -100,6 +100,8 @@ export default function POSPage() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [search, setSearch] = useState('');
+  const [catalogFilter, setCatalogFilter] = useState<'all' | 'products' | 'services'>('all');
+  const [clientSearch, setClientSearch] = useState('');
   const [clientId, setClientId] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('cash');
   const [discount, setDiscount] = useState(0);
@@ -161,10 +163,28 @@ export default function POSPage() {
   const filteredServices = useMemo(
     () =>
       services.filter((s) =>
-        s.name.toLowerCase().includes(search.toLowerCase()),
+        s.name.toLowerCase().includes(search.trim().toLowerCase()),
       ),
     [services, search],
   );
+  const visibleProducts = useMemo(
+    () => (catalogFilter === 'services' ? [] : filteredProducts),
+    [catalogFilter, filteredProducts],
+  );
+  const visibleServices = useMemo(
+    () => (catalogFilter === 'products' ? [] : filteredServices),
+    [catalogFilter, filteredServices],
+  );
+  const filteredClients = useMemo(() => {
+    const query = clientSearch.trim().toLowerCase();
+    return clients.filter((client) => {
+      if (client.id === clientId) return true;
+      if (!query) return true;
+      return `${client.name_complete} ${client.num_phone ?? ''}`
+        .toLowerCase()
+        .includes(query);
+    });
+  }, [clients, clientId, clientSearch]);
   const {
     subtotal,
     discount: appliedDiscount,
@@ -336,6 +356,7 @@ export default function POSPage() {
       setCart([]);
       setDiscount(0);
       setClientId('');
+      setClientSearch('');
       await loadData();
     } catch (error) {
       toast.error(
@@ -487,6 +508,39 @@ export default function POSPage() {
                 }}
                 placeholder={t('posPage.searchPlaceholder')}
               />
+              <div
+                className="flex flex-wrap gap-2"
+                role="group"
+                aria-label={locale === 'pt' ? 'Tipo de artigo' : 'Item type'}
+              >
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={catalogFilter === 'all' ? 'default' : 'outline'}
+                  aria-pressed={catalogFilter === 'all'}
+                  onClick={() => setCatalogFilter('all')}
+                >
+                  {locale === 'pt' ? 'Todos' : 'All'} ({filteredProducts.length + filteredServices.length})
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={catalogFilter === 'products' ? 'default' : 'outline'}
+                  aria-pressed={catalogFilter === 'products'}
+                  onClick={() => setCatalogFilter('products')}
+                >
+                  {locale === 'pt' ? 'Produtos' : 'Products'} ({filteredProducts.length})
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={catalogFilter === 'services' ? 'default' : 'outline'}
+                  aria-pressed={catalogFilter === 'services'}
+                  onClick={() => setCatalogFilter('services')}
+                >
+                  {locale === 'pt' ? 'Serviços' : 'Services'} ({filteredServices.length})
+                </Button>
+              </div>
             </CardHeader>
             <CardContent>
               {loading ? (
@@ -495,7 +549,7 @@ export default function POSPage() {
                 </p>
               ) : (
                 <div className="grid gap-3 sm:grid-cols-2">
-                  {filteredProducts.map((p) => (
+                  {visibleProducts.map((p) => (
                     <button
                       key={p.id}
                       type="button"
@@ -518,7 +572,7 @@ export default function POSPage() {
                       </p>
                     </button>
                   ))}
-                  {filteredServices.map((s) => (
+                  {visibleServices.map((s) => (
                     <button
                       key={s.id}
                       type="button"
@@ -534,7 +588,7 @@ export default function POSPage() {
                       </p>
                     </button>
                   ))}
-                  {!filteredProducts.length && !filteredServices.length && (
+                  {!visibleProducts.length && !visibleServices.length && (
                     <p className="col-span-full py-10 text-center text-muted-foreground">
                       {t('posPage.noResults')}
                     </p>
@@ -626,19 +680,40 @@ export default function POSPage() {
                 >
                   {t('posPage.clientOptional')}
                 </label>
+                <Input
+                  id="pos-client-search"
+                  className="mt-1"
+                  value={clientSearch}
+                  onChange={(event) => setClientSearch(event.target.value)}
+                  placeholder={
+                    locale === 'pt'
+                      ? 'Pesquisar por nome ou telefone…'
+                      : 'Search by name or phone…'
+                  }
+                  aria-label={
+                    locale === 'pt'
+                      ? 'Pesquisar clientes por nome ou telefone'
+                      : 'Search clients by name or phone'
+                  }
+                />
                 <select
                   id="pos-client"
-                  className="mt-1 h-10 w-full rounded-md border border-white/10 bg-background px-3"
+                  className="mt-2 h-10 w-full rounded-md border border-white/10 bg-background px-3"
                   value={clientId}
                   onChange={(e) => setClientId(e.target.value)}
                 >
                   <option value="">{t('posPage.walkInClient')}</option>
-                  {clients.map((client) => (
+                  {filteredClients.map((client) => (
                     <option key={client.id} value={client.id}>
                       {client.name_complete}
                       {client.num_phone ? ` · ${client.num_phone}` : ''}
                     </option>
                   ))}
+                  {filteredClients.length === 0 ? (
+                    <option value="" disabled>
+                      {locale === 'pt' ? 'Nenhum cliente encontrado' : 'No clients found'}
+                    </option>
+                  ) : null}
                 </select>
                 <label
                   className="mt-4 block text-sm text-muted-foreground"
