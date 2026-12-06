@@ -25,7 +25,7 @@ assert.match(reversalRoute, /readJsonObject\(request/);
 assert.match(reversalRoute, /maxBytes: 8 \* 1024/);
 assert.match(
   reversalRoute,
-  /allowedKeys: ['mode', 'cashSessionId', 'idempotencyKey', 'reason']/,
+  /allowedKeys:\s*\[\s*'mode',\s*'cashSessionId',\s*'idempotencyKey',\s*'reason'\s*\]/,
 );
 assert.match(reversalRoute, /Reversal mode must be a string/);
 assert.match(reversalRoute, /reverse_pos_transaction_with_cash_session_atomic/);
