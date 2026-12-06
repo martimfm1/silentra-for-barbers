@@ -113,6 +113,33 @@ const unassignedOccupancy = getDayOccupancy({
 assert.equal(unassignedOccupancy.bookedMinutes, 150);
 assert.equal(unassignedOccupancy.percentage, 18);
 
+const staggeredSchedule = createDefaultWeeklySchedule();
+staggeredSchedule.wednesday = {
+  day_off: false,
+  work_intervals: [{ start: '11:00', end: '19:00' }],
+  break_intervals: [{ start: '13:00', end: '14:00' }],
+};
+const staggeredOccupancy = getDayOccupancy({
+  date: '2026-07-15',
+  appointments: [
+    {
+      id: 'unassigned-early-slot',
+      date_hour: '2026-07-15T09:00:00.000Z',
+      status: 'scheduled',
+      duration_minutes: 60,
+      buffer_minutes: 0,
+      professional_id: null,
+    },
+  ] as Appointment[],
+  professionals: [
+    occupancyProfessionals[0],
+    { ...occupancyProfessionals[1], weekly_schedule: staggeredSchedule },
+  ] as Professional[],
+  shopSchedule: occupancySchedule,
+  blocks: [],
+});
+assert.equal(staggeredOccupancy.bookedMinutes, 60);
+
 const blockedCapacity = getDayOccupancy({
   date: '2026-07-15',
   appointments: [],
