@@ -3,7 +3,7 @@ export type EmailAttachment = { content: string; name: string };
 export type EmailSenderPurpose = 'transactional' | 'support' | 'billing';
 export type EmailReplyTo = { email: string; name?: string };
 export type EmailSendResult =
-  | { success: true; messageId?: string }
+  | { success: true; messageId?: string; deduplicated?: boolean }
   | { success: false; error: string; errorCode: string };
 
 type BrevoSenderConfig = {
@@ -35,6 +35,7 @@ const DEFAULT_SENDERS: Record<
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function getBrevoConfig(
   purpose: EmailSenderPurpose = 'transactional',
@@ -104,6 +105,8 @@ export async function sendBrevoEmail(input: {
   replyTo?: string | EmailReplyTo;
   attachments?: EmailAttachment[];
   contactPixelTrackingConsent?: boolean;
+  /** Stable UUID reused only when retrying the exact same transactional email. */
+  idempotencyKey?: string;
 }): Promise<EmailSendResult> {
   if (
     !input.to ||
@@ -114,6 +117,14 @@ export async function sendBrevoEmail(input: {
     return {
       success: false,
       error: 'Email recipient, subject and content are required.',
+      errorCode: 'EMAIL_INPUT_INVALID',
+    };
+  }
+
+  if (input.idempotencyKey && !UUID_PATTERN.test(input.idempotencyKey)) {
+    return {
+      success: false,
+      error: 'Email idempotency key must be a UUID.',
       errorCode: 'EMAIL_INPUT_INVALID',
     };
   }
@@ -178,6 +189,9 @@ export async function sendBrevoEmail(input: {
           },
         ],
         subject: input.subject,
+        ...(input.idempotencyKey
+          ? { headers: { idempotencyKey: input.idempotencyKey } }
+          : {}),
         htmlContent: renderSilentraEmail(input.htmlContent, input.subject),
         ...(input.textContent ? { textContent: input.textContent } : {}),
         ...(input.attachments?.length
@@ -192,15 +206,22 @@ export async function sendBrevoEmail(input: {
     });
 
     const data = (await response.json().catch(() => null)) as
-      | { messageId?: string; message?: string }
+      | { messageId?: string; message?: string; code?: string }
       | null;
 
-    if (!response.ok)
+    if (!response.ok) {
+      // Brevo rejects a repeated idempotency key without sending again.
+      // Treat that response as an accepted previous delivery so the outbox
+      // can finish the same event instead of retrying it indefinitely.
+      if (input.idempotencyKey && data?.code === 'duplicate_parameter') {
+        return { success: true, deduplicated: true };
+      }
       return {
         success: false,
         error: data?.message ?? 'Brevo email request failed.',
         errorCode: `BREVO_HTTP_${response.status}`,
       };
+    }
 
     return { success: true, messageId: data?.messageId };
   } catch (error) {

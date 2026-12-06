@@ -96,6 +96,7 @@ async function GET__unobserved(request: Request) {
     if (error) throw error;
 
     let sent = 0;
+    let deduplicated = 0;
     let skipped = 0;
     let failed = 0;
 
@@ -242,9 +243,18 @@ async function GET__unobserved(request: Request) {
           senderName: shopName,
           subject,
           htmlContent: `<!doctype html><html lang="${isEnglish ? 'en' : 'pt-PT'}"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>${isEnglish ? 'Appointment reminder' : 'Lembrete de marcação'}</h1><p>${greeting} ${escapeHtml(name)},</p><p>${intro}</p>${details}<p>${footer}</p><p>${escapeHtml(shopName)}</p></body></html>`,
+          // The outbox event UUID is stable across worker retries. Brevo
+          // deduplicates this exact email request for its 30-minute TTL.
+          idempotencyKey: event.id,
         });
         if (!result.success)
           throw new Error(result.error || 'Email delivery failed');
+
+        // Persist delivery before the best-effort push. This prevents a push
+        // failure from replaying a successfully accepted transactional email.
+        await complete();
+        if (result.deduplicated) deduplicated += 1;
+        else sent += 1;
 
         try {
           await sendWebPushToCustomerEmail(recipient, {
@@ -257,8 +267,6 @@ async function GET__unobserved(request: Request) {
           console.error('[CUSTOMER_APPOINTMENT_REMINDER_PUSH_ERROR]', pushError instanceof Error ? pushError.name : 'UNKNOWN');
         }
 
-        await complete();
-        sent += 1;
       } catch (error) {
         failed += 1;
         const attempts = Number(event.attempts ?? 1);
@@ -295,6 +303,7 @@ async function GET__unobserved(request: Request) {
       requestId,
       claimed: events?.length ?? 0,
       sent,
+      deduplicated,
       skipped,
       failed,
       durationMs: Date.now() - startedAt,
