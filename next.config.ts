@@ -73,6 +73,12 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // The marketing homepage is not an embed surface. Public booking pages
+        // remain embeddable; this protects only the root landing page.
+        source: '/',
+        headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }],
+      },
+      {
         source: '/login/:path*',
         headers: [
           {
