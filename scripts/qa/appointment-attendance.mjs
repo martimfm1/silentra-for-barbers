@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(path, 'utf8');
 
-const migration = read('supabase/migrations/20261206190900_appointment_attendance_audit.sql');
+const migration = read('supabase/migrations/20261206193128_appointment_attendance_audit.sql');
 assert.match(migration, /create table if not exists public\.appointment_attendance_records/);
 assert.match(migration, /outcome in \('no_show', 'late_cancelled'\)/);
 assert.match(migration, /enable row level security/i);
