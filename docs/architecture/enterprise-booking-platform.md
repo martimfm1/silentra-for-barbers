@@ -828,3 +828,37 @@ Read-only production catalog/schema/count queries were run for the seven tables 
 - Validate outbox retries/leases, HMAC authorization, duplicate delivery protection, waitlist matching, walk-in state transitions, and report snapshot immutability after introducing location scope.
 
 No production data, schema or application code was changed.
+
+
+## Commissions and analytics — reader/writer trace (2026-12-06)
+
+Inspected `app/api/enterprise/commissions/route.ts`, `app/api/analytics/route.ts` and `app/api/analytics/export/route.ts`.
+
+### Commissions
+
+- Commission list is tenant-wide and capped at 500; there is no location filter.
+- Commission creation is an API insert protected by module authorization. It validates that the professional belongs to the tenant.
+- When linked to an appointment, the route validates tenant + professional + completed status, then calculates gross from the current service catalogue price plus `appointments.value_products`. It does not use the appointment's captured `service_price` snapshot and has no location attribution.
+- The duplicate prevention is a read-before-insert query for an existing appointment commission. The live schema has no unique constraint on `commissions.appointment_id`; concurrent requests can race and create duplicates. This needs a DB-enforced idempotency key/unique constraint after reviewing legacy/manual commission semantics.
+- Manual commissions without an appointment accept a client-supplied gross amount, with the percentage taken from the professional's current commission setting. This requires explicit permission, audit reason and immutable rate/amount snapshots.
+- The live commission table has 0 rows and no location column. Future location attribution must be snapshotted from the appointment or explicitly supplied/validated for manual commissions; historical commissions must not move when a professional's assignments change.
+
+### Analytics and exports
+
+- Advanced analytics loads appointments by tenant and includes POS transactions only for Enterprise. POS rows expose `location_id`, but appointment revenue is not location-scoped because appointments currently have no location.
+- Combined analytics groups POS transactions by `location_id` (null becomes a synthetic "main" bucket), while service/appointment revenue is only organization-wide. This is not a valid complete location P&L until appointment revenue and related product revenue carry location attribution.
+- The analytics endpoint uses JavaScript `startOfDay/endOfDay` on parsed dates rather than an explicit location IANA timezone. Location-specific reports must use each location's timezone and make the requested date range semantics explicit.
+- POS export sums all returned transaction totals without filtering status; once refunded/void transactions exist, the export's revenue statistic can include reversed sales. The detail table includes status, but the summary needs net completed/partially refunded logic.
+- POS export currently omits location, operator, appointment/client association, item detail, refunds and tax breakdown. Appointment export derives total from service snapshot/current service plus appointment product value, which must be reconciled with POS to avoid double counting.
+- Periodic report average ticket has a separate inconsistency documented above: its denominator/numerator do not include POS sales even though combined revenue does.
+
+### Required fixes in target architecture
+
+- Snapshot commission base, rate, location and professional at commission creation; use appointment price snapshots, not mutable current catalogue prices.
+- Enforce one commission per eligible source event at DB level, with explicit support for multiple legitimate commission components if needed.
+- Define how POS service sales relate to appointment service payment and commission generation. A single economic event must not produce duplicate revenue or commission.
+- Add location-aware aggregation for appointments, POS, refunds, inventory cost, commissions and cash sessions; consolidated totals must reconcile to location totals.
+- Exclude voided/refunded value from net revenue and model partial refunds explicitly.
+- Exports must carry the same filters and accounting definitions as the on-screen reports and include a reproducible snapshot timestamp.
+
+No code, schema or production data was changed.
