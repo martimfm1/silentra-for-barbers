@@ -676,6 +676,27 @@ assert.match(
   'Customer portal appointment changes must continue through its server-side update.',
 );
 assert.match(
+  appointmentConfirmRoute,
+  /function hasAgendaGrant/,
+  'MB WAY and booking confirmation must use the shared agenda permission semantics.',
+);
+assert.match(
+  appointmentConfirmRoute,
+  /barbershop_member_permissions/,
+  'Confirmation must check the member action grants.',
+);
+assert.match(
+  appointmentConfirmRoute,
+  /staff_permissions/,
+  'Confirmation must retain the legacy staff permission fallback.',
+);
+assert.match(
+  appointmentConfirmRoute,
+  /tenant\.role !== 'owner'/,
+  'Only the tenant owner bypasses the explicit agenda action permission check.',
+);
+
+assert.match(
   appointmentCancelRoute,
   /status:\s*'cancelled'/,
   'Staff cancellation must preserve appointments as cancelled historical rows.',
