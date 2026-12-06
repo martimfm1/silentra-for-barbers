@@ -80,6 +80,11 @@ type CashSession = {
   opening_float: number;
   opened_at: string;
   expected_cash?: number | null;
+  cash_sales?: number | null;
+  cash_in?: number | null;
+  cash_out?: number | null;
+  cash_refunds?: number | null;
+  movement_count?: number | null;
   counted_cash?: number | null;
   variance?: number | null;
 };
@@ -875,15 +880,29 @@ export default function POSPage() {
                       )}
                     </span>
                   </div>
-                  <p className="text-sm text-muted-foreground">
-                    {locale === 'pt' ? 'Fundo inicial' : 'Opening float'}:
-                    {' '}
-                    <span className="font-medium text-foreground tabular-nums">
-                      {money(Number(cashSession.opening_float), locale)}
-                    </span>
-                    {' · '}
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
+                      <p className="text-xs text-muted-foreground">
+                        {locale === 'pt' ? 'Fundo inicial' : 'Opening float'}
+                      </p>
+                      <p className="mt-1 text-lg font-semibold tabular-nums">
+                        {money(Number(cashSession.opening_float), locale)}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-primary/20 bg-primary/[0.06] p-3">
+                      <p className="text-xs text-muted-foreground">
+                        {locale === 'pt' ? 'Numerário esperado na gaveta' : 'Expected cash in drawer'}
+                      </p>
+                      <p className="mt-1 text-lg font-semibold tabular-nums">
+                        {money(Number(cashSession.expected_cash ?? cashSession.opening_float), locale)}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {Number(cashSession.movement_count ?? cashMovements.length)}{' '}
+                    {locale === 'pt' ? 'movimentos registados' : 'recorded movements'} ·{' '}
                     {cashMovements.length}{' '}
-                    {locale === 'pt' ? 'movimentos recentes' : 'recent movements'}
+                    {locale === 'pt' ? 'recentes apresentados' : 'recently displayed'}
                   </p>
                   <div className="grid gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3 sm:grid-cols-[140px_130px_1fr_auto] sm:items-end">
                     <div>
