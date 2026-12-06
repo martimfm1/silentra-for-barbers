@@ -30,6 +30,7 @@ const [
   crmClientPage,
   crmInsightsMigration,
   clientProfileDialog,
+  e2eScript,
 ] = await Promise.all([
   read('app/dashboard/clientes/page.tsx'),
   read('app/dashboard/_components/cards/ClientsListCard.tsx'),
@@ -65,6 +66,7 @@ const [
   read('app/dashboard/crm/[clientId]/page.tsx'),
   read('supabase/migrations/20261206213400_crm_client_visit_preferences.sql'),
   read('app/dashboard/_components/ClientProfileDialog.tsx'),
+  read('scripts/e2e/booking-tenant-isolation.mjs'),
 ]);
 
 // The standard clients page provides server-side search and pagination.
@@ -227,6 +229,9 @@ assert.match(clientProfileDialog, /ClientVisitInsights/);
 assert.match(clientProfileDialog, /\/insights/);
 assert.match(crmClientPage, /ClientVisitInsights/);
 assert.match(crmClientPage, /json\.insights/);
+assert.match(e2eScript, /CRM visit insights tenant isolation/);
+assert.match(e2eScript, /returnStatus, 'insufficient_data'/);
+assert.match(e2eScript, /medianIntervalDays, null/);
 
 // Client editing persists style notes and retains the tenant-scoped profile data.
 assert.match(clientsService, /style_notes\?: string/);
