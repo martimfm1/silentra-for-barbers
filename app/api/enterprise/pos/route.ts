@@ -133,6 +133,20 @@ async function POST__unobserved(request: Request) {
       }
 
       const item = rawItem as ItemInput;
+      const allowedItemKeys = new Set([
+        'productId',
+        'serviceId',
+        'description',
+        'quantity',
+        'unitPrice',
+      ]);
+      if (Object.keys(item).some((key) => !allowedItemKeys.has(key))) {
+        return NextResponse.json(
+          { error: 'POS item contains unsupported fields' },
+          { status: 400 },
+        );
+      }
+
       const productId = optionalUuid(item.productId);
       const serviceId = optionalUuid(item.serviceId);
       const description =
