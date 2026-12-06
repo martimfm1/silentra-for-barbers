@@ -163,6 +163,9 @@ const agendaCalendarSource = readFileSync(
 assert.ok(agendaCalendarSource.includes('getLisbonDayKey(appointment.date_hour)'));
 assert.ok(agendaCalendarSource.includes('formatLisbonAppointmentTime(appointment.date_hour)'));
 assert.ok(agendaCalendarSource.includes('getDayOccupancy({'));
+assert.ok(agendaCalendarSource.includes('getLisbonCalendarDate'));
+assert.ok(agendaCalendarSource.includes('const todayKey = getLisbonDayKey(new Date().toISOString())'));
+assert.doesNotMatch(agendaCalendarSource, /isToday\(date\)/);
 assert.doesNotMatch(
   agendaCalendarSource,
   /format\(new Date\(appointment\.date_hour\), 'HH:mm'\)/,
