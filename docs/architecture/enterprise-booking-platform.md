@@ -1591,3 +1591,12 @@ The permission resolver uses canonical `barbershop_member_permissions` when a ro
 Consequently, if a legacy member has a `staff_permissions` allow for POS/inventory/commissions but no canonical row, saving that member in the normal editor creates the canonical row and causes the resolver to stop consulting their legacy grants. The hidden legacy access becomes ineffective. Conversely, the legacy advanced-permissions API writes `staff_permissions` without synchronizing the canonical object, so the two admin paths do not have one consistent source of truth.
 
 The live database currently has 0 rows in both permission tables, so no production user is affected by this fallback-shadowing condition today. It must nevertheless be included in the migration/backfill plan: read both stores, resolve conflicts explicitly, migrate to one canonical action model and then disable legacy fallback only after QA proves effective permissions are preserved.
+
+
+#### Legacy advanced-permissions API has different governance
+
+The legacy `/api/enterprise/permissions` PUT route gates access with `requireModuleContext('advanced_permissions', 'team')`, then directly upserts a target user's legacy `staff_permissions` row. It does not itself enforce the owner-only rule used by the hardened `update_barbershop_member` RPC. A non-owner who has the `team` permission and Enterprise entitlement can therefore write legacy grants for another same-tenant member through this API. This may have been intended as delegated advanced-permission administration, but it is a different governance rule and storage path from the owner-only canonical editor.
+
+The route accepts `pos`, `inventory` and `commissions` values. Because the current access resolver only uses legacy grants when the target has no canonical `barbershop_member_permissions` row, a legacy grant may or may not take effect depending on whether that target already has a canonical row. This is inconsistent and must not be left as an implicit permission escalation/assignment mechanism.
+
+Required design decision: define whether high-risk commerce permissions are owner-only, delegated to explicitly authorized admins, or require two-person approval. Then enforce that same policy in one server API/RPC and persist one canonical action model. A team-read/manage permission must not implicitly mean authority to grant refunds, price overrides, stock transfers or financial exports.
