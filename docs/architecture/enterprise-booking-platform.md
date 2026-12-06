@@ -1258,3 +1258,18 @@ There is currently no live multi-location/member assignment fixture on which to 
 5. Inventory products, movements, POS sales and their line snapshots must retain history through archive. Reclassify any exceptional data purge as a separate audited retention process.
 
 **Audit status:** route-level findings are confirmed; live same-tenant cross-location tests are not yet executable because the production project has zero locations and zero location memberships. No production fixtures were created and no data was changed.
+
+
+### Operational record lifecycle and mutation surface (2026-12-06)
+
+A repository-wide search of the current application paths found no direct application handler that deletes POS transactions, POS line items, inventory movements or commissions, and no direct update handler for those records. The only POS transaction state mutation found is the service-role-only `refund_pos_transaction_atomic` RPC behind the reversal route. This is a useful starting boundary, but it does not yet provide a complete append-only financial ledger.
+
+- POS refund/void is one full-sale reversal operation; it changes the transaction status and restocks all product lines. There is no separate refund record, no line-level refund, and no explicit reason/approval/tender record. Inventory movements written by reversals preserve actor and source transaction ID, but the transaction itself does not have a durable reversal/audit event distinct from its current status.
+- The POS table has no general update/delete route. Preserve this restricted mutation surface; introduce explicit state-transition RPCs rather than generic updates.
+- The commissions application API currently exposes list and create only. No commission approve/pay/void transition handler was found in the repository search. The database enum-like status check allows `pending`, `approved`, `paid`, `void`, but a supported state machine, actor/reason metadata, timestamps and payment-batch linkage are not implemented in the inspected route.
+- Inventory movements have no direct application edit/delete path in the current search. Treat them as append-only; corrections must create compensating movements, not rewrite previous rows. However, the product FK's `ON DELETE CASCADE` means a hard product deletion can still erase the history, so FK and archival design must change together.
+- Marketplace order status changes are performed through `update_marketplace_order_status_atomic`; the lifecycle migration appends `marketplace_order_events` on insert/status update. Same-status retries return the existing order. There is no normal order-delete handler found, but order-event FK is `ON DELETE CASCADE`; retention policy must prevent historical event deletion through parent removal.
+- Marketplace cancellation is a distinct service-role-only RPC that restores stock. It is not a POS refund and does not create a payment refund record because Marketplace has no payment ledger.
+- Current production POS transaction and line tables are empty, and commissions are empty. No POS history needs an in-place conversion today, but current inventory movements and completed appointments are existing business history and must not be dropped or silently revalued.
+
+**Design rule:** financial, inventory and commission events must be append-only. A correction is represented by a compensating event linked to the original, with actor, timestamp, reason and idempotency key. Archive catalogue and location identities; do not hard-delete parents of operational history.
