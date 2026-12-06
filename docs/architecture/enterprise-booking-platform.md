@@ -1159,7 +1159,7 @@ Where customer-facing documents are processed electronically, the legal design n
 
 Official sources checked on 2026-12-06:
 - [Diário da República — Decreto-Lei n.º 28/2019, consolidated version in force (last change 2025-03-27)](https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2019-119662485) — articles 2, 4, 4-A, 6, 7 and 11. The consolidated text is informative and does not replace the original acts.
-- [Diário da República — Decreto-Lei n.º 49/2025](https://diariodarepublica.pt/dr/detalhe/decreto-lei/49-2025) — adds article 4-A, effective 2025-07-01.
+- [Diário da República — Decreto-Lei n.º 49/2025](https://diariodarepublica.pt/dr/detalhe/decreto-lei/49-2025-912653926) — adds article 4-A, effective 2025-07-01.
 - [AT — Regras de faturação](https://info.portaldasfinancas.gov.pt/pt/apoio_ao_contribuinte/Negocios/Faturacao/Regras_de_faturacao/Paginas/default.aspx).
 - [AT — Âmbito de aplicação do ATCUD](https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/Pages/faqs-00594.aspx).
 - [AT — Código QR](https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/pages/faqs-00084.aspx).
