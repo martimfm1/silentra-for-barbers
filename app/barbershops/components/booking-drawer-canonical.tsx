@@ -2015,6 +2015,25 @@ export function BookingDrawerCanonical({
                   </label>
                 )}
 
+                {!waitlistOnly && prepaymentPolicyPending && !manualPrepayment?.enabled && (
+                  <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[.05] p-4 text-xs leading-5 text-amber-100">
+                    {locale === 'pt'
+                      ? 'Este serviço tem condições de pré-pagamento para determinados clientes. Introduz email e telemóvel válidos para verificarmos se se aplicam. A barbearia terá de ativar o MB WAY para concluir uma reserva que exija pagamento.'
+                      : 'This service has prepayment terms for selected customers. Enter a valid email and phone so we can check whether they apply. The barbershop must enable MB WAY to complete a booking that requires payment.'}
+                    {prepaymentPreviewStatus === 'loading' && (
+                      <span className="mt-2 flex items-center gap-2 text-amber-200">
+                        <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                        {locale === 'pt' ? 'A verificar condições…' : 'Checking terms…'}
+                      </span>
+                    )}
+                    {prepaymentPreviewStatus === 'error' && (
+                      <span className="mt-2 block text-amber-200">
+                        {locale === 'pt' ? 'Não foi possível verificar as condições. Atualiza os contactos e tenta novamente.' : 'Could not verify the terms. Update the contact details and try again.'}
+                      </span>
+                    )}
+                  </div>
+                )}
+
                 {!waitlistOnly && manualPrepayment?.enabled && (
                   <div className="overflow-hidden rounded-2xl border border-emerald-400/20 bg-emerald-400/[.035]">
                     {prepaymentPolicyPending ? (
