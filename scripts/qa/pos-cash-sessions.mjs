@@ -74,6 +74,12 @@ assert.match(page, /openCashSession/);
 assert.match(page, /closeCashSession/);
 assert.match(page, /recordCashMovement/);
 assert.match(page, /cashSessionId: cashSession\.id/);
+assert.match(page, /visibleTransactions/);
+assert.match(page, /transaction\.location_id === \(locationId \|\| null\)/);
+assert.equal(
+  (page.match(/transaction\.status === 'void' \|\| transaction\.status === 'voided'/g) ?? []).length,
+  2,
+);
 assert.match(page, /cashSessionId: cashSession\.id/);
 assert.match(page, /idempotencyKey/);
 assert.match(page, /disabled=\{!cart\.length \|\| submitting \|\| !cashSession/);
