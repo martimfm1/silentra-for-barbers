@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/client';
 import {
   insertRecord,
   listRecords,
+  updateRecord,
 } from '@/lib/db';
 import type { Appointment, Client } from '@/types';
 
