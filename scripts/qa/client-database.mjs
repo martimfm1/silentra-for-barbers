@@ -25,6 +25,10 @@ const [
   agendaPage,
   historyIndexesMigration,
   posClientHistoryMigration,
+  clientInsightsApi,
+  clientVisitInsights,
+  crmClientPage,
+  crmInsightsMigration,
 ] = await Promise.all([
   read('app/dashboard/clientes/page.tsx'),
   read('app/dashboard/_components/cards/ClientsListCard.tsx'),
@@ -55,6 +59,10 @@ const [
     'supabase/migrations/20261102115639_client_service_history_fk_indexes.sql',
   ),
   read('supabase/migrations/20261102120037_preserve_pos_client_history.sql'),
+  read('app/api/crm/clients/[clientId]/insights/route.ts'),
+  read('app/dashboard/_components/ClientVisitInsights.tsx'),
+  read('app/dashboard/crm/[clientId]/page.tsx'),
+  read('supabase/migrations/20261206213400_crm_client_visit_preferences.sql'),
 ]);
 
 // The standard clients page provides server-side search and pagination.
@@ -194,6 +202,29 @@ assert.match(
 assert.match(clientNotesApi, /author_id: tenant\.userId/);
 assert.match(clientNotesApi, /\.eq\('barbershop_id', tenant\.barbershopId\)/);
 assert.match(clientNotesApi, /allowedKeys: \['content'\]/);
+assert.match(clientDetailApi, /get_client_crm_insights/);
+assert.match(clientDetailApi, /insights: clientInsightsResult\.data/);
+assert.match(clientInsightsApi, /requireModuleContext\('clients', 'clients', req\)/);
+assert.match(clientInsightsApi, /\.eq\('barbershop_id', tenant\.barbershopId\)/);
+assert.match(clientInsightsApi, /get_client_crm_insights/);
+assert.match(clientInsightsApi, /p_barbershop_id: tenant\.barbershopId/);
+assert.match(clientInsightsApi, /p_client_id: clientId/);
+assert.match(crmInsightsMigration, /get_client_crm_insights/);
+assert.match(crmInsightsMigration, /percentile_cont\(0\.5\)/);
+assert.match(crmInsightsMigration, /completed_visit_count >= 3/);
+assert.match(crmInsightsMigration, /expected_return_at/);
+assert.match(crmInsightsMigration, /interval '1 day'/);
+assert.match(crmInsightsMigration, /authenticated/);
+assert.match(crmInsightsMigration, /to service_role/);
+assert.match(clientVisitInsights, /returnStatus/);
+assert.match(clientVisitInsights, /mostFrequentProfessional/);
+assert.match(clientVisitInsights, /mostFrequentService/);
+assert.match(clientVisitInsights, /topProducts/);
+assert.match(clientVisitInsights, /visitInsightsMethodology/);
+assert.match(clientProfile, /ClientVisitInsights/);
+assert.match(clientProfile, /\/insights/);
+assert.match(crmClientPage, /ClientVisitInsights/);
+assert.match(crmClientPage, /json\.insights/);
 
 // Client editing persists style notes and retains the tenant-scoped profile data.
 assert.match(clientsService, /style_notes\?: string/);
