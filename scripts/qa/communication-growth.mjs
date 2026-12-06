@@ -151,6 +151,7 @@ assert.ok(customerCommunicationsApi.includes('smsPhoneChanged'));
 assert.ok(customerCommunicationsApi.includes('SMS'));
 assert.doesNotMatch(channelPreferencesMigration, /update public\.marketing_contact_preferences/i);
 assert.ok(customerCommunicationsApi.includes(".not('sms_phone', 'is', null)"));
+assert.ok(customerCommunicationsApi.includes(".not('sms_consent_at', 'is', null)"));
 assert.ok(marketingEmailTemplate.includes('Cancelar subscrição'));
 assert.ok(marketingUnsubscribeApi.includes('verifyMarketingUnsubscribeToken'));
 assert.ok(crmMarketingPreferenceApi.includes('confirmedByCustomer !== true'));
