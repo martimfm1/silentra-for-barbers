@@ -9,6 +9,7 @@ import { requireTenantAuthorization } from '@/services/modules/tenant-authorizat
 import { sendCustomerAppointmentRescheduledEmail } from '@/lib/brevo/appointment-change-notifications';
 import { sendAppointmentCancellationEmail } from '@/lib/brevo/appointment-cancellation';
 import { notifyBarberOfAppointmentChange } from '@/lib/brevo/appointment-change-notifications';
+import { classifyEmailDelivery, recordAppointmentNotificationDelivery } from '@/lib/appointments/activity';
 
 const ROLES = ['owner', 'admin', 'manager', 'barber', 'receptionist', 'staff'] as const;
 
@@ -128,6 +129,9 @@ async function POST__unobserved(
       .eq('barbershop_id', tenant.barbershopId)
       .eq('entity_type', 'appointment')
       .eq('entity_id', appointmentId)
+      // Delivery records are appended after lifecycle events; ignore them when
+      // resolving which cancel/reschedule notification is still retryable.
+      .neq('action', 'appointment.notification_delivery')
       .order('created_at', { ascending: false })
       .order('id', { ascending: false })
       .limit(1)
@@ -516,6 +520,16 @@ async function POST__unobserved(
     }
 
     if (deliveryOutcomeUnknown) {
+      await recordAppointmentNotificationDelivery(tenant.admin, {
+        barbershopId: tenant.barbershopId,
+        appointmentId: appointment.id,
+        channel: 'email',
+        type: action === 'cancelled' ? 'booking_cancellation' : 'booking_reschedule',
+        provider: 'brevo',
+        status: 'unknown',
+        attemptedCount: 1,
+        errorCode: 'EMAIL_OUTCOME_UNKNOWN',
+      });
       // Keep the lease active: the provider may have accepted the email even
       // though the response was lost or ambiguous. A retry can resume after
       // the lease expires, avoiding an immediate duplicate.
@@ -530,6 +544,19 @@ async function POST__unobserved(
         { status: 503, headers: { 'Cache-Control': 'no-store' } },
       );
     }
+
+    await recordAppointmentNotificationDelivery(tenant.admin, {
+      barbershopId: tenant.barbershopId,
+      appointmentId: appointment.id,
+      channel: 'email',
+      type: action === 'cancelled' ? 'booking_cancellation' : 'booking_reschedule',
+      provider: 'brevo',
+      status: emailSent ? 'accepted' : 'failed',
+      attemptedCount: 1,
+      sentCount: emailSent ? 1 : 0,
+      failedCount: emailSent ? 0 : 1,
+      errorCode: emailSent ? null : 'EMAIL_SEND_FAILED',
+    });
 
     const { data: completed, error: completionError } = await tenant.admin.rpc(
       'complete_appointment_notification_retry',

@@ -1,5 +1,5 @@
 import { withApiObservability } from '@/lib/observability/api';
-import { recordAppointmentActivity } from '@/lib/appointments/activity';
+import { recordAppointmentActivity, noRecipientCustomerWebPushDelivery, unknownCustomerWebPushDelivery } from '@/lib/appointments/activity';
 import { NextResponse } from 'next/server';
 import { hasPlanFeature } from '@/lib/billing/plan-features';
 import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
@@ -7,6 +7,7 @@ import { requireTenantAuthorization } from '@/services/modules/tenant-authorizat
 import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
 import { sendAppointmentCancellationEmail } from '@/lib/brevo/appointment-cancellation';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
+import { classifyEmailDelivery, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
 
 const ROLES = [
   'owner',
@@ -218,9 +219,12 @@ async function DELETE__unobserved(
         })
       : null;
 
+    let pushDelivery = customerEmail
+      ? unknownCustomerWebPushDelivery()
+      : noRecipientCustomerWebPushDelivery();
     if (customerEmail) {
       try {
-        await sendWebPushToCustomerEmail(customerEmail, {
+        const pushResult = await sendWebPushToCustomerEmail(customerEmail, {
           title: language === 'en' ? 'Your appointment was cancelled' : 'A tua marcação foi cancelada',
           body: (serviceResult.data?.name?.trim() || 'Serviço') + ' · ' + new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'pt-PT', {
             timeZone: 'Europe/Lisbon',
@@ -230,7 +234,9 @@ async function DELETE__unobserved(
           url: '/my-bookings',
           tag: 'customer-booking-' + appointment.id,
         });
+        pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
       } catch (pushError) {
+        pushDelivery = unknownCustomerWebPushDelivery();
         console.error('[APPOINTMENT_CANCELLATION_CUSTOMER_PUSH_ERROR]', pushError instanceof Error ? pushError.name : 'UNKNOWN');
       }
     }
@@ -270,6 +276,32 @@ async function DELETE__unobserved(
         });
       }
     }
+
+    await recordAppointmentNotificationDelivery(tenant.admin, {
+      barbershopId: tenant.barbershopId,
+      appointmentId: appointment.id,
+      channel: 'email',
+      type: 'booking_cancellation',
+      provider: 'brevo',
+      status: customerEmail && emailResult ? classifyEmailDelivery(emailResult) : 'no_recipient',
+      attemptedCount: customerEmail ? 1 : 0,
+      sentCount: emailResult?.success ? 1 : 0,
+      failedCount: customerEmail && emailResult && !emailResult.success && classifyEmailDelivery(emailResult) === 'failed' ? 1 : 0,
+      errorCode: customerEmail && emailResult && !emailResult.success ? emailResult.errorCode ?? 'EMAIL_SEND_FAILED' : null,
+    });
+    await recordAppointmentNotificationDelivery(tenant.admin, {
+      barbershopId: tenant.barbershopId,
+      appointmentId: appointment.id,
+      channel: 'push',
+      type: 'booking_cancellation',
+      provider: 'web_push',
+      status: pushDelivery.status,
+      attemptedCount: pushDelivery.attemptedCount,
+      sentCount: pushDelivery.sentCount,
+      failedCount: pushDelivery.failedCount,
+      subscriptionCount: pushDelivery.subscriptionCount,
+      errorCode: pushDelivery.errorCode,
+    });
 
     if (emailResult && !emailResult.success) {
       console.error('[APPOINTMENT_CANCELLATION_EMAIL_FAILED]', {

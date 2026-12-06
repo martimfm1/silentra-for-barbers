@@ -380,9 +380,11 @@ async function createBarbershop(page, owner, suffix) {
   assert.equal(restoredLocation.city, 'Porto');
   await page.locator('form').getByRole('button', { name: 'Continuar', exact: true }).click();
 
-  const serviceNameInput = page.locator('form input#first-service-name');
-  const servicePriceInput = page.locator('form input#price');
-  const serviceDurationInput = page.locator('form input#first-service-duration');
+  const serviceForm = page.locator('form').filter({ has: page.locator('#first-service-name') });
+  assert.equal(await serviceForm.count(), 1, 'Onboarding must render one first-service form.');
+  const serviceNameInput = serviceForm.locator('#first-service-name');
+  const servicePriceInput = serviceForm.locator('#price');
+  const serviceDurationInput = serviceForm.locator('#first-service-duration');
   const expectedServiceName = 'Corte E2E ' + suffix;
 
   // The "saving" status is intentionally transient and can be missed when a
@@ -419,8 +421,22 @@ async function createBarbershop(page, owner, suffix) {
   }, { timeout: 15_000 }).catch(() => null);
 
   await serviceNameInput.fill(expectedServiceName);
+  await serviceNameInput.blur();
+  const serviceNameAfterFill = await serviceNameInput.inputValue();
+  assert.equal(serviceNameAfterFill, expectedServiceName, 'Service name must remain unchanged after its own input event.');
+
   await servicePriceInput.fill('25');
+  await servicePriceInput.blur();
+  const serviceStateAfterPrice = {
+    name: await serviceNameInput.inputValue(),
+    price: await servicePriceInput.inputValue(),
+  };
+  console.log('E2E_ONBOARDING_AFTER_PRICE_INPUT ' + JSON.stringify(serviceStateAfterPrice));
+  assert.equal(serviceStateAfterPrice.name, expectedServiceName, 'Editing price must not modify the service name.');
+  assert.equal(serviceStateAfterPrice.price, '25', 'Price input must retain the new value.');
+
   await serviceDurationInput.fill('30');
+  await serviceDurationInput.blur();
   const serviceInputState = {
     name: await serviceNameInput.inputValue(),
     price: await servicePriceInput.inputValue(),
@@ -440,7 +456,6 @@ async function createBarbershop(page, owner, suffix) {
   assert.equal(savedServiceDraft.draft?.price, 25);
   assert.equal(savedServiceDraft.draft?.firstServiceDuration, '30');
 
-  const serviceForm = page.locator('form').filter({ has: page.locator('#first-service-name') });
   const formState = await serviceForm.evaluate((form) => {
     const invalidFields = Array.from(form.elements)
       .filter((element) => element instanceof HTMLInputElement && element.willValidate && !element.checkValidity())
