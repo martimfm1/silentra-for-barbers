@@ -421,7 +421,7 @@ async function createBarbershop(page, owner, suffix) {
         inputs.map((input) => ({
           id: input.id,
           type: input.type,
-          value: (input as HTMLInputElement).value,
+          value: input.value,
           name: input.name,
         })),
       )),
