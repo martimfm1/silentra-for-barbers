@@ -164,12 +164,15 @@ export default function POSPage() {
     setLoading(true);
     try {
       const headers = await authHeaders(t);
+      const locationQuery = locationId
+        ? `?locationId=${encodeURIComponent(locationId)}`
+        : '';
       const [catalogResponse, response] = await Promise.all([
-        fetch('/api/enterprise/pos/catalog', {
+        fetch(`/api/enterprise/pos/catalog${locationQuery}`, {
           headers,
           cache: 'no-store',
         }),
-        fetch('/api/enterprise/pos', {
+        fetch(`/api/enterprise/pos${locationQuery}`, {
           headers,
           cache: 'no-store',
         }),
