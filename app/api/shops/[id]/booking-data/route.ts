@@ -52,13 +52,6 @@ function addDaysToDate(dateValue: string, days: number): string {
     String(date.getUTCDate()).padStart(2, '0'),
   ].join('-');
 }
-function parseDateHour(
-  value: string | null,
-  timeZone: string,
-): { date: string; minutes: number } | null {
-  return getZonedDateTimeParts(value, timeZone);
-}
-
 function getLocalDayIntersection(
   intervalStartMs: number,
   intervalEndMs: number,
@@ -176,7 +169,10 @@ async function GET__unobserved(
           { error: 'A localização selecionada não está disponível.' },
           { status: 404, headers: { 'Cache-Control': 'no-store' } },
         );
-    } else if ((activeLocations ?? []).length === 1) {
+    } else if (
+      (activeLocations ?? []).length === 1 &&
+      activeLocations![0].booking_enabled !== false
+    ) {
       selectedLocation = activeLocations![0];
     } else if (publicLocations.length === 1) {
       selectedLocation = publicLocations[0];
@@ -230,10 +226,10 @@ async function GET__unobserved(
     // A professional may be working in a different timezone at another branch.
     // Read a 24-hour margin and intersect appointments with each local day below.
     const appointmentsStart = new Date(
-      new Date(requestedDayRange.start).getTime() - 24 * 60 * 60 * 1000,
+      new Date(requestedDayRange.start).getTime() - 36 * 60 * 60 * 1000,
     ).toISOString();
     const appointmentsEnd = new Date(
-      new Date(appointmentsEndRange.start).getTime() + 24 * 60 * 60 * 1000,
+      new Date(appointmentsEndRange.start).getTime() + 36 * 60 * 60 * 1000,
     ).toISOString();
     const blocksStartDate = addDaysToDate(date, -1);
     const blocksEndDate = addDaysToDate(availabilityEndDate, 1);
