@@ -4,7 +4,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendBrevoEmail } from '@/lib/email/brevo';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
-import { recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
+import { classifyEmailDelivery, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -271,9 +271,9 @@ async function GET__unobserved(request: Request) {
             channel: 'email',
             type: 'appointment_reminder',
             provider: 'brevo',
-            status: 'failed',
+            status: classifyEmailDelivery(result),
             attemptedCount: 1,
-            failedCount: 1,
+            failedCount: classifyEmailDelivery(result) === 'failed' ? 1 : 0,
             errorCode: result.errorCode ?? 'EMAIL_SEND_FAILED',
           });
           throw new Error(result.error || 'Email delivery failed');
