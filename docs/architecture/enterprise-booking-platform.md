@@ -743,3 +743,43 @@ Não existem transações POS ou linhas de venda históricas em produção neste
 - Manter os RPCs service-role-only como boundary e reforçar validação no servidor; não conceder escrita direta a authenticated para contornar os RPCs.
 
 Nenhuma alteração de schema, dados ou aplicação de produção foi feita.
+
+
+## Secondary booking flows — reader/writer trace (2026-12-06)
+
+Inspected public waitlist create/decline, staff waitlist management, waitlist vacancy claim/dispatch, public walk-in QR check-in, staff queue management and reminder/automation cron workers on `main`.
+
+### Waitlist
+
+- Public creation is `POST /api/shops/[id]/waitlist`; it accepts shop, service, optional professional, preferred date/time window and customer contact/consent. It validates service/professional against the organization and inserts tenant/shop-scoped rows. There is no `locationId` in the request or insert.
+- Staff `GET/PATCH /api/dashboard/waitlist` lists and updates entries by `barbershop_id`, not location. Authorization checks tenant role/agenda permission and Enterprise plan, but not assigned location membership.
+- The waitlist vacancy trigger derives shop/service/professional/time from a cancelled appointment. The vacancy and claim RPC compare by `barbershop_id`, shop, service, professional and time, without location.
+- `claim_booking_waitlist_vacancies` uses `FOR UPDATE SKIP LOCKED`, lease/recovery and overlap checks. These concurrency controls should be preserved. However, the claim query and overlap checks are tenant-wide; a multi-location release must include location and location timezone in matching and overlap decisions.
+- The offer cron uses signed decline links, revalidates the active offer, handles provider acceptance and uses a completion RPC to avoid duplicate email dispatch. Keep these delivery safeguards. Booking links currently point to the organization profile and preselect service/date/time/professional, not a location.
+- The waitlist date-window and email formatting currently use `Europe/Lisbon`; location-aware timezone must be used once multiple timezones are supported.
+
+### Walk-ins and QR check-in
+
+- `barbershop_checkin_qr` is one row per `barbershop_id`; the QR token is a single organization-wide bearer token, not location-specific.
+- Public `GET/POST /api/check-in/[token]` resolves QR → barbershop → one active shop, lists all active tenant services/professionals, and inserts into `walk_in_queue` without a location.
+- Public check-in has a per-tenant/IP rate limit and duplicate-phone protection. The DB has a partial unique index for active phone per tenant; preserve anti-abuse and duplicate controls but scope them to a location where required.
+- Position and estimated wait are calculated from the tenant-wide active queue. Staff `GET/PATCH /api/dashboard/walk-ins` also lists and transitions entries by tenant; it checks agenda permission but not location membership.
+- Queue state transitions are explicit and use compare-and-set on current status, which is a useful concurrency guard. Professional assignment is validated only against the tenant, not a location.
+- A multi-location design needs one QR per location (or an equivalent signed location-specific token), a public context bound to that location, location-scoped queue/position/estimates and manager access restricted to assigned locations.
+
+### Reminder and automation workers
+
+- Appointment reminders use an outbox with claim/recovery RPCs, bounded batches, `FOR UPDATE SKIP LOCKED`, retry/backoff, lease handling and HMAC cron authorization. Preserve these reliability controls.
+- The reminder worker loads appointment and barbershop profile, formats date/time with hardcoded `Europe/Lisbon`, and uses the organization address/phone. It has no location attribution to render the correct address, timezone or local booking link.
+- The booking-completed automation worker also claims/recoveries outbox events with bounded retries and HMAC authorization. Its dispatch payload currently includes appointment, barbershop and client IDs only; location-scoped automation rules/recipients cannot be resolved from this contract.
+- New workers should resolve location from the appointment's immutable location ID and snapshot local timezone/address/name at the relevant lifecycle boundary. Outbox events must remain idempotent and safe under retries.
+
+### Required regression tests and open items
+
+- [ ] Waitlist: same tenant/different location must never cross-match; multi-location professional assignment; correct timezone/date window; booking link preserves location; expired/rejected offers do not leak to another location.
+- [ ] Walk-ins: QR for location A cannot create or view location B queue; duplicate phone semantics per location; queue position and wait estimate isolated; manager cannot read/update unassigned locations.
+- [ ] Reminders: correct historical location/address/timezone after location settings change; cancellation/reschedule suppression; retries do not duplicate sends.
+- [ ] Automations: location-scoped rules/recipients and organization-wide rules are distinguished; event retries remain idempotent.
+- [ ] Inspect all remaining waitlist SQL claim/release/expiry functions and live RLS/grants before finalizing migration plan.
+
+No code, schema or production data was changed.
