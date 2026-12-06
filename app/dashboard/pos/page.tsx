@@ -131,6 +131,7 @@ export default function POSPage() {
   const [cashMovementReason, setCashMovementReason] = useState('');
   const [recordingCashMovement, setRecordingCashMovement] = useState(false);
   const checkoutIdempotencyRef = useRef<string | null>(null);
+  const reversalIdempotencyRef = useRef<Map<string, string>>(new Map());
   const [cart, setCart] = useState<CartItem[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [search, setSearch] = useState('');
@@ -636,6 +637,14 @@ export default function POSPage() {
     transaction: Transaction,
     mode: 'refund' | 'void',
   ) {
+    if (!cashSession) {
+      toast.error(
+        locale === 'pt'
+          ? 'Abre uma sessão de caixa na localização desta venda antes de a reverter.'
+          : 'Open a cash session for this sale location before reversing it.',
+      );
+      return;
+    }
     const label =
       mode === 'refund'
         ? t('posPage.refund').toLowerCase()
@@ -655,6 +664,10 @@ export default function POSPage() {
     });
     if (!confirmed) return;
     setReversing(transaction.id);
+    const idempotencyKey =
+      reversalIdempotencyRef.current.get(transaction.id) ??
+      crypto.randomUUID();
+    reversalIdempotencyRef.current.set(transaction.id, idempotencyKey);
     try {
       const response = await fetch(
         `/api/enterprise/pos/${transaction.id}/reversal`,
@@ -664,12 +677,17 @@ export default function POSPage() {
             ...(await authHeaders(t)),
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ mode }),
+          body: JSON.stringify({
+            mode,
+            cashSessionId: cashSession.id,
+            idempotencyKey,
+          }),
         },
       );
       const json = await response.json();
       if (!response.ok)
         throw new Error(json.error ?? t('posPage.reverseError'));
+      reversalIdempotencyRef.current.delete(transaction.id);
       setTransactions((current) =>
         current.map((item) =>
           item.id === transaction.id
