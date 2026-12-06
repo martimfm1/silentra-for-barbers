@@ -1043,7 +1043,19 @@ const mfaRlsMigration = execFileSync(
 );
 const protectedTableList =
   mfaRlsMigration.match(/protected_tables text\[\] := ARRAY\[([\s\S]*?)\];/)?.[1] ?? '';
-const protectedTables = [...protectedTableList.matchAll(/'([^']+)'/g)].map((match) => match[1]);
+const smsConsentMfaGuard = execFileSync(
+  'git',
+  ['show', 'HEAD:supabase/migrations/20261206201350_sms_communication_channel_consent.sql'],
+  { encoding: 'utf8' },
+);
+const protectedTables = [
+  ...[...protectedTableList.matchAll(/'([^']+)'/g)].map((match) => match[1]),
+  ...(smsConsentMfaGuard.includes(
+    'create policy mfa_assurance_required on public.marketing_sms_contact_preferences',
+  )
+    ? ['marketing_sms_contact_preferences']
+    : []),
+];
 if (new Set(protectedTables).size !== protectedTables.length) {
   findings.push('MFA RLS protected table list must not contain duplicates');
 }
@@ -1088,6 +1100,7 @@ const requiredPrivateTables = [
   'marketing_campaign_recipients',
   'marketing_campaigns',
   'marketing_delivery_events',
+  'marketing_sms_contact_preferences',
   'marketplace_order_events',
   'marketplace_order_items',
   'marketplace_orders',
