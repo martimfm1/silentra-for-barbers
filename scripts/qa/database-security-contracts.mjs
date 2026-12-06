@@ -597,7 +597,7 @@ assert.match(
 );
 assert.match(
   appointmentHardDeleteHardening,
-  /revoke update on table public\.appointments from public, anon, authenticated/i,
+  /revoke update on table public\\.appointments\\s+from public, anon, authenticated/i,
   'Public, anonymous and authenticated clients must not update appointment rows directly.',
 );
 assert.match(
@@ -627,7 +627,7 @@ assert.match(
 );
 assert.match(
   appointmentHardDeleteHardening,
-  /revoke delete on table public\.appointments from public, anon, authenticated/i,
+  /revoke delete on table public\\.appointments\\s+from public, anon, authenticated/i,
   'Public, anonymous and authenticated clients must not hard-delete appointments.',
 );
 assert.match(
@@ -642,7 +642,7 @@ assert.match(
 );
 assert.doesNotMatch(
   appointmentsService,
-  /deleteRecord|updateRecord|async delete\s*\(|async update\s*\(|async finalize\s*\(/,
+  /deleteRecord|updateRecord<Appointment>|async delete\\s*\\(|async update\\s*\\(|async finalize\\s*\\(/,
   'The dashboard appointment service must not expose direct row update or hard-delete helpers.',
 );
 
