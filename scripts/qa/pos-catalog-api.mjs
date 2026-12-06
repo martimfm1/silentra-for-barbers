@@ -28,6 +28,8 @@ assert.match(route, /\.limit\(1_000\)/);
 assert.match(route, /\.limit\(500\)/);
 assert.match(page, /\/api\/enterprise\/pos\/catalog/);
 assert.match(page, /const locationQuery = locationId/);
+assert.match(page, /const resolvedLocationId/);
+assert.match(page, /historyQuery/);
 assert.match(page, /catalog\\$\{locationQuery\}/);
 assert.doesNotMatch(page, /\.from\('inventory_products'\)/);
 assert.doesNotMatch(page, /\.from\('services'\)/);
