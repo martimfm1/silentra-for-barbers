@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import type { AuthChangeEvent, Session, User } from '@supabase/supabase-js';
@@ -12,7 +13,14 @@ import { hasSupabaseBrowserSession } from '@/lib/supabase/has-browser-session';
 import { useLanguage } from '@/context/LanguageContext';
 import { cn } from '@/lib/utils';
 import { lockBodyScroll } from '@/lib/ui/body-scroll-lock';
-import { PwaInstallButton } from '@/components/pwa-install-button';
+
+const PwaInstallButton = dynamic(
+  () =>
+    import('@/components/pwa-install-button').then(
+      (module) => module.PwaInstallButton,
+    ),
+  { ssr: false },
+);
 
 type NavigationRole =
   | 'owner'
