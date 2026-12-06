@@ -1,5 +1,5 @@
 import { withApiObservability } from '@/lib/observability/api';
-import { recordAppointmentActivity } from '@/lib/appointments/activity';
+import { recordAppointmentActivity, noRecipientCustomerWebPushDelivery, unknownCustomerWebPushDelivery } from '@/lib/appointments/activity';
 import { NextResponse } from 'next/server';
 import { hasPlanFeature } from '@/lib/billing/plan-features';
 import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
@@ -219,14 +219,9 @@ async function DELETE__unobserved(
         })
       : null;
 
-    let pushDelivery = summarizeCustomerWebPushDelivery({
-      sent: 0,
-      failed: 1,
-      configured: true,
-      subscriptions: null,
-      attempted: 0,
-      lookupFailed: true,
-    });
+    let pushDelivery = customerEmail
+      ? unknownCustomerWebPushDelivery()
+      : noRecipientCustomerWebPushDelivery();
     if (customerEmail) {
       try {
         const pushResult = await sendWebPushToCustomerEmail(customerEmail, {
@@ -241,6 +236,7 @@ async function DELETE__unobserved(
         });
         pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
       } catch (pushError) {
+        pushDelivery = unknownCustomerWebPushDelivery();
         console.error('[APPOINTMENT_CANCELLATION_CUSTOMER_PUSH_ERROR]', pushError instanceof Error ? pushError.name : 'UNKNOWN');
       }
     }
@@ -299,7 +295,7 @@ async function DELETE__unobserved(
       channel: 'push',
       type: 'booking_cancellation',
       provider: 'web_push',
-      status: customerEmail ? pushDelivery.status : 'no_recipient',
+      status: pushDelivery.status,
       attemptedCount: pushDelivery.attemptedCount,
       sentCount: pushDelivery.sentCount,
       failedCount: pushDelivery.failedCount,
