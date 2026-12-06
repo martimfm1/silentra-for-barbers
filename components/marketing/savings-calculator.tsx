@@ -54,7 +54,7 @@ export function SavingsCalculator() {
           </label>
           <div className="mt-2 flex items-center rounded-xl border border-white/10 bg-white/[0.04] px-4 focus-within:border-emerald-300/40">
             <span className="text-sm text-zinc-400">€</span>
-            <input id="current-booking-cost" type="text" inputMode="decimal" autoComplete="off" maxLength={9} value={currentMonthlyCost} onChange={(event) => setCurrentMonthlyCost(event.target.value)} placeholder={pt ? 'Ex.: 39,90' : 'e.g. 39.90'} className="min-h-12 w-full bg-transparent px-3 text-lg font-semibold text-white outline-none placeholder:text-zinc-500" />
+            <input id="current-booking-cost" type="text" inputMode="decimal" autoComplete="off" maxLength={9} value={currentMonthlyCost} onChange={(event) => setCurrentMonthlyCost(event.target.value)} placeholder={pt ? 'Ex.: 39,90' : 'e.g. 39.90'} className="min-h-12 w-full bg-transparent px-3 text-lg font-semibold text-white outline-none placeholder:text-zinc-400" />
             <span className="text-xs text-zinc-400">{pt ? '/ mês' : '/ month'}</span>
           </div>
           <div className="mt-5 flex items-center justify-between border-t border-white/8 pt-4 text-sm">
