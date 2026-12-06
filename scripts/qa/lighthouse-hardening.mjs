@@ -90,5 +90,23 @@ assert.match(layout, /getTranslationCatalog\(\)/,
   'The translation catalogue must be assembled in the server layout.');
 assert.match(layout, /initialTranslations=\{initialTranslations\}/,
   'The server-rendered locale catalogue must be passed to the language provider.');
+assert.match(layout, /preload: false[\s\S]*preload: false/,
+  'Non-critical monospace font families must not be preloaded for the first paint.');
+assert.doesNotMatch(readFileSync(join(process.cwd(), 'components/client-shell.tsx'), 'utf8'), /from ['"]@\/lib\/supabase\/client['"]/,
+  'The global shell must not statically import Supabase.');
+assert.doesNotMatch(readFileSync(join(process.cwd(), 'components/client-shell.tsx'), 'utf8'), /from ['"]@\/lib\/observability\/posthog['"]/,
+  'The global shell must not statically import PostHog.');
+assert.doesNotMatch(readFileSync(join(process.cwd(), 'components/site-navbar.tsx'), 'utf8'), /from ['"]@\/lib\/supabase\/client['"]/,
+  'The public navigation must not statically import Supabase.');
+assert.doesNotMatch(readFileSync(join(process.cwd(), 'components/hero/localized-pricing-section.tsx'), 'utf8'), /from ['"]@\/lib\/supabase\/client['"]/,
+  'The public pricing section must not statically import Supabase.');
+assert.match(readFileSync(join(process.cwd(), 'components/client-shell.tsx'), 'utf8'), /dynamic\([\s\S]*providers\/query-provider/,
+  'React Query provider must be loaded as a route-dependent chunk.');
+assert.match(readFileSync(join(process.cwd(), 'components/site-navbar.tsx'), 'utf8'), /await import\(['"]@\/lib\/supabase\/client['"]\)/,
+  'The navigation must load Supabase dynamically only after detecting an auth cookie.');
+assert.match(readFileSync(join(process.cwd(), 'components/hero/localized-pricing-section.tsx'), 'utf8'), /hasSupabaseBrowserSession\(\)[\s\S]*await import\(['"]@\/lib\/supabase\/client['"]\)/,
+  'Pricing must skip Supabase entirely for anonymous visitors.');
+assert.match(readFileSync(join(process.cwd(), 'lib/supabase/has-browser-session.ts'), 'utf8'), /sb-\$\{projectRef\}-auth-token/,
+  'The session detector must use the active Supabase project cookie prefix.');
 
 console.log('[LIGHTHOUSE_HARDENING_QA] server rendering, deferred observability, SVG, contrast and CSP contracts passed');
