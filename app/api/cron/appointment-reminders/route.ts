@@ -148,7 +148,7 @@ async function GET__unobserved(request: Request) {
         ] = await Promise.all([
           admin
             .from('barbershops')
-            .select('name,address,phone,default_language,auto_reminders')
+            .select('name,address,phone,default_language,auto_reminders,auto_reminders_two_hours')
             .eq('id', event.barbershop_id)
             .maybeSingle(),
           admin.rpc('get_effective_billing_plan_for_barbershop', {
@@ -167,6 +167,7 @@ async function GET__unobserved(request: Request) {
         if (clientError) throw clientError;
         if (
           shop?.auto_reminders !== true ||
+          (reminderType === '2h' && shop.auto_reminders_two_hours !== true) ||
           !['pro', 'enterprise'].includes(String(plan ?? '').toLowerCase())
         ) {
           await complete();
