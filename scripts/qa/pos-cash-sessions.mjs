@@ -111,6 +111,7 @@ assert.match(page, /Expected cash in drawer|Numerário esperado na gaveta/);
 assert.match(page, /cashSession\.expected_cash/);
 assert.match(page, /recordCashMovement/);
 assert.match(page, /reversalReason/);
+assert.match(page, /Nota de fecho \(obrigatória se houver diferença\)/);
 assert.match(page, /Motivo obrigatório para reembolso\/anulação/);
 assert.match(page, /cashSessionId: cashSession\.id/);
 assert.match(page, /visibleTransactions/);
