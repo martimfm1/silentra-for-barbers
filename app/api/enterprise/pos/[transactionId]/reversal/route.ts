@@ -44,7 +44,7 @@ async function POST__unobserved(request: Request, context: RouteContext) {
 
     const bodyResult = await readJsonObject(request, {
       maxBytes: 8 * 1024,
-      allowedKeys: ['mode', 'cashSessionId', 'idempotencyKey'],
+      allowedKeys: ['mode', 'cashSessionId', 'idempotencyKey', 'reason'],
     });
     if (!bodyResult.ok) return bodyResult.response;
     if (
@@ -70,9 +70,13 @@ async function POST__unobserved(request: Request, context: RouteContext) {
       UUID_PATTERN.test(bodyResult.value.idempotencyKey)
         ? bodyResult.value.idempotencyKey
         : null;
-    if (!cashSessionId || !idempotencyKey) {
+    const reason =
+      typeof bodyResult.value.reason === 'string'
+        ? bodyResult.value.reason.trim()
+        : '';
+    if (!cashSessionId || !idempotencyKey || reason.length < 3 || reason.length > 300) {
       return NextResponse.json(
-        { error: 'An open cash session and idempotency key are required' },
+        { error: 'An open cash session, idempotency key and reason are required' },
         { status: 400 },
       );
     }
@@ -105,6 +109,7 @@ async function POST__unobserved(request: Request, context: RouteContext) {
       p_mode: mode,
       p_cash_session_id: cashSessionId,
       p_idempotency_key: idempotencyKey,
+      p_reason: reason,
     });
 
     if (error || !data) {
