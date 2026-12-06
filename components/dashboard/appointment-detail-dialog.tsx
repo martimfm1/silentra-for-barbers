@@ -119,7 +119,20 @@ function activityNotificationDetail(
         ? ` (${sentCount} accepted, ${failedCount} failed)`
         : ` (${sentCount} aceites, ${failedCount} falharam)`
       : '';
-    return `${heading} · ${channel}: ${result}${countDetail}`;
+    const provider = event.metadata.notificationProvider === 'brevo'
+      ? 'Brevo'
+      : event.metadata.notificationProvider === 'web_push'
+        ? 'Web Push'
+        : null;
+    const providerDetail = provider ? ` (${provider})` : '';
+    const errorCode = typeof event.metadata.notificationErrorCode === 'string' &&
+      /^[A-Z0-9_]{1,80}$/.test(event.metadata.notificationErrorCode)
+      ? event.metadata.notificationErrorCode
+      : null;
+    const errorDetail = errorCode
+      ? isEnglish ? ` · Code: ${errorCode}` : ` · Código: ${errorCode}`
+      : '';
+    return `${heading} · ${channel}${providerDetail}: ${result}${countDetail}${errorDetail}`;
   }
   if (event.metadata.barberNotificationRetryInProgress === true) {
     return isEnglish ? 'Retrying the barbershop push notification' : 'A repetir a notificação push da barbearia';
