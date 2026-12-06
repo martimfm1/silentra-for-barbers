@@ -126,6 +126,10 @@ export default function POSPage() {
   const [openingFloat, setOpeningFloat] = useState('0');
   const [countedCash, setCountedCash] = useState('');
   const [closingNote, setClosingNote] = useState('');
+  const [cashMovementType, setCashMovementType] = useState<'cash_in' | 'cash_out'>('cash_in');
+  const [cashMovementAmount, setCashMovementAmount] = useState('');
+  const [cashMovementReason, setCashMovementReason] = useState('');
+  const [recordingCashMovement, setRecordingCashMovement] = useState(false);
   const checkoutIdempotencyRef = useRef<string | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -269,6 +273,60 @@ export default function POSPage() {
       await loadCashSession();
     } finally {
       setCashActionLoading(false);
+    }
+  }
+
+  async function recordCashMovement() {
+    if (!cashSession || recordingCashMovement) return;
+    const amount = Number(cashMovementAmount);
+    const reason = cashMovementReason.trim();
+    if (
+      cashMovementAmount.trim() === '' ||
+      !Number.isFinite(amount) ||
+      amount <= 0 ||
+      reason.length < 1 ||
+      reason.length > 300
+    ) {
+      toast.error(
+        locale === 'pt'
+          ? 'Indica um valor positivo e o motivo do movimento.'
+          : 'Enter a positive amount and a reason.',
+      );
+      return;
+    }
+
+    setRecordingCashMovement(true);
+    try {
+      const response = await fetch('/api/enterprise/pos/cash-sessions', {
+        method: 'POST',
+        headers: {
+          ...(await authHeaders(t)),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          action: 'movement',
+          cashSessionId: cashSession.id,
+          movementType: cashMovementType,
+          amount,
+          reason,
+          idempotencyKey: crypto.randomUUID(),
+        }),
+      });
+      const json = await response.json();
+      if (!response.ok)
+        throw new Error(json.error ?? 'Não foi possível registar o movimento.');
+      setCashMovementAmount('');
+      setCashMovementReason('');
+      toast.success(
+        locale === 'pt' ? 'Movimento registado.' : 'Cash movement recorded.',
+      );
+      await loadCashSession();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : 'Erro ao registar movimento.',
+      );
+    } finally {
+      setRecordingCashMovement(false);
     }
   }
 
@@ -761,6 +819,101 @@ export default function POSPage() {
                     {cashMovements.length}{' '}
                     {locale === 'pt' ? 'movimentos recentes' : 'recent movements'}
                   </p>
+                  <div className="grid gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3 sm:grid-cols-[140px_130px_1fr_auto] sm:items-end">
+                    <div>
+                      <label htmlFor="pos-cash-movement-type" className="text-xs text-muted-foreground">
+                        {locale === 'pt' ? 'Movimento' : 'Movement'}
+                      </label>
+                      <select
+                        id="pos-cash-movement-type"
+                        className="mt-1 h-10 w-full rounded-md border border-white/10 bg-background px-3 text-sm"
+                        value={cashMovementType}
+                        onChange={(event) =>
+                          setCashMovementType(event.target.value as 'cash_in' | 'cash_out')
+                        }
+                      >
+                        <option value="cash_in">
+                          {locale === 'pt' ? 'Entrada' : 'Cash in'}
+                        </option>
+                        <option value="cash_out">
+                          {locale === 'pt' ? 'Saída' : 'Cash out'}
+                        </option>
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="pos-cash-movement-amount" className="text-xs text-muted-foreground">
+                        {locale === 'pt' ? 'Valor (€)' : 'Amount (€)'}
+                      </label>
+                      <Input
+                        id="pos-cash-movement-amount"
+                        className="mt-1"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={cashMovementAmount}
+                        onChange={(event) => setCashMovementAmount(event.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="pos-cash-movement-reason" className="text-xs text-muted-foreground">
+                        {locale === 'pt' ? 'Motivo obrigatório' : 'Reason required'}
+                      </label>
+                      <Input
+                        id="pos-cash-movement-reason"
+                        className="mt-1"
+                        maxLength={300}
+                        value={cashMovementReason}
+                        onChange={(event) => setCashMovementReason(event.target.value)}
+                        placeholder={locale === 'pt' ? 'Ex.: reforço de trocos…' : 'e.g. change float top-up…'}
+                      />
+                    </div>
+                    <Button
+                      variant="outline"
+                      onClick={() => void recordCashMovement()}
+                      disabled={recordingCashMovement || cashMovementAmount.trim() === '' || !cashMovementReason.trim()}
+                    >
+                      {recordingCashMovement
+                        ? (locale === 'pt' ? 'A registar…' : 'Recording…')
+                        : (locale === 'pt' ? 'Registar' : 'Record')}
+                    </Button>
+                  </div>
+                  {cashMovements.length > 0 ? (
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                        {locale === 'pt' ? 'Movimentos recentes' : 'Recent movements'}
+                      </p>
+                      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                        {cashMovements.slice(0, 6).map((movement) => (
+                          <div
+                            key={movement.id}
+                            className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-white/10 px-3 py-2 text-sm"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate font-medium">
+                                {movement.movement_type === 'opening_float'
+                                  ? (locale === 'pt' ? 'Fundo inicial' : 'Opening float')
+                                  : movement.movement_type === 'cash_sale'
+                                    ? (locale === 'pt' ? 'Venda em numerário' : 'Cash sale')
+                                    : movement.movement_type === 'cash_in'
+                                      ? (locale === 'pt' ? 'Entrada' : 'Cash in')
+                                      : movement.movement_type === 'cash_out'
+                                        ? (locale === 'pt' ? 'Saída' : 'Cash out')
+                                        : (locale === 'pt' ? 'Reembolso' : 'Refund')}
+                              </p>
+                              <p className="truncate text-xs text-muted-foreground">
+                                {movement.reason || new Date(movement.created_at).toLocaleTimeString(
+                                  locale === 'pt' ? 'pt-PT' : 'en-IE',
+                                )}
+                              </p>
+                            </div>
+                            <span className="shrink-0 font-semibold tabular-nums">
+                              {money(Number(movement.amount), locale)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
                   <div className="grid gap-2 sm:grid-cols-[150px_1fr]">
                     <div>
                       <label htmlFor="pos-counted-cash" className="text-xs text-muted-foreground">
