@@ -21,6 +21,7 @@ type BarbershopSearchParams = {
   date?: string;
   time?: string;
   professional?: string;
+  location?: string;
   rebook?: string;
 };
 
@@ -282,7 +283,7 @@ export default async function BarbershopPage({
     params,
     searchParams ?? Promise.resolve({} as BarbershopSearchParams),
   ]);
-  const bookingMode = query.booking === '1';
+  const bookingMode = query.booking === '1' || Boolean(query.location);
   const bookingOffer =
     query.service &&
     UUID_PATTERN.test(query.service) &&
@@ -364,6 +365,30 @@ export default async function BarbershopPage({
   }
 
   const initialData = await getInitialPublicDetails(profile);
+  let preselectedLocationId: string | null = null;
+  if (query.location) {
+    if (!/^[a-z0-9-]{1,120}$/.test(query.location)) notFound();
+    const database = createAdminClient();
+    const { data: location, error: locationError } = await database
+      .from('locations')
+      .select('id')
+      .eq('parent_barbershop_id', profile.barbershop_id)
+      .eq('slug', query.location)
+      .eq('active', true)
+      .eq('booking_enabled', true)
+      .maybeSingle();
+    if (locationError) {
+      console.error('[PUBLIC_BARBERSHOP]', {
+        event: 'public_location_lookup_failed',
+        slug: profile.slug,
+        code: locationError.code ?? 'UNKNOWN',
+      });
+      notFound();
+    }
+    if (!location) notFound();
+    preselectedLocationId = location.id;
+  }
+
   if (
     profile.plan === 'enterprise' &&
     !initialData.landing_page_url &&
@@ -417,6 +442,7 @@ export default async function BarbershopPage({
           requireBirthDate={initialData.require_birth_date !== false}
           cancellationWindowHours={initialData.time_limit_cancellation_hours ?? 24}
           minimumBookingNoticeMinutes={initialData.minimum_booking_notice_minutes ?? 0}
+          preselectedLocationId={preselectedLocationId}
         />
       </>
     );
