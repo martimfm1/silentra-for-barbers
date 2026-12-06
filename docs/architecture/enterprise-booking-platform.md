@@ -1430,3 +1430,37 @@ Migration `20261123102000_restore_service_role_public_schema_privileges.sql` gra
 This is still a finding, not a production remediation. No grants, default privileges, RLS policies or table rows were changed during the audit.
 
 Reference: [PostgreSQL documentation — Row Security Policies](https://www.postgresql.org/docs/current/ddl-rowsecurity.html) states that normal row operations are policy-gated but `TRUNCATE` and `REFERENCES` are not subject to row security.
+
+
+### Public-schema privilege exposure scope (95-table scan, 2026-12-06)
+
+The ACL follow-up was expanded from the four POS/inventory tables to every base/partitioned table in the live `public` schema. This remains a read-only check.
+
+| Metric | Live result |
+|---|---:|
+| Public base/partitioned tables | 95 |
+| Tables where `anon` has `TRUNCATE` | 32 |
+| Tables where `authenticated` has `TRUNCATE` | 34 |
+| Tables where `anon` has at least one INSERT/UPDATE/DELETE grant | 31 |
+| Tables where `authenticated` has at least one INSERT/UPDATE/DELETE grant | 35 |
+| Tables with RLS enabled | 95 |
+| Tables with FORCE RLS | 0 |
+
+The high-risk table-name scan confirms that this extends beyond POS to business-critical records, including (non-exhaustive): `appointments`, `commissions`, `locations`, `location_members`, `professionals`, `services`, `shops`, `users`, `marketplace_orders`, `marketplace_order_items`, `marketplace_order_events`, `inventory_products`, `inventory_movements`, `pos_transactions`, `pos_transaction_items`, `customer_segments`, `customer_tags`, `customer_tag_assignments`, `customers`, `automation_rules`, `automation_runs`, `marketing_campaigns` and `subscription_requests`.
+
+These counts describe PostgreSQL table-level grants, not proof that all REST operations are currently exploitable. The policies on individual tables differ; the POS/inventory sample has tenant SELECT policies only and no write policies, giving default-deny for normal INSERT/UPDATE/DELETE under RLS. RLS is nevertheless not a control for `TRUNCATE` or `REFERENCES`, and none of the scanned tables is FORCE RLS. Do not equate "RLS enabled" with "all operations are row protected".
+
+The live default ACLs show why the broad grants recur: both `postgres` and `supabase_admin` default table privileges in `public` include all table privileges for client roles. The existing internal-table revocation migration hardens a selected list (audit logs, queues, platform settings, rate limits and verification tokens), but does not comprehensively cover the business-critical tables above. The later service-role restoration migration adds service-role grants without removing the client-role default ACL entries.
+
+#### Required security remediation strategy
+
+This finding now belongs to the cross-platform database-security workstream, not only the POS redesign.
+
+1. Produce an authoritative table classification: public-read catalog, authenticated tenant-read, server-only internal/ledger, or intentionally client-write with scoped RLS.
+2. Build an explicit privilege matrix by table and role. Revoke broad client-role DML/TRUNCATE/REFERENCES/TRIGGER grants by default; re-grant only explicitly required SELECT/column-level privileges for public or browser paths.
+3. Correct default privileges for all roles that create objects in `public` (confirmed `postgres` and `supabase_admin`) so new tables do not inherit client-role DML/TRUNCATE. Keep `service_role` access; validate ownership/membership and migration execution context before altering defaults for `supabase_admin`.
+4. Add QA that inspects `pg_default_acl`, `relacl`, `has_table_privilege`, RLS policies and API behavior. Include negative checks that anon/authenticated cannot TRUNCATE internal or business-critical tables.
+5. Preserve deliberate anonymous SELECT for public booking/profile catalogs and deliberate authenticated writes where needed. Never apply a blanket revoke without first mapping the current web and mobile browser-client call sites.
+6. Roll out in a dedicated security migration after staging validation and a complete dependency map; this audit has not executed any revoke or default-privilege change.
+
+PostgreSQL documents that row policies apply to normal row reads/writes, but operations applying to the entire table such as `TRUNCATE` and `REFERENCES` are not subject to RLS: [Row Security Policies](https://www.postgresql.org/docs/current/ddl-rowsecurity.html). This explains why the present grants matter despite all 95 tables reporting RLS enabled.
