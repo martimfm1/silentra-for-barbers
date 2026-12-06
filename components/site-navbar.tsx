@@ -404,7 +404,7 @@ export function SiteNavbar() {
           <div className="flex min-w-0 flex-1 items-center gap-2 px-1 sm:gap-3 sm:px-2">
             <Link
               href="/"
-              aria-label="Silentra"
+              aria-label="Silentra for Barbers — início"
               onClick={() => setOpen(false)}
               className="group flex min-h-11 min-w-0 shrink-0 items-center gap-2.5 rounded-xl px-2 text-zinc-100 transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25 sm:gap-3 sm:px-3"
             >
