@@ -112,41 +112,29 @@ export default function POSPage() {
   async function loadData() {
     setLoading(true);
     try {
-      const supabase = createClient();
-      const [
-        { data: productRows, error: productsError },
-        { data: serviceRows, error: servicesError },
-        { data: clientRows, error: clientsError },
-      ] = await Promise.all([
-        supabase
-          .from('inventory_products')
-          .select('id,name,sku,unit_price,stock_quantity,active')
-          .eq('active', true)
-          .order('name'),
-        supabase
-          .from('services')
-          .select('id,name,price,duration')
-          .eq('is_active', true)
-          .order('name'),
-        supabase
-          .from('users')
-          .select('id,name_complete,email,num_phone')
-          .order('name_complete')
-          .limit(500),
+      const headers = await authHeaders(t);
+      const [catalogResponse, response] = await Promise.all([
+        fetch('/api/enterprise/pos/catalog', {
+          headers,
+          cache: 'no-store',
+        }),
+        fetch('/api/enterprise/pos', {
+          headers,
+          cache: 'no-store',
+        }),
       ]);
-      if (productsError || servicesError || clientsError)
-        throw new Error(t('posPage.loadCatalogError'));
-      setProducts(productRows ?? []);
-      setServices(serviceRows ?? []);
-      setClients(clientRows ?? []);
-
-      const response = await fetch('/api/enterprise/pos', {
-        headers: await authHeaders(t),
-        cache: 'no-store',
-      });
-      const json = await response.json();
+      const [catalogJson, json] = await Promise.all([
+        catalogResponse.json(),
+        response.json(),
+      ]);
+      if (!catalogResponse.ok)
+        throw new Error(catalogJson.error ?? t('posPage.loadCatalogError'));
       if (!response.ok)
         throw new Error(json.error ?? t('posPage.loadHistoryError'));
+
+      setProducts(catalogJson.products ?? []);
+      setServices(catalogJson.services ?? []);
+      setClients(catalogJson.clients ?? []);
       setTransactions(json.transactions ?? []);
     } catch (error) {
       toast.error(
