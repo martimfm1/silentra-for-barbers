@@ -949,7 +949,7 @@ export function AgendaCalendarView({
                       type="button"
                       onClick={() => onAppointmentClick?.(appointment)}
                       disabled={!onAppointmentClick}
-                      aria-label={`${format(new Date(appointment.date_hour), 'HH:mm')} · ${appointmentName(appointment, t)} · ${appointment.services?.name ?? t('agendaCalendar.service')}`}
+                      aria-label={`${formatLisbonAppointmentTime(appointment.date_hour)} · ${appointmentName(appointment, t)} · ${appointment.services?.name ?? t('agendaCalendar.service')}`}
                       className="block w-full rounded-xl border border-white/10 bg-white/[0.025] p-3 text-left transition hover:border-emerald-300/25 hover:bg-white/[0.045] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60 disabled:cursor-default"
                     >
                       <div className="flex items-center gap-2">
@@ -965,7 +965,7 @@ export function AgendaCalendarView({
                           aria-hidden="true"
                         />
                         <span className="text-xs font-semibold tabular-nums text-zinc-200">
-                          {format(new Date(appointment.date_hour), 'HH:mm')}
+                          {formatLisbonAppointmentTime(appointment.date_hour)}
                         </span>
                         <span className="min-w-0 truncate text-[10px] text-zinc-600">
                           {appointment.services?.name ??
