@@ -91,19 +91,25 @@ assert.doesNotMatch(
   'Public shop images should use the Next Image optimizer.',
 );
 assert.ok(!homepage.startsWith("'use client';"), 'The public homepage content should remain a Server Component.');
-assert.match(
-  layout,
-  /JetBrains_Mono\\([\\s\\S]*?preload: false/,
-  'Non-critical heading mono font should not be preloaded.',
+const headingMonoConfig = layout.slice(
+  layout.indexOf('const jetbrainsMonoHeading'),
+  layout.indexOf('const sourceSans3'),
 );
-assert.match(
-  layout,
-  /Geist_Mono\\([\\s\\S]*?preload: false/,
-  'Non-critical UI mono font should not be preloaded.',
+const uiMonoConfig = layout.slice(
+  layout.indexOf('const geistMono'),
+  layout.indexOf('export const metadata'),
 );
-assert.match(
-  nextConfig,
-  /source: '\/',[\\s\\S]*?X-Frame-Options', value: 'SAMEORIGIN'/,
+const homepageHeaderStart = nextConfig.indexOf("source: '/'");
+const homepageHeaderBlock =
+  homepageHeaderStart >= 0
+    ? nextConfig.slice(homepageHeaderStart, homepageHeaderStart + 300)
+    : '';
+
+assert.ok(headingMonoConfig.includes('preload: false'), 'Non-critical heading mono font should not be preloaded.');
+assert.ok(uiMonoConfig.includes('preload: false'), 'Non-critical UI mono font should not be preloaded.');
+assert.ok(
+  homepageHeaderBlock.includes('X-Frame-Options') &&
+    homepageHeaderBlock.includes('SAMEORIGIN'),
   'The marketing homepage should be protected from cross-origin framing.',
 );
 
