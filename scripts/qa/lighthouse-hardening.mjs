@@ -16,6 +16,10 @@ const [
   layout,
   calculator,
   navbar,
+  languageSwitcher,
+  clientShell,
+  pricingSection,
+  sessionDetector,
   styles,
 ] = await Promise.all([
   read('app/page.tsx'),
@@ -29,6 +33,10 @@ const [
   read('app/layout.tsx'),
   read('components/marketing/savings-calculator.tsx'),
   read('components/site-navbar.tsx'),
+  read('components/LanguageSwitcher.tsx'),
+  read('components/client-shell.tsx'),
+  read('components/hero/localized-pricing-section.tsx'),
+  read('lib/supabase/has-browser-session.ts'),
   read('app/globals.css'),
 ]);
 
@@ -92,21 +100,33 @@ assert.match(layout, /initialTranslations=\{initialTranslations\}/,
   'The server-rendered locale catalogue must be passed to the language provider.');
 assert.match(layout, /preload: false[\s\S]*preload: false/,
   'Non-critical monospace font families must not be preloaded for the first paint.');
-assert.doesNotMatch(readFileSync(join(process.cwd(), 'components/client-shell.tsx'), 'utf8'), /from ['"]@\/lib\/supabase\/client['"]/,
+assert.doesNotMatch(clientShell, /from ['"]@\/lib\/supabase\/client['"]/,
   'The global shell must not statically import Supabase.');
-assert.doesNotMatch(readFileSync(join(process.cwd(), 'components/client-shell.tsx'), 'utf8'), /from ['"]@\/lib\/observability\/posthog['"]/,
+assert.doesNotMatch(clientShell, /from ['"]@\/lib\/observability\/posthog['"]/,
   'The global shell must not statically import PostHog.');
-assert.doesNotMatch(readFileSync(join(process.cwd(), 'components/site-navbar.tsx'), 'utf8'), /from ['"]@\/lib\/supabase\/client['"]/,
+assert.doesNotMatch(navbar, /from ['"]@\/lib\/supabase\/client['"]/,
   'The public navigation must not statically import Supabase.');
-assert.doesNotMatch(readFileSync(join(process.cwd(), 'components/hero/localized-pricing-section.tsx'), 'utf8'), /from ['"]@\/lib\/supabase\/client['"]/,
+assert.doesNotMatch(pricingSection, /from ['"]@\/lib\/supabase\/client['"]/,
   'The public pricing section must not statically import Supabase.');
-assert.match(readFileSync(join(process.cwd(), 'components/client-shell.tsx'), 'utf8'), /dynamic\([\s\S]*providers\/query-provider/,
+assert.match(clientShell, /dynamic\([\s\S]*providers\/query-provider/,
   'React Query provider must be loaded as a route-dependent chunk.');
-assert.match(readFileSync(join(process.cwd(), 'components/site-navbar.tsx'), 'utf8'), /await import\(['"]@\/lib\/supabase\/client['"]\)/,
+assert.match(navbar, /await import\(['"]@\/lib\/supabase\/client['"]\)/,
   'The navigation must load Supabase dynamically only after detecting an auth cookie.');
-assert.match(readFileSync(join(process.cwd(), 'components/hero/localized-pricing-section.tsx'), 'utf8'), /hasSupabaseBrowserSession\(\)[\s\S]*await import\(['"]@\/lib\/supabase\/client['"]\)/,
+assert.match(pricingSection, /hasSupabaseBrowserSession\(\)[\s\S]*await import\(['"]@\/lib\/supabase\/client['"]\)/,
   'Pricing must skip Supabase entirely for anonymous visitors.');
-assert.match(readFileSync(join(process.cwd(), 'lib/supabase/has-browser-session.ts'), 'utf8'), /sb-\$\{projectRef\}-auth-token/,
+assert.match(sessionDetector, /sb-\$\{projectRef\}-auth-token/,
   'The session detector must use the active Supabase project cookie prefix.');
+assert.doesNotMatch(navbar, /from ['"]motion\/react['"]/,
+  'The public navigation must not import the animation runtime.');
+assert.doesNotMatch(languageSwitcher, /from ['"]motion\/react['"]/,
+  'The language selector must not import the animation runtime.');
+assert.match(navbar, /navbar-enter/,
+  'The public navigation must retain its CSS entrance transition.');
+assert.match(languageSwitcher, /language-switcher-menu-enter/,
+  'The language dropdown must retain its CSS transition.');
+assert.match(styles, /navbar-overlay-enter/,
+  'The mobile navigation overlay must use CSS-only animation.');
+assert.match(styles, /prefers-reduced-motion: reduce/,
+  'CSS-only animations must respect reduced-motion preferences.');
 
 console.log('[LIGHTHOUSE_HARDENING_QA] server rendering, deferred observability, SVG, contrast and CSP contracts passed');
