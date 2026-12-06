@@ -580,7 +580,7 @@ returns public.pos_transactions
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   v_transaction public.pos_transactions;
   v_session public.pos_cash_sessions;
@@ -703,7 +703,7 @@ begin
 
   return v_transaction;
 end;
-$;
+$$;
 
 -- Cash movement rows are append-only. Corrections must be represented by a
 -- compensating movement rather than mutating the historical record.
