@@ -10,6 +10,7 @@ import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getClientIp } from '@/lib/security/public-rate-limit';
 import { normalizeText, UUID_PATTERN } from '@/lib/validation';
+import { findPublicBookingCustomer } from '@/lib/bookings/public-customer-profile';
 import { readJsonObject } from '@/lib/security/request-validation';
 
 export const runtime = 'nodejs';
@@ -137,14 +138,14 @@ async function POST__unobserved(request: Request) {
   try {
     const payloadResult = await readJsonObject(request, {
       maxBytes: 4 * 1024,
-      allowedKeys: ['action', 'shopId', 'lookupBy', 'value', 'lookupToken'],
+      allowedKeys: ['action', 'shopId', 'lookupBy', 'value', 'lookupToken', 'serviceId', 'email', 'phone'],
     });
     if (!payloadResult.ok) return payloadResult.response;
     const payload = payloadResult.value;
 
     const action = payload.action === 'confirm' ? 'confirm' : payload.action;
     const shopId = typeof payload.shopId === 'string' ? payload.shopId : '';
-    if (!UUID_PATTERN.test(shopId) || !['lookup', 'confirm'].includes(String(action))) {
+    if (!UUID_PATTERN.test(shopId) || !['lookup', 'confirm', 'prepayment-preview'].includes(String(action))) {
       return NextResponse.json(
         { success: false, error: 'Pedido de pesquisa inválido.' },
         { status: 400 },
@@ -176,6 +177,100 @@ async function POST__unobserved(request: Request) {
       return NextResponse.json(
         { success: false, error: 'Barbearia indisponível.' },
         { status: 404 },
+      );
+    }
+
+    if (action === 'prepayment-preview') {
+      const serviceId = typeof payload.serviceId === 'string' ? payload.serviceId : '';
+      const email = normalizeText(payload.email, 254)?.toLowerCase() ?? '';
+      const phone = normalizeText(payload.phone, 30) ?? '';
+      if (
+        !UUID_PATTERN.test(serviceId) ||
+        !EMAIL_PATTERN.test(email) ||
+        phone.replace(/\D/g, '').length < 7
+      ) {
+        return NextResponse.json(
+          { success: false, error: 'Indica um email, telemóvel e serviço válidos.' },
+          { status: 400 },
+        );
+      }
+
+      const { data: service, error: serviceError } = await admin
+        .from('services')
+        .select('id,price,prepayment_enabled,prepayment_scope,prepayment_amount_type,prepayment_amount')
+        .eq('id', serviceId)
+        .eq('barbershop_id', shop.barbershop_id)
+        .eq('is_active', true)
+        .maybeSingle();
+      if (serviceError || !service) {
+        return NextResponse.json(
+          { success: false, error: 'Serviço indisponível.' },
+          { status: 404 },
+        );
+      }
+
+      const matchedCustomer = await findPublicBookingCustomer({
+        barbershopId: shop.barbershop_id,
+        email,
+        phone,
+      });
+      let hasCompletedVisit = false;
+      if (matchedCustomer?.id) {
+        const { data: previousVisit, error: previousVisitError } = await admin
+          .from('appointments')
+          .select('id')
+          .eq('barbershop_id', shop.barbershop_id)
+          .eq('client_id', matchedCustomer.id)
+          .eq('status', 'completed')
+          .limit(1)
+          .maybeSingle();
+        if (previousVisitError) throw previousVisitError;
+        hasCompletedVisit = Boolean(previousVisit);
+      }
+
+      const scope = service.prepayment_scope ?? 'all';
+      const required =
+        service.prepayment_enabled === true &&
+        (
+          scope === 'all' ||
+          (scope === 'new_clients' && !hasCompletedVisit) ||
+          (scope === 'returning_clients' && hasCompletedVisit)
+        );
+      const priceCents = Math.round(Number(service.price ?? 0) * 100);
+      let amountCents = priceCents;
+      if (required) {
+        const configuredAmount = Number(service.prepayment_amount ?? 0);
+        switch (service.prepayment_amount_type ?? 'full') {
+          case 'full':
+            amountCents = priceCents;
+            break;
+          case 'percentage':
+            amountCents = Math.round(priceCents * configuredAmount / 100);
+            break;
+          case 'fixed':
+            amountCents = Math.round(configuredAmount * 100);
+            break;
+          default:
+            return NextResponse.json(
+              { success: false, error: 'Configuração de pré-pagamento inválida.' },
+              { status: 409 },
+            );
+        }
+      }
+      if (required && (priceCents <= 0 || amountCents <= 0 || amountCents > priceCents)) {
+        return NextResponse.json(
+          { success: false, error: 'O pré-pagamento deste serviço não tem um valor válido.' },
+          { status: 409 },
+        );
+      }
+
+      return NextResponse.json(
+        {
+          success: true,
+          required,
+          amount: Number((amountCents / 100).toFixed(2)),
+        },
+        { headers: { 'Cache-Control': 'no-store' } },
       );
     }
 

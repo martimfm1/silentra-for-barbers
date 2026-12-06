@@ -17,6 +17,10 @@ export interface UpdateServicePayload {
   duration?: number;
   buffer_minutes?: number;
   is_active?: boolean;
+  prepayment_enabled?: boolean;
+  prepayment_scope?: 'all' | 'new_clients' | 'returning_clients';
+  prepayment_amount_type?: 'full' | 'percentage' | 'fixed';
+  prepayment_amount?: number;
 }
 
 export const servicesService = {

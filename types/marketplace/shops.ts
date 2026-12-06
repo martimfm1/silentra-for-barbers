@@ -81,4 +81,8 @@ export interface MarketplaceService {
   price: number;
   durationMinutes: number;
   bufferMinutes?: number;
+  prepaymentEnabled?: boolean;
+  prepaymentScope?: 'all' | 'new_clients' | 'returning_clients';
+  prepaymentAmountType?: 'full' | 'percentage' | 'fixed';
+  prepaymentAmount?: number;
 }

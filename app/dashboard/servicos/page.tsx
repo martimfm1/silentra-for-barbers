@@ -298,6 +298,106 @@ function EditServiceDialog({
             </p>
           </div>
 
+          <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.035] p-3">
+            <label className="flex items-start gap-3 text-sm text-zinc-200">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-4 accent-emerald-400"
+                disabled={loadingService}
+                checked={editingService.prepayment_enabled === true}
+                onChange={(e) =>
+                  setEditingService({
+                    ...editingService,
+                    prepayment_enabled: e.target.checked,
+                    prepayment_scope: editingService.prepayment_scope ?? 'all',
+                    prepayment_amount_type: editingService.prepayment_amount_type ?? 'full',
+                    prepayment_amount: editingService.prepayment_amount ?? 0,
+                  })
+                }
+              />
+              <span>
+                <span className="block font-medium">
+                  {locale === 'pt' ? 'Exigir pré-pagamento neste serviço' : 'Require prepayment for this service'}
+                </span>
+                <span className="mt-1 block text-xs leading-5 text-zinc-500">
+                  {locale === 'pt'
+                    ? 'O cliente terá de enviar o pagamento MB WAY antes de a marcação ser confirmada.'
+                    : 'The customer must submit the MB WAY payment before the appointment is confirmed.'}
+                </span>
+              </span>
+            </label>
+            {editingService.prepayment_enabled === true && (
+              <div className="mt-3 grid gap-3 border-t border-white/10 pt-3">
+                <label className="grid gap-1.5 text-xs font-medium text-zinc-400">
+                  {locale === 'pt' ? 'Aplicar a' : 'Apply to'}
+                  <select
+                    disabled={loadingService}
+                    className="min-h-11 rounded-lg border border-white/10 bg-zinc-900 px-3 text-sm text-zinc-100"
+                    value={editingService.prepayment_scope ?? 'all'}
+                    onChange={(e) =>
+                      setEditingService({
+                        ...editingService,
+                        prepayment_scope: e.target.value as 'all' | 'new_clients' | 'returning_clients',
+                      })
+                    }
+                  >
+                    <option value="all">{locale === 'pt' ? 'Todos os clientes' : 'All customers'}</option>
+                    <option value="new_clients">{locale === 'pt' ? 'Apenas novos clientes' : 'New customers only'}</option>
+                    <option value="returning_clients">{locale === 'pt' ? 'Apenas clientes recorrentes' : 'Returning customers only'}</option>
+                  </select>
+                </label>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="grid gap-1.5 text-xs font-medium text-zinc-400">
+                    {locale === 'pt' ? 'Valor a pagar' : 'Amount due'}
+                    <select
+                      disabled={loadingService}
+                      className="min-h-11 rounded-lg border border-white/10 bg-zinc-900 px-3 text-sm text-zinc-100"
+                      value={editingService.prepayment_amount_type ?? 'full'}
+                      onChange={(e) =>
+                        setEditingService({
+                          ...editingService,
+                          prepayment_amount_type: e.target.value as 'full' | 'percentage' | 'fixed',
+                          prepayment_amount: e.target.value === 'full' ? 0 : editingService.prepayment_amount ?? 10,
+                        })
+                      }
+                    >
+                      <option value="full">{locale === 'pt' ? 'Preço total' : 'Full price'}</option>
+                      <option value="percentage">{locale === 'pt' ? 'Percentagem' : 'Percentage'}</option>
+                      <option value="fixed">{locale === 'pt' ? 'Valor fixo (€)' : 'Fixed amount (€)'}</option>
+                    </select>
+                  </label>
+                  {editingService.prepayment_amount_type !== 'full' && (
+                    <label className="grid gap-1.5 text-xs font-medium text-zinc-400">
+                      {editingService.prepayment_amount_type === 'percentage'
+                        ? (locale === 'pt' ? 'Percentagem (%)' : 'Percentage (%)')
+                        : (locale === 'pt' ? 'Montante (€)' : 'Amount (€)')}
+                      <Input
+                        disabled={loadingService}
+                        type="number"
+                        min="0.01"
+                        max={editingService.prepayment_amount_type === 'percentage' ? 100 : Number(editingService.price)}
+                        step="0.01"
+                        className="min-h-11 bg-zinc-900/80"
+                        value={editingService.prepayment_amount ?? ''}
+                        onChange={(e) =>
+                          setEditingService({
+                            ...editingService,
+                            prepayment_amount: e.target.value === '' ? 0 : Number(e.target.value),
+                          })
+                        }
+                      />
+                    </label>
+                  )}
+                </div>
+                <p className="text-[11px] leading-5 text-zinc-500">
+                  {locale === 'pt'
+                    ? 'Clientes recorrentes são clientes com pelo menos uma marcação concluída nesta barbearia. A regra só é aplicada quando o MB WAY está ativo e disponível no plano da barbearia.'
+                    : 'Returning customers have at least one completed appointment at this barbershop. The rule only applies when MB WAY is enabled and available on the shop plan.'}
+                </p>
+              </div>
+            )}
+          </div>
+
           <DialogFooter className="mt-2">
             <Button
               aria-label={

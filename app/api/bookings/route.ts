@@ -126,7 +126,7 @@ async function POST__unobserved(request: Request) {
       customerMarketingEmailConsent,
       prepayment,
     } = payload as BookingRequestBody;
-    const isPrepayment = prepayment === true;
+    let isPrepayment = prepayment === true;
     if (
       customerMarketingEmailConsent !== undefined &&
       typeof customerMarketingEmailConsent !== 'boolean'
@@ -229,52 +229,6 @@ async function POST__unobserved(request: Request) {
       mbwayPhone: string;
       whatsappPhone: string;
     } | null = null;
-    if (isPrepayment) {
-      const { data: effectivePlan, error: planError } = await admin.rpc(
-        'get_effective_billing_plan_for_barbershop',
-        { p_barbershop_id: barbershopId },
-      );
-      const mbwayPhone = String(shopRelation?.mbway_phone ?? '').trim();
-      const whatsappPhone = String(shopRelation?.phone ?? '').trim();
-      const validPhone = (value: string) => {
-        const digits = value.replace(/\D/g, '');
-        return digits.length >= 9 && digits.length <= 15;
-      };
-      if (
-        planError ||
-        !['pro', 'enterprise'].includes(
-          String(effectivePlan ?? '').toLowerCase(),
-        )
-      )
-        return NextResponse.json(
-          {
-            success: false,
-            error:
-              'O pré-pagamento MB WAY está disponível apenas nos planos Pro e Enterprise.',
-          },
-          { status: 403 },
-        );
-      if (shopRelation?.mbway_enabled !== true || !validPhone(mbwayPhone))
-        return NextResponse.json(
-          {
-            success: false,
-            error:
-              'O pré-pagamento MB WAY não está configurado nesta barbearia.',
-          },
-          { status: 409 },
-        );
-      if (!validPhone(whatsappPhone))
-        return NextResponse.json(
-          {
-            success: false,
-            error:
-              'A barbearia ainda não configurou o número de telefone/WhatsApp.',
-          },
-          { status: 409 },
-        );
-      prepaymentSettings = { mbwayPhone, whatsappPhone };
-    }
-
     let birthDate: string | null = null;
     let existingCustomerId: string | null = null;
     try {
@@ -385,7 +339,7 @@ async function POST__unobserved(request: Request) {
     const requestedStart = timeToMinutes(bookingTime);
     const { data: selectedService, error: serviceError } = await admin
       .from('services')
-      .select('id,name,duration,buffer_minutes,price')
+      .select('id,name,duration,buffer_minutes,price,prepayment_enabled,prepayment_scope,prepayment_amount_type,prepayment_amount')
       .eq('id', service)
       .eq('barbershop_id', barbershopId)
       .eq('is_active', true)
@@ -395,6 +349,134 @@ async function POST__unobserved(request: Request) {
         { success: false, error: 'Serviço indisponível para esta barbearia.' },
         { status: 400 },
       );
+    let hasCompletedVisit = false;
+    if (existingCustomerId) {
+      const { data: previousVisit, error: previousVisitError } = await admin
+        .from('appointments')
+        .select('id')
+        .eq('barbershop_id', barbershopId)
+        .eq('client_id', existingCustomerId)
+        .eq('status', 'completed')
+        .limit(1)
+        .maybeSingle();
+      if (previousVisitError) {
+        console.error('[API_BOOKING_PREPAYMENT_HISTORY_ERROR]', previousVisitError.code ?? 'UNKNOWN');
+        return NextResponse.json(
+          { success: false, error: 'Não foi possível verificar o histórico do cliente.' },
+          { status: 503 },
+        );
+      }
+      hasCompletedVisit = Boolean(previousVisit);
+    }
+
+    const prepaymentScope = selectedService.prepayment_scope ?? 'all';
+    const serviceRequiresPrepayment =
+      selectedService.prepayment_enabled === true &&
+      (
+        prepaymentScope === 'all' ||
+        (prepaymentScope === 'new_clients' && !hasCompletedVisit) ||
+        (prepaymentScope === 'returning_clients' && hasCompletedVisit)
+      );
+    isPrepayment = isPrepayment || serviceRequiresPrepayment;
+
+    let expectedPrepaymentAmountCents: number | null = null;
+    if (isPrepayment) {
+      const servicePriceCents = Math.round(Number(selectedService.price ?? 0) * 100);
+      if (!Number.isFinite(servicePriceCents) || servicePriceCents <= 0)
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'Este serviço não tem um valor válido para pré-pagamento.',
+          },
+          { status: 409 },
+        );
+
+      const prepaymentAmountType = serviceRequiresPrepayment
+        ? selectedService.prepayment_amount_type ?? 'full'
+        : 'full';
+      const configuredPrepaymentAmount = Number(selectedService.prepayment_amount ?? 0);
+      switch (prepaymentAmountType) {
+        case 'full':
+          expectedPrepaymentAmountCents = servicePriceCents;
+          break;
+        case 'percentage':
+          expectedPrepaymentAmountCents = Math.round(
+            servicePriceCents * configuredPrepaymentAmount / 100,
+          );
+          break;
+        case 'fixed':
+          expectedPrepaymentAmountCents = Math.round(
+            configuredPrepaymentAmount * 100,
+          );
+          break;
+        default:
+          return NextResponse.json(
+            { success: false, error: 'A configuração de pré-pagamento deste serviço é inválida.' },
+            { status: 409 },
+          );
+      }
+
+      if (
+        expectedPrepaymentAmountCents <= 0 ||
+        expectedPrepaymentAmountCents > servicePriceCents ||
+        (prepaymentAmountType === 'percentage' &&
+          (!Number.isFinite(configuredPrepaymentAmount) ||
+            configuredPrepaymentAmount <= 0 ||
+            configuredPrepaymentAmount > 100)) ||
+        (prepaymentAmountType === 'fixed' &&
+          (!Number.isFinite(configuredPrepaymentAmount) ||
+            configuredPrepaymentAmount <= 0))
+      )
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'O valor de pré-pagamento deste serviço não é válido.',
+          },
+          { status: 409 },
+        );
+    }
+
+    if (isPrepayment) {
+      const { data: effectivePlan, error: planError } = await admin.rpc(
+        'get_effective_billing_plan_for_barbershop',
+        { p_barbershop_id: barbershopId },
+      );
+      const mbwayPhone = String(shopRelation?.mbway_phone ?? '').trim();
+      const whatsappPhone = String(shopRelation?.phone ?? '').trim();
+      const validPhone = (value: string) => {
+        const digits = value.replace(/\D/g, '');
+        return digits.length >= 9 && digits.length <= 15;
+      };
+      if (
+        planError ||
+        !['pro', 'enterprise'].includes(String(effectivePlan ?? '').toLowerCase())
+      )
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'O pré-pagamento MB WAY está disponível apenas nos planos Pro e Enterprise.',
+          },
+          { status: 403 },
+        );
+      if (shopRelation?.mbway_enabled !== true || !validPhone(mbwayPhone))
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'O pré-pagamento MB WAY não está configurado nesta barbearia.',
+          },
+          { status: 409 },
+        );
+      if (!validPhone(whatsappPhone))
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'A barbearia ainda não configurou o número de telefone/WhatsApp.',
+          },
+          { status: 409 },
+        );
+      prepaymentSettings = { mbwayPhone, whatsappPhone };
+    }
+
     if (
       isPrepayment &&
       (!Number.isFinite(Number(selectedService.price)) ||
@@ -548,6 +630,18 @@ async function POST__unobserved(request: Request) {
           },
           { status: 409 },
         );
+      if (
+        createError?.message === 'BOOKING_PREPAYMENT_REQUIRED' ||
+        createError?.message === 'BOOKING_PREPAYMENT_NOT_CONFIGURED' ||
+        createError?.message === 'BOOKING_PREPAYMENT_PRO_REQUIRED'
+      )
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'Este serviço exige pré-pagamento MB WAY. Verifica a configuração da barbearia e tenta novamente.',
+          },
+          { status: 409 },
+        );
       if (createError?.message === 'BOOKING_PREPAYMENT_AMOUNT_INVALID')
         return NextResponse.json(
           {
@@ -614,12 +708,18 @@ async function POST__unobserved(request: Request) {
     const paymentAmount = isPrepayment
       ? Number(appointment.payment_amount ?? 0)
       : 0;
+    const paymentAmountChanged =
+      isPrepayment &&
+      expectedPrepaymentAmountCents !== null &&
+      Math.round(paymentAmount * 100) !== expectedPrepaymentAmountCents;
     if (
       isPrepayment &&
       (appointment.status !== 'pending' ||
         appointment.payment_status !== 'awaiting_review' ||
         !paymentExpiresAt ||
         paymentAmount <= 0 ||
+        expectedPrepaymentAmountCents === null ||
+        paymentAmountChanged ||
         appointment.payment_method !== 'mbway')
     ) {
       const cancelledAt = new Date().toISOString();
@@ -630,8 +730,9 @@ async function POST__unobserved(request: Request) {
           payment_status: 'rejected',
           payment_reviewed_at: cancelledAt,
           cancelled_at: cancelledAt,
-          cancellation_reason:
-            'Metadados de pré-pagamento MB WAY não foram preparados.',
+          cancellation_reason: paymentAmountChanged
+            ? 'As condições de pré-pagamento foram alteradas durante a reserva.'
+            : 'Metadados de pré-pagamento MB WAY não foram preparados.',
           cancellation_actor: 'system',
           cancellation_actor_name: 'Sistema',
         })
@@ -652,13 +753,18 @@ async function POST__unobserved(request: Request) {
         hasPaymentAmount: paymentAmount > 0,
         paymentMethod: appointment.payment_method ?? null,
         paymentStatus: appointment.payment_status ?? null,
+        paymentAmountChanged,
+        expectedPaymentAmountCents: expectedPrepaymentAmountCents,
+        actualPaymentAmountCents: Math.round(paymentAmount * 100),
       });
       return NextResponse.json(
         {
           success: false,
-          error: 'Não foi possível preparar o pré-pagamento. Tenta novamente.',
+          error: paymentAmountChanged
+            ? 'O valor do pré-pagamento foi atualizado. Atualiza a página e confirma novamente.'
+            : 'Não foi possível preparar o pré-pagamento. Tenta novamente.',
         },
-        { status: 503 },
+        { status: paymentAmountChanged ? 409 : 503 },
       );
     }
 

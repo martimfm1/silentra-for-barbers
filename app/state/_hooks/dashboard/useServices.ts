@@ -93,6 +93,14 @@ export function useServices(
         editingService.duration ?? editingService.min_duration,
       );
       const bufferMinutes = Number(editingService.buffer_minutes ?? 0);
+      const prepaymentEnabled = editingService.prepayment_enabled === true;
+      const prepaymentType = editingService.prepayment_amount_type ?? 'full';
+      const prepaymentAmount = Number(editingService.prepayment_amount ?? 0);
+      const validPrepaymentAmount =
+        !prepaymentEnabled ||
+        (prepaymentType === 'full' && prepaymentAmount === 0) ||
+        (prepaymentType === 'percentage' && prepaymentAmount > 0 && prepaymentAmount <= 100) ||
+        (prepaymentType === 'fixed' && prepaymentAmount > 0 && prepaymentAmount <= price);
       if (
         !editingService.name.trim() ||
         editingService.price === '' ||
@@ -103,12 +111,13 @@ export function useServices(
         duration > 1440 ||
         !Number.isInteger(bufferMinutes) ||
         bufferMinutes < 0 ||
-        bufferMinutes > 120
+        bufferMinutes > 120 ||
+        !validPrepaymentAmount
       ) {
         toast.error(
           isPortuguese
-            ? 'Verifica o nome, o preço e a duração do serviço.'
-            : 'Check the service name, price and duration.',
+            ? 'Verifica os dados do serviço e o valor do pré-pagamento.'
+            : 'Check the service details and prepayment amount.',
         );
         return;
       }
@@ -120,6 +129,10 @@ export function useServices(
           price,
           duration,
           buffer_minutes: bufferMinutes,
+          prepayment_enabled: prepaymentEnabled,
+          prepayment_scope: editingService.prepayment_scope ?? 'all',
+          prepayment_amount_type: prepaymentType,
+          prepayment_amount: prepaymentType === 'full' ? 0 : prepaymentAmount,
         });
 
         if (error) throw error;
