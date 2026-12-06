@@ -5,7 +5,12 @@ import { NextRequest, NextResponse } from 'next/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-function page(message: string, token?: string, status = 200) {
+function page(
+  message: string,
+  token?: string,
+  status = 200,
+  channel: 'email' | 'sms' = 'email',
+) {
   const safeMessage = message.replace(/[&<>"']/g, (char) =>
     ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -29,12 +34,18 @@ function page(message: string, token?: string, status = 200) {
 export async function GET(request: NextRequest) {
   const token = request.nextUrl.searchParams.get('token') ?? '';
   try {
-    if (!verifyMarketingUnsubscribeToken(token)) {
+    const payload = verifyMarketingUnsubscribeToken(token);
+    if (!payload) {
       return page('Este link de cancelamento não é válido ou já foi alterado.', undefined, 400);
     }
+    const channel = 'phone' in payload ? 'sms' : 'email';
     return page(
-      'Confirma que pretendes deixar de receber campanhas e novidades por email desta barbearia.',
+      channel === 'sms'
+        ? 'Confirma que pretendes deixar de receber campanhas promocionais por SMS desta barbearia.'
+        : 'Confirma que pretendes deixar de receber campanhas e novidades por email desta barbearia.',
       token,
+      200,
+      channel,
     );
   } catch (error) {
     console.error('[MARKETING_UNSUBSCRIBE_VERIFY]', error);
@@ -50,12 +61,62 @@ export async function POST(request: NextRequest) {
     if (!payload) return page('Este link de cancelamento não é válido.', undefined, 400);
 
     const admin = createAdminClient();
+    const now = new Date().toISOString();
+    if ('phone' in payload) {
+      const { data: updated, error: updateError } = await admin
+        .from('marketing_sms_contact_preferences')
+        .update({
+          sms_unsubscribed_at: now,
+          sms_preference_updated_by: null,
+          updated_at: now,
+        })
+        .eq('barbershop_id', payload.barbershopId)
+        .eq('phone', payload.phone)
+        .select('id')
+        .maybeSingle();
+      if (updateError) throw updateError;
+
+      if (!updated) {
+        const { error: insertError } = await admin
+          .from('marketing_sms_contact_preferences')
+          .insert({
+            barbershop_id: payload.barbershopId,
+            phone: payload.phone,
+            sms_consent_at: null,
+            sms_consent_source: null,
+            sms_unsubscribed_at: now,
+            sms_preference_updated_by: null,
+            updated_at: now,
+          });
+        if (insertError && insertError.code !== '23505') throw insertError;
+        if (insertError?.code === '23505') {
+          const { error: retryError } = await admin
+            .from('marketing_sms_contact_preferences')
+            .update({
+              sms_unsubscribed_at: now,
+              sms_preference_updated_by: null,
+              updated_at: now,
+            })
+            .eq('barbershop_id', payload.barbershopId)
+            .eq('phone', payload.phone);
+          if (retryError) throw retryError;
+        }
+      }
+
+      return page(
+        'A subscrição SMS foi cancelada. Não voltarás a receber campanhas promocionais desta barbearia.',
+        undefined,
+        200,
+        'sms',
+      );
+    }
+
     const { error } = await admin
       .from('marketing_contact_preferences')
       .update({
-        email_unsubscribed_at: new Date().toISOString(),
+        email_unsubscribed_at: now,
         email_preference_updated_by: null,
-        updated_at: new Date().toISOString(),
+        updated_at: now,
       })
       .eq('barbershop_id', payload.barbershopId)
       .eq('email', payload.email);
