@@ -172,3 +172,26 @@ export async function recordAppointmentNotificationDelivery(
     },
   });
 }
+
+
+export function unknownCustomerWebPushDelivery(): CustomerWebPushDeliverySummary {
+  return {
+    status: 'unknown',
+    attemptedCount: 0,
+    sentCount: 0,
+    failedCount: 0,
+    subscriptionCount: null,
+    errorCode: 'PUSH_DELIVERY_OUTCOME_UNKNOWN',
+  };
+}
+
+export function noRecipientCustomerWebPushDelivery(): CustomerWebPushDeliverySummary {
+  return {
+    status: 'no_recipient',
+    attemptedCount: 0,
+    sentCount: 0,
+    failedCount: 0,
+    subscriptionCount: null,
+    errorCode: null,
+  };
+}
