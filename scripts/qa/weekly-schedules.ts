@@ -3,6 +3,7 @@ import { getLisbonDateTimeParts, getLisbonDayRange, toLisbonDateTimeUtc } from '
 import { readFileSync } from 'node:fs';
 import type { Appointment, Professional } from '../../types/dashboard/entities';
 import { formatLisbonAppointmentTime, getDayOccupancy, getLisbonDayKey } from '../../lib/agenda/occupancy';
+import { getAgendaCapacityDiagnostics } from '../../lib/agenda/capacity-diagnostics';
 import {
   appointmentsShareProfessionalCapacity,
   createDefaultWeeklySchedule,
@@ -12,6 +13,35 @@ import {
   validateWeeklySchedule,
   type WeeklySchedule,
 } from '../../lib/scheduling/weekly-schedule';
+
+// Read-only diagnostics must detect historical active overlaps using duration + buffer,
+// ignore cancelled/completed rows, and surface useful free windows inside actual shifts.
+const diagnosticsSchedule = createDefaultWeeklySchedule();
+diagnosticsSchedule.wednesday = {
+  day_off: false,
+  work_intervals: [{ start: '09:00', end: '17:00' }],
+  break_intervals: [{ start: '12:00', end: '13:00' }],
+};
+const diagnosticsAppointments = [
+  { id: 'diag-a', date_hour: '2026-12-09T09:00:00.000Z', status: 'scheduled', duration_minutes: 60, buffer_minutes: 15, professional_id: 'barber-a', manual_name: 'Cliente A' },
+  { id: 'diag-b', date_hour: '2026-12-09T10:00:00.000Z', status: 'pending', duration_minutes: 60, buffer_minutes: 0, professional_id: 'barber-a', manual_name: 'Cliente B' },
+  { id: 'diag-c', date_hour: '2026-12-09T14:00:00.000Z', status: 'scheduled', duration_minutes: 60, buffer_minutes: 0, professional_id: 'barber-a', manual_name: 'Cliente C' },
+  { id: 'diag-cancelled', date_hour: '2026-12-09T09:30:00.000Z', status: 'cancelled', duration_minutes: 90, buffer_minutes: 0, professional_id: 'barber-a' },
+  { id: 'diag-completed', date_hour: '2026-12-09T09:30:00.000Z', status: 'completed', duration_minutes: 90, buffer_minutes: 0, professional_id: 'barber-a' },
+] as Appointment[];
+const agendaDiagnostics = getAgendaCapacityDiagnostics({
+  date: '2026-12-09',
+  appointments: diagnosticsAppointments,
+  professionals: [{ id: 'barber-a', name: 'Barbeiro A', active: true }] as Professional[],
+  shopSchedule: diagnosticsSchedule,
+  blocks: [],
+  minimumFreeMinutes: 60,
+});
+assert.equal(agendaDiagnostics.conflicts.length, 1, 'Only the two active overlapping bookings should be reported');
+assert.deepEqual([agendaDiagnostics.conflicts[0].start, agendaDiagnostics.conflicts[0].end], [600, 615]);
+assert.equal(agendaDiagnostics.freeWindows.some((window) => window.start === 720 && window.end === 780), false, 'Breaks must not be suggested as free windows');
+assert.ok(agendaDiagnostics.freeWindows.some((window) => window.start === 780 && window.end === 840), 'A free 60-minute window after the break should be surfaced');
+assert.ok(agendaDiagnostics.freeWindows.every((window) => window.duration >= 60));
 
 // Unassigned appointments reserve capacity across the entire barbershop.
 assert.equal(
