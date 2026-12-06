@@ -80,6 +80,24 @@ export type CustomerWebPushDeliverySummary = {
   errorCode: string | null;
 };
 
+export function classifyEmailDelivery(result: {
+  success: boolean;
+  errorCode?: string;
+}): AppointmentNotificationStatus {
+  if (result.success) return 'accepted';
+  const errorCode = result.errorCode ?? '';
+  const httpStatus = Number(/^BREVO_HTTP_([0-9]{3})$/.exec(errorCode)?.[1] ?? 0);
+  if (
+    errorCode === 'BREVO_NETWORK_ERROR' ||
+    !errorCode ||
+    httpStatus === 408 ||
+    httpStatus >= 500
+  ) {
+    return 'unknown';
+  }
+  return 'failed';
+}
+
 export function summarizeCustomerWebPushDelivery(result: {
   sent: number;
   failed: number;
