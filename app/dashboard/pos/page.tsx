@@ -170,7 +170,7 @@ export default function POSPage() {
       setLocationId((current) =>
         current && availableLocations.some((location) => location.id === current)
           ? current
-          : availableLocations[0]?.id ?? '',
+          : catalogJson.selectedLocationId ?? availableLocations[0]?.id ?? '',
       );
       setCatalogReady(true);
       setTransactions(json.transactions ?? []);
@@ -180,6 +180,29 @@ export default function POSPage() {
       );
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function loadCatalogForLocation() {
+    try {
+      const headers = await authHeaders(t);
+      const query = locationId
+        ? `?locationId=${encodeURIComponent(locationId)}`
+        : '';
+      const response = await fetch(
+        `/api/enterprise/pos/catalog${query}`,
+        { headers, cache: 'no-store' },
+      );
+      const json = await response.json();
+      if (!response.ok)
+        throw new Error(json.error ?? t('posPage.loadCatalogError'));
+      setProducts(json.products ?? []);
+      setServices(json.services ?? []);
+      setClients(json.clients ?? []);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : t('posPage.loadCatalogError'),
+      );
     }
   }
 
@@ -307,6 +330,12 @@ export default function POSPage() {
   useEffect(() => {
     if (!billingLoading && allowed && catalogReady) {
       void loadCashSession();
+    }
+  }, [billingLoading, allowed, catalogReady, locationId]);
+
+  useEffect(() => {
+    if (!billingLoading && allowed && catalogReady) {
+      void loadCatalogForLocation();
     }
   }, [billingLoading, allowed, catalogReady, locationId]);
 
