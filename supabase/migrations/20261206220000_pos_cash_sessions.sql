@@ -631,8 +631,7 @@ begin
     raise exception using errcode = '42501', message = 'Cash session location does not match the transaction location';
   end if;
 
-  if p_mode = 'refund'
-    and v_transaction.payment_method = 'cash'
+  if v_transaction.payment_method = 'cash'
     and v_transaction.total > 0
   then
     select
@@ -665,8 +664,7 @@ begin
   where id = p_transaction_id
   returning * into v_transaction;
 
-  if p_mode = 'refund'
-    and v_transaction.payment_method = 'cash'
+  if v_transaction.payment_method = 'cash'
     and v_transaction.total > 0
   then
     insert into public.pos_cash_movements (
