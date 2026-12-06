@@ -106,6 +106,20 @@ async function GET__unobserved(
       return NextResponse.json({ success: false, error: 'Não foi possível carregar o histórico.' }, { status: 503 });
     }
 
+    const { data: attendanceRecord, error: attendanceError } = await tenant.admin
+      .from('appointment_attendance_records')
+      .select('outcome,note,recorded_at,recorded_by_name')
+      .eq('barbershop_id', tenant.barbershopId)
+      .eq('appointment_id', appointmentId)
+      .maybeSingle();
+    if (attendanceError) {
+      console.error('[APPOINTMENT_ATTENDANCE_READ_FAILED]', attendanceError.code ?? 'UNKNOWN');
+      return NextResponse.json(
+        { success: false, error: 'Não foi possível carregar o registo de assiduidade.' },
+        { status: 503 },
+      );
+    }
+
     const rows = (data ?? []) as ActivityRow[];
     const actorIds = [...new Set(rows
       .filter((row) => !row.actor_name && row.actor_id)
@@ -164,6 +178,10 @@ async function GET__unobserved(
         'barberNotificationRetryFailed',
         'barberNotificationRetryStartedAt',
         'reason',
+        'outcome',
+        'previousOutcome',
+        'scheduledAt',
+        'cancelledAt',
       ]) {
         if (metadata[key] !== undefined) safeMetadata[key] = metadata[key];
       }
@@ -197,7 +215,18 @@ async function GET__unobserved(
     });
 
     return NextResponse.json(
-      { success: true, events },
+      {
+        success: true,
+        events,
+        attendance: attendanceRecord
+          ? {
+              outcome: attendanceRecord.outcome,
+              note: attendanceRecord.note,
+              recordedAt: attendanceRecord.recorded_at,
+              recordedByName: attendanceRecord.recorded_by_name,
+            }
+          : null,
+      },
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (error) {
