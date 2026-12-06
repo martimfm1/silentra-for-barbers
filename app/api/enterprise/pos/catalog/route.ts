@@ -37,9 +37,8 @@ async function GET__unobserved(request: Request) {
       role,
     );
     const locationId =
-      requestedLocationId || (!scope.isOwner && scope.hasActiveLocations
-        ? scope.locationIds[0] ?? null
-        : null);
+      requestedLocationId ||
+      (scope.hasActiveLocations ? scope.locationIds[0] ?? null : null);
     if (!canAccessLocation(scope, locationId)) {
       return NextResponse.json(
         { error: 'You do not have access to this location' },
