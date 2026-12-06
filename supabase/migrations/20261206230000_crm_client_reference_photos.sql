@@ -50,7 +50,7 @@ create table if not exists public.client_reference_photos (
   client_id uuid not null references public.users(id) on delete cascade,
   consent_id uuid not null,
   storage_path text not null unique,
-  mime_type text not null check (mime_type in ('image/jpeg', 'image/png', 'image/webp')),
+  mime_type text not null check (mime_type = 'image/webp'),
   file_size_bytes integer not null check (file_size_bytes between 1 and 2097152),
   created_by uuid not null references public.users(id) on delete restrict,
   created_at timestamptz not null default now(),
