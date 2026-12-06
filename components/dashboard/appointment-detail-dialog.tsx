@@ -768,7 +768,6 @@ export function AppointmentDetailDialog({
     !attendanceRecord &&
     appointment.status === 'cancelled' &&
     Boolean(appointment.cancelled_at);
-  const canRemoveAttendance = attendanceLoaded && !activityError && Boolean(attendanceRecord);
   const canCancelSeries =
     canCancel && Boolean(appointment.recurrence_series_id) && Boolean(onCancelSeries);
   const originalDate = toLocalDateInputValue(appointment.date_hour);
