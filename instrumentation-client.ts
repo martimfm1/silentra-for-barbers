@@ -1,10 +1,7 @@
-import * as Sentry from '@sentry/nextjs';
 import {
   COOKIE_CONSENT_COOKIE,
   parseCookieConsent,
 } from '@/lib/privacy/cookie-consent';
-import { initializePostHog } from '@/lib/observability/posthog';
-import { initializeSentry, isSentryEnabled } from '@/lib/observability/sentry';
 
 function hasAnalyticsConsent() {
   if (typeof document === 'undefined') return false;
@@ -22,24 +19,48 @@ function hasAnalyticsConsent() {
   );
 }
 
-// instrumentation-client.ts is evaluated by Next.js before the app renders.
-// Product analytics stays production-only and requires explicit analytics consent.
-if (process.env.NODE_ENV === 'production' && hasAnalyticsConsent()) {
-  initializePostHog();
+// Keep observability out of the initial client bundle. Both SDKs are loaded
+// only after the visitor has explicitly enabled analytics.
+const analyticsConsent = hasAnalyticsConsent();
+const sentryEnabled =
+  process.env.NODE_ENV === 'production' ||
+  (process.env.NODE_ENV === 'development' &&
+    process.env.NEXT_PUBLIC_SENTRY_ENABLE_IN_DEV === 'true');
+
+if (process.env.NODE_ENV === 'production' && analyticsConsent) {
+  void import('@/lib/observability/posthog')
+    .then(({ initializePostHog }) => initializePostHog())
+    .catch(() => undefined);
 }
 
-if (isSentryEnabled() && hasAnalyticsConsent()) {
-  initializeSentry(process.env.NEXT_PUBLIC_SENTRY_DSN);
+if (
+  sentryEnabled &&
+  analyticsConsent &&
+  process.env.NEXT_PUBLIC_SENTRY_DSN
+) {
+  void import('@/lib/observability/sentry')
+    .then(({ initializeSentry }) =>
+      initializeSentry(process.env.NEXT_PUBLIC_SENTRY_DSN),
+    )
+    .catch(() => undefined);
 }
+
+type RouterTransitionArguments = Parameters<
+  typeof import('@sentry/nextjs').captureRouterTransitionStart
+>;
 
 export function onRouterTransitionStart(
-  ...args: Parameters<typeof Sentry.captureRouterTransitionStart>
+  ...args: RouterTransitionArguments
 ) {
   if (
-    isSentryEnabled() &&
+    sentryEnabled &&
     hasAnalyticsConsent() &&
     process.env.NEXT_PUBLIC_SENTRY_DSN
   ) {
-    Sentry.captureRouterTransitionStart(...args);
+    void import('@sentry/nextjs')
+      .then(({ captureRouterTransitionStart }) =>
+        captureRouterTransitionStart(...args),
+      )
+      .catch(() => undefined);
   }
 }
