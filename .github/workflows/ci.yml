@@ -159,6 +159,9 @@ jobs:
       - name: POS financial rules contracts
         run: pnpm qa:pos-financial-rules
 
+      - name: POS catalog SKU scanner contracts
+        run: pnpm qa:pos-catalog
+
       - name: Button accessible-name audit
         run: pnpm qa:buttons
 
