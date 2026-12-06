@@ -78,6 +78,8 @@ async function POST__unobserved(request: Request) {
         'locationId',
         'clientId',
         'appointmentId',
+        'cashSessionId',
+        'idempotencyKey',
       ],
     });
     if (!bodyResult.ok) return bodyResult.response;
@@ -106,10 +108,14 @@ async function POST__unobserved(request: Request) {
     const clientId = optionalUuid(body.clientId);
     const locationId = optionalUuid(body.locationId);
     const appointmentId = optionalUuid(body.appointmentId);
+    const cashSessionId = optionalUuid(body.cashSessionId);
+    const idempotencyKey = optionalUuid(body.idempotencyKey);
     if (
       clientId === undefined ||
       locationId === undefined ||
-      appointmentId === undefined
+      appointmentId === undefined ||
+      !cashSessionId ||
+      !idempotencyKey
     ) {
       return NextResponse.json(
         { error: 'Client, location or appointment identifier is invalid' },
@@ -193,7 +199,7 @@ async function POST__unobserved(request: Request) {
       typeof body.discount === 'number' ? Math.max(0, body.discount) : 0;
 
     const { data: transaction, error } = await admin.rpc(
-      'create_pos_transaction_atomic',
+      'create_pos_transaction_with_cash_session_atomic',
       {
         p_barbershop_id: barbershopId,
         p_location_id: locationId,
@@ -203,6 +209,8 @@ async function POST__unobserved(request: Request) {
         p_discount: requestedDiscount,
         p_created_by: userId,
         p_items: normalized,
+        p_cash_session_id: cashSessionId,
+        p_idempotency_key: idempotencyKey,
       },
     );
 
@@ -220,8 +228,14 @@ async function POST__unobserved(request: Request) {
           { status: 409 },
         );
       }
-      if (/does not belong/i.test(message)) {
+      if (/does not belong|does not match the sale location/i.test(message)) {
         return NextResponse.json({ error: message }, { status: 403 });
+      }
+      if (/cash session is already closed/i.test(message)) {
+        return NextResponse.json(
+          { error: message, code: 'CASH_SESSION_CLOSED' },
+          { status: 409 },
+        );
       }
       throw error ?? new Error(message);
     }
