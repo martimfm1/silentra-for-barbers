@@ -503,3 +503,28 @@ The live `create_booking_atomic` function still uses `Europe/Lisbon` when interp
 5. Update all staff/customer lifecycle writers, schedule blocks, waitlist, walk-in queue, POS, inventory, commissions, CRM, analytics, notifications and public feeds before enforcing location constraints.
 6. Implement location-scoped authorization and negative tests before enabling managers/staff to operate across locations.
 7. Only then add strict constraints for new appointments and activate public location pages and external embeds.
+
+
+## Live RLS policy semantics — location boundary review (2026-12-06)
+
+A second read-only catalog query inspected policy mode (PERMISSIVE vs RESTRICTIVE), command, USING and WITH CHECK expressions for the public identity, appointment and availability tables.
+
+- `locations_staff_read` is PERMISSIVE SELECT and checks only `parent_barbershop_id = get_my_barbershop_id()`.
+- `location_members_staff_read` is PERMISSIVE SELECT and checks that the membership's location belongs to the current tenant. It does not restrict a member to their own assigned locations.
+- Neither policy consults the current user's own `location_members` rows.
+- `appointments_staff_read_tenant`, insert/update/delete policies check tenant membership and module permission, not location membership.
+- `schedule_blocks` and `professionals` retain tenant-level policies; their restrictive permission guards check module permissions but not location assignment.
+- `services` has a PERMISSIVE public SELECT policy with `USING (true)`; public visibility is currently table-wide and not conditional on an active public profile or location.
+- `shops` has a PERMISSIVE public SELECT policy with `USING (true)`; application-level public profile resolution/visibility checks are separate from this direct Data API policy.
+- MFA policies are marked RESTRICTIVE in the live catalog, so they AND with the relevant permissive policy rather than granting access by themselves.
+
+### Required changes for location isolation
+
+1. New location-aware RLS predicates must combine tenant permission with the user's explicit location membership, except organization owners/admins with deliberately organization-wide authority.
+2. Do not rely on the current `location_members_staff_read` policy as an authorization check; it currently exposes all membership rows within a tenant.
+3. Appointment and schedule-block policies must enforce both the target row's location and the professional's assignment to that location. UPDATE requires the same scope in both USING and WITH CHECK.
+4. Location-specific services must be exposed publicly only through the intended public profile/booking API or a carefully constrained public policy; the current global `USING (true)` must be reviewed before exposing location service overrides.
+5. Existing public `shops` reads must remain compatible with the directory while ensuring that hidden/private profile data is not accidentally expanded by new location joins.
+6. RLS tests must cover: same tenant/different location; same tenant/unassigned manager; multi-location professional; owner/admin; cross-tenant IDs; public anonymous booking reads; and service-role RPC access.
+
+These findings are an architectural gap, not evidence that the current tenant-level RLS permits cross-tenant reads. The missing boundary is within a tenant between physical locations.
