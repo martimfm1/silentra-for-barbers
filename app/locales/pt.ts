@@ -1213,6 +1213,7 @@ export const pt = {
     recurring: 'Recorrente',
     preferredProducts: 'Produtos mais comprados',
     purchases: 'compras',
+    productVisits: 'visitas',
     noProductHistory: 'Ainda não há produtos registados em atendimentos concluídos.',
     visitInsightsMethodology: 'A mediana dos intervalos só é estimada após 3 visitas concluídas (2 intervalos). O estado passa a atraso apenas quando ultrapassa a data prevista em mais de 7 dias. É uma indicação baseada no histórico, não uma previsão garantida.',
   },
