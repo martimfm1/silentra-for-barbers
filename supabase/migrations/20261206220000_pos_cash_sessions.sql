@@ -1,0 +1,536 @@
+-- Professional POS cash sessions and append-only drawer ledger.
+-- All writes are exposed through service-role-only SECURITY DEFINER RPCs.
+-- This migration is additive; existing POS transactions remain valid with NULL cash_session_id.
+
+alter table public.pos_transactions
+  add column if not exists cash_session_id uuid,
+  add column if not exists idempotency_key uuid;
+
+create unique index if not exists pos_transactions_tenant_idempotency_uidx
+  on public.pos_transactions (barbershop_id, idempotency_key)
+  where idempotency_key is not null;
+
+create table if not exists public.pos_cash_sessions (
+  id uuid primary key default gen_random_uuid(),
+  barbershop_id uuid not null references public.barbershops(id) on delete restrict,
+  location_id uuid null references public.locations(id) on delete restrict,
+  register_key text not null default 'main',
+  status text not null default 'open',
+  opening_float numeric(12,2) not null default 0,
+  opened_by uuid not null references auth.users(id) on delete restrict,
+  opened_at timestamptz not null default now(),
+  closed_by uuid null references auth.users(id) on delete restrict,
+  closed_at timestamptz null,
+  expected_cash numeric(12,2) null,
+  counted_cash numeric(12,2) null,
+  variance numeric(12,2) null,
+  closing_note text null,
+  idempotency_key uuid not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint pos_cash_sessions_status_check
+    check (status in ('open', 'closed')),
+  constraint pos_cash_sessions_register_key_check
+    check (
+      register_key = lower(trim(register_key))
+      and char_length(register_key) between 1 and 40
+    ),
+  constraint pos_cash_sessions_opening_float_check
+    check (opening_float >= 0),
+  constraint pos_cash_sessions_closing_note_check
+    check (closing_note is null or char_length(closing_note) <= 500),
+  constraint pos_cash_sessions_close_state_check
+    check (
+      (
+        status = 'open'
+        and closed_by is null
+        and closed_at is null
+        and expected_cash is null
+        and counted_cash is null
+        and variance is null
+      )
+      or
+      (
+        status = 'closed'
+        and closed_by is not null
+        and closed_at is not null
+        and expected_cash is not null
+        and counted_cash is not null
+        and variance is not null
+      )
+    ),
+  constraint pos_cash_sessions_counted_cash_check
+    check (counted_cash is null or counted_cash >= 0)
+);
+
+create unique index if not exists pos_cash_sessions_tenant_idempotency_uidx
+  on public.pos_cash_sessions (barbershop_id, idempotency_key);
+
+create unique index if not exists pos_cash_sessions_one_open_register_uidx
+  on public.pos_cash_sessions (
+    barbershop_id,
+    coalesce(location_id, '00000000-0000-0000-0000-000000000000'::uuid),
+    register_key
+  )
+  where status = 'open';
+
+create index if not exists pos_cash_sessions_location_history_idx
+  on public.pos_cash_sessions (barbershop_id, location_id, opened_at desc);
+
+create table if not exists public.pos_cash_movements (
+  id uuid primary key default gen_random_uuid(),
+  barbershop_id uuid not null references public.barbershops(id) on delete restrict,
+  cash_session_id uuid not null references public.pos_cash_sessions(id) on delete restrict,
+  movement_type text not null,
+  amount numeric(12,2) not null,
+  reason text null,
+  pos_transaction_id uuid null references public.pos_transactions(id) on delete set null,
+  created_by uuid not null references auth.users(id) on delete restrict,
+  idempotency_key uuid not null,
+  created_at timestamptz not null default now(),
+  constraint pos_cash_movements_type_check
+    check (
+      movement_type in (
+        'opening_float',
+        'cash_sale',
+        'cash_in',
+        'cash_out',
+        'cash_refund'
+      )
+    ),
+  constraint pos_cash_movements_amount_check
+    check (amount > 0),
+  constraint pos_cash_movements_reason_check
+    check (reason is null or char_length(reason) <= 300),
+  constraint pos_cash_movements_reference_check
+    check (
+      (movement_type = 'cash_sale' and pos_transaction_id is not null)
+      or
+      (movement_type <> 'cash_sale')
+    )
+);
+
+create unique index if not exists pos_cash_movements_tenant_idempotency_uidx
+  on public.pos_cash_movements (barbershop_id, idempotency_key);
+
+create unique index if not exists pos_cash_movements_cash_sale_transaction_uidx
+  on public.pos_cash_movements (pos_transaction_id)
+  where movement_type = 'cash_sale' and pos_transaction_id is not null;
+
+create index if not exists pos_cash_movements_session_created_idx
+  on public.pos_cash_movements (cash_session_id, created_at desc);
+
+alter table public.pos_transactions
+  add constraint pos_transactions_cash_session_id_fkey
+  foreign key (cash_session_id)
+  references public.pos_cash_sessions(id)
+  on delete restrict;
+
+alter table public.pos_cash_sessions enable row level security;
+alter table public.pos_cash_movements enable row level security;
+
+revoke all on table public.pos_cash_sessions from public, anon, authenticated;
+revoke all on table public.pos_cash_movements from public, anon, authenticated;
+grant all on table public.pos_cash_sessions to service_role;
+grant all on table public.pos_cash_movements to service_role;
+
+create or replace function public.open_pos_cash_session_atomic(
+  p_barbershop_id uuid,
+  p_location_id uuid,
+  p_register_key text,
+  p_opening_float numeric,
+  p_opened_by uuid,
+  p_idempotency_key uuid
+)
+returns public.pos_cash_sessions
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_session public.pos_cash_sessions;
+  v_register_key text := lower(trim(coalesce(p_register_key, 'main')));
+begin
+  if p_barbershop_id is null
+    or p_opened_by is null
+    or p_idempotency_key is null
+    or p_opening_float is null
+    or p_opening_float < 0
+    or p_opening_float > 9999999999.99
+    or char_length(v_register_key) < 1
+    or char_length(v_register_key) > 40
+  then
+    raise exception using errcode = '22023', message = 'Invalid cash session opening details';
+  end if;
+
+  select * into v_session
+  from public.pos_cash_sessions
+  where barbershop_id = p_barbershop_id
+    and idempotency_key = p_idempotency_key;
+
+  if found then
+    return v_session;
+  end if;
+
+  if p_location_id is not null and not exists (
+    select 1
+    from public.locations l
+    where l.id = p_location_id
+      and l.parent_barbershop_id = p_barbershop_id
+      and l.active = true
+  ) then
+    raise exception using errcode = '42501', message = 'Cash session location does not belong to this barbershop';
+  end if;
+
+  insert into public.pos_cash_sessions (
+    barbershop_id,
+    location_id,
+    register_key,
+    opening_float,
+    opened_by,
+    idempotency_key
+  )
+  values (
+    p_barbershop_id,
+    p_location_id,
+    v_register_key,
+    round(p_opening_float, 2),
+    p_opened_by,
+    p_idempotency_key
+  )
+  on conflict (barbershop_id, idempotency_key) do nothing
+  returning * into v_session;
+
+  if v_session.id is null then
+    select * into v_session
+    from public.pos_cash_sessions
+    where barbershop_id = p_barbershop_id
+      and idempotency_key = p_idempotency_key;
+    if v_session.id is null then
+      raise exception using errcode = '23505', message = 'A cash register session is already open';
+    end if;
+    return v_session;
+  end if;
+
+  if v_session.opening_float > 0 then
+    insert into public.pos_cash_movements (
+      barbershop_id,
+      cash_session_id,
+      movement_type,
+      amount,
+      created_by,
+      idempotency_key
+    )
+    values (
+      p_barbershop_id,
+      v_session.id,
+      'opening_float',
+      v_session.opening_float,
+      p_opened_by,
+      gen_random_uuid()
+    );
+  end if;
+
+  return v_session;
+exception
+  when unique_violation then
+    raise exception using errcode = '23505', message = 'A cash register session is already open';
+end;
+$$;
+
+create or replace function public.record_pos_cash_movement_atomic(
+  p_barbershop_id uuid,
+  p_cash_session_id uuid,
+  p_user_id uuid,
+  p_movement_type text,
+  p_amount numeric,
+  p_reason text,
+  p_idempotency_key uuid
+)
+returns public.pos_cash_movements
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_session public.pos_cash_sessions;
+  v_existing public.pos_cash_movements;
+  v_movement public.pos_cash_movements;
+  v_expected_cash numeric(12,2);
+  v_reason text := nullif(trim(coalesce(p_reason, '')), '');
+begin
+  if p_barbershop_id is null
+    or p_cash_session_id is null
+    or p_user_id is null
+    or p_idempotency_key is null
+    or p_movement_type not in ('cash_in', 'cash_out')
+    or p_amount is null
+    or p_amount <= 0
+    or p_amount > 9999999999.99
+    or v_reason is null
+    or char_length(v_reason) > 300
+  then
+    raise exception using errcode = '22023', message = 'Invalid cash movement details';
+  end if;
+
+  select * into v_existing
+  from public.pos_cash_movements
+  where barbershop_id = p_barbershop_id
+    and idempotency_key = p_idempotency_key;
+
+  if found then
+    if v_existing.cash_session_id <> p_cash_session_id
+      or v_existing.movement_type <> p_movement_type
+      or v_existing.amount <> round(p_amount, 2)
+    then
+      raise exception using errcode = '22023', message = 'Idempotency key was already used for a different cash movement';
+    end if;
+    return v_existing;
+  end if;
+
+  select * into v_session
+  from public.pos_cash_sessions
+  where id = p_cash_session_id
+    and barbershop_id = p_barbershop_id
+  for update;
+
+  if not found then
+    raise exception using errcode = '42501', message = 'Cash session does not belong to this barbershop';
+  end if;
+  if v_session.status <> 'open' then
+    raise exception using errcode = '55000', message = 'Cash session is already closed';
+  end if;
+
+  select
+    v_session.opening_float
+    + coalesce(sum(
+        case
+          when movement_type in ('cash_sale', 'cash_in') then amount
+          when movement_type in ('cash_out', 'cash_refund') then -amount
+          else 0
+        end
+      ), 0)
+  into v_expected_cash
+  from public.pos_cash_movements
+  where cash_session_id = p_cash_session_id;
+
+  if p_movement_type = 'cash_out'
+    and v_expected_cash < round(p_amount, 2)
+  then
+    raise exception using errcode = '22023', message = 'Cash out exceeds the expected drawer balance';
+  end if;
+
+  insert into public.pos_cash_movements (
+    barbershop_id,
+    cash_session_id,
+    movement_type,
+    amount,
+    reason,
+    created_by,
+    idempotency_key
+  )
+  values (
+    p_barbershop_id,
+    p_cash_session_id,
+    p_movement_type,
+    round(p_amount, 2),
+    v_reason,
+    p_user_id,
+    p_idempotency_key
+  )
+  returning * into v_movement;
+
+  return v_movement;
+end;
+$$;
+
+create or replace function public.close_pos_cash_session_atomic(
+  p_barbershop_id uuid,
+  p_cash_session_id uuid,
+  p_user_id uuid,
+  p_counted_cash numeric,
+  p_closing_note text default null
+)
+returns public.pos_cash_sessions
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_session public.pos_cash_sessions;
+  v_expected_cash numeric(12,2);
+  v_note text := nullif(trim(coalesce(p_closing_note, '')), '');
+begin
+  if p_barbershop_id is null
+    or p_cash_session_id is null
+    or p_user_id is null
+    or p_counted_cash is null
+    or p_counted_cash < 0
+    or p_counted_cash > 9999999999.99
+    or char_length(coalesce(p_closing_note, '')) > 500
+  then
+    raise exception using errcode = '22023', message = 'Invalid cash session close details';
+  end if;
+
+  select * into v_session
+  from public.pos_cash_sessions
+  where id = p_cash_session_id
+    and barbershop_id = p_barbershop_id
+  for update;
+
+  if not found then
+    raise exception using errcode = '42501', message = 'Cash session does not belong to this barbershop';
+  end if;
+
+  if v_session.status = 'closed' then
+    if v_session.closed_by = p_user_id
+      and v_session.counted_cash = round(p_counted_cash, 2)
+    then
+      return v_session;
+    end if;
+    raise exception using errcode = '55000', message = 'Cash session is already closed';
+  end if;
+
+  select
+    v_session.opening_float
+    + coalesce(sum(
+        case
+          when movement_type in ('cash_sale', 'cash_in') then amount
+          when movement_type in ('cash_out', 'cash_refund') then -amount
+          else 0
+        end
+      ), 0)
+  into v_expected_cash
+  from public.pos_cash_movements
+  where cash_session_id = p_cash_session_id;
+
+  update public.pos_cash_sessions
+  set status = 'closed',
+      closed_by = p_user_id,
+      closed_at = now(),
+      expected_cash = round(v_expected_cash, 2),
+      counted_cash = round(p_counted_cash, 2),
+      variance = round(p_counted_cash - v_expected_cash, 2),
+      closing_note = v_note,
+      updated_at = now()
+  where id = p_cash_session_id
+  returning * into v_session;
+
+  return v_session;
+end;
+$$;
+
+create or replace function public.create_pos_transaction_with_cash_session_atomic(
+  p_barbershop_id uuid,
+  p_location_id uuid,
+  p_client_id uuid,
+  p_appointment_id uuid,
+  p_payment_method text,
+  p_discount numeric,
+  p_created_by uuid,
+  p_items jsonb,
+  p_cash_session_id uuid,
+  p_idempotency_key uuid
+)
+returns public.pos_transactions
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_session public.pos_cash_sessions;
+  v_transaction public.pos_transactions;
+begin
+  if p_cash_session_id is null or p_idempotency_key is null then
+    raise exception using errcode = '22023', message = 'An open cash session and idempotency key are required';
+  end if;
+
+  select * into v_transaction
+  from public.pos_transactions
+  where barbershop_id = p_barbershop_id
+    and idempotency_key = p_idempotency_key;
+
+  if found then
+    if v_transaction.cash_session_id <> p_cash_session_id then
+      raise exception using errcode = '22023', message = 'Idempotency key belongs to a different cash session';
+    end if;
+    return v_transaction;
+  end if;
+
+  select * into v_session
+  from public.pos_cash_sessions
+  where id = p_cash_session_id
+    and barbershop_id = p_barbershop_id
+  for update;
+
+  if not found then
+    raise exception using errcode = '42501', message = 'Cash session does not belong to this barbershop';
+  end if;
+  if v_session.status <> 'open' then
+    raise exception using errcode = '55000', message = 'Cash session is already closed';
+  end if;
+  if v_session.location_id is distinct from p_location_id then
+    raise exception using errcode = '42501', message = 'Cash session location does not match the sale location';
+  end if;
+
+  v_transaction := public.create_pos_transaction_atomic(
+    p_barbershop_id,
+    p_location_id,
+    p_client_id,
+    p_appointment_id,
+    p_payment_method,
+    p_discount,
+    p_created_by,
+    p_items
+  );
+
+  update public.pos_transactions
+  set cash_session_id = p_cash_session_id,
+      idempotency_key = p_idempotency_key
+  where id = v_transaction.id
+  returning * into v_transaction;
+
+  if p_payment_method = 'cash' and v_transaction.total > 0 then
+    insert into public.pos_cash_movements (
+      barbershop_id,
+      cash_session_id,
+      movement_type,
+      amount,
+      pos_transaction_id,
+      created_by,
+      idempotency_key
+    )
+    values (
+      p_barbershop_id,
+      p_cash_session_id,
+      'cash_sale',
+      v_transaction.total,
+      v_transaction.id,
+      p_created_by,
+      p_idempotency_key
+    );
+  end if;
+
+  return v_transaction;
+end;
+$$;
+
+revoke all on function public.create_pos_transaction_atomic(uuid, uuid, uuid, uuid, text, numeric, uuid, jsonb)
+  from public, anon, authenticated, service_role;
+revoke all on function public.open_pos_cash_session_atomic(uuid, uuid, text, numeric, uuid, uuid)
+  from public, anon, authenticated;
+revoke all on function public.record_pos_cash_movement_atomic(uuid, uuid, uuid, text, numeric, text, uuid)
+  from public, anon, authenticated;
+revoke all on function public.close_pos_cash_session_atomic(uuid, uuid, uuid, numeric, text)
+  from public, anon, authenticated;
+revoke all on function public.create_pos_transaction_with_cash_session_atomic(uuid, uuid, uuid, uuid, text, numeric, uuid, jsonb, uuid, uuid)
+  from public, anon, authenticated;
+
+grant execute on function public.open_pos_cash_session_atomic(uuid, uuid, text, numeric, uuid, uuid)
+  to service_role;
+grant execute on function public.record_pos_cash_movement_atomic(uuid, uuid, uuid, text, numeric, text, uuid)
+  to service_role;
+grant execute on function public.close_pos_cash_session_atomic(uuid, uuid, uuid, numeric, text)
+  to service_role;
+grant execute on function public.create_pos_transaction_with_cash_session_atomic(uuid, uuid, uuid, uuid, text, numeric, uuid, jsonb, uuid, uuid)
+  to service_role;
