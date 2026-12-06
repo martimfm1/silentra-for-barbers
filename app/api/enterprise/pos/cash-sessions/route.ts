@@ -271,6 +271,8 @@ async function POST__unobserved(request: Request) {
           return json({ error: message, code: 'CASH_SESSION_CLOSED' }, 409);
         if (/does not belong/i.test(message))
           return json({ error: message }, 403);
+        if (/closing note is required/i.test(message))
+          return json({ error: message, code: 'CASH_VARIANCE_NOTE_REQUIRED' }, 400);
         throw error ?? new Error(message);
       }
       return json({ session: data });
