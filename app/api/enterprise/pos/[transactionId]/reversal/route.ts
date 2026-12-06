@@ -35,6 +35,15 @@ async function POST__unobserved(request: Request, context: RouteContext) {
       allowedKeys: ['mode'],
     });
     if (!bodyResult.ok) return bodyResult.response;
+    if (
+      bodyResult.value.mode !== undefined &&
+      typeof bodyResult.value.mode !== 'string'
+    ) {
+      return NextResponse.json(
+        { error: 'Reversal mode must be a string' },
+        { status: 400 },
+      );
+    }
     const mode =
       typeof bodyResult.value.mode === 'string'
         ? bodyResult.value.mode
