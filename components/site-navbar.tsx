@@ -18,7 +18,6 @@ const PwaInstallButton = dynamic(
   () => import('@/components/pwa-install-button').then((module) => module.PwaInstallButton),
   { ssr: false, loading: () => null },
 );
-import { PwaInstallButton } from '@/components/pwa-install-button';
 
 type NavigationRole =
   | 'owner'
@@ -378,10 +377,10 @@ export function SiteNavbar() {
       <header className="site-navbar-header fixed inset-x-0 top-0 z-[200] px-3 pt-3 sm:px-4 sm:pt-4">
         <div
           className={cn(
-            'glassmorphism mx-auto flex h-[4.25rem] w-full max-w-7xl items-center rounded-2xl border px-2 shadow-2xl backdrop-blur-2xl transition-all duration-300',
+            'glassmorphism mx-auto flex h-[4.25rem] w-full max-w-7xl items-center border px-2 shadow-2xl backdrop-blur-2xl transition-all duration-300',
             isScrolled
-              ? 'border-white/15 bg-zinc-950/82 shadow-black/30'
-              : 'border-white/10 bg-zinc-950/62 shadow-black/20',
+              ? 'rounded-[18px] border-white/15 bg-zinc-950/82 shadow-black/30'
+              : 'rounded-[22px] border-white/10 bg-zinc-950/62 shadow-black/20',
           )}
         >
           <div className="flex min-w-0 flex-1 items-center gap-2 px-1 sm:gap-3 sm:px-2">
@@ -389,7 +388,7 @@ export function SiteNavbar() {
               href="/"
               aria-label="Silentra for Barbers — início"
               onClick={() => setOpen(false)}
-              className="group flex min-h-11 min-w-0 shrink-0 items-center gap-2.5 rounded-xl px-2 text-zinc-100 transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25 sm:gap-3 sm:px-3"
+              className="site-navbar-brand group flex min-h-11 min-w-0 shrink-0 items-center gap-2.5 rounded-xl px-2 text-zinc-100 transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25 sm:gap-3 sm:px-3"
             >
               <span className="site-navbar-brand-icon flex size-8 shrink-0 items-center justify-center text-zinc-100 sm:size-9">
                 <BarberIcon className="size-7 sm:size-8" />
