@@ -12,6 +12,8 @@ import {
   UserRound,
 } from 'lucide-react';
 import type { Client } from '@/types';
+import { createClient } from '@/lib/supabase/client';
+import { ClientVisitInsights, type CRMClientInsights } from '@/app/dashboard/_components/ClientVisitInsights';
 import { useLanguage } from '@/context/LanguageContext';
 import { appointmentService } from '@/app/dashboard/_services/appointments.service';
 import { clientsService } from '@/app/dashboard/_services/clients.service';
@@ -62,6 +64,8 @@ export function ClientProfileDialog({
 }: ClientProfileDialogProps) {
   const { t, locale } = useLanguage();
   const [history, setHistory] = useState<ClientHistoryEntry[]>([]);
+  const [insights, setInsights] = useState<CRMClientInsights | null>(null);
+  const [insightsAvailable, setInsightsAvailable] = useState(true);
   const [notes, setNotes] = useState<ClientNoteEntry[]>([]);
   const [noteDraft, setNoteDraft] = useState('');
   const [loading, setLoading] = useState(false);
@@ -78,6 +82,8 @@ export function ClientProfileDialog({
   useEffect(() => {
     if (!client || !barbershopId) {
       setHistory([]);
+      setInsights(null);
+      setInsightsAvailable(true);
       setNotes([]);
       setNoteDraft('');
       setLoadError(null);
@@ -88,15 +94,41 @@ export function ClientProfileDialog({
     setLoading(true);
     setLoadError(null);
 
+    const insightsPromise = (async () => {
+      const supabase = createClient();
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !session?.access_token) {
+        throw new Error('Sessão inválida.');
+      }
+      const response = await fetch(
+        `/api/crm/clients/${encodeURIComponent(client.id)}/insights`,
+        {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+          cache: 'no-store',
+        },
+      );
+      const payload = await response.json();
+      if (!response.ok) {
+        throw new Error(payload.error ?? 'Não foi possível carregar os padrões de visita.');
+      }
+      return { insights: payload.insights as CRMClientInsights, available: true };
+    })().catch((error: unknown) => {
+      console.error('[CRM_CLIENT_INSIGHTS_LOAD_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
+      return { insights: null, available: false };
+    });
+
     void Promise.all([
       appointmentService.getClientHistory(barbershopId, client.id),
       clientsService.getClientNotes(barbershopId, client.id),
+      insightsPromise,
     ])
-      .then(([historyResult, notesResult]) => {
+      .then(([historyResult, notesResult, insightsResult]) => {
         if (historyResult.error) throw historyResult.error;
         if (notesResult.error) throw notesResult.error;
         if (cancelled) return;
         setHistory((historyResult.data ?? []) as ClientHistoryEntry[]);
+        setInsights(insightsResult.insights ?? null);
+        setInsightsAvailable(insightsResult.available);
         setNotes((notesResult.data ?? []) as ClientNoteEntry[]);
       })
       .catch((error: unknown) => {
@@ -224,6 +256,8 @@ export function ClientProfileDialog({
                 </p>
               </div>
             </div>
+
+            <ClientVisitInsights insights={insights} unavailable={!insightsAvailable} compact />
 
             <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(260px,0.8fr)]">
               <div className="min-w-0 space-y-4">

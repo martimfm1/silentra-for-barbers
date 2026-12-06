@@ -1058,12 +1058,31 @@ async function main() {
 
     const { data: finalAppointment, error: finalError } = await admin
       .from('appointments')
-      .select('status,date_hour')
+      .select('status,date_hour,client_id')
       .eq('id', appointmentA)
+      .eq('barbershop_id', shopA.id)
       .maybeSingle();
     assert.ifError(finalError);
     assert.equal(finalAppointment && finalAppointment.status, 'completed');
     assert.equal(finalAppointment && finalAppointment.date_hour.slice(11, 16), '11:30');
+    assert.ok(finalAppointment?.client_id, 'Completed public booking must be linked to a CRM client profile.');
+
+    const crmInsights = assertStatus(
+      await api(pageA, 'GET', '/api/crm/clients/' + finalAppointment.client_id + '/insights'),
+      200,
+      'Read CRM visit insights for own tenant client',
+    );
+    assert.equal(crmInsights.insights?.completedVisitCount, 1);
+    assert.equal(crmInsights.insights?.returnStatus, 'insufficient_data');
+    assert.equal(crmInsights.insights?.medianIntervalDays, null);
+    assert.ok(Array.isArray(crmInsights.insights?.topProducts));
+    const crossTenantCrmInsights = await api(
+      pageB,
+      'GET',
+      '/api/crm/clients/' + finalAppointment.client_id + '/insights',
+    );
+    assertStatus(crossTenantCrmInsights, 404, 'CRM visit insights tenant isolation');
+    report('CRM insights return insufficient-data state honestly and enforce cross-tenant denial.');
 
     const activityA = await api(pageStaffLink, 'GET', '/api/appointments/' + appointmentA + '/activity');
     const activityResult = assertStatus(activityA, 200, 'Staff reads own tenant activity');
