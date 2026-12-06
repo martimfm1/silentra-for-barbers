@@ -13,6 +13,8 @@ assert.equal(
   3,
   'products, services and clients must all be scoped to the authorized tenant',
 );
+assert.match(route, /\.eq\('parent_barbershop_id', barbershopId\)/);
+assert.match(route, /locations: locations/);
 assert.match(route, /\.eq\('active', true\)/);
 assert.match(route, /\.eq\('is_active', true\)/);
 assert.match(route, /\.eq\('role', 'client'\)/);
