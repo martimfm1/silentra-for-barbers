@@ -1526,3 +1526,25 @@ The public Marketplace checkout is also missing idempotent order creation:
 Apply the same replay-safe pattern required by POS: client-generated stable request key scoped to tenant/checkout, normalized request hash, database uniqueness and a stored response/order reference. Reusing the same key/body returns the original order; reusing the key with a different body returns conflict. Ensure inventory is reserved exactly once. Email/tracking post-commit failures must not cause clients to submit a second order; expose the original order/tracking state on safe retry.
 
 This requirement is shared by POS checkout and public Marketplace order creation, even though their payment/fulfilment states remain distinct.
+
+
+### Marketplace order location assignment gap (2026-12-06)
+
+A live `information_schema.columns` and FK scan confirms that neither `marketplace_orders` nor `marketplace_order_items` has `location_id`. The order is scoped only by `barbershop_id`; its item links to the organization-wide inventory product. There is no fulfillment-location assignment, pickup-location identity, origin warehouse snapshot or location-level operator attribution.
+
+This is a material gap for Enterprise:
+- Marketplace order creation decrements the product's shared `stock_quantity` without resolving which branch supplied the item.
+- Pickup orders cannot be attributed to the location where the customer will collect.
+- Delivery orders cannot identify the branch/warehouse responsible for reservation, packing and dispatch.
+- The tenant-wide order API/UI provides no location filter and no membership check for managers. A branch manager can currently view/advance/cancel the organization's Marketplace orders via the same tenant-level module guard.
+- A location-specific stock model must not introduce a guess-based branch selection. Order creation must resolve an explicit pickup location or a deterministic fulfillment origin under a documented organization policy, and persist the assignment in the order before reserving stock.
+
+Target requirements:
+1. Add a validated fulfillment location/warehouse reference to every Enterprise Marketplace order; retain organization-level tenant ownership.
+2. For pickup, customer selects an active public pickup location; the location page or direct location URL may preselect it. For delivery, apply a tenant-defined fulfillment rule (explicit location, central warehouse, or deterministic eligible-stock selection) and store the chosen origin before stock reservation. Never silently decrement stock from an arbitrary branch.
+3. Lock and decrement the stock balance at the chosen location in the same transaction that creates the order and its item snapshots. If an order spans locations, either split it into explicit fulfillment groups or reject it; do not aggregate branch stock invisibly.
+4. Location membership and action permission must govern viewing, advancing, cancelling and dispatching orders. Organization-wide owner/admin access remains explicit.
+5. The order history and email must retain the assigned location snapshot (name/address/timezone as appropriate) even if the location is later archived.
+6. Keep fulfillment states separate from tender/settlement state; a location assignment and a completed delivery still do not prove captured payment.
+
+The public Marketplace remains one organization storefront/brand identity; the order's fulfillment location is an operational assignment, not a second SEO identity.
