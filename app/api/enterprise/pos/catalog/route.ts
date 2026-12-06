@@ -17,7 +17,7 @@ async function GET__unobserved() {
     ] = await Promise.all([
       admin
         .from('inventory_products')
-        .select('id,name,sku,unit_price,stock_quantity,active')
+        .select('id,name,sku,unit_price,stock_quantity')
         .eq('barbershop_id', barbershopId)
         .eq('active', true)
         .order('name')
@@ -31,7 +31,7 @@ async function GET__unobserved() {
         .limit(500),
       admin
         .from('users')
-        .select('id,name_complete,email,num_phone')
+        .select('id,name_complete,num_phone')
         .eq('barbershop_id', barbershopId)
         .eq('role', 'client')
         .order('name_complete')
@@ -42,16 +42,24 @@ async function GET__unobserved() {
       throw productsError ?? servicesError ?? clientsError;
     }
 
-    return NextResponse.json({
-      products: products ?? [],
-      services: services ?? [],
-      clients: clients ?? [],
-      limits: {
-        products: 1_000,
-        services: 500,
-        clients: 500,
+    return NextResponse.json(
+      {
+        products: products ?? [],
+        services: services ?? [],
+        clients: clients ?? [],
+        limits: {
+          products: 1_000,
+          services: 500,
+          clients: 500,
+        },
       },
-    });
+      {
+        headers: {
+          'Cache-Control': 'private, no-store',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      },
+    );
   } catch (error) {
     const response = moduleErrorResponse(error);
     if (response) return response;
