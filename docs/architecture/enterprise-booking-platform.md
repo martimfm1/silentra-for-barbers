@@ -1600,3 +1600,18 @@ The legacy `/api/enterprise/permissions` PUT route gates access with `requireMod
 The route accepts `pos`, `inventory` and `commissions` values. Because the current access resolver only uses legacy grants when the target has no canonical `barbershop_member_permissions` row, a legacy grant may or may not take effect depending on whether that target already has a canonical row. This is inconsistent and must not be left as an implicit permission escalation/assignment mechanism.
 
 Required design decision: define whether high-risk commerce permissions are owner-only, delegated to explicitly authorized admins, or require two-person approval. Then enforce that same policy in one server API/RPC and persist one canonical action model. A team-read/manage permission must not implicitly mean authority to grant refunds, price overrides, stock transfers or financial exports.
+
+
+#### Browser checkout reads bypass the POS action gate
+
+The main checkout page's `loadData()` uses the browser Supabase client to query `inventory_products`, `services` and `users` before it calls the protected `GET /api/enterprise/pos`. Its client-side gate checks only the plan feature `hasFeature('pos')`; it does not check the member action permission.
+
+The live RLS policy `inventory_products_staff_read` permits authenticated reads whenever `barbershop_id = get_my_barbershop_id()`. It does not call `private.has_barbershop_permission` for `pos` or `inventory`. Because client roles have effective SELECT grants and RLS is tenant-only, any authenticated team member in the tenant can query inventory product name, price and `stock_quantity` through the Data API even when the member has neither POS nor inventory permission. The API history/checkout endpoints do separately enforce `pos`, so this finding is specifically catalogue/stock read exposure, not permission to complete a sale or read transaction history.
+
+The services table is separately exposed by an intentionally broad public SELECT policy; that is a distinct public-catalogue/tenant-scope concern already tracked under the service-visibility audit, and must not be conflated with POS access. The `users` table policies are more restricted and require self, client/agenda, or team-related permissions; no broad client list access is inferred from this POS query.
+
+Required remediation:
+- Make POS page and tab visibility resolve both Enterprise entitlement and the current member's `pos` action permission.
+- Move the checkout's catalogue/client reads behind an authorized server loader or add narrowly scoped RLS read policies that explicitly enforce action and location access.
+- Define whether a cashier may read product identity/prices but not stock/cost, or whether the same permission protects all stock quantities. Avoid returning cost/margin fields to checkout roles unless required.
+- Add an RLS/Data API test for an authenticated tenant member without POS/inventory access attempting to select product rows, alongside a positive allowed-cashier test.
