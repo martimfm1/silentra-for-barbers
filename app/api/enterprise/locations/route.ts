@@ -196,7 +196,7 @@ async function POST__unobserved(request: Request) {
       payload.weekly_schedule = weeklySchedule;
     }
 
-    const { data, error } = await admin.rpc('create_location_atomic', {
+    const { data, error } = await (admin as any).rpc('create_location_atomic', {
       p_parent_barbershop_id: barbershopId,
       p_payload: payload,
     });
