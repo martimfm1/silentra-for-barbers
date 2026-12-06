@@ -7,7 +7,7 @@ const route = readFileSync(
 );
 const page = readFileSync('app/dashboard/pos/page.tsx', 'utf8');
 
-assert.match(route, /requireModuleContext\('pos', 'pos'\)/);
+assert.match(route, /requireModuleContext\(\s*'pos',\s*'pos',\s*request/);
 assert.equal(
   (route.match(/\.eq\('barbershop_id', barbershopId\)/g) ?? []).length,
   3,
