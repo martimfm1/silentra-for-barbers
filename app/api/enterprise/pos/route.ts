@@ -23,7 +23,7 @@ async function GET__unobserved() {
     const { admin, barbershopId } = await requireModuleContext('pos', 'pos');
     const { data, error } = await admin
       .from('pos_transactions')
-      .select('*,pos_transaction_items(*)')
+      .select('id,barbershop_id,location_id,client_id,appointment_id,subtotal,discount,total,payment_method,status,created_by,created_at,pos_transaction_items(*)')
       .eq('barbershop_id', barbershopId)
       .order('created_at', { ascending: false })
       .limit(200);
