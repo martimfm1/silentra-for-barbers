@@ -66,6 +66,13 @@ async function checkRoute(route) {
         csp.includes("frame-ancestors 'self'"),
       '/: Content-Security-Policy não restringe handlers inline e framing',
     );
+    const trustedTypesReportOnly =
+      response.headers.get('content-security-policy-report-only') ?? '';
+    assert(
+      trustedTypesReportOnly.includes("require-trusted-types-for 'script'") &&
+        trustedTypesReportOnly.includes('trusted-types nextjs nextjs#bundler'),
+      '/: Trusted Types deve estar em Report-Only enquanto React não suporta enforcement em segurança',
+    );
     assert(
       response.headers.get('x-frame-options') === 'SAMEORIGIN',
       '/: X-Frame-Options SAMEORIGIN ausente',
