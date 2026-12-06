@@ -112,7 +112,7 @@ export function verifyMarketingUnsubscribeToken(
       (payload.channel !== undefined && payload.channel !== 'email') ||
       typeof payload.email !== 'string' ||
       payload.email.length > 254 ||
-      !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(payload.email)
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)
     ) {
       return null;
     }
@@ -129,7 +129,7 @@ export function verifyMarketingUnsubscribeToken(
 export function getMarketingUnsubscribeUrl(barbershopId: string, email: string) {
   const baseUrl = (
     process.env.NEXT_PUBLIC_SITE_URL ?? 'https://barbers.silentra.me'
-  ).replace(/\\/$/, '');
+  ).replace(/\/$/, '');
   const token = createMarketingUnsubscribeToken(barbershopId, email);
   return baseUrl + '/api/marketing/unsubscribe?token=' + encodeURIComponent(token);
 }
