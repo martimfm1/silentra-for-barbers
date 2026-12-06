@@ -9,7 +9,7 @@ export type PrivacyDocument = {
   sections: PrivacySection[];
 };
 
-export const PRIVACY_LAST_UPDATED = '3 de novembro de 2026';
+export const PRIVACY_LAST_UPDATED = '6 de dezembro de 2026';
 
 export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
   pt: {
@@ -48,7 +48,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
         title: '4. Comunicações e fornecedores',
         paragraphs: [
           'A Silentra pode utilizar fornecedores especializados para alojamento, base de dados, pagamentos, email, monitorização e infraestrutura técnica. Estes fornecedores apenas recebem os dados necessários para prestar os respetivos serviços.',
-          'Os emails transacionais e automáticos podem ser enviados através da Brevo. O nome da barbearia pode ser utilizado como nome do remetente nas mensagens enviadas em seu nome. O envio de emails manuais e campanhas compostas diretamente pela barbearia não está disponível atualmente.',
+          'Os emails transacionais e automáticos podem ser enviados através da Brevo. Quando a barbearia ativa campanhas promocionais por SMS e o cliente autorizou expressamente esse canal, a Brevo pode também tratar o número de telefone e metadados de entrega dessas mensagens. O nome da barbearia pode ser utilizado como nome do remetente nas mensagens enviadas em seu nome. Cada SMS promocional inclui um link para cancelar a subscrição. A autorização de email é independente da autorização de SMS.',
           '',
         ],
       },
@@ -57,7 +57,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
         paragraphs: [
           'Tratamos dados para criar e administrar contas, prestar as funcionalidades contratadas, gerir reservas e clientes, enviar comunicações operacionais, processar faturação, prestar suporte, prevenir fraude e abuso, proteger a segurança e melhorar a fiabilidade da plataforma.',
           'Os dados da lista de espera são utilizados apenas para registar o pedido e permitir que a barbearia escolhida te contacte sobre uma vaga compatível. Não utilizamos esse consentimento para campanhas ou comunicações comerciais.',
-          'As bases legais podem incluir a execução de um contrato, o cumprimento de obrigações legais, interesses legítimos da Silentra ou da barbearia, e consentimento quando este seja exigido pela legislação aplicável.',
+          'As bases legais podem incluir a execução de um contrato, o cumprimento de obrigações legais, interesses legítimos da Silentra ou da barbearia, e consentimento quando este seja exigido pela legislação aplicável. As preferências de email e SMS são registadas e revogadas separadamente; a subscrição de notificações push serve comunicações operacionais da marcação e não constitui consentimento para marketing.',
           'As funcionalidades de marketing e mensagens devem ser utilizadas pela barbearia apenas quando esta disponha de uma base legal adequada para contactar os respetivos destinatários e cumpra as regras aplicáveis a comunicações comerciais.',
         ],
       },
@@ -174,7 +174,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
         title: '4. Communications and providers',
         paragraphs: [
           'Silentra may use specialist providers for hosting, databases, payments, email, monitoring, and technical infrastructure. Providers receive only the data required to perform their services.',
-          'Transactional and automated email may be sent through Brevo. The barbershop name may be used as the sender name for messages sent on its behalf. Manually composed customer emails and campaigns are currently unavailable.',
+          'Transactional and automated email may be sent through Brevo. When a barbershop enables promotional SMS campaigns and the customer has explicitly opted in to that channel, Brevo may also process the phone number and delivery metadata for those messages. The barbershop name may be used as the sender name for messages sent on its behalf. Each promotional SMS includes an unsubscribe link. Email permission is separate from SMS permission.',
           '',
         ],
       },
@@ -183,7 +183,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
         paragraphs: [
           'We process data to create and administer accounts, provide contracted features, manage bookings and customers, send operational communications, process billing, provide support, prevent fraud and abuse, protect security, and improve platform reliability.',
           'Waitlist data is used only to record the request and allow the selected barbershop to contact you about a suitable opening. We do not use this consent for campaigns or commercial communications.',
-          'Legal bases may include contract performance, legal obligations, legitimate interests of Silentra or the barbershop, and consent where required by applicable law.',
+          'Legal bases may include contract performance, legal obligations, legitimate interests of Silentra or the barbershop, and consent where required by applicable law. Email and SMS preferences are recorded and withdrawn separately; device push subscriptions support operational booking messages and do not constitute marketing consent.',
           'Customer-facing automations must be used by barbershops only when they have an appropriate lawful basis to contact recipients and comply with applicable commercial-communications rules.',
         ],
       },
