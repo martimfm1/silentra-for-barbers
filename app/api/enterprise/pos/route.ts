@@ -3,6 +3,10 @@ import { NextResponse } from 'next/server';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { UUID_PATTERN } from '@/lib/validation';
 import {
+  canAccessLocation,
+  resolveLocationAccessScope,
+} from '@/services/modules/location-authorization';
+import {
   moduleErrorResponse,
   requireModuleContext,
 } from '@/services/modules/authorization';
@@ -35,11 +39,36 @@ function optionalUuid(value: unknown): string | null | undefined {
 
 async function GET__unobserved() {
   try {
-    const { admin, barbershopId } = await requireModuleContext('pos', 'pos');
-    const { data, error } = await admin
+    const { admin, barbershopId, userId, role } = await requireModuleContext(
+      'pos',
+      'pos',
+      request,
+    );
+    const locationScope = await resolveLocationAccessScope(
+      admin,
+      barbershopId,
+      userId,
+      role,
+    );
+    let transactionsQuery = admin
       .from('pos_transactions')
       .select('*,pos_transaction_items(*)')
-      .eq('barbershop_id', barbershopId)
+      .eq('barbershop_id', barbershopId);
+
+    if (locationScope.hasActiveLocations && !locationScope.isOwner) {
+      if (locationScope.locationIds.length === 0) {
+        return NextResponse.json(
+          { transactions: [] },
+          { headers: { 'Cache-Control': 'private, no-store' } },
+        );
+      }
+      transactionsQuery = transactionsQuery.in(
+        'location_id',
+        locationScope.locationIds,
+      );
+    }
+
+    const { data, error } = await transactionsQuery
       .order('created_at', { ascending: false })
       .limit(200);
 
@@ -65,9 +94,16 @@ async function GET__unobserved() {
 
 async function POST__unobserved(request: Request) {
   try {
-    const { admin, barbershopId, userId } = await requireModuleContext(
+    const { admin, barbershopId, userId, role } = await requireModuleContext(
       'pos',
       'pos',
+      request,
+    );
+    const locationScope = await resolveLocationAccessScope(
+      admin,
+      barbershopId,
+      userId,
+      role,
     );
     const bodyResult = await readJsonObject(request, {
       maxBytes: 64 * 1024,
@@ -193,6 +229,13 @@ async function POST__unobserved(request: Request) {
         quantity,
         unitPrice,
       });
+    }
+
+    if (!canAccessLocation(locationScope, locationId)) {
+      return NextResponse.json(
+        { error: 'You do not have access to this location' },
+        { status: 403 },
+      );
     }
 
     const requestedDiscount =
