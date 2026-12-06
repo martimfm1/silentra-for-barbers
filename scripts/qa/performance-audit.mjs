@@ -380,14 +380,13 @@ assert.match(
   /checkoutSessionId[\s\S]*syncFromStripe/,
   'An explicit checkout session should still be reconciled immediately.',
 );
-assert.match(
-  pricingCta,
-  /supabase\\.auth\\.getSession\\(\\)[\\s\\S]*if \\(!session\\?\\.user\\)/,
+assert.ok(
+  pricingCta.includes('supabase.auth.getSession()') &&
+    pricingCta.includes('if (!session?.user)'),
   'Pricing actions should avoid billing API requests for anonymous visitors.',
 );
-assert.match(
-  pricingCta,
-  /fetch\\('\\/api\\/stripe\\/subscription'/,
+assert.ok(
+  pricingCta.includes("fetch('/api/stripe/subscription'"),
   'Authenticated pricing visitors should still load their billing context.',
 );
 
