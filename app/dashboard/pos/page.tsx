@@ -1052,7 +1052,9 @@ export default function POSPage() {
                     </div>
                     <div>
                       <label htmlFor="pos-closing-note" className="text-xs text-muted-foreground">
-                        {locale === 'pt' ? 'Nota de fecho (opcional)' : 'Closing note (optional)'}
+                        {locale === 'pt'
+                          ? 'Nota de fecho (obrigatória se houver diferença)'
+                          : 'Closing note (required if there is a variance)'}
                       </label>
                       <Input
                         id="pos-closing-note"
@@ -1060,7 +1062,9 @@ export default function POSPage() {
                         maxLength={500}
                         value={closingNote}
                         onChange={(event) => setClosingNote(event.target.value)}
-                        placeholder={locale === 'pt' ? 'Ex.: diferença explicada…' : 'e.g. variance explanation…'}
+                        placeholder={locale === 'pt'
+                          ? 'Explica a diferença, se existir…'
+                          : 'Explain the variance, if any…'}
                       />
                     </div>
                   </div>
