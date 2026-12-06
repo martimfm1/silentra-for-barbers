@@ -97,7 +97,7 @@ begin
     end if;
 
     return pg_catalog.jsonb_build_object(
-      'transaction', pg_catalog.to_jsonb(v_transaction),
+      'transaction', pg_catalog.to_jsonb(v_transaction) - 'idempotency_key' - 'request_hash',
       'replayed', true
     );
   end if;
@@ -283,7 +283,7 @@ begin
   end loop;
 
   return pg_catalog.jsonb_build_object(
-    'transaction', pg_catalog.to_jsonb(v_transaction),
+    'transaction', pg_catalog.to_jsonb(v_transaction) - 'idempotency_key' - 'request_hash',
     'replayed', false
   );
 end;
