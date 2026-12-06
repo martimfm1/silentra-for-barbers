@@ -9,10 +9,6 @@ import { CookieConsentManager } from '@/components/privacy/cookie-consent-manage
 import { CursorFollowHint } from '@/components/ui/cursor-follow-hint';
 import { HapticsProvider } from '@/components/haptics-provider';
 import { createClient } from '@/lib/supabase/client';
-import {
-  identifyProductUser,
-  resetProductUser,
-} from '@/lib/observability/posthog';
 
 const dashboardRoutePrefixes = [
   '/dashboard',
@@ -30,19 +26,59 @@ function isDashboardRoute(pathname: string | null) {
   );
 }
 
+function hasAnalyticsConsent() {
+  const storedCookie = document.cookie
+    .split(';')
+    .map((part) => part.trim())
+    .find((part) => part.startsWith('silentra_cookie_consent='));
+
+  if (!storedCookie) return false;
+
+  try {
+    const parsed = JSON.parse(
+      decodeURIComponent(storedCookie.slice('silentra_cookie_consent='.length)),
+    );
+    return parsed?.analytics === true;
+  } catch {
+    return false;
+  }
+}
+
 function PostHogUserIdentification() {
   const identifiedUserId = useRef<string | null>(null);
 
   useEffect(() => {
     const supabase = createClient();
+    let active = true;
 
-    const identifySession = (session: Session | null) => {
+    const loadPostHog = async () => {
+      if (
+        process.env.NODE_ENV !== 'production' ||
+        !hasAnalyticsConsent()
+      ) {
+        return null;
+      }
+
+      try {
+        const posthog = await import('@/lib/observability/posthog');
+        if (!active) return null;
+        posthog.initializePostHog();
+        return posthog;
+      } catch {
+        return null;
+      }
+    };
+
+    const identifySession = async (session: Session | null) => {
       const user = session?.user;
       if (!user || identifiedUserId.current === user.id) return;
 
-      if (identifiedUserId.current) resetProductUser();
+      const posthog = await loadPostHog();
+      if (!posthog || !active) return;
 
-      identifyProductUser({ id: user.id });
+      if (identifiedUserId.current) posthog.resetProductUser();
+
+      posthog.identifyProductUser({ id: user.id });
       identifiedUserId.current = user.id;
     };
 
@@ -55,15 +91,22 @@ function PostHogUserIdentification() {
     } = supabase.auth.onAuthStateChange(
       (event: AuthChangeEvent, session: Session | null) => {
         if (session?.user) {
-          identifySession(session);
+          void identifySession(session);
         } else if (event === 'SIGNED_OUT') {
-          resetProductUser();
           identifiedUserId.current = null;
+          if (hasAnalyticsConsent()) {
+            void import('@/lib/observability/posthog')
+              .then(({ resetProductUser }) => resetProductUser())
+              .catch(() => undefined);
+          }
         }
       },
     );
 
-    return () => subscription.unsubscribe();
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   return null;
