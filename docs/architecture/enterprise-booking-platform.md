@@ -1582,3 +1582,12 @@ Separate feature entitlements from action permissions and location scope:
 - Add a dedicated permission editor UX grouped by operational responsibility (Checkout, Catalog/Stock, Cash, Refunds, Marketplace, Commissions, Reports), with safe defaults, confirmation for high-risk actions and explicit location assignment.
 
 **No team permission, API, route, table, function or production row was changed by this audit.**
+
+
+#### Legacy permission fallback can be shadowed by canonical member saves
+
+The permission resolver uses canonical `barbershop_member_permissions` when a row exists and consults legacy `staff_permissions` only when the canonical row does not exist. The normal TeamMembersManager GET merges a fixed set of 13 visible permissions into each member object; it does not display `pos`, `inventory` or `commissions`. Its Save posts that visible object to `update_barbershop_member`, which upserts/replaces the canonical JSONB permission object for the user.
+
+Consequently, if a legacy member has a `staff_permissions` allow for POS/inventory/commissions but no canonical row, saving that member in the normal editor creates the canonical row and causes the resolver to stop consulting their legacy grants. The hidden legacy access becomes ineffective. Conversely, the legacy advanced-permissions API writes `staff_permissions` without synchronizing the canonical object, so the two admin paths do not have one consistent source of truth.
+
+The live database currently has 0 rows in both permission tables, so no production user is affected by this fallback-shadowing condition today. It must nevertheless be included in the migration/backfill plan: read both stores, resolve conflicts explicitly, migrate to one canonical action model and then disable legacy fallback only after QA proves effective permissions are preserved.
