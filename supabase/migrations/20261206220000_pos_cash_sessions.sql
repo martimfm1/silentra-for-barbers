@@ -679,6 +679,24 @@ begin
     raise exception using errcode = '42501', message = 'Transaction does not belong to this barbershop';
   end if;
 
+  -- Recheck after acquiring the transaction row lock so concurrent retries
+  -- with the same idempotency key return the already-committed reversal.
+  select * into v_transaction
+  from public.pos_transactions
+  where barbershop_id = p_barbershop_id
+    and reversal_idempotency_key = p_idempotency_key;
+
+  if found then
+    if v_transaction.id <> p_transaction_id
+      or v_transaction.reversal_cash_session_id is distinct from p_cash_session_id
+      or v_transaction.status is distinct from
+        case when p_mode = 'void' then 'void' else 'refunded' end
+    then
+      raise exception using errcode = '22023', message = 'Reversal idempotency key was already used for a different transaction, session or mode';
+    end if;
+    return v_transaction;
+  end if;
+
   if v_transaction.status <> 'completed' then
     raise exception using errcode = '40901', message = 'Only completed transactions can be refunded or voided';
   end if;
