@@ -51,6 +51,12 @@ type CustomerSuggestion = {
   matchedBy: CustomerLookupField;
   customerName: string | null;
 };
+type ServicePrepaymentPreview = {
+  lookupKey: string;
+  required: boolean;
+  amount: number;
+  customerType: 'new' | 'returning';
+};
 type ManualPrepaymentInstructions = {
   bookingId: string;
   amount: number;
@@ -189,6 +195,8 @@ export function BookingDrawerCanonical({
     MarketplaceBookingResponse['manualPrepayment'] | null
   >(null);
   const [prepaymentSelected, setPrepaymentSelected] = useState(false);
+  const [prepaymentPreview, setPrepaymentPreview] = useState<ServicePrepaymentPreview | null>(null);
+  const [prepaymentPreviewStatus, setPrepaymentPreviewStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [waitlistOnly, setWaitlistOnly] = useState(false);
   const [waitlistConsent, setWaitlistConsent] = useState(false);
   const [paymentInstructions, setPaymentInstructions] =
@@ -255,6 +263,36 @@ export function BookingDrawerCanonical({
   }, [isOpen, step]);
 
   const service = services.find((item) => item.id === serviceId) ?? null;
+  const prepaymentLookupKey = [
+    shop?.id ?? '',
+    service?.id ?? '',
+    email.trim().toLowerCase(),
+    phone.replace(/\D/g, ''),
+  ].join('|');
+  const prepaymentScope = service?.prepaymentScope ?? 'all';
+  const currentPrepaymentPreview = prepaymentPreview?.lookupKey === prepaymentLookupKey
+    ? prepaymentPreview
+    : null;
+  const prepaymentRuleConfigured = service?.prepaymentEnabled === true;
+  const prepaymentPolicyPending = Boolean(
+    prepaymentRuleConfigured && prepaymentScope !== 'all' && !currentPrepaymentPreview,
+  );
+  const prepaymentIsMandatory = Boolean(
+    prepaymentRuleConfigured && (
+      prepaymentScope === 'all' || currentPrepaymentPreview?.required === true
+    ),
+  );
+  const fullPriceCents = Math.round(Number(service?.price ?? 0) * 100);
+  const configuredPrepaymentCents =
+    service?.prepaymentAmountType === 'percentage'
+      ? Math.round(fullPriceCents * Number(service.prepaymentAmount ?? 0) / 100)
+      : service?.prepaymentAmountType === 'fixed'
+        ? Math.round(Number(service.prepaymentAmount ?? 0) * 100)
+        : fullPriceCents;
+  const servicePrepaymentAmount = prepaymentScope === 'all'
+    ? configuredPrepaymentCents / 100
+    : Number(currentPrepaymentPreview?.amount ?? 0);
+  const prepaymentActionSelected = prepaymentSelected || prepaymentIsMandatory;
   const safeCancellationWindowHours = Math.max(
     0,
     Math.min(720, Math.round(Number(cancellationWindowHours) || 0)),
@@ -445,6 +483,8 @@ export function BookingDrawerCanonical({
     setCustomerProfileConfirming(false);
     setManualPrepayment(null);
     setPrepaymentSelected(false);
+    setPrepaymentPreview(null);
+    setPrepaymentPreviewStatus('idle');
     setPaymentInstructions(null);
     setBookingReceipt(null);
     setWaitlistOnly(false);
@@ -832,6 +872,97 @@ export function BookingDrawerCanonical({
     step,
   ]);
 
+  useEffect(() => {
+    if (
+      !isOpen ||
+      step !== 3 ||
+      !shop ||
+      !service ||
+      !service.prepaymentEnabled ||
+      (service.prepaymentScope ?? 'all') === 'all'
+    ) {
+      setPrepaymentPreview(null);
+      setPrepaymentPreviewStatus('idle');
+      return;
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedPhone = phone.trim();
+    if (
+      !EMAIL_PATTERN.test(normalizedEmail) ||
+      normalizedPhone.replace(/\D/g, '').length < 7
+    ) {
+      setPrepaymentPreview(null);
+      setPrepaymentPreviewStatus('idle');
+      return;
+    }
+
+    const lookupKey = [
+      shop.id,
+      service.id,
+      normalizedEmail,
+      normalizedPhone.replace(/\D/g, ''),
+    ].join('|');
+    const controller = new AbortController();
+    setPrepaymentPreview(null);
+    setPrepaymentPreviewStatus('loading');
+    const timeout = window.setTimeout(() => {
+      void fetch('/api/bookings/customer-profile', {
+        method: 'POST',
+        signal: controller.signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'prepayment-preview',
+          shopId: shop.id,
+          serviceId: service.id,
+          email: normalizedEmail,
+          phone: normalizedPhone,
+        }),
+      })
+        .then(async (response) => {
+          const responseData = await response.json().catch(() => ({}));
+          if (!response.ok || !responseData.success)
+            throw new Error(responseData?.error || t('bookingDrawer.verifyCustomerError'));
+          return responseData as {
+            required?: boolean;
+            amount?: number;
+            customerType?: 'new' | 'returning';
+          };
+        })
+        .then((responseData) => {
+          if (controller.signal.aborted) return;
+          setPrepaymentPreview({
+            lookupKey,
+            required: responseData.required === true,
+            amount: Number(responseData.amount ?? 0),
+            customerType: responseData.customerType === 'returning' ? 'returning' : 'new',
+          });
+          setPrepaymentPreviewStatus('ready');
+        })
+        .catch((reason) => {
+          if (reason?.name !== 'AbortError') {
+            setPrepaymentPreview(null);
+            setPrepaymentPreviewStatus('error');
+          }
+        });
+    }, 350);
+
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [
+    email,
+    isOpen,
+    phone,
+    service?.id,
+    service?.prepaymentEnabled,
+    service?.prepaymentScope,
+    shop?.id,
+    step,
+    t,
+  ]);
+
   async function confirmCustomerProfile() {
     if (!shop || !customerSuggestion || customerProfileConfirming) return;
     customerControllerRef.current?.abort();
@@ -956,6 +1087,18 @@ export function BookingDrawerCanonical({
       return;
     if (!name.trim() || !phone.trim() || !email.trim())
       return toast.error(t('bookingDrawer.requiredFields'));
+    if (!waitlistOnly && prepaymentPolicyPending)
+      return toast.error(
+        locale === 'pt'
+          ? 'Confirma o email e o telemóvel para verificarmos as condições de pré-pagamento.'
+          : 'Confirm your email and phone so we can verify the prepayment terms.',
+      );
+    if (!waitlistOnly && prepaymentIsMandatory && !manualPrepayment?.enabled)
+      return toast.error(
+        locale === 'pt'
+          ? 'A barbearia ainda não tem o pré-pagamento MB WAY disponível. Contacta a barbearia antes de reservar.'
+          : 'This barbershop has not enabled MB WAY prepayments. Contact the shop before booking.',
+      );
     if (waitlistOnly && !waitlistConsent)
       return toast.error(
         locale === 'en'
@@ -995,7 +1138,7 @@ export function BookingDrawerCanonical({
                   customerEmail: email.trim(),
                   ...(birthDateIso ? { customerBirthDate: birthDateIso } : {}),
                   customerMarketingEmailConsent: marketingEmailConsent,
-                  prepayment: prepaymentSelected,
+                  prepayment: prepaymentActionSelected,
                 },
           ),
         },
@@ -1025,7 +1168,7 @@ export function BookingDrawerCanonical({
         status: bookingData?.status === 'scheduled' ? 'scheduled' : 'pending',
       });
       const paymentMethod = responseData.payment?.method ?? null;
-      trackBookingCompleted(appearance, prepaymentSelected, paymentMethod);
+      trackBookingCompleted(appearance, prepaymentActionSelected, paymentMethod);
       if (paymentMethod === 'mbway') {
         setPaymentInstructions({
           bookingId: String(responseData.booking?.id ?? ''),
@@ -1874,51 +2017,86 @@ export function BookingDrawerCanonical({
 
                 {!waitlistOnly && manualPrepayment?.enabled && (
                   <div className="overflow-hidden rounded-2xl border border-emerald-400/20 bg-emerald-400/[.035]">
-                    <button
-                      type="button"
-                      aria-pressed={prepaymentSelected}
-                      onClick={() => setPrepaymentSelected((value) => !value)}
-                      className={`flex min-h-14 w-full items-start gap-3 p-4 text-left transition-colors ${prepaymentSelected ? 'bg-emerald-400/[.08]' : 'hover:bg-white/[.025]'}`}
-                    >
-                      <span
-                        className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border ${prepaymentSelected ? 'border-emerald-300 bg-emerald-300 text-zinc-950' : 'border-white/20 bg-white/[.03]'}`}
-                      >
-                        {prepaymentSelected && (
-                          <Check className="size-3.5" aria-hidden="true" />
+                    {prepaymentPolicyPending ? (
+                      <div className="p-4 text-xs leading-5 text-zinc-400">
+                        {locale === 'pt'
+                          ? 'Este serviço tem condições de pré-pagamento para determinados clientes. Introduz um email e telemóvel válidos para confirmar se se aplicam.'
+                          : 'This service has prepayment terms for selected customers. Enter a valid email and phone to check whether they apply.'}
+                        {prepaymentPreviewStatus === 'loading' && (
+                          <span className="mt-2 flex items-center gap-2 text-emerald-200">
+                            <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                            {locale === 'pt' ? 'A verificar condições…' : 'Checking terms…'}
+                          </span>
                         )}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-semibold text-zinc-100">
-                          {t('bookingDrawer.prepaymentOption')}
-                        </span>
-                        <span className="mt-1 block text-xs leading-5 text-zinc-400">
-                          {t('bookingDrawer.prepaymentOptionDescription')}
-                        </span>
-                      </span>
-                      <span className="shrink-0 text-sm font-semibold tabular-nums text-emerald-200">
-                        {Number(service?.price ?? 0).toFixed(2)} €
-                      </span>
-                    </button>
-                    {prepaymentSelected && (
-                      <div className="grid gap-2 border-t border-emerald-400/15 px-4 py-3 text-xs">
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-zinc-500">
-                            {t('bookingDrawer.prepaymentAmount')}
+                        {prepaymentPreviewStatus === 'error' && (
+                          <span className="mt-2 block text-amber-300">
+                            {locale === 'pt' ? 'Não foi possível verificar as condições. Atualiza os contactos e tenta novamente.' : 'Could not verify the terms. Update the contact details and try again.'}
                           </span>
-                          <strong className="text-zinc-100">
-                            {Number(service?.price ?? 0).toFixed(2)} €
-                          </strong>
-                        </div>
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-zinc-500">
-                            {t('bookingDrawer.prepaymentNumber')}
-                          </span>
-                          <strong className="text-zinc-100">
-                            {manualPrepayment.mbwayPhone}
-                          </strong>
-                        </div>
+                        )}
                       </div>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          aria-pressed={prepaymentActionSelected}
+                          disabled={prepaymentIsMandatory}
+                          onClick={() => setPrepaymentSelected((value) => !value)}
+                          className={`flex min-h-14 w-full items-start gap-3 p-4 text-left transition-colors ${prepaymentActionSelected ? 'bg-emerald-400/[.08]' : 'hover:bg-white/[.025]'} ${prepaymentIsMandatory ? 'cursor-default' : ''}`}
+                        >
+                          <span
+                            className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border ${prepaymentActionSelected ? 'border-emerald-300 bg-emerald-300 text-zinc-950' : 'border-white/20 bg-white/[.03]'}`}
+                          >
+                            {prepaymentActionSelected && (
+                              <Check className="size-3.5" aria-hidden="true" />
+                            )}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-semibold text-zinc-100">
+                              {prepaymentIsMandatory
+                                ? (locale === 'pt' ? 'Pré-pagamento obrigatório' : 'Prepayment required')
+                                : t('bookingDrawer.prepaymentOption')}
+                            </span>
+                            <span className="mt-1 block text-xs leading-5 text-zinc-400">
+                              {prepaymentIsMandatory
+                                ? (locale === 'pt'
+                                    ? 'Este serviço exige um pagamento MB WAY antes da confirmação da marcação.'
+                                    : 'This service requires an MB WAY payment before the appointment is confirmed.')
+                                : t('bookingDrawer.prepaymentOptionDescription')}
+                            </span>
+                          </span>
+                          <span className="shrink-0 text-sm font-semibold tabular-nums text-emerald-200">
+                            {(prepaymentIsMandatory ? servicePrepaymentAmount : Number(service?.price ?? 0)).toFixed(2)} €
+                          </span>
+                        </button>
+                        {prepaymentActionSelected && (
+                          <div className="grid gap-2 border-t border-emerald-400/15 px-4 py-3 text-xs">
+                            <div className="flex items-center justify-between gap-3">
+                              <span className="text-zinc-500">
+                                {t('bookingDrawer.prepaymentAmount')}
+                              </span>
+                              <strong className="text-zinc-100">
+                                {(prepaymentIsMandatory ? servicePrepaymentAmount : Number(service?.price ?? 0)).toFixed(2)} €
+                              </strong>
+                            </div>
+                            <div className="flex items-center justify-between gap-3">
+                              <span className="text-zinc-500">
+                                {t('bookingDrawer.prepaymentNumber')}
+                              </span>
+                              <strong className="text-zinc-100">
+                                {manualPrepayment.mbwayPhone}
+                              </strong>
+                            </div>
+                          </div>
+                        )}
+                      </>
                     )}
+                  </div>
+                )}
+                {!waitlistOnly && prepaymentIsMandatory && !manualPrepayment?.enabled && (
+                  <div role="alert" className="rounded-2xl border border-amber-400/20 bg-amber-400/[.05] p-4 text-xs leading-5 text-amber-100">
+                    {locale === 'pt'
+                      ? 'Este serviço exige pré-pagamento, mas a barbearia ainda não tem o MB WAY configurado e disponível. Contacta a barbearia para concluir a reserva.'
+                      : 'This service requires prepayment, but the barbershop has not configured MB WAY. Contact the shop to complete your booking.'}
                   </div>
                 )}
 
@@ -1968,7 +2146,7 @@ export function BookingDrawerCanonical({
 
                 <Button
                   type="button"
-                  disabled={submitting}
+                  disabled={submitting || (!waitlistOnly && (prepaymentPolicyPending || (prepaymentIsMandatory && !manualPrepayment?.enabled)))}
                   onClick={() => void submit()}
                   className="w-full"
                 >
