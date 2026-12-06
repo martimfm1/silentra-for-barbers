@@ -49,6 +49,7 @@ assert.ok(design.includes('--silentra-shadow-rest:'));
 assert.ok(design.includes('--silentra-shadow-raised:'));
 assert.ok(design.includes('--silentra-shadow-floating:'));
 assert.ok(design.includes('.dark :where([data-slot='));
+assert.ok(!design.includes('background: linear-gradient(155deg, oklch(0.22'), 'Dark depth must not override explicit light-theme dialog surfaces');
 
 // 9: page shells and overlays use dynamic viewport sizing and safe areas.
 assert.ok(design.includes('min-height: 100dvh'));
