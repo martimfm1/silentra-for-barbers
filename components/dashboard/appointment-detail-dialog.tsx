@@ -718,7 +718,7 @@ export function AppointmentDetailDialog({
       setAttendanceNote('');
       setAttendanceError(null);
       setActivityRetryKey((current) => current + 1);
-      void onRefreshData?.().catch(() => undefined);
+      if (onRefreshData) void onRefreshData().catch(() => undefined);
     } catch (error) {
       setAttendanceError(
         error instanceof Error
