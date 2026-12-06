@@ -143,12 +143,12 @@ async function GET__unobserved(
         { status: 503 },
       );
 
-    const { data: activeLocations, error: locationsError } = await (admin as any)
+    const { data: allLocations, error: locationsError } = await (admin as any)
       .from('locations')
       .select('id,name,slug,address,phone,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,minimum_booking_notice_minutes,mbway_enabled,mbway_phone,is_default,public_visibility,booking_enabled,active')
       .eq('parent_barbershop_id', barbershopId)
-      .eq('active', true)
       .order('name', { ascending: true });
+    const activeLocations = (allLocations ?? []).filter((location: any) => location.active === true);
     if (locationsError) {
       console.error('[BOOKING_LOCATIONS_ERROR]', locationsError.code ?? 'UNKNOWN');
       return NextResponse.json(
@@ -231,8 +231,8 @@ async function GET__unobserved(
     const appointmentsEnd = new Date(
       new Date(appointmentsEndRange.start).getTime() + 36 * 60 * 60 * 1000,
     ).toISOString();
-    const blocksStartDate = addDaysToDate(date, -1);
-    const blocksEndDate = addDaysToDate(availabilityEndDate, 1);
+    const blocksStartDate = addDaysToDate(date, -2);
+    const blocksEndDate = addDaysToDate(availabilityEndDate, 2);
     const [
       planResult,
       servicesResult,
@@ -515,7 +515,7 @@ async function GET__unobserved(
         ),
     );
     const locationTimeZoneById = new Map(
-      (activeLocations ?? []).map((location: any) => [
+      (allLocations ?? []).map((location: any) => [
         location.id,
         location.timezone || 'Europe/Lisbon',
       ]),
