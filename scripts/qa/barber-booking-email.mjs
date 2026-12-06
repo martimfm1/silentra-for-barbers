@@ -146,4 +146,10 @@ assert.match(
   /reminderType === '2h' && shop\.auto_reminders_two_hours !== true/,
   'A queued two-hour reminder must be skipped when that preference is disabled.',
 );
+assert.match(emailTransport, /idempotencyKey\?: string/);
+assert.match(emailTransport, /headers: \{ idempotencyKey: input\.idempotencyKey \}/);
+assert.match(emailTransport, /data\?\.code === 'duplicate_parameter'/);
+assert.match(appointmentReminderRoute, /idempotencyKey: event\.id/);
+assert.match(appointmentReminderRoute, /if \(result\.deduplicated\) deduplicated \+= 1/);
+assert.match(appointmentReminderRoute, /await complete\(\);[\s\S]*?sendWebPushToCustomerEmail/);
 console.log('Barber booking email contracts passed.');
