@@ -171,6 +171,9 @@ jobs:
       - name: Performance contracts
         run: pnpm qa:performance
 
+      - name: Lighthouse hardening contracts
+        run: pnpm qa:lighthouse-hardening
+
       - name: Product contracts
         run: pnpm qa:product
 
