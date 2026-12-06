@@ -521,7 +521,7 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
             })
           : await sendBrevoSms({
               to: smsDestination!,
-              content: body + '\\n\\nCancelar SMS: ' +
+              content: body + '\n\nCancelar SMS: ' +
                 getMarketingSmsUnsubscribeUrl(campaign.barbershop_id, smsDestination!),
               sender: process.env.BREVO_SMS_SENDER ?? shopName,
             });
