@@ -64,7 +64,7 @@ const [
   read('app/api/crm/clients/[clientId]/insights/route.ts'),
   read('app/dashboard/_components/ClientVisitInsights.tsx'),
   read('app/dashboard/crm/[clientId]/page.tsx'),
-  read('supabase/migrations/20261206213400_crm_client_visit_preferences.sql'),
+  read('supabase/migrations/20261206214902_crm_client_visit_preferences.sql'),
   read('app/dashboard/_components/ClientProfileDialog.tsx'),
   read('scripts/e2e/booking-tenant-isolation.mjs'),
 ]);
