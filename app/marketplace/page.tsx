@@ -501,7 +501,7 @@ export default function MarketplacePage() {
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div
-            className="flex gap-2 overflow-x-auto pb-1"
+            className="silentra-mask-fade-x flex gap-2 overflow-x-auto pb-1"
             role="group"
             aria-label={t('storefront.filterByCategory')}
           >

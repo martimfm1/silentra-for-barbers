@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = (path) => readFileSync(path, 'utf8');
+const design = read('app/silentra-design-system.css');
+const card = read('components/ui/card.tsx');
+const button = read('components/ui/button.tsx');
+const dialog = read('components/ui/dialog.tsx');
+const sheet = read('components/ui/sheet.tsx');
+const drawer = read('components/ui/drawer.tsx');
+const menuIcon = read('components/MenuIcon.tsx');
+const agenda = read('app/dashboard/agenda/page.tsx');
+const waitlist = read('app/dashboard/espera/page.tsx');
+const directory = read('app/barbershops/page.tsx');
+const marketplace = read('app/marketplace/page.tsx');
+
+// 1–2: one concentric scale and translucent edges are shared by core primitives.
+for (const token of ['--silentra-radius-control', '--silentra-radius-card', '--silentra-radius-panel', '--silentra-radius-dialog']) {
+  assert.ok(design.includes(token), `Missing radius token: ${token}`);
+}
+assert.ok(design.includes('--silentra-border-soft: oklch('));
+assert.ok(design.includes('--silentra-border-medium: oklch('));
+for (const source of [card, button, dialog, sheet, drawer]) {
+  assert.ok(source.includes('--silentra-radius-'), 'A shared primitive is not using radius tokens');
+}
+
+// 3–4: the palette and gradients use OKLCH.
+assert.ok(design.includes('--silentra-gradient-accent: linear-gradient('));
+assert.ok(design.includes('--silentra-gradient-surface: linear-gradient('));
+assert.ok(design.includes('oklch('));
+
+// 5: optical type rendering is explicitly part of the shared layer.
+assert.ok(design.includes('-webkit-text-stroke: 0.12px currentColor'));
+
+// 6: fade masks are applied to real horizontally scrollable filter rails.
+assert.ok(design.includes('.silentra-mask-fade-x'));
+for (const source of [agenda, waitlist, directory, marketplace]) {
+  assert.ok(source.includes('silentra-mask-fade-x'), 'A filter rail is missing its fade mask');
+}
+
+// 7: the live mobile menu icon uses the blur crossfade and keeps reduced-motion support.
+assert.ok(menuIcon.includes('data-icon-swap'));
+assert.ok(menuIcon.includes("data-state={open ? 'open' : 'closed'}"));
+assert.ok(design.includes('@keyframes silentra-icon-state-blur'));
+assert.ok(design.includes('@media (prefers-reduced-motion: reduce)'));
+
+// 8: raised surfaces and floating layers have dark-mode depth tokens.
+assert.ok(design.includes('--silentra-shadow-rest:'));
+assert.ok(design.includes('--silentra-shadow-raised:'));
+assert.ok(design.includes('--silentra-shadow-floating:'));
+assert.ok(design.includes('.dark :where([data-slot='));
+assert.ok(!design.includes('background: linear-gradient(155deg, oklch(0.22'), 'Dark depth must not override explicit light-theme dialog surfaces');
+
+// 9: page shells and overlays use dynamic viewport sizing and safe areas.
+assert.ok(design.includes('min-height: 100dvh'));
+assert.ok(design.includes('max-height: calc(100dvh'));
+assert.ok(dialog.includes('100dvh'));
+assert.ok(drawer.includes('100dvh'));
+
+// 10: multiply blending is only enabled inside an explicitly light surface.
+assert.ok(design.includes(':where(.silentra-light-surface, [data-silentra-surface=\'light\'])'));
+assert.ok(!/^\.silentra-blend-multiply,|^\[data-blend-mode='multiply'\]/m.test(design));
+
+console.log('Silentra 10-point design-system contracts passed.');

@@ -807,7 +807,7 @@ export default function AgendaPage() {
                 />
               </div>
               <div
-                className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="silentra-mask-fade-x flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 role="tablist"
                 aria-label={t('agenda.filterStatus')}
               >

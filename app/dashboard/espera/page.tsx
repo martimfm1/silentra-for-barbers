@@ -304,7 +304,7 @@ export default function WaitlistPage() {
               />
             </label>
             <div
-              className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="silentra-mask-fade-x flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               aria-label={en ? 'Filter requests' : 'Filtrar pedidos'}
             >
               {[
