@@ -41,6 +41,7 @@ import { cn } from '@/lib/utils';
 import { AgendaCalendarSkeleton } from './agenda-view-skeletons';
 import { getDailySchedule, normalizeWeeklySchedule } from '@/lib/scheduling/weekly-schedule';
 import { formatLisbonAppointmentTime, getDayOccupancy, getLisbonDayKey } from '@/lib/agenda/occupancy';
+import { formatAgendaMinute, getAgendaCapacityDiagnostics } from '@/lib/agenda/capacity-diagnostics';
 
 type ScheduleConfig = {
   opening_time?: string | null;
@@ -350,6 +351,17 @@ export function AgendaCalendarView({
       professionals,
       shopSchedule,
       blocks,
+    }),
+    [appointments, blocks, professionals, selectedDate, shopSchedule],
+  );
+  const selectedDiagnostics = useMemo(
+    () => getAgendaCapacityDiagnostics({
+      date: dayKey(selectedDate),
+      appointments,
+      professionals,
+      shopSchedule,
+      blocks,
+      minimumFreeMinutes: 60,
     }),
     [appointments, blocks, professionals, selectedDate, shopSchedule],
   );
@@ -889,6 +901,78 @@ export function AgendaCalendarView({
               </p>
             </div>
           </div>
+
+          <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-4" aria-labelledby="agenda-capacity-diagnostics">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 id="agenda-capacity-diagnostics" className="text-xs font-semibold text-zinc-200">
+                  {locale === 'en' ? 'Capacity diagnostics' : 'Diagnóstico da capacidade'}
+                </h3>
+                <p className="mt-1 text-[10px] leading-4 text-zinc-600">
+                  {locale === 'en' ? 'Existing overlaps and free windows of at least 60 minutes.' : 'Sobreposições existentes e janelas livres com pelo menos 60 minutos.'}
+                </p>
+              </div>
+              {selectedDiagnostics.conflicts.length > 0 ? (
+                <span className="rounded-lg border border-rose-400/20 bg-rose-400/10 px-2 py-1 text-[10px] font-semibold tabular-nums text-rose-200">
+                  {selectedDiagnostics.conflicts.length} {locale === 'en' ? 'conflicts' : 'conflitos'}
+                </span>
+              ) : (
+                <span className="rounded-lg border border-emerald-400/15 bg-emerald-400/[0.06] px-2 py-1 text-[10px] font-medium text-emerald-200">
+                  {locale === 'en' ? 'No conflicts' : 'Sem conflitos'}
+                </span>
+              )}
+            </div>
+            {selectedDiagnostics.conflicts.length > 0 ? (
+              <div className="mt-3 space-y-2">
+                {selectedDiagnostics.conflicts.slice(0, 3).map((conflict) => (
+                  <div key={[conflict.first.id, conflict.second.id].sort().join(':')} className="rounded-xl border border-rose-400/15 bg-rose-400/[0.045] p-3">
+                    <p className="text-[11px] font-medium text-rose-100">
+                      {formatAgendaMinute(conflict.start)}–{formatAgendaMinute(conflict.end)} · {locale === 'en' ? 'overlap' : 'sobreposição'}
+                    </p>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-1 text-[10px] text-zinc-400">
+                      <span>{appointmentName(conflict.first, t)}</span>
+                      <span aria-hidden="true">↔</span>
+                      <span>{appointmentName(conflict.second, t)}</span>
+                    </div>
+                    <p className="mt-1 text-[9px] text-zinc-600">{conflict.professionals.join(', ')}</p>
+                    {onAppointmentClick ? (
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {[conflict.first, conflict.second].map((appointment) => (
+                          <button key={appointment.id} type="button" onClick={() => onAppointmentClick(appointment)} className="min-h-8 rounded-lg border border-white/10 px-2 text-[10px] text-zinc-300 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60">
+                            {locale === 'en' ? 'Open' : 'Abrir'} · {formatLisbonAppointmentTime(appointment.date_hour)}
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                ))}
+                {selectedDiagnostics.conflicts.length > 3 ? (
+                  <p className="text-[10px] text-zinc-500">+{selectedDiagnostics.conflicts.length - 3} {locale === 'en' ? 'more conflicts' : 'conflitos adicionais'}</p>
+                ) : null}
+              </div>
+            ) : null}
+            <div className="mt-3 border-t border-white/[0.07] pt-3">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-500">{locale === 'en' ? 'Free windows' : 'Janelas livres'}</p>
+                <span className="text-[10px] tabular-nums text-zinc-600">{selectedDiagnostics.freeWindows.length}</span>
+              </div>
+              {selectedDiagnostics.freeWindows.length > 0 ? (
+                <div className="mt-2 space-y-1.5">
+                  {selectedDiagnostics.freeWindows.slice(0, 3).map((window) => (
+                    <div key={window.professionalId + ':' + window.start} className="flex items-center justify-between gap-3 rounded-lg bg-white/[0.025] px-2.5 py-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-[10px] font-medium text-zinc-300">{window.professionalName}</p>
+                        <p className="text-[10px] tabular-nums text-zinc-500">{formatAgendaMinute(window.start)}–{formatAgendaMinute(window.end)}</p>
+                      </div>
+                      <span className="shrink-0 text-[10px] font-semibold tabular-nums text-emerald-200">{Math.floor(window.duration / 60)}h {String(window.duration % 60).padStart(2, '0')}m</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-2 text-[10px] leading-4 text-zinc-600">{locale === 'en' ? 'No free window of 60 minutes or more.' : 'Não existem janelas livres de 60 minutos ou mais.'}</p>
+              )}
+            </div>
+          </section>
 
           <div className="rounded-2xl border border-white/10 bg-black/10 p-4">
             <div className="flex items-start justify-between gap-3 text-xs">
