@@ -369,7 +369,7 @@ export default async function BarbershopPage({
   if (query.location) {
     if (!/^[a-z0-9-]{1,120}$/.test(query.location)) notFound();
     const database = createAdminClient();
-    const { data: location, error: locationError } = await database
+    const { data: location, error: locationError } = await (database as any)
       .from('locations')
       .select('id')
       .eq('parent_barbershop_id', profile.barbershop_id)
