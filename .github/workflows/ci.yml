@@ -45,6 +45,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Verify Supabase migration filename generation
+        shell: bash
+        run: |
+          set -euo pipefail
+          smoke_name="cli_migration_naming_smoke_${GITHUB_RUN_ID}"
+          pnpm exec supabase migration new "$smoke_name"
+          generated="$(find supabase/migrations -maxdepth 1 -type f -name "*_${smoke_name}.sql" -print -quit)"
+          test -n "$generated"
+          printf 'Supabase CLI generated migration path: %s\n' "$generated"
+          rm -- "$generated"
+
       - name: Typecheck
         run: pnpm typecheck
 
