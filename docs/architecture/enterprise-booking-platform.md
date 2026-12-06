@@ -1806,3 +1806,29 @@ Target rule:
 - A completed appointment with no successful tender remains financially unpaid/unknown; it must not contribute to captured sales or cash reconciliation.
 - Historical manual completion and automatic completion must not fabricate a zero/paid payment entry or an assumed full service payment.
 - The generic booking completion RPC must never be repurposed as a payment RPC; booking/attendance state and financial settlement are separate transactional domains.
+
+
+#### Other Enterprise commerce tables also permit tenant-wide direct reads
+
+A second live policy/grant scan expanded the direct Data API review beyond POS. It found these authenticated SELECT policies:
+
+- inventory_products_staff_read: PERMISSIVE tenant-only SELECT.
+- inventory_movements_staff_read: PERMISSIVE tenant-only SELECT.
+- commissions_staff_read: PERMISSIVE tenant-only SELECT.
+- marketplace_orders_staff_read: PERMISSIVE tenant-only SELECT.
+- marketplace_order_items_staff_read: PERMISSIVE SELECT when the parent order belongs to the tenant.
+- pos_transactions_staff_read and pos_transaction_items_staff_read: PERMISSIVE tenant-only SELECT / parent-tenant SELECT.
+- All of the above also carry the restrictive MFA policy, and authenticated has effective SELECT grants. None of these permissive policies checks the matching module action (inventory, commissions, marketplace orders, POS) or the user's location membership.
+
+This means an authenticated same-tenant member with an MFA-assured session can directly read stock catalogue/quantity, stock movement history, commission values/status, Marketplace order/customer data and POS sales/line items even if the user lacks that module permission. The exact data is bounded to the tenant by these policies, but it is not bounded to the assigned location or action permission. This is a material privacy/financial-data exposure. No behavioural Data API request was executed with a real staff account; this conclusion is based on live effective grants and RLS definitions.
+
+The Marketplace order/item policies can expose customer-facing order details and line-level data; this is not equivalent to permission to operate/fulfil orders. The inventory movement policy exposes quantities/reasons/actors/references; commissions exposes professional payout amounts and statuses. Protecting only server-side mutation routes is not sufficient while direct SELECT remains tenant-wide.
+
+Important distinction: live barbershop_period_reports has only the restrictive MFA policy and no permissive SELECT policy; authenticated has no effective SELECT table privilege. Direct browser SELECT is therefore denied by the current policy/grant combination. The financial-data issue there is the separate HTTP GET/PATCH route that requires only dashboard permission and reads/updates tenant-wide snapshots. Do not describe that route finding as a direct PostgREST/RLS bypass.
+
+Required remediation:
+1. Build a cross-table authorization matrix for read and write actions; replace tenant-only policies for sales, inventory, commissions and Marketplace order records with action-aware checks.
+2. Enforce location membership at row level and in server handlers/RPCs. If a location-independent organizational overview is required, grant it only as explicit owner/admin action.
+3. Return only minimal customer/order fields for staff who need fulfilment; customer PII should not be exposed merely because the user belongs to the tenant.
+4. Either revoke direct authenticated SELECT and serve through scoped server loaders, or apply carefully tested RLS functions that enforce action + tenant + location. Preserve intended owner/admin, public booking and mobile app paths.
+5. Test Data API denial for member without each module permission and for a location-A member querying location-B rows; positive tests for permitted roles/locations. Explicitly test that period reports remain denied directly while their server route permissions are tightened.
