@@ -33,6 +33,8 @@ const TRACKING_TOKEN_BOOTSTRAP_SCRIPT = `(()=>{try{if(window.location.pathname==
 const jetbrainsMonoHeading = JetBrains_Mono({
   subsets: ['latin'],
   variable: '--font-heading',
+  // Keep the decorative heading font out of the initial render-critical preload set.
+  preload: false,
 });
 const sourceSans3 = Source_Sans_3({
   subsets: ['latin'],
@@ -41,6 +43,8 @@ const sourceSans3 = Source_Sans_3({
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
+  // Monospace is only needed by secondary controls and data labels.
+  preload: false,
 });
 
 export const metadata: Metadata = guestMetadata;
