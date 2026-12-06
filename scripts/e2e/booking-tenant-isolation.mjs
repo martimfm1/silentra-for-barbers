@@ -1202,7 +1202,9 @@ async function main() {
     assertStatus(crossTenantCrmInsights, 404, 'CRM visit insights tenant isolation');
     report('CRM insights return insufficient-data state honestly and enforce cross-tenant denial.');
 
-    const activityA = await api(pageStaffLink, 'GET', '/api/appointments/' + appointmentA + '/activity');
+    const staffOwnActivityPage = await newPage(browser);
+    await login(staffOwnActivityPage, staffLink, '/dashboard');
+    const activityA = await api(staffOwnActivityPage, 'GET', '/api/appointments/' + appointmentA + '/activity');
     const activityResult = assertStatus(activityA, 200, 'Staff reads own tenant activity');
     assert.ok(Array.isArray(activityResult.events));
     report('Pending booking → reschedule → confirmation → completion passed for owner and staff.');
