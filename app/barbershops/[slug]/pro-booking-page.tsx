@@ -49,6 +49,7 @@ export type ProBookingPageProps = {
   requireBirthDate?: boolean;
   cancellationWindowHours?: number;
   minimumBookingNoticeMinutes?: number;
+  preselectedLocationId?: string | null;
   /** Desktop split hero used by the dedicated Agenda do Victor page. */
   agendaHeroLayout?: boolean;
 };
@@ -79,6 +80,7 @@ export default function ProBookingPage({
   requireBirthDate = true,
   cancellationWindowHours = 24,
   minimumBookingNoticeMinutes = 0,
+  preselectedLocationId = null,
   hideClosedDays = false,
   agendaHeroLayout = false,
 }: ProBookingPageProps) {
@@ -87,7 +89,9 @@ export default function ProBookingPage({
   const [activeBookingProfessionalId, setActiveBookingProfessionalId] = useState<string | null>(
     bookingDefaults?.professionalId ?? null,
   );
-  const [bookingOpen, setBookingOpen] = useState(Boolean(bookingOffer || bookingDefaults));
+  const [bookingOpen, setBookingOpen] = useState(
+    Boolean(bookingOffer || bookingDefaults || preselectedLocationId),
+  );
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(
     bookingOffer?.serviceId ?? bookingDefaults?.serviceId ?? null,
   );
@@ -490,6 +494,7 @@ export default function ProBookingPage({
         selectedDate={activeBookingOffer?.date}
         selectedTime={activeBookingOffer?.time}
         selectedProfessionalId={activeBookingOffer?.professionalId ?? activeBookingProfessionalId}
+        preselectedLocationId={preselectedLocationId}
         appearance="agenda"
         hideClosedDays={hideClosedDays}
         requireBirthDate={requireBirthDate}
