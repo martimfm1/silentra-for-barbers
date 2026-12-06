@@ -186,6 +186,7 @@ export function BookingDrawerCanonical({
   const [birthDate, setBirthDate] = useState('');
   const [accountAutofilled, setAccountAutofilled] = useState(false);
   const [marketingEmailConsent, setMarketingEmailConsent] = useState(false);
+  const [marketingSmsConsent, setMarketingSmsConsent] = useState(false);
   const [customerState, setCustomerState] = useState<CustomerState>('idle');
   const [customerLookupField, setCustomerLookupField] = useState<CustomerLookupField | null>(null);
   const [customerSuggestion, setCustomerSuggestion] = useState<CustomerSuggestion | null>(null);
@@ -476,6 +477,7 @@ export function BookingDrawerCanonical({
     setBirthDate('');
     setAccountAutofilled(false);
     setMarketingEmailConsent(false);
+    setMarketingSmsConsent(false);
     setCustomerState('idle');
     setCustomerLookupField(null);
     setCustomerSuggestion(null);
@@ -1135,6 +1137,7 @@ export function BookingDrawerCanonical({
                   customerEmail: email.trim(),
                   ...(birthDateIso ? { customerBirthDate: birthDateIso } : {}),
                   customerMarketingEmailConsent: marketingEmailConsent,
+                  customerMarketingSmsConsent: marketingSmsConsent,
                   prepayment: prepaymentActionSelected,
                 },
           ),
@@ -1931,6 +1934,7 @@ export function BookingDrawerCanonical({
                       value={phone}
                       onChange={(event) => {
                         setPhone(event.target.value);
+                        setMarketingSmsConsent(false);
                         setCustomerLookupField('phone');
                         setCustomerSuggestion(null);
                         setCustomerState('idle');
@@ -1954,6 +1958,7 @@ export function BookingDrawerCanonical({
                       value={email}
                       onChange={(event) => {
                         setEmail(event.target.value);
+                        setMarketingEmailConsent(false);
                         setCustomerLookupField('email');
                         setCustomerSuggestion(null);
                         setCustomerState('idle');
@@ -1975,6 +1980,21 @@ export function BookingDrawerCanonical({
                       {locale === 'en'
                         ? 'I agree to receive news, offers and birthday campaigns by email from this barbershop. I can unsubscribe at any time.'
                         : 'Aceito receber novidades, ofertas e campanhas de aniversário por email desta barbearia. Posso cancelar a subscrição a qualquer momento.'}
+                    </span>
+                  </label>
+                )}
+                {!waitlistOnly && (
+                  <label className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-xs leading-5 text-zinc-400">
+                    <input
+                      type="checkbox"
+                      checked={marketingSmsConsent}
+                      onChange={(event) => setMarketingSmsConsent(event.target.checked)}
+                      className="mt-0.5 size-4 shrink-0 accent-emerald-600"
+                    />
+                    <span>
+                      {locale === 'en'
+                        ? 'I agree to receive promotional offers and birthday campaigns by SMS from this barbershop. This is optional and I can opt out at any time.'
+                        : 'Aceito receber ofertas e campanhas de aniversário por SMS desta barbearia. É opcional e posso cancelar a subscrição a qualquer momento.'}
                     </span>
                   </label>
                 )}
