@@ -587,11 +587,15 @@ begin
     or p_idempotency_key is null
     or p_barbershop_id is null
     or p_created_by is null
-    or jsonb_typeof(p_items) is distinct from 'array'
+  then
+    raise exception using errcode = '22023', message = 'An open cash session and idempotency key are required';
+  end if;
+
+  if jsonb_typeof(p_items) is distinct from 'array'
     or jsonb_array_length(p_items) < 1
     or jsonb_array_length(p_items) > 100
   then
-    raise exception using errcode = '22023', message = 'An open cash session and idempotency key are required';
+    raise exception using errcode = '22023', message = 'A sale must contain between 1 and 100 items';
   end if;
 
   select md5(
