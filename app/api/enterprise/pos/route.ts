@@ -56,7 +56,7 @@ async function GET__unobserved(request: Request) {
       .eq('barbershop_id', barbershopId);
 
     if (locationScope.hasLocations && !locationScope.isOwner) {
-      if (locationScope.locationIds.length === 0) {
+      if (locationScope.historicalLocationIds.length === 0) {
         return NextResponse.json(
           { transactions: [] },
           { headers: { 'Cache-Control': 'private, no-store' } },
@@ -64,7 +64,7 @@ async function GET__unobserved(request: Request) {
       }
       transactionsQuery = transactionsQuery.in(
         'location_id',
-        locationScope.locationIds,
+        locationScope.historicalLocationIds,
       );
     }
 
