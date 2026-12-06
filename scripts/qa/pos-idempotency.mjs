@@ -19,6 +19,7 @@ assert.match(migration, /pg_advisory_xact_lock/i);
 assert.match(migration, /IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_REQUEST/);
 assert.match(migration, /'replayed', true/i);
 assert.match(migration, /'replayed', false/i);
+assert.match(migration, /to_jsonb\(v_transaction\) - 'idempotency_key' - 'request_hash'/i);
 assert.match(
   migration,
   /revoke all on function public\.create_pos_transaction_idempotent_atomic[\s\S]*?from public, anon, authenticated/i,
