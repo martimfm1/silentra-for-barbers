@@ -1396,3 +1396,37 @@ Do not reuse or broaden these tables implicitly. The POS needs its own settlemen
 A targeted scan of the current POS page, overview, API routes and Portuguese locale strings found no POS invoice/receipt renderer, PDF/download action, browser print action or thermal-printer integration. The `Receipt` component in the checkout/history is only a Lucide icon/section marker; it does not generate a customer document. The current POS is therefore a sales recording/history surface, not a document-emission solution.
 
 This distinction matters for the redesign: adding a printable or shareable customer-facing "receipt" is a new product capability and must pass the fiscal classification in the Portugal boundary above before release. The initial redesign can keep detailed sale views internal to authenticated staff while the operator opens the barber's existing fiscal invoicing system/provider for customer documents. Do not silently add an unverified PDF, print template or email attachment as part of the visual redesign.
+
+
+### Effective SQL grants and default-privilege gap (2026-12-06)
+
+A direct, read-only check of `has_table_privilege`, `pg_class.relacl`, `pg_default_acl` and `pg_policies` confirms a broader least-privilege issue on the POS/inventory tables.
+
+#### Effective table privileges
+
+For each of `pos_transactions`, `pos_transaction_items`, `inventory_products` and `inventory_movements`, both PostgreSQL roles `anon` and `authenticated` currently have table-level `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `REFERENCES`, `TRIGGER` and `TRUNCATE` privileges according to `has_table_privilege`. The table owner is `postgres`. RLS is enabled, but `FORCE ROW LEVEL SECURITY` is false.
+
+The effective policies on these four tables are:
+- `authenticated`: tenant-scoped `SELECT` policy only (plus the restrictive MFA policy).
+- `anon`: no applicable RLS policy.
+- no permissive `INSERT`, `UPDATE` or `DELETE` policy for client roles.
+
+Thus the table grants do **not** by themselves prove that ordinary REST INSERT/UPDATE/DELETE operations can bypass the current RLS default-deny policies. However, the grants are unnecessarily broad and grant dangerous future blast radius. Critically, PostgreSQL explicitly does not apply RLS to whole-table operations such as `TRUNCATE` or `REFERENCES`; the current effective `TRUNCATE` privilege therefore bypasses row policies at the database privilege layer. This is a material hardening gap, even though the current audit has not demonstrated an externally reachable PostgREST route that exposes arbitrary SQL/TRUNCATE.
+
+#### Default privileges explain the grants
+
+The live `pg_default_acl` entries for both object creators `postgres` and `supabase_admin` in schema `public` include all table privileges (`arwdDxtm`) for `anon`, `authenticated` and `service_role`. The live `pg_class.relacl` for the four audited relations has the same broad grants.
+
+Migration `20261123102000_restore_service_role_public_schema_privileges.sql` grants all existing table privileges to `service_role` and adds a default grant to `service_role` for future tables created by `postgres`. It does not revoke the existing/default privileges for `anon` or `authenticated`, and the current live default ACL for `postgres` still includes them. The live `supabase_admin` default ACL is also still broad. The migration comment that future access will be controlled by explicit client grants/policies is therefore not matched by the currently observed live default ACL.
+
+#### Required remediation before POS rollout
+
+1. Revoke unnecessary table privileges from `anon` and `authenticated` on these POS/inventory tables. Retain only the exact browser permissions genuinely required by mapped read paths; preferably route privileged reads through authorized server handlers.
+2. Remove client-role `TRUNCATE`, `TRIGGER`, `REFERENCES`, and all unneeded DML grants. RLS is not a substitute for SQL least privilege.
+3. Correct default privileges for every role that creates objects in `public`, including `postgres` and `supabase_admin` where administratively permitted. Keep trusted backend privileges for `service_role`; do not blanket-revoke public access from intentionally public catalog tables without mapping them.
+4. Add a migration/QA assertion that newly created internal tables do not inherit client-role DML/TRUNCATE grants. Test the effective ACL and RLS behavior for anon/authenticated/service_role after migration.
+5. Inventory the broader public-schema default grants beyond these four tables before applying global defaults changes; do not break deliberately public tables or established browser SELECT flows.
+
+This is still a finding, not a production remediation. No grants, default privileges, RLS policies or table rows were changed during the audit.
+
+Reference: [PostgreSQL documentation — Row Security Policies](https://www.postgresql.org/docs/current/ddl-rowsecurity.html) states that normal row operations are policy-gated but `TRUNCATE` and `REFERENCES` are not subject to row security.
