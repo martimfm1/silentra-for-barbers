@@ -127,6 +127,7 @@ export default function POSPage() {
   const [openingFloat, setOpeningFloat] = useState('0');
   const [countedCash, setCountedCash] = useState('');
   const [closingNote, setClosingNote] = useState('');
+  const [reversalReason, setReversalReason] = useState('');
   const [cashMovementType, setCashMovementType] = useState<'cash_in' | 'cash_out'>('cash_in');
   const [cashMovementAmount, setCashMovementAmount] = useState('');
   const [cashMovementReason, setCashMovementReason] = useState('');
@@ -136,7 +137,9 @@ export default function POSPage() {
     key: string;
   } | null>(null);
   const checkoutIdempotencyRef = useRef<string | null>(null);
-  const reversalIdempotencyRef = useRef<Map<string, string>>(new Map());
+  const reversalIdempotencyRef = useRef<
+    Map<string, { fingerprint: string; key: string }>
+  >(new Map());
   const [cart, setCart] = useState<CartItem[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [search, setSearch] = useState('');
@@ -663,6 +666,15 @@ export default function POSPage() {
     transaction: Transaction,
     mode: 'refund' | 'void',
   ) {
+    const reason = reversalReason.trim();
+    if (reason.length < 3 || reason.length > 300) {
+      toast.error(
+        locale === 'pt'
+          ? 'Indica o motivo da reversão (3 a 300 caracteres).'
+          : 'Enter a reversal reason (3 to 300 characters).',
+      );
+      return;
+    }
     if (!cashSession) {
       toast.error(
         locale === 'pt'
@@ -690,10 +702,17 @@ export default function POSPage() {
     });
     if (!confirmed) return;
     setReversing(transaction.id);
-    const idempotencyKey =
-      reversalIdempotencyRef.current.get(transaction.id) ??
-      crypto.randomUUID();
-    reversalIdempotencyRef.current.set(transaction.id, idempotencyKey);
+    const fingerprint = JSON.stringify({
+      mode,
+      cashSessionId: cashSession.id,
+      reason,
+    });
+    let reversalAttempt = reversalIdempotencyRef.current.get(transaction.id);
+    if (!reversalAttempt || reversalAttempt.fingerprint !== fingerprint) {
+      reversalAttempt = { fingerprint, key: crypto.randomUUID() };
+      reversalIdempotencyRef.current.set(transaction.id, reversalAttempt);
+    }
+    const idempotencyKey = reversalAttempt.key;
     try {
       const response = await fetch(
         `/api/enterprise/pos/${transaction.id}/reversal`,
@@ -707,6 +726,7 @@ export default function POSPage() {
             mode,
             cashSessionId: cashSession.id,
             idempotencyKey,
+            reason,
           }),
         },
       );
@@ -714,6 +734,7 @@ export default function POSPage() {
       if (!response.ok)
         throw new Error(json.error ?? t('posPage.reverseError'));
       reversalIdempotencyRef.current.delete(transaction.id);
+      setReversalReason('');
       setTransactions((current) =>
         current.map((item) =>
           item.id === transaction.id
@@ -958,6 +979,25 @@ export default function POSPage() {
                       </div>
                     </div>
                   ) : null}
+                  <div>
+                    <label htmlFor="pos-reversal-reason" className="text-xs text-muted-foreground">
+                      {locale === 'pt'
+                        ? 'Motivo obrigatório para reembolso/anulação'
+                        : 'Reason required for refund/void'}
+                    </label>
+                    <Input
+                      id="pos-reversal-reason"
+                      className="mt-1"
+                      maxLength={300}
+                      value={reversalReason}
+                      onChange={(event) => setReversalReason(event.target.value)}
+                      placeholder={
+                        locale === 'pt'
+                          ? 'Ex.: cliente pediu devolução; venda duplicada…'
+                          : 'e.g. customer requested refund; duplicate sale…'
+                      }
+                    />
+                  </div>
                   <div className="grid gap-2 sm:grid-cols-[150px_1fr]">
                     <div>
                       <label htmlFor="pos-counted-cash" className="text-xs text-muted-foreground">
@@ -1401,7 +1441,7 @@ export default function POSPage() {
                             size="sm"
                             variant="outline"
                             className="w-full"
-                            disabled={reversing === transaction.id || !cashSession || cashSessionLoading}
+                            disabled={reversing === transaction.id || !cashSession || cashSessionLoading || reversalReason.trim().length < 3}
                             onClick={() =>
                               void reverseTransaction(transaction, 'refund')
                             }
