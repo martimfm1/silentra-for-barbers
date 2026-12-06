@@ -170,6 +170,9 @@ export function getDayOccupancy({
     0,
   );
 
+  const professionalsWorkingThatDay = [...capacityByProfessional.values()].filter(
+    (minutes) => minutes > 0,
+  ).length;
   let bookedMinutes = 0;
   for (const appointment of appointments) {
     if (appointment.status === 'cancelled') continue;
@@ -186,7 +189,7 @@ export function getDayOccupancy({
     const reservedMinutes = duration + buffer;
 
     if (!appointment.professional_id) {
-      bookedMinutes += reservedMinutes * capacityProfessionals.length;
+      bookedMinutes += reservedMinutes * professionalsWorkingThatDay;
     } else if (capacityByProfessional.has(appointment.professional_id)) {
       bookedMinutes += reservedMinutes;
     } else if (activeProfessionals.length === 0) {
