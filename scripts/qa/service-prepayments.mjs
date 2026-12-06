@@ -39,6 +39,10 @@ assert.ok(bookingRoute.includes("selectedService.prepayment_enabled === true"));
 assert.ok(bookingRoute.includes("selectedService.prepayment_scope"));
 assert.ok(bookingRoute.includes("p_status: isPrepayment ? 'prepayment_pending' : 'pending'"));
 assert.ok(bookingRoute.includes("createError?.message === 'BOOKING_PREPAYMENT_REQUIRED'"));
+assert.ok(bookingRoute.includes('expectedPrepaymentAmountCents'));
+assert.ok(bookingRoute.includes('paymentAmountChanged'));
+assert.ok(bookingRoute.includes('Math.round(paymentAmount * 100) !== expectedPrepaymentAmountCents'));
+assert.ok(bookingRoute.includes('As condições de pré-pagamento foram alteradas durante a reserva.'));
 
 const previewRoute = readFileSync('app/api/bookings/customer-profile/route.ts', 'utf8');
 assert.ok(previewRoute.includes("action === 'prepayment-preview'"));
