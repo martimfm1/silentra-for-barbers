@@ -1,5 +1,6 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
+import { readJsonObject } from '@/lib/security/request-validation';
 import {
   moduleErrorResponse,
   requireModuleContext,
@@ -29,11 +30,15 @@ async function POST__unobserved(request: Request, context: RouteContext) {
       );
     }
 
-    const body = (await request.json().catch(() => null)) as Record<
-      string,
-      unknown
-    > | null;
-    const mode = typeof body?.mode === 'string' ? body.mode : 'refund';
+    const bodyResult = await readJsonObject(request, {
+      maxBytes: 8 * 1024,
+      allowedKeys: ['mode'],
+    });
+    if (!bodyResult.ok) return bodyResult.response;
+    const mode =
+      typeof bodyResult.value.mode === 'string'
+        ? bodyResult.value.mode
+        : 'refund';
 
     if (!MODES.includes(mode as Mode)) {
       return NextResponse.json(
