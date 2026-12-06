@@ -20,6 +20,8 @@ assert.doesNotMatch(route, /request\.json\(\)/);
 assert.doesNotMatch(route, /body\.items\.slice\(/);
 assert.match(route, /Cache-Control': 'private, no-store'/);
 assert.match(route, /canAccessLocation\(locationScope, locationId\)/);
+assert.match(route, /requestedLocationId = optionalUuid/);
+assert.match(route, /transactionsQuery = transactionsQuery\.eq\('location_id', requestedLocationId\)/);
 assert.match(route, /resolveLocationAccessScope/);
 assert.match(reversalRoute, /readJsonObject\(request/);
 assert.match(reversalRoute, /maxBytes: 8 \* 1024/);
