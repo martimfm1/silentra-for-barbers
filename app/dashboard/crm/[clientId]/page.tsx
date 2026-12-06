@@ -19,6 +19,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
+import { ClientReferencePhotos } from '@/app/dashboard/_components/ClientReferencePhotos';
 
 interface Props {
   params: Promise<{ clientId: string }>;
@@ -240,6 +241,7 @@ export default function CRMClientPage({ params }: Props) {
               </CardContent>
             </Card>
             <ClientVisitInsights insights={insights} unavailable={!insightsAvailable} />
+            <ClientReferencePhotos clientId={client.id} />
             <Card className="border-white/10 bg-white/[0.03]">
               <CardHeader>
                 <CardTitle>{t('crmDetail.internalNotes')}</CardTitle>
