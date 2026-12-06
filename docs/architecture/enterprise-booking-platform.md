@@ -1659,3 +1659,12 @@ The live policy/grant verification found that this exposure is not limited to pr
 Production has 0 rows in `pos_transactions` and 0 rows in `pos_transaction_items`, so no actual sale history is exposed at present. The authorization flaw is nevertheless confirmed from effective grants and live RLS policy definitions and must be fixed before the first POS sale is stored.
 
 **Release blocker:** replace tenant-only SELECT policies with action-aware tenant + location checks (or revoke direct client SELECT and serve through authorized routes). Test both denial for a same-tenant member without POS/read-sales permission and acceptance for an explicitly authorized cashier/manager. Apply equivalent scope to child line-item rows, exports, realtime and all alternate query paths.
+
+
+#### POS customer lookup currently depends on unrelated CRM/team permissions
+
+The checkout page directly queries `public.users` for customer rows (`id,name_complete,email,num_phone`, up to 500). The live `users_read_self_or_authorized_tenant` SELECT policy does not include POS permission: client rows are visible to a member only through `clients`, `agenda` or `appointments` permission; staff rows use `team`/professional-management permissions. Thus a cashier who has only the POS permission cannot use the page's client lookup to select ordinary customers (the query is filtered by RLS to whatever rows they may otherwise read, potentially only their own account). The UI still treats this as a successful query and does not distinguish an empty permission-filtered result from a genuinely empty customer list.
+
+Do not solve this by granting cashiers broad `clients` or `team` CRM access. Add a purpose-limited capability such as `pos.customer.lookup` or `clients.lookup_minimal`, scoped to the current tenant/location and returning only the fields needed for checkout. Define whether phone/email/name search is available, mask data where possible and log customer lookup where appropriate. The sale API must independently validate any linked customer belongs to the tenant and is visible in the selected operational context.
+
+Acceptance test: a cashier with POS checkout and minimal customer lookup but without general CRM/team access can search/select a customer at their assigned location, cannot browse unrelated CRM fields or another location's restricted clients, and cannot use customer search without the designated action.
