@@ -47,6 +47,9 @@ assert.match(locationAuth, /location_members/);
 assert.match(locationAuth, /scope\.locationIds\.includes\(locationId\)/);
 assert.match(locationAuth, /if \(locationId === null\) return false/);
 assert.match(locationAuth, /hasLocations/);
+assert.match(locationAuth, /historicalLocationIds/);
+assert.match(locationAuth, /canAccessHistoricalLocation/);
+assert.match(route, /canAccessHistoricalLocation/);
 assert.doesNotMatch(locationAuth, /return scope\.isOwner \|\|/);
 
 assert.match(route, /requireModuleContext\('pos', 'pos',\s*request\)/);
