@@ -93,6 +93,7 @@ export default function POSPage() {
   const searchParams = useSearchParams();
   const repeatedTransactionId = searchParams.get('repeat');
   const repeatedRef = useRef<string | null>(null);
+  const checkoutIntentRef = useRef<{ fingerprint: string; key: string } | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
@@ -321,20 +322,33 @@ export default function POSPage() {
     if (!cart.length || submitting) return;
     setSubmitting(true);
     try {
+      const payload = {
+        paymentMethod,
+        discount: appliedDiscount,
+        clientId: clientId || null,
+        items: cart.map(
+          ({ key: _key, maxStock: _maxStock, ...item }) => item,
+        ),
+      };
+      const serializedPayload = JSON.stringify(payload);
+      const currentIntent = checkoutIntentRef.current;
+      const checkoutIntent =
+        currentIntent?.fingerprint === serializedPayload
+          ? currentIntent
+          : {
+              fingerprint: serializedPayload,
+              key: crypto.randomUUID(),
+            };
+      checkoutIntentRef.current = checkoutIntent;
+
       const response = await fetch('/api/enterprise/pos', {
         method: 'POST',
         headers: {
           ...(await authHeaders(t)),
           'Content-Type': 'application/json',
+          'Idempotency-Key': checkoutIntent.key,
         },
-        body: JSON.stringify({
-          paymentMethod,
-          discount: appliedDiscount,
-          clientId: clientId || null,
-          items: cart.map(
-            ({ key: _key, maxStock: _maxStock, ...item }) => item,
-          ),
-        }),
+        body: serializedPayload,
       });
       const json = await response.json();
       if (!response.ok)
@@ -344,6 +358,7 @@ export default function POSPage() {
           total: money(json.transaction.total, locale),
         }),
       );
+      checkoutIntentRef.current = null;
       setCart([]);
       setDiscount(0);
       setClientId('');
