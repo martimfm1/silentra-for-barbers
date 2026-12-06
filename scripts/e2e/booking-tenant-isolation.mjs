@@ -61,6 +61,32 @@ async function api(page, method, path, body, extraHeaders = {}) {
   }, { method, path, body, extraHeaders });
 }
 
+async function uploadCRMReferencePhoto(page, path) {
+  const pngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+nmQUAAAAASUVORK5CYII=';
+  return page.evaluate(async (input) => {
+    const binary = atob(input.pngBase64);
+    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+    const formData = new FormData();
+    formData.set('file', new File([bytes], 'reference.png', { type: 'image/png' }));
+    formData.set('consentConfirmed', 'true');
+    formData.set('consentMethod', 'verbal');
+    const response = await fetch(input.path, {
+      method: 'POST',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      body: formData,
+    });
+    const text = await response.text();
+    let data = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      data = { raw: text.slice(0, 400) };
+    }
+    return { status: response.status, data };
+  }, { path, pngBase64 });
+}
+
 function assertStatus(response, expected, label) {
   const responseDetails = response.data && typeof response.data === 'object'
     ? ' Response: ' + JSON.stringify(response.data).slice(0, 800)
@@ -1083,6 +1109,88 @@ async function main() {
     );
     assertStatus(crossTenantCrmInsights, 404, 'CRM visit insights tenant isolation');
     report('CRM insights return insufficient-data state honestly and enforce cross-tenant denial.');
+    const referencePhotosUrl = '/api/crm/clients/' + finalAppointment.client_id + '/reference-photos';
+    const emptyReferencePhotos = assertStatus(
+      await api(pageA, 'GET', referencePhotosUrl),
+      200,
+      'Read CRM reference photos for own tenant client',
+    );
+    assert.equal(emptyReferencePhotos.consentGranted, false);
+    assert.deepEqual(emptyReferencePhotos.photos, []);
+
+    const noConsentUpload = await pageA.evaluate(async (path) => {
+      const formData = new FormData();
+      formData.set('consentConfirmed', 'false');
+      formData.set('consentMethod', 'verbal');
+      const response = await fetch(path, {
+        method: 'POST',
+        credentials: 'same-origin',
+        body: formData,
+      });
+      return { status: response.status };
+    }, referencePhotosUrl);
+    assert.equal(noConsentUpload.status, 400, 'Reference photo upload must require explicit consent.');
+
+    const firstReferenceUpload = await uploadCRMReferencePhoto(pageA, referencePhotosUrl);
+    assert.equal(
+      firstReferenceUpload.status,
+      201,
+      'Reference photo upload with explicit consent must succeed: ' + JSON.stringify(firstReferenceUpload.data),
+    );
+    const firstReferencePhotoId = firstReferenceUpload.data?.photo?.id;
+    assert.ok(firstReferencePhotoId, 'Reference photo metadata ID must be returned.');
+
+    const storedReferencePhotos = assertStatus(
+      await api(pageA, 'GET', referencePhotosUrl),
+      200,
+      'Read consented CRM reference photos',
+    );
+    assert.equal(storedReferencePhotos.consentGranted, true);
+    assert.equal(storedReferencePhotos.consent?.method, 'verbal');
+    assert.equal(storedReferencePhotos.photos.length, 1);
+    assert.ok(storedReferencePhotos.photos[0].signedUrl);
+    assert.ok(!storedReferencePhotos.photos[0].signedUrl.includes('/object/public/'));
+
+    const crossTenantReferencePhotos = await api(pageB, 'GET', referencePhotosUrl);
+    assertStatus(crossTenantReferencePhotos, 404, 'CRM reference photo tenant isolation');
+    const crossTenantPhotoDelete = await api(
+      pageB,
+      'DELETE',
+      referencePhotosUrl + '/' + firstReferencePhotoId,
+    );
+    assertStatus(crossTenantPhotoDelete, 404, 'CRM reference photo deletion tenant isolation');
+
+    assertStatus(
+      await api(pageA, 'DELETE', referencePhotosUrl + '/' + firstReferencePhotoId),
+      200,
+      'Delete own CRM reference photo',
+    );
+    const afterPhotoDelete = assertStatus(
+      await api(pageA, 'GET', referencePhotosUrl),
+      200,
+      'Read CRM reference photos after single deletion',
+    );
+    assert.equal(afterPhotoDelete.photos.length, 0);
+    assert.equal(afterPhotoDelete.consentGranted, true);
+
+    const secondReferenceUpload = await uploadCRMReferencePhoto(pageA, referencePhotosUrl);
+    assert.equal(secondReferenceUpload.status, 201, 'Second photo upload with active consent must succeed.');
+    const withdrawal = assertStatus(
+      await api(pageA, 'DELETE', referencePhotosUrl),
+      200,
+      'Withdraw CRM reference photo consent and delete all images',
+    );
+    assert.equal(withdrawal.withdrawn, true);
+    assert.equal(withdrawal.deletedCount, 1);
+    const afterWithdrawal = assertStatus(
+      await api(pageA, 'GET', referencePhotosUrl),
+      200,
+      'Read CRM reference photos after consent withdrawal',
+    );
+    assert.equal(afterWithdrawal.consentGranted, false);
+    assert.deepEqual(afterWithdrawal.photos, []);
+
+    report('CRM reference photos require explicit consent, use private signed URLs, enforce tenant isolation, and delete on withdrawal.');
 
     const activityA = await api(pageStaffLink, 'GET', '/api/appointments/' + appointmentA + '/activity');
     const activityResult = assertStatus(activityA, 200, 'Staff reads own tenant activity');
