@@ -69,6 +69,6 @@ export function canAccessLocation(
   locationId: string | null,
 ): boolean {
   if (!scope.hasActiveLocations) return locationId === null;
-  if (locationId === null) return scope.isOwner;
+  if (locationId === null) return false;
   return scope.locationIds.includes(locationId);
 }
