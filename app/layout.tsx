@@ -32,6 +32,7 @@ const TRACKING_TOKEN_BOOTSTRAP_SCRIPT = `(()=>{try{if(window.location.pathname==
 const jetbrainsMonoHeading = JetBrains_Mono({
   subsets: ['latin'],
   variable: '--font-heading',
+  preload: false,
 });
 const sourceSans3 = Source_Sans_3({
   subsets: ['latin'],
@@ -40,6 +41,7 @@ const sourceSans3 = Source_Sans_3({
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
+  preload: false,
 });
 
 export const metadata: Metadata = guestMetadata;
