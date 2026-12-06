@@ -5,6 +5,7 @@ import { cookies } from 'next/headers';
 import { Geist_Mono, Source_Sans_3, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import './silentra-responsive.css';
+import './silentra-design-system.css';
 import { cn } from '@/lib/utils';
 import { ClientShell } from '@/components/client-shell';
 import { ProductionLogGuard } from '@/app/production-log-guard';
@@ -85,7 +86,7 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: TRACKING_TOKEN_BOOTSTRAP_SCRIPT }}
         />
       </head>
-      <body className="min-h-full bg-black text-foreground">
+      <body className="min-h-full bg-background text-foreground">
         {allowAnalytics && allowMarketing ? (
           <noscript>
             <iframe
