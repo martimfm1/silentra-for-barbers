@@ -1,6 +1,5 @@
 import { createClient } from '@/lib/supabase/client';
 import {
-  deleteRecord,
   insertRecord,
   listRecords,
   updateRecord,
@@ -329,10 +328,6 @@ export const appointmentService = {
 
   async update(id: string, updates: Partial<Appointment>) {
     return updateRecord<Appointment>(supabase, 'appointments', id, updates);
-  },
-
-  async delete(id: string) {
-    return deleteRecord(supabase, 'appointments', id);
   },
 
   async finalize(id: string, payload: FinalizeBookingPayload) {
