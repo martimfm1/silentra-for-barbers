@@ -36,6 +36,7 @@ const [
   savingsCalculator,
   landingPage,
   clientInstrumentation,
+  pricingCta,
 ] = await Promise.all([
   read('next.config.ts'),
   read('app/layout.tsx'),
@@ -68,6 +69,7 @@ const [
   read('components/marketing/savings-calculator.tsx'),
   read('app/page.tsx'),
   read('instrumentation-client.ts'),
+  read('components/hero/pricing-cta.tsx'),
 ]);
 
 assert.match(
@@ -91,6 +93,11 @@ assert.doesNotMatch(
   'Public shop images should use the Next Image optimizer.',
 );
 assert.ok(!homepage.startsWith("'use client';"), 'The public homepage content should remain a Server Component.');
+assert.ok(!pricingSection.startsWith("'use client';"), 'The public pricing cards should remain server-rendered.');
+assert.ok(!pricingSection.includes("useLanguage") && !pricingSection.includes("createClient"), 'The static pricing section must not ship auth and locale context logic to the browser.');
+assert.ok(pricingSection.includes("<PricingCta"), 'Pricing actions must remain available through the isolated client island.');
+assert.ok(pricingCta.startsWith("'use client';") && pricingCta.includes("createClient()"), 'Only the plan actions should hydrate the authenticated billing context.');
+
 const headingMonoConfig = layout.slice(
   layout.indexOf('const jetbrainsMonoHeading'),
   layout.indexOf('const sourceSans3'),
