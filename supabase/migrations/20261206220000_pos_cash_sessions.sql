@@ -138,6 +138,56 @@ alter table public.pos_transactions
   references public.pos_cash_sessions(id)
   on delete restrict;
 
+-- Locations with an open register cannot be deactivated. Historical sale,
+-- cash-session and stock references must survive; archiving is preferred
+-- over physical deletion.
+alter table public.inventory_products
+  drop constraint if exists inventory_products_location_id_fkey;
+alter table public.inventory_products
+  add constraint inventory_products_location_id_fkey
+  foreign key (location_id) references public.locations(id) on delete restrict;
+
+alter table public.inventory_movements
+  drop constraint if exists inventory_movements_product_id_fkey;
+alter table public.inventory_movements
+  add constraint inventory_movements_product_id_fkey
+  foreign key (product_id) references public.inventory_products(id) on delete restrict;
+
+alter table public.pos_transactions
+  drop constraint if exists pos_transactions_location_id_fkey;
+alter table public.pos_transactions
+  add constraint pos_transactions_location_id_fkey
+  foreign key (location_id) references public.locations(id) on delete restrict;
+
+create or replace function public.prevent_location_deactivation_with_open_pos_cash_session()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $location_guard$
+begin
+  if old.active = true and new.active = false and exists (
+    select 1
+    from public.pos_cash_sessions cash_session
+    where cash_session.location_id = old.id
+      and cash_session.status = 'open'
+  ) then
+    raise exception using errcode = '55000',
+      message = 'Location cannot be deactivated while a POS cash session is open';
+  end if;
+  return new;
+end;
+$location_guard$;
+
+drop trigger if exists locations_prevent_open_pos_cash_deactivation on public.locations;
+create trigger locations_prevent_open_pos_cash_deactivation
+before update of active on public.locations
+for each row
+when (old.active is distinct from new.active)
+execute function public.prevent_location_deactivation_with_open_pos_cash_session();
+
+
+
 alter table public.pos_cash_sessions enable row level security;
 alter table public.pos_cash_movements enable row level security;
 
