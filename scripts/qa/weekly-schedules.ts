@@ -39,7 +39,7 @@ const agendaDiagnostics = getAgendaCapacityDiagnostics({
 });
 assert.equal(agendaDiagnostics.conflicts.length, 1, 'Only the two active overlapping bookings should be reported');
 assert.deepEqual([agendaDiagnostics.conflicts[0].start, agendaDiagnostics.conflicts[0].end], [600, 615]);
-assert.equal(agendaDiagnostics.freeWindows.some((window) => window.start === 660 && window.end === 720), false, 'Breaks must not be suggested as free windows');
+assert.equal(agendaDiagnostics.freeWindows.some((window) => window.start === 720 && window.end === 780), false, 'Breaks must not be suggested as free windows');
 assert.ok(agendaDiagnostics.freeWindows.some((window) => window.start === 780 && window.end === 840), 'A free 60-minute window after the break should be surfaced');
 assert.ok(agendaDiagnostics.freeWindows.every((window) => window.duration >= 60));
 
