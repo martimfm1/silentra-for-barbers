@@ -752,6 +752,7 @@ export default function POSPage() {
           ? error.message
           : t('posPage.reverseGenericError'),
       );
+      await Promise.all([loadData(), loadCashSession()]);
     } finally {
       setReversing(null);
     }
