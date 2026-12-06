@@ -165,6 +165,9 @@ jobs:
       - name: POS catalog API tenant isolation
         run: pnpm qa:pos-catalog-api
 
+      - name: POS sale API request validation
+        run: pnpm qa:pos-api-validation
+
       - name: Button accessible-name audit
         run: pnpm qa:buttons
 
