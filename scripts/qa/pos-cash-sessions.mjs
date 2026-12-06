@@ -26,6 +26,9 @@ assert.match(migration, /create or replace function public\.open_pos_cash_sessio
 assert.match(migration, /create or replace function public\.record_pos_cash_movement_atomic/i);
 assert.match(migration, /create or replace function public\.close_pos_cash_session_atomic/i);
 assert.match(migration, /create or replace function public\.create_pos_transaction_with_cash_session_atomic/i);
+assert.match(migration, /create or replace function public\.reverse_pos_transaction_with_cash_session_atomic/i);
+assert.match(migration, /movement_type,\s*amount,\s*pos_transaction_id/i);
+assert.match(migration, /cash_refund/i);
 assert.match(migration, /before update or delete on public\.pos_cash_movements/i);
 assert.match(migration, /cash movements are immutable/i);
 assert.match(migration, /expected_cash = round\(v_expected_cash, 2\)/i);
@@ -49,10 +52,19 @@ assert.doesNotMatch(route, /\.from\('pos_cash_movements'\)\s*\.insert/);
 assert.match(saleRoute, /create_pos_transaction_with_cash_session_atomic/);
 assert.match(saleRoute, /cashSessionId/);
 assert.match(saleRoute, /idempotencyKey/);
+const reversalRoute = readFileSync(
+  'app/api/enterprise/pos/[transactionId]/reversal/route.ts',
+  'utf8',
+);
+assert.match(reversalRoute, /reverse_pos_transaction_with_cash_session_atomic/);
+assert.match(reversalRoute, /cashSessionId/);
+assert.match(reversalRoute, /idempotencyKey/);
 assert.doesNotMatch(saleRoute, /create_pos_transaction_atomic/);
 
 assert.match(page, /openCashSession/);
 assert.match(page, /closeCashSession/);
+assert.match(page, /recordCashMovement/);
+assert.match(page, /cashSessionId: cashSession\.id/);
 assert.match(page, /cashSessionId: cashSession\.id/);
 assert.match(page, /idempotencyKey/);
 assert.match(page, /disabled=\{!cart\.length \|\| submitting \|\| !cashSession/);
