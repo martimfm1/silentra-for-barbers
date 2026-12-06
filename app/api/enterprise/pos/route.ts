@@ -271,7 +271,7 @@ async function POST__unobserved(request: Request) {
           { status: 409 },
         );
       }
-      if (/does not belong|does not match the sale location/i.test(message)) {
+      if (/does not belong|does not match the sale location|different location/i.test(message)) {
         return NextResponse.json({ error: message }, { status: 403 });
       }
       if (/cash session is already closed/i.test(message)) {
