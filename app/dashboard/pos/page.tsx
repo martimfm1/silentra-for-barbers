@@ -703,8 +703,100 @@ export default function POSPage() {
                 {t('posPage.noTransactions')}
               </p>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[950px] text-sm">
+              <>
+                <div className="grid gap-3 sm:grid-cols-2 lg:hidden">
+                  {transactions.map((transaction) => (
+                    <article
+                      key={transaction.id}
+                      className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.025] p-4"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-xs text-muted-foreground">
+                            {new Date(transaction.created_at).toLocaleString(
+                              locale === 'pt' ? 'pt-PT' : 'en-IE',
+                            )}
+                          </p>
+                          <p className="mt-1 text-xl font-semibold tabular-nums">
+                            {money(transaction.total, locale)}
+                          </p>
+                        </div>
+                        <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs capitalize">
+                          {transaction.status === 'completed'
+                            ? t('posPage.transactionStatus.completed')
+                            : transaction.status === 'refunded'
+                              ? t('posPage.transactionStatus.refunded')
+                              : transaction.status === 'voided'
+                                ? t('posPage.transactionStatus.voided')
+                                : transaction.status}
+                        </span>
+                      </div>
+                      <p className="mt-3 break-words text-sm text-muted-foreground">
+                        {(transaction.pos_transaction_items ?? [])
+                          .map(
+                            (item) =>
+                              `${item.description} × ${item.quantity}`,
+                          )
+                          .join(', ') || '—'}
+                      </p>
+                      <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/10 pt-3 text-sm">
+                        <span className="text-muted-foreground">
+                          {transaction.payment_method === 'cash'
+                            ? t('posPage.cash')
+                            : transaction.payment_method === 'card'
+                              ? t('posPage.card')
+                              : transaction.payment_method === 'transfer'
+                                ? t('posPage.transfer')
+                                : t('posPage.other')}
+                        </span>
+                        <span className="font-medium">
+                          {t('posPage.payment')}
+                        </span>
+                      </div>
+                      {transaction.status === 'completed' ? (
+                        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                          <Button asChild size="sm" variant="outline" className="w-full">
+                            <Link
+                              href={`/dashboard/pos?repeat=${encodeURIComponent(transaction.id)}`}
+                            >
+                              {t('posPage.repeatSale')}
+                            </Link>
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="w-full"
+                            disabled={reversing === transaction.id}
+                            onClick={() =>
+                              void reverseTransaction(transaction, 'refund')
+                            }
+                          >
+                            <Undo2 className="mr-1.5 h-3.5 w-3.5" />
+                            {t('posPage.refundAction')}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="w-full"
+                            disabled={reversing === transaction.id}
+                            onClick={() =>
+                              void reverseTransaction(transaction, 'void')
+                            }
+                          >
+                            <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+                            {t('posPage.voidAction')}
+                          </Button>
+                        </div>
+                      ) : (
+                        <p className="mt-4 text-xs text-muted-foreground">
+                          {t('posPage.noActions')}
+                        </p>
+                      )}
+                    </article>
+                  ))}
+                </div>
+                <div className="hidden overflow-x-auto lg:block">
+                  <table className="w-full min-w-[900px] text-sm">
                   <thead className="border-b border-white/10 text-left text-muted-foreground">
                     <tr>
                       <th className="px-3 py-3">{t('posPage.date')}</th>
@@ -798,8 +890,9 @@ export default function POSPage() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
-              </div>
+                  </table>
+                </div>
+              </>
             )}
           </CardContent>
         </Card>
