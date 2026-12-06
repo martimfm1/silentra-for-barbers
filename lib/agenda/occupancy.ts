@@ -1,12 +1,12 @@
-import type { Appointment, Professional } from '@/types';
-import { getLisbonDateTimeParts } from '@/lib/bookings/lisbon-time';
-import { getReservedAppointmentMinutes } from '@/lib/bookings/appointment-capacity';
+import type { Appointment, Professional } from '../../types';
+import { getLisbonDateTimeParts } from '../bookings/lisbon-time';
+import { getReservedAppointmentMinutes } from '../bookings/appointment-capacity';
 import {
   getDailySchedule,
   normalizeWeeklySchedule,
   timeToMinutes,
   type WeeklySchedule,
-} from '@/lib/scheduling/weekly-schedule';
+} from '../scheduling/weekly-schedule';
 
 export type AgendaCapacityBlock = {
   date?: string | null;
