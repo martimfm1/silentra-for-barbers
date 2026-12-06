@@ -88,6 +88,8 @@ assert.match(layout, /requestHeaders\.get\('x-nonce'\)/,
 
 assert.match(calculator, /text-zinc-400/,
   'Savings calculator small text must use the improved contrast token.');
+assert.match(calculator, /placeholder:text-zinc-400/,
+  'Savings calculator placeholders must meet small-text contrast requirements.');
 assert.match(navbar, /aria-label="Silentra for Barbers — início"/,
   'The product home link must not duplicate the institutional-site link name.');
 assert.match(styles, /prefers-reduced-motion: reduce/,
