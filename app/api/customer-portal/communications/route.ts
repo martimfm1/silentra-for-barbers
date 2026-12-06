@@ -215,7 +215,7 @@ async function PUT__unobserved(request: Request) {
     return NextResponse.json({ success: true, channel, enabled }, { headers: { 'Cache-Control': 'no-store' } });
   }
 
-  if (!process.env.BREVO_API_KEY) {
+  if (enabled && !process.env.BREVO_API_KEY) {
     return jsonError('O envio de SMS promocional não está configurado nesta plataforma.', 503);
   }
 
@@ -295,6 +295,28 @@ async function PUT__unobserved(request: Request) {
             updated_at: new Date().toISOString(),
           });
         if (error) return jsonError('Não foi possível guardar a preferência de SMS.', 503);
+      }
+    } else if (!enabled) {
+      // The customer's phone may have changed since the original consent.
+      // Revoke any active SMS permission still linked to their verified emails.
+      const { data: activeRows, error: activeRowsError } = await admin
+        .from('marketing_contact_preferences')
+        .select('id')
+        .eq('barbershop_id', barbershopId)
+        .in('email', emails)
+        .not('sms_consent_at', 'is', null)
+        .is('sms_unsubscribed_at', null);
+      if (activeRowsError) return jsonError('Não foi possível consultar a preferência de SMS.', 503);
+      if (activeRows?.length) {
+        const { error } = await admin
+          .from('marketing_contact_preferences')
+          .update({
+            sms_unsubscribed_at: new Date().toISOString(),
+            sms_preference_updated_by: session.authUserId,
+            updated_at: new Date().toISOString(),
+          })
+          .in('id', activeRows.map((row) => row.id));
+        if (error) return jsonError('Não foi possível revogar a autorização de SMS.', 503);
       }
     }
   } else {
