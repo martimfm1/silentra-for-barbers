@@ -54,6 +54,36 @@ async function checkRoute(route) {
     `${route}: estado inesperado ${response.status}${location ? ` -> ${location}` : ''}`,
   );
 
+  if (route === '/') {
+    const csp = response.headers.get('content-security-policy') ?? '';
+    const nonce = csp.match(/'nonce-([^']+)'/)?.[1];
+    assert(
+      Boolean(nonce) && csp.includes("'strict-dynamic'"),
+      '/: Content-Security-Policy nonce/strict-dynamic ausente',
+    );
+    assert(
+      csp.includes("script-src-attr 'none'") &&
+        csp.includes("frame-ancestors 'self'"),
+      '/: Content-Security-Policy não restringe handlers inline e framing',
+    );
+    assert(
+      response.headers.get('x-frame-options') === 'SAMEORIGIN',
+      '/: X-Frame-Options SAMEORIGIN ausente',
+    );
+    assert(
+      (response.headers.get('cache-control') ?? '').includes('no-store'),
+      '/: HTML com nonce não pode ser partilhado em cache',
+    );
+
+    const html = await response.text();
+    assert(
+      html.includes(`id="google-consent-mode-bootstrap" nonce="${nonce}"`) &&
+        html.includes(`id="marketplace-tracking-token-bootstrap" nonce="${nonce}"`) &&
+        html.includes(`nonce="${nonce}"`),
+      '/: scripts inline não receberam o nonce do pedido',
+    );
+  }
+
   if (route === '/api/public/status') {
     assert(response.status === 200, '/api/public/status: esperado 200');
     const payload = await response.json();
