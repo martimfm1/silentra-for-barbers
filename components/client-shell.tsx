@@ -7,7 +7,6 @@ import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { Toaster } from '@/components/ui/sonner';
 import { CookieConsentManager } from '@/components/privacy/cookie-consent-manager';
 import { HapticsProvider } from '@/components/haptics-provider';
-import { createClient } from '@/lib/supabase/client';
 import {
   COOKIE_CONSENT_COOKIE,
   parseCookieConsent,
@@ -81,8 +80,6 @@ function PostHogUserIdentification() {
       return posthogModulePromise;
     };
 
-    const supabase = createClient();
-
     const identifySession = (session: Session | null) => {
       const user = session?.user;
       latestSessionUserId.current = user?.id ?? null;
@@ -101,27 +98,36 @@ function PostHogUserIdentification() {
       });
     };
 
-    void supabase.auth
-      .getSession()
-      .then(({ data: { session } }) => identifySession(session));
+    let unsubscribe = () => {};
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(
-      (event: AuthChangeEvent, session: Session | null) => {
-        if (session?.user) {
-          identifySession(session);
-        } else if (event === 'SIGNED_OUT') {
-          latestSessionUserId.current = null;
-          posthogModule?.resetProductUser();
-          identifiedUserId.current = null;
-        }
-      },
-    );
+    void import('@/lib/supabase/client')
+      .then(({ createClient }) => {
+        if (!active) return;
+        const supabase = createClient();
+
+        void supabase.auth
+          .getSession()
+          .then(({ data: { session } }) => identifySession(session));
+
+        const {
+          data: { subscription },
+        } = supabase.auth.onAuthStateChange(
+          (event: AuthChangeEvent, session: Session | null) => {
+            if (session?.user) {
+              identifySession(session);
+            } else if (event === 'SIGNED_OUT') {
+              latestSessionUserId.current = null;
+              posthogModule?.resetProductUser();
+              identifiedUserId.current = null;
+            }
+          },
+        );
+        unsubscribe = () => subscription.unsubscribe();
+      });
 
     return () => {
       active = false;
-      subscription.unsubscribe();
+      unsubscribe();
     };
   }, []);
 
