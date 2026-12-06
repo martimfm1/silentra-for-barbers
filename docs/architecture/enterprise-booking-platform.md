@@ -1870,3 +1870,100 @@ Required remediation:
 3. Preserve immutable appointment/source snapshots on commissions, POS financial events, payments, vouchers and attendance before any permitted erasure; do not silently SET NULL critical financial references.
 4. Keep audit/event evidence retained or legally redacted under an explicit retention policy. Hard deletion of a booking must not be a routine way to erase a payment or commission trail.
 5. Add negative Data API tests: agenda-only member cannot DELETE completed, cancelled or confirmed-prepayment appointments; owner/admin retention workflow is explicit and records its own audit event.
+
+
+### POS target state machines and transactional boundaries — proposal (2026-12-06)
+
+This is the proposed domain contract for implementation planning. It is not yet a final approved schema and must be validated against the outstanding accounting, fiscal, authorization and disposable-environment tests.
+
+#### 1. Separate operational, financial and fulfilment states
+
+Do not overload appointment.status, marketplace_order.status or POS transaction.status as a payment indicator.
+
+| Aggregate | Proposed states | Allowed principle |
+|---|---|---|
+| Appointment | pending → scheduled → completed / cancelled / no_show | Attendance/booking lifecycle only |
+| Sale | open → awaiting_payment → paid → partially_refunded → refunded; open/awaiting_payment may become voided | A sale is paid only when every required amount is successfully settled or explicitly recorded as manual tender under policy |
+| Payment attempt | initiated → pending_provider / pending_manual_review → captured / failed / cancelled / expired | Each provider/manual attempt is independently traceable and retry-safe |
+| Tender allocation | pending → captured → partially_refunded / refunded / reversed | One record per payment method/allocation; sum of settled allocations must reconcile to due |
+| Refund | requested → pending_approval → processing → succeeded / failed / rejected | Refund is a new event linked to original tender/sale; never erase the original payment |
+| Physical return | expected → received → inspected → restocked / damaged / waste / rejected | Money refund and physical receipt/disposition are independent workflows |
+| Cash session | open → closing → closed | One active session per configured register policy; closed snapshot immutable |
+| Marketplace fulfilment | pending → confirmed → preparing → ready/shipped → delivered/completed / cancelled | Operational order progress does not imply captured payment |
+| Inventory movement | append-only event types: opening, receipt, sale issue, order reserve/release, transfer out/in, adjustment, stocktake correction, return restock, waste | Correct history through compensating entries; never edit/delete prior movement |
+| Commission | pending → approved → payable → paid, with explicit adjustment/void events | Source event, calculation policy and reversals remain traceable |
+
+Payment state and sale state should be derived from append-only tender/refund events and a transactional projection, not independently edited by a generic API.
+
+#### 2. Checkout invariant and server authority
+
+1. Require an authenticated actor, Enterprise POS entitlement, action-specific capability, allowed location and an open cash session where tender policy requires one.
+2. Require a client-generated idempotency key scoped to tenant + checkout context and persist a normalized request hash. The same key/body returns the original result; same key/different body is a conflict.
+3. Validate each item, active catalogue status, tenant/location availability, current price, tax classification, discount policy, quantity and stock on the server. Client totals are display hints only.
+4. Calculate server-side line/tax/discount totals with explicit decimal/currency rules and immutable snapshots. Do not trust browser arithmetic.
+5. For a synchronous cash or manually confirmed external tender, create sale, sale items, tender allocation, inventory issue, commission source event (when policy says it is earned) and mandatory audit event in one DB transaction.
+6. For asynchronous PSP payments, create an awaiting-payment sale/payment attempt and a location-scoped stock reservation with expiry. Use provider idempotency. Only a verified provider webhook/reconciliation job moves the tender to captured and converts reservation to sale issue; failure/expiry releases reservation exactly once.
+7. For manual bank transfer/MB WAY confirmation, record method, amount, evidence reference, reviewer, timestamp and the fact it is manually verified. Never label this as processor-confirmed.
+8. The API returns the persisted sale ID and status. If the response is lost, the retry key resolves to the same sale; the client must not create another cart.
+
+#### 3. Appointment settlement contract
+
+- Appointment service and products define the economic obligation and source facts; payment allocations define money received.
+- Each booking has a server-calculated total obligation using service-price/product snapshots, discounts, tax and any applicable cancellation policy.
+- Confirmed deposit, balance payment, cash/card/transfer and refund are distinct allocations/events. Outstanding balance = payable obligation − successful captured/manual-confirmed allocations + adjustments, with explicit policy for cancellation fee/credit/write-off.
+- POS collection of a booking balance references the appointment and its existing obligation; it must not create a second economic service-sale line that analytics counts again.
+- A service/product sale performed at checkout without an existing appointment creates a new economic sale source. Selling products through an appointment must use the same inventory and settlement ledger as POS.
+- Cancellation of a booking with money received must select an explicit result (refund, retained fee, customer credit or manual review); no silent confirmed deposit remains on a cancelled booking.
+- Keep AppointmentCompleted separate from PaymentCaptured/ManualTenderRecorded; an automatically completed booking with no tender remains financially unpaid/unknown.
+- Decide and snapshot whether commissions accrue on service completion, payment capture or a policy-defined combination. The source and policy must be explicit, not inferred from the current status.
+
+#### 4. Refund and return boundary
+
+- Refund must lock the original sale and relevant tender rows, enforce refund action permission, require a reason and approval threshold, and calculate remaining refundable amount from successful captured tenders minus prior successful refunds.
+- Refund amount and line allocations may be partial. Cumulative successful refunds can never exceed captured amount.
+- Provider refunds are asynchronous: persist the refund request and provider idempotency reference; move to succeeded only on verified provider response/webhook. Do not immediately restock on request.
+- Manual cash refunds require actor, cash session, amount and payout evidence/confirmation. If a sale was split tender, refund allocation must reconcile with the original tender policy.
+- Physical return is separate. Only a received item classified as sellable creates a positive sellable-stock movement; damaged/waste items move to a non-sellable disposition. A refund without item receipt creates no stock increase.
+- Void is allowed only before payment capture/settlement. After settlement, use a refund/reversal event; never repurpose void to erase a paid sale.
+
+#### 5. Cash session and reconciliation invariant
+
+Expected physical cash at close:
+
+Opening float
++ cash tender allocations captured in the session
++ paid-in movements
+− cash refunds paid out from the session
+− paid-out movements
+= expected closing cash.
+
+Counted cash and variance are stored as an immutable close record with operator, approver, time and reason. Card/MB WAY/transfer tenders are reconciled separately against provider/manual settlement reports. A session must not close while a tender/refund operation is unresolved or an idempotency request is still in-flight. Concurrency policy (per operator register vs shared location drawer) must be explicit and enforced with a DB lock/unique active-session constraint.
+
+#### 6. Inventory and marketplace reservation invariant
+
+- Preferred model under evaluation: organization-wide product identity/catalogue plus per-location stock balance projection and append-only location inventory movements. Location-specific price/tax overrides must be explicit.
+- A sale reserves or issues stock from exactly one authorized location. For multi-location fulfilment, split into explicit fulfilment groups or reject; never pull invisible quantities from arbitrary branches.
+- Reservation, sale issue and release are distinct ledger events. Expired/failed checkout and Marketplace cancellation release only the reservation they own, exactly once.
+- Marketplace order creation needs the same idempotency guarantee as POS. Pickup has a customer-selected active location; delivery has a deterministic, persisted fulfillment origin before stock is reserved. Fulfilment status stays distinct from payment settlement.
+- Stock count/adjustment requires reason and permission; every scalar projection update must be in the same transaction as its movement.
+
+#### 7. Commission and accounting projection invariant
+
+- A commission is generated from a unique economic source event, with professional/location/base/rate/amount and policy snapshots. Enforce uniqueness at DB level, not read-before-insert.
+- Refund/discount corrections create explicit negative adjustment/reversal events linked to the original commission. A paid commission is never overwritten.
+- Maintain one canonical financial projection for dashboard, POS history, periodic reports, platform reports and CSV/HTML/XLS exports. Include captured tenders, successful refunds, tax liabilities, discounts, inventory cost and commission liabilities with explicit definitions.
+- Booking completion, Marketplace fulfilment, item reservation and manual payment labels are not financial events.
+- Use bounded pagination/database aggregates, stable ordering and location IANA timezone; no arbitrary 5k/10k caps for monthly or lifetime totals.
+
+#### 8. Proposed logical components (names are conceptual)
+
+- Organization product catalogue and per-location inventory balance + movement ledger.
+- Sale header and immutable sale-item snapshots.
+- Payment attempt/provider event + tender allocation ledger.
+- Refund header and per-tender/per-line refund allocations.
+- Physical return/inspection disposition records.
+- Location cash register, cash session and paid-in/out movement records.
+- Commission source events and adjustment/payment records.
+- Financial audit events with append-only guarantees and tenant/location/source/actor/reason/request IDs.
+
+The final physical table design may combine components where there is one well-defined state machine, but it must not collapse appointment, sale, payment, refund, return, cash or Marketplace fulfilment into one status column.
