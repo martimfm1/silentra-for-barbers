@@ -18,10 +18,12 @@ assert.match(route, /quantity > 100_000/);
 assert.match(route, /unitPrice > 1_000_000_000/);
 assert.doesNotMatch(route, /request\.json\(\)/);
 assert.doesNotMatch(route, /body\.items\.slice\(/);
+assert.match(route, /Cache-Control': 'private, no-store'/);
 assert.match(reversalRoute, /readJsonObject\(request/);
 assert.match(reversalRoute, /maxBytes: 8 \* 1024/);
 assert.match(reversalRoute, /allowedKeys: \['mode'\]/);
 assert.match(reversalRoute, /Reversal mode must be a string/);
 assert.doesNotMatch(reversalRoute, /request\.json\(\)/);
+assert.match(reversalRoute, /Cache-Control': 'private, no-store'/);
 
 console.log('POS sale API QA passed: bounded JSON, strict fields, UUIDs and item limits.');
