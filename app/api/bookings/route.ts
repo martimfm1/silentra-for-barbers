@@ -126,7 +126,7 @@ async function POST__unobserved(request: Request) {
       customerMarketingEmailConsent,
       prepayment,
     } = payload as BookingRequestBody;
-    const isPrepayment = prepayment === true;
+    let isPrepayment = prepayment === true;
     if (
       customerMarketingEmailConsent !== undefined &&
       typeof customerMarketingEmailConsent !== 'boolean'
@@ -229,52 +229,6 @@ async function POST__unobserved(request: Request) {
       mbwayPhone: string;
       whatsappPhone: string;
     } | null = null;
-    if (isPrepayment) {
-      const { data: effectivePlan, error: planError } = await admin.rpc(
-        'get_effective_billing_plan_for_barbershop',
-        { p_barbershop_id: barbershopId },
-      );
-      const mbwayPhone = String(shopRelation?.mbway_phone ?? '').trim();
-      const whatsappPhone = String(shopRelation?.phone ?? '').trim();
-      const validPhone = (value: string) => {
-        const digits = value.replace(/\D/g, '');
-        return digits.length >= 9 && digits.length <= 15;
-      };
-      if (
-        planError ||
-        !['pro', 'enterprise'].includes(
-          String(effectivePlan ?? '').toLowerCase(),
-        )
-      )
-        return NextResponse.json(
-          {
-            success: false,
-            error:
-              'O pré-pagamento MB WAY está disponível apenas nos planos Pro e Enterprise.',
-          },
-          { status: 403 },
-        );
-      if (shopRelation?.mbway_enabled !== true || !validPhone(mbwayPhone))
-        return NextResponse.json(
-          {
-            success: false,
-            error:
-              'O pré-pagamento MB WAY não está configurado nesta barbearia.',
-          },
-          { status: 409 },
-        );
-      if (!validPhone(whatsappPhone))
-        return NextResponse.json(
-          {
-            success: false,
-            error:
-              'A barbearia ainda não configurou o número de telefone/WhatsApp.',
-          },
-          { status: 409 },
-        );
-      prepaymentSettings = { mbwayPhone, whatsappPhone };
-    }
-
     let birthDate: string | null = null;
     let existingCustomerId: string | null = null;
     try {
@@ -385,7 +339,7 @@ async function POST__unobserved(request: Request) {
     const requestedStart = timeToMinutes(bookingTime);
     const { data: selectedService, error: serviceError } = await admin
       .from('services')
-      .select('id,name,duration,buffer_minutes,price')
+      .select('id,name,duration,buffer_minutes,price,prepayment_enabled,prepayment_scope,prepayment_amount_type,prepayment_amount')
       .eq('id', service)
       .eq('barbershop_id', barbershopId)
       .eq('is_active', true)
@@ -395,6 +349,77 @@ async function POST__unobserved(request: Request) {
         { success: false, error: 'Serviço indisponível para esta barbearia.' },
         { status: 400 },
       );
+    let hasCompletedVisit = false;
+    if (existingCustomerId) {
+      const { data: previousVisit, error: previousVisitError } = await admin
+        .from('appointments')
+        .select('id')
+        .eq('barbershop_id', barbershopId)
+        .eq('client_id', existingCustomerId)
+        .eq('status', 'completed')
+        .limit(1)
+        .maybeSingle();
+      if (previousVisitError) {
+        console.error('[API_BOOKING_PREPAYMENT_HISTORY_ERROR]', previousVisitError.code ?? 'UNKNOWN');
+        return NextResponse.json(
+          { success: false, error: 'Não foi possível verificar o histórico do cliente.' },
+          { status: 503 },
+        );
+      }
+      hasCompletedVisit = Boolean(previousVisit);
+    }
+
+    const prepaymentScope = selectedService.prepayment_scope ?? 'all';
+    const serviceRequiresPrepayment =
+      selectedService.prepayment_enabled === true &&
+      (
+        prepaymentScope === 'all' ||
+        (prepaymentScope === 'new_clients' && !hasCompletedVisit) ||
+        (prepaymentScope === 'returning_clients' && hasCompletedVisit)
+      );
+    isPrepayment = isPrepayment || serviceRequiresPrepayment;
+
+    if (isPrepayment) {
+      const { data: effectivePlan, error: planError } = await admin.rpc(
+        'get_effective_billing_plan_for_barbershop',
+        { p_barbershop_id: barbershopId },
+      );
+      const mbwayPhone = String(shopRelation?.mbway_phone ?? '').trim();
+      const whatsappPhone = String(shopRelation?.phone ?? '').trim();
+      const validPhone = (value: string) => {
+        const digits = value.replace(/\D/g, '');
+        return digits.length >= 9 && digits.length <= 15;
+      };
+      if (
+        planError ||
+        !['pro', 'enterprise'].includes(String(effectivePlan ?? '').toLowerCase())
+      )
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'O pré-pagamento MB WAY está disponível apenas nos planos Pro e Enterprise.',
+          },
+          { status: 403 },
+        );
+      if (shopRelation?.mbway_enabled !== true || !validPhone(mbwayPhone))
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'O pré-pagamento MB WAY não está configurado nesta barbearia.',
+          },
+          { status: 409 },
+        );
+      if (!validPhone(whatsappPhone))
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'A barbearia ainda não configurou o número de telefone/WhatsApp.',
+          },
+          { status: 409 },
+        );
+      prepaymentSettings = { mbwayPhone, whatsappPhone };
+    }
+
     if (
       isPrepayment &&
       (!Number.isFinite(Number(selectedService.price)) ||
@@ -545,6 +570,18 @@ async function POST__unobserved(request: Request) {
           {
             success: false,
             error: 'O profissional selecionado já não está disponível.',
+          },
+          { status: 409 },
+        );
+      if (
+        createError?.message === 'BOOKING_PREPAYMENT_REQUIRED' ||
+        createError?.message === 'BOOKING_PREPAYMENT_NOT_CONFIGURED' ||
+        createError?.message === 'BOOKING_PREPAYMENT_PRO_REQUIRED'
+      )
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'Este serviço exige pré-pagamento MB WAY. Verifica a configuração da barbearia e tenta novamente.',
           },
           { status: 409 },
         );
