@@ -5,6 +5,7 @@ import {
   resolveLocationAccessScope,
 } from '@/services/modules/location-authorization';
 import { readJsonObject } from '@/lib/security/request-validation';
+import { UUID_PATTERN } from '@/lib/validation';
 import {
   moduleErrorResponse,
   requireModuleContext,
@@ -43,7 +44,7 @@ async function POST__unobserved(request: Request, context: RouteContext) {
 
     const bodyResult = await readJsonObject(request, {
       maxBytes: 8 * 1024,
-      allowedKeys: ['mode'],
+      allowedKeys: ['mode', 'cashSessionId', 'idempotencyKey'],
     });
     if (!bodyResult.ok) return bodyResult.response;
     if (
@@ -59,6 +60,22 @@ async function POST__unobserved(request: Request, context: RouteContext) {
       typeof bodyResult.value.mode === 'string'
         ? bodyResult.value.mode
         : 'refund';
+    const cashSessionId =
+      typeof bodyResult.value.cashSessionId === 'string' &&
+      UUID_PATTERN.test(bodyResult.value.cashSessionId)
+        ? bodyResult.value.cashSessionId
+        : null;
+    const idempotencyKey =
+      typeof bodyResult.value.idempotencyKey === 'string' &&
+      UUID_PATTERN.test(bodyResult.value.idempotencyKey)
+        ? bodyResult.value.idempotencyKey
+        : null;
+    if (!cashSessionId || !idempotencyKey) {
+      return NextResponse.json(
+        { error: 'An open cash session and idempotency key are required' },
+        { status: 400 },
+      );
+    }
 
     if (!MODES.includes(mode as Mode)) {
       return NextResponse.json(
@@ -81,11 +98,13 @@ async function POST__unobserved(request: Request, context: RouteContext) {
       );
     }
 
-    const { data, error } = await admin.rpc('refund_pos_transaction_atomic', {
+    const { data, error } = await admin.rpc('reverse_pos_transaction_with_cash_session_atomic', {
       p_transaction_id: transactionId,
       p_barbershop_id: barbershopId,
       p_user_id: userId,
       p_mode: mode,
+      p_cash_session_id: cashSessionId,
+      p_idempotency_key: idempotencyKey,
     });
 
     if (error || !data) {
@@ -93,6 +112,20 @@ async function POST__unobserved(request: Request, context: RouteContext) {
 
       if (/does not belong/i.test(message)) {
         return NextResponse.json({ error: message }, { status: 403 });
+      }
+
+      if (/cash refund exceeds/i.test(message)) {
+        return NextResponse.json(
+          { error: message, code: 'CASH_BALANCE_INSUFFICIENT' },
+          { status: 409 },
+        );
+      }
+
+      if (/cash session is already closed/i.test(message)) {
+        return NextResponse.json(
+          { error: message, code: 'CASH_SESSION_CLOSED' },
+          { status: 409 },
+        );
       }
 
       if (/only completed transactions/i.test(message)) {
