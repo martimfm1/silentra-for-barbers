@@ -32,12 +32,14 @@ type Product = {
   image_url: string | null;
   unit_price: number;
   compare_at_price: number | null;
-  stock_quantity: number;
+  stock_status: 'available' | 'sold_out';
   marketplace_featured: boolean;
   marketplace_published_at: string | null;
   marketplace_featured_until: string | null;
   barbershops: Shop | Shop[];
 };
+
+const MAX_PUBLIC_ORDER_QUANTITY = 50;
 
 const money = (value: number, locale: string) =>
   new Intl.NumberFormat(locale, {
@@ -92,12 +94,12 @@ export default function MarketplaceProductPage() {
   }, [productId, t]);
 
   function addToCart() {
-    if (!product || product.stock_quantity <= 0) return;
+    if (!product || product.stock_status !== 'available') return;
     const url = new URL('/marketplace', window.location.origin);
     url.searchParams.set('add', product.id);
     url.searchParams.set(
       'qty',
-      String(Math.min(Math.max(1, quantity), Number(product.stock_quantity))),
+      String(Math.min(Math.max(1, quantity), MAX_PUBLIC_ORDER_QUANTITY)),
     );
     window.location.assign(url.toString());
   }
@@ -258,10 +260,8 @@ export default function MarketplaceProductPage() {
                     {t('storefront.stockAvailable')}
                   </p>
                   <p className="mt-1 text-xs text-zinc-500">
-                    {product.stock_quantity > 0
-                      ? t('storefront.unitsAvailable', {
-                          count: Number(product.stock_quantity),
-                        })
+                    {product.stock_status === 'available'
+                      ? t('storefront.availabilityMessage')
                       : t('storefront.soldOutTemporarily')}
                   </p>
                 </div>
@@ -279,7 +279,7 @@ export default function MarketplaceProductPage() {
               </div>
             </div>
 
-            {product.stock_quantity > 0 ? (
+            {product.stock_status === 'available' ? (
               <div className="mt-7 rounded-3xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
@@ -288,7 +288,7 @@ export default function MarketplaceProductPage() {
                     </p>
                     <p className="mt-1 text-xs text-zinc-500">
                       {t('storefront.maxUnits', {
-                        count: Number(product.stock_quantity),
+                        count: MAX_PUBLIC_ORDER_QUANTITY,
                       })}
                     </p>
                   </div>
@@ -311,10 +311,10 @@ export default function MarketplaceProductPage() {
                       type="button"
                       onClick={() =>
                         setQuantity((value) =>
-                          Math.min(Number(product.stock_quantity), value + 1),
+                          Math.min(MAX_PUBLIC_ORDER_QUANTITY, value + 1),
                         )
                       }
-                      disabled={quantity >= Number(product.stock_quantity)}
+                      disabled={quantity >= MAX_PUBLIC_ORDER_QUANTITY}
                       className="flex size-9 items-center justify-center rounded-lg text-zinc-300 transition hover:bg-white/10 disabled:opacity-30"
                       aria-label={t('storefront.increaseQuantity')}
                     >
