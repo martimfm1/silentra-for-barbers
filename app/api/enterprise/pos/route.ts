@@ -55,7 +55,7 @@ async function GET__unobserved(request: Request) {
       .select('*,pos_transaction_items(*)')
       .eq('barbershop_id', barbershopId);
 
-    if (locationScope.hasActiveLocations && !locationScope.isOwner) {
+    if (locationScope.hasLocations && !locationScope.isOwner) {
       if (locationScope.locationIds.length === 0) {
         return NextResponse.json(
           { transactions: [] },
