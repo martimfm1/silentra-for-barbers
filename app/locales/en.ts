@@ -1209,6 +1209,7 @@ export const en = {
     recurring: 'Recurring',
     preferredProducts: 'Most purchased products',
     purchases: 'purchases',
+    productVisits: 'visits',
     noProductHistory: 'No products have been recorded in completed appointments yet.',
     visitInsightsMethodology: 'The median interval is only estimated after 3 completed visits (2 intervals). A customer is marked overdue only more than 7 days past the expected date. This is a history-based indicator, not a guaranteed prediction.',
   },
