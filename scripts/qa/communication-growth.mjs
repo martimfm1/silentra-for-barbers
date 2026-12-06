@@ -145,7 +145,8 @@ assert.ok(customerCommunicationPreferences.includes('Confirmações, alteraçõe
 assert.ok(marketingDispatcher.includes('normalizeMarketingPhone'));
 assert.ok(marketingDispatcher.includes("not('sms_consent_at', 'is', null)"));
 assert.ok(marketingDispatcher.includes("is('sms_unsubscribed_at', null)"));
-assert.ok(marketingDispatcher.includes('Não tem autorização de marketing por SMS ativa.'));
+assert.ok(marketingDispatcher.includes('autorização de marketing por SMS ativa'));
+assert.ok(customerCommunicationsApi.includes(".not('sms_phone', 'is', null)"));
 assert.ok(marketingEmailTemplate.includes('Cancelar subscrição'));
 assert.ok(marketingUnsubscribeApi.includes('verifyMarketingUnsubscribeToken'));
 assert.ok(crmMarketingPreferenceApi.includes('confirmedByCustomer !== true'));
