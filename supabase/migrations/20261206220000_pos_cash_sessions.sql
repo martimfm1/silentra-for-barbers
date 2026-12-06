@@ -432,6 +432,12 @@ begin
   from public.pos_cash_movements
   where cash_session_id = p_cash_session_id;
 
+  if round(p_counted_cash, 2) <> round(v_expected_cash, 2)
+    and v_note is null
+  then
+    raise exception using errcode = '22023', message = 'A closing note is required when the cash variance is not zero';
+  end if;
+
   update public.pos_cash_sessions
   set status = 'closed',
       closed_by = p_user_id,
