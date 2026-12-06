@@ -137,7 +137,7 @@ export function getMarketingUnsubscribeUrl(barbershopId: string, email: string) 
 export function getMarketingSmsUnsubscribeUrl(barbershopId: string, phone: string) {
   const baseUrl = (
     process.env.NEXT_PUBLIC_SITE_URL ?? 'https://barbers.silentra.me'
-  ).replace(/\\/$/, '');
+  ).replace(/\/$/, '');
   const token = createMarketingSmsUnsubscribeToken(barbershopId, phone);
   return baseUrl + '/api/marketing/unsubscribe?token=' + encodeURIComponent(token);
 }
