@@ -1,0 +1,287 @@
+import { randomUUID } from 'node:crypto';
+import { Buffer } from 'node:buffer';
+import { NextResponse } from 'next/server';
+import { withApiObservability } from '@/lib/observability/api';
+import { UUID_PATTERN } from '@/lib/validation';
+import {
+  requireModuleContext,
+  moduleErrorResponse,
+} from '@/services/modules/authorization';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const BUCKET = 'crm-client-reference-photos';
+const MAX_FILE_BYTES = 2 * 1024 * 1024;
+const MAX_REQUEST_BYTES = MAX_FILE_BYTES + 64 * 1024;
+const SIGNED_URL_SECONDS = 300;
+const IMAGE_TYPES = new Map([
+  ['image/jpeg', 'jpg'],
+  ['image/png', 'png'],
+  ['image/webp', 'webp'],
+]);
+
+type Params = { params: Promise<{ clientId: string }> };
+
+function hasValidImageSignature(contentType: string, bytes: Buffer) {
+  if (contentType === 'image/jpeg') {
+    return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  }
+  if (contentType === 'image/png') {
+    return (
+      bytes.length >= 8 &&
+      bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+    );
+  }
+  if (contentType === 'image/webp') {
+    return (
+      bytes.length >= 12 &&
+      bytes.toString('ascii', 0, 4) === 'RIFF' &&
+      bytes.toString('ascii', 8, 12) === 'WEBP'
+    );
+  }
+  return false;
+}
+
+async function getClient(admin: Awaited<ReturnType<typeof requireModuleContext>>['admin'], clientId: string, barbershopId: string) {
+  return admin
+    .from('users')
+    .select('id')
+    .eq('id', clientId)
+    .eq('barbershop_id', barbershopId)
+    .eq('role', 'client')
+    .maybeSingle();
+}
+
+async function GET__unobserved(req: Request, { params }: Params) {
+  try {
+    const tenant = await requireModuleContext('advanced_crm', 'clients', req);
+    const { clientId } = await params;
+    if (!UUID_PATTERN.test(clientId)) {
+      return NextResponse.json({ error: 'Identificador de cliente inválido.' }, { status: 400 });
+    }
+
+    const { data: client, error: clientError } = await getClient(
+      tenant.admin,
+      clientId,
+      tenant.barbershopId,
+    );
+    if (clientError) {
+      console.error('[CRM_REFERENCE_PHOTOS_CLIENT_LOOKUP_ERROR]', clientError.code ?? 'UNKNOWN');
+      return NextResponse.json({ error: 'Não foi possível validar o cliente.' }, { status: 503 });
+    }
+    if (!client) return NextResponse.json({ error: 'Cliente não encontrado.' }, { status: 404 });
+
+    const { data: consent, error: consentError } = await tenant.admin
+      .from('client_reference_photo_consents')
+      .select('id, consent_method, granted_at')
+      .eq('barbershop_id', tenant.barbershopId)
+      .eq('client_id', clientId)
+      .is('withdrawn_at', null)
+      .maybeSingle();
+
+    if (consentError) {
+      console.error('[CRM_REFERENCE_PHOTOS_CONSENT_LOOKUP_ERROR]', consentError.code ?? 'UNKNOWN');
+      return NextResponse.json({ error: 'Não foi possível verificar o consentimento.' }, { status: 503 });
+    }
+
+    if (!consent) {
+      return NextResponse.json(
+        { consentGranted: false, consent: null, photos: [] },
+        { headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+
+    const { data: photos, error: photosError } = await tenant.admin
+      .from('client_reference_photos')
+      .select('id, storage_path, created_at')
+      .eq('barbershop_id', tenant.barbershopId)
+      .eq('client_id', clientId)
+      .eq('consent_id', consent.id)
+      .order('created_at', { ascending: false });
+
+    if (photosError) {
+      console.error('[CRM_REFERENCE_PHOTOS_LIST_ERROR]', photosError.code ?? 'UNKNOWN');
+      return NextResponse.json({ error: 'Não foi possível carregar as fotografias.' }, { status: 503 });
+    }
+
+    const signedPhotos = await Promise.all(
+      (photos ?? []).map(async (photo) => {
+        const { data, error } = await tenant.admin.storage
+          .from(BUCKET)
+          .createSignedUrl(photo.storage_path, SIGNED_URL_SECONDS);
+        if (error || !data?.signedUrl) {
+          throw new Error('REFERENCE_PHOTO_SIGNING_FAILED');
+        }
+        return { id: photo.id, createdAt: photo.created_at, signedUrl: data.signedUrl };
+      }),
+    );
+
+    return NextResponse.json(
+      {
+        consentGranted: true,
+        consent: { method: consent.consent_method, grantedAt: consent.granted_at },
+        photos: signedPhotos,
+      },
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
+  } catch (error) {
+    const authorization = moduleErrorResponse(error);
+    if (authorization) return authorization;
+    console.error(
+      '[CRM_REFERENCE_PHOTOS_LOAD_ERROR]',
+      error instanceof Error ? error.message : 'UNKNOWN',
+    );
+    return NextResponse.json(
+      { error: 'Não foi possível carregar as fotografias de referência.' },
+      { status: 500, headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
+}
+
+async function POST__unobserved(req: Request, { params }: Params) {
+  try {
+    const tenant = await requireModuleContext('advanced_crm', 'clients', req);
+    const { clientId } = await params;
+    if (!UUID_PATTERN.test(clientId)) {
+      return NextResponse.json({ error: 'Identificador de cliente inválido.' }, { status: 400 });
+    }
+
+    const contentLength = Number(req.headers.get('content-length') ?? 0);
+    if (contentLength > MAX_REQUEST_BYTES) {
+      return NextResponse.json({ error: 'A fotografia excede o limite de 2 MB.' }, { status: 413 });
+    }
+
+    const formData = await req.formData();
+    const file = formData.get('file');
+    const consentConfirmed = formData.get('consentConfirmed') === 'true';
+    const consentMethod = formData.get('consentMethod');
+
+    if (!consentConfirmed || (consentMethod !== 'verbal' && consentMethod !== 'written')) {
+      return NextResponse.json(
+        { error: 'É necessário confirmar o consentimento expresso do cliente e indicar como foi dado.' },
+        { status: 400 },
+      );
+    }
+    if (!(file instanceof File) || file.size < 1 || file.size > MAX_FILE_BYTES) {
+      return NextResponse.json({ error: 'Seleciona uma imagem até 2 MB.' }, { status: 400 });
+    }
+    const extension = IMAGE_TYPES.get(file.type);
+    if (!extension) {
+      return NextResponse.json({ error: 'Formato não suportado. Usa JPEG, PNG ou WebP.' }, { status: 415 });
+    }
+
+    const bytes = Buffer.from(await file.arrayBuffer());
+    if (!hasValidImageSignature(file.type, bytes)) {
+      return NextResponse.json({ error: 'O conteúdo do ficheiro não corresponde a uma imagem válida.' }, { status: 415 });
+    }
+
+    const { data: client, error: clientError } = await getClient(
+      tenant.admin,
+      clientId,
+      tenant.barbershopId,
+    );
+    if (clientError) {
+      console.error('[CRM_REFERENCE_PHOTOS_CLIENT_LOOKUP_ERROR]', clientError.code ?? 'UNKNOWN');
+      return NextResponse.json({ error: 'Não foi possível validar o cliente.' }, { status: 503 });
+    }
+    if (!client) return NextResponse.json({ error: 'Cliente não encontrado.' }, { status: 404 });
+
+    let { data: consent, error: consentError } = await tenant.admin
+      .from('client_reference_photo_consents')
+      .select('id')
+      .eq('barbershop_id', tenant.barbershopId)
+      .eq('client_id', clientId)
+      .is('withdrawn_at', null)
+      .maybeSingle();
+
+    if (consentError) {
+      console.error('[CRM_REFERENCE_PHOTOS_CONSENT_LOOKUP_ERROR]', consentError.code ?? 'UNKNOWN');
+      return NextResponse.json({ error: 'Não foi possível verificar o consentimento.' }, { status: 503 });
+    }
+
+    if (!consent) {
+      const consentInsert = await tenant.admin
+        .from('client_reference_photo_consents')
+        .insert({
+          barbershop_id: tenant.barbershopId,
+          client_id: clientId,
+          granted_by: tenant.userId,
+          consent_method: consentMethod,
+        })
+        .select('id')
+        .single();
+      consent = consentInsert.data;
+      consentError = consentInsert.error;
+      if (consentError || !consent) {
+        console.error('[CRM_REFERENCE_PHOTOS_CONSENT_CREATE_ERROR]', consentError?.code ?? 'UNKNOWN');
+        return NextResponse.json({ error: 'Não foi possível registar o consentimento.' }, { status: 503 });
+      }
+    }
+
+    const storagePath = `${tenant.barbershopId}/${clientId}/${randomUUID()}.${extension}`;
+    const { error: uploadError } = await tenant.admin.storage
+      .from(BUCKET)
+      .upload(storagePath, bytes, {
+        cacheControl: '300',
+        contentType: file.type,
+        upsert: false,
+      });
+
+    if (uploadError) {
+      console.error('[CRM_REFERENCE_PHOTOS_UPLOAD_ERROR]', uploadError.name ?? 'UNKNOWN');
+      return NextResponse.json({ error: 'Não foi possível guardar a fotografia.' }, { status: 503 });
+    }
+
+    const { data: photo, error: photoError } = await tenant.admin
+      .from('client_reference_photos')
+      .insert({
+        barbershop_id: tenant.barbershopId,
+        client_id: clientId,
+        consent_id: consent.id,
+        storage_path: storagePath,
+        mime_type: file.type,
+        file_size_bytes: file.size,
+        created_by: tenant.userId,
+      })
+      .select('id, created_at')
+      .single();
+
+    if (photoError || !photo) {
+      await tenant.admin.storage.from(BUCKET).remove([storagePath]);
+      if (photoError?.message?.includes('CRM_REFERENCE_PHOTO_LIMIT')) {
+        return NextResponse.json(
+          { error: 'Foi atingido o limite de fotografias ou de armazenamento deste cliente/barbearia.' },
+          { status: 409 },
+        );
+      }
+      console.error('[CRM_REFERENCE_PHOTOS_METADATA_CREATE_ERROR]', photoError?.code ?? 'UNKNOWN');
+      return NextResponse.json({ error: 'Não foi possível registar a fotografia.' }, { status: 503 });
+    }
+
+    return NextResponse.json(
+      { photo: { id: photo.id, createdAt: photo.created_at } },
+      { status: 201, headers: { 'Cache-Control': 'no-store' } },
+    );
+  } catch (error) {
+    const authorization = moduleErrorResponse(error);
+    if (authorization) return authorization;
+    console.error(
+      '[CRM_REFERENCE_PHOTOS_UPLOAD_INTERNAL_ERROR]',
+      error instanceof Error ? error.name : 'UNKNOWN',
+    );
+    return NextResponse.json(
+      { error: 'Não foi possível guardar a fotografia de referência.' },
+      { status: 500, headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
+}
+
+export const GET = withApiObservability(
+  '/api/crm/clients/[clientId]/reference-photos',
+  GET__unobserved,
+);
+export const POST = withApiObservability(
+  '/api/crm/clients/[clientId]/reference-photos',
+  POST__unobserved,
+);
