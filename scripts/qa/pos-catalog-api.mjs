@@ -16,6 +16,9 @@ assert.equal(
 assert.match(route, /\.eq\('active', true\)/);
 assert.match(route, /\.eq\('is_active', true\)/);
 assert.match(route, /\.eq\('role', 'client'\)/);
+assert.match(route, /select\('id,name_complete,num_phone'\)/);
+assert.doesNotMatch(route, /email/);
+assert.match(route, /Cache-Control': 'private, no-store'/);
 assert.match(route, /\.limit\(1_000\)/);
 assert.match(route, /\.limit\(500\)/);
 assert.match(page, /\/api\/enterprise\/pos\/catalog/);
