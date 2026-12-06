@@ -131,4 +131,19 @@ assert.match(
   workflow,
   /name: Barber booking email contracts\s+run: pnpm qa:barber-booking-email/,
 );
+assert.match(
+  confirmationRoute,
+  /if \(isPrepaymentReview\)\s*\{\s*void dispatchAppointmentAutomations\('booking_created'/,
+  'Only validated MB WAY prepayments may dispatch booking_created during confirmation; regular bookings already dispatched it at creation.',
+);
+assert.match(
+  appointmentReminderRoute,
+  /select\('name,address,phone,default_language,auto_reminders,auto_reminders_two_hours'\)/,
+  'The reminder worker must load the two-hour reminder preference.',
+);
+assert.match(
+  appointmentReminderRoute,
+  /reminderType === '2h' && shop\.auto_reminders_two_hours !== true/,
+  'A queued two-hour reminder must be skipped when that preference is disabled.',
+);
 console.log('Barber booking email contracts passed.');
