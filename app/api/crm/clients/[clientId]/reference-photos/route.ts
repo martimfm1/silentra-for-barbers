@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Buffer } from 'node:buffer';
+import sharp from 'sharp';
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { UUID_PATTERN } from '@/lib/validation';
@@ -10,13 +11,16 @@ import {
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 15;
 
 const BUCKET = 'crm-client-reference-photos';
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_REQUEST_BYTES = MAX_FILE_BYTES + 64 * 1024;
 const SIGNED_URL_SECONDS = 300;
-const IMAGE_TYPES = new Map([
-  ['image/jpeg', 'jpg'],
+const MAX_IMAGE_PIXELS = 2_500_000;
+const MAX_IMAGE_DIMENSION = 1600;
+const IMAGE_FORMATS = new Map([
+  ['image/jpeg', 'jpeg'],
   ['image/png', 'png'],
   ['image/webp', 'webp'],
 ]);
@@ -183,14 +187,55 @@ async function POST__unobserved(req: Request, { params }: Params) {
     if (!(file instanceof File) || file.size < 1 || file.size > MAX_FILE_BYTES) {
       return NextResponse.json({ error: 'Seleciona uma imagem até 2 MB.' }, { status: 400 });
     }
-    const extension = IMAGE_TYPES.get(file.type);
-    if (!extension) {
+    const expectedFormat = IMAGE_FORMATS.get(file.type);
+    if (!expectedFormat) {
       return NextResponse.json({ error: 'Formato não suportado. Usa JPEG, PNG ou WebP.' }, { status: 415 });
     }
 
     const bytes = Buffer.from(await file.arrayBuffer());
     if (!hasValidImageSignature(file.type, bytes)) {
       return NextResponse.json({ error: 'O conteúdo do ficheiro não corresponde a uma imagem válida.' }, { status: 415 });
+    }
+
+    const metadata = await sharp(bytes, {
+      failOn: 'error',
+      limitInputPixels: MAX_IMAGE_PIXELS,
+    }).metadata();
+    if (
+      metadata.format !== expectedFormat ||
+      !metadata.width ||
+      !metadata.height ||
+      metadata.width > MAX_IMAGE_DIMENSION ||
+      metadata.height > MAX_IMAGE_DIMENSION ||
+      metadata.width * metadata.height > MAX_IMAGE_PIXELS ||
+      (metadata.pages ?? 1) !== 1
+    ) {
+      return NextResponse.json(
+        { error: 'A imagem não é válida, é animada ou excede as dimensões permitidas.' },
+        { status: 422 },
+      );
+    }
+
+    // Re-encode on the server to strip EXIF/GPS and other source metadata.
+    const normalizedImage = await sharp(bytes, {
+      failOn: 'error',
+      limitInputPixels: MAX_IMAGE_PIXELS,
+    })
+      .rotate()
+      .resize({
+        width: 1400,
+        height: 1400,
+        fit: 'inside',
+        withoutEnlargement: true,
+      })
+      .webp({ quality: 85, effort: 4 })
+      .toBuffer();
+
+    if (normalizedImage.length === 0 || normalizedImage.length > MAX_FILE_BYTES) {
+      return NextResponse.json(
+        { error: 'A imagem otimizada excede o limite permitido. Escolhe uma imagem mais pequena.' },
+        { status: 413 },
+      );
     }
 
     const { data: client, error: clientError } = await getClient(
@@ -236,12 +281,12 @@ async function POST__unobserved(req: Request, { params }: Params) {
       }
     }
 
-    const storagePath = `${tenant.barbershopId}/${clientId}/${randomUUID()}.${extension}`;
+    const storagePath = `${tenant.barbershopId}/${clientId}/${randomUUID()}.webp`;
     const { error: uploadError } = await tenant.admin.storage
       .from(BUCKET)
-      .upload(storagePath, bytes, {
+      .upload(storagePath, normalizedImage, {
         cacheControl: '300',
-        contentType: file.type,
+        contentType: 'image/webp',
         upsert: false,
       });
 
@@ -257,8 +302,8 @@ async function POST__unobserved(req: Request, { params }: Params) {
         client_id: clientId,
         consent_id: consent.id,
         storage_path: storagePath,
-        mime_type: file.type,
-        file_size_bytes: file.size,
+        mime_type: 'image/webp',
+        file_size_bytes: normalizedImage.byteLength,
         created_by: tenant.userId,
       })
       .select('id, created_at')
