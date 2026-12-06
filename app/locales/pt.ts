@@ -1221,6 +1221,7 @@ export const pt = {
     referencePhotosNoConsent: 'Não existe consentimento ativo para fotografias.',
     referencePhotosConsentGranted: 'O consentimento do cliente está ativo.',
     referencePhotosPrivacyHint: 'Pede autorização ao cliente antes de tirar ou guardar a fotografia. O consentimento pode ser retirado a qualquer momento; a retirada elimina todas as fotografias guardadas.',
+    referencePhotosSanitizationHint: 'As imagens são redimensionadas e convertidas para WebP no servidor; os metadados EXIF e de localização são removidos.',
     referencePhotosConsentConfirm: 'Confirmo que o cliente autorizou expressamente o armazenamento desta fotografia para referência de cortes e serviços.',
     referencePhotosConsentMethod: 'Como foi dado o consentimento?',
     referencePhotosVerbal: 'Consentimento verbal',
