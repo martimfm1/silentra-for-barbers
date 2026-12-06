@@ -1145,12 +1145,26 @@ The interface must preserve cart state across transient errors, prevent duplicat
 
 ### Portugal fiscal boundary
 
-A POS sale record or internal receipt is not automatically a legally valid invoice. Portugal's Decreto-Lei n.º 28/2019 regulates invoice and other fiscally relevant documents, including the use of AT-certified invoicing software in the legally applicable cases; AT guidance also defines ATCUD on fiscally relevant documents and QR-code requirements for documents emitted by certified programs. Certification applicability depends on the issuer's legal circumstances and processing method; do not assume every customer has the same obligation.
+A POS sale record or a document's internal label does not determine its fiscal classification. Under article 2(b) of Decreto-Lei n.º 28/2019, a "documento fiscalmente relevante" includes receipts and other documents, whatever their name, that can be presented to a customer to check the goods/services supplied. Article 7(2) sets mandatory elements for documents that enable this checking and explicitly requires an indication that they do not constitute an invoice. A customer-facing POS printout therefore cannot be assumed to be a harmless internal receipt.
 
-Before advertising fiscal invoicing, obtain Portugal-specific accounting/legal validation and select an appropriate AT-certified invoicing provider/integration. Until that is implemented and validated, label any POS printout as an internal sales receipt only and direct fiscal document issuance to the shop's existing certified system. Relevant official sources:
-- [AT — Regras de faturação](https://info.portaldasfinancas.gov.pt/pt/apoio_ao_contribuinte/Negocios/Faturacao/Regras_de_faturacao/Paginas/default.aspx)
-- [AT — Âmbito de aplicação do ATCUD](https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/Pages/faqs-00594.aspx)
-- [Diário da República — Decreto-Lei n.º 28/2019](https://diariodarepublica.pt/dr/detalhe/decreto-lei/28-2019-119622094)
+**Certified-software applicability is conditional, not universal.** Under article 4(1), the issuer must exclusively use software previously certified by AT whenever at least one statutory criterion applies, including: previous-year turnover above €50,000; use of invoicing software; or an obligation to have/choice to have organized accounting. Article 4-A, added by Decreto-Lei n.º 49/2025 and in force since 2025-07-01, also allows taxpayers to use invoicing applications provided by AT. Each barbershop's own tax/accounting circumstances must be assessed; Silentra must not assume a single result for every tenant.
+
+Where customer-facing documents are processed electronically, the legal design needs to account for the required document sequence, issue date/time, issuer name/NIF, item/service descriptions and quantities, price/tax information or tax-inclusive price, and explicit non-invoice wording where applicable. Article 7(3) establishes QR and unique document code requirements; AT guidance clarifies ATCUD obligations for fiscal documents and that QR is mandatory for fiscal documents issued by AT-certified software. The applicable series, ATCUD, QR, SAF-T(PT), communication to AT, correction/credit-note, cancellation and retention flows must be confirmed for the issuer and document type before building them.
+
+**Product boundary until fiscal scope is approved:**
+- Keep POS sale, payment, stock and cash records as operational records.
+- Do not label or market a POS screen, printout, PDF or email as an invoice, fiscal receipt or legally compliant fiscal document unless issued through an appropriately certified/authorized solution and validated for the shop's tax regime.
+- Do not generate any customer-facing sale document merely under an "internal receipt" label until its Article 7(2) classification and mandatory content are reviewed. A safe initial POS may provide an internal staff-only sale detail and link the operator to the shop's existing fiscal invoicing solution.
+- Before a customer document is introduced, obtain Portuguese accounting/legal validation and choose either an AT-certified invoicing integration or the applicable AT-provided invoicing app. Define who owns document series and credentials (the shop/issuer, not Silentra globally).
+
+Official sources checked on 2026-12-06:
+- [Diário da República — Decreto-Lei n.º 28/2019, consolidated version in force (last change 2025-03-27)](https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2019-119662485) — articles 2, 4, 4-A, 6, 7 and 11. The consolidated text is informative and does not replace the original acts.
+- [Diário da República — Decreto-Lei n.º 49/2025](https://diariodarepublica.pt/dr/detalhe/decreto-lei/49-2025) — adds article 4-A, effective 2025-07-01.
+- [AT — Regras de faturação](https://info.portaldasfinancas.gov.pt/pt/apoio_ao_contribuinte/Negocios/Faturacao/Regras_de_faturacao/Paginas/default.aspx).
+- [AT — Âmbito de aplicação do ATCUD](https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/Pages/faqs-00594.aspx).
+- [AT — Código QR](https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/pages/faqs-00084.aspx).
+
+This is product/engineering risk guidance, not a legal or accounting opinion. No certification status is claimed for Silentra.
 
 ### Remaining audit work before implementation
 
