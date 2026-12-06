@@ -1058,3 +1058,107 @@ Inspected live definitions via pg_get_functiondef and EXECUTE ACLs. No function 
 - Tests must cover simultaneous claims, stale lease recovery, location-specific overlapping offers, location-specific professional assignments, DST transitions, and expiry across local midnight.
 
 No production functions, grants, queue rows or data were changed.
+
+
+## POS professional redesign — live audit and target operating model (2026-12-06)
+
+Status: **POS audit in progress.** This section records the confirmed current implementation and the target model; it does not authorize implementation or production changes.
+
+### Scope inspected
+
+- `app/dashboard/pos/page.tsx` and `app/dashboard/pos/overview/page.tsx`
+- `app/api/enterprise/pos/route.ts`
+- `app/api/enterprise/pos/[transactionId]/reversal/route.ts`
+- `app/api/enterprise/inventory/route.ts`
+- `create_pos_transaction_atomic` and `refund_pos_transaction_atomic` migrations
+- Live table columns, constraints, indexes, RLS policies, function grants, triggers and row counts in the production Supabase project.
+
+### Confirmed current implementation
+
+1. **Sale creation is transactional.** `create_pos_transaction_atomic` inserts the transaction and item rows, locks product rows with `FOR UPDATE`, validates tenant ownership and current catalogue price, checks available stock, decrements stock and writes inventory movements in one database transaction. The function is `SECURITY DEFINER` and its EXECUTE grant is restricted to `service_role` and the database owner. Preserve this server-only authorization boundary and atomicity.
+
+2. **The UI is not location-aware yet.** The checkout page reads active products, services and up to 500 clients directly through the browser Supabase client. Its current checkout payload sends payment method, discount, client and items, but does not send `locationId` or `appointmentId`. The API and RPC accept both values, so the current UI leaves these links unused and created sales have no location/appointment attribution through this flow. The history endpoint returns tenant-wide transactions, newest first, capped at 200, with no location, operator, cash-session or date filters.
+
+3. **The location check is incomplete inside the RPC.** The RPC verifies that the optional location belongs to the tenant, and that products/services, client and appointment belong to the tenant. It does not assert that a product's `location_id` matches the transaction location. A product from another location (or an unassigned/shared product) can therefore pass the current product ownership check. Service availability is also validated at tenant scope because no location-service assignment is present in this flow. Do not treat tenant ownership as proof of location authorization.
+
+4. **The inventory model is shared with marketplace.** `inventory_products` is reused by POS and marketplace sales; both channels can decrement the same stock. `inventory_products.location_id` is nullable. `inventory_movements` has no `location_id`; its reason constraint currently allows `purchase`, `sale`, `adjustment`, `return` and `waste`, but no transfer reason or paired source/destination movement. The inventory creation API can set initial `stock_quantity` directly without writing an opening movement. The movement table's product FK cascades on product deletion, which can erase movement history. The target must unify POS, marketplace and manual inventory activity under one location-aware stock ledger; never add a parallel POS-only stock counter.
+
+5. **Line snapshots are partly sound.** POS line items retain description, quantity and unit price. Live schema confirms `total` is a stored generated column (`round(quantity * unit_price, 2)`), so line totals are computed by PostgreSQL. The transaction header snapshots subtotal, discount and total. However, the current model has no per-line discount allocation, tax category/rate/amount, cost snapshot, barcode/SKU snapshot or professional attribution. Keep the generated total unless a deliberate tax/discount line model replaces it.
+
+6. **Payment capture is a single-method field, not a payment ledger.** A transaction stores one `payment_method` from `cash`, `card`, `transfer` or `other`; it does not store multiple tender allocations, amounts by tender, provider references, cash received, change, settlement status or payment reconciliation. The public schema scan found no POS cash-session, cash-drawer, refund-ledger or split-payment tables. The current RPC marks a sale `completed` immediately; there is no separate payment state machine.
+
+7. **Refund and void both reverse the entire sale and restock everything.** The reversal API accepts only `mode: refund | void`. The RPC locks the transaction, only permits a currently `completed` sale, returns every product quantity to stock and writes `return` movements before setting status to `refunded` or `void`. No amount, line selection, reason, approval, returned-item condition or refund tender is captured. A financial refund must not itself prove that physical stock was returned. Void, refund, physical return and restock must become distinct, linked events.
+
+8. **There is no checkout idempotency key.** The transaction RPC has no request key or uniqueness constraint to deduplicate a retry after a network timeout. A repeated POST can create another completed transaction and decrement stock again. Introduce a tenant-scoped idempotency key with a stable request hash and a replay-safe response.
+
+9. **Discount controls are not policy-driven.** The UI accepts a free-form monetary discount; the RPC clamps it to the subtotal but does not enforce a permission, maximum percentage/amount, reason, approval threshold or per-line allocation. The API also uses permissive `request.json()` parsing rather than the shared bounded/allowed-key JSON validation used by newer routes.
+
+10. **The POS interface and overview have correctness/UX gaps.** The history table forces a 950px minimum width and horizontal scrolling. The current main page compares the stored void status `void` with `voided`, so a void can fall through to a raw, untranslated state label. The overview computes today/7-day/30-day windows as rolling elapsed durations from the browser clock, not location-local business-day boundaries. Both pages consume the same 200-row history cap, so high-volume shops can get incomplete period totals. The overview separates fully reversed transaction value from completed revenue, but partial refunds cannot be represented.
+
+11. **Commission and accounting linkage is incomplete.** Existing commissions are appointment-oriented and do not have a POS transaction/payment-allocation relationship or location dimension in the inspected model. The future design must snapshot the commission basis, professional, rate and location, enforce source-event idempotency at the database layer, and distinguish appointment service settlement from an independent POS service sale. A single economic service must not be recognized twice or generate duplicate commission.
+
+### Production snapshot (read-only, 2026-12-06)
+
+| Table | Rows |
+|---|---:|
+| `pos_transactions` | 0 |
+| `pos_transaction_items` | 0 |
+| `inventory_products` | 1 |
+| `inventory_movements` | 2 |
+| `commissions` | 0 |
+
+The two current inventory movements are both sales of one unit and have no location attribution. No POS sale history currently exists in production, so an actual refund/cash-session lifecycle cannot be validated against production examples.
+
+RLS is enabled on the five inspected POS/inventory/commission tables; FORCE RLS is false. Current authenticated policies are tenant-level read policies (plus the restrictive MFA policy); there is no location membership scope on these records. The inspected POS RPCs remain service-role-only. Table-level grants to `anon` and `authenticated` are broader than the effective RLS policies, so least-privilege GRANT cleanup should be included as defence-in-depth after checking every legitimate browser read path. No production table, policy, grant, function, trigger or row was changed by this audit.
+
+### Target domain model
+
+The new POS should be built around a small set of explicit, append-only business records. Names below are conceptual; exact table names and migration shape remain subject to the complete audit and design review.
+
+- **Sale / transaction:** tenant, mandatory location for location-based sales, operator, cash session, client, optional appointment, origin channel, request idempotency key, immutable totals, created/settled timestamps and explicit status. Persisted lifecycle should distinguish draft/awaiting payment, paid/completed, partially refunded, refunded and voided; never rewrite a completed sale into a different economic event.
+- **Sale lines:** immutable description/SKU, product or service reference, quantity, unit price, line discount allocation, tax category/rate/amount, net/gross amounts, cost snapshot and (where relevant) professional/appointment attribution. Preserve enough snapshot data to render history after catalogue changes or archiving.
+- **Payments/tenders:** one or more allocations per sale, each with method, amount, state, provider/reference metadata and settlement timestamps. Cash tender records amount received and change; split tender is supported only when allocations reconcile exactly to the amount due.
+- **Refunds and returns:** append-only refund records linked to the original sale/payment, amount and line allocations, tender, actor, mandatory reason and approval metadata. A physical return records item condition/disposition separately. Restock only when the item is physically received and classified as sellable; damaged/waste returns create a non-sellable movement. Cumulative refunds cannot exceed the amount actually captured.
+- **Cash sessions:** scoped to a location and cash drawer/operator policy, with opening float, cash sales, cash refunds, paid-in/paid-out movements, expected closing balance, counted balance, variance, close actor and immutable close snapshot. Expected cash is calculated from the opening float plus cash receipts and paid-ins, less cash refunds and paid-outs. Reconciliation by non-cash tender is separate.
+- **Inventory ledger:** one source of truth for POS, marketplace and staff stock operations. Every movement carries tenant, location, product snapshot/reference, signed quantity, reason, source event, actor, timestamp and idempotency reference. Transfers create a linked outbound and inbound movement; they never silently move a product's stock between locations. On-hand values may be maintained as a transactional projection, but every change must have a ledger record.
+- **Commission and settlement linkage:** commission rows reference a unique source economic event and retain professional, location, gross/net basis, rate and amount snapshots. Appointment completion is a booking fact; collection is a financial fact. Appointment service payment through booking checkout, POS checkout or manual settlement must resolve to one payment allocation/revenue event, not duplicate appointment revenue and POS service revenue.
+- **Audit trail:** immutable events for discounts, overrides, sale settlement, refund approvals, voids, cash movements, stock adjustments/transfers, session close and permission-sensitive actions. Record actor, tenant, location, source record, reason, request ID and before/after state where applicable; never store full payment-card data or secrets.
+
+### Required permission boundaries
+
+Access must be the intersection of plan/module entitlement, organization role, current location membership and the specific action permission. Owner/admin organization-wide access must be explicit; a manager assigned to one location must not see or mutate another location's sales, customers, stock, cash, refunds or reports.
+
+Define and test granular capabilities such as: view POS, create sale, apply discount (with limits), override price, open/close cash session, record cash-in/out, perform stock adjustment, transfer stock, create refund, approve refund, void sale, view/export reports and administer fiscal integration. Keep privileged writes behind authenticated server routes and service-role RPCs; RLS must independently enforce tenant and location reads. Remove unnecessary direct table DML grants from browser roles after the application read/write paths are fully mapped.
+
+### Target UX / information architecture
+
+The POS should become a touch-first, tablet/desktop-first operational workspace, with usable mobile fallback and no horizontal page scrolling:
+
+1. **Checkout:** fast search, categories/favourites and barcode input; explicit location/session context; product and service catalogue; compact cart; client, booking and professional context; tax/discount breakdown; split-tender payment; cash received/change; clear completion and retry-safe recovery.
+2. **Sales:** searchable/paginated history with date, location, operator, client, appointment, status, item and payment filters; sale detail with immutable receipt snapshot and traceable linked events.
+3. **Cash:** open/close session, float, paid-in/out, expected vs counted balance, variance and method-by-method reconciliation.
+4. **Products & stock:** SKU/barcode, category, cost and margin, per-location on-hand, low-stock alerts, receipts, adjustments, stocktakes and explicit transfers.
+5. **Returns & refunds:** line-level return disposition, partial/full refunds, reason, approval and tender-aware refund.
+6. **Reports:** gross/net sales, tax, discounts, refunds, tender mix, average ticket, operator/location performance, stock valuation and reconciliation; all dates use the relevant location timezone and the same filters as exports.
+
+The interface must preserve cart state across transient errors, prevent duplicate submissions, expose actionable failure/retry states, support keyboard and touch workflows, keep destructive actions explicit, and provide accessible status/confirmation feedback. UI totals must always be explained by reconciliable server-side records.
+
+### Portugal fiscal boundary
+
+A POS sale record or internal receipt is not automatically a legally valid invoice. Portugal's Decreto-Lei n.º 28/2019 regulates invoice and other fiscally relevant documents, including the use of AT-certified invoicing software in the legally applicable cases; AT guidance also defines ATCUD on fiscally relevant documents and QR-code requirements for documents emitted by certified programs. Certification applicability depends on the issuer's legal circumstances and processing method; do not assume every customer has the same obligation.
+
+Before advertising fiscal invoicing, obtain Portugal-specific accounting/legal validation and select an appropriate AT-certified invoicing provider/integration. Until that is implemented and validated, label any POS printout as an internal sales receipt only and direct fiscal document issuance to the shop's existing certified system. Relevant official sources:
+- [AT — Regras de faturação](https://info.portaldasfinancas.gov.pt/pt/apoio_ao_contribuinte/Negocios/Faturacao/Regras_de_faturacao/Paginas/default.aspx)
+- [AT — Âmbito de aplicação do ATCUD](https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/Pages/faqs-00594.aspx)
+- [Diário da República — Decreto-Lei n.º 28/2019](https://diariodarepublica.pt/dr/detalhe/decreto-lei/28-2019-119622094)
+
+### Remaining audit work before implementation
+
+- [ ] Trace every stock writer/reader across POS, marketplace, product management, stock adjustments and any manual inventory UI.
+- [ ] Trace appointment payment/prepayment, commission generation and all analytics/periodic-report/export consumers to define one revenue/settlement source of truth.
+- [ ] Complete location-aware authorization review for every POS, stock, refund and reporting endpoint, including negative same-tenant cross-location tests.
+- [ ] Review retention, deletion/archive semantics and append-only guarantees for sales, line items, refunds and inventory movements.
+- [ ] Decide whether Silentra integrates an existing certified invoicing provider or keeps fiscal document issuance outside POS; confirm the decision with a Portuguese accounting professional.
+- [ ] Produce the final schema/API/state-machine specification and migration/backfill plan; validate it on a disposable database before any production change.
+
+**No POS implementation, schema change, production mutation, merge or deployment was performed.**
