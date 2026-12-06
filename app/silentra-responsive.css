@@ -552,3 +552,76 @@ body:has(.silentra-dashboard-shell) {
     transition-duration: 0.01ms;
   }
 }
+
+/* CSS-only entrance and micro-interactions for the primary navigation. */
+@keyframes silentra-navbar-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes silentra-navbar-popup-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes silentra-navigation-overlay-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-navbar-header {
+    animation: silentra-navbar-enter 420ms ease-out both;
+  }
+
+  .site-navbar-brand-icon,
+  .site-navbar-link-label {
+    transition: transform 160ms ease;
+  }
+
+  .site-navbar-brand:hover .site-navbar-brand-icon {
+    transform: rotate(-3deg) scale(1.04);
+  }
+
+  .site-navbar-brand:active .site-navbar-brand-icon {
+    transform: scale(0.96);
+  }
+
+  a:hover .site-navbar-link-label {
+    transform: translateY(-1px);
+  }
+
+  .navbar-dropdown-enter {
+    transform-origin: top right;
+    animation: silentra-navbar-popup-enter 170ms ease-out both;
+  }
+
+  .site-navigation-overlay-enter {
+    animation: silentra-navigation-overlay-enter 180ms ease-out both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-navbar-header,
+  .navbar-dropdown-enter,
+  .site-navigation-overlay-enter {
+    animation: none;
+  }
+
+  .site-navbar-brand-icon,
+  .site-navbar-link-label {
+    transition: none;
+  }
+}
