@@ -127,6 +127,9 @@ export function calculateExpectedCash(
     openingFloat + cashSales + cashIn - cashOut - cashRefunds,
     'Expected cash',
   );
+  if (expectedCashCents < 0) {
+    throw new RangeError('Expected cash cannot be negative; check cash movements');
+  }
 
   return {
     expectedCash: fromCents(expectedCashCents),
