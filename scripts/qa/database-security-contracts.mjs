@@ -24,6 +24,21 @@ const appointmentsService = await read('app/dashboard/_services/appointments.ser
 const appointmentCancelRoute = await read(
   'app/api/appointments/[appointmentId]/cancel/route.ts',
 );
+const appointmentCompleteRoute = await read(
+  'app/api/appointments/[appointmentId]/complete/route.ts',
+);
+const appointmentConfirmRoute = await read(
+  'app/api/appointments/[appointmentId]/confirm/route.ts',
+);
+const appointmentRescheduleRoute = await read(
+  'app/api/appointments/[appointmentId]/reschedule/route.ts',
+);
+const appointmentCancelSeriesRoute = await read(
+  'app/api/appointments/[appointmentId]/cancel-series/route.ts',
+);
+const customerPortalAppointmentRoute = await read(
+  'app/api/customer-portal/appointments/[appointmentId]/route.ts',
+);
 const privateHelperHardening = await read(
   'supabase/migrations/20261101230225_move_tenant_permission_helper_private.sql',
 );
@@ -577,6 +592,36 @@ assert.ok(
 
 assert.match(
   appointmentHardDeleteHardening,
+  /drop policy if exists appointments_staff_update_tenant[\s\S]*on public\.appointments/i,
+  'The legacy direct staff UPDATE policy must be removed.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /revoke update on table public\.appointments from public, anon, authenticated/i,
+  'Public, anonymous and authenticated clients must not update appointment rows directly.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /has_table_privilege\('authenticated', 'public\.appointments', 'UPDATE'\)/i,
+  'The migration must verify authenticated table UPDATE is revoked.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /has_column_privilege\([\s\S]*'authenticated'[\s\S]*'UPDATE'/i,
+  'The migration must verify no authenticated column-level UPDATE remains.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /has_table_privilege\('service_role', 'public\.appointments', 'UPDATE'\)/i,
+  'The migration must preserve trusted backend UPDATE capability.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /has_table_privilege\('authenticated', 'public\.appointments', 'INSERT'\)/i,
+  'Manual appointment creation must keep its authorized INSERT path.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
   /drop policy if exists appointments_staff_delete_tenant[\s\S]*on public\.appointments/i,
   'The legacy direct staff DELETE policy must be removed.',
 );
@@ -597,13 +642,38 @@ assert.match(
 );
 assert.doesNotMatch(
   appointmentsService,
-  /deleteRecord|async delete\s*\(/,
-  'The dashboard appointment service must not expose the unused direct hard-delete helper.',
+  /deleteRecord|updateRecord|async delete\s*\(|async update\s*\(|async finalize\s*\(/,
+  'The dashboard appointment service must not expose direct row update or hard-delete helpers.',
+);
+
+for (const [routeName, route] of [
+  ['completion', appointmentCompleteRoute],
+  ['confirmation', appointmentConfirmRoute],
+  ['rescheduling', appointmentRescheduleRoute],
+  ['cancellation', appointmentCancelRoute],
+  ['series cancellation', appointmentCancelSeriesRoute],
+]) {
+  assert.match(
+    route,
+    /requireTenantAuthorization/,
+    `The ${routeName} API must authenticate and resolve tenant context server-side.`,
+  );
+  assert.match(
+    route,
+    /\.from\('appointments'\)[\s\S]*?\.update\(/,
+    `The ${routeName} flow must keep its dedicated server-side appointment update.`,
+  );
+}
+
+assert.match(
+  customerPortalAppointmentRoute,
+  /createAdminClient\(\)/,
+  'Customer portal appointment changes must remain server-mediated.',
 );
 assert.match(
-  appointmentCancelRoute,
-  /\.update\(\{/,
-  'Staff cancellation must remain an explicit logical state transition.',
+  customerPortalAppointmentRoute,
+  /\.from\('appointments'\)[\s\S]*?\.update\(/,
+  'Customer portal appointment changes must continue through its server-side update.',
 );
 assert.match(
   appointmentCancelRoute,
