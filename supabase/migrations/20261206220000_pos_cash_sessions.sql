@@ -517,14 +517,13 @@ create or replace function public.create_pos_transaction_with_cash_session_atomi
   p_created_by uuid,
   p_items jsonb,
   p_cash_session_id uuid,
-  p_idempotency_key uuid,
-  p_reason text
+  p_idempotency_key uuid
 )
 returns public.pos_transactions
 language plpgsql
 security definer
 set search_path = public
-as $$
+as $
 declare
   v_session public.pos_cash_sessions;
   v_transaction public.pos_transactions;
@@ -634,13 +633,14 @@ create or replace function public.reverse_pos_transaction_with_cash_session_atom
   p_user_id uuid,
   p_mode text,
   p_cash_session_id uuid,
-  p_idempotency_key uuid
+  p_idempotency_key uuid,
+  p_reason text
 )
 returns public.pos_transactions
 language plpgsql
 security definer
 set search_path = public
-as $$
+as $
 declare
   v_transaction public.pos_transactions;
   v_session public.pos_cash_sessions;
@@ -699,8 +699,9 @@ begin
       or v_transaction.reversal_cash_session_id is distinct from p_cash_session_id
       or v_transaction.status is distinct from
         case when p_mode = 'void' then 'void' else 'refunded' end
+      or v_transaction.reversal_reason is distinct from trim(p_reason)
     then
-      raise exception using errcode = '22023', message = 'Reversal idempotency key was already used for a different transaction, session or mode';
+      raise exception using errcode = '22023', message = 'Reversal idempotency key was already used for a different transaction, session, mode or reason';
     end if;
     return v_transaction;
   end if;
