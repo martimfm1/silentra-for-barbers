@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const migration = readFileSync(
-  'supabase/migrations/20261206180000_service_level_prepayments.sql',
+  'supabase/migrations/20261206183513_service_level_prepayments.sql',
   'utf8',
 );
 assert.ok(migration.includes('prepayment_enabled boolean not null default false'));
