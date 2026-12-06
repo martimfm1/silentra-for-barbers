@@ -1621,3 +1621,47 @@ body[data-dashboard-theme='true']
     animation: none;
   }
 }
+
+/* CSS-only entrance transitions for public navigation and menus. */
+@keyframes navbar-enter {
+  from { opacity: 0; transform: translate3d(0, -0.5rem, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes navbar-dropdown-enter {
+  from { opacity: 0; transform: translate3d(0, -0.35rem, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes navbar-overlay-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.navbar-enter {
+  animation: navbar-enter 420ms ease-out both;
+}
+
+.navbar-dropdown-enter,
+.language-switcher-menu-enter {
+  animation: navbar-dropdown-enter 160ms ease-out both;
+  transform-origin: top right;
+}
+
+.navbar-overlay-enter {
+  animation: navbar-overlay-enter 180ms ease-out both;
+}
+
+.language-switcher-enter {
+  animation: navbar-enter 160ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-enter,
+  .navbar-dropdown-enter,
+  .navbar-overlay-enter,
+  .language-switcher-enter,
+  .language-switcher-menu-enter {
+    animation: none;
+  }
+}
