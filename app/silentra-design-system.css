@@ -111,8 +111,16 @@
   animation: silentra-icon-state-blur 260ms ease both;
 }
 @keyframes silentra-icon-state-blur {
-  0% { filter: blur(2px); opacity: 0.72; transform: scale(0.94); }
-  100% { filter: blur(0); opacity: 1; transform: scale(1); }
+  0% {
+    filter: blur(2px);
+    opacity: 0.72;
+    transform: scale(0.94);
+  }
+  100% {
+    filter: blur(0);
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 [data-icon-swap][data-state='changing'] > *,
 [data-icon-swap][data-changing='true'] > * {
