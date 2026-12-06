@@ -661,15 +661,15 @@ O POS deve reduzir o tempo de checkout, diminuir erros humanos, preservar a rast
 
 ### Dependências de auditoria antes da implementação
 
-- [ ] Inspecionar schema live completo de POS, linhas, produtos, movimentos, pagamentos, comissões e constraints/FKs.
-- [ ] Inspecionar RLS e grants live para as tabelas POS e inventário, incluindo acesso direto via Data API.
+- [x] Inspecionar schema live completo de POS, linhas, produtos, movimentos, pagamentos, comissões e constraints/FKs. Confirmado que não existe ledger genérico de pagamentos/caixa para vendas das barbearias.
+- [x] Inspecionar RLS e grants live para as tabelas POS e inventário, incluindo acesso direto via Data API. Foram confirmados gaps de leitura tenant-wide sem POS permission e grants/default ACL demasiado amplos.
 - [ ] Mapear todas as rotas, RPCs, triggers, workers e consumidores que criam vendas, ajustam stock ou revertem transações.
 - [ ] Confirmar se existem pagamentos parciais, caixa/sessões, documentos/recibos, impostos e audit log noutros módulos.
-- [ ] Traçar ligação POS ↔ appointments ↔ commissions para evitar receita duplicada e atribuição errada.
+- [x] Traçar ligação POS ↔ appointments ↔ commissions para evitar receita duplicada e atribuição errada. A fonte única de liquidação e reconciliação histórica continua por decidir.
 - [ ] Fechar semântica de void, refund, devolução física e reposição de stock.
 - [ ] Definir modelo de stock por localização e movimentos de transferência.
 - [ ] Rever requisitos fiscais portugueses e decidir integração certificada antes de anunciar emissão de faturas.
-- [ ] Definir matriz de permissões e testes negativos cross-tenant/cross-location.
+- [x] Definir matriz-alvo de permissões por ação e localização. Os testes negativos cross-tenant/cross-location continuam pendentes e requerem ambiente descartável.
 - [ ] Definir estratégia de migração compatível com transações históricas e rollout faseado.
 
 ### Fases de entrega propostas (não iniciadas)
@@ -1168,10 +1168,10 @@ This is product/engineering risk guidance, not a legal or accounting opinion. No
 
 ### Remaining audit work before implementation
 
-- [ ] Trace every stock writer/reader across POS, marketplace, product management, stock adjustments and any manual inventory UI.
-- [ ] Trace appointment payment/prepayment, commission generation and all analytics/periodic-report/export consumers to define one revenue/settlement source of truth.
-- [ ] Complete location-aware authorization review for every POS, stock, refund and reporting endpoint, including negative same-tenant cross-location tests.
-- [ ] Review retention, deletion/archive semantics and append-only guarantees for sales, line items, refunds and inventory movements.
+- [x] Trace the principal stock writers/readers across POS, Marketplace, product management and appointment product capture. Remaining: confirm any rare legacy/admin writer before migration.
+- [x] Trace appointment payment/prepayment, commission generation and analytics/periodic-report/export consumers. Remaining: approve one revenue/settlement source of truth and reconcile historic business events.
+- [ ] Complete location-aware authorization review for every POS, stock, refund and reporting endpoint. Code-level gaps and RLS/API inconsistencies are documented; negative same-tenant cross-location tests remain blocked until an isolated fixture exists.
+- [x] Review retention, deletion/archive semantics and append-only guarantees for sales, line items, refunds and inventory movements. Requirements are documented; FK/soft-archive changes remain implementation work.
 - [ ] Decide whether Silentra integrates an existing certified invoicing provider or keeps fiscal document issuance outside POS; confirm the decision with a Portuguese accounting professional.
 - [ ] Produce the final schema/API/state-machine specification and migration/backfill plan; validate it on a disposable database before any production change.
 
@@ -1227,8 +1227,8 @@ These are operational status counts only; they do not prove cash settlement. No 
 
 - [x] Trace the principal stock writers across POS sale/reversal, Marketplace create/cancel, product creation/edit and completed-appointment product capture. Remaining: confirm every legacy/rare admin path before migration implementation.
 - [x] Trace appointment completion and manual MB WAY prepayment state, commissions, analytics and current HTML/Excel/periodic-report consumers. Remaining: define and validate the single source-of-truth settlement policy and reconcile historical data.
-- [ ] Complete location-aware authorization review for every POS, stock, refund and reporting endpoint, including negative same-tenant cross-location tests.
-- [ ] Review retention, deletion/archive semantics and append-only guarantees for sales, line items, refunds and inventory movements.
+- [ ] Complete location-aware authorization review and negative same-tenant cross-location tests in a disposable environment. Route-level authorization gaps are documented; production has zero location/member fixtures.
+- [x] Review retention, deletion/archive semantics and append-only guarantees for sales, line items, refunds and inventory movements. Physical deletion risks and compensating-event rules are documented.
 - [ ] Decide whether Silentra integrates an existing certified invoicing provider or keeps fiscal document issuance outside POS; confirm the decision with a Portuguese accounting professional.
 - [ ] Produce the final schema/API/state-machine specification and migration/backfill plan; validate it on a disposable database before any production change.
 
@@ -1691,3 +1691,29 @@ Required remediation:
 5. Add negative tests for a member with `dashboard=true` but `analytics=false`, an Enterprise member without POS access, and a manager assigned to one location attempting to obtain another location's report.
 
 This is a release blocker for Enterprise multi-location financial reporting.
+
+
+### POS audit checkpoint — verified, pending and blocked work (2026-12-06)
+
+**Verified complete (read-only audit):**
+- Live POS, line-item, inventory, movement and commission schema/constraints/FKs/indexes; payment-like structures elsewhere in the public schema and key domain APIs.
+- POS/stock RLS, effective table grants, direct Data API read paths and broad public-schema default ACL exposure.
+- Main sale, full reversal, Marketplace order/cancel, product stock writes, appointment product capture, MB WAY manual prepayment, commission generation, analytics, periodic reports and HTML/Excel exports.
+- Current POS UI surfaces, duplicate catalogue/order pages, payment provider boundary, customer document capability, permission-editor mismatch and core retention/delete risks.
+- Portugal fiscal rules at product/engineering level from official sources; no legal opinion or provider decision is claimed.
+
+**Confirmed release blockers before storing real POS sales or enabling Enterprise multi-location financial access:**
+- POS transaction and line-item RLS currently permits same-tenant authenticated reads without the POS action permission (MFA policy still applies).
+- Analytics/periodic-report APIs do not consistently require a dedicated financial-report action and do not filter by authorized location.
+- One `pos` permission currently covers checkout, sales history, full refund and void; reversal defaults missing/invalid mode to full refund.
+- Catalogue APIs couple stock management to POS permission; direct product read policy does not enforce POS/inventory action permissions; role editor does not expose commerce permissions.
+- Broad client-role TRUNCATE/DML grants and public-schema default ACLs need a reviewed, dependency-safe least-privilege migration.
+
+**Still open before implementation approval:**
+- Run deterministic Data API/API/DB tests for action permissions, tenant/location boundaries, refund/void state machine, concurrency and idempotency in a disposable environment. Production has 0 locations, 0 location_members and 0 POS sales, so do not fabricate these tests in production.
+- Finalize one economic settlement/revenue ledger across appointments, deposits, POS and Marketplace; decide product catalog vs per-location stock model, tender/refund/cash state machines and tax snapshots.
+- Decide whether POS fiscal document issuance is outside initial scope or uses an approved AT-compatible/certified provider, with Portuguese accounting validation.
+- Complete final schema/API/state-machine specification, historical reconciliation/backfill and phased migration/rollback plan.
+- Finish remaining rare/legacy writer scan and remaining cross-platform Enterprise audit areas (waitlist, walk-ins, reminders, calendar/customer portal, realtime and embeds) before declaring the overall Enterprise audit complete.
+
+This checkpoint is not an approval to implement, migrate, merge or deploy.
