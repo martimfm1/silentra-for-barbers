@@ -1217,6 +1217,7 @@ export const en = {
     referencePhotosNoConsent: 'No active photo consent is recorded.',
     referencePhotosConsentGranted: 'Customer consent is active.',
     referencePhotosPrivacyHint: 'Ask the customer first. Consent can be withdrawn at any time; withdrawing it deletes all saved reference photos.',
+    referencePhotosSanitizationHint: 'Images are resized and converted to WebP on the server; EXIF and location metadata are removed.',
     referencePhotosConsentConfirm: 'I confirm the customer expressly agreed to storing this photo for haircut and service reference.',
     referencePhotosConsentMethod: 'How did the customer give consent?',
     referencePhotosVerbal: 'Verbal consent',
