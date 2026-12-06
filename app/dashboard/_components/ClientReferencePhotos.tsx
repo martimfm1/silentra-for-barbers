@@ -205,6 +205,9 @@ export function ClientReferencePhotos({ clientId }: { clientId: string }) {
             <p className="mt-1 text-xs text-muted-foreground">
               {t('crmDetail.referencePhotosPrivacyHint')}
             </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t('crmDetail.referencePhotosSanitizationHint')}
+            </p>
             {consent?.grantedAt ? (
               <p className="mt-2 text-xs text-muted-foreground">
                 {new Intl.DateTimeFormat(dateLocale, { dateStyle: 'medium' }).format(new Date(consent.grantedAt))}
