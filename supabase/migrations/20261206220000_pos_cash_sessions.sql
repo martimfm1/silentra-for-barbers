@@ -89,7 +89,7 @@ create table if not exists public.pos_cash_movements (
   movement_type text not null,
   amount numeric(12,2) not null,
   reason text null,
-  pos_transaction_id uuid null references public.pos_transactions(id) on delete set null,
+  pos_transaction_id uuid null references public.pos_transactions(id) on delete restrict,
   created_by uuid not null references auth.users(id) on delete restrict,
   idempotency_key uuid not null,
   created_at timestamptz not null default now(),
