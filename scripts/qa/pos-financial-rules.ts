@@ -63,6 +63,17 @@ const cashPosition = calculateExpectedCash({
 });
 assert.equal(cashPosition.expectedCashCents, 17_450);
 assert.equal(cashPosition.expectedCash, 174.5);
+assert.throws(
+  () =>
+    calculateExpectedCash({
+      openingFloat: 5,
+      cashSales: 0,
+      cashIn: 0,
+      cashOut: 2,
+      cashRefunds: 4,
+    }),
+  /cannot be negative/,
+);
 
 const fullRefund = calculateRefund(50, 12.5, 37.5);
 assert.deepEqual(fullRefund, {
