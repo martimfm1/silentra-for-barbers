@@ -33,7 +33,9 @@ assert.match(migration, /add column if not exists reversal_cash_session_id uuid/
 assert.match(migration, /foreign key \(reversal_cash_session_id\)[\s\S]*?references public\.pos_cash_sessions/i);
 assert.match(migration, /Reversal idempotency key was already used for a different transaction or cash session/i);
 assert.match(migration, /Recheck after acquiring the transaction row lock/);
-assert.match(migration, /Reversal idempotency key was already used for a different transaction, session or mode/i);
+assert.match(migration, /Reversal idempotency key was already used for a different transaction, session, mode or reason/i);
+assert.match(migration, /create_pos_transaction_with_cash_session_atomic\([\s\S]*?p_idempotency_key uuid\s*\)/i);
+assert.match(migration, /reverse_pos_transaction_with_cash_session_atomic\([\s\S]*?p_idempotency_key uuid,\s*p_reason text\s*\)/i);
 assert.match(migration, /v_transaction\.location_id is distinct from v_session\.location_id/i);
 assert.match(migration, /before update or delete on public\.pos_cash_movements/i);
 assert.match(migration, /cash movements are immutable/i);
