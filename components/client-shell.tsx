@@ -4,8 +4,18 @@ import dynamic from 'next/dynamic';
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
-import { Toaster } from '@/components/ui/sonner';
-import { CookieConsentManager } from '@/components/privacy/cookie-consent-manager';
+const Toaster = dynamic(
+  () =>
+    import('@/components/ui/sonner').then((module) => module.Toaster),
+  { ssr: false, loading: () => null },
+);
+const CookieConsentManager = dynamic(
+  () =>
+    import('@/components/privacy/cookie-consent-manager').then(
+      (module) => module.CookieConsentManager,
+    ),
+  { ssr: false, loading: () => null },
+);
 import { HapticsProvider } from '@/components/haptics-provider';
 import {
   COOKIE_CONSENT_COOKIE,
