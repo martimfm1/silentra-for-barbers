@@ -56,6 +56,9 @@ assert.match(locationAuth, /hasLocations/);
 assert.match(locationAuth, /hasActiveLocations: activeLocationIds\.length > 0/);
 assert.match(locationAuth, /historicalLocationIds/);
 assert.match(locationAuth, /canAccessHistoricalLocation/);
+assert.match(locationAuth, /historicalLocationIds/);
+assert.match(route, /canAccessHistoricalLocation\(scope, locationId\)/);
+assert.match(route, /canAccessLocation\(scope, locationId\)/);
 assert.match(route, /canAccessHistoricalLocation/);
 assert.doesNotMatch(locationAuth, /return scope\.isOwner \|\|/);
 
