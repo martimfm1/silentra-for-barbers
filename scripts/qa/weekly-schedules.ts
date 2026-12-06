@@ -82,8 +82,6 @@ const legacyServiceOccupancy = getDayOccupancy({
       id: 'legacy-booking',
       date_hour: '2026-07-15T13:00:00.000Z',
       status: 'scheduled',
-      duration_minutes: null,
-      buffer_minutes: null,
       professional_id: 'barber-a',
       services: { name: 'Corte', price: 15, duration: 90, buffer_minutes: 15 },
     },
