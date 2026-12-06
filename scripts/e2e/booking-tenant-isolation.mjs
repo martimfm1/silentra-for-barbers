@@ -768,18 +768,31 @@ async function main() {
       'Inventory API denies member without inventory permission',
     );
 
-    const permissionWrite = await admin
-      .from('barbershop_member_permissions')
-      .update({
-        permissions: {
-          ...originalStaffPermissions,
-          pos: true,
-          inventory: true,
-        },
-      })
-      .eq('barbershop_id', shopA.id)
-      .eq('user_id', staffLink.id);
+    const grantedStaffPermissions = {
+      ...originalStaffPermissions,
+      pos: true,
+      inventory: true,
+    };
+    const permissionWrite = staffPermissionRow
+      ? await admin
+          .from('barbershop_member_permissions')
+          .update({ permissions: grantedStaffPermissions })
+          .eq('barbershop_id', shopA.id)
+          .eq('user_id', staffLink.id)
+          .select('permissions')
+          .single()
+      : await admin
+          .from('barbershop_member_permissions')
+          .insert({
+            barbershop_id: shopA.id,
+            user_id: staffLink.id,
+            permissions: grantedStaffPermissions,
+          })
+          .select('permissions')
+          .single();
     assert.ifError(permissionWrite.error);
+    assert.equal(permissionWrite.data.permissions.pos, true);
+    assert.equal(permissionWrite.data.permissions.inventory, true);
 
     const allowedCatalog = await moduleStaffDb
       .from('inventory_products')
