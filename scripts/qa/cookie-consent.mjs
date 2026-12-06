@@ -5,6 +5,7 @@ import path from 'node:path';
 const read = (file) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 const layout = read('app/layout.tsx');
+const consentedAnalytics = read('components/marketing/consented-analytics.tsx');
 const clientShell = read('components/client-shell.tsx');
 const consentManager = read('components/privacy/cookie-consent-manager.tsx');
 const cookiePreferencesLink = read(
