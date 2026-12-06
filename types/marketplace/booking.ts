@@ -17,8 +17,17 @@ export interface MarketplaceProfessional {
   weekly_schedule?: WeeklySchedule;
 }
 
+export interface BookingLocation {
+  id: string;
+  name: string;
+  address?: string | null;
+  slug?: string | null;
+  timezone?: string | null;
+}
+
 export interface BookingBlockedInterval {
   id: string;
+  locationId?: string | null;
   professionalId: string | null;
   startTime: string | null;
   endTime: string | null;
@@ -35,6 +44,8 @@ export interface BookingDrawerProps {
   selectedDate?: string | null;
   selectedTime?: string | null;
   selectedProfessionalId?: string | null;
+  /** Location selected by a direct public location URL. */
+  preselectedLocationId?: string | null;
   appearance?: 'default' | 'agenda';
   /** Hide configured weekly days off from the selectable calendar. */
   hideClosedDays?: boolean;
@@ -56,6 +67,9 @@ export interface BookingSuccessData {
 
 export interface MarketplaceBookingResponse {
   plan?: 'free' | 'pro' | 'enterprise';
+  locations?: BookingLocation[];
+  selectedLocationId?: string | null;
+  requiresLocationSelection?: boolean;
   services: MarketplaceService[];
   availableSlots: string[];
   dayAvailability?: Record<
