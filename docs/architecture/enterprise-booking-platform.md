@@ -1785,3 +1785,24 @@ This is an operational data snapshot, not proof of PSP settlement: the MB WAY re
 6. Existing historic appointments without payment_method/payment_status are legacy completion/payment facts only; do not infer payment amount/method or mark them paid solely from completed. Reconcile from source records where available and preserve unknown/unverified status when evidence is unavailable.
 
 The target accounting projection must keep booking completion, payment capture, deposit liability, earned revenue, cancellation fee, refund and customer credit as distinct events.
+
+
+#### Automatic completion is attendance lifecycle, not payment settlement
+
+The full completion-path scan found multiple distinct ways an appointment becomes completed:
+
+1. Staff completion route POST /api/appointments/[appointmentId]/complete updates status=completed and stores one payment_method label plus aggregate value_products/description_products. It does not create a payment amount/tender ledger.
+2. Historical manual entry POST /api/appointments/register-completed inserts a past appointment directly as completed with a payment_method label and value_products, again without a captured amount or tender record.
+3. The canonical SQL worker process_automatic_booking_completion() changes status from scheduled to completed for tenants with auto_complete_bookings=true. It sets only status and updated_at; it does not set payment_method, payment_status, payment_amount or create any financial record. The worker runs every 10 minutes via pg_cron; cron API routes also invoke the same RPC.
+4. A legacy appointmentService.finalize helper still exists in the browser service and directly updates status/payment_method/value_products, but repository search found no caller. Treat it as legacy code to remove or route through the canonical settlement path after confirming no external usage.
+
+The live join shows the only production tenant has auto_complete_bookings=true and all 75 completed appointments belong to it. Among those 75, 65 have no payment_method/payment_status; 10 have a method label, and only 3 have a confirmed MB WAY prepayment state. This does not prove which exact rows were individually transitioned by the cron worker, but it confirms that a completed appointment may exist with no payment data in a tenant using automatic completion.
+
+The SQL status change fires operational triggers: appointment notifications, CRM synchronization, loyalty award, completed-booking automation outbox and the existing booking lifecycle side effects. These are attendance/booking domain events and should remain tied to actual service completion. They must not be used as evidence that money was received.
+
+Target rule:
+- Preserve AppointmentCompleted as an operational event used for CRM, reminders/automation/reviews and loyalty (subject to anti-abuse policy).
+- Emit PaymentCaptured/ManualTenderRecorded only when a money event is recorded with amount, method, actor/provider reference and settlement state.
+- A completed appointment with no successful tender remains financially unpaid/unknown; it must not contribute to captured sales or cash reconciliation.
+- Historical manual completion and automatic completion must not fabricate a zero/paid payment entry or an assumed full service payment.
+- The generic booking completion RPC must never be repurposed as a payment RPC; booking/attendance state and financial settlement are separate transactional domains.
