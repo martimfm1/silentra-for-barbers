@@ -72,6 +72,9 @@ jobs:
       - name: Client database, history and notes contracts
         run: pnpm qa:client-database
 
+      - name: CRM reference photo privacy contracts
+        run: pnpm qa:client-reference-photos
+
       - name: Client plans and booking spend contracts
         run: pnpm qa:client-plans
 
