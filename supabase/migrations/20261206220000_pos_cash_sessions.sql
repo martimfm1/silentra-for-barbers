@@ -507,6 +507,49 @@ begin
 end;
 $$;
 
+
+
+create or replace function public.get_pos_cash_session_summary(
+  p_barbershop_id uuid,
+  p_cash_session_id uuid
+)
+returns table (
+  expected_cash numeric(12,2),
+  cash_sales numeric(12,2),
+  cash_in numeric(12,2),
+  cash_out numeric(12,2),
+  cash_refunds numeric(12,2),
+  movement_count bigint
+)
+language sql
+security definer
+set search_path = public
+as $
+  select
+    round(
+      s.opening_float
+      + coalesce(sum(m.amount) filter (
+          where m.movement_type in ('cash_sale', 'cash_in')
+        ), 0)
+      - coalesce(sum(m.amount) filter (
+          where m.movement_type in ('cash_out', 'cash_refund')
+        ), 0),
+      2
+    ) as expected_cash,
+    coalesce(sum(m.amount) filter (where m.movement_type = 'cash_sale'), 0)::numeric(12,2) as cash_sales,
+    coalesce(sum(m.amount) filter (where m.movement_type = 'cash_in'), 0)::numeric(12,2) as cash_in,
+    coalesce(sum(m.amount) filter (where m.movement_type = 'cash_out'), 0)::numeric(12,2) as cash_out,
+    coalesce(sum(m.amount) filter (where m.movement_type = 'cash_refund'), 0)::numeric(12,2) as cash_refunds,
+    count(m.id) as movement_count
+  from public.pos_cash_sessions s
+  left join public.pos_cash_movements m
+    on m.cash_session_id = s.id
+   and m.barbershop_id = p_barbershop_id
+  where s.id = p_cash_session_id
+    and s.barbershop_id = p_barbershop_id
+  group by s.id;
+$;
+
 create or replace function public.create_pos_transaction_with_cash_session_atomic(
   p_barbershop_id uuid,
   p_location_id uuid,
@@ -845,6 +888,9 @@ create trigger pos_cash_sessions_guard
 before update or delete on public.pos_cash_sessions
 for each row execute function public.guard_pos_cash_session_mutation();
 
+revoke all on function public.get_pos_cash_session_summary(uuid, uuid)
+  from public, anon, authenticated;
+
 revoke all on function public.create_pos_transaction_atomic(uuid, uuid, uuid, uuid, text, numeric, uuid, jsonb)
   from public, anon, authenticated, service_role;
 revoke all on function public.refund_pos_transaction_atomic(uuid, uuid, uuid, text)
@@ -867,6 +913,8 @@ grant execute on function public.record_pos_cash_movement_atomic(uuid, uuid, uui
 grant execute on function public.close_pos_cash_session_atomic(uuid, uuid, uuid, numeric, text)
   to service_role;
 grant execute on function public.create_pos_transaction_with_cash_session_atomic(uuid, uuid, uuid, uuid, text, numeric, uuid, jsonb, uuid, uuid)
+  to service_role;
+grant execute on function public.get_pos_cash_session_summary(uuid, uuid)
   to service_role;
 grant execute on function public.reverse_pos_transaction_with_cash_session_atomic(uuid, uuid, uuid, text, uuid, uuid, text)
   to service_role;
