@@ -263,6 +263,7 @@ begin
     or p_cash_session_id is null
     or p_user_id is null
     or p_idempotency_key is null
+    or p_movement_type is null
     or p_movement_type not in ('cash_in', 'cash_out')
     or p_amount is null
     or p_amount <= 0
@@ -299,6 +300,21 @@ begin
   end if;
   if v_session.status <> 'open' then
     raise exception using errcode = '55000', message = 'Cash session is already closed';
+  end if;
+
+  select * into v_existing
+  from public.pos_cash_movements
+  where barbershop_id = p_barbershop_id
+    and idempotency_key = p_idempotency_key;
+
+  if found then
+    if v_existing.cash_session_id <> p_cash_session_id
+      or v_existing.movement_type <> p_movement_type
+      or v_existing.amount <> round(p_amount, 2)
+    then
+      raise exception using errcode = '22023', message = 'Idempotency key was already used for a different cash movement';
+    end if;
+    return v_existing;
   end if;
 
   select
@@ -473,6 +489,18 @@ begin
     raise exception using errcode = '42501', message = 'Cash session location does not match the sale location';
   end if;
 
+  select * into v_transaction
+  from public.pos_transactions
+  where barbershop_id = p_barbershop_id
+    and idempotency_key = p_idempotency_key;
+
+  if found then
+    if v_transaction.cash_session_id is distinct from p_cash_session_id then
+      raise exception using errcode = '22023', message = 'Idempotency key belongs to a different cash session';
+    end if;
+    return v_transaction;
+  end if;
+
   v_transaction := public.create_pos_transaction_atomic(
     p_barbershop_id,
     p_location_id,
@@ -514,6 +542,59 @@ begin
   return v_transaction;
 end;
 $$;
+
+
+-- Cash movement rows are append-only. Corrections must be represented by a
+-- compensating movement rather than mutating the historical record.
+create or replace function public.prevent_pos_cash_movement_mutation()
+returns trigger
+language plpgsql
+set search_path = public
+as $
+begin
+  raise exception using errcode = '55000', message = 'POS cash movements are immutable';
+end;
+$;
+
+drop trigger if exists pos_cash_movements_immutable on public.pos_cash_movements;
+create trigger pos_cash_movements_immutable
+before update or delete on public.pos_cash_movements
+for each row execute function public.prevent_pos_cash_movement_mutation();
+
+create or replace function public.guard_pos_cash_session_mutation()
+returns trigger
+language plpgsql
+set search_path = public
+as $
+begin
+  if tg_op = 'DELETE' then
+    raise exception using errcode = '55000', message = 'POS cash sessions cannot be deleted';
+  end if;
+
+  if current_user <> 'postgres'
+    or old.status <> 'open'
+    or new.status <> 'closed'
+    or new.id is distinct from old.id
+    or new.barbershop_id is distinct from old.barbershop_id
+    or new.location_id is distinct from old.location_id
+    or new.register_key is distinct from old.register_key
+    or new.opening_float is distinct from old.opening_float
+    or new.opened_by is distinct from old.opened_by
+    or new.opened_at is distinct from old.opened_at
+    or new.idempotency_key is distinct from old.idempotency_key
+    or new.created_at is distinct from old.created_at
+  then
+    raise exception using errcode = '55000', message = 'POS cash session can only be closed once through the cash close operation';
+  end if;
+
+  return new;
+end;
+$;
+
+drop trigger if exists pos_cash_sessions_guard on public.pos_cash_sessions;
+create trigger pos_cash_sessions_guard
+before update or delete on public.pos_cash_sessions
+for each row execute function public.guard_pos_cash_session_mutation();
 
 revoke all on function public.create_pos_transaction_atomic(uuid, uuid, uuid, uuid, text, numeric, uuid, jsonb)
   from public, anon, authenticated, service_role;
