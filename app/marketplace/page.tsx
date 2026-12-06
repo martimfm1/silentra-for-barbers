@@ -384,6 +384,10 @@ export default function MarketplacePage() {
         }),
       });
       const json = await response.json();
+      if (response.status === 409) {
+        setError(t('storefront.stockChangedAtCheckout'));
+        return;
+      }
       if (!response.ok) throw new Error(t('storefront.checkoutError'));
       setSubmitted(json.order.id);
       setTrackingToken(
@@ -704,7 +708,7 @@ export default function MarketplacePage() {
                       )}
                     </div>
                     <div className="absolute bottom-3 left-3 rounded-full border border-white/10 bg-zinc-950/75 px-2.5 py-1 text-[10px] font-medium text-zinc-300 backdrop-blur">
-                      {t('storefront.inStock')}
+                      {t('storefront.inStockBadge')}
                     </div>
                   </div>
                   <div className="p-5">
