@@ -712,7 +712,7 @@ begin
     if v_transaction.id <> p_transaction_id
       or v_transaction.reversal_cash_session_id is distinct from p_cash_session_id
       or v_transaction.status is distinct from
-        case when p_mode = 'void' then 'void' else 'refunded' end
+        (case when p_mode = 'void' then 'void' else 'refunded' end)
       or v_transaction.reversal_reason is distinct from trim(p_reason)
     then
       raise exception using errcode = '22023', message = 'Reversal idempotency key was already used for a different transaction or cash session';
@@ -741,7 +741,7 @@ begin
     if v_transaction.id <> p_transaction_id
       or v_transaction.reversal_cash_session_id is distinct from p_cash_session_id
       or v_transaction.status is distinct from
-        case when p_mode = 'void' then 'void' else 'refunded' end
+        (case when p_mode = 'void' then 'void' else 'refunded' end)
       or v_transaction.reversal_reason is distinct from trim(p_reason)
     then
       raise exception using errcode = '22023', message = 'Reversal idempotency key was already used for a different transaction, session, mode or reason';
