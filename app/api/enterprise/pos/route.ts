@@ -37,7 +37,7 @@ function optionalUuid(value: unknown): string | null | undefined {
     : undefined;
 }
 
-async function GET__unobserved() {
+async function GET__unobserved(request: Request) {
   try {
     const { admin, barbershopId, userId, role } = await requireModuleContext(
       'pos',
