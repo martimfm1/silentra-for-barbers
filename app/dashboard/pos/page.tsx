@@ -167,35 +167,35 @@ export default function POSPage() {
       const locationQuery = locationId
         ? `?locationId=${encodeURIComponent(locationId)}`
         : '';
-      const [catalogResponse, response] = await Promise.all([
-        fetch(`/api/enterprise/pos/catalog${locationQuery}`, {
-          headers,
-          cache: 'no-store',
-        }),
-        fetch(`/api/enterprise/pos${locationQuery}`, {
-          headers,
-          cache: 'no-store',
-        }),
-      ]);
-      const [catalogJson, json] = await Promise.all([
-        catalogResponse.json(),
-        response.json(),
-      ]);
+      const catalogResponse = await fetch(
+        `/api/enterprise/pos/catalog${locationQuery}`,
+        { headers, cache: 'no-store' },
+      );
+      const catalogJson = await catalogResponse.json();
       if (!catalogResponse.ok)
         throw new Error(catalogJson.error ?? t('posPage.loadCatalogError'));
+
+      const availableLocations = (catalogJson.locations ?? []) as Location[];
+      const resolvedLocationId =
+        locationId && availableLocations.some((location) => location.id === locationId)
+          ? locationId
+          : catalogJson.selectedLocationId ?? availableLocations[0]?.id ?? '';
+      const historyQuery = resolvedLocationId
+        ? `?locationId=${encodeURIComponent(resolvedLocationId)}`
+        : '';
+      const response = await fetch(
+        `/api/enterprise/pos${historyQuery}`,
+        { headers, cache: 'no-store' },
+      );
+      const json = await response.json();
       if (!response.ok)
         throw new Error(json.error ?? t('posPage.loadHistoryError'));
 
       setProducts(catalogJson.products ?? []);
       setServices(catalogJson.services ?? []);
       setClients(catalogJson.clients ?? []);
-      const availableLocations = (catalogJson.locations ?? []) as Location[];
       setLocations(availableLocations);
-      setLocationId((current) =>
-        current && availableLocations.some((location) => location.id === current)
-          ? current
-          : catalogJson.selectedLocationId ?? availableLocations[0]?.id ?? '',
-      );
+      setLocationId(resolvedLocationId);
       setCatalogReady(true);
       setTransactions(json.transactions ?? []);
     } catch (error) {
