@@ -14,6 +14,7 @@ import { LanguageProvider } from '@/context/LanguageContext';
 import { guestMetadata } from '@/lib/site-metadata';
 import { getTranslationsForLocale } from '@/lib/locale-translations';
 import { ConsentedAnalytics } from '@/components/marketing/consented-analytics';
+import { GOOGLE_TAG_MANAGER_ID } from '@/lib/analytics/config';
 import {
   COOKIE_CONSENT_COOKIE,
   parseCookieConsent,
