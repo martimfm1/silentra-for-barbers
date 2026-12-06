@@ -117,9 +117,9 @@ export async function POST(request: NextRequest) {
     const { error } = await admin
       .from('marketing_contact_preferences')
       .update({
-        email_unsubscribed_at: now,
+        email_unsubscribed_at: new Date().toISOString(),
         email_preference_updated_by: null,
-        updated_at: now,
+        updated_at: new Date().toISOString(),
       })
       .eq('barbershop_id', payload.barbershopId)
       .eq('email', payload.email);
