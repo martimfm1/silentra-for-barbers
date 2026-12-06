@@ -1967,3 +1967,16 @@ Counted cash and variance are stored as an immutable close record with operator,
 - Financial audit events with append-only guarantees and tenant/location/source/actor/reason/request IDs.
 
 The final physical table design may combine components where there is one well-defined state machine, but it must not collapse appointment, sale, payment, refund, return, cash or Marketplace fulfilment into one status column.
+
+
+#### Live records currently subject to the commerce read policies
+
+The 2026-12-06 read-only row count confirms that some of these policies already guard non-empty production data:
+- inventory_products: 1 row.
+- inventory_movements: 2 rows.
+- marketplace_orders: 2 rows.
+- marketplace_order_items: 2 rows.
+- commissions: 0 rows.
+- pos_transactions / pos_transaction_items: 0 rows.
+
+The Marketplace order columns include customer_name, customer_email, customer_phone, optional shipping_address, shipping_city and shipping_postal_code, plus order totals/status and line-item descriptions/prices/quantities. Inventory movement rows include quantity, reason, reference_id, created_by and timestamp. Thus the direct-read policy scope already covers actual customer/order and stock-history records; commissions and POS remain a pre-activation risk because their tables are currently empty. No actual user session was used to read these rows, so this is not a claim that a particular staff member has accessed them; it is a confirmed RLS/grant reachability gap over existing data.
