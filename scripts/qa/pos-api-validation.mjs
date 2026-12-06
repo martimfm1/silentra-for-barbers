@@ -23,8 +23,13 @@ assert.match(route, /canAccessLocation\(locationScope, locationId\)/);
 assert.match(route, /resolveLocationAccessScope/);
 assert.match(reversalRoute, /readJsonObject\(request/);
 assert.match(reversalRoute, /maxBytes: 8 \* 1024/);
-assert.match(reversalRoute, /allowedKeys: \['mode'\]/);
+assert.match(
+  reversalRoute,
+  /allowedKeys: \['mode', 'cashSessionId', 'idempotencyKey'\]/,
+);
 assert.match(reversalRoute, /Reversal mode must be a string/);
+assert.match(reversalRoute, /reverse_pos_transaction_with_cash_session_atomic/);
+assert.match(reversalRoute, /An open cash session and idempotency key are required/);
 assert.doesNotMatch(reversalRoute, /request\.json\(\)/);
 assert.match(reversalRoute, /Cache-Control': 'private, no-store'/);
 assert.match(reversalRoute, /canAccessLocation\(scope, transaction\.location_id\)/);
