@@ -1728,7 +1728,6 @@ const checks = [
       source.includes('set stock_quantity = stock_quantity - v_quantity') &&
       source.includes('Product unavailable or insufficient stock'),
   },
-  {
 ];
 let failed = 0;
 for (const check of checks) {
