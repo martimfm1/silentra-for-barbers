@@ -13,6 +13,7 @@ const cookiePreferencesLink = read(
 const legalDocumentPage = read('components/legal/legal-document-page.tsx');
 const cookiePolicyPage = read('app/cookies/page.tsx');
 const consentSchema = read('lib/privacy/cookie-consent.ts');
+const googleConsent = read('lib/privacy/google-consent.ts');
 const cookiePolicy = read('lib/legal/cookie-policy.ts');
 const termsPage = read('app/terms/page.tsx');
 const privacyPage = read('app/privacy/page.tsx');
@@ -87,8 +88,9 @@ assert.match(layout, /gtag\('consent', 'default'/);
 assert.match(layout, /gtag\('js', new Date\(\)\)/);
 assert.match(layout, /functionality_storage: 'granted'/);
 assert.match(layout, /security_storage: 'granted'/);
-assert.match(layout, /personalization_storage: '\\$\{allowMarketing/);
-assert.match(helperFile.result.content, /ad_user_data: marketingConsent/);
+assert.match(layout, /personalization_storage: '\$\{allowMarketing/);
+assert.match(googleConsent, /ad_user_data: marketingConsent/);
+assert.match(googleConsent, /analytics_storage: analyticsConsent/);
 assert.match(
   layout,
   /allowAnalytics && allowMarketing \?\s*\(\s*<GoogleTagManager gtmId=\{GOOGLE_TAG_MANAGER_ID\}/,
