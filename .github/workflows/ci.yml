@@ -168,6 +168,9 @@ jobs:
       - name: POS sale API request validation
         run: pnpm qa:pos-api-validation
 
+      - name: POS cash sessions and drawer ledger contracts
+        run: pnpm qa:pos-cash-sessions
+
       - name: Button accessible-name audit
         run: pnpm qa:buttons
 
