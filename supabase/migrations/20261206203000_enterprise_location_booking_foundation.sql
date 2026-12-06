@@ -416,7 +416,7 @@ as $function$
 begin
   if old.active = true and new.active = false and old.is_default = true then
     perform pg_catalog.pg_advisory_xact_lock(
-      pg_catalog.hashtextextended('locations:' || new.parent_barbershop_id::text, 0)
+      pg_catalog.hashtextextended(new.parent_barbershop_id::text, 0)
     );
 
     if not exists (
@@ -448,6 +448,39 @@ create trigger locations_promote_default_after_deactivation
 after update of active
 on public.locations
 for each row execute function private.promote_default_location_after_deactivation();
+
+
+create or replace function private.backfill_legacy_schedule_to_default_location()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if new.active = true and new.is_default = true then
+    perform pg_catalog.pg_advisory_xact_lock(
+      pg_catalog.hashtextextended(new.parent_barbershop_id::text, 0)
+    );
+
+    update public.appointments
+    set location_id = new.id
+    where barbershop_id = new.parent_barbershop_id
+      and location_id is null;
+
+    update public.schedule_blocks
+    set location_id = new.id
+    where barbershop_id = new.parent_barbershop_id
+      and location_id is null;
+  end if;
+  return new;
+end;
+$function$;
+
+drop trigger if exists locations_backfill_legacy_schedule on public.locations;
+create trigger locations_backfill_legacy_schedule
+after insert or update of is_default, active
+on public.locations
+for each row execute function private.backfill_legacy_schedule_to_default_location();
 
 create or replace function private.seed_professional_location_assignments()
 returns trigger
@@ -571,6 +604,10 @@ declare
   v_timezone text := 'Europe/Lisbon';
   v_location_count integer := 0;
 begin
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(new.barbershop_id::text, 0)
+  );
+
   v_location_id := coalesce(
     nullif(pg_catalog.current_setting('app.booking_location_id', true), '')::uuid,
     new.location_id
@@ -645,6 +682,10 @@ declare
   v_timezone text := 'Europe/Lisbon';
   v_location_count integer := 0;
 begin
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(new.barbershop_id::text, 0)
+  );
+
   v_location_id := coalesce(nullif(pg_catalog.current_setting('app.booking_location_id', true), '')::uuid, new.location_id);
   if v_location_id is null then
     select location.id, location.timezone into v_location_id, v_timezone
@@ -1517,7 +1558,7 @@ begin
   end if;
 
   perform pg_catalog.pg_advisory_xact_lock(
-    pg_catalog.hashtextextended('locations:' || p_parent_barbershop_id::text, 0)
+    pg_catalog.hashtextextended(p_parent_barbershop_id::text, 0)
   );
 
   select * into v_location
@@ -1635,6 +1676,88 @@ drop policy if exists appointments_staff_delete_tenant on public.appointments;
 drop policy if exists appointments_staff_insert_tenant on public.appointments;
 drop policy if exists appointments_staff_read_tenant on public.appointments;
 drop policy if exists appointments_staff_update_tenant on public.appointments;
+
+
+-- Canonical professionals/services remain organization-level entities, but
+-- managers only read the identities assigned to locations they can access.
+drop policy if exists "Permitir leitura de profissionais da barbearia" on public.professionals;
+create policy professionals_location_read
+on public.professionals for select to authenticated
+using (
+  private.has_barbershop_permission(
+    barbershop_id,
+    array['team','manage_professionals','team_management','manage_team','professionals']::text[]
+  )
+  or exists (
+    select 1
+    from public.professional_locations as assignment
+    where assignment.barbershop_id = professionals.barbershop_id
+      and assignment.professional_id = professionals.id
+      and assignment.active = true
+      and private.has_location_permission(
+        assignment.location_id,
+        array['team','manage_professionals','team_management','manage_team','professionals','agenda','appointments']::text[]
+      )
+  )
+);
+
+drop policy if exists "Permitir leitura de serviços da barbearia" on public.services;
+drop policy if exists "Serviços públicos visíveis para todos" on public.services;
+create policy services_location_read
+on public.services for select to authenticated
+using (
+  private.has_barbershop_permission(barbershop_id, array['services']::text[])
+  or exists (
+    select 1
+    from public.location_services as assignment
+    where assignment.barbershop_id = services.barbershop_id
+      and assignment.service_id = services.id
+      and assignment.active = true
+      and private.has_location_permission(
+        assignment.location_id,
+        array['services','agenda','appointments']::text[]
+      )
+  )
+);
+
+-- Public booking may read only active services of a live shop with online
+-- bookings enabled. When locations exist, a service must be published at an
+-- active, public, booking-enabled location; legacy shops without locations
+-- retain the old public catalogue behavior.
+create policy services_public_booking_read
+on public.services for select to public
+using (
+  services.is_active = true
+  and exists (
+    select 1
+    from public.barbershops as barbershop
+    join public.shops as shop
+      on shop.barbershop_id = barbershop.id
+     and shop.is_active = true
+    where barbershop.id = services.barbershop_id
+      and barbershop.allow_online_bookings = true
+      and (
+        not exists (
+          select 1 from public.locations as any_location
+          where any_location.parent_barbershop_id = barbershop.id
+            and any_location.active = true
+        )
+        or exists (
+          select 1
+          from public.location_services as assignment
+          join public.locations as location
+            on location.id = assignment.location_id
+           and location.parent_barbershop_id = assignment.barbershop_id
+          where assignment.barbershop_id = services.barbershop_id
+            and assignment.service_id = services.id
+            and assignment.active = true
+            and location.active = true
+            and location.public_visibility = true
+            and location.booking_enabled = true
+        )
+      )
+  )
+);
 
 create policy appointments_location_read
 on public.appointments for select to authenticated
@@ -1818,7 +1941,7 @@ commit;
 
   -- Serialize branch creation and default-location changes at organization scope.
   perform pg_catalog.pg_advisory_xact_lock(
-    pg_catalog.hashtextextended('locations:' || p_parent_barbershop_id::text, 0)
+    pg_catalog.hashtextextended(p_parent_barbershop_id::text, 0)
   );
 
   if v_is_default then
@@ -3644,7 +3767,7 @@ commit;
 
   -- Serialize branch creation and default-location changes at organization scope.
   perform pg_catalog.pg_advisory_xact_lock(
-    pg_catalog.hashtextextended('locations:' || p_parent_barbershop_id::text, 0)
+    pg_catalog.hashtextextended(p_parent_barbershop_id::text, 0)
   );
 
   if v_is_default then
