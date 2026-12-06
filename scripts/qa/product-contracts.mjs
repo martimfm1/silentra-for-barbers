@@ -1728,6 +1728,48 @@ const checks = [
       source.includes('set stock_quantity = stock_quantity - v_quantity') &&
       source.includes('Product unavailable or insufficient stock'),
   },
+  {
+    name: 'Public marketplace API redacts exact inventory quantities from list and detail payloads',
+    file: 'app/api/marketplace/products/route.ts',
+    test: (source) =>
+      source.includes('function toPublicProduct') &&
+      source.includes('const { stock_quantity, ...publicProduct } = item') &&
+      source.includes("stock_status: stock_quantity > 0 ? ('available' as const) : ('sold_out' as const)") &&
+      source.includes('...toPublicProduct(item)') &&
+      source.includes(".gt('stock_quantity', 0)"),
+  },
+  {
+    name: 'Public marketplace cart uses coarse availability and a fixed quantity ceiling',
+    file: 'app/marketplace/page.tsx',
+    test: (source) =>
+      source.includes("stock_status: 'available' | 'sold_out'") &&
+      source.includes('const MAX_PUBLIC_ORDER_QUANTITY = 50') &&
+      source.includes("product.stock_status !== 'available'") &&
+      source.includes('MAX_PUBLIC_ORDER_QUANTITY') &&
+      !source.includes('Number(product.stock_quantity)') &&
+      !source.includes('Number(item.stock_quantity)'),
+  },
+  {
+    name: 'Public marketplace product detail never displays exact stock or caps quantity from it',
+    file: 'app/marketplace/[productId]/page.tsx',
+    test: (source) =>
+      source.includes("stock_status: 'available' | 'sold_out'") &&
+      source.includes("product.stock_status === 'available'") &&
+      source.includes('const MAX_PUBLIC_ORDER_QUANTITY = 50') &&
+      source.includes("t('storefront.availabilityMessage')") &&
+      !source.includes('product.stock_quantity') &&
+      !source.includes('unitsAvailable'),
+  },
+  {
+    name: 'Marketplace checkout remains the authoritative stock validator',
+    file: 'supabase/migrations/20260830210000_marketplace_sales_channels.sql',
+    test: (source) =>
+      source.includes('create or replace function public.create_marketplace_order_atomic') &&
+      source.includes('stock_quantity >= v_quantity') &&
+      source.includes('for update') &&
+      source.includes('set stock_quantity = stock_quantity - v_quantity') &&
+      source.includes('Product unavailable or insufficient stock'),
+  },
 ];
 let failed = 0;
 for (const check of checks) {
