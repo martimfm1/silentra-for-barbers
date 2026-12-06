@@ -13,7 +13,7 @@ import { PwaRegistration } from '@/components/pwa-registration';
 import { GrowthAttributionCapture } from '@/components/marketing/growth-attribution-capture';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { guestMetadata } from '@/lib/site-metadata';
-import { getTranslationCatalog } from '@/lib/locale-translations';
+import { getTranslationsForLocale } from '@/lib/locale-translations';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import {
@@ -62,7 +62,7 @@ export default async function RootLayout({
   const nonce = requestHeaders.get('x-nonce') ?? undefined;
   const storedLocale = cookieStore.get('locale')?.value;
   const initialLocale = storedLocale === 'en' ? 'en' : 'pt';
-  const initialTranslations = getTranslationCatalog();
+  const initialTranslations = getTranslationsForLocale(initialLocale);
   const enableVercelTelemetry = process.env.NODE_ENV === 'production';
   const cookieConsent = parseCookieConsent(
     cookieStore.get(COOKIE_CONSENT_COOKIE)?.value,
