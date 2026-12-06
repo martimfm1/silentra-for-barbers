@@ -58,6 +58,7 @@ function hasAnalyticsConsent() {
 
 function PostHogUserIdentification() {
   const identifiedUserId = useRef<string | null>(null);
+  const latestSessionUserId = useRef<string | null>(null);
 
   useEffect(() => {
     if (!hasAnalyticsConsent()) return;
@@ -84,10 +85,15 @@ function PostHogUserIdentification() {
 
     const identifySession = (session: Session | null) => {
       const user = session?.user;
+      latestSessionUserId.current = user?.id ?? null;
       if (!user || identifiedUserId.current === user.id) return;
 
       void loadPostHog().then(({ identifyProductUser, resetProductUser }) => {
-        if (!active || identifiedUserId.current === user.id) return;
+        if (
+          !active ||
+          latestSessionUserId.current !== user.id ||
+          identifiedUserId.current === user.id
+        ) return;
 
         if (identifiedUserId.current) resetProductUser();
         identifyProductUser({ id: user.id });
@@ -106,6 +112,7 @@ function PostHogUserIdentification() {
         if (session?.user) {
           identifySession(session);
         } else if (event === 'SIGNED_OUT') {
+          latestSessionUserId.current = null;
           posthogModule?.resetProductUser();
           identifiedUserId.current = null;
         }
