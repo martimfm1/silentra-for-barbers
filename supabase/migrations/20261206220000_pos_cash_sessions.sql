@@ -587,6 +587,7 @@ declare
   v_expected_cash numeric(12,2);
 begin
   if p_transaction_id is null
+    or p_mode is null
     or p_barbershop_id is null
     or p_user_id is null
     or p_cash_session_id is null
@@ -604,6 +605,8 @@ begin
   if found then
     if v_transaction.id <> p_transaction_id
       or v_transaction.reversal_cash_session_id is distinct from p_cash_session_id
+      or v_transaction.status is distinct from
+        case when p_mode = 'void' then 'void' else 'refunded' end
     then
       raise exception using errcode = '22023', message = 'Reversal idempotency key was already used for a different transaction or cash session';
     end if;
