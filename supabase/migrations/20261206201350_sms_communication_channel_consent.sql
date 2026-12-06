@@ -12,7 +12,7 @@ create table if not exists public.marketing_sms_contact_preferences (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint marketing_sms_contact_preferences_phone_check
-    check (phone = trim(phone) and phone ~ '^\+?[0-9]{6,32}),
+    check (phone = trim(phone) and phone ~ '^\\+?[0-9]{6,32}$'),
   constraint marketing_sms_contact_preferences_source_check
     check (sms_consent_source is null or sms_consent_source in ('public_booking', 'staff_recorded'))
 );
