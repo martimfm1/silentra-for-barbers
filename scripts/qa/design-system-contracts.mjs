@@ -23,6 +23,11 @@ assert.ok(design.includes('--silentra-border-medium: oklch('));
 for (const source of [card, button, dialog, sheet, drawer]) {
   assert.ok(source.includes('--silentra-radius-'), 'A shared primitive is not using radius tokens');
 }
+assert.ok(card.includes('rounded-[var(--silentra-radius-card)]'));
+assert.ok(button.includes('rounded-[var(--silentra-radius-control)]'));
+assert.ok(dialog.includes('rounded-[var(--silentra-radius-dialog)]'));
+assert.ok(sheet.includes('--silentra-radius-panel'));
+assert.ok(drawer.includes('--silentra-radius-dialog'));
 
 // 3–4: the palette and gradients use OKLCH.
 assert.ok(design.includes('--silentra-gradient-accent: linear-gradient('));
