@@ -1,5 +1,6 @@
 import type { Appointment, Professional } from '@/types';
 import { getLisbonDateTimeParts } from '@/lib/bookings/lisbon-time';
+import { getReservedAppointmentMinutes } from '@/lib/bookings/appointment-capacity';
 import {
   getDailySchedule,
   normalizeWeeklySchedule,
@@ -178,15 +179,7 @@ export function getDayOccupancy({
     if (appointment.status === 'cancelled') continue;
     if (getLisbonDayKey(appointment.date_hour) !== date) continue;
 
-    const rawDuration = Number(appointment.duration_minutes ?? 30);
-    const duration = Number.isFinite(rawDuration)
-      ? Math.min(Math.max(Math.round(rawDuration), 1), 1440)
-      : 30;
-    const rawBuffer = Number(appointment.buffer_minutes ?? 0);
-    const buffer = Number.isFinite(rawBuffer)
-      ? Math.min(Math.max(Math.round(rawBuffer), 0), 120)
-      : 0;
-    const reservedMinutes = duration + buffer;
+    const reservedMinutes = getReservedAppointmentMinutes(appointment);
 
     if (!appointment.professional_id) {
       bookedMinutes += reservedMinutes * professionalsWorkingThatDay;
