@@ -1980,3 +1980,22 @@ The 2026-12-06 read-only row count confirms that some of these policies already 
 - pos_transactions / pos_transaction_items: 0 rows.
 
 The Marketplace order columns include customer_name, customer_email, customer_phone, optional shipping_address, shipping_city and shipping_postal_code, plus order totals/status and line-item descriptions/prices/quantities. Inventory movement rows include quantity, reason, reference_id, created_by and timestamp. Thus the direct-read policy scope already covers actual customer/order and stock-history records; commissions and POS remain a pre-activation risk because their tables are currently empty. No actual user session was used to read these rows, so this is not a claim that a particular staff member has accessed them; it is a confirmed RLS/grant reachability gap over existing data.
+
+
+### POS payment notifications and realtime location scope (2026-12-06)
+
+The live AFTER INSERT / UPDATE OF status trigger on pos_transactions invokes private.create_payment_dashboard_notification().
+
+- On INSERT with status=completed it creates type payment.received; on status change to refunded/void it creates payment.refunded/payment.voided.
+- The trigger writes only metadata.paymentMethod (no sale amount, customer fields or line items), and targets users in public.users within the same barbershop for whom private.user_has_barbershop_permission(user_id, barbershop_id, ['pos']) is true.
+- private.can_read_dashboard_notification() checks recipient_user_id = auth.uid() at the RLS layer and requires the same organization-level POS permission for payment types. The notification table is not generally tenant-readable; per-user recipient isolation and MFA are positive controls to preserve.
+- Neither the trigger nor helper uses transaction.location_id or location_members. Every org-level POS recipient is notified about sales/refunds/voids for all locations. Once location-specific staff roles are introduced, this becomes a cross-location activity side channel.
+- The payment notification trigger semantics are based on transaction status, not a separate confirmed tender event. With the present POS model this means an internal status transition produces a payment.received event even though there is no provider/tender ledger. The metadata is minimal, but the event name should be aligned with the actual domain state (sale completed vs payment captured/manual tender recorded).
+- Live dashboard_notifications contains 0 payment.received/refunded/voided rows. This is a future activation issue, not a claim that a real POS notification has been viewed.
+
+Required target:
+1. Add location_id to notification/event records or resolve a location-scoped recipient set from the sale.
+2. Route a payment/refund notification only to users with the exact notification action and membership for that location; explicit organization owners/admins may opt into all locations.
+3. Keep the payload minimal (event type, sale reference, no amount/customer data unless separately authorized).
+4. Emit payment-captured/refund-succeeded notifications from the canonical tender/refund ledger, not merely from setting sale status to completed/refunded.
+5. Keep RLS recipient-only plus MFA and test that a user assigned to location A receives no event for location B.
