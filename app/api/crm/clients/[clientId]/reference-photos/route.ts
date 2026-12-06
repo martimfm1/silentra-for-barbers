@@ -285,7 +285,7 @@ async function POST__unobserved(req: Request, { params }: Params) {
     const { error: uploadError } = await tenant.admin.storage
       .from(BUCKET)
       .upload(storagePath, normalizedImage, {
-        cacheControl: '300',
+        cacheControl: '0',
         contentType: 'image/webp',
         upsert: false,
       });
