@@ -29,6 +29,10 @@ function createHomepageCspResponse(request: NextRequest) {
     request: { headers: requestHeaders },
   });
   response.headers.set('Content-Security-Policy', csp);
+  response.headers.set(
+    'Content-Security-Policy-Report-Only',
+    "require-trusted-types-for 'script'; trusted-types nextjs nextjs#bundler",
+  );
   response.headers.set('Cache-Control', 'private, no-store, max-age=0');
   return response;
 }
