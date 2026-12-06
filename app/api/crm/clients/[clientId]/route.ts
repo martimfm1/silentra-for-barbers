@@ -103,14 +103,11 @@ async function GET__unobserved(req: Request, { params }: Params) {
         { status: 503 },
       );
     }
-    if (clientInsightsResult.error || !clientInsightsResult.data) {
+    const insightsAvailable = !clientInsightsResult.error && clientInsightsResult.data !== null;
+    if (!insightsAvailable) {
       console.error(
         '[CRM_CLIENT_INSIGHTS_ERROR]',
         clientInsightsResult.error?.code ?? 'EMPTY_RESULT',
-      );
-      return NextResponse.json(
-        { error: 'Failed to calculate client visit insights' },
-        { status: 503, headers: { 'Cache-Control': 'no-store' } },
       );
     }
     const completedAppointmentsTotal = Number(
@@ -127,7 +124,8 @@ async function GET__unobserved(req: Request, { params }: Params) {
         appointments: appointments ?? [],
         upcomingAppointments: upcomingAppointments ?? [],
         totalSpent: Math.round(completedAppointmentsTotal * 100) / 100,
-        insights: clientInsightsResult.data,
+        insights: clientInsightsResult.data ?? null,
+        insightsAvailable,
         notes: notes ?? [],
         tags: (tags ?? [])
           .map((assignment) => assignment.customer_tags)
