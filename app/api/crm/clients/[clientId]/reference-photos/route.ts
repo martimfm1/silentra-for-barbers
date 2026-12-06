@@ -277,6 +277,118 @@ async function POST__unobserved(req: Request, { params }: Params) {
   }
 }
 
+async function DELETE__unobserved(req: Request, { params }: Params) {
+  try {
+    const tenant = await requireModuleContext('advanced_crm', 'clients', req);
+    const { clientId } = await params;
+    if (!UUID_PATTERN.test(clientId)) {
+      return NextResponse.json({ error: 'Identificador de cliente inválido.' }, { status: 400 });
+    }
+
+    const { data: client, error: clientError } = await getClient(
+      tenant.admin,
+      clientId,
+      tenant.barbershopId,
+    );
+    if (clientError) {
+      console.error('[CRM_REFERENCE_PHOTOS_CLIENT_LOOKUP_ERROR]', clientError.code ?? 'UNKNOWN');
+      return NextResponse.json({ error: 'Não foi possível validar o cliente.' }, { status: 503 });
+    }
+    if (!client) return NextResponse.json({ error: 'Cliente não encontrado.' }, { status: 404 });
+
+    const { data: consent, error: consentError } = await tenant.admin
+      .from('client_reference_photo_consents')
+      .select('id')
+      .eq('barbershop_id', tenant.barbershopId)
+      .eq('client_id', clientId)
+      .is('withdrawn_at', null)
+      .maybeSingle();
+
+    if (consentError) {
+      console.error('[CRM_REFERENCE_PHOTOS_CONSENT_LOOKUP_ERROR]', consentError.code ?? 'UNKNOWN');
+      return NextResponse.json({ error: 'Não foi possível verificar o consentimento.' }, { status: 503 });
+    }
+    if (!consent) {
+      return NextResponse.json({ success: true, withdrawn: false, deletedCount: 0 });
+    }
+
+    const { data: photos, error: photosError } = await tenant.admin
+      .from('client_reference_photos')
+      .select('id, storage_path')
+      .eq('barbershop_id', tenant.barbershopId)
+      .eq('client_id', clientId)
+      .eq('consent_id', consent.id);
+
+    if (photosError) {
+      console.error('[CRM_REFERENCE_PHOTOS_WITHDRAW_LIST_ERROR]', photosError.code ?? 'UNKNOWN');
+      return NextResponse.json({ error: 'Não foi possível preparar a eliminação das fotografias.' }, { status: 503 });
+    }
+
+    const withdrawnAt = new Date().toISOString();
+    const { data: withdrawn, error: withdrawalError } = await tenant.admin
+      .from('client_reference_photo_consents')
+      .update({ withdrawn_at: withdrawnAt, withdrawn_by: tenant.userId })
+      .eq('id', consent.id)
+      .eq('barbershop_id', tenant.barbershopId)
+      .eq('client_id', clientId)
+      .is('withdrawn_at', null)
+      .select('id')
+      .maybeSingle();
+
+    if (withdrawalError) {
+      console.error('[CRM_REFERENCE_PHOTOS_WITHDRAW_ERROR]', withdrawalError.code ?? 'UNKNOWN');
+      return NextResponse.json({ error: 'Não foi possível registar a retirada do consentimento.' }, { status: 503 });
+    }
+    if (!withdrawn) {
+      return NextResponse.json({ success: true, withdrawn: false, deletedCount: 0 });
+    }
+
+    const paths = (photos ?? []).map((photo) => photo.storage_path);
+    if (paths.length > 0) {
+      const { error: storageError } = await tenant.admin.storage.from(BUCKET).remove(paths);
+      if (storageError) {
+        console.error('[CRM_REFERENCE_PHOTOS_WITHDRAW_STORAGE_ERROR]', storageError.name ?? 'UNKNOWN');
+        return NextResponse.json(
+          { error: 'O consentimento foi retirado; a limpeza dos ficheiros precisa de ser repetida.' },
+          { status: 503, headers: { 'Cache-Control': 'no-store' } },
+        );
+      }
+
+      const { error: deleteError } = await tenant.admin
+        .from('client_reference_photos')
+        .delete()
+        .eq('barbershop_id', tenant.barbershopId)
+        .eq('client_id', clientId)
+        .eq('consent_id', consent.id);
+      if (deleteError) {
+        console.error('[CRM_REFERENCE_PHOTOS_WITHDRAW_METADATA_ERROR]', deleteError.code ?? 'UNKNOWN');
+        return NextResponse.json(
+          { error: 'O consentimento foi retirado; a limpeza dos registos precisa de ser repetida.' },
+          { status: 503, headers: { 'Cache-Control': 'no-store' } },
+        );
+      }
+    }
+
+    return NextResponse.json(
+      { success: true, withdrawn: true, deletedCount: paths.length },
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
+  } catch (error) {
+    const authorization = moduleErrorResponse(error);
+    if (authorization) return authorization;
+    console.error('[CRM_REFERENCE_PHOTOS_WITHDRAW_INTERNAL_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
+    return NextResponse.json(
+      { error: 'Não foi possível retirar o consentimento.' },
+      { status: 500, headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
+}
+
+export const DELETE = withApiObservability(
+  '/api/crm/clients/[clientId]/reference-photos',
+  DELETE__unobserved,
+);
+
 export const GET = withApiObservability(
   '/api/crm/clients/[clientId]/reference-photos',
   GET__unobserved,
