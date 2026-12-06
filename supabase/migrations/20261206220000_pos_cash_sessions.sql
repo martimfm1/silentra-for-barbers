@@ -6,7 +6,7 @@ alter table public.pos_transactions
   add column if not exists cash_session_id uuid,
   add column if not exists idempotency_key uuid,
   add column if not exists reversal_idempotency_key uuid,
-  add column if not exists reversal_cash_session_id uuid references public.pos_cash_sessions(id) on delete restrict;
+  add column if not exists reversal_cash_session_id uuid;
 
 create unique index if not exists pos_transactions_tenant_idempotency_uidx
   on public.pos_transactions (barbershop_id, idempotency_key)
@@ -129,6 +129,12 @@ create index if not exists pos_cash_movements_session_created_idx
 alter table public.pos_transactions
   add constraint pos_transactions_cash_session_id_fkey
   foreign key (cash_session_id)
+  references public.pos_cash_sessions(id)
+  on delete restrict;
+
+alter table public.pos_transactions
+  add constraint pos_transactions_reversal_cash_session_id_fkey
+  foreign key (reversal_cash_session_id)
   references public.pos_cash_sessions(id)
   on delete restrict;
 
