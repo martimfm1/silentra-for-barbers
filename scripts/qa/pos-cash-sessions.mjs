@@ -11,6 +11,10 @@ const route = readFileSync(
 );
 const saleRoute = readFileSync('app/api/enterprise/pos/route.ts', 'utf8');
 const page = readFileSync('app/dashboard/pos/page.tsx', 'utf8');
+const locationAuth = readFileSync(
+  'services/modules/location-authorization.ts',
+  'utf8',
+);
 
 assert.match(migration, /create table if not exists public\.pos_cash_sessions/i);
 assert.match(migration, /create table if not exists public\.pos_cash_movements/i);
@@ -28,6 +32,9 @@ assert.match(migration, /expected_cash = round\(v_expected_cash, 2\)/i);
 assert.match(migration, /variance = round\(p_counted_cash - v_expected_cash, 2\)/i);
 assert.match(migration, /revoke all on table public\.pos_cash_sessions from public, anon, authenticated/i);
 assert.match(migration, /grant execute on function public\.close_pos_cash_session_atomic[\s\S]*?to service_role/i);
+assert.match(locationAuth, /location_members/);
+assert.match(locationAuth, /scope\.locationIds\.includes\(locationId\)/);
+assert.doesNotMatch(locationAuth, /return scope\.isOwner \|\|/);
 
 assert.match(route, /requireModuleContext\('pos', 'pos',\s*request\)/);
 assert.match(route, /readJsonObject\(request/);
