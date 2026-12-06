@@ -1,5 +1,7 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
+import { readJsonObject } from '@/lib/security/request-validation';
+import { UUID_PATTERN } from '@/lib/validation';
 import {
   moduleErrorResponse,
   requireModuleContext,
@@ -15,6 +17,21 @@ type ItemInput = {
   quantity?: unknown;
   unitPrice?: unknown;
 };
+
+type NormalizedItem = {
+  productId: string | null;
+  serviceId: string | null;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+};
+
+function optionalUuid(value: unknown): string | null | undefined {
+  if (value === undefined || value === null || value === '') return null;
+  return typeof value === 'string' && UUID_PATTERN.test(value)
+    ? value
+    : undefined;
+}
 
 async function GET__unobserved() {
   try {
@@ -44,65 +61,122 @@ async function POST__unobserved(request: Request) {
       'pos',
       'pos',
     );
-    const body = (await request.json().catch(() => null)) as Record<
-      string,
-      unknown
-    > | null;
-    const paymentMethod =
-      typeof body?.paymentMethod === 'string' ? body.paymentMethod : '';
-    const items = Array.isArray(body?.items)
-      ? (body.items.slice(0, 100) as ItemInput[])
-      : [];
+    const bodyResult = await readJsonObject(request, {
+      maxBytes: 64 * 1024,
+      allowedKeys: [
+        'paymentMethod',
+        'items',
+        'discount',
+        'locationId',
+        'clientId',
+        'appointmentId',
+      ],
+    });
+    if (!bodyResult.ok) return bodyResult.response;
+    const body = bodyResult.value;
 
-    if (
-      !METHODS.includes(paymentMethod as (typeof METHODS)[number]) ||
-      items.length === 0
-    ) {
+    const paymentMethod =
+      typeof body.paymentMethod === 'string' ? body.paymentMethod : '';
+    if (!METHODS.includes(paymentMethod as (typeof METHODS)[number])) {
       return NextResponse.json(
-        { error: 'Payment method and at least one item are required' },
+        { error: 'Payment method is invalid' },
         { status: 400 },
       );
     }
 
-    const normalized = items.map((item) => ({
-      productId: typeof item.productId === 'string' ? item.productId : null,
-      serviceId: typeof item.serviceId === 'string' ? item.serviceId : null,
-      description:
-        typeof item.description === 'string'
-          ? item.description.trim().slice(0, 200)
-          : '',
-      quantity: typeof item.quantity === 'number' ? item.quantity : NaN,
-      unitPrice: typeof item.unitPrice === 'number' ? item.unitPrice : NaN,
-    }));
+    if (
+      !Array.isArray(body.items) ||
+      body.items.length === 0 ||
+      body.items.length > 100
+    ) {
+      return NextResponse.json(
+        { error: 'A sale must contain between 1 and 100 items' },
+        { status: 400 },
+      );
+    }
+
+    const clientId = optionalUuid(body.clientId);
+    const locationId = optionalUuid(body.locationId);
+    const appointmentId = optionalUuid(body.appointmentId);
+    if (
+      clientId === undefined ||
+      locationId === undefined ||
+      appointmentId === undefined
+    ) {
+      return NextResponse.json(
+        { error: 'Client, location or appointment identifier is invalid' },
+        { status: 400 },
+      );
+    }
 
     if (
-      normalized.some(
-        (item) =>
-          !item.description ||
-          !Number.isFinite(item.quantity) ||
-          item.quantity <= 0 ||
-          !Number.isFinite(item.unitPrice) ||
-          item.unitPrice < 0 ||
-          Boolean(item.productId) === Boolean(item.serviceId),
-      )
+      body.discount !== undefined &&
+      body.discount !== null &&
+      (typeof body.discount !== 'number' ||
+        !Number.isFinite(body.discount) ||
+        Math.abs(body.discount) > 1_000_000_000)
     ) {
-      return NextResponse.json({ error: 'Invalid POS item' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Discount must be a finite monetary amount' },
+        { status: 400 },
+      );
+    }
+
+    const normalized: NormalizedItem[] = [];
+    for (const rawItem of body.items) {
+      if (
+        typeof rawItem !== 'object' ||
+        rawItem === null ||
+        Array.isArray(rawItem)
+      ) {
+        return NextResponse.json({ error: 'Invalid POS item' }, { status: 400 });
+      }
+
+      const item = rawItem as ItemInput;
+      const productId = optionalUuid(item.productId);
+      const serviceId = optionalUuid(item.serviceId);
+      const description =
+        typeof item.description === 'string' ? item.description.trim() : '';
+      const quantity = item.quantity;
+      const unitPrice = item.unitPrice;
+
+      if (
+        productId === undefined ||
+        serviceId === undefined ||
+        Boolean(productId) === Boolean(serviceId) ||
+        description.length < 1 ||
+        description.length > 200 ||
+        typeof quantity !== 'number' ||
+        !Number.isFinite(quantity) ||
+        quantity <= 0 ||
+        quantity > 100_000 ||
+        typeof unitPrice !== 'number' ||
+        !Number.isFinite(unitPrice) ||
+        unitPrice < 0 ||
+        unitPrice > 1_000_000_000
+      ) {
+        return NextResponse.json({ error: 'Invalid POS item' }, { status: 400 });
+      }
+
+      normalized.push({
+        productId,
+        serviceId,
+        description,
+        quantity,
+        unitPrice,
+      });
     }
 
     const requestedDiscount =
-      typeof body?.discount === 'number' && Number.isFinite(body.discount)
-        ? Math.max(0, body.discount)
-        : 0;
+      typeof body.discount === 'number' ? Math.max(0, body.discount) : 0;
 
     const { data: transaction, error } = await admin.rpc(
       'create_pos_transaction_atomic',
       {
         p_barbershop_id: barbershopId,
-        p_location_id:
-          typeof body?.locationId === 'string' ? body.locationId : null,
-        p_client_id: typeof body?.clientId === 'string' ? body.clientId : null,
-        p_appointment_id:
-          typeof body?.appointmentId === 'string' ? body.appointmentId : null,
+        p_location_id: locationId,
+        p_client_id: clientId,
+        p_appointment_id: appointmentId,
         p_payment_method: paymentMethod,
         p_discount: requestedDiscount,
         p_created_by: userId,
