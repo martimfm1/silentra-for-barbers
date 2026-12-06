@@ -163,10 +163,18 @@ const localeTrees = Object.fromEntries(
 
 const failures = [];
 
+const serverTranslations = read('lib/locale-translations.ts');
+if (!serverTranslations.includes('getTranslationsForLocale')) {
+  failures.push('Locale translations: the active locale must be resolved on the server');
+}
+if (!serverTranslations.includes('return mergeTranslations(fallback, primary)')) {
+  failures.push('Locale translations: the selected locale must override fallback entries');
+}
+
 const languageContext = read('context/LanguageContext.tsx');
-if (!languageContext.includes('resolveTranslation(translations[fallbackLocale], path)')) {
+if (!languageContext.includes('resolveTranslation(translations, path)')) {
   failures.push(
-    'LanguageContext: missing fallback to the other supported locale',
+    'LanguageContext: missing server-resolved fallback dictionary',
   );
 }
 if (languageContext.includes('if (translated === undefined) return path;')) {
