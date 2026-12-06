@@ -234,6 +234,13 @@ begin
     and idempotency_key = p_idempotency_key;
 
   if found then
+    if v_session.location_id is distinct from p_location_id
+      or v_session.register_key is distinct from v_register_key
+      or v_session.opening_float is distinct from round(p_opening_float, 2)
+      or v_session.opened_by is distinct from p_opened_by
+    then
+      raise exception using errcode = '22023', message = 'Cash session idempotency key was already used for different opening details';
+    end if;
     return v_session;
   end if;
 
@@ -348,6 +355,7 @@ begin
     if v_existing.cash_session_id <> p_cash_session_id
       or v_existing.movement_type <> p_movement_type
       or v_existing.amount <> round(p_amount, 2)
+      or v_existing.reason is distinct from v_reason
     then
       raise exception using errcode = '22023', message = 'Idempotency key was already used for a different cash movement';
     end if;
@@ -376,6 +384,7 @@ begin
     if v_existing.cash_session_id <> p_cash_session_id
       or v_existing.movement_type <> p_movement_type
       or v_existing.amount <> round(p_amount, 2)
+      or v_existing.reason is distinct from v_reason
     then
       raise exception using errcode = '22023', message = 'Idempotency key was already used for a different cash movement';
     end if;
@@ -466,6 +475,7 @@ begin
   if v_session.status = 'closed' then
     if v_session.closed_by = p_user_id
       and v_session.counted_cash = round(p_counted_cash, 2)
+      and v_session.closing_note is not distinct from v_note
     then
       return v_session;
     end if;
