@@ -822,7 +822,7 @@ export const pt = {
     noDescription:
       'A barbearia ainda não adicionou uma descrição para este produto.',
     stockAvailable: 'Disponibilidade',
-    inStock: 'Disponível',
+    inStockBadge: 'Disponível',
     availabilityMessage: 'Disponível para encomenda. O stock é confirmado no checkout.',
     unitsAvailable: '{count} unidade(s) disponíveis',
     soldOutTemporarily: 'Temporariamente esgotado',
@@ -902,6 +902,8 @@ export const pt = {
       'O teu carrinho contém produtos de outra barbearia. Para encomendar nesta barbearia, o carrinho atual será substituído. Queres continuar?',
     productUnavailableForCart:
       'Este produto já não está disponível para adicionar ao carrinho.',
+    stockChangedAtCheckout:
+      'O stock disponível mudou entretanto. Atualiza o carrinho e tenta novamente.',
     orderEmailFailed:
       'Não conseguimos enviar o email de confirmação, mas a encomenda ficou registada.',
     receiptSent: 'Enviámos o comprovativo para o teu email.',
