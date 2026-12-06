@@ -55,7 +55,7 @@ assert.match(migration, /locations_prevent_open_pos_cash_deactivation/i);
 assert.match(migration, /Location cannot be deactivated while a POS cash session is open/i);
 assert.match(migration, /create or replace function public\.reverse_pos_transaction_with_cash_session_atomic[\s\S]*?as \$\$[\s\S]*?\$\$;/i);
 assert.doesNotMatch(migration, /as \$\s*declare[\s\S]*?^\$;$/m);
-assert.match(migration, /status is distinct from[\s\S]*?case when p_mode = 'void' then 'void' else 'refunded' end/i);
+assert.match(migration, /status is distinct from\s*\(case when p_mode = 'void' then 'void' else 'refunded' end\)/i);
 assert.match(migration, /expected_cash = round\(v_expected_cash, 2\)/i);
 assert.match(migration, /variance = round\(p_counted_cash - v_expected_cash, 2\)/i);
 assert.match(migration, /A closing note is required when the cash variance is not zero/i);
