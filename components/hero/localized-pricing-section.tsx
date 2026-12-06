@@ -183,9 +183,8 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
         </div>
 
         <div className="mt-10 grid gap-4 lg:grid-cols-3 lg:items-stretch">
-          {plans.map((plan) => {
-            const cta = ctaForPlan(plan.key);
-            return (
+          {plans.map((plan) => (
+            
               <article
                 key={plan.name}
                 className={`relative flex h-full flex-col rounded-2xl border p-6 transition ${plan.featured ? 'border-emerald-400/30 bg-emerald-400/[0.045] shadow-[0_30px_90px_rgba(16,185,129,0.08)]' : 'border-white/10 bg-white/[0.025]'}`}
@@ -226,8 +225,7 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
                   featured={plan.featured === true}
                 />
               </article>
-            );
-          })}
+          ))}
         </div>
 
         <div className="mt-10 grid gap-3 md:grid-cols-2">
