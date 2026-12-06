@@ -106,11 +106,25 @@
 [data-icon-swap] > * {
   grid-area: 1 / 1;
 }
-[data-icon-swap][data-state='open'],
-[data-icon-swap][data-state='closed'] {
-  animation: silentra-icon-state-blur 260ms ease both;
+[data-icon-swap][data-state='open'] {
+  animation: silentra-icon-open 260ms ease both;
 }
-@keyframes silentra-icon-state-blur {
+[data-icon-swap][data-state='closed'] {
+  animation: silentra-icon-closed 260ms ease both;
+}
+@keyframes silentra-icon-open {
+  0% {
+    filter: blur(2px);
+    opacity: 0.72;
+    transform: scale(0.94);
+  }
+  100% {
+    filter: blur(0);
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes silentra-icon-closed {
   0% {
     filter: blur(2px);
     opacity: 0.72;
