@@ -10,7 +10,6 @@ import React, {
 } from 'react';
 import type {
   SupportedLocale,
-  TranslationCatalog,
   TranslationTree,
 } from '@/lib/locale-translations';
 
@@ -59,13 +58,13 @@ export function LanguageProvider({
 }: {
   children: React.ReactNode;
   initialLocale?: Locale;
-  initialTranslations: TranslationCatalog;
+  initialTranslations: TranslationTree;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
   const [translations, setTranslations] =
-    useState<TranslationCatalog>(initialTranslations);
+    useState<TranslationTree>(initialTranslations);
 
   // The locale cookie and server-provided catalogue change together after a
   // router refresh, keeping client and server-rendered copy in sync.
@@ -171,12 +170,9 @@ export function LanguageProvider({
 
   const t = useMemo(
     () => (path: string, variables?: Record<string, unknown>) => {
-      const fallbackLocale = locale === 'pt' ? 'en' : 'pt';
-      const translated =
-        resolveTranslation(translations[locale], path) ??
-        resolveTranslation(translations[fallbackLocale], path);
-      // Never expose internal translation keys to customers. If neither
-      // locale contains a key, render nothing until the copy is supplied.
+      const translated = resolveTranslation(translations, path);
+      // The server already merged the active locale with its fallback.
+      // Never expose internal translation keys to customers.
       if (translated === undefined) return '';
       return interpolate(translated, variables);
     },
