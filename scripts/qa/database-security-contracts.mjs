@@ -629,18 +629,13 @@ assert.match(
 );
 assert.match(
   enterpriseModuleReadHardening,
-  /alter default privileges for role supabase_admin in schema public[\s\S]*revoke all on tables from public, anon, authenticated/i,
-  'Supabase-admin-created public tables must not inherit client access.',
-);
-assert.match(
-  enterpriseModuleReadHardening,
   /alter default privileges for role postgres in schema public[\s\S]*revoke all on sequences from public, anon, authenticated/i,
   'Postgres-created public sequences must not inherit client access.',
 );
 assert.match(
   enterpriseModuleReadHardening,
-  /alter default privileges for role supabase_admin in schema public[\s\S]*revoke all on sequences from public, anon, authenticated/i,
-  'Supabase-admin-created public sequences must not inherit client access.',
+  /supabase_admin[\s\S]*separately authorized admin change/i,
+  'Supabase-admin-owned defaults must remain an explicit privileged follow-up, not a silently assumed migration capability.',
 );
 assert.match(
   enterpriseModuleReadHardening,
