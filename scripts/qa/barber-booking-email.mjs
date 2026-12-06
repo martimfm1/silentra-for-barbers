@@ -155,3 +155,46 @@ assert.match(appointmentReminderRoute, /idempotencyKey: event\.id/);
 assert.match(appointmentReminderRoute, /if \(result\.deduplicated\) deduplicated \+= 1/);
 assert.match(appointmentReminderRoute, /await complete\(\);[\s\S]*?sendWebPushToCustomerEmail/);
 console.log('Barber booking email contracts passed.');
+
+
+// Transactional notification delivery must be auditable per channel without PII.
+const [
+  appointmentActivityModule,
+  appointmentActivityRoute,
+  notificationRetryRoute,
+  manualCustomerPushRoute,
+  manualCustomerEmailRoute,
+  pushProvider,
+] = await Promise.all([
+  readFile('lib/appointments/activity.ts', 'utf8'),
+  readFile('app/api/appointments/[appointmentId]/activity/route.ts', 'utf8'),
+  readFile('app/api/appointments/[appointmentId]/notifications/retry/route.ts', 'utf8'),
+  readFile('app/api/appointments/[appointmentId]/notifications/customer/route.ts', 'utf8'),
+  readFile('app/api/appointments/[appointmentId]/email/route.ts', 'utf8'),
+  readFile('lib/notifications/providers/push.ts', 'utf8'),
+]);
+assert.match(appointmentActivityModule, /'notification_delivery'/);
+assert.match(appointmentActivityModule, /recordAppointmentNotificationDelivery/);
+assert.match(appointmentActivityModule, /summarizeCustomerWebPushDelivery/);
+assert.match(appointmentActivityModule, /notificationChannel:[\s\S]*notificationStatus:[\s\S]*notificationProvider:/);
+const deliveryWriter = appointmentActivityModule.slice(
+  appointmentActivityModule.indexOf('export async function recordAppointmentNotificationDelivery'),
+);
+assert.doesNotMatch(deliveryWriter, /recipientEmail|customerEmail|phone:|htmlContent|payload:/);
+assert.match(appointmentActivityRoute, /notificationChannel/);
+assert.match(appointmentActivityRoute, /notificationSubscriptionCount/);
+assert.match(appointmentDetailDialog, /appointment\.notification_delivery/);
+assert.match(appointmentDetailDialog, /Aceite pelo fornecedor/);
+assert.match(appointmentDetailDialog, /No active subscription/);
+assert.match(pushProvider, /configured: boolean/);
+assert.match(pushProvider, /subscriptions: number \| null/);
+assert.match(pushProvider, /lookupFailed: true/);
+assert.match(bookingRoute, /recordAppointmentNotificationDelivery\(admin/);
+assert.match(confirmationRoute, /recordAppointmentNotificationDelivery\(admin/);
+assert.match(cancellationRoute, /recordAppointmentNotificationDelivery\(tenant\.admin/);
+assert.match(rescheduleRoute, /recordAppointmentNotificationDelivery\(admin/);
+assert.match(appointmentReminderRoute, /recordAppointmentNotificationDelivery\(admin/);
+assert.match(manualCustomerPushRoute, /recordAppointmentNotificationDelivery\(tenant\.admin/);
+assert.match(manualCustomerEmailRoute, /recordAppointmentNotificationDelivery\(admin/);
+assert.match(notificationRetryRoute, /\.neq\('action', 'appointment\.notification_delivery'\)/);
+assert.match(notificationRetryRoute, /status: 'unknown'/);
