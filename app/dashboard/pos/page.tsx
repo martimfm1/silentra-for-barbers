@@ -141,7 +141,10 @@ export default function POSPage() {
     fingerprint: string;
     key: string;
   } | null>(null);
-  const checkoutIdempotencyRef = useRef<string | null>(null);
+  const checkoutIdempotencyRef = useRef<{
+    fingerprint: string;
+    key: string;
+  } | null>(null);
   const reversalIdempotencyRef = useRef<
     Map<string, { fingerprint: string; key: string }>
   >(new Map());
@@ -620,9 +623,23 @@ export default function POSPage() {
       return;
     }
     setSubmitting(true);
-    const idempotencyKey =
-      checkoutIdempotencyRef.current ??
-      (checkoutIdempotencyRef.current = crypto.randomUUID());
+    const checkoutFingerprint = JSON.stringify({
+      paymentMethod,
+      discount: appliedDiscount,
+      clientId: clientId || null,
+      locationId: locationId || null,
+      cashSessionId: cashSession.id,
+      items: cart.map(
+        ({ key: _key, maxStock: _maxStock, ...item }) => item,
+      ),
+    });
+    if (checkoutIdempotencyRef.current?.fingerprint !== checkoutFingerprint) {
+      checkoutIdempotencyRef.current = {
+        fingerprint: checkoutFingerprint,
+        key: crypto.randomUUID(),
+      };
+    }
+    const idempotencyKey = checkoutIdempotencyRef.current.key;
     try {
       const response = await fetch('/api/enterprise/pos', {
         method: 'POST',
