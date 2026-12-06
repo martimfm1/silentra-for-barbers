@@ -1752,16 +1752,13 @@ using (
   services.is_active = true
   and exists (
     select 1
-    from public.barbershops as barbershop
-    join public.shops as shop
-      on shop.barbershop_id = barbershop.id
-     and shop.is_active = true
-    where barbershop.id = services.barbershop_id
-      and barbershop.allow_online_bookings = true
+    from public.shops as shop
+    where shop.barbershop_id = services.barbershop_id
+      and shop.slug is not null
       and (
         not exists (
           select 1 from public.locations as any_location
-          where any_location.parent_barbershop_id = barbershop.id
+          where any_location.parent_barbershop_id = services.barbershop_id
             and any_location.active = true
         )
         or exists (
