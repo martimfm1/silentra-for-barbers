@@ -17,7 +17,7 @@ const [
   read('app/api/crm/clients/[clientId]/reference-photos/[photoId]/route.ts'),
   read('app/dashboard/_components/ClientReferencePhotos.tsx'),
   read('app/dashboard/crm/[clientId]/page.tsx'),
-  read('supabase/migrations/20261206230000_crm_client_reference_photos.sql'),
+  read('supabase/migrations/20261206234004_crm_client_reference_photos.sql'),
   read('app/locales/en.ts'),
   read('app/locales/pt.ts'),
   read('scripts/e2e/booking-tenant-isolation.mjs'),
