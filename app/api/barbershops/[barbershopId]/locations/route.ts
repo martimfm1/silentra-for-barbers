@@ -130,7 +130,7 @@ async function POST__unobserved(
     booking_enabled: body.booking_enabled ?? true,
     is_default: body.is_default ?? false,
   };
-  const { data, error } = await context.admin.rpc('create_location_atomic', {
+  const { data, error } = await (context.admin as any).rpc('create_location_atomic', {
     p_parent_barbershop_id: barbershopId,
     p_payload: payload,
   });
@@ -203,7 +203,7 @@ async function PATCH__unobserved(
       (typeof updates.weekly_schedule !== 'object' || Array.isArray(updates.weekly_schedule))) {
     return NextResponse.json({ error: 'O horário semanal tem de ser um objeto.' }, { status: 400 });
   }
-  const { data, error } = await context.admin.rpc('update_location_atomic', {
+  const { data, error } = await (context.admin as any).rpc('update_location_atomic', {
     p_parent_barbershop_id: barbershopId,
     p_location_id: id,
     p_payload: updates,
