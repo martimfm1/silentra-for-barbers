@@ -37,9 +37,10 @@ export type CRMClientInsights = {
 type Props = {
   insights: CRMClientInsights | null;
   compact?: boolean;
+  unavailable?: boolean;
 };
 
-export function ClientVisitInsights({ insights, compact = false }: Props) {
+export function ClientVisitInsights({ insights, compact = false, unavailable = false }: Props) {
   const { t, locale } = useLanguage();
   const dateLocale = locale === 'en' ? 'en-GB' : 'pt-PT';
   const formatDate = (value: string) =>
@@ -72,7 +73,11 @@ export function ClientVisitInsights({ insights, compact = false }: Props) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {!insights || insights.completedVisitCount === 0 ? (
+        {unavailable ? (
+          <p className="text-sm text-muted-foreground">
+            {t('crmDetail.insightsUnavailable')}
+          </p>
+        ) : !insights || insights.completedVisitCount === 0 ? (
           <p className="text-sm text-muted-foreground">
             {t('crmDetail.noCompletedVisits')}
           </p>
