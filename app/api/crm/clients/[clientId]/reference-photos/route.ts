@@ -86,8 +86,24 @@ async function GET__unobserved(req: Request, { params }: Params) {
     }
 
     if (!consent) {
+      const { count: pendingPhotoCount, error: pendingPhotosError } = await tenant.admin
+        .from('client_reference_photos')
+        .select('id', { count: 'exact', head: true })
+        .eq('barbershop_id', tenant.barbershopId)
+        .eq('client_id', clientId);
+
+      if (pendingPhotosError) {
+        console.error('[CRM_REFERENCE_PHOTOS_PENDING_CLEANUP_LOOKUP_ERROR]', pendingPhotosError.code ?? 'UNKNOWN');
+        return NextResponse.json({ error: 'Não foi possível verificar a limpeza das fotografias.' }, { status: 503 });
+      }
+
       return NextResponse.json(
-        { consentGranted: false, consent: null, photos: [] },
+        {
+          consentGranted: false,
+          consent: null,
+          photos: [],
+          cleanupPending: (pendingPhotoCount ?? 0) > 0,
+        },
         { headers: { 'Cache-Control': 'no-store' } },
       );
     }
@@ -122,6 +138,7 @@ async function GET__unobserved(req: Request, { params }: Params) {
         consentGranted: true,
         consent: { method: consent.consent_method, grantedAt: consent.granted_at },
         photos: signedPhotos,
+        cleanupPending: false,
       },
       { headers: { 'Cache-Control': 'no-store' } },
     );
