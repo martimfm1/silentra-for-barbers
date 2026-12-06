@@ -477,6 +477,7 @@ export function BookingDrawerCanonical({
     setBirthDate('');
     setAccountAutofilled(false);
     setMarketingEmailConsent(false);
+    setMarketingSmsConsent(false);
     setCustomerState('idle');
     setCustomerLookupField(null);
     setCustomerSuggestion(null);
@@ -1933,6 +1934,7 @@ export function BookingDrawerCanonical({
                       value={phone}
                       onChange={(event) => {
                         setPhone(event.target.value);
+                        setMarketingSmsConsent(false);
                         setCustomerLookupField('phone');
                         setCustomerSuggestion(null);
                         setCustomerState('idle');
@@ -1956,6 +1958,7 @@ export function BookingDrawerCanonical({
                       value={email}
                       onChange={(event) => {
                         setEmail(event.target.value);
+                        setMarketingEmailConsent(false);
                         setCustomerLookupField('email');
                         setCustomerSuggestion(null);
                         setCustomerState('idle');
