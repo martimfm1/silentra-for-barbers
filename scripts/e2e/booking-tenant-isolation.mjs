@@ -408,9 +408,24 @@ async function createBarbershop(page, owner, suffix) {
 
   const serviceForm = page.locator('form').filter({ has: page.locator('#first-service-name') });
   assert.equal(await serviceForm.count(), 1, 'Onboarding must render one first-service form.');
-  const serviceNameInput = serviceForm.locator('#first-service-name');
-  const servicePriceInput = serviceForm.locator('#price');
-  const serviceDurationInput = serviceForm.locator('#first-service-duration');
+  const serviceNameInput = serviceForm.locator('input#first-service-name[type="text"]');
+  const serviceNumericInputs = serviceForm.locator('input[type="number"]');
+  assert.equal(await serviceNumericInputs.count(), 2, 'The first-service form must expose exactly two numeric inputs.');
+  const servicePriceInput = serviceNumericInputs.nth(0);
+  const serviceDurationInput = serviceNumericInputs.nth(1);
+  assert.equal(await servicePriceInput.getAttribute('id'), 'price', 'The first numeric input must be the service price.');
+  assert.equal(await serviceDurationInput.getAttribute('id'), 'first-service-duration', 'The second numeric input must be service duration.');
+  console.log(
+    'E2E_ONBOARDING_SERVICE_INPUT_MAP ' +
+      JSON.stringify(await serviceForm.locator('input').evaluateAll((inputs) =>
+        inputs.map((input) => ({
+          id: input.id,
+          type: input.type,
+          value: (input as HTMLInputElement).value,
+          name: input.name,
+        })),
+      )),
+  );
   const expectedServiceName = 'Corte E2E ' + suffix;
 
   // The "saving" status is intentionally transient and can be missed when a
