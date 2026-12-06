@@ -5,6 +5,7 @@ type AdminClient = ReturnType<typeof createAdminClient>;
 export type LocationAccessScope = {
   isOwner: boolean;
   hasActiveLocations: boolean;
+  hasLocations: boolean;
   locationIds: string[];
 };
 
@@ -22,22 +23,34 @@ export async function resolveLocationAccessScope(
   userId: string,
   role: string,
 ): Promise<LocationAccessScope> {
-  const { data: activeLocations, error: locationsError } = await admin
+  const { data: allLocations, error: locationsError } = await admin
     .from('locations')
-    .select('id')
-    .eq('parent_barbershop_id', barbershopId)
-    .eq('active', true);
+    .select('id,active')
+    .eq('parent_barbershop_id', barbershopId);
 
   if (locationsError) throw locationsError;
 
-  const activeLocationIds = (activeLocations ?? []).map((location) => location.id);
+  const hasLocations = (allLocations ?? []).length > 0;
+  const activeLocationIds = (allLocations ?? [])
+    .filter((location) => location.active)
+    .map((location) => location.id);
   const isOwner = role.toLowerCase() === 'owner';
 
   if (isOwner) {
     return {
       isOwner: true,
       hasActiveLocations: activeLocationIds.length > 0,
+      hasLocations,
       locationIds: activeLocationIds,
+    };
+  }
+
+  if (!hasLocations) {
+    return {
+      isOwner: false,
+      hasActiveLocations: false,
+      hasLocations: false,
+      locationIds: [],
     };
   }
 
@@ -45,6 +58,7 @@ export async function resolveLocationAccessScope(
     return {
       isOwner: false,
       hasActiveLocations: false,
+      hasLocations: true,
       locationIds: [],
     };
   }
@@ -60,6 +74,7 @@ export async function resolveLocationAccessScope(
   return {
     isOwner: false,
     hasActiveLocations: true,
+    hasLocations: true,
     locationIds: [...new Set((memberships ?? []).map((membership) => membership.location_id))],
   };
 }
@@ -68,7 +83,7 @@ export function canAccessLocation(
   scope: LocationAccessScope,
   locationId: string | null,
 ): boolean {
-  if (!scope.hasActiveLocations) return locationId === null;
+  if (!scope.hasLocations) return locationId === null;
   if (locationId === null) return false;
   return scope.locationIds.includes(locationId);
 }
