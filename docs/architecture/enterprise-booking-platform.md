@@ -1219,3 +1219,42 @@ These are operational status counts only; they do not prove cash settlement. No 
 - [ ] Produce the final schema/API/state-machine specification and migration/backfill plan; validate it on a disposable database before any production change.
 
 **No application code, production schema, grants, policies, data, migration, merge or deployment was changed by this follow-up.**
+
+
+### Location authorization and retention follow-up (2026-12-06)
+
+#### Authorization boundary confirmed in route code
+
+- `requireModuleContext` resolves the authenticated user, organization/tenant ID, role, plan and organization module permission. It does not resolve or return permitted location IDs, and does not consult `location_members`.
+- The POS API uses `requireModuleContext('pos', 'pos')`; inventory uses `requireModuleContext('inventory', 'inventory')`; product management uses the POS module permission; commissions uses the commissions module permission. Their data queries filter by `barbershop_id`, not by the current user's location memberships.
+- The POS history endpoint returns organization-wide transactions. The inventory and marketplace product management endpoints return organization-wide products. The commissions endpoint returns organization-wide commissions. The analytics endpoint reads appointments organization-wide and does not accept a location filter. The inventory create endpoint validates that an optional `locationId` belongs to the tenant, but does not check whether the acting member is assigned to that location.
+- The reviewed `location_members` table is not used in these route authorization paths. Therefore, a team member who has the relevant organization module permission is not currently constrained to their assigned locations by these endpoints. This is a missing same-tenant location-isolation layer, not a finding that tenant IDs are ignored.
+- The reviewed live RLS policies on POS, inventory and commissions are tenant-level SELECT policies; they do not scope reads by `location_id`. RLS is enabled but not FORCE RLS, and the reviewed API handlers use the admin/service-role client. These server routes must therefore enforce both tenant and location scope explicitly; RLS alone is not providing location isolation.
+
+#### Current production testability
+
+- Live `locations`: 0 rows.
+- Live `location_members`: 0 rows.
+- Live `inventory_products`: 1 row.
+
+There is currently no live multi-location/member assignment fixture on which to exercise positive and negative cross-location requests. Code inspection confirms the missing scope checks, but dynamic same-tenant cross-location authorization tests remain blocked until an isolated test fixture/disposable environment is provisioned. Do not create test locations or modify production data as part of this audit.
+
+#### Deletion and history retention risks
+
+- `DELETE /api/barbershops/[barbershopId]/locations?id=...` physically deletes the location rather than marking it inactive/archived. The endpoint currently requires organization-level `team` permission but does not require the location to be empty or inspect dependent history.
+- Live FK definitions confirm `pos_transactions.location_id ON DELETE SET NULL`: a physical location deletion can erase the sale's direct location attribution while preserving the transaction itself.
+- `inventory_products.location_id ON DELETE CASCADE`, and `inventory_movements.product_id ON DELETE CASCADE`: deleting a location can delete its products and then their movement history. This is incompatible with an auditable multi-location stock ledger.
+- `pos_transaction_items.product_id ON DELETE SET NULL` preserves line snapshots but loses the catalogue link; `pos_transactions.appointment_id ON DELETE SET NULL` and `commissions.appointment_id ON DELETE SET NULL` preserve rows but lose their source link. These historical references should be archived/soft-deleted rather than physically removed.
+- Product management's DELETE handler is already a soft archive: it sets `active = false` and disables marketplace visibility/featured placement. Preserve this pattern. A product with sales or inventory movements must never be physically deleted as part of normal operations.
+- Marketplace order items reference products with `ON DELETE RESTRICT`, which can block product deletion where marketplace history exists. POS and stock-history deletion behavior is less protective and needs to be brought to the same retention standard.
+- Tenant deletion currently cascades tenant-owned POS, marketplace and inventory data. Any future account/tenant deletion flow must be treated separately from ordinary operational archive and must respect legal retention, export and deletion obligations.
+
+#### Acceptance requirements added
+
+1. Resolve action permissions and location membership in one server-side authorization context. Owner/admin organization-wide scope must be explicit; managers/staff must be scoped to assigned locations by default.
+2. Enforce location constraints in route queries, server write handlers and transactional RPCs; reject forged location IDs and cross-location product/service/client/appointment references.
+3. Apply matching RLS policy scope as defence-in-depth for browser-readable tables; minimize grants for browser roles and do not rely on the UI to isolate location data.
+4. Location removal must be an archive/deactivation operation. Prevent hard deletion while operational history exists; keep the location identity/address/timezone snapshot on historic sales, movements, commissions and reports.
+5. Inventory products, movements, POS sales and their line snapshots must retain history through archive. Reclassify any exceptional data purge as a separate audited retention process.
+
+**Audit status:** route-level findings are confirmed; live same-tenant cross-location tests are not yet executable because the production project has zero locations and zero location memberships. No production fixtures were created and no data was changed.
