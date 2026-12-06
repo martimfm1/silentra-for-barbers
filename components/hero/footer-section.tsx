@@ -1,11 +1,7 @@
-'use client';
-
 import Link from 'next/link';
 import { Sparkles } from 'lucide-react';
-import { useLanguage } from '@/context/LanguageContext';
 
-export function FooterSection() {
-  const { locale } = useLanguage();
+export function FooterSection({ locale = 'pt' }: { locale?: 'pt' | 'en' }) {
   const pt = locale === 'pt';
 
   return (
@@ -129,6 +125,7 @@ export function FooterSection() {
           © 2026{' '}
           <a
             href="https://silentra.me/"
+            aria-label="Site institucional da Silentra"
             className="transition-colors hover:text-zinc-300"
           >
             Silentra
