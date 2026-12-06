@@ -681,3 +681,65 @@ O POS deve reduzir o tempo de checkout, diminuir erros humanos, preservar a rast
 5. Testes de concorrência, permissões, reconciliação financeira, regressão e piloto por localização.
 
 Nenhuma alteração de código funcional, schema ou dados de produção foi feita nesta etapa.
+
+
+## POS — verificação read-only do schema live (2026-12-06)
+
+Consultas SELECT a `information_schema`, `pg_constraint`, `pg_policies`, `information_schema.triggers`, `pg_proc` e `pg_indexes` no projeto Supabase de produção. Nenhuma escrita ou migration foi executada.
+
+### Snapshot de dados
+
+| Tabela | Registos |
+|---|---:|
+| `pos_transactions` | 0 |
+| `pos_transaction_items` | 0 |
+| `inventory_products` | 1 |
+| `inventory_movements` | 2 |
+| `commissions` | 0 |
+| `locations` | 0 |
+
+Não existem transações POS ou linhas de venda históricas em produção neste snapshot. O produto e os dois movimentos de stock existentes têm de ser preservados; não há ainda vendas POS para backfill.
+
+### Schema e integridade
+
+- `pos_transactions` contém `barbershop_id`, `location_id` nullable, `client_id`, `appointment_id`, subtotal, desconto, total, método, estado, operador e timestamp.
+- Os únicos estados permitidos pela constraint live são `completed`, `refunded` e `void`; os métodos são `cash`, `card`, `transfer` e `other`.
+- `pos_transaction_items` guarda transação, produto/serviço, descrição, quantidade, preço unitário e total nullable. Não tem snapshot de imposto/custo, desconto por linha, localização ou campos de devolução parcial.
+- `inventory_products` tem `location_id` nullable, preço, quantidade, threshold, SKU, categoria e dados de marketplace; não tem no schema live consultado custo unitário nem barcode dedicado.
+- `inventory_movements` guarda produto, tenant, quantidade, motivo, referência, operador e data, mas não localização. Os motivos atuais são purchase, sale, adjustment, return e waste.
+- `commissions` referencia professional e appointment, mas não location nem POS transaction.
+- A FK de `inventory_products.location_id` usa ON DELETE CASCADE; a FK de `pos_transactions.location_id` usa ON DELETE SET NULL. A FK de `inventory_movements.product_id` usa ON DELETE CASCADE e as linhas POS referenciam produto com ON DELETE SET NULL. Para preservar a história, produto/localização com movimentos ou vendas deve ser arquivado, não apagado.
+- Não existem tabelas live de pagamentos individuais, splits, sessões de caixa, reconciliações, eventos de reembolso, documentos fiscais de POS ou transferências de stock no conjunto consultado.
+
+### RLS, grants e triggers
+
+- RLS está enabled nas cinco tabelas consultadas: POS transactions, POS items, inventory products, inventory movements e commissions. `FORCE ROW LEVEL SECURITY` está false.
+- As policies permissivas de staff encontradas são SELECT tenant-wide. Policies MFA são RESTRICTIVE e acrescentam a condição MFA.
+- Não foram encontradas policies permissivas de INSERT/UPDATE/DELETE para utilizadores authenticated nestas tabelas; a criação/reversão usa APIs com admin client e RPCs service-role-only.
+- `create_pos_transaction_atomic` e `refund_pos_transaction_atomic` são SECURITY DEFINER, com EXECUTE atribuído a postgres e service_role, não a anon/authenticated.
+- O único trigger POS encontrado é AFTER INSERT/UPDATE em `pos_transactions`, que chama `private.create_payment_dashboard_notification()`. Não foram encontrados triggers de auditoria ou de stock nas tabelas POS/inventory consultadas; a atomicidade está concentrada no RPC.
+- Índices existentes são sobretudo PKs e índices tenant/product/transaction. Não há índice dedicado a filtros POS por localização + data nem a movimentos por localização.
+
+### Riscos confirmados no RPC live
+
+1. A venda verifica que `p_location_id` pertence ao tenant, mas carrega o produto por `id + barbershop_id + active`; não compara `inventory_products.location_id` com a localização da venda.
+2. A validação de appointment verifica apenas `appointment_id + barbershop_id`; não verifica localização nem coerência do cliente/serviço/profissional.
+3. O stock é decrementado por produto e tenant, sem contexto de localização; o movimento `sale` não grava localização.
+4. A reversão percorre todas as linhas de produto, aumenta stock e cria movimento `return` tanto para `refund` como para `void`. Não existe classificação de condição/receção física nem quantidade parcial.
+5. O RPC permite apenas um método de pagamento por transação e grava a venda como `completed` imediatamente. Não existe idempotency key nem ledger de pagamentos no contrato live consultado.
+6. O desconto é capped ao subtotal, mas não tem autorização por limite, aprovação, razão ou audit event no RPC.
+7. A função usa locks de linha em produtos e na transação para serializar parte das operações, mas não há chave de idempotência para repetição após timeout.
+8. O trigger de notificação dispara também em UPDATE; alterações de estado podem gerar notificações adicionais. A semântica e deduplicação desse efeito devem ser testadas na nova máquina de estados.
+
+### Requisitos de desenho que passam a ser bloqueadores
+
+- O stock deve ser modelado por localização e validado na mesma transação que o checkout; movimentos devem ter localização e referência imutável.
+- A associação produto/transação/appointment tem de provar o mesmo tenant e a localização correta. Stock global só pode existir como armazém organizacional explícito, nunca por omissão.
+- Introduzir ledger de pagamentos e eventos de reembolso para split payments, partial refunds, reconciliação e idempotência.
+- Separar void, refund e receção/devolução física; repor stock apenas quando a política e o evento físico o confirmarem.
+- Adicionar snapshot fiscal/financeiro por linha, com política de IVA configurada e integração certificada antes de emissão de documentos fiscais.
+- Sessões de caixa, movimentos de caixa e fechos devem ser append-only e location-scoped.
+- Criar audit trail para descontos, reversões, ajustes/transferências de stock e operações de caixa.
+- Manter os RPCs service-role-only como boundary e reforçar validação no servidor; não conceder escrita direta a authenticated para contornar os RPCs.
+
+Nenhuma alteração de schema, dados ou aplicação de produção foi feita.
