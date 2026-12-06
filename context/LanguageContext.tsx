@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import React, {
   createContext,
   useContext,
@@ -8,47 +8,13 @@ import React, {
   useMemo,
   useState,
 } from 'react';
-import { pt } from '@/app/locales/pt';
-import { en } from '@/app/locales/en';
-import { ptCopy } from '@/app/locales/pt-copy';
-import { enCopy } from '@/app/locales/en-copy';
-import { createClient } from '@/lib/supabase/client';
+import type {
+  SupportedLocale,
+  TranslationCatalog,
+  TranslationTree,
+} from '@/lib/locale-translations';
 
-type Locale = 'pt' | 'en';
-type TranslationTree = Record<string, unknown>;
-
-function mergeTranslations(
-  base: TranslationTree,
-  overrides: TranslationTree,
-): TranslationTree {
-  const result: TranslationTree = { ...base };
-
-  for (const [key, value] of Object.entries(overrides)) {
-    const current = result[key];
-    if (
-      current &&
-      typeof current === 'object' &&
-      !Array.isArray(current) &&
-      value &&
-      typeof value === 'object' &&
-      !Array.isArray(value)
-    ) {
-      result[key] = mergeTranslations(
-        current as TranslationTree,
-        value as TranslationTree,
-      );
-    } else {
-      result[key] = value;
-    }
-  }
-
-  return result;
-}
-
-const translations = {
-  pt: mergeTranslations(pt as TranslationTree, ptCopy as TranslationTree),
-  en: mergeTranslations(en as TranslationTree, enCopy as TranslationTree),
-} as const;
+type Locale = SupportedLocale;
 
 interface LanguageContextType {
   locale: Locale;
@@ -60,7 +26,10 @@ const LanguageContext = createContext<LanguageContextType | undefined>(
   undefined,
 );
 
-function resolveTranslation(locale: Locale, path: string): string | undefined {
+function resolveTranslation(
+  translations: TranslationTree,
+  path: string,
+): string | undefined {
   const value = path.split('.').reduce<unknown>((current, key) => {
     if (
       current &&
@@ -70,7 +39,7 @@ function resolveTranslation(locale: Locale, path: string): string | undefined {
       return (current as Record<string, unknown>)[key];
     }
     return undefined;
-  }, translations[locale]);
+  }, translations);
 
   return typeof value === 'string' ? value : undefined;
 }
@@ -86,29 +55,59 @@ function interpolate(value: string, variables?: Record<string, unknown>) {
 export function LanguageProvider({
   children,
   initialLocale = 'pt',
+  initialTranslations,
 }: {
   children: React.ReactNode;
   initialLocale?: Locale;
+  initialTranslations: TranslationCatalog;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
+  const [translations, setTranslations] =
+    useState<TranslationCatalog>(initialTranslations);
+
+  // The locale cookie and server-provided catalogue change together after a
+  // router refresh, keeping client and server-rendered copy in sync.
+  useEffect(() => {
+    setLocaleState(initialLocale);
+    setTranslations(initialTranslations);
+  }, [initialLocale, initialTranslations]);
 
   useEffect(() => {
     let active = true;
     const saved = window.localStorage.getItem('locale');
     const hasSavedPreference = saved === 'pt' || saved === 'en';
-    if (hasSavedPreference) setLocaleState(saved);
+
+    if (hasSavedPreference && saved !== initialLocale) {
+      document.cookie = `locale=${saved}; Path=/; Max-Age=31536000; SameSite=Lax`;
+      router.refresh();
+    }
+
+    const isBarbershopWorkspace =
+      pathname === '/dashboard' ||
+      pathname.startsWith('/dashboard/') ||
+      pathname === '/onboarding' ||
+      pathname.startsWith('/onboarding/') ||
+      pathname === '/silentra-admin' ||
+      pathname.startsWith('/silentra-admin/');
 
     const syncBarbershopLanguage = async () => {
       // A language selected and saved in this browser takes precedence over
       // the barbershop default. The shop language is only the initial default.
       if (hasSavedPreference) return;
+      if (!isBarbershopWorkspace) return;
+
       try {
+        // Supabase is loaded only inside authenticated workspaces. Public
+        // marketing visitors do not need the database client for locale setup.
+        const { createClient } = await import('@/lib/supabase/client');
         const supabase = createClient();
         const {
           data: { user },
         } = await supabase.auth.getUser();
         if (!user || !active) return;
+
         const { data: profile } = await supabase
           .from('users')
           .select('barbershop_id,role')
@@ -126,14 +125,17 @@ export function LanguageProvider({
             'professional',
           ].includes(profile.role) ||
           !active
-        )
+        ) {
           return;
+        }
+
         const { data: shop } = await supabase
           .from('barbershops')
           .select('default_language')
           .eq('id', profile.barbershop_id)
           .maybeSingle();
         if (!active) return;
+
         const preferred =
           shop?.default_language === 'en'
             ? 'en'
@@ -141,19 +143,20 @@ export function LanguageProvider({
               ? 'pt'
               : null;
         if (preferred) {
-          setLocaleState(preferred);
           window.localStorage.setItem('locale', preferred);
           document.cookie = `locale=${preferred}; Path=/; Max-Age=31536000; SameSite=Lax`;
+          if (preferred !== initialLocale) router.refresh();
         }
       } catch {
         // Keep the saved browser preference if the profile cannot be loaded.
       }
     };
+
     void syncBarbershopLanguage();
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialLocale, pathname, router]);
 
   useEffect(() => {
     document.documentElement.lang = locale === 'pt' ? 'pt-PT' : 'en';
@@ -161,7 +164,6 @@ export function LanguageProvider({
   }, [locale]);
 
   const setLocale = (newLocale: Locale) => {
-    setLocaleState(newLocale);
     window.localStorage.setItem('locale', newLocale);
     document.cookie = `locale=${newLocale}; Path=/; Max-Age=31536000; SameSite=Lax`;
     router.refresh();
@@ -171,14 +173,14 @@ export function LanguageProvider({
     () => (path: string, variables?: Record<string, unknown>) => {
       const fallbackLocale = locale === 'pt' ? 'en' : 'pt';
       const translated =
-        resolveTranslation(locale, path) ??
-        resolveTranslation(fallbackLocale, path);
+        resolveTranslation(translations[locale], path) ??
+        resolveTranslation(translations[fallbackLocale], path);
       // Never expose internal translation keys to customers. If neither
       // locale contains a key, render nothing until the copy is supplied.
       if (translated === undefined) return '';
       return interpolate(translated, variables);
     },
-    [locale],
+    [locale, translations],
   );
 
   return (
