@@ -566,3 +566,118 @@ Live production metadata confirms that location attribution is absent from the s
 - [ ] Commissions, inventory movements, POS sales/refunds and completed appointment product sales.
 - [ ] Customer portal, loyalty, CRM notes/plans, review links and calendar feeds.
 - [ ] Realtime invalidation and dashboard notifications: recipient visibility by location.
+
+
+## POS — auditoria e reformulação profissional (2026-12-06)
+
+### Estado atual confirmado no código
+
+A inspeção de `main` identificou uma primeira implementação funcional de POS, mas ainda não uma plataforma de ponto de venda completa para operação profissional multi-location:
+
+- A página `app/dashboard/pos/page.tsx` concentra catálogo, carrinho, checkout, histórico e reversões num único componente cliente. A experiência é essencialmente uma grelha de produtos/serviços, carrinho lateral e histórico; ainda não existe uma arquitetura de workspace POS com fluxos operacionais separados.
+- O catálogo, serviços e clientes são carregados diretamente do Supabase no browser. O carregamento de clientes está limitado aos primeiros 500 registos; a consulta de produtos/serviços não recebe um contexto de localização explícito.
+- O histórico é carregado por `GET /api/enterprise/pos`, tenant-wide, ordenado por data e limitado aos últimos 200 registos. Não há filtros de localização, caixa, operador, estado, método de pagamento ou intervalo de datas no contrato inspecionado.
+- O checkout envia método de pagamento, desconto, cliente e linhas para `POST /api/enterprise/pos`. A página não envia `locationId` nem `appointmentId`, apesar de a API e o RPC os aceitarem.
+- A API limita o número de linhas e valida valores básicos; o RPC `create_pos_transaction_atomic` volta a validar método, quantidades, preços de catálogo e stock, e grava transação, linhas e movimentos de stock numa única transação PostgreSQL. O RPC é restrito a `service_role`, preservando uma fronteira importante.
+- O RPC valida que a localização pertence à organização, mas a inspeção não encontrou validação de que o produto pertence ao stock dessa localização, de que o appointment pertence à mesma localização, nem de coerência entre serviço, localização e appointment.
+- O desconto é limitado ao subtotal, mas não existe no contrato inspecionado uma política de autorização/limite por função, motivo obrigatório, aprovação ou trilho de auditoria específico para descontos.
+- A reversão atual é total: `refund_pos_transaction_atomic` altera o estado da transação e repõe sempre todas as unidades de produto. Não suporta reembolso parcial por linha/quantidade; o motivo e o detalhe do reembolso não são recolhidos no endpoint analisado.
+- O modo `void` também percorre as linhas de produto e repõe stock, pelo que a semântica de anulação versus devolução precisa de ser formalizada e testada. Não assumir que um void significa sempre uma devolução física.
+- A reversão é protegida por lock da transação e só aceita estado `completed`; a autorização da API usa o contexto de módulo `pos`, sem evidência neste fluxo de permissões granulares por ação ou âmbito de localização.
+- O endpoint de reversão e o checkout não expõem no contrato analisado idempotency keys; uma repetição de pedido após timeout pode exigir reconciliação para evitar duplicação.
+- A estrutura atual já tem tabelas de produtos, transações, linhas, movimentos de stock e RPCs atómicos. A reformulação não deve descartar estes dados nem substituir os RPCs por inserts no browser.
+
+Estes pontos são findings do código consultado; ainda falta fechar a auditoria live de policies, constraints, permissões e relações POS/inventory antes de desenhar migrations.
+
+### Objetivo de produto
+
+Reformular integralmente o POS — arquitetura de informação, interface, fluxos, operações e modelo de controlo — para ser um sistema profissional, rápido e fiável, adequado a uma barbearia individual e escalável para organizações Enterprise com várias localizações.
+
+O POS deve reduzir o tempo de checkout, diminuir erros humanos, preservar a rastreabilidade financeira e de stock, e dar ao proprietário uma visão fiável da operação. Não é apenas uma página de vendas com carrinho.
+
+### Experiência e arquitetura funcional pretendidas
+
+1. **Workspace de caixa / checkout**
+   - Layout de operação focado, com pesquisa instantânea, categorias, serviços, produtos, favoritos e leitura de código de barras quando disponível.
+   - Carrinho persistente durante a sessão, edição rápida de quantidades, remoção, notas por linha e resumo sempre visível.
+   - Seleção explícita da localização e da caixa/sessão ativa; o contexto nunca deve ser inferido apenas pelo browser.
+   - Associar venda a cliente, marcação e profissional quando aplicável; permitir venda walk-in sem cliente quando a política o permitir.
+   - Checkout com métodos de pagamento suportados, pagamentos divididos, montante recebido/troco para numerário, confirmação clara e recibo.
+   - Bloquear duplo clique/reenvio e permitir recuperar o resultado de uma tentativa cujo pedido tenha terminado em timeout.
+
+2. **Operação de caixa**
+   - Abertura e fecho de caixa por operador, saldo inicial, entradas/saídas justificadas, contagem final e diferenças.
+   - Sessões de caixa por localização e operador, com reconciliação de vendas, reembolsos, movimentos manuais e métodos de pagamento.
+   - Histórico pesquisável com filtros, detalhe de transação, recibo, repetição de venda e reversão controlada.
+   - Estados claros para venda em rascunho, concluída, parcialmente reembolsada, reembolsada, anulada e em reconciliação, conforme o modelo final.
+
+3. **Produtos, serviços e stock**
+   - Catálogo organizado por categorias, SKU/código de barras, preço, custo, margem, IVA configurável, imagens e estado.
+   - Stock separado por localização, alertas de stock baixo, histórico de movimentos, ajustes justificados e transferências explícitas entre localizações.
+   - Não permitir stock negativo por concorrência; movimentos e venda têm de ser atómicos.
+   - Snapshot imutável de descrição, quantidade, preço, desconto e imposto por linha para que alterações futuras no catálogo não reescrevam vendas antigas.
+   - Serviços ligados a appointments não podem gerar receita duplicada quando o pagamento da marcação e a venda POS representam a mesma cobrança.
+
+4. **Devoluções, reembolsos e anulações**
+   - Suportar reembolso total e parcial por linha/quantidade, com motivo, operador, timestamp e método de devolução.
+   - Distinguir anulação antes da liquidação, void, devolução física de produto e reembolso financeiro.
+   - Repor stock apenas quando a mercadoria é efetivamente recebida e classificada como revendável; produtos consumidos/danificados devem ter tratamento próprio.
+   - Nunca apagar nem reescrever a venda original: criar eventos/registos de reversão ligados à transação original, com saldo reembolsado acumulado e prevenção de reembolso acima do valor pago.
+   - Exigir permissões e, acima de limites configuráveis, aprovação de owner/admin.
+
+5. **Controlo financeiro e fiscal**
+   - Separar subtotal, descontos, base tributável, taxas/IVA por taxa, total, pagamentos recebidos, troco e montantes reembolsados.
+   - Relatórios de vendas brutas/líquidas, impostos, descontos, devoluções, métodos de pagamento, ticket médio e desempenho por localização/operador/profissional.
+   - Preservar dados de auditoria e exportação contabilística.
+   - Requisitos fiscais portugueses (faturação, séries, ATCUD, QR Code, SAF-T e comunicação à AT quando aplicável) exigem análise legal/técnica própria e integração com solução de faturação certificada quando necessária. Não declarar conformidade fiscal nem emitir documentos fiscais legalmente válidos sem validação específica.
+   - O recibo interno do POS deve ser claramente distinguido de uma fatura/fatura-recibo fiscal.
+
+6. **Gestão e análise**
+   - Dashboard do dia e por período com vendas, lucro/margem quando o custo existe, caixa, descontos, reembolsos, stock baixo e comparações entre localizações.
+   - Relatórios por operador e profissional, sem atribuir automaticamente toda a venda a quem está autenticado.
+   - Exportações com filtros e totais reconciliáveis com o histórico de transações.
+   - Alertas operacionais para diferenças de caixa, falhas de reconciliação, stock crítico e operações invulgares.
+
+7. **Design e usabilidade**
+   - Redesenho completo alinhado com Silentra: premium, minimalista, dark charcoal, emerald subtil, hierarquia tipográfica clara e glassmorphism controlado.
+   - Desktop otimizado para balcão/monitor e tablet; mobile utilizável para consulta e operações rápidas sem scroll horizontal.
+   - Ações primárias acessíveis, atalhos de teclado, foco visível, estados vazios úteis, skeletons, erros recuperáveis e confirmações para operações destrutivas.
+   - Interface bilingue pt-PT/en, valores em EUR e formatação localizada; acessibilidade por teclado e leitores de ecrã.
+   - Separar o checkout rápido da gestão de catálogo, stock, caixa, relatórios e histórico, evitando um componente monolítico.
+
+### Regras de negócio e segurança não negociáveis
+
+- Todas as operações são sempre tenant-scoped e location-scoped; o servidor resolve a organização, a localização permitida e o operador a partir da sessão/autorização, nunca confia apenas em IDs enviados pelo cliente.
+- Owner/Admin podem ter permissões organizacionais explícitas; Managers e Staff só operam nas localizações atribuídas e nas ações autorizadas.
+- Permissões separadas para consultar vendas, abrir/fechar caixa, aplicar descontos, ajustar stock, concluir vendas, anular, reembolsar, exportar e consultar relatórios financeiros.
+- Limites de desconto e aprovação são configuráveis por organização/localização/cargo; todas as exceções exigem motivo e ficam auditadas.
+- Idempotência em checkout, pagamentos, reversões, movimentos de stock e webhooks; concorrência protegida por locks/constraints no servidor.
+- Dinheiro deve ser calculado com precisão decimal no servidor/DB, nunca com floats JS como autoridade. Valores e impostos são recalculados no servidor a partir de snapshots/catálogos válidos.
+- Transações, linhas, pagamentos, reembolsos, movimentos de stock e eventos de auditoria devem ser imutáveis ou append-only sempre que possível; correções são eventos compensatórios, não edição silenciosa.
+- Validar coerência entre organização, localização, produto, stock, serviço, appointment, profissional, caixa, operador e método de pagamento.
+- RLS e APIs aplicam o mesmo scope; UI hiding nunca é controlo de segurança.
+- Não permitir eliminar fisicamente localizações, sessões de caixa, transações ou produtos com histórico associado; usar arquivo/desativação.
+- Logs não podem expor dados de pagamento sensíveis nem PII desnecessária.
+
+### Dependências de auditoria antes da implementação
+
+- [ ] Inspecionar schema live completo de POS, linhas, produtos, movimentos, pagamentos, comissões e constraints/FKs.
+- [ ] Inspecionar RLS e grants live para as tabelas POS e inventário, incluindo acesso direto via Data API.
+- [ ] Mapear todas as rotas, RPCs, triggers, workers e consumidores que criam vendas, ajustam stock ou revertem transações.
+- [ ] Confirmar se existem pagamentos parciais, caixa/sessões, documentos/recibos, impostos e audit log noutros módulos.
+- [ ] Traçar ligação POS ↔ appointments ↔ commissions para evitar receita duplicada e atribuição errada.
+- [ ] Fechar semântica de void, refund, devolução física e reposição de stock.
+- [ ] Definir modelo de stock por localização e movimentos de transferência.
+- [ ] Rever requisitos fiscais portugueses e decidir integração certificada antes de anunciar emissão de faturas.
+- [ ] Definir matriz de permissões e testes negativos cross-tenant/cross-location.
+- [ ] Definir estratégia de migração compatível com transações históricas e rollout faseado.
+
+### Fases de entrega propostas (não iniciadas)
+
+1. Auditoria e modelo de domínio POS; fechar segurança, dados, fiscalidade e integração com booking.
+2. Fundação transacional: location-aware stock, sessões de caixa, pagamentos, snapshots, idempotência e reversões auditáveis.
+3. Checkout profissional e responsive, separado da gestão e do histórico.
+4. Gestão de catálogo, stock, transferências e relatórios.
+5. Testes de concorrência, permissões, reconciliação financeira, regressão e piloto por localização.
+
+Nenhuma alteração de código funcional, schema ou dados de produção foi feita nesta etapa.
