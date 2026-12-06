@@ -85,6 +85,17 @@ Migration `20261123010746_manual_marketing_campaigns_and_preferences`:
 - **Verificação pós-aplicação:** confirmar a versão/nome na migration history; existência das duas tabelas; RLS ativo em ambas; acesso de leitura negado a `anon` e `authenticated`, concedido a `service_role`; funções `reserve_marketing_campaign_send`, `release_marketing_campaign_send` e `claim_birthday_marketing_campaign` com `SECURITY INVOKER` e execução limitada a `service_role`. Executar `pnpm qa:communication-growth`, `pnpm qa:security` e Smoke QA.
 - **Estado verificado em produção (24/11/2026):** migration history contém `20261123010746 / manual_marketing_campaigns_and_preferences`; as duas tabelas existem, têm RLS ativo, as permissões de leitura correspondem ao esperado e as três funções são `SECURITY INVOKER`. A verificação foi read-only; não foram executados DDL nem alterações de dados durante a auditoria.
 
+### Rollback específico — consentimento de marketing SMS
+
+Migration `20261206201350_sms_communication_channel_consent`:
+
+- **Rollback da aplicação:** é seguro voltar ao deployment anterior mantendo a tabela `marketing_sms_contact_preferences`. O schema é aditivo e a aplicação anterior pode ignorar a tabela.
+- **Não executar down migration destrutiva:** não remover a tabela nem apagar registos de consentimento ou revogação. A ausência destes dados pode reativar campanhas SMS para contactos que já cancelaram a subscrição.
+- **Consentimento por omissão:** os contactos existentes não recebem consentimento SMS automaticamente. O registo é criado apenas após opt-in explícito no formulário de reserva ou registo confirmado no CRM.
+- **Verificação pós-aplicação:** confirmar migration history, RLS ativo, política restritiva de MFA, ausência de privilégios para `anon` e `authenticated`, e acesso por `service_role`. Executar `pnpm qa:communication-growth`, `pnpm qa:security` e E2E autenticado.
+- **Reconciliação:** quando houver um unsubscribe, verificar que `sms_unsubscribed_at` permanece preenchido e que o worker marca como `skipped` os destinatários SMS ainda em fila.
+- **Envio:** não usar números reais nos testes de CI/E2E; validar a lógica de opt-in, bloqueio e unsubscribe sem executar envios pelo provider.
+
 ## 6. Verificação de providers
 
 ### Stripe
