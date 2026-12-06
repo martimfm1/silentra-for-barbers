@@ -983,3 +983,47 @@ Two active API surfaces manage the same locations table:
 - [ ] Public anonymous service query returns only intentionally public service data for the requested organization/location.
 
 No code, schema, policy or production data was changed.
+
+
+## Public identity, SEO, sitemap and embed prerequisites (2026-12-06)
+
+Inspected public profile resolver, profile page metadata, Enterprise landing page, sitemap, robots, public profile API and booking-data endpoint.
+
+### Confirmed current public identity
+
+- The public resolver uses one canonical shop profile per barbershop and supports base slug plus Pro/Enterprise custom slug. This matches the approved organization-level identity model.
+- The public profile page builds metadata and canonical URL from the organization slug. Enterprise profiles with an active hosted landing page canonicalize to /site/{organizationSlug}; direct /barbershops/{slug} requests redirect to the hosted landing page except explicit booking mode.
+- The Enterprise hosted landing page loads organization-wide services, professionals, reviews and organization opening hours. It has no location selector or location-specific landing route yet.
+- Public booking availability endpoint accepts shopId + date + serviceId + optional professionalId. It loads organization-wide services, professionals, schedule blocks and appointments, and uses Europe/Lisbon. It does not accept a location.
+- Public API v1 route is deliberately disabled (PUBLIC_API_ENABLED=false), and the public API documentation/LLM discovery states it is disabled. It cannot be treated as an existing live embed API.
+- No existing external booking embed loader/SDK or postMessage protocol was found in the inspected repository paths. The current Enterprise hosted landing page is not an embed for an external site.
+
+### SEO and sitemap findings
+
+- Sitemap builds dynamic public profile URLs from shops.slug when public_profile_enabled is not false. It separately adds active Enterprise hosted landing URLs from barbershop_landing_pages.
+- For an Enterprise shop with an active hosted landing page, sitemap can therefore include both /barbershops/{slug} and /site/{slug}, although the profile page metadata declares /site/{slug} canonical and the profile route redirects to it. The sitemap should emit only the final canonical URL per organization.
+- Sitemap does not yet include location URLs. The new location pages should be included only when their location visibility/publication state is enabled, with canonical URLs under the organization profile.
+- robots.txt permits public profile, directory and landing content and excludes private dashboards/API paths; this policy can remain organization-centric, while each location page's indexability is controlled by its publication state and canonical metadata.
+- Organization-level JSON-LD currently emits one Barbershop entity with the organization's address/phone. For multi-location organizations, use one parent Organization/brand entity plus a distinct Barbershop/LocalBusiness entity per published location, linked with parentOrganization and unique location URL/address/geo/hours. Avoid outputting multiple conflicting LocalBusiness entities at the same organization URL.
+- Directory listing visibility and direct public profile visibility are separate settings in the current product. Preserve that distinction: hidden from directory does not necessarily mean private URL; location public visibility must be a third explicit setting.
+
+### Embed and custom-domain contract prerequisites
+
+- Do not expose the disabled generic public API as the embed contract. Define a dedicated, versioned public Booking Engine surface that takes organization public identifier + location context, returns only public booking data, and delegates final booking creation to the same atomic server RPC.
+- For an external website, use the planned cross-origin iframe loader. The iframe URL must carry only public organization/location identifiers and optional booking preselection, never secrets or customer data.
+- The embed configuration needs exact allowed-origin entries, ownership verification, revocation, per-origin rate limits, secure postMessage origin/source checks, restrictive framing policy generated for the registered origin, and a documented CSP contract. CORS alone is not an authorization boundary for iframe embedding.
+- The inspected routes resolve by slug and do not show a custom-host/domain-to-organization resolver. If custom domains are in scope later, host mapping, ownership verification, TLS readiness, canonical-host policy and domain revocation must be designed separately; do not assume custom domains already work.
+- Preserve the existing single-location booking URLs by resolving the default location server-side. Multi-location direct URLs should preselect a published location; the organization URL should ask the customer to choose when there is no default.
+
+### Required SEO/embed tests
+
+- [ ] Enterprise organization sitemap contains only the canonical hosted page, not a redirecting duplicate.
+- [ ] Location sitemap entries are emitted only for published locations and have unique canonical URLs.
+- [ ] Location pages include correct local address, phone, geo, hours and timezone metadata; organization identity remains singular.
+- [ ] Directory-hidden but directly public organization/location URLs follow the explicit visibility policy.
+- [ ] Location slug changes preserve redirects and avoid canonical loops.
+- [ ] External embed refuses unregistered origins; revoked origin stops rendering; postMessage rejects wrong origin/source.
+- [ ] Public embed payload contains no private customer/staff fields and is rate-limited.
+- [ ] Booking availability and creation remain bound to the same selected location.
+
+No code, schema, SEO metadata, sitemap or production setting was changed.
