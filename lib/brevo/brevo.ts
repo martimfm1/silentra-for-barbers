@@ -22,7 +22,8 @@ export interface BookingEmailPayload {
 }
 
 export type SendEmailResponse =
-  { success: true; messageId?: string } | { success: false; error: string };
+  | { success: true; messageId?: string; deduplicated?: boolean }
+  | { success: false; error: string; errorCode: string };
 
 function escapeHtml(value: string): string {
   return value
