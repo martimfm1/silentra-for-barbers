@@ -73,6 +73,8 @@ assert.match(rescheduleRoute, /const recipientEmail =[\s\S]*appointment\.manual_
 assert.match(rescheduleRoute, /notificationSkipped: !recipientEmail/);
 assert.match(rescheduleRoute, /client\?\.email/);
 assert.match(confirmationRoute, /const recipientEmail = appointment\.manual_email\?\.trim\(\)\.toLowerCase\(\) \|\| null/);
+assert.match(confirmationRoute, /\.eq\('status', 'pending'\)[\s\S]*?if \(!confirmedAppointment\)[\s\S]*?alreadyConfirmed: true/);
+assert.match(confirmationRoute, /if \(isPrepaymentReview\) \{\s*void dispatchAppointmentAutomations\('booking_created'/);
 assert.doesNotMatch(confirmationRoute, /clientRelation\?\.email/);
 assert.match(appointmentEmailRoute, /const email = appointment\.manual_email\?\.trim\(\)\.toLowerCase\(\) \|\| ''/);
 assert.doesNotMatch(appointmentEmailRoute, /clientResult\.data\?\.email/);
