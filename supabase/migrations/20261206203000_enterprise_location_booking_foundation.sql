@@ -1678,9 +1678,39 @@ drop policy if exists appointments_staff_read_tenant on public.appointments;
 drop policy if exists appointments_staff_update_tenant on public.appointments;
 
 
+-- Replace all permissive SELECT policies on the catalog tables so no
+-- legacy tenant-wide or public USING (true) policy can bypass location scope.
+do $policy_cleanup$
+declare
+  existing_policy record;
+begin
+  for existing_policy in
+    select policyname
+    from pg_catalog.pg_policies
+    where schemaname = 'public'
+      and tablename in ('professionals', 'services')
+      and cmd = 'SELECT'
+      and permissive = 'PERMISSIVE'
+  loop
+    execute pg_catalog.format(
+      'drop policy if exists %I on public.%I',
+      existing_policy.policyname,
+      case
+        when exists (
+          select 1 from pg_catalog.pg_policies p
+          where p.schemaname = 'public'
+            and p.tablename = 'professionals'
+            and p.policyname = existing_policy.policyname
+        ) then 'professionals'
+        else 'services'
+      end
+    );
+  end loop;
+end
+$policy_cleanup$;
+
 -- Canonical professionals/services remain organization-level entities, but
 -- managers only read the identities assigned to locations they can access.
-drop policy if exists "Permitir leitura de profissionais da barbearia" on public.professionals;
 create policy professionals_location_read
 on public.professionals for select to authenticated
 using (
