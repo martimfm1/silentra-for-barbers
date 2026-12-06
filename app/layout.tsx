@@ -20,6 +20,8 @@ import {
   parseCookieConsent,
 } from '@/lib/privacy/cookie-consent';
 
+const GOOGLE_TAG_MANAGER_ID = 'GTM-TKB9KQQN';
+
 const WHOP_PIXEL_SCRIPT = `!function(w,d,s,u,n,a,b){if(w[n])return;a=w[n]={q:[],t:+new Date,s:[],o:u,track:function(){a.q.push([+new Date].concat([].slice.call(arguments)))},setScope:function(){a.s=[].slice.call(arguments).filter(function(x){return typeof x==="string"});a.q.push([+new Date,"setScope"].concat(a.s))},scope:function(){var c=[].slice.call(arguments);return{track:function(){a.q.push([+new Date].concat([].slice.call(arguments)).concat([{__scope:c}]))}}}};b=d.createElement(s);b.async=1;b.src=u+"/s.js";d.getElementsByTagName(s)[0].parentNode.insertBefore(b,d.getElementsByTagName(s)[0])}(window,document,"script","https://t.whop.tw","whop");whop.setScope("biz_edgYPA5mT3GkKH");whop.track("page");`;
 
 // Read the tracking capability and scrub the fragment before analytics/pixels
@@ -59,6 +61,24 @@ export default async function RootLayout({
   );
   const allowAnalytics = cookieConsent?.analytics === true;
   const allowMarketing = cookieConsent?.marketing === true;
+  const googleConsentModeBootstrapScript = `
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function(){ window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+      wait_for_update: 500
+    });
+    window.gtag('js', new Date());
+    window.gtag('consent', 'update', {
+      ad_storage: '${allowMarketing ? 'granted' : 'denied'}',
+      ad_user_data: '${allowMarketing ? 'granted' : 'denied'}',
+      ad_personalization: '${allowMarketing ? 'granted' : 'denied'}',
+      analytics_storage: '${allowAnalytics ? 'granted' : 'denied'}'
+    });
+  `;
   // GTM can execute tags from multiple categories, so it loads only when the
   // visitor has explicitly enabled both analytics and marketing.
 
@@ -82,6 +102,10 @@ export default async function RootLayout({
           title="Silentra for Barbers — AI-readable public information"
         />
         <script
+          id="google-consent-mode-bootstrap"
+          dangerouslySetInnerHTML={{ __html: googleConsentModeBootstrapScript }}
+        />
+        <script
           id="marketplace-tracking-token-bootstrap"
           dangerouslySetInnerHTML={{ __html: TRACKING_TOKEN_BOOTSTRAP_SCRIPT }}
         />
@@ -90,7 +114,7 @@ export default async function RootLayout({
         {allowAnalytics && allowMarketing ? (
           <noscript>
             <iframe
-              src="https://www.googletagmanager.com/ns.html?id=GTM-PBCWTRT5"
+              src={`https://www.googletagmanager.com/ns.html?id=${GOOGLE_TAG_MANAGER_ID}`}
               height="0"
               width="0"
               style={{ display: 'none', visibility: 'hidden' }}
@@ -103,7 +127,7 @@ export default async function RootLayout({
           </Script>
         ) : null}
         {allowAnalytics && allowMarketing ? (
-          <GoogleTagManager gtmId="GTM-PBCWTRT5" />
+          <GoogleTagManager gtmId={GOOGLE_TAG_MANAGER_ID} />
         ) : null}
         <LanguageProvider initialLocale={initialLocale}>
           <ProductionLogGuard />
