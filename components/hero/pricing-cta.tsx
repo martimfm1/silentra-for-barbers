@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ArrowRight, Loader2 } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
 
 type PlanKey = 'free' | 'pro' | 'enterprise';
 
@@ -28,6 +27,7 @@ export function PricingCta({ locale, plan, featured }: Props) {
 
     async function loadBillingContext() {
       try {
+        const { createClient } = await import('@/lib/supabase/client');
         const supabase = createClient();
         const {
           data: { session },
