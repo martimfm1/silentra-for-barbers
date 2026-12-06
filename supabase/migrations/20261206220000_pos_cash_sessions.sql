@@ -5,6 +5,7 @@
 alter table public.pos_transactions
   add column if not exists cash_session_id uuid,
   add column if not exists idempotency_key uuid,
+  add column if not exists idempotency_fingerprint text,
   add column if not exists reversal_idempotency_key uuid,
   add column if not exists reversal_cash_session_id uuid,
   add column if not exists reversal_reason text,
@@ -580,10 +581,47 @@ as $$
 declare
   v_session public.pos_cash_sessions;
   v_transaction public.pos_transactions;
+  v_request_fingerprint text;
 begin
-  if p_cash_session_id is null or p_idempotency_key is null then
+  if p_cash_session_id is null
+    or p_idempotency_key is null
+    or p_barbershop_id is null
+    or p_created_by is null
+    or jsonb_typeof(p_items) is distinct from 'array'
+    or jsonb_array_length(p_items) < 1
+    or jsonb_array_length(p_items) > 100
+  then
     raise exception using errcode = '22023', message = 'An open cash session and idempotency key are required';
   end if;
+
+  select md5(
+    jsonb_build_object(
+      'location_id', p_location_id,
+      'client_id', p_client_id,
+      'appointment_id', p_appointment_id,
+      'payment_method', p_payment_method,
+      'discount', round(greatest(coalesce(p_discount, 0), 0), 2),
+      'items', coalesce((
+        select jsonb_agg(
+          jsonb_build_object(
+            'product_id', nullif(submitted.item->>'productId', '')::uuid,
+            'service_id', nullif(submitted.item->>'serviceId', '')::uuid,
+            'description', left(trim(coalesce(submitted.item->>'description', '')), 200),
+            'quantity', (submitted.item->>'quantity')::numeric,
+            'unit_price', (submitted.item->>'unitPrice')::numeric
+          )
+          order by
+            coalesce(nullif(submitted.item->>'productId', '')::uuid::text, ''),
+            coalesce(nullif(submitted.item->>'serviceId', '')::uuid::text, ''),
+            left(trim(coalesce(submitted.item->>'description', '')), 200),
+            (submitted.item->>'quantity')::numeric,
+            (submitted.item->>'unitPrice')::numeric
+        )
+        from jsonb_array_elements(p_items) as submitted(item)
+      ), '[]'::jsonb)
+    )::text
+  )
+  into v_request_fingerprint;
 
   select * into v_transaction
   from public.pos_transactions
@@ -591,8 +629,10 @@ begin
     and idempotency_key = p_idempotency_key;
 
   if found then
-    if v_transaction.cash_session_id is distinct from p_cash_session_id then
-      raise exception using errcode = '22023', message = 'Idempotency key belongs to a different cash session';
+    if v_transaction.cash_session_id is distinct from p_cash_session_id
+      or v_transaction.idempotency_fingerprint is distinct from v_request_fingerprint
+    then
+      raise exception using errcode = '22023', message = 'Idempotency key was already used for a different cash session or sale payload';
     end if;
     return v_transaction;
   end if;
@@ -631,8 +671,10 @@ begin
     and idempotency_key = p_idempotency_key;
 
   if found then
-    if v_transaction.cash_session_id is distinct from p_cash_session_id then
-      raise exception using errcode = '22023', message = 'Idempotency key belongs to a different cash session';
+    if v_transaction.cash_session_id is distinct from p_cash_session_id
+      or v_transaction.idempotency_fingerprint is distinct from v_request_fingerprint
+    then
+      raise exception using errcode = '22023', message = 'Idempotency key was already used for a different cash session or sale payload';
     end if;
     return v_transaction;
   end if;
@@ -650,7 +692,8 @@ begin
 
   update public.pos_transactions
   set cash_session_id = p_cash_session_id,
-      idempotency_key = p_idempotency_key
+      idempotency_key = p_idempotency_key,
+      idempotency_fingerprint = v_request_fingerprint
   where id = v_transaction.id
   returning * into v_transaction;
 
