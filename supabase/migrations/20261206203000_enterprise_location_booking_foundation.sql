@@ -1685,7 +1685,7 @@ declare
   existing_policy record;
 begin
   for existing_policy in
-    select policyname
+    select tablename, policyname
     from pg_catalog.pg_policies
     where schemaname = 'public'
       and tablename in ('professionals', 'services')
@@ -1695,15 +1695,7 @@ begin
     execute pg_catalog.format(
       'drop policy if exists %I on public.%I',
       existing_policy.policyname,
-      case
-        when exists (
-          select 1 from pg_catalog.pg_policies p
-          where p.schemaname = 'public'
-            and p.tablename = 'professionals'
-            and p.policyname = existing_policy.policyname
-        ) then 'professionals'
-        else 'services'
-      end
+      existing_policy.tablename
     );
   end loop;
 end
