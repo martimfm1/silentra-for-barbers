@@ -115,9 +115,8 @@ function sanitizeExportValue(value: unknown): unknown {
   for (const [key, nestedValue] of Object.entries(value as ExportRow)) {
     if (
       PRIVATE_FIELD_PATTERN.test(key) ||
-      PRIVATE_PREFIX_PATTERN.test(key) ||
-      key.toLowerCase() === 'storage_path' ||
-      key.toLowerCase() === 'signedurl'
+      key.toLowerCase().replace(/[_-]/g, '') === 'storagepath' ||
+      key.toLowerCase().replace(/[_-]/g, '') === 'signedurl'
     ) {
       continue;
     }
