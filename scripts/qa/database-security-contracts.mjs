@@ -598,8 +598,13 @@ assert.match(
 );
 assert.match(
   rlsInertClientDmlHardening,
-  /has_table_privilege\([\s\S]*'anon'[\s\S]*'authenticated'[\s\S]*'service_role'/i,
-  'The migration must verify client DML is removed and backend DML remains.',
+  /array\['anon', 'authenticated'\][\s\S]*has_table_privilege\([\s\S]*v_role[\s\S]*v_privilege/i,
+  'The migration must verify table-level DML is removed for anon and authenticated.',
+);
+assert.match(
+  rlsInertClientDmlHardening,
+  /has_table_privilege\([\s\S]*'service_role'[\s\S]*'INSERT'[\s\S]*'UPDATE'[\s\S]*'DELETE'/i,
+  'The migration must preserve service_role INSERT, UPDATE and DELETE.',
 );
 assert.match(
   rlsInertClientDmlHardening,
