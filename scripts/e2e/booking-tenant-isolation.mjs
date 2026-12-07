@@ -1260,17 +1260,19 @@ async function main() {
         credentials: 'same-origin',
         cache: 'no-store',
       });
+      const bytes = new Uint8Array(await response.arrayBuffer());
       return {
         status: response.status,
         contentType: response.headers.get('content-type'),
         disposition: response.headers.get('content-disposition'),
-        body: await response.text(),
+        hasUtf8Bom: bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf,
+        body: new TextDecoder().decode(bytes),
       };
     });
     assert.equal(clientsCsv.status, 200);
     assert.ok(clientsCsv.contentType?.includes('text/csv'));
     assert.ok(clientsCsv.disposition?.includes('.csv'));
-    assert.ok(clientsCsv.body.startsWith('\uFEFF'));
+    assert.equal(clientsCsv.hasUtf8Bom, true);
     assert.ok(
       clientsCsv.body.includes("'=HYPERLINK("),
       'CSV export must neutralise spreadsheet formula injection.',
