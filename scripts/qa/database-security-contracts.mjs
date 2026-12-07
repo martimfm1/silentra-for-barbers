@@ -573,7 +573,7 @@ assert.ok(
 
 assert.match(
   rlsInertClientDmlHardening,
-  /pg_class[\s\S]*relrowsecurity[\s\S]*RLS must remain enabled/i,
+  /relrowsecurity[\s\S]*from pg_catalog\.pg_class[\s\S]*RLS must remain enabled/i,
   'The migration must preflight that RLS stays enabled on every targeted table.',
 );
 assert.match(
