@@ -18,10 +18,10 @@ const appointmentUpdateHardening = await read(
   'supabase/migrations/20261101230103_harden_appointment_update_rls.sql',
 );
 const appointmentHardDeleteHardening = await read(
-  'supabase/migrations/20261206230000_revoke_staff_appointment_hard_delete.sql',
+  'supabase/migrations/20261206234500_revoke_staff_appointment_hard_delete.sql',
 );
 const appointmentCrmSyncHardening = await read(
-  'supabase/migrations/20261206231700_fix_authenticated_appointment_crm_sync.sql',
+  'supabase/migrations/20261206234600_fix_authenticated_appointment_crm_sync.sql',
 );
 const appointmentsService = await read('app/dashboard/_services/appointments.service.ts');
 const appointmentCancelRoute = await read(
