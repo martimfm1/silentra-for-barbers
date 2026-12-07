@@ -75,6 +75,9 @@ jobs:
       - name: CRM reference photo privacy contracts
         run: pnpm qa:client-reference-photos
 
+      - name: Barbershop GDPR data export contracts
+        run: pnpm qa:barbershop-data-export
+
       - name: Client plans and booking spend contracts
         run: pnpm qa:client-plans
 
