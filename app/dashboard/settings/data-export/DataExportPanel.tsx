@@ -84,6 +84,13 @@ export function DataExportPanel() {
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6">
+      <div>
+        <Button asChild variant="ghost" size="sm">
+          <Link href="/dashboard/settings">
+            {isEnglish ? 'Back to settings' : 'Voltar às definições'}
+          </Link>
+        </Button>
+      </div>
       <div className="space-y-2">
         <p className="text-sm font-medium uppercase tracking-[0.16em] text-primary">
           {isEnglish ? 'Privacy and portability' : 'Privacidade e portabilidade'}
@@ -111,7 +118,7 @@ export function DataExportPanel() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button type="button" onClick={() => download('json')} disabled={!confirmed}>
+          <Button type="button" onClick={() => download('json')}>
             <ArrowDownToLine className="mr-2 h-4 w-4" aria-hidden="true" />
             {isEnglish ? 'Download complete JSON' : 'Descarregar JSON completo'}
           </Button>
@@ -145,7 +152,7 @@ export function DataExportPanel() {
               ))}
             </select>
           </label>
-          <Button type="button" variant="outline" onClick={() => download('csv')} disabled={!confirmed}>
+          <Button type="button" variant="outline" onClick={() => download('csv')}>
             <ArrowDownToLine className="mr-2 h-4 w-4" aria-hidden="true" />
             {isEnglish ? 'Download selected CSV' : 'Descarregar CSV selecionado'}
           </Button>
