@@ -27,7 +27,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
-import { calculatePaymentSplit, calculatePosTotals } from '@/lib/pos/financial-rules';
+import { calculateItemRefundPreview, calculatePaymentSplit, calculatePosTotals } from '@/lib/pos/financial-rules';
 import { findPosProductByScanCode } from '@/lib/pos/catalog';
 
 type Product = {
@@ -72,6 +72,23 @@ type TransactionPayment = {
   payment_method: SplitPaymentMethod;
   amount: number;
 };
+type TransactionRefundItem = {
+  transaction_item_id: string;
+  quantity: number;
+  amount: number;
+};
+type TransactionRefundPayment = {
+  payment_method: SplitPaymentMethod;
+  amount: number;
+};
+type TransactionRefund = {
+  id: string;
+  refund_total: number;
+  reason: string;
+  created_at: string;
+  pos_transaction_refund_items?: TransactionRefundItem[];
+  pos_transaction_refund_payments?: TransactionRefundPayment[];
+};
 type Transaction = {
   id: string;
   location_id: string | null;
@@ -84,6 +101,12 @@ type Transaction = {
   pos_transaction_items?: PosItem[];
   payments?: TransactionPayment[];
   pos_transaction_payments?: TransactionPayment[];
+  pos_transaction_refunds?: TransactionRefund[];
+};
+type PartialRefundPaymentLine = {
+  method: SplitPaymentMethod;
+  amount: string;
+  availableCents: number;
 };
 type Location = { id: string; name: string; slug: string };
 type CashSession = {
@@ -168,6 +191,12 @@ export default function POSPage() {
   const [countedCash, setCountedCash] = useState('');
   const [closingNote, setClosingNote] = useState('');
   const [reversalReason, setReversalReason] = useState('');
+  const [partialRefundTransaction, setPartialRefundTransaction] = useState<Transaction | null>(null);
+  const [partialRefundQuantities, setPartialRefundQuantities] = useState<Record<string, string>>({});
+  const [partialRefundPayments, setPartialRefundPayments] = useState<PartialRefundPaymentLine[]>([]);
+  const [partialRefundReason, setPartialRefundReason] = useState('');
+  const [partialRefundSubmitting, setPartialRefundSubmitting] = useState(false);
+  const partialRefundIdempotencyRef = useRef<Map<string, { fingerprint: string; key: string }>>(new Map());
   const [cashMovementType, setCashMovementType] = useState<'cash_in' | 'cash_out'>('cash_in');
   const [cashMovementAmount, setCashMovementAmount] = useState('');
   const [cashMovementReason, setCashMovementReason] = useState('');
