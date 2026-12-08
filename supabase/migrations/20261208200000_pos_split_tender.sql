@@ -245,6 +245,12 @@ begin
     raise exception using errcode = '22023', message = 'A sale must contain between 1 and 100 items';
   end if;
 
+  -- Serialize the same tenant/key pair even when concurrent retries target
+  -- different cash sessions; the second request then reads the committed row.
+  perform pg_advisory_xact_lock(
+    hashtextextended(p_barbershop_id::text || ':' || p_idempotency_key::text, 0)
+  );
+
   if p_payment_method = 'split' then
     if jsonb_typeof(p_payment_allocations) is distinct from 'array'
       or jsonb_array_length(p_payment_allocations) < 2
