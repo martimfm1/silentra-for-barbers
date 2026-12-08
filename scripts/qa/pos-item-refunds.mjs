@@ -32,6 +32,9 @@ assert.match(migration, /create trigger pos_transaction_refund_items_append_only
 assert.match(migration, /create or replace function public\.refund_pos_transaction_items_atomic/i);
 assert.match(migration, /pg_advisory_xact_lock[\s\S]*?:item-refund:/i);
 assert.match(migration, /for update/i);
+assert.match(migration, /Refund item identifier must be a UUID/i);
+assert.match(migration, /transactionItemId[\\s\\S]*?!~\* '[\^0-9a-f]/i);
+assert.match(migration, /quantity'\)\)::numeric <= 0[\\s\\S]*?at most three decimal places/i);
 assert.match(migration, /Refund quantity exceeds the remaining sold quantity/i);
 assert.match(migration, /cumulative rounding/i);
 assert.match(migration, /Refund payment allocations must exactly match the calculated item return amount/i);
