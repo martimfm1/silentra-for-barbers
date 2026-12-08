@@ -38,6 +38,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
+import { useAnimeEnter } from '@/hooks/use-anime-enter';
 import { AgendaCalendarSkeleton } from './agenda-view-skeletons';
 import { getDailySchedule, normalizeWeeklySchedule } from '@/lib/scheduling/weekly-schedule';
 import { formatLisbonAppointmentTime, getDayOccupancy, getLisbonDayKey } from '@/lib/agenda/occupancy';
@@ -165,6 +166,66 @@ function appointmentName(appointment: Appointment, t: (key: string) => string) {
     appointment.manual_name ||
     appointment.users?.name_complete ||
     t('agendaCalendar.client')
+  );
+}
+
+
+type AgendaAppointmentCardProps = {
+  appointment: Appointment;
+  timeLabel: string;
+  serviceLabel: string;
+  clientLabel: string;
+  professionalLabel: string;
+  statusClassName: string;
+  viewDetailsLabel?: string;
+  onClick?: () => void;
+};
+
+function AgendaAppointmentCard({
+  appointment,
+  timeLabel,
+  serviceLabel,
+  clientLabel,
+  professionalLabel,
+  statusClassName,
+  viewDetailsLabel,
+  onClick,
+}: AgendaAppointmentCardProps) {
+  const enterRef = useAnimeEnter<HTMLButtonElement>();
+
+  return (
+    <button
+      ref={enterRef}
+      type="button"
+      onClick={onClick}
+      disabled={!onClick}
+      aria-label={`${timeLabel} · ${clientLabel} · ${serviceLabel}`}
+      className="block w-full rounded-xl border border-white/10 bg-white/[0.025] p-3 text-left transition hover:border-emerald-300/25 hover:bg-white/[0.045] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60 disabled:cursor-default"
+    >
+      <div className="flex items-center gap-2">
+        <span
+          className={cn('size-2 shrink-0 rounded-full', statusClassName)}
+          aria-hidden="true"
+        />
+        <Clock3 className="size-3.5 text-zinc-500" aria-hidden="true" />
+        <span className="text-xs font-semibold tabular-nums text-zinc-200">
+          {timeLabel}
+        </span>
+        <span className="min-w-0 truncate text-[10px] text-zinc-600">
+          {serviceLabel}
+        </span>
+      </div>
+      <p className="mt-1 truncate text-xs text-zinc-300">{clientLabel}</p>
+      <p className="mt-1 truncate text-[10px] text-zinc-600">
+        {professionalLabel}
+      </p>
+      {viewDetailsLabel ? (
+        <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-medium text-emerald-300/80">
+          {viewDetailsLabel}
+          <ChevronRight className="size-3" aria-hidden="true" />
+        </span>
+      ) : null}
+    </button>
   );
 }
 
@@ -1043,48 +1104,17 @@ export function AgendaCalendarView({
               ) : (
                 <>
                   {selectedAppointments.map((appointment) => (
-                    <button
+                    <AgendaAppointmentCard
                       key={appointment.id}
-                      type="button"
-                      onClick={() => onAppointmentClick?.(appointment)}
-                      disabled={!onAppointmentClick}
-                      aria-label={`${formatLisbonAppointmentTime(appointment.date_hour)} · ${appointmentName(appointment, t)} · ${appointment.services?.name ?? t('agendaCalendar.service')}`}
-                      className="block w-full rounded-xl border border-white/10 bg-white/[0.025] p-3 text-left transition hover:border-emerald-300/25 hover:bg-white/[0.045] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60 disabled:cursor-default"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={cn(
-                            'size-2 shrink-0 rounded-full',
-                            statusTone[appointment.status],
-                          )}
-                          aria-hidden="true"
-                        />
-                        <Clock3
-                          className="size-3.5 text-zinc-500"
-                          aria-hidden="true"
-                        />
-                        <span className="text-xs font-semibold tabular-nums text-zinc-200">
-                          {formatLisbonAppointmentTime(appointment.date_hour)}
-                        </span>
-                        <span className="min-w-0 truncate text-[10px] text-zinc-600">
-                          {appointment.services?.name ??
-                            t('agendaCalendar.service')}
-                        </span>
-                      </div>
-                      <p className="mt-1 truncate text-xs text-zinc-300">
-                        {appointmentName(appointment, t)}
-                      </p>
-                      <p className="mt-1 truncate text-[10px] text-zinc-600">
-                        {appointment.professionals?.name ??
-                          t('agendaCalendar.team')}
-                      </p>
-                      {onAppointmentClick ? (
-                        <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-medium text-emerald-300/80">
-                          {t('agendaCalendar.viewDetails')}{' '}
-                          <ChevronRight className="size-3" aria-hidden="true" />
-                        </span>
-                      ) : null}
-                    </button>
+                      appointment={appointment}
+                      timeLabel={formatLisbonAppointmentTime(appointment.date_hour)}
+                      serviceLabel={appointment.services?.name ?? t('agendaCalendar.service')}
+                      clientLabel={appointmentName(appointment, t)}
+                      professionalLabel={appointment.professionals?.name ?? t('agendaCalendar.team')}
+                      statusClassName={statusTone[appointment.status]}
+                      viewDetailsLabel={onAppointmentClick ? t('agendaCalendar.viewDetails') : undefined}
+                      onClick={onAppointmentClick ? () => onAppointmentClick(appointment) : undefined}
+                    />
                   ))}
                   {selectedBlocks.map((block) => (
                     <div
