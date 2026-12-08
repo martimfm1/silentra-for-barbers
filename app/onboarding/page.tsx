@@ -845,14 +845,14 @@ export default function OnboardingPage() {
                 <motion.div
                   className="h-full rounded-full bg-emerald-400"
                   animate={{ width: `${progress}%` }}
-                  transition={{ duration: 0.35 }}
+                  transition={{ duration: 0.1, ease: [0.16, 1, 0.3, 1] }}
                 />
               </div>
             )}
 
             <motion.div
               layout
-              transition={{ type: 'spring', stiffness: 260, damping: 28 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               className="overflow-hidden rounded-3xl border border-white/10 bg-zinc-950/5 backdrop-blur-xl p-5 shadow-2xl shadow-black/30 sm:p-7"
             >
               <AnimatePresence mode="wait">
@@ -861,7 +861,7 @@ export default function OnboardingPage() {
                     key="selection"
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
+                    exit={{ opacity: 0, y: -8, transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] } }}
                     className="space-y-7"
                   >
                     <CardHeader className="p-0">
@@ -955,7 +955,7 @@ export default function OnboardingPage() {
                     key="create"
                     initial={{ opacity: 0, x: 14 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -14 }}
+                    exit={{ opacity: 0, x: -14, transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] } }}
                     onSubmit={handleCreateWizardSubmit}
                     className="space-y-6"
                   >
@@ -1405,7 +1405,7 @@ export default function OnboardingPage() {
                     key="join"
                     initial={{ opacity: 0, x: 14 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -14 }}
+                    exit={{ opacity: 0, x: -14, transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] } }}
                     onSubmit={handleJoinShop}
                     className="space-y-6"
                   >
