@@ -103,9 +103,9 @@ body:has([data-slot='drawer-content'].max-w-lg.rounded-none)
   visibility: hidden;
   transform: translateY(-12px);
   transition:
-    opacity 160ms ease,
-    transform 160ms ease,
-    visibility 160ms ease;
+    opacity var(--motion-duration-small) var(--motion-ease-out),
+    transform var(--motion-duration-small) var(--motion-ease-out),
+    visibility var(--motion-duration-small) var(--motion-ease-out);
 }
 
 .cn-toast {
