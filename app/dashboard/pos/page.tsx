@@ -27,7 +27,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
-import { calculatePosTotals } from '@/lib/pos/financial-rules';
+import { calculatePaymentSplit, calculatePosTotals } from '@/lib/pos/financial-rules';
 import { findPosProductByScanCode } from '@/lib/pos/catalog';
 
 type Product = {
@@ -61,6 +61,17 @@ type PosItem = {
   unit_price: number;
   total: number;
 };
+type SplitPaymentMethod = 'cash' | 'card' | 'transfer' | 'other';
+type SplitPaymentLine = {
+  id: string;
+  method: SplitPaymentMethod;
+  amount: string;
+};
+type TransactionPayment = {
+  id: string;
+  payment_method: SplitPaymentMethod;
+  amount: number;
+};
 type Transaction = {
   id: string;
   location_id: string | null;
@@ -71,6 +82,7 @@ type Transaction = {
   total: number;
   created_at: string;
   pos_transaction_items?: PosItem[];
+  payments?: TransactionPayment[];
 };
 type Location = { id: string; name: string; slug: string };
 type CashSession = {
@@ -177,6 +189,10 @@ export default function POSPage() {
   const [clientSearch, setClientSearch] = useState('');
   const [clientId, setClientId] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('cash');
+  const [splitPayments, setSplitPayments] = useState<SplitPaymentLine[]>([
+    { id: 'split-cash', method: 'cash', amount: '' },
+    { id: 'split-card', method: 'card', amount: '' },
+  ]);
   const [discount, setDiscount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -543,6 +559,129 @@ export default function POSPage() {
     discount: appliedDiscount,
     total,
   } = useMemo(() => calculatePosTotals(cart, discount), [cart, discount]);
+  const splitTenderState = useMemo(() => {
+    const totalCents = Math.round((total + Number.EPSILON) * 100);
+    const parsed = splitPayments.map((line) => ({
+      method: line.method,
+      amount: Number(line.amount),
+    }));
+    const cents = parsed.map(({ amount }) =>
+      Number.isFinite(amount)
+        ? Math.round((amount + Number.EPSILON) * 100)
+        : 0,
+    );
+    const allocatedCents = cents.reduce((sum, amount) => sum + amount, 0);
+    const differenceCents = totalCents - allocatedCents;
+    const methods = parsed.map((line) => line.method);
+    const duplicateMethods = new Set(methods).size !== methods.length;
+    const invalidAmounts = parsed.some(({ amount }, index) => {
+      const amountCents = cents[index];
+      return (
+        !Number.isFinite(amount) ||
+        amount <= 0 ||
+        !Number.isSafeInteger(amountCents) ||
+        Math.abs(amount * 100 - amountCents) > 0.000001
+      );
+    });
+
+    let message: string | null = null;
+    if (totalCents <= 0) {
+      message =
+        locale === 'pt'
+          ? 'Os pagamentos divididos exigem uma venda com total superior a 0 €.'
+          : 'Split payments require a sale total greater than €0.';
+    } else if (parsed.length < 2 || parsed.length > 4) {
+      message =
+        locale === 'pt'
+          ? 'Adiciona entre dois e quatro métodos de pagamento.'
+          : 'Add between two and four payment methods.';
+    } else if (duplicateMethods) {
+      message =
+        locale === 'pt'
+          ? 'Cada método de pagamento só pode ser utilizado uma vez.'
+          : 'Each payment method can only be used once.';
+    } else if (invalidAmounts) {
+      message =
+        locale === 'pt'
+          ? 'Cada parcela tem de ter um valor positivo, com no máximo duas casas decimais.'
+          : 'Each payment must be positive and have no more than two decimal places.';
+    } else if (differenceCents > 0) {
+      message =
+        locale === 'pt'
+          ? `Falta distribuir ${money(differenceCents / 100, locale)}.`
+          : `${money(differenceCents / 100, locale)} remains to be allocated.`;
+    } else if (differenceCents < 0) {
+      message =
+        locale === 'pt'
+          ? `O valor distribuído excede o total em ${money(Math.abs(differenceCents) / 100, locale)}.`
+          : `Allocated payments exceed the total by ${money(Math.abs(differenceCents) / 100, locale)}.`;
+    }
+
+    try {
+      if (message) throw new Error(message);
+      const result = calculatePaymentSplit(total, parsed);
+      return {
+        valid: true,
+        allocations: result.allocations.map(({ method, amount }) => ({
+          method,
+          amount,
+        })),
+        cashAmountCents: result.cashAmountCents,
+        message: null,
+      };
+    } catch (error) {
+      return {
+        valid: false,
+        allocations: [],
+        cashAmountCents: 0,
+        message:
+          message ??
+          (error instanceof Error
+            ? error.message
+            : locale === 'pt'
+              ? 'Verifica os pagamentos divididos.'
+              : 'Check the split payments.'),
+      };
+    }
+  }, [locale, splitPayments, total]);
+
+  function addSplitPayment() {
+    const methods: SplitPaymentMethod[] = ['cash', 'card', 'transfer', 'other'];
+    const used = new Set(splitPayments.map((line) => line.method));
+    const nextMethod = methods.find((method) => !used.has(method));
+    if (!nextMethod || splitPayments.length >= 4) return;
+    setSplitPayments((current) => [
+      ...current,
+      {
+        id: crypto.randomUUID(),
+        method: nextMethod,
+        amount: '',
+      },
+    ]);
+  }
+
+  function paymentMethodLabel(method: string) {
+    if (method === 'cash') return t('posPage.cash');
+    if (method === 'card') return t('posPage.card');
+    if (method === 'transfer') return t('posPage.transfer');
+    if (method === 'split') return locale === 'pt' ? 'Dividido' : 'Split';
+    return t('posPage.other');
+  }
+
+  function transactionPaymentLabel(transaction: Transaction) {
+    if (transaction.payment_method !== 'split') {
+      return paymentMethodLabel(transaction.payment_method);
+    }
+    const allocations = (transaction.payments ?? []).map(
+      (payment) =>
+        `${paymentMethodLabel(payment.payment_method)} ${money(payment.amount, locale)}`,
+    );
+    return allocations.length
+      ? allocations.join(' + ')
+      : locale === 'pt'
+        ? 'Pagamento dividido'
+        : 'Split payment';
+  }
 
   function addProduct(product: Product) {
     const stock = Number(product.stock_quantity);
@@ -681,6 +820,10 @@ export default function POSPage() {
 
   async function checkout() {
     if (!cart.length || submitting) return;
+    if (paymentMethod === 'split' && !splitTenderState.valid) {
+      toast.error(splitTenderState.message ?? t('posPage.checkoutError'));
+      return;
+    }
     if (!cashSession) {
       toast.error(
         locale === 'pt'
@@ -692,6 +835,8 @@ export default function POSPage() {
     setSubmitting(true);
     const checkoutFingerprint = JSON.stringify({
       paymentMethod,
+      paymentAllocations:
+        paymentMethod === 'split' ? splitTenderState.allocations : null,
       discount: appliedDiscount,
       clientId: clientId || null,
       locationId: locationId || null,
@@ -716,6 +861,9 @@ export default function POSPage() {
         },
         body: JSON.stringify({
           paymentMethod,
+          ...(paymentMethod === 'split'
+            ? { paymentAllocations: splitTenderState.allocations }
+            : {}),
           discount: appliedDiscount,
           clientId: clientId || null,
           locationId: locationId || null,
@@ -737,6 +885,10 @@ export default function POSPage() {
       );
       setCart([]);
       setDiscount(0);
+      setSplitPayments([
+        { id: 'split-cash', method: 'cash', amount: '' },
+        { id: 'split-card', method: 'card', amount: '' },
+      ]);
       setClientId('');
       setClientSearch('');
       await Promise.all([loadData(), loadCashSession()]);
@@ -1732,7 +1884,140 @@ export default function POSPage() {
                   <option value="card">{t('posPage.card')}</option>
                   <option value="transfer">{t('posPage.transfer')}</option>
                   <option value="other">{t('posPage.other')}</option>
+                  <option value="split">
+                    {locale === 'pt' ? 'Pagamento dividido' : 'Split payment'}
+                  </option>
                 </select>
+                {paymentMethod === 'split' ? (
+                  <div className="mt-3 space-y-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-sm font-medium">
+                        {locale === 'pt' ? 'Distribuição do pagamento' : 'Payment allocation'}
+                      </p>
+                      <span className="text-xs tabular-nums text-muted-foreground">
+                        {splitPayments.length}/4
+                      </span>
+                    </div>
+                    {splitPayments.map((line, index) => (
+                      <div
+                        key={line.id}
+                        className="grid grid-cols-[minmax(0,1fr)_minmax(96px,0.8fr)_auto] items-end gap-2"
+                      >
+                        <div className="min-w-0">
+                          <label
+                            className="mb-1 block text-xs text-muted-foreground"
+                            htmlFor={`pos-split-method-${line.id}`}
+                          >
+                            {locale === 'pt' ? `Método ${index + 1}` : `Method ${index + 1}`}
+                          </label>
+                          <select
+                            id={`pos-split-method-${line.id}`}
+                            className="h-10 w-full min-w-0 rounded-md border border-white/10 bg-background px-2 text-sm"
+                            value={line.method}
+                            onChange={(event) =>
+                              setSplitPayments((current) =>
+                                current.map((item) =>
+                                  item.id === line.id
+                                    ? { ...item, method: event.target.value as SplitPaymentMethod }
+                                    : item,
+                                ),
+                              )
+                            }
+                          >
+                            {(['cash', 'card', 'transfer', 'other'] as const).map((method) => (
+                              <option
+                                key={method}
+                                value={method}
+                                disabled={splitPayments.some(
+                                  (item) => item.id !== line.id && item.method === method,
+                                )}
+                              >
+                                {paymentMethodLabel(method)}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="min-w-0">
+                          <label
+                            className="mb-1 block text-xs text-muted-foreground"
+                            htmlFor={`pos-split-amount-${line.id}`}
+                          >
+                            {locale === 'pt' ? 'Valor (€)' : 'Amount (€)'}
+                          </label>
+                          <Input
+                            id={`pos-split-amount-${line.id}`}
+                            className="h-10 tabular-nums"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            inputMode="decimal"
+                            value={line.amount}
+                            onChange={(event) =>
+                              setSplitPayments((current) =>
+                                current.map((item) =>
+                                  item.id === line.id
+                                    ? { ...item, amount: event.target.value }
+                                    : item,
+                                ),
+                              )
+                            }
+                          />
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-10 w-9"
+                          disabled={splitPayments.length <= 2}
+                          aria-label={
+                            locale === 'pt'
+                              ? `Remover método ${index + 1}`
+                              : `Remove method ${index + 1}`
+                          }
+                          onClick={() =>
+                            setSplitPayments((current) =>
+                              current.filter((item) => item.id !== line.id),
+                            )
+                          }
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ))}
+                    {splitPayments.length < 4 ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="w-full"
+                        onClick={addSplitPayment}
+                      >
+                        <Plus className="mr-2 h-4 w-4" />
+                        {locale === 'pt' ? 'Adicionar método' : 'Add payment method'}
+                      </Button>
+                    ) : null}
+                    <div className="border-t border-white/10 pt-2">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">
+                          {locale === 'pt' ? 'Total da venda' : 'Sale total'}
+                        </span>
+                        <span className="font-semibold tabular-nums">
+                          {money(total, locale)}
+                        </span>
+                      </div>
+                      <p
+                        className={`mt-1 text-xs ${splitTenderState.valid ? 'text-emerald-500' : 'text-amber-500'}`}
+                        aria-live="polite"
+                      >
+                        {splitTenderState.valid
+                          ? locale === 'pt'
+                            ? `Pagamento distribuído. Numerário: ${money(splitTenderState.cashAmountCents / 100, locale)}.`
+                            : `Payment balanced. Cash portion: ${money(splitTenderState.cashAmountCents / 100, locale)}.`
+                          : splitTenderState.message}
+                      </p>
+                    </div>
+                  </div>
+                ) : null}
                 <div className="mt-5 flex justify-between text-sm">
                   <span>{t('posPage.subtotal')}</span>
                   <span>{money(subtotal, locale)}</span>
@@ -1817,13 +2102,7 @@ export default function POSPage() {
                             {t('posPage.payment')}
                           </p>
                           <p className="mt-1 truncate font-medium">
-                            {transaction.payment_method === 'cash'
-                              ? t('posPage.cash')
-                              : transaction.payment_method === 'card'
-                                ? t('posPage.card')
-                                : transaction.payment_method === 'transfer'
-                                  ? t('posPage.transfer')
-                                  : t('posPage.other')}
+                            {transactionPaymentLabel(transaction)}
                           </p>
                         </div>
                         <div>
@@ -1908,13 +2187,7 @@ export default function POSPage() {
                             .join(', ') || '—'}
                         </td>
                         <td className="px-3 py-4 capitalize">
-                          {transaction.payment_method === 'cash'
-                            ? t('posPage.cash')
-                            : transaction.payment_method === 'card'
-                              ? t('posPage.card')
-                              : transaction.payment_method === 'transfer'
-                                ? t('posPage.transfer')
-                                : t('posPage.other')}
+                          {transactionPaymentLabel(transaction)}
                         </td>
                         <td className="px-3 py-4 font-medium">
                           {money(transaction.total, locale)}
