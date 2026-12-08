@@ -1413,7 +1413,7 @@ export default function POSPage() {
   }
 
   function renderTransactionRefundAudit(transaction: Transaction) {
-    const saleItems = new Map(
+    const saleItems = new Map<string, PosItem>(
       (transaction.pos_transaction_items ?? []).map((item) => [item.id, item]),
     );
     const refunds = [...(transaction.pos_transaction_refunds ?? [])].sort(
