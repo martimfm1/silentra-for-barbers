@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
+import { useAnimePulse } from '@/hooks/use-anime-pulse';
 import { subscribeToBarbershopAvailabilityChanges } from '@/lib/realtime/availability';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import {
@@ -34,6 +35,8 @@ import {
   trackBookingCompleted,
   trackWaitlistJoined,
 } from '@/lib/observability/booking-events';
+import { useAnimeEnter } from '@/hooks/use-anime-enter';
+
 import { getDailySchedule } from '@/lib/scheduling/weekly-schedule';
 import type {
   BookingDayOption,
@@ -44,6 +47,40 @@ import type {
 import type { MarketplaceService } from '@/types/marketplace/shops';
 
 type Step = 1 | 2 | 3 | 4;
+
+type BookingTimeSlotProps = {
+  slot: string;
+  selected: boolean;
+  onSelect: () => void;
+};
+
+function BookingTimeSlot({
+  slot,
+  selected,
+  onSelect,
+}: BookingTimeSlotProps) {
+  const [pulseKey, setPulseKey] = useState(0);
+  const enterRef = useAnimeEnter<HTMLButtonElement>();
+  const pulseRef = useAnimePulse<HTMLSpanElement>(pulseKey);
+
+  return (
+    <button
+      ref={enterRef}
+      type="button"
+      aria-pressed={selected}
+      onClick={() => {
+        setPulseKey((current) => current + 1);
+        onSelect();
+      }}
+      className={`min-h-12 rounded-xl border text-sm font-medium transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected ? 'border-emerald-300 bg-emerald-300 text-zinc-950' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-white/20 hover:bg-white/[0.05]'}`}
+    >
+      <span ref={pulseRef} className="inline-block">
+        {slot}
+      </span>
+    </button>
+  );
+}
+
 type CustomerState = 'idle' | 'checking' | 'suggestion' | 'matched' | 'new' | 'error';
 type CustomerLookupField = 'email' | 'phone';
 type CustomerSuggestion = {
@@ -153,6 +190,7 @@ export function BookingDrawerCanonical({
   const { t, locale } = useLanguage();
   const days = useMemo(() => buildDays(locale), [locale]);
   const [step, setStep] = useState<Step>(1);
+  const stepProgressRef = useAnimePulse<HTMLSpanElement>(step);
   const [dayIndex, setDayIndex] = useState(0);
   const [calendarExpanded, setCalendarExpanded] = useState(false);
   const [serviceId, setServiceId] = useState<string | null>(selectedServiceId);
@@ -1347,6 +1385,7 @@ export function BookingDrawerCanonical({
               {[1, 2, 3].map((item) => (
                 <span
                   key={item}
+                  ref={item === step ? stepProgressRef : undefined}
                   className={`h-1 rounded-full ${step >= item ? 'bg-emerald-300' : 'bg-white/10'}`}
                 />
               ))}
@@ -1733,15 +1772,12 @@ export function BookingDrawerCanonical({
               ) : slots.length ? (
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                   {slots.map((slot) => (
-                    <button
+                    <BookingTimeSlot
                       key={slot}
-                      type="button"
-                      aria-pressed={selectedSlot === slot}
-                      onClick={() => setSelectedSlot(slot)}
-                      className={`min-h-12 rounded-xl border text-sm font-medium transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selectedSlot === slot ? 'border-emerald-300 bg-emerald-300 text-zinc-950' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-white/20 hover:bg-white/[0.05]'}`}
-                    >
-                      {slot}
-                    </button>
+                      slot={slot}
+                      selected={selectedSlot === slot}
+                      onSelect={() => setSelectedSlot(slot)}
+                    />
                   ))}
                 </div>
               ) : (

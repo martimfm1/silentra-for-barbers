@@ -85,9 +85,9 @@ Migration `20261123010746_manual_marketing_campaigns_and_preferences`:
 - **Verificação pós-aplicação:** confirmar a versão/nome na migration history; existência das duas tabelas; RLS ativo em ambas; acesso de leitura negado a `anon` e `authenticated`, concedido a `service_role`; funções `reserve_marketing_campaign_send`, `release_marketing_campaign_send` e `claim_birthday_marketing_campaign` com `SECURITY INVOKER` e execução limitada a `service_role`. Executar `pnpm qa:communication-growth`, `pnpm qa:security` e Smoke QA.
 - **Estado verificado em produção (24/11/2026):** migration history contém `20261123010746 / manual_marketing_campaigns_and_preferences`; as duas tabelas existem, têm RLS ativo, as permissões de leitura correspondem ao esperado e as três funções são `SECURITY INVOKER`. A verificação foi read-only; não foram executados DDL nem alterações de dados durante a auditoria.
 
-### Migration 20261206203000 — consentimento de marketing por canal
+### Migration 20261206202214 — consentimento de marketing por canal
 
-Migration `20261206203000_marketing_channel_preferences`:
+Migration `20261206202214_marketing_channel_preferences`:
 
 - Acrescenta consentimento SMS separado ao registo de contacto, associado ao cliente, barbearia e número exato autorizado.
 - Os registos históricos de email não são alterados e não são convertidos em consentimento SMS.

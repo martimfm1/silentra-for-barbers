@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ExternalLink, Mail, Palette, RefreshCw, Sparkles } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
+import { useAnimePulse } from '@/hooks/use-anime-pulse';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
@@ -100,6 +101,10 @@ export function EnterpriseLandingPageSettingsCard({
     setDraft((current) => ({ ...current, ...patch }));
 
   const accentDefault = ENTERPRISE_LANDING_PAGE_PALETTES[draft.theme].accent;
+  const themeSelectionRef = useAnimePulse<HTMLSpanElement>(draft.theme);
+  const alignmentSelectionRef = useAnimePulse<HTMLSpanElement>(
+    draft.heroAlignment,
+  );
 
   if (loading) {
     return (
@@ -195,7 +200,11 @@ export function EnterpriseLandingPageSettingsCard({
                   </span>
                 </span>
                 {active ? (
-                  <span className="size-2 shrink-0 rounded-full bg-emerald-400" aria-label={isPt ? 'Selecionado' : 'Selected'} />
+                  <span
+                    ref={themeSelectionRef}
+                    className="inline-block size-2 shrink-0 rounded-full bg-emerald-400"
+                    aria-label={isPt ? 'Selecionado' : 'Selected'}
+                  />
                 ) : null}
               </button>
             );
@@ -383,13 +392,18 @@ export function EnterpriseLandingPageSettingsCard({
                     : 'border-white/10 bg-white/[.025] text-zinc-400 hover:bg-white/[.05]')
                 }
               >
-                {alignment === 'left'
-                  ? isPt
-                    ? 'À esquerda'
-                    : 'Left'
-                  : isPt
-                    ? 'Centrado'
-                    : 'Centered'}
+                <span
+                  ref={active ? alignmentSelectionRef : undefined}
+                  className="inline-block"
+                >
+                  {alignment === 'left'
+                    ? isPt
+                      ? 'À esquerda'
+                      : 'Left'
+                    : isPt
+                      ? 'Centrado'
+                      : 'Centered'}
+                </span>
               </button>
             );
           })}

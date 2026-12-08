@@ -23,6 +23,8 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
+import { useAnimeEnter } from '@/hooks/use-anime-enter';
+import { useAnimePulse } from '@/hooks/use-anime-pulse';
 import { useLanguage } from '@/context/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -209,6 +211,7 @@ const CASH_HISTORY_PAGE_SIZE = 20;
 
 export default function POSPage() {
   const { t, locale } = useLanguage();
+  const posPageEnterRef = useAnimeEnter<HTMLDivElement>();
   const confirm = useDashboardConfirm();
   const { hasFeature, loading: billingLoading } = useFeatureAccess();
   const allowed = hasFeature('pos');
@@ -693,6 +696,7 @@ export default function POSPage() {
     discount: appliedDiscount,
     total,
   } = useMemo(() => calculatePosTotals(cart, discount), [cart, discount]);
+  const totalRef = useAnimePulse<HTMLSpanElement>(total);
   const splitTenderState = useMemo(() => {
     const totalCents = Math.round((total + Number.EPSILON) * 100);
     const parsed = splitPayments.map((line) => ({
@@ -1954,7 +1958,7 @@ export default function POSPage() {
     );
 
   return (
-    <div className="min-h-screen px-4 py-12 text-foreground sm:px-8">
+    <div ref={posPageEnterRef} className="min-h-screen px-4 py-12 text-foreground sm:px-8">
       <div className="mx-auto max-w-7xl space-y-8">
         <header className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
@@ -2976,7 +2980,7 @@ export default function POSPage() {
                         <span className="text-muted-foreground">
                           {locale === 'pt' ? 'Total da venda' : 'Sale total'}
                         </span>
-                        <span className="font-semibold tabular-nums">
+                        <span ref={totalRef} className="inline-block font-semibold tabular-nums">
                           {money(total, locale)}
                         </span>
                       </div>

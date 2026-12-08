@@ -28,6 +28,7 @@ async function GET__unobserved(req: Request, { params }: Params) {
       { data: notes },
       { data: tags },
       completedAppointmentsTotalResult,
+      clientInsightsResult,
     ] = await Promise.all([
       t.admin
         .from('users')
@@ -74,6 +75,10 @@ async function GET__unobserved(req: Request, { params }: Params) {
         p_barbershop_id: t.barbershopId,
         p_client_id: clientId,
       }),
+      t.admin.rpc('get_client_crm_insights', {
+        p_barbershop_id: t.barbershopId,
+        p_client_id: clientId,
+      }),
     ]);
 
     if (clientError)
@@ -98,6 +103,13 @@ async function GET__unobserved(req: Request, { params }: Params) {
         { status: 503 },
       );
     }
+    const insightsAvailable = !clientInsightsResult.error && clientInsightsResult.data !== null;
+    if (!insightsAvailable) {
+      console.error(
+        '[CRM_CLIENT_INSIGHTS_ERROR]',
+        clientInsightsResult.error?.code ?? 'EMPTY_RESULT',
+      );
+    }
     const completedAppointmentsTotal = Number(
       completedAppointmentsTotalResult.data ?? 0,
     );
@@ -112,6 +124,8 @@ async function GET__unobserved(req: Request, { params }: Params) {
         appointments: appointments ?? [],
         upcomingAppointments: upcomingAppointments ?? [],
         totalSpent: Math.round(completedAppointmentsTotal * 100) / 100,
+        insights: clientInsightsResult.data ?? null,
+        insightsAvailable,
         notes: notes ?? [],
         tags: (tags ?? [])
           .map((assignment) => assignment.customer_tags)

@@ -4,6 +4,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendBrevoEmail } from '@/lib/email/brevo';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
+import { classifyEmailDelivery, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery, unknownCustomerWebPushDelivery } from '@/lib/appointments/activity';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -178,6 +179,22 @@ async function GET__unobserved(request: Request) {
 
         const recipient = appointment.manual_email?.trim().toLowerCase() || '';
         if (!recipient) {
+          await recordAppointmentNotificationDelivery(admin, {
+            barbershopId: event.barbershop_id,
+            appointmentId: appointment.id,
+            channel: 'email',
+            type: 'appointment_reminder',
+            provider: 'brevo',
+            status: 'no_recipient',
+          });
+          await recordAppointmentNotificationDelivery(admin, {
+            barbershopId: event.barbershop_id,
+            appointmentId: appointment.id,
+            channel: 'push',
+            type: 'appointment_reminder',
+            provider: 'web_push',
+            status: 'no_recipient',
+          });
           await complete();
           skipped += 1;
           continue;
@@ -247,8 +264,31 @@ async function GET__unobserved(request: Request) {
           // deduplicates this exact email request for its 30-minute TTL.
           idempotencyKey: event.id,
         });
-        if (!result.success)
+        if (!result.success) {
+          await recordAppointmentNotificationDelivery(admin, {
+            barbershopId: event.barbershop_id,
+            appointmentId: appointment.id,
+            channel: 'email',
+            type: 'appointment_reminder',
+            provider: 'brevo',
+            status: classifyEmailDelivery(result),
+            attemptedCount: 1,
+            failedCount: classifyEmailDelivery(result) === 'failed' ? 1 : 0,
+            errorCode: result.errorCode ?? 'EMAIL_SEND_FAILED',
+          });
           throw new Error(result.error || 'Email delivery failed');
+        }
+
+        await recordAppointmentNotificationDelivery(admin, {
+          barbershopId: event.barbershop_id,
+          appointmentId: appointment.id,
+          channel: 'email',
+          type: 'appointment_reminder',
+          provider: 'brevo',
+          status: 'accepted',
+          attemptedCount: 1,
+          sentCount: 1,
+        });
 
         // Persist delivery before the best-effort push. This prevents a push
         // failure from replaying a successfully accepted transactional email.
@@ -256,16 +296,32 @@ async function GET__unobserved(request: Request) {
         if (result.deduplicated) deduplicated += 1;
         else sent += 1;
 
+        let pushDelivery = unknownCustomerWebPushDelivery();
         try {
-          await sendWebPushToCustomerEmail(recipient, {
+          const pushResult = await sendWebPushToCustomerEmail(recipient, {
             title: isEnglish ? 'Appointment reminder' : 'Lembrete de marcação',
             body: (service?.name || (isEnglish ? 'Appointment' : 'Marcação')) + ' · ' + date.date + ' · ' + date.time,
             url: '/my-bookings',
             tag: 'appointment-reminder-' + appointment.id + '-' + reminderType,
           });
+          pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
         } catch (pushError) {
+          pushDelivery = unknownCustomerWebPushDelivery();
           console.error('[CUSTOMER_APPOINTMENT_REMINDER_PUSH_ERROR]', pushError instanceof Error ? pushError.name : 'UNKNOWN');
         }
+        await recordAppointmentNotificationDelivery(admin, {
+          barbershopId: event.barbershop_id,
+          appointmentId: appointment.id,
+          channel: 'push',
+          type: 'appointment_reminder',
+          provider: 'web_push',
+          status: pushDelivery.status,
+          attemptedCount: pushDelivery.attemptedCount,
+          sentCount: pushDelivery.sentCount,
+          failedCount: pushDelivery.failedCount,
+          subscriptionCount: pushDelivery.subscriptionCount,
+          errorCode: pushDelivery.errorCode,
+        });
 
       } catch (error) {
         failed += 1;

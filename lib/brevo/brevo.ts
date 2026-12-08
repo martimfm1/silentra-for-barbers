@@ -22,7 +22,8 @@ export interface BookingEmailPayload {
 }
 
 export type SendEmailResponse =
-  { success: true; messageId?: string } | { success: false; error: string };
+  | { success: true; messageId?: string; deduplicated?: boolean }
+  | { success: false; error: string; errorCode: string };
 
 function escapeHtml(value: string): string {
   return value
@@ -228,5 +229,5 @@ ${isPending ? '' : `<p style="font-size:13px;font-weight:700;color:#fff;margin:0
   });
   return result.success
     ? result
-    : { success: false, error: result.error };
+    : { success: false, error: result.error, errorCode: result.errorCode };
 }
