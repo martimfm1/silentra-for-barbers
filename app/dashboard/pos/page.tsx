@@ -1101,6 +1101,119 @@ export default function POSPage() {
     }
   }
 
+  async function submitPartialRefund() {
+    const transaction = partialRefundTransaction;
+    if (!transaction || partialRefundSubmitting) return;
+
+    const reason = partialRefundReason.trim();
+    if (reason.length < 3 || reason.length > 300) {
+      toast.error(
+        locale === 'pt'
+          ? 'Indica o motivo da devolução (3 a 300 caracteres).'
+          : 'Enter a return reason (3 to 300 characters).',
+      );
+      return;
+    }
+    if (!cashSession || cashSession.location_id !== transaction.location_id) {
+      toast.error(
+        locale === 'pt'
+          ? 'Abre uma sessão de caixa na localização desta venda.'
+          : 'Open a cash session for this sale location.',
+      );
+      return;
+    }
+    if (!partialRefundPaymentState.valid || partialRefundPreview.error) {
+      toast.error(
+        partialRefundPaymentState.message ??
+          (locale === 'pt' ? 'Verifica as quantidades e os valores.' : 'Check quantities and amounts.'),
+      );
+      return;
+    }
+
+    const items = partialRefundPreview.lines
+      .filter((line) => line.returnQuantity > 0)
+      .map((line) => ({
+        transactionItemId: line.id,
+        quantity: line.returnQuantity,
+      }));
+    const payments = partialRefundPayments
+      .filter((line) => Number(line.amount) > 0)
+      .map((line) => ({
+        method: line.method,
+        amount: Number(line.amount),
+      }));
+
+    if (!items.length) {
+      toast.error(
+        locale === 'pt' ? 'Seleciona pelo menos um artigo para devolver.' : 'Select at least one item to return.',
+      );
+      return;
+    }
+
+    setPartialRefundSubmitting(true);
+    const fingerprint = JSON.stringify({
+      transactionId: transaction.id,
+      cashSessionId: cashSession.id,
+      reason,
+      items,
+      payments,
+    });
+    let attempt = partialRefundIdempotencyRef.current.get(transaction.id);
+    if (!attempt || attempt.fingerprint !== fingerprint) {
+      attempt = { fingerprint, key: crypto.randomUUID() };
+      partialRefundIdempotencyRef.current.set(transaction.id, attempt);
+    }
+
+    try {
+      const response = await fetch(
+        `/api/enterprise/pos/${transaction.id}/refunds`,
+        {
+          method: 'POST',
+          headers: {
+            ...(await authHeaders(t)),
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            cashSessionId: cashSession.id,
+            idempotencyKey: attempt.key,
+            reason,
+            items,
+            payments,
+          }),
+        },
+      );
+      const json = await response.json();
+      if (!response.ok) {
+        const error = new Error(json.error ?? (locale === 'pt' ? 'Não foi possível registar a devolução.' : 'Unable to record the return.'));
+        (error as Error & { code?: string }).code = json.code;
+        throw error;
+      }
+
+      partialRefundIdempotencyRef.current.delete(transaction.id);
+      setPartialRefundTransaction(null);
+      setPartialRefundQuantities({});
+      setPartialRefundPayments([]);
+      setPartialRefundReason('');
+      toast.success(
+        locale === 'pt'
+          ? `Devolução registada: ${money(Number(json.refund?.amount) || 0, locale)}.`
+          : `Return recorded: ${money(Number(json.refund?.amount) || 0, locale)}.`,
+      );
+      await Promise.all([loadData(), loadCashSession()]);
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : locale === 'pt'
+            ? 'Não foi possível registar a devolução.'
+            : 'Unable to record the return.',
+      );
+      await Promise.all([loadData(), loadCashSession()]);
+    } finally {
+      setPartialRefundSubmitting(false);
+    }
+  }
+
   async function reverseTransaction(
     transaction: Transaction,
     mode: 'refund' | 'void',
