@@ -15,6 +15,8 @@ import { LanguageProvider } from '@/context/LanguageContext';
 import { guestMetadata } from '@/lib/site-metadata';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+import { MotionConfig as FramerMotionConfig } from 'framer-motion';
+import { MotionConfig as MotionReactConfig } from 'motion/react';
 import {
   COOKIE_CONSENT_COOKIE,
   parseCookieConsent,
@@ -141,7 +143,17 @@ export default async function RootLayout({
           <GrowthAttributionCapture enabled={allowMarketing} />
           {enableVercelTelemetry && allowAnalytics ? <SpeedInsights /> : null}
           {enableVercelTelemetry && allowAnalytics ? <Analytics /> : null}
-          <ClientShell>{children}</ClientShell>
+          <FramerMotionConfig
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            reducedMotion="user"
+          >
+            <MotionReactConfig
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              reducedMotion="user"
+            >
+              <ClientShell>{children}</ClientShell>
+            </MotionReactConfig>
+          </FramerMotionConfig>
         </LanguageProvider>
       </body>
     </html>
