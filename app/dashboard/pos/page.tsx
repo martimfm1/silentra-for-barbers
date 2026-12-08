@@ -146,6 +146,46 @@ type CashSessionHistoryEntry = {
   closing_note: string | null;
 };
 
+type CashSessionReconciliation = {
+  session: {
+    id: string;
+    location_id: string | null;
+    register_key: string;
+    opening_float: number;
+    opened_at: string;
+    closed_at: string;
+    expected_cash: number;
+    counted_cash: number;
+    variance: number;
+    closing_note: string | null;
+  };
+  cash: {
+    expected_cash: number;
+    cash_sales: number;
+    cash_in: number;
+    cash_out: number;
+    cash_refunds: number;
+    movement_count: number;
+  };
+  sales: {
+    total: number;
+    allocationTotal: number;
+    allocationVariance: number;
+    count: number;
+    byMethod: Partial<Record<SplitPaymentMethod, number>>;
+  };
+  refunds: {
+    total: number;
+    count: number;
+    itemRefundCount: number;
+    reversalCount: number;
+    byMethod: Partial<Record<SplitPaymentMethod, number>>;
+    cashTenderVariance: number;
+  };
+  movements: CashMovement[];
+  movementsTruncated: boolean;
+};
+
 async function authHeaders(t: (key: string) => string) {
   const supabase = createClient();
   const {
@@ -182,6 +222,10 @@ export default function POSPage() {
   const [cashMovements, setCashMovements] = useState<CashMovement[]>([]);
   const [cashSessionHistory, setCashSessionHistory] = useState<CashSessionHistoryEntry[]>([]);
   const [cashHistoryHasMore, setCashHistoryHasMore] = useState(false);
+  const [expandedCashSessionId, setExpandedCashSessionId] = useState<string | null>(null);
+  const [cashSessionAudit, setCashSessionAudit] = useState<CashSessionReconciliation | null>(null);
+  const [cashSessionAuditLoadingId, setCashSessionAuditLoadingId] = useState<string | null>(null);
+  const cashSessionAuditRequestRef = useRef<string | null>(null);
   const [cashHistoryLoadingMore, setCashHistoryLoadingMore] = useState(false);
   const [cashSessionLoading, setCashSessionLoading] = useState(false);
   const locationIdRef = useRef(locationId);
@@ -365,6 +409,62 @@ export default function POSPage() {
     }
   }
 
+  async function toggleCashSessionAudit(sessionId: string) {
+    if (expandedCashSessionId === sessionId) {
+      cashSessionAuditRequestRef.current = null;
+      setExpandedCashSessionId(null);
+      setCashSessionAudit(null);
+      setCashSessionAuditLoadingId(null);
+      return;
+    }
+
+    const requestedLocationId = locationId;
+    cashSessionAuditRequestRef.current = sessionId;
+    setExpandedCashSessionId(sessionId);
+    setCashSessionAudit(null);
+    setCashSessionAuditLoadingId(sessionId);
+
+    try {
+      const headers = await authHeaders(t);
+      const params = new URLSearchParams({ historySessionId: sessionId });
+      if (requestedLocationId) params.set('locationId', requestedLocationId);
+
+      const response = await fetch(
+        `/api/enterprise/pos/cash-sessions?${params.toString()}`,
+        { headers, cache: 'no-store' },
+      );
+      const json = await response.json();
+      if (!response.ok) {
+        throw new Error(json.error ?? 'Não foi possível carregar a reconciliação do caixa.');
+      }
+      if (
+        cashSessionAuditRequestRef.current !== sessionId ||
+        locationIdRef.current !== requestedLocationId
+      ) {
+        return;
+      }
+
+      const audit = json.audit as CashSessionReconciliation | undefined;
+      if (!audit || audit.session?.id !== sessionId) {
+        throw new Error('A reconciliação desta sessão não está disponível.');
+      }
+      setCashSessionAudit(audit);
+    } catch (error) {
+      if (cashSessionAuditRequestRef.current === sessionId) {
+        setExpandedCashSessionId(null);
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : 'Erro ao carregar a reconciliação do caixa.',
+        );
+      }
+    } finally {
+      if (cashSessionAuditRequestRef.current === sessionId) {
+        setCashSessionAuditLoadingId(null);
+      }
+    }
+  }
+
   async function openCashSession() {
     if (cashActionLoading) return;
     const float = Number(openingFloat);
@@ -530,6 +630,10 @@ export default function POSPage() {
   }, [billingLoading, allowed]);
 
   useEffect(() => {
+    cashSessionAuditRequestRef.current = null;
+    setExpandedCashSessionId(null);
+    setCashSessionAudit(null);
+    setCashSessionAuditLoadingId(null);
     if (!billingLoading && allowed && catalogReady) {
       void loadCashSession();
     }
@@ -1310,6 +1414,272 @@ export default function POSPage() {
     }
   }
 
+  function renderCashSessionAudit(sessionId: string) {
+    const audit =
+      cashSessionAudit?.session.id === sessionId ? cashSessionAudit : null;
+
+    if (cashSessionAuditLoadingId === sessionId) {
+      return (
+        <div
+          id={`cash-session-audit-${sessionId}`}
+          className="mt-4 rounded-xl border border-white/10 bg-black/10 p-4 text-sm text-muted-foreground"
+          role="status"
+          aria-live="polite"
+        >
+          {locale === 'pt' ? 'A carregar reconciliação…' : 'Loading reconciliation…'}
+        </div>
+      );
+    }
+    if (!audit) return null;
+
+    const methods: SplitPaymentMethod[] = ['cash', 'card', 'transfer', 'other'];
+    const methodLabels: Record<SplitPaymentMethod, string> = {
+      cash: locale === 'pt' ? 'Dinheiro' : 'Cash',
+      card: locale === 'pt' ? 'Cartão' : 'Card',
+      transfer: locale === 'pt' ? 'Transferência' : 'Transfer',
+      other: locale === 'pt' ? 'Outro' : 'Other',
+    };
+
+    return (
+      <section
+        id={`cash-session-audit-${sessionId}`}
+        className="mt-4 space-y-4 rounded-xl border border-white/10 bg-black/10 p-4"
+        aria-label={locale === 'pt' ? 'Reconciliação da sessão de caixa' : 'Cash session reconciliation'}
+      >
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-lg border border-white/10 bg-white/[0.025] p-3">
+            <p className="text-xs text-muted-foreground">
+              {locale === 'pt' ? 'Vendas brutas' : 'Gross sales'}
+            </p>
+            <p className="mt-1 text-lg font-semibold tabular-nums">
+              {money(Number(audit.sales.total), locale)}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {audit.sales.count} {locale === 'pt' ? 'vendas' : 'sales'}
+            </p>
+          </div>
+          <div className="rounded-lg border border-white/10 bg-white/[0.025] p-3">
+            <p className="text-xs text-muted-foreground">
+              {locale === 'pt' ? 'Devoluções' : 'Refunds'}
+            </p>
+            <p className="mt-1 text-lg font-semibold tabular-nums">
+              {money(Number(audit.refunds.total), locale)}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {audit.refunds.count} {locale === 'pt' ? 'registos' : 'records'}
+            </p>
+          </div>
+          <div className="rounded-lg border border-white/10 bg-white/[0.025] p-3">
+            <p className="text-xs text-muted-foreground">
+              {locale === 'pt' ? 'Vendas líquidas' : 'Net sales'}
+            </p>
+            <p className="mt-1 text-lg font-semibold tabular-nums">
+              {money(Number(audit.sales.total) - Number(audit.refunds.total), locale)}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {locale === 'pt' ? 'Após devoluções' : 'After refunds'}
+            </p>
+          </div>
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="min-w-0">
+            <h4 className="text-sm font-semibold">
+              {locale === 'pt' ? 'Reconciliação por método' : 'Tender reconciliation'}
+            </h4>
+            <div className="mt-3 space-y-3">
+              {methods.map((method) => {
+                const sold = Number(audit.sales.byMethod[method] ?? 0);
+                const refunded = Number(audit.refunds.byMethod[method] ?? 0);
+                return (
+                  <div
+                    key={method}
+                    className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-2 text-xs sm:text-sm"
+                  >
+                    <span className="font-medium">{methodLabels[method]}</span>
+                    <span className="text-right tabular-nums">
+                      <span className="block text-[10px] text-muted-foreground">
+                        {locale === 'pt' ? 'Vendas' : 'Sales'}
+                      </span>
+                      {money(sold, locale)}
+                    </span>
+                    <span className="text-right tabular-nums">
+                      <span className="block text-[10px] text-muted-foreground">
+                        {locale === 'pt' ? 'Devolvido' : 'Refunded'}
+                      </span>
+                      {money(refunded, locale)}
+                    </span>
+                    <span className="text-right font-semibold tabular-nums">
+                      <span className="block text-[10px] font-normal text-muted-foreground">
+                        {locale === 'pt' ? 'Líquido' : 'Net'}
+                      </span>
+                      {money(sold - refunded, locale)}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            {Math.abs(Number(audit.sales.allocationVariance)) >= 0.01 ? (
+              <p role="status" className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/5 p-3 text-xs text-amber-200">
+                {locale === 'pt'
+                  ? `As alocações de pagamento apresentam uma diferença de ${money(Number(audit.sales.allocationVariance), locale)} face ao total das vendas.`
+                  : `Payment allocations differ from gross sales by ${money(Number(audit.sales.allocationVariance), locale)}.`}
+              </p>
+            ) : null}
+            {Math.abs(Number(audit.refunds.cashTenderVariance)) >= 0.01 ? (
+              <p role="status" className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/5 p-3 text-xs text-amber-200">
+                {locale === 'pt'
+                  ? `As devoluções em dinheiro diferem do livro de caixa em ${money(Number(audit.refunds.cashTenderVariance), locale)}.`
+                  : `Cash tender refunds differ from the drawer ledger by ${money(Number(audit.refunds.cashTenderVariance), locale)}.`}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="min-w-0">
+            <h4 className="text-sm font-semibold">
+              {locale === 'pt' ? 'Reconciliação da gaveta' : 'Cash drawer reconciliation'}
+            </h4>
+            <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
+              <div>
+                <p className="text-xs text-muted-foreground">
+                  {locale === 'pt' ? 'Fundo inicial' : 'Opening float'}
+                </p>
+                <p className="mt-1 font-medium tabular-nums">
+                  {money(Number(audit.session.opening_float), locale)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">
+                  {locale === 'pt' ? 'Numerário esperado' : 'Expected cash'}
+                </p>
+                <p className="mt-1 font-medium tabular-nums">
+                  {money(Number(audit.cash.expected_cash), locale)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">
+                  {locale === 'pt' ? 'Numerário contado' : 'Counted cash'}
+                </p>
+                <p className="mt-1 font-medium tabular-nums">
+                  {money(Number(audit.session.counted_cash), locale)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">
+                  {locale === 'pt' ? 'Diferença de caixa' : 'Cash variance'}
+                </p>
+                <p className="mt-1 font-semibold tabular-nums">
+                  {Number(audit.session.variance) > 0 ? '+' : ''}
+                  {money(Number(audit.session.variance), locale)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">
+                  {locale === 'pt' ? 'Entradas' : 'Cash in'}
+                </p>
+                <p className="mt-1 font-medium tabular-nums">
+                  {money(Number(audit.cash.cash_in), locale)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">
+                  {locale === 'pt' ? 'Saídas' : 'Cash out'}
+                </p>
+                <p className="mt-1 font-medium tabular-nums">
+                  {money(Number(audit.cash.cash_out), locale)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">
+                  {locale === 'pt' ? 'Vendas em dinheiro' : 'Cash sales'}
+                </p>
+                <p className="mt-1 font-medium tabular-nums">
+                  {money(Number(audit.cash.cash_sales), locale)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">
+                  {locale === 'pt' ? 'Devoluções em dinheiro' : 'Cash refunds'}
+                </p>
+                <p className="mt-1 font-medium tabular-nums">
+                  {money(Number(audit.cash.cash_refunds), locale)}
+                </p>
+              </div>
+            </div>
+            {audit.session.closing_note ? (
+              <p className="mt-3 border-t border-white/10 pt-3 text-xs text-muted-foreground">
+                <span className="font-medium text-foreground">
+                  {locale === 'pt' ? 'Nota de fecho: ' : 'Closing note: '}
+                </span>
+                {audit.session.closing_note}
+              </p>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="border-t border-white/10 pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="text-sm font-semibold">
+              {locale === 'pt' ? 'Movimentos da gaveta' : 'Drawer movements'}
+            </h4>
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {Number(audit.cash.movement_count)} {locale === 'pt' ? 'movimentos' : 'movements'}
+            </span>
+          </div>
+          {audit.movements.length === 0 ? (
+            <p className="mt-3 text-sm text-muted-foreground">
+              {locale === 'pt' ? 'Sem movimentos registados.' : 'No recorded movements.'}
+            </p>
+          ) : (
+            <ol className="mt-3 divide-y divide-white/10">
+              {audit.movements.map((movement) => {
+                const outgoing = ['cash_out', 'cash_refund'].includes(movement.movement_type);
+                const label =
+                  movement.movement_type === 'opening_float'
+                    ? (locale === 'pt' ? 'Fundo inicial' : 'Opening float')
+                    : movement.movement_type === 'cash_sale'
+                      ? (locale === 'pt' ? 'Venda em dinheiro' : 'Cash sale')
+                      : movement.movement_type === 'cash_in'
+                        ? (locale === 'pt' ? 'Entrada de dinheiro' : 'Cash in')
+                        : movement.movement_type === 'cash_out'
+                          ? (locale === 'pt' ? 'Saída de dinheiro' : 'Cash out')
+                          : (locale === 'pt' ? 'Devolução em dinheiro' : 'Cash refund');
+                return (
+                  <li
+                    key={movement.id}
+                    className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-medium">{label}</p>
+                      <p className="mt-1 break-words text-xs text-muted-foreground">
+                        {movement.reason || (locale === 'pt' ? 'Sem motivo indicado' : 'No reason provided')}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {new Date(movement.created_at).toLocaleString(
+                          locale === 'pt' ? 'pt-PT' : 'en-IE',
+                        )}
+                      </p>
+                    </div>
+                    <span className="shrink-0 font-semibold tabular-nums">
+                      {outgoing ? '−' : '+'}{money(Number(movement.amount), locale)}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+          {audit.movementsTruncated ? (
+            <p className="mt-2 text-xs text-muted-foreground">
+              {locale === 'pt'
+                ? 'A mostrar os 100 movimentos mais recentes; os totais incluem a sessão completa.'
+                : 'Showing the latest 100 movements; totals include the full session.'}
+            </p>
+          ) : null}
+        </div>
+      </section>
+    );
+  }
+
   if (billingLoading) return <div className="min-h-screen" />;
   if (!allowed)
     return (
@@ -1817,6 +2187,23 @@ export default function POSPage() {
                             {session.closing_note}
                           </p>
                         ) : null}
+                        <div className="mt-4 border-t border-white/10 pt-3">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            aria-expanded={expandedCashSessionId === session.id}
+                            aria-controls={`cash-session-audit-${session.id}`}
+                            onClick={() => void toggleCashSessionAudit(session.id)}
+                          >
+                            {expandedCashSessionId === session.id
+                              ? (locale === 'pt' ? 'Ocultar reconciliação' : 'Hide reconciliation')
+                              : (locale === 'pt' ? 'Ver reconciliação' : 'View reconciliation')}
+                          </Button>
+                          {expandedCashSessionId === session.id
+                            ? renderCashSessionAudit(session.id)
+                            : null}
+                        </div>
                       </article>
                     );
                   })}
@@ -1842,6 +2229,9 @@ export default function POSPage() {
                         </th>
                         <th className="px-3 py-3 font-medium">
                           {locale === 'pt' ? 'Nota' : 'Note'}
+                        </th>
+                        <th className="px-3 py-3 font-medium">
+                          {locale === 'pt' ? 'Detalhes' : 'Details'}
                         </th>
                       </tr>
                     </thead>
@@ -1882,7 +2272,28 @@ export default function POSPage() {
                                 {session.closing_note || '—'}
                               </span>
                             </td>
+                            <td className="px-3 py-3">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                aria-expanded={expandedCashSessionId === session.id}
+                                aria-controls={`cash-session-audit-${session.id}`}
+                                onClick={() => void toggleCashSessionAudit(session.id)}
+                              >
+                                {expandedCashSessionId === session.id
+                                  ? (locale === 'pt' ? 'Ocultar' : 'Hide')
+                                  : (locale === 'pt' ? 'Detalhes' : 'Details')}
+                              </Button>
+                            </td>
                           </tr>
+                          {expandedCashSessionId === session.id ? (
+                            <tr>
+                              <td colSpan={7} className="px-3 pb-4">
+                                {renderCashSessionAudit(session.id)}
+                              </td>
+                            </tr>
+                          ) : null}
                         );
                       })}
                     </tbody>
