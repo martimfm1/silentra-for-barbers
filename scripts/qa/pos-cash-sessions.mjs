@@ -216,6 +216,11 @@ assert.match(page, /movementsTruncated/);
 assert.match(page, /aria-expanded=\{expandedCashSessionId === session\.id\}/);
 assert.match(page, /Vendas brutas|Gross sales/);
 assert.match(page, /Movimentos da gaveta|Drawer movements/);
+assert.match(page, /useAnimeEnter<HTMLDivElement>\(\s*!billingLoading && allowed/);
+assert.match(
+  readFileSync('hooks/use-anime-enter.ts', 'utf8'),
+  /useAnimeEnter<T extends HTMLElement>\(enabled = true\)[\s\S]*?\}, \[enabled\]\)/,
+);
 assert.match(page, /function exportCashSessionAudit/);
 assert.match(page, /Exportar CSV|Export CSV/);
 assert.ok(page.includes('URL.createObjectURL'));
