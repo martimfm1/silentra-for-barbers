@@ -85,8 +85,13 @@ export function LanguageSwitcher() {
           key="language-switcher"
           initial={{ opacity: 0, scale: 0.96, y: -2 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: -2 }}
-          transition={{ duration: 0.16, ease: 'easeOut' }}
+          exit={{
+            opacity: 0,
+            scale: 0.96,
+            y: -2,
+            transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] },
+          }}
+          transition={{ duration: 0.1, ease: [0.16, 1, 0.3, 1] }}
           ref={dropdownRef}
           className="relative shrink-0"
         >
@@ -108,7 +113,7 @@ export function LanguageSwitcher() {
               {current.short}
             </span>
             <ChevronDown
-              className={`size-3 text-zinc-500 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+              className={`size-3 text-zinc-500 transition-transform duration-100 ease-out ${isOpen ? 'rotate-180' : ''}`}
               aria-hidden="true"
             />
           </motion.button>
@@ -118,7 +123,12 @@ export function LanguageSwitcher() {
               <motion.div
                 initial={{ opacity: 0, y: -4, scale: 0.985 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -4, scale: 0.985 }}
+                exit={{
+                  opacity: 0,
+                  y: -4,
+                  scale: 0.985,
+                  transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] },
+                }}
                 transition={NAVBAR_POPUP_TRANSITION}
                 role="menu"
                 aria-label={menuLabel}
