@@ -96,6 +96,19 @@ type CashMovement = {
   reason: string | null;
   created_at: string;
 };
+type CashSessionHistoryEntry = {
+  id: string;
+  location_id: string | null;
+  register_key: string;
+  status: 'closed';
+  opening_float: number;
+  opened_at: string;
+  closed_at: string;
+  expected_cash: number;
+  counted_cash: number;
+  variance: number;
+  closing_note: string | null;
+};
 
 async function authHeaders(t: (key: string) => string) {
   const supabase = createClient();
@@ -111,6 +124,8 @@ const money = (value: number, locale: 'pt' | 'en' = 'pt') =>
     style: 'currency',
     currency: 'EUR',
   }).format(Number(value) || 0);
+
+const CASH_HISTORY_PAGE_SIZE = 20;
 
 export default function POSPage() {
   const { t, locale } = useLanguage();
@@ -129,7 +144,12 @@ export default function POSPage() {
   const [catalogReady, setCatalogReady] = useState(false);
   const [cashSession, setCashSession] = useState<CashSession | null>(null);
   const [cashMovements, setCashMovements] = useState<CashMovement[]>([]);
+  const [cashSessionHistory, setCashSessionHistory] = useState<CashSessionHistoryEntry[]>([]);
+  const [cashHistoryHasMore, setCashHistoryHasMore] = useState(false);
+  const [cashHistoryLoadingMore, setCashHistoryLoadingMore] = useState(false);
   const [cashSessionLoading, setCashSessionLoading] = useState(false);
+  const locationIdRef = useRef(locationId);
+  locationIdRef.current = locationId;
   const [cashActionLoading, setCashActionLoading] = useState(false);
   const [openingFloat, setOpeningFloat] = useState('0');
   const [countedCash, setCountedCash] = useState('');
@@ -248,12 +268,52 @@ export default function POSPage() {
         throw new Error(json.error ?? 'Não foi possível carregar o caixa.');
       setCashSession(json.session ?? null);
       setCashMovements(json.movements ?? []);
+      setCashSessionHistory(json.history ?? []);
+      setCashHistoryHasMore(Boolean(json.historyHasMore));
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : 'Erro ao carregar o caixa.',
       );
     } finally {
       setCashSessionLoading(false);
+    }
+  }
+
+  async function loadMoreCashSessionHistory() {
+    if (cashHistoryLoadingMore || !cashHistoryHasMore) return;
+
+    const requestedLocationId = locationId;
+    const historyOffset = cashSessionHistory.length;
+    setCashHistoryLoadingMore(true);
+    try {
+      const headers = await authHeaders(t);
+      const params = new URLSearchParams({ historyOffset: String(historyOffset) });
+      if (requestedLocationId) params.set('locationId', requestedLocationId);
+
+      const response = await fetch(
+        `/api/enterprise/pos/cash-sessions?${params.toString()}`,
+        { headers, cache: 'no-store' },
+      );
+      const json = await response.json();
+      if (!response.ok) {
+        throw new Error(json.error ?? 'Não foi possível carregar o histórico de caixa.');
+      }
+      if (locationIdRef.current !== requestedLocationId) return;
+
+      const nextRows = (json.history ?? []) as CashSessionHistoryEntry[];
+      setCashSessionHistory((current) => {
+        const existingIds = new Set(current.map((session) => session.id));
+        return [...current, ...nextRows.filter((session) => !existingIds.has(session.id))];
+      });
+      setCashHistoryHasMore(Boolean(json.historyHasMore));
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Erro ao carregar o histórico de caixa.',
+      );
+    } finally {
+      setCashHistoryLoadingMore(false);
     }
   }
 
@@ -911,6 +971,7 @@ export default function POSPage() {
         </div>
 
         {activeView === 'cash' ? (
+        <>
         <Card>
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
@@ -940,6 +1001,8 @@ export default function POSPage() {
                     setLocationId(event.target.value);
                     setCashSession(null);
                     setCashMovements([]);
+                    setCashSessionHistory([]);
+                    setCashHistoryHasMore(false);
                   }}
                   disabled={cashActionLoading || submitting}
                 >
@@ -1182,6 +1245,199 @@ export default function POSPage() {
             )}
           </CardContent>
         </Card>
+
+        <Card className="overflow-hidden">
+          <CardHeader>
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <Receipt className="h-5 w-5" />
+                  {locale === 'pt' ? 'Sessões anteriores' : 'Previous sessions'}
+                </CardTitle>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {locale === 'pt'
+                    ? 'Fechos de caixa desta localização, com os valores registados no momento do fecho.'
+                    : 'Cash register closeouts for this location, using the values saved at close.'}
+                </p>
+              </div>
+              <span className="text-sm tabular-nums text-muted-foreground">
+                {cashSessionHistory.length}{cashHistoryHasMore ? '+' : ''}{' '}
+                {locale === 'pt' ? 'sessões' : 'sessions'}
+              </span>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {cashSessionHistory.length === 0 ? (
+              <div
+                role="status"
+                className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center text-sm text-muted-foreground"
+              >
+                {locale === 'pt'
+                  ? 'Ainda não existem sessões de caixa fechadas nesta localização.'
+                  : 'There are no closed cash sessions for this location yet.'}
+              </div>
+            ) : (
+              <>
+                <div className="grid gap-3 md:hidden">
+                  {cashSessionHistory.map((session) => {
+                    const variance = Number(session.variance);
+                    return (
+                      <article
+                        key={session.id}
+                        className="min-w-0 rounded-xl border border-white/10 bg-white/[0.02] p-4"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold">
+                              {new Date(session.closed_at).toLocaleString(
+                                locale === 'pt' ? 'pt-PT' : 'en-IE',
+                              )}
+                            </p>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {locale === 'pt' ? 'Aberta' : 'Opened'}{' '}
+                              {new Date(session.opened_at).toLocaleString(
+                                locale === 'pt' ? 'pt-PT' : 'en-IE',
+                              )}
+                            </p>
+                          </div>
+                          <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs">
+                            {locale === 'pt' ? 'Fechada' : 'Closed'}
+                          </span>
+                        </div>
+                        <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                          <div>
+                            <p className="text-xs text-muted-foreground">
+                              {locale === 'pt' ? 'Fundo inicial' : 'Opening float'}
+                            </p>
+                            <p className="mt-1 font-medium tabular-nums">
+                              {money(Number(session.opening_float), locale)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-xs text-muted-foreground">
+                              {locale === 'pt' ? 'Numerário esperado' : 'Expected cash'}
+                            </p>
+                            <p className="mt-1 font-medium tabular-nums">
+                              {money(Number(session.expected_cash), locale)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-xs text-muted-foreground">
+                              {locale === 'pt' ? 'Numerário contado' : 'Counted cash'}
+                            </p>
+                            <p className="mt-1 font-medium tabular-nums">
+                              {money(Number(session.counted_cash), locale)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-xs text-muted-foreground">
+                              {locale === 'pt' ? 'Diferença' : 'Variance'}
+                            </p>
+                            <p className={`mt-1 font-semibold tabular-nums ${
+                              variance === 0 ? 'text-emerald-300' : 'text-amber-300'
+                            }`}>
+                              {variance > 0 ? '+' : ''}{money(variance, locale)}
+                            </p>
+                          </div>
+                        </div>
+                        {session.closing_note ? (
+                          <p className="mt-3 break-words border-t border-white/10 pt-3 text-xs text-muted-foreground">
+                            <span className="font-medium text-foreground">
+                              {locale === 'pt' ? 'Nota de fecho: ' : 'Closing note: '}
+                            </span>
+                            {session.closing_note}
+                          </p>
+                        ) : null}
+                      </article>
+                    );
+                  })}
+                </div>
+                <div className="hidden overflow-x-auto md:block">
+                  <table className="w-full text-sm">
+                    <thead className="border-b border-white/10 text-left text-xs text-muted-foreground">
+                      <tr>
+                        <th className="px-3 py-3 font-medium">
+                          {locale === 'pt' ? 'Fecho' : 'Closed'}
+                        </th>
+                        <th className="px-3 py-3 font-medium">
+                          {locale === 'pt' ? 'Fundo inicial' : 'Opening float'}
+                        </th>
+                        <th className="px-3 py-3 font-medium">
+                          {locale === 'pt' ? 'Esperado' : 'Expected'}
+                        </th>
+                        <th className="px-3 py-3 font-medium">
+                          {locale === 'pt' ? 'Contado' : 'Counted'}
+                        </th>
+                        <th className="px-3 py-3 font-medium">
+                          {locale === 'pt' ? 'Diferença' : 'Variance'}
+                        </th>
+                        <th className="px-3 py-3 font-medium">
+                          {locale === 'pt' ? 'Nota' : 'Note'}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/10">
+                      {cashSessionHistory.map((session) => {
+                        const variance = Number(session.variance);
+                        return (
+                          <tr key={session.id}>
+                            <td className="px-3 py-3">
+                              <p className="font-medium">
+                                {new Date(session.closed_at).toLocaleString(
+                                  locale === 'pt' ? 'pt-PT' : 'en-IE',
+                                )}
+                              </p>
+                              <p className="mt-1 text-xs text-muted-foreground">
+                                {locale === 'pt' ? 'Aberta' : 'Opened'}{' '}
+                                {new Date(session.opened_at).toLocaleString(
+                                  locale === 'pt' ? 'pt-PT' : 'en-IE',
+                                )}
+                              </p>
+                            </td>
+                            <td className="px-3 py-3 tabular-nums">
+                              {money(Number(session.opening_float), locale)}
+                            </td>
+                            <td className="px-3 py-3 tabular-nums">
+                              {money(Number(session.expected_cash), locale)}
+                            </td>
+                            <td className="px-3 py-3 tabular-nums">
+                              {money(Number(session.counted_cash), locale)}
+                            </td>
+                            <td className={`px-3 py-3 font-semibold tabular-nums ${
+                              variance === 0 ? 'text-emerald-300' : 'text-amber-300'
+                            }`}>
+                              {variance > 0 ? '+' : ''}{money(variance, locale)}
+                            </td>
+                            <td className="max-w-[260px] px-3 py-3 text-muted-foreground">
+                              <span className="block truncate">
+                                {session.closing_note || '—'}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+            {cashHistoryHasMore ? (
+              <div className="mt-4 flex justify-center">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => void loadMoreCashSessionHistory()}
+                  disabled={cashHistoryLoadingMore || cashSessionLoading}
+                >
+                  {cashHistoryLoadingMore
+                    ? (locale === 'pt' ? 'A carregar…' : 'Loading…')
+                    : (locale === 'pt' ? 'Carregar mais sessões' : 'Load more sessions')}
+                </Button>
+              </div>
+            ) : null}
+          </CardContent>
+        </Card>
+        </>
         ) : null}
 
         {activeView === 'sale' ? (
