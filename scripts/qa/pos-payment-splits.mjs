@@ -6,6 +6,7 @@ const migration = readFileSync(
   'utf8',
 );
 const route = readFileSync('app/api/enterprise/pos/route.ts', 'utf8');
+const page = readFileSync('app/dashboard/pos/page.tsx', 'utf8');
 
 assert.match(migration, /create table if not exists public\.pos_transaction_payments/i);
 assert.match(migration, /pos_transaction_payments_transaction_method_uidx/i);
@@ -39,5 +40,15 @@ assert.match(route, /p_payment_allocations: paymentAllocations/);
 assert.match(route, /pos_transaction_payments\(\*\)/);
 assert.match(route, /INVALID_PAYMENT_ALLOCATION/);
 assert.match(route, /private, no-store/);
+
+assert.match(page, /value="split"/);
+assert.match(page, /splitTenderState\.valid/);
+assert.match(page, /calculatePaymentSplit\(total, parsed\)/);
+assert.match(page, /between two and four payment methods/i);
+assert.match(page, /Add payment method|Adicionar método/);
+assert.match(page, /paymentAllocations: splitTenderState\.allocations/);
+assert.match(page, /transaction\.pos_transaction_payments/);
+assert.match(page, /transactionPaymentLabel\(transaction\)/);
+assert.match(page, /cashAmountCents/);
 
 console.log('POS split tender contracts passed: persistence, tenant scoping, idempotency, exact settlement and cash ledger accounting.');
