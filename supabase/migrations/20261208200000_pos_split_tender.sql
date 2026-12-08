@@ -39,7 +39,26 @@ on conflict (transaction_id, payment_method) do nothing;
 
 alter table public.pos_transaction_payments enable row level security;
 revoke all on table public.pos_transaction_payments from public, anon, authenticated;
-grant select, insert, update, delete on table public.pos_transaction_payments to service_role;
+grant select, insert on table public.pos_transaction_payments to service_role;
+
+create or replace function public.prevent_pos_transaction_payment_mutation()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  raise exception using errcode = '55000',
+    message = 'POS transaction payment allocations are immutable';
+end;
+$;
+
+create trigger pos_transaction_payments_append_only
+before update or delete on public.pos_transaction_payments
+for each row execute function public.prevent_pos_transaction_payment_mutation();
+
+revoke all on function public.prevent_pos_transaction_payment_mutation() from public, anon, authenticated;
+grant execute on function public.prevent_pos_transaction_payment_mutation() to service_role;
 
 create or replace function public.create_pos_transaction_atomic(
   p_barbershop_id uuid,
@@ -463,6 +482,10 @@ begin
   then
     raise exception using errcode = '22023', message = 'Invalid POS reversal details';
   end if;
+
+  perform pg_advisory_xact_lock(
+    hashtextextended(p_barbershop_id::text || ':reverse:' || p_idempotency_key::text, 0)
+  );
 
   select * into v_transaction
   from public.pos_transactions
