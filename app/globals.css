@@ -1642,3 +1642,26 @@ body[data-dashboard-theme='true']
 }
 
 /* Sonner owns stacking, swipe and exit transforms. Do not override its animation or transform. */
+
+/* Keep reduced-motion preferences authoritative over motion utility classes. */
+@media (prefers-reduced-motion: reduce) {
+  [class~='duration-150'],
+  [class~='duration-200'],
+  .silentra-motion-small,
+  .silentra-motion-large,
+  .silentra-motion-screen {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .silentra-motion-enter,
+  .silentra-motion-exit,
+  [data-slot='drawer-content'],
+  [data-slot='dropdown-menu-sub-content'] {
+    animation-duration: 0.01ms !important;
+  }
+
+  [data-slot='drawer-content'] {
+    transition-duration: 0.01ms !important;
+  }
+}
