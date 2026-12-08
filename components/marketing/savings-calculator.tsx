@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useAnimePulse } from '@/hooks/use-anime-pulse';
 import { Calculator, TrendingDown } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 
@@ -31,6 +32,12 @@ export function SavingsCalculator() {
   const currency = (value: number) => new Intl.NumberFormat(pt ? 'pt-PT' : 'en-IE', {
     style: 'currency', currency: 'EUR', maximumFractionDigits: 2,
   }).format(value);
+  const monthlySavingsRef = useAnimePulse<HTMLSpanElement>(
+    comparison?.monthly ?? 'empty',
+  );
+  const yearlySavingsRef = useAnimePulse<HTMLSpanElement>(
+    comparison?.yearly ?? 'empty',
+  );
 
   return (
     <section id="calculadora-poupanca" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20" aria-labelledby="savings-calculator-title">
@@ -66,8 +73,8 @@ export function SavingsCalculator() {
               {comparison.monthly > 0 ? (
                 <>
                   <div className="flex items-center gap-2 text-emerald-200"><TrendingDown className="size-4" /><span className="text-sm font-semibold">{pt ? 'Poupança estimada' : 'Estimated savings'}</span></div>
-                  <p className="mt-2 text-3xl font-semibold tracking-tight text-white">{currency(comparison.monthly)}<span className="ml-1 text-sm font-normal text-zinc-400">/ {pt ? 'mês' : 'month'}</span></p>
-                  <p className="mt-1 text-sm text-emerald-100/70">{pt ? 'Cerca de' : 'Around'} {currency(comparison.yearly)} {pt ? 'por ano' : 'per year'}.</p>
+                  <p className="mt-2 text-3xl font-semibold tracking-tight text-white"><span ref={monthlySavingsRef} className="inline-block">{currency(comparison.monthly)}</span><span className="ml-1 text-sm font-normal text-zinc-400">/ {pt ? 'mês' : 'month'}</span></p>
+                  <p className="mt-1 text-sm text-emerald-100/70">{pt ? 'Cerca de' : 'Around'} <span ref={yearlySavingsRef} className="inline-block">{currency(comparison.yearly)}</span> {pt ? 'por ano' : 'per year'}.</p>
                 </>
               ) : comparison.monthly === 0 ? (
                 <p className="text-sm font-medium text-zinc-200">{pt ? 'O custo mensal é igual ao preço do Pro.' : 'The monthly cost matches the Pro price.'}</p>
