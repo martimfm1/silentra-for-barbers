@@ -14,6 +14,8 @@ import {
 
 export const runtime = 'nodejs';
 
+const CASH_HISTORY_PAGE_SIZE = 20;
+
 const PRIVATE_HEADERS = {
   'Cache-Control': 'private, no-store',
   'X-Content-Type-Options': 'nosniff',
@@ -43,11 +45,21 @@ async function GET__unobserved(request: Request) {
       userId,
       role,
     );
-    const locationId = optionalUuid(
-      new URL(request.url).searchParams.get('locationId'),
-    );
+    const url = new URL(request.url);
+    const locationId = optionalUuid(url.searchParams.get('locationId'));
+    const historyOffsetRaw = url.searchParams.get('historyOffset') ?? '0';
+    const historyOffset = /^\d{1,3}$/.test(historyOffsetRaw)
+      ? Number(historyOffsetRaw)
+      : Number.NaN;
     if (locationId === undefined) {
       return json({ error: 'Location identifier is invalid' }, 400);
+    }
+    if (
+      !Number.isSafeInteger(historyOffset) ||
+      historyOffset < 0 ||
+      historyOffset > 500
+    ) {
+      return json({ error: 'Cash history offset is invalid' }, 400);
     }
     if (!canAccessHistoricalLocation(scope, locationId)) {
       return json({ error: 'You do not have access to this location' }, 403);
@@ -68,7 +80,38 @@ async function GET__unobserved(request: Request) {
 
     const { data: session, error: sessionError } = await query.maybeSingle();
     if (sessionError) throw sessionError;
-    if (!session) return json({ session: null, movements: [] });
+
+    let historyQuery = admin
+      .from('pos_cash_sessions')
+      .select(
+        'id,location_id,register_key,status,opening_float,opened_at,closed_at,expected_cash,counted_cash,variance,closing_note',
+      )
+      .eq('barbershop_id', barbershopId)
+      .eq('status', 'closed')
+      .eq('register_key', 'main');
+
+    historyQuery = locationId
+      ? historyQuery.eq('location_id', locationId)
+      : historyQuery.is('location_id', null);
+
+    const { data: historyRows, error: historyError } = await historyQuery
+      .order('closed_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(historyOffset, historyOffset + CASH_HISTORY_PAGE_SIZE);
+    if (historyError) throw historyError;
+
+    const history = historyRows ?? [];
+    const historyHasMore = history.length > CASH_HISTORY_PAGE_SIZE;
+    const visibleHistory = history.slice(0, CASH_HISTORY_PAGE_SIZE);
+
+    if (!session) {
+      return json({
+        session: null,
+        movements: [],
+        history: visibleHistory,
+        historyHasMore,
+      });
+    }
 
     const { data: summaryRows, error: summaryError } = await admin.rpc(
       'get_pos_cash_session_summary',
@@ -95,6 +138,8 @@ async function GET__unobserved(request: Request) {
     return json({
       session: { ...session, ...summary },
       movements: movements ?? [],
+      history: visibleHistory,
+      historyHasMore,
     });
   } catch (error) {
     const response = moduleErrorResponse(error);
