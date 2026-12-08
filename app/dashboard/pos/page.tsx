@@ -124,6 +124,7 @@ type POSCartItemProps = {
   decreaseLabel: string;
   increaseLabel: string;
   removeLabel: string;
+  quantityLabel: string;
   onRemove: () => void;
   onQuantityChange: (delta: number) => void;
 };
@@ -135,6 +136,7 @@ function POSCartItem({
   decreaseLabel,
   increaseLabel,
   removeLabel,
+  quantityLabel,
   onRemove,
   onQuantityChange,
 }: POSCartItemProps) {
@@ -177,7 +179,7 @@ function POSCartItem({
           <span
             ref={quantityRef}
             className="inline-block w-6 text-center"
-            aria-label={String(item.quantity)}
+            aria-label={quantityLabel}
           >
             {item.quantity}
           </span>
@@ -664,6 +666,9 @@ export default function POSPage() {
                       increaseLabel={t('posPage.increaseQuantity')}
                       removeLabel={t('posPage.removeItem', {
                         item: item.description,
+                      })}
+                      quantityLabel={t('posPage.quantity', {
+                        count: item.quantity,
                       })}
                       onRemove={() =>
                         setCart((current) =>
