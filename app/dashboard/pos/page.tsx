@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
+import { useAnimePulse } from '@/hooks/use-anime-pulse';
 import { useLanguage } from '@/context/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -181,6 +182,7 @@ export default function POSPage() {
     subtotal,
   );
   const total = Math.max(0, subtotal - appliedDiscount);
+  const totalRef = useAnimePulse<HTMLSpanElement>(total);
 
   function addProduct(product: Product) {
     const stock = Number(product.stock_quantity);
@@ -677,7 +679,7 @@ export default function POSPage() {
                 </div>
                 <div className="mt-2 flex justify-between text-xl font-semibold">
                   <span>{t('posPage.total')}</span>
-                  <span>{money(total, locale)}</span>
+                  <span ref={totalRef} className="inline-block">{money(total, locale)}</span>
                 </div>
                 <Button
                   className="mt-5 w-full"
