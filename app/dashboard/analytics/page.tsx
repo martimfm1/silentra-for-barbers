@@ -101,7 +101,7 @@ function AnimatedRevenueBar({
 }) {
   const heightPercent =
     item.value > 0 ? Math.max((item.value / maxRevenue) * 100, 3) : 0;
-  const heightRef = useAnimeHeight<HTMLDivElement>(heightPercent);
+  const heightRef = useAnimeHeight<HTMLDivElement>(heightPercent, item.value > 0);
 
   return (
     <div className="group flex h-full min-w-0 flex-1 flex-col justify-end">
