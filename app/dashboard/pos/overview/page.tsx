@@ -16,6 +16,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { useAnimeEnter } from '@/hooks/use-anime-enter';
 import { useAnimePulse } from '@/hooks/use-anime-pulse';
+import { useAnimeWidth } from '@/hooks/use-anime-width';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { SilentraLoading } from '@/components/ui/silentra-loading';
@@ -72,6 +73,81 @@ async function authHeaders(locale: 'pt' | 'en') {
   return { Authorization: `Bearer ${session.access_token}` };
 }
 
+
+
+function POSOverviewTopItemRow({
+  name,
+  index,
+  quantity,
+  share,
+  revenueLabel,
+  unitsLabel,
+  shareLabel,
+}: {
+  name: string;
+  index: number;
+  quantity: number;
+  share: number;
+  revenueLabel: string;
+  unitsLabel: string;
+  shareLabel: string;
+}) {
+  const enterRef = useAnimeEnter<HTMLDivElement>();
+  const barRef = useAnimeWidth<HTMLDivElement>(share);
+
+  return (
+    <div
+      ref={enterRef}
+      className="rounded-2xl border border-white/10 bg-white/[0.02] p-4"
+    >
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-semibold text-primary">
+            {index + 1}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate font-medium">{name}</p>
+            <p className="text-xs text-muted-foreground">
+              {quantity} · {unitsLabel} · {share}% {shareLabel}
+            </p>
+          </div>
+        </div>
+        <p className="font-semibold">{revenueLabel}</p>
+      </div>
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
+        <div
+          ref={barRef}
+          className="h-full w-0 rounded-full bg-primary"
+        />
+      </div>
+    </div>
+  );
+}
+
+function POSOverviewPaymentRow({
+  methodLabel,
+  salesLabel,
+  revenueLabel,
+}: {
+  methodLabel: string;
+  salesLabel: string;
+  revenueLabel: string;
+}) {
+  const enterRef = useAnimeEnter<HTMLDivElement>();
+
+  return (
+    <div
+      ref={enterRef}
+      className="flex items-center justify-between rounded-xl border border-white/10 p-3"
+    >
+      <div>
+        <p className="font-medium">{methodLabel}</p>
+        <p className="text-xs text-muted-foreground">{salesLabel}</p>
+      </div>
+      <p className="font-semibold">{revenueLabel}</p>
+    </div>
+  );
+}
 
 function POSOverviewMetricCard({
   label,
@@ -416,36 +492,16 @@ export default function SalesOverviewPage() {
                         ? Math.round((item.revenue / revenue) * 100)
                         : 0;
                     return (
-                      <div
+                      <POSOverviewTopItemRow
                         key={item.name}
-                        className="rounded-2xl border border-white/10 bg-white/[0.02] p-4"
-                      >
-                        <div className="flex items-center justify-between gap-4">
-                          <div className="flex min-w-0 items-center gap-3">
-                            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-semibold text-primary">
-                              {index + 1}
-                            </span>
-                            <div className="min-w-0">
-                              <p className="truncate font-medium">
-                                {item.name}
-                              </p>
-                              <p className="text-xs text-muted-foreground">
-                                {item.quantity} · {t('posOverviewPage.units')} ·{' '}
-                                {share}% {t('posOverviewPage.ofRevenue')}
-                              </p>
-                            </div>
-                          </div>
-                          <p className="font-semibold">
-                            {money(item.revenue, locale)}
-                          </p>
-                        </div>
-                        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
-                          <div
-                            className="h-full rounded-full bg-primary"
-                            style={{ width: `${share}%` }}
-                          />
-                        </div>
-                      </div>
+                        name={item.name}
+                        index={index}
+                        quantity={item.quantity}
+                        share={share}
+                        revenueLabel={money(item.revenue, locale)}
+                        unitsLabel={t('posOverviewPage.units')}
+                        shareLabel={t('posOverviewPage.ofRevenue')}
+                      />
                     );
                   })}
                 </div>
@@ -467,22 +523,12 @@ export default function SalesOverviewPage() {
                 </p>
               ) : (
                 paymentBreakdown.map(([method, stats]) => (
-                  <div
+                  <POSOverviewPaymentRow
                     key={method}
-                    className="flex items-center justify-between rounded-xl border border-white/10 p-3"
-                  >
-                    <div>
-                      <p className="font-medium">
-                        {paymentLabel(method, locale)}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {stats.count} {t('posOverviewPage.salesCount')}
-                      </p>
-                    </div>
-                    <p className="font-semibold">
-                      {money(stats.revenue, locale)}
-                    </p>
-                  </div>
+                    methodLabel={paymentLabel(method, locale)}
+                    salesLabel={`${stats.count} ${t('posOverviewPage.salesCount')}`}
+                    revenueLabel={money(stats.revenue, locale)}
+                  />
                 ))
               )}
             </CardContent>
