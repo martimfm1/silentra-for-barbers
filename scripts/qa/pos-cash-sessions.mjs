@@ -129,4 +129,20 @@ assert.match(page, /cashMovementIdempotencyRef/);
 assert.match(page, /idempotencyKey/);
 assert.match(page, /disabled=\{!cart\.length \|\| submitting \|\| !cashSession/);
 
+
+// The operational workspace exposes separate, keyboard-accessible views for
+// sales, cash management and transaction history.
+assert.match(
+  page,
+  /const \[activeView, setActiveView\] = useState<'sale' \| 'cash' \| 'history'>\('sale'\)/,
+);
+assert.match(page, /aria-pressed=\{activeView === 'sale'\}/);
+assert.match(page, /aria-pressed=\{activeView === 'cash'\}/);
+assert.match(page, /aria-pressed=\{activeView === 'history'\}/);
+assert.match(page, /\{activeView === 'cash' \? \(/);
+assert.match(page, /\{activeView === 'sale' \? \(/);
+assert.match(page, /\{activeView === 'history' \? \(/);
+assert.match(page, /setActiveView\('cash'\)/);
+assert.match(page, /role="status"[\s\S]*?aria-live="polite"/);
+
 console.log('POS cash sessions QA passed: atomic session lifecycle, append-only ledger and checkout linkage.');
