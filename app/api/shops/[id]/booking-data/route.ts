@@ -127,7 +127,7 @@ async function GET__unobserved(
 
     const { data: activeLocations, error: locationsError } = await admin
       .from('locations')
-      .select('id,name,slug,address,phone,opening_time,closing_time')
+      .select('id,name,slug,address,phone')
       .eq('parent_barbershop_id', barbershopId)
       .eq('active', true)
       .order('name')
