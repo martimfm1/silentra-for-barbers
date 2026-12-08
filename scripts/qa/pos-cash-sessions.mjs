@@ -5,6 +5,10 @@ const migration = readFileSync(
   'supabase/migrations/20261206220000_pos_cash_sessions.sql',
   'utf8',
 );
+const reconciliationMigration = readFileSync(
+  'supabase/migrations/20261208220000_pos_cash_reconciliation.sql',
+  'utf8',
+);
 const route = readFileSync(
   'app/api/enterprise/pos/cash-sessions/route.ts',
   'utf8',
@@ -172,5 +176,41 @@ assert.match(page, /Carregar mais sessões|Load more sessions/);
 assert.match(page, /Ainda não existem sessões de caixa fechadas|There are no closed cash sessions/);
 assert.match(page, /locationIdRef\.current !== requestedLocationId/);
 assert.match(page, /md:hidden[\s\S]*?md:block/);
+
+// Closed-session reconciliation is read-only, scoped to the tenant and
+// location, and combines gross tenders, item refunds and full reversals.
+assert.match(
+  reconciliationMigration,
+  /create or replace function public\.get_pos_cash_session_reconciliation\(\s*p_barbershop_id uuid,\s*p_cash_session_id uuid\s*\)/i,
+);
+assert.match(reconciliationMigration, /security definer[\s\S]*?set search_path = public/i);
+assert.match(reconciliationMigration, /Only closed cash sessions can be reconciled/i);
+assert.match(reconciliationMigration, /public\.pos_transaction_payments/i);
+assert.match(reconciliationMigration, /public\.pos_transaction_refund_payments/i);
+assert.match(reconciliationMigration, /reversal_cash_session_id = p_cash_session_id/i);
+assert.match(reconciliationMigration, /cashTenderVariance/i);
+assert.match(reconciliationMigration, /movementsTruncated/i);
+assert.match(reconciliationMigration, /limit 100/i);
+assert.match(
+  reconciliationMigration,
+  /revoke all on function public\.get_pos_cash_session_reconciliation\(uuid, uuid\)[\s\S]*?from public, anon, authenticated, service_role/i,
+);
+assert.match(
+  reconciliationMigration,
+  /grant execute on function public\.get_pos_cash_session_reconciliation\(uuid, uuid\)[\s\S]*?to service_role/i,
+);
+assert.match(route, /historySessionId/);
+assert.match(route, /canAccessHistoricalLocation\(scope, selectedSession\.location_id\)/);
+assert.match(route, /selectedSession\.status !== 'closed'/);
+assert.match(route, /get_pos_cash_session_reconciliation/);
+assert.match(route, /return json\(\{ audit \}\)/);
+assert.match(page, /toggleCashSessionAudit/);
+assert.match(page, /renderCashSessionAudit/);
+assert.match(page, /allocationVariance/);
+assert.match(page, /cashTenderVariance/);
+assert.match(page, /movementsTruncated/);
+assert.match(page, /aria-expanded=\{expandedCashSessionId === session\.id\}/);
+assert.match(page, /Vendas brutas|Gross sales/);
+assert.match(page, /Movimentos da gaveta|Drawer movements/);
 
 console.log('POS cash sessions QA passed: atomic session lifecycle, append-only ledger and checkout linkage.');
