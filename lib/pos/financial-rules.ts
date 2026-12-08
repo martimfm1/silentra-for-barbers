@@ -25,6 +25,21 @@ export type PosCashPosition = {
   expectedCashCents: number;
 };
 
+export type PosRefundPreviewLine = {
+  id: string;
+  quantity: number;
+  total: number;
+  returnedQuantity: number;
+  returnedAmount: number;
+  returnQuantity: number;
+  refundCents: number;
+};
+
+export type PosRefundPreview = {
+  lines: PosRefundPreviewLine[];
+  refundTotalCents: number;
+};
+
 export type PosRefundResult = {
   paidCents: number;
   alreadyRefundedCents: number;
@@ -233,6 +248,94 @@ export function calculateExpectedCash(
     expectedCash: fromCents(expectedCashCents),
     expectedCashCents,
   };
+}
+
+/**
+ * Mirrors the database's item-refund amount allocation. The original discount
+ * is distributed proportionally using cumulative rounding ordered by item ID.
+ * Cumulative returned quantity is rounded once per line, so repeated returns
+ * can never refund more than the line's net original amount.
+ */
+export function calculateItemRefundPreview(
+  subtotal: number,
+  discount: number,
+  lines: readonly Omit<PosRefundPreviewLine, 'refundCents'>[],
+): PosRefundPreview {
+  const subtotalCents = nonNegativeCents(subtotal, 'Sale subtotal');
+  const discountCents = nonNegativeCents(discount, 'Sale discount');
+  if (discountCents > subtotalCents) {
+    throw new RangeError('Sale discount cannot exceed the subtotal');
+  }
+
+  const sorted = [...lines].sort((a, b) =>
+    a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
+  );
+  const seen = new Set<string>();
+  let grossBeforeCents = 0;
+  let refundTotalCents = 0;
+  const preview: PosRefundPreviewLine[] = [];
+
+  for (const line of sorted) {
+    if (!line.id || seen.has(line.id)) {
+      throw new TypeError('Refund preview item identifiers must be unique');
+    }
+    seen.add(line.id);
+
+    if (
+      !Number.isFinite(line.quantity) ||
+      line.quantity <= 0 ||
+      !Number.isFinite(line.returnedQuantity) ||
+      line.returnedQuantity < 0 ||
+      line.returnedQuantity > line.quantity ||
+      !Number.isFinite(line.returnQuantity) ||
+      line.returnQuantity < 0 ||
+      line.returnedQuantity + line.returnQuantity > line.quantity + 1e-9
+    ) {
+      throw new RangeError('Refund quantity exceeds the remaining sold quantity');
+    }
+
+    const grossLineCents = nonNegativeCents(line.total, 'Item total');
+    const previousAmountCents = nonNegativeCents(
+      line.returnedAmount,
+      'Previously refunded item amount',
+    );
+    let lineDiscountCents = 0;
+    if (subtotalCents > 0) {
+      const discountBefore = Math.round(
+        (discountCents * grossBeforeCents) / subtotalCents,
+      );
+      const discountAfter = Math.round(
+        (discountCents * (grossBeforeCents + grossLineCents)) / subtotalCents,
+      );
+      lineDiscountCents = discountAfter - discountBefore;
+    }
+
+    const netLineCents = grossLineCents - lineDiscountCents;
+    const targetRefundCents = Math.round(
+      (netLineCents * (line.returnedQuantity + line.returnQuantity)) /
+        line.quantity,
+    );
+    const refundCents = targetRefundCents - previousAmountCents;
+    if (refundCents < 0) {
+      throw new RangeError('Refund calculation cannot be negative');
+    }
+
+    preview.push({ ...line, refundCents });
+    refundTotalCents = assertSafeCents(
+      refundTotalCents + refundCents,
+      'Refund total',
+    );
+    grossBeforeCents = assertSafeCents(
+      grossBeforeCents + grossLineCents,
+      'Sale subtotal',
+    );
+  }
+
+  if (grossBeforeCents !== subtotalCents) {
+    throw new RangeError('Sale item totals do not match the transaction subtotal');
+  }
+
+  return { lines: preview, refundTotalCents };
 }
 
 /**
