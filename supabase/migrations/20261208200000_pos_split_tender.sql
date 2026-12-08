@@ -46,12 +46,12 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 begin
   raise exception using errcode = '55000',
     message = 'POS transaction payment allocations are immutable';
 end;
-$;
+$$;
 
 drop trigger if exists pos_transaction_payments_append_only on public.pos_transaction_payments;
 create trigger pos_transaction_payments_append_only
