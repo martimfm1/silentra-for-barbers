@@ -218,9 +218,9 @@ assert.match(page, /Vendas brutas|Gross sales/);
 assert.match(page, /Movimentos da gaveta|Drawer movements/);
 assert.match(page, /function exportCashSessionAudit/);
 assert.match(page, /Exportar CSV|Export CSV/);
-assert.match(page, /URL\\.createObjectURL/);
-assert.match(page, /protectedValue = \/\^\\[\\s\\\*\\\]\[=\\+\\\\-@\\\\t\\\\r\\\\n\\\]/);
-assert.match(page, /lines\\.join\\('\\\\r\\\\n'\\)/);
-assert.match(page, /pos_transaction_id\\?: string \\| null/);
+assert.ok(page.includes('URL.createObjectURL'));
+assert.ok(page.includes("protectedValue = /^[\\s]*[=+\\-@\\t\\r\\n]/.test(raw)"));
+assert.ok(page.includes("const csv = `\\uFEFF${lines.join('\\r\\n')}`;"));
+assert.ok(page.includes('pos_transaction_id?: string | null;'));
 
 console.log('POS cash sessions QA passed: lifecycle, immutable ledger, tender reconciliation, refund audit and CSV export.');
