@@ -30,6 +30,7 @@ function isWithinPublicBookingWindow(date: string) {
 type WaitlistBody = {
   serviceId?: unknown;
   professionalId?: unknown;
+  locationId?: unknown;
   date?: unknown;
   preferredTimeStart?: unknown;
   preferredTimeEnd?: unknown;
@@ -56,6 +57,7 @@ async function POST__unobserved(
       allowedKeys: [
         'serviceId',
         'professionalId',
+        'locationId',
         'date',
         'preferredTimeStart',
         'preferredTimeEnd',
@@ -73,6 +75,10 @@ async function POST__unobserved(
       typeof body.professionalId === 'string' && body.professionalId
         ? body.professionalId
         : null;
+    const requestedLocationId =
+      typeof body.locationId === 'string' && body.locationId
+        ? body.locationId
+        : null;
     const date = typeof body.date === 'string' ? body.date : '';
     const timeStart =
       typeof body.preferredTimeStart === 'string'
@@ -89,6 +95,10 @@ async function POST__unobserved(
     if (
       !UUID_PATTERN.test(serviceId) ||
       (professionalId && !UUID_PATTERN.test(professionalId)) ||
+      (body.locationId !== undefined &&
+        body.locationId !== null &&
+        body.locationId !== '' &&
+        (typeof body.locationId !== 'string' || !UUID_PATTERN.test(body.locationId))) ||
       !isSafePublicBookingDate(date) ||
       !isWithinPublicBookingWindow(date) ||
       !name ||
@@ -145,6 +155,31 @@ async function POST__unobserved(
         { status: 404 },
       );
 
+    const { data: activeLocations, error: locationsError } = await admin
+      .from('locations')
+      .select('id')
+      .eq('parent_barbershop_id', shop.barbershop_id)
+      .eq('active', true)
+      .order('name')
+      .limit(100);
+    if (locationsError) throw new Error('WAITLIST_LOCATION_LOOKUP_FAILED');
+    const availableLocationIds = (activeLocations ?? []).map((item) => item.id);
+    let resolvedLocationId = requestedLocationId;
+    if (resolvedLocationId && !availableLocationIds.includes(resolvedLocationId)) {
+      return NextResponse.json(
+        { success: false, error: 'Localização indisponível.' },
+        { status: 400 },
+      );
+    }
+    if (!resolvedLocationId && availableLocationIds.length === 1) {
+      resolvedLocationId = availableLocationIds[0];
+    } else if (!resolvedLocationId && availableLocationIds.length > 1) {
+      return NextResponse.json(
+        { success: false, error: 'Escolhe a localização onde pretendes entrar na lista de espera.' },
+        { status: 400 },
+      );
+    }
+
     const plan = await SubscriptionService.getAccessPlanForBarbershop(
       shop.barbershop_id,
     );
@@ -187,6 +222,54 @@ async function POST__unobserved(
         { status: 400 },
       );
 
+    let locationSettings: {
+      restrict_services: boolean;
+      restrict_professionals: boolean;
+    } | null = null;
+    let assignedServiceIds: string[] = [];
+    let assignedProfessionalIds: string[] = [];
+    if (resolvedLocationId) {
+      const [settingsResult, serviceAssignmentsResult, professionalAssignmentsResult] =
+        await Promise.all([
+          admin
+            .from('location_booking_settings')
+            .select('restrict_services,restrict_professionals')
+            .eq('barbershop_id', shop.barbershop_id)
+            .eq('location_id', resolvedLocationId)
+            .maybeSingle(),
+          admin
+            .from('location_booking_services')
+            .select('service_id')
+            .eq('barbershop_id', shop.barbershop_id)
+            .eq('location_id', resolvedLocationId),
+          admin
+            .from('location_booking_professionals')
+            .select('professional_id')
+            .eq('barbershop_id', shop.barbershop_id)
+            .eq('location_id', resolvedLocationId),
+        ]);
+      if (
+        settingsResult.error ||
+        serviceAssignmentsResult.error ||
+        professionalAssignmentsResult.error
+      ) {
+        throw new Error('WAITLIST_LOCATION_AVAILABILITY_LOOKUP_FAILED');
+      }
+      locationSettings = settingsResult.data;
+      assignedServiceIds = (serviceAssignmentsResult.data ?? []).map((item) => item.service_id);
+      assignedProfessionalIds = (professionalAssignmentsResult.data ?? []).map((item) => item.professional_id);
+    }
+
+    if (
+      locationSettings?.restrict_services &&
+      !assignedServiceIds.includes(serviceId)
+    ) {
+      return NextResponse.json(
+        { success: false, error: 'Este serviço não está disponível nesta localização.' },
+        { status: 400 },
+      );
+    }
+
     if (professionalId) {
       const { data: professional, error: professionalError } = await admin
         .from('professionals')
@@ -200,6 +283,23 @@ async function POST__unobserved(
           { success: false, error: 'Profissional indisponível.' },
           { status: 400 },
         );
+      if (
+        locationSettings?.restrict_professionals &&
+        !assignedProfessionalIds.includes(professionalId)
+      ) {
+        return NextResponse.json(
+          { success: false, error: 'Este profissional não está disponível nesta localização.' },
+          { status: 400 },
+        );
+      }
+    } else if (
+      locationSettings?.restrict_professionals &&
+      assignedProfessionalIds.length === 0
+    ) {
+      return NextResponse.json(
+        { success: false, error: 'Não existem profissionais disponíveis nesta localização.' },
+        { status: 400 },
+      );
     }
 
     let duplicateQuery = admin
@@ -210,6 +310,9 @@ async function POST__unobserved(
       .eq('customer_email', email)
       .eq('preferred_date', date)
       .in('status', ['waiting', 'offered']);
+    duplicateQuery = resolvedLocationId
+      ? duplicateQuery.eq('location_id', resolvedLocationId)
+      : duplicateQuery.is('location_id', null);
     duplicateQuery = professionalId
       ? duplicateQuery.eq('professional_id', professionalId)
       : duplicateQuery.is('professional_id', null);
@@ -232,6 +335,7 @@ async function POST__unobserved(
         shop_id: shopId,
         service_id: serviceId,
         professional_id: professionalId,
+        location_id: resolvedLocationId,
         customer_name: name,
         customer_email: email,
         customer_phone: phone,
