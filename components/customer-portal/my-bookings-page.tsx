@@ -138,7 +138,7 @@ function CustomerBookingArticle({
   className,
   children,
 }: CustomerBookingArticleProps) {
-  const enterRef = useAnimeEnter<HTMLArticleElement>();
+  const enterRef = useAnimeEnter<HTMLElement>();
 
   return (
     <article ref={enterRef} className={className}>
