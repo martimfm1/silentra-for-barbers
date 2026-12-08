@@ -2399,6 +2399,17 @@ export default function POSPage() {
                                 : transaction.status}
                         </span>
                       </div>
+                      {(transaction.pos_transaction_refunds?.length ?? 0) > 0 ? (
+                        <p className="mt-2 text-xs text-muted-foreground">
+                          {locale === 'pt' ? 'Devolvido' : 'Refunded'}: {money(
+                            (transaction.pos_transaction_refunds ?? []).reduce(
+                              (sum, refund) => sum + Number(refund.refund_total),
+                              0,
+                            ),
+                            locale,
+                          )} · {(transaction.pos_transaction_refunds ?? []).length} {locale === 'pt' ? 'devoluções' : 'returns'}
+                        </p>
+                      ) : null}
                       <p className="mt-3 break-words text-sm text-muted-foreground">
                         {(transaction.pos_transaction_items ?? [])
                           .map(
@@ -2527,6 +2538,17 @@ export default function POSPage() {
                                   ? t('posPage.transactionStatus.voided')
                                   : transaction.status}
                           </span>
+                          {(transaction.pos_transaction_refunds?.length ?? 0) > 0 ? (
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {locale === 'pt' ? 'Devolvido' : 'Refunded'}: {money(
+                                (transaction.pos_transaction_refunds ?? []).reduce(
+                                  (sum, refund) => sum + Number(refund.refund_total),
+                                  0,
+                                ),
+                                locale,
+                              )}
+                            </p>
+                          ) : null}
                         </td>
                         <td className="px-3 py-4">
                           {transaction.status === 'completed' ? (
