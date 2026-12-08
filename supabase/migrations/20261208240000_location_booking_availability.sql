@@ -274,6 +274,7 @@ declare
   v_location public.locations;
   v_settings public.location_booking_settings;
   v_appointment public.appointments;
+  v_has_settings boolean := false;
 begin
   if p_location_id is not null then
     select * into v_location
@@ -292,8 +293,9 @@ begin
     where barbershop_id = p_barbershop_id
       and location_id = p_location_id
     for share;
+    v_has_settings := found;
 
-    if found and v_settings.restrict_services and not exists (
+    if v_has_settings and v_settings.restrict_services and not exists (
       select 1
       from public.location_booking_services assignment
       where assignment.barbershop_id = p_barbershop_id
@@ -303,7 +305,7 @@ begin
       raise exception using errcode = '22023', message = 'BOOKING_SERVICE_NOT_AVAILABLE_AT_LOCATION';
     end if;
 
-    if found and v_settings.restrict_professionals then
+    if v_has_settings and v_settings.restrict_professionals then
       if p_professional_id is not null then
         if not exists (
           select 1
