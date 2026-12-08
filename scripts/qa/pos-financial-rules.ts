@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {
   calculateExpectedCash,
+  calculatePaymentSplit,
   calculatePosTotals,
   calculateRefund,
   fromCents,
@@ -90,4 +91,65 @@ assert.throws(() => calculateRefund(50, 30, 20.01), /remaining refundable/);
 assert.throws(() => calculateRefund(50, 50, 0), /greater than zero/);
 assert.throws(() => calculateRefund(50, 51, 1), /cannot exceed/);
 
-console.log('POS financial rules QA passed: line rounding, discount caps, cash close and refund limits.');
+const splitTender = calculatePaymentSplit(37.5, [
+  { method: 'cash', amount: 10 },
+  { method: 'card', amount: 27.5 },
+]);
+assert.deepEqual(splitTender, {
+  allocations: [
+    { method: 'cash', amount: 10, amountCents: 1_000 },
+    { method: 'card', amount: 27.5, amountCents: 2_750 },
+  ],
+  paymentMethod: 'split',
+  totalCents: 3_750,
+  cashAmountCents: 1_000,
+});
+assert.throws(
+  () =>
+    calculatePaymentSplit(37.5, [
+      { method: 'cash', amount: 10 },
+      { method: 'card', amount: 27.49 },
+    ]),
+  /do not cover/,
+);
+assert.throws(
+  () =>
+    calculatePaymentSplit(37.5, [
+      { method: 'cash', amount: 10 },
+      { method: 'card', amount: 27.51 },
+    ]),
+  /exceed/,
+);
+assert.throws(
+  () =>
+    calculatePaymentSplit(10, [
+      { method: 'cash', amount: 5 },
+      { method: 'cash', amount: 5 },
+    ]),
+  /only be used once/,
+);
+assert.throws(
+  () =>
+    calculatePaymentSplit(10, [
+      { method: 'cash', amount: 0 },
+      { method: 'card', amount: 10 },
+    ]),
+  /greater than zero/,
+);
+assert.throws(
+  () =>
+    calculatePaymentSplit(10, [
+      { method: 'bitcoin' as never, amount: 5 },
+      { method: 'card', amount: 5 },
+    ]),
+  /method is invalid/,
+);
+assert.throws(
+  () => calculatePaymentSplit(0, [
+    { method: 'cash', amount: 1 },
+    { method: 'card', amount: 0 },
+  ]),
+  /positive sale total/,
+);
+
+console.log('POS financial rules QA passed: line rounding, discount caps, split tender, cash close and refund limits.');
