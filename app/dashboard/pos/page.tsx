@@ -630,10 +630,6 @@ export default function POSPage() {
   }, [billingLoading, allowed]);
 
   useEffect(() => {
-    cashSessionAuditRequestRef.current = null;
-    setExpandedCashSessionId(null);
-    setCashSessionAudit(null);
-    setCashSessionAuditLoadingId(null);
     if (!billingLoading && allowed && catalogReady) {
       void loadCashSession();
     }
@@ -1460,13 +1456,13 @@ export default function POSPage() {
           </div>
           <div className="rounded-lg border border-white/10 bg-white/[0.025] p-3">
             <p className="text-xs text-muted-foreground">
-              {locale === 'pt' ? 'Devoluções' : 'Refunds'}
+              {locale === 'pt' ? 'Devoluções e anulações' : 'Refunds and voids'}
             </p>
             <p className="mt-1 text-lg font-semibold tabular-nums">
               {money(Number(audit.refunds.total), locale)}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {audit.refunds.count} {locale === 'pt' ? 'registos' : 'records'}
+              {audit.refunds.itemRefundCount} {locale === 'pt' ? 'devoluções de artigos' : 'item refunds'} · {audit.refunds.reversalCount} {locale === 'pt' ? 'reversões' : 'reversals'}
             </p>
           </div>
           <div className="rounded-lg border border-white/10 bg-white/[0.025] p-3">
@@ -1833,6 +1829,10 @@ export default function POSPage() {
                   className="h-10 w-full rounded-md border border-white/10 bg-background px-3 text-sm"
                   value={locationId}
                   onChange={(event) => {
+                    cashSessionAuditRequestRef.current = null;
+                    setExpandedCashSessionId(null);
+                    setCashSessionAudit(null);
+                    setCashSessionAuditLoadingId(null);
                     setLocationId(event.target.value);
                     setCashSession(null);
                     setCashMovements([]);
