@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -30,6 +30,9 @@ import { CustomerExperiencePanel } from '@/components/customer-portal/customer-e
 import { CustomerBookingPreferences } from '@/components/customer-portal/booking-preferences';
 import { CustomerCommunicationPreferences } from '@/components/customer-portal/communication-preferences';
 import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
+import { useAnimeEnter } from '@/hooks/use-anime-enter';
+import { useAnimePulse } from '@/hooks/use-anime-pulse';
+import type { LucideIcon } from 'lucide-react';
 import {
   Drawer,
   DrawerContent,
@@ -124,6 +127,76 @@ const statusCardTone = (value: string) =>
       : value === 'cancelled'
         ? 'border-l-4 border-l-rose-400 border-rose-300/30 bg-gradient-to-r from-rose-400/[0.11] via-white/[0.035] to-transparent'
         : 'border-l-4 border-l-sky-400 border-sky-300/25 bg-gradient-to-r from-sky-400/[0.10] via-white/[0.035] to-transparent';
+
+
+type CustomerBookingArticleProps = {
+  className: string;
+  children: ReactNode;
+};
+
+function CustomerBookingArticle({
+  className,
+  children,
+}: CustomerBookingArticleProps) {
+  const enterRef = useAnimeEnter<HTMLArticleElement>();
+
+  return (
+    <article ref={enterRef} className={className}>
+      {children}
+    </article>
+  );
+}
+
+type CustomerBookingTabButtonProps = {
+  active: boolean;
+  count: number;
+  icon: LucideIcon;
+  label: string;
+  tone: 'emerald' | 'sky';
+  onSelect: () => void;
+};
+
+function CustomerBookingTabButton({
+  active,
+  count,
+  icon: Icon,
+  label,
+  tone,
+  onSelect,
+}: CustomerBookingTabButtonProps) {
+  const [interaction, setInteraction] = useState(0);
+  const labelRef = useAnimePulse<HTMLSpanElement>(interaction);
+  const activeClasses =
+    tone === 'emerald'
+      ? 'bg-emerald-200 text-zinc-950 shadow'
+      : 'bg-sky-200 text-zinc-950 shadow';
+  const focusClasses =
+    tone === 'emerald'
+      ? 'focus-visible:ring-emerald-200/40'
+      : 'focus-visible:ring-sky-200/40';
+
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={() => {
+        setInteraction((current) => current + 1);
+        onSelect();
+      }}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-base font-bold transition focus-visible:outline-none focus-visible:ring-4 ${focusClasses} ${active ? activeClasses : 'text-zinc-200 hover:bg-white/10'}`}
+    >
+      <Icon className="size-5" aria-hidden="true" />
+      <span ref={labelRef} className="inline-block">
+        {label}
+      </span>
+      <span
+        className={`rounded-full px-2 py-0.5 text-sm ${active ? 'bg-zinc-950/10' : 'bg-white/10'}`}
+      >
+        {count}
+      </span>
+    </button>
+  );
+}
 
 export function MyBookingsPage({
   initialEmail = '',
@@ -735,26 +808,22 @@ export function MyBookingsPage({
                     <p className="mt-1 text-base text-zinc-300">Escolhe o que queres consultar.</p>
                   </div>
                   <div className="grid grid-cols-2 gap-2 rounded-2xl bg-zinc-950 p-1.5" role="group" aria-label="Filtrar marcações">
-                    <button
-                      type="button"
-                      aria-pressed={bookingTab === 'upcoming'}
-                      onClick={() => setBookingTab('upcoming')}
-                      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-base font-bold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/40 ${bookingTab === 'upcoming' ? 'bg-emerald-200 text-zinc-950 shadow' : 'text-zinc-200 hover:bg-white/10'}`}
-                    >
-                      <CalendarCheck2 className="size-5" aria-hidden="true" />
-                      Próximas
-                      <span className={`rounded-full px-2 py-0.5 text-sm ${bookingTab === 'upcoming' ? 'bg-zinc-950/10' : 'bg-white/10'}`}>{upcoming.length}</span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={bookingTab === 'past'}
-                      onClick={() => setBookingTab('past')}
-                      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-base font-bold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200/40 ${bookingTab === 'past' ? 'bg-sky-200 text-zinc-950 shadow' : 'text-zinc-200 hover:bg-white/10'}`}
-                    >
-                      <History className="size-5" aria-hidden="true" />
-                      Anteriores
-                      <span className={`rounded-full px-2 py-0.5 text-sm ${bookingTab === 'past' ? 'bg-zinc-950/10' : 'bg-white/10'}`}>{past.length}</span>
-                    </button>
+                    <CustomerBookingTabButton
+                      active={bookingTab === 'upcoming'}
+                      count={upcoming.length}
+                      icon={CalendarCheck2}
+                      label="Próximas"
+                      tone="emerald"
+                      onSelect={() => setBookingTab('upcoming')}
+                    />
+                    <CustomerBookingTabButton
+                      active={bookingTab === 'past'}
+                      count={past.length}
+                      icon={History}
+                      label="Anteriores"
+                      tone="sky"
+                      onSelect={() => setBookingTab('past')}
+                    />
                   </div>
                 </div>
 
@@ -784,7 +853,10 @@ export function MyBookingsPage({
                   ) : (
                     <div className="mt-5 grid gap-4">
                       {upcoming.map((item) => (
-                        <article key={item.id} className={`overflow-hidden rounded-2xl border-2 bg-zinc-950/70 p-4 sm:p-5 ${item.status === 'scheduled' ? 'border-emerald-300/40' : item.status === 'pending' ? 'border-amber-300/40' : 'border-white/15'}`}>
+                        <CustomerBookingArticle
+                          key={item.id}
+                          className={`overflow-hidden rounded-2xl border-2 bg-zinc-950/70 p-4 sm:p-5 ${item.status === 'scheduled' ? 'border-emerald-300/40' : item.status === 'pending' ? 'border-amber-300/40' : 'border-white/15'}`}
+                        >
                           <div className="flex flex-wrap items-center justify-between gap-3">
                             <span className="text-sm font-bold uppercase tracking-wide text-zinc-300">{item.barbershopName}</span>
                             <span className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3 py-1 text-sm font-bold ${statusTone(item.status)}`}>
@@ -856,7 +928,7 @@ export function MyBookingsPage({
                               Ver detalhes
                             </button>
                           </div>
-                        </article>
+                        </CustomerBookingArticle>
                       ))}
                     </div>
                   )
@@ -869,7 +941,10 @@ export function MyBookingsPage({
                 ) : (
                   <div className="mt-5 grid gap-3">
                     {past.map((item) => (
-                      <article key={item.id} className="flex flex-col gap-3 rounded-2xl border border-sky-200/20 bg-zinc-950/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+                      <CustomerBookingArticle
+                        key={item.id}
+                        className="flex flex-col gap-3 rounded-2xl border border-sky-200/20 bg-zinc-950/70 p-4 sm:flex-row sm:items-center sm:justify-between"
+                      >
                         <div className="min-w-0">
                           <p className="text-base font-bold text-white">{item.serviceName}</p>
                           <p className="mt-1 text-base text-zinc-300">{item.barbershopName} · {formatShortDate(item.dateHour)}</p>
@@ -894,7 +969,7 @@ export function MyBookingsPage({
                             Detalhes
                           </button>
                         </div>
-                      </article>
+                      </CustomerBookingArticle>
                     ))}
                   </div>
                 )}
