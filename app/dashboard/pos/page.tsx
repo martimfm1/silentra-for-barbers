@@ -283,7 +283,9 @@ export default function POSPage() {
     if (cashHistoryLoadingMore || !cashHistoryHasMore) return;
 
     const requestedLocationId = locationId;
-    const historyOffset = cashSessionHistory.length;
+    const historyOffset =
+      Math.floor(cashSessionHistory.length / CASH_HISTORY_PAGE_SIZE) *
+      CASH_HISTORY_PAGE_SIZE;
     setCashHistoryLoadingMore(true);
     try {
       const headers = await authHeaders(t);
@@ -1004,7 +1006,7 @@ export default function POSPage() {
                     setCashSessionHistory([]);
                     setCashHistoryHasMore(false);
                   }}
-                  disabled={cashActionLoading || submitting}
+                  disabled={cashActionLoading || cashHistoryLoadingMore || submitting}
                 >
                   {locations.map((location) => (
                     <option key={location.id} value={location.id}>
@@ -1267,7 +1269,11 @@ export default function POSPage() {
             </div>
           </CardHeader>
           <CardContent>
-            {cashSessionHistory.length === 0 ? (
+            {cashSessionLoading ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">
+                {locale === 'pt' ? 'A carregar histórico de caixa…' : 'Loading cash session history…'}
+              </p>
+            ) : cashSessionHistory.length === 0 ? (
               <div
                 role="status"
                 className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center text-sm text-muted-foreground"
