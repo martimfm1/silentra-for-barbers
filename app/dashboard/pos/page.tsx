@@ -773,7 +773,7 @@ export default function POSPage() {
     let message: string | null = null;
     if (partialRefundPreview.error) {
       message = partialRefundPreview.error;
-    } else if (partialRefundPreview.refundTotalCents === 0) {
+    } else if (!partialRefundPreview.lines.some((line) => line.returnQuantity > 0)) {
       message = locale === 'pt'
         ? 'Seleciona pelo menos uma quantidade para devolver.'
         : 'Select at least one quantity to return.';
