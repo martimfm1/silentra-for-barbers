@@ -99,7 +99,7 @@ assert.match(route, /Cache-Control/);
 assert.doesNotMatch(route, /\.from\('pos_cash_sessions'\)\s*\.insert/);
 assert.doesNotMatch(route, /\.from\('pos_cash_movements'\)\s*\.insert/);
 
-assert.match(saleRoute, /create_pos_transaction_with_cash_session_atomic/);
+assert.match(saleRoute, /create_pos_transaction_with_cash_session(?:_and_payments)?_atomic/);
 assert.match(saleRoute, /cashSessionId/);
 assert.match(saleRoute, /idempotencyKey/);
 const reversalRoute = readFileSync(
