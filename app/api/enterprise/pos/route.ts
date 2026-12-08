@@ -375,7 +375,7 @@ async function POST__unobserved(request: Request) {
           { status: 409 },
         );
       }
-      if (/split payment|payment allocation|payment details/i.test(message)) {
+      if (/split (payment|tender)|payment allocation|payment details/i.test(message)) {
         return NextResponse.json(
           { error: message, code: 'INVALID_PAYMENT_ALLOCATION' },
           { status: 400 },
