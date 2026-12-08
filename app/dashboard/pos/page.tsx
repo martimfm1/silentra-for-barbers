@@ -675,6 +675,172 @@ export default function POSPage() {
     }
   }, [locale, splitPayments, total]);
 
+  const partialRefundPreview = useMemo(() => {
+    if (!partialRefundTransaction) {
+      return { lines: [], refundTotalCents: 0, error: null as string | null };
+    }
+    const refundHistory = partialRefundTransaction.pos_transaction_refunds ?? [];
+    const saleItems = partialRefundTransaction.pos_transaction_items ?? [];
+    try {
+      const preview = calculateItemRefundPreview(
+        Number(partialRefundTransaction.subtotal),
+        Number(partialRefundTransaction.discount),
+        saleItems.map((item) => {
+          const priorReturns = refundHistory.flatMap(
+            (refund) => refund.pos_transaction_refund_items ?? [],
+          ).filter((returned) => returned.transaction_item_id === item.id);
+          return {
+            id: item.id,
+            quantity: Number(item.quantity),
+            total: Number(item.total),
+            returnedQuantity: priorReturns.reduce(
+              (sum, returned) => sum + Number(returned.quantity),
+              0,
+            ),
+            returnedAmount: priorReturns.reduce(
+              (sum, returned) => sum + Number(returned.amount),
+              0,
+            ),
+            returnQuantity: Number(partialRefundQuantities[item.id] ?? '0') || 0,
+          };
+        }),
+      );
+      return { ...preview, error: null as string | null };
+    } catch (error) {
+      return {
+        lines: [],
+        refundTotalCents: 0,
+        error:
+          error instanceof Error
+            ? error.message
+            : locale === 'pt'
+              ? 'Não foi possível calcular a devolução.'
+              : 'Unable to calculate the return.',
+      };
+    }
+  }, [locale, partialRefundQuantities, partialRefundTransaction]);
+
+  const partialRefundPaymentState = useMemo(() => {
+    const transaction = partialRefundTransaction;
+    if (!transaction) {
+      return { valid: false, allocatedCents: 0, message: null as string | null };
+    }
+    const originalPayments =
+      transaction.payments ??
+      transaction.pos_transaction_payments ??
+      (transaction.payment_method === 'split'
+        ? []
+        : [{
+            id: transaction.id,
+            payment_method: transaction.payment_method as SplitPaymentMethod,
+            amount: Number(transaction.total),
+          }]);
+    const previousRefundPayments = (
+      transaction.pos_transaction_refunds ?? []
+    ).flatMap((refund) => refund.pos_transaction_refund_payments ?? []);
+    const availableByMethod = new Map<SplitPaymentMethod, number>();
+    for (const payment of originalPayments) {
+      const alreadyRefunded = previousRefundPayments
+        .filter((refund) => refund.payment_method === payment.payment_method)
+        .reduce((sum, refund) => sum + Math.round(Number(refund.amount) * 100), 0);
+      availableByMethod.set(
+        payment.payment_method,
+        Math.max(0, Math.round(Number(payment.amount) * 100) - alreadyRefunded),
+      );
+    }
+
+    let allocatedCents = 0;
+    let invalidAmount = false;
+    let exceedsOriginalMethod = false;
+    for (const line of partialRefundPayments) {
+      const amount = Number(line.amount);
+      const amountCents = Number.isFinite(amount)
+        ? Math.round((amount + Number.EPSILON) * 100)
+        : 0;
+      if (
+        line.amount.trim() !== '' &&
+        (!Number.isFinite(amount) ||
+          amount <= 0 ||
+          Math.abs(amount * 100 - amountCents) > 0.000001)
+      ) {
+        invalidAmount = true;
+      }
+      if (amountCents > line.availableCents) exceedsOriginalMethod = true;
+      allocatedCents += amountCents;
+    }
+
+    const difference = partialRefundPreview.refundTotalCents - allocatedCents;
+    let message: string | null = null;
+    if (partialRefundPreview.error) {
+      message = partialRefundPreview.error;
+    } else if (partialRefundPreview.refundTotalCents === 0) {
+      message = locale === 'pt'
+        ? 'Seleciona pelo menos uma quantidade para devolver.'
+        : 'Select at least one quantity to return.';
+    } else if (invalidAmount) {
+      message = locale === 'pt'
+        ? 'Os valores de reembolso devem ser positivos e ter duas casas decimais.'
+        : 'Refund values must be positive and have two decimal places.';
+    } else if (exceedsOriginalMethod) {
+      message = locale === 'pt'
+        ? 'O reembolso excede o valor originalmente pago por um dos métodos.'
+        : 'The refund exceeds the original amount paid by one method.';
+    } else if (difference > 0) {
+      message = locale === 'pt'
+        ? `Falta distribuir ${money(difference / 100, locale)} do reembolso.`
+        : `${money(difference / 100, locale)} of the refund remains unallocated.`;
+    } else if (difference < 0) {
+      message = locale === 'pt'
+        ? `A distribuição excede o reembolso em ${money(Math.abs(difference) / 100, locale)}.`
+        : `The allocation exceeds the refund by ${money(Math.abs(difference) / 100, locale)}.`;
+    }
+
+    return {
+      valid: !message && allocatedCents === partialRefundPreview.refundTotalCents,
+      allocatedCents,
+      message,
+    };
+  }, [locale, partialRefundPayments, partialRefundPreview, partialRefundTransaction]);
+
+  function openPartialRefund(transaction: Transaction) {
+    if (!cashSession || cashSession.location_id !== transaction.location_id) {
+      toast.error(
+        locale === 'pt'
+          ? 'Abre uma sessão de caixa na localização desta venda.'
+          : 'Open a cash session for this sale location.',
+      );
+      return;
+    }
+    const originalPayments =
+      transaction.payments ??
+      transaction.pos_transaction_payments ??
+      (transaction.payment_method === 'split'
+        ? []
+        : [{
+            id: transaction.id,
+            payment_method: transaction.payment_method as SplitPaymentMethod,
+            amount: Number(transaction.total),
+          }]);
+    const alreadyRefunded = (transaction.pos_transaction_refunds ?? [])
+      .flatMap((refund) => refund.pos_transaction_refund_payments ?? []);
+    const methods = originalPayments
+      .map((payment) => {
+        const used = alreadyRefunded
+          .filter((refund) => refund.payment_method === payment.payment_method)
+          .reduce((sum, refund) => sum + Math.round(Number(refund.amount) * 100), 0);
+        return {
+          method: payment.payment_method,
+          amount: '',
+          availableCents: Math.max(0, Math.round(Number(payment.amount) * 100) - used),
+        };
+      })
+      .filter((payment) => payment.availableCents > 0);
+    setPartialRefundTransaction(transaction);
+    setPartialRefundQuantities({});
+    setPartialRefundPayments(methods);
+    setPartialRefundReason('');
+  }
+
   function addSplitPayment() {
     const methods: SplitPaymentMethod[] = ['cash', 'card', 'transfer', 'other'];
     const used = new Set(splitPayments.map((line) => line.method));
