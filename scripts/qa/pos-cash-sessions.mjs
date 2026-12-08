@@ -145,4 +145,32 @@ assert.match(page, /\{activeView === 'history' \? \(/);
 assert.match(page, /setActiveView\('cash'\)/);
 assert.match(page, /role="status"[\s\S]*?aria-live="polite"/);
 
+
+ // Closed cash-session history is private, ordered and scoped to the selected
+ // location. Pagination is bounded and returns one look-ahead row.
+assert.match(route, /const CASH_HISTORY_PAGE_SIZE = 20/);
+assert.match(route, /historyOffsetRaw/);
+assert.match(route, /historyOffset > 10_000/);
+assert.match(route, /\.eq\('status', 'closed'\)/);
+assert.match(route, /historyQuery\.eq\('location_id', locationId\)/);
+assert.match(route, /historyQuery\.is\('location_id', null\)/);
+assert.match(route, /\.order\('closed_at', \{ ascending: false \}\)/);
+assert.match(route, /\.order\('id', \{ ascending: false \}\)/);
+assert.match(route, /\.range\(historyOffset, historyOffset \+ CASH_HISTORY_PAGE_SIZE\)/);
+assert.match(route, /historyHasMore/);
+assert.match(route, /history: visibleHistory/);
+
+assert.match(page, /type CashSessionHistoryEntry/);
+assert.match(page, /setCashSessionHistory\(json\.history \?\? \[\]\)/);
+assert.match(page, /loadMoreCashSessionHistory/);
+assert.match(page, /historyOffset: String\(historyOffset\)/);
+assert.match(page, /setCashHistoryHasMore\(Boolean\(json\.historyHasMore\)\)/);
+assert.match(page, /Sessões anteriores|Previous sessions/);
+assert.match(page, /Numerário esperado|Expected cash/);
+assert.match(page, /Numerário contado|Counted cash/);
+assert.match(page, /Carregar mais sessões|Load more sessions/);
+assert.match(page, /Ainda não existem sessões de caixa fechadas|There are no closed cash sessions/);
+assert.match(page, /locationIdRef\.current !== requestedLocationId/);
+assert.match(page, /md:hidden[\s\S]*?md:block/);
+
 console.log('POS cash sessions QA passed: atomic session lifecycle, append-only ledger and checkout linkage.');
