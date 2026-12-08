@@ -32,6 +32,26 @@ export type PosRefundResult = {
   remainingCents: number;
 };
 
+export type PosPaymentMethod = 'cash' | 'card' | 'transfer' | 'other';
+
+export type PosPaymentAllocationInput = {
+  method: PosPaymentMethod;
+  amount: number;
+};
+
+export type PosPaymentAllocation = {
+  method: PosPaymentMethod;
+  amount: number;
+  amountCents: number;
+};
+
+export type PosPaymentSplit = {
+  allocations: PosPaymentAllocation[];
+  paymentMethod: PosPaymentMethod | 'split';
+  totalCents: number;
+  cashAmountCents: number;
+};
+
 function assertSafeCents(value: number, label: string): number {
   if (!Number.isSafeInteger(value)) {
     throw new RangeError(`${label} exceeds the supported monetary range`);
@@ -107,6 +127,84 @@ export function calculatePosTotals(
     subtotalCents,
     discountCents,
     totalCents,
+  };
+}
+
+/**
+ * Validates a split tender in integer cents. A split must contain two to four
+ * distinct payment methods and exactly settle the sale total.
+ */
+export function calculatePaymentSplit(
+  totalAmount: number,
+  allocations: readonly PosPaymentAllocationInput[],
+): PosPaymentSplit {
+  const totalCents = nonNegativeCents(totalAmount, 'Sale total');
+  if (totalCents <= 0) {
+    throw new RangeError('Split tender requires a positive sale total');
+  }
+
+  if (allocations.length < 2 || allocations.length > 4) {
+    throw new RangeError('Split tender must contain between two and four payments');
+  }
+
+  const allowedMethods = new Set<PosPaymentMethod>([
+    'cash',
+    'card',
+    'transfer',
+    'other',
+  ]);
+  const seenMethods = new Set<PosPaymentMethod>();
+  let allocatedCents = 0;
+  let cashAmountCents = 0;
+
+  const normalized = allocations.map((allocation) => {
+    if (!allowedMethods.has(allocation.method)) {
+      throw new TypeError('Payment method is invalid');
+    }
+    if (seenMethods.has(allocation.method)) {
+      throw new RangeError('Each split payment method can only be used once');
+    }
+    seenMethods.add(allocation.method);
+
+    const amountCents = nonNegativeCents(
+      allocation.amount,
+      'Payment amount',
+    );
+    if (amountCents <= 0) {
+      throw new RangeError('Each split payment must be greater than zero');
+    }
+
+    allocatedCents = assertSafeCents(
+      allocatedCents + amountCents,
+      'Allocated payment total',
+    );
+    if (allocation.method === 'cash') {
+      cashAmountCents = assertSafeCents(
+        cashAmountCents + amountCents,
+        'Cash payment total',
+      );
+    }
+
+    return {
+      method: allocation.method,
+      amount: fromCents(amountCents),
+      amountCents,
+    };
+  });
+
+  if (allocatedCents !== totalCents) {
+    throw new RangeError(
+      allocatedCents < totalCents
+        ? 'Split payments do not cover the sale total'
+        : 'Split payments exceed the sale total',
+    );
+  }
+
+  return {
+    allocations: normalized,
+    paymentMethod: 'split',
+    totalCents,
+    cashAmountCents,
   };
 }
 
