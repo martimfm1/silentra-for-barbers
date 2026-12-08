@@ -69,6 +69,12 @@ assert.match(financialTests, /secondItemReturn/);
 assert.match(financialTests, /remaining sold quantity/);
 
 assert.match(page, /Devolver artigos|Return items/);
+assert.match(page, /function renderTransactionRefundAudit/);
+assert.match(page, /Ver auditoria das devoluções|View refund audit/);
+assert.match(page, /Artigos devolvidos|Returned items/);
+assert.match(page, /Devolução por método|Refund by method/);
+assert.match(page, /zero-value return/);
+
 assert.match(page, /calculateItemRefundPreview/);
 assert.match(page, /partialRefundPaymentState\.valid/);
 assert.match(page, /submitPartialRefund/);
