@@ -47,6 +47,9 @@ async function GET__unobserved(request: Request) {
     );
     const url = new URL(request.url);
     const locationId = optionalUuid(url.searchParams.get('locationId'));
+    const historySessionId = optionalUuid(
+      url.searchParams.get('historySessionId'),
+    );
     const historyOffsetRaw = url.searchParams.get('historyOffset') ?? '0';
     const historyOffset = /^\d{1,5}$/.test(historyOffsetRaw)
       ? Number(historyOffsetRaw)
@@ -61,6 +64,45 @@ async function GET__unobserved(request: Request) {
     ) {
       return json({ error: 'Cash history offset is invalid' }, 400);
     }
+    if (historySessionId === undefined) {
+      return json({ error: 'Cash session identifier is invalid' }, 400);
+    }
+
+    if (historySessionId) {
+      const { data: selectedSession, error: selectedSessionError } = await admin
+        .from('pos_cash_sessions')
+        .select('id,location_id,status')
+        .eq('barbershop_id', barbershopId)
+        .eq('id', historySessionId)
+        .maybeSingle();
+
+      if (selectedSessionError) throw selectedSessionError;
+      if (!selectedSession) {
+        return json({ error: 'Cash session was not found' }, 404);
+      }
+      if (
+        !canAccessHistoricalLocation(scope, selectedSession.location_id) ||
+        (locationId !== null && selectedSession.location_id !== locationId)
+      ) {
+        return json({ error: 'You do not have access to this cash session' }, 403);
+      }
+      if (selectedSession.status !== 'closed') {
+        return json({ error: 'Only closed cash sessions can be reconciled' }, 409);
+      }
+
+      const { data: audit, error: auditError } = await admin.rpc(
+        'get_pos_cash_session_reconciliation',
+        {
+          p_barbershop_id: barbershopId,
+          p_cash_session_id: historySessionId,
+        },
+      );
+      if (auditError) throw auditError;
+      if (!audit) throw new Error('Cash session reconciliation is unavailable');
+
+      return json({ audit });
+    }
+
     if (!canAccessHistoricalLocation(scope, locationId)) {
       return json({ error: 'You do not have access to this location' }, 403);
     }
