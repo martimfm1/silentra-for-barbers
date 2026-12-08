@@ -79,10 +79,10 @@ alter table public.pos_transaction_refunds enable row level security;
 alter table public.pos_transaction_refund_items enable row level security;
 alter table public.pos_transaction_refund_payments enable row level security;
 revoke all on table public.pos_transaction_refunds, public.pos_transaction_refund_items,
-  public.pos_transaction_refund_payments from public, anon, authenticated;
-grant select, insert on table public.pos_transaction_refunds to service_role;
-grant select, insert on table public.pos_transaction_refund_items to service_role;
-grant select, insert on table public.pos_transaction_refund_payments to service_role;
+  public.pos_transaction_refund_payments from public, anon, authenticated, service_role;
+grant select on table public.pos_transaction_refunds to service_role;
+grant select on table public.pos_transaction_refund_items to service_role;
+grant select on table public.pos_transaction_refund_payments to service_role;
 
 create or replace function public.prevent_pos_transaction_refund_mutation()
 returns trigger language plpgsql security definer set search_path = public
