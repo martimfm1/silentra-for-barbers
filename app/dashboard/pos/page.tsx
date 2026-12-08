@@ -15,6 +15,7 @@ import {
   RefreshCcw,
   Search,
   ShoppingCart,
+  Wallet,
   Trash2,
   Undo2,
   RotateCcw,
@@ -124,6 +125,7 @@ export default function POSPage() {
   const [clients, setClients] = useState<Client[]>([]);
   const [locations, setLocations] = useState<Location[]>([]);
   const [locationId, setLocationId] = useState('');
+  const [activeView, setActiveView] = useState<'sale' | 'cash' | 'history'>('sale');
   const [catalogReady, setCatalogReady] = useState(false);
   const [cashSession, setCashSession] = useState<CashSession | null>(null);
   const [cashMovements, setCashMovements] = useState<CashMovement[]>([]);
@@ -840,6 +842,75 @@ export default function POSPage() {
           </div>
         </header>
 
+        <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.025] p-2 sm:flex-row sm:items-center sm:justify-between">
+          <div
+            role="group"
+            aria-label={locale === 'pt' ? 'Áreas do ponto de venda' : 'Point of sale sections'}
+            className="grid grid-cols-3 gap-1"
+          >
+            <button
+              type="button"
+              aria-pressed={activeView === 'sale'}
+              onClick={() => setActiveView('sale')}
+              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+                activeView === 'sale'
+                  ? 'border-primary/30 bg-primary/10 text-foreground shadow-sm'
+                  : 'border-transparent text-muted-foreground hover:bg-white/[0.05] hover:text-foreground'
+              }`}
+            >
+              <ShoppingCart className="h-4 w-4" />
+              <span>{locale === 'pt' ? 'Venda' : 'Sale'}</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={activeView === 'cash'}
+              onClick={() => setActiveView('cash')}
+              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+                activeView === 'cash'
+                  ? 'border-primary/30 bg-primary/10 text-foreground shadow-sm'
+                  : 'border-transparent text-muted-foreground hover:bg-white/[0.05] hover:text-foreground'
+              }`}
+            >
+              <Wallet className="h-4 w-4" />
+              <span>{locale === 'pt' ? 'Caixa' : 'Cash'}</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={activeView === 'history'}
+              onClick={() => setActiveView('history')}
+              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+                activeView === 'history'
+                  ? 'border-primary/30 bg-primary/10 text-foreground shadow-sm'
+                  : 'border-transparent text-muted-foreground hover:bg-white/[0.05] hover:text-foreground'
+              }`}
+            >
+              <Receipt className="h-4 w-4" />
+              <span>{locale === 'pt' ? 'Histórico' : 'History'}</span>
+            </button>
+          </div>
+          <div
+            role="status"
+            aria-live="polite"
+            className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm sm:justify-start ${
+              cashSession
+                ? 'bg-emerald-500/10 text-emerald-300'
+                : 'bg-amber-500/10 text-amber-300'
+            }`}
+          >
+            <span className={`h-2 w-2 rounded-full ${
+              cashSession ? 'bg-emerald-400' : 'bg-amber-400'
+            }`} />
+            {cashSessionLoading
+              ? (locale === 'pt' ? 'A verificar caixa…' : 'Checking register…')
+              : cashSession
+                ? (locale === 'pt'
+                    ? `Caixa aberto · ${money(Number(cashSession.expected_cash ?? cashSession.opening_float), locale)}`
+                    : `Register open · ${money(Number(cashSession.expected_cash ?? cashSession.opening_float), locale)}`)
+                : (locale === 'pt' ? 'Caixa fechado · abre uma sessão para vender' : 'Register closed · open a session to sell')}
+          </div>
+        </div>
+
+        {activeView === 'cash' ? (
         <Card>
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
@@ -1111,8 +1182,35 @@ export default function POSPage() {
             )}
           </CardContent>
         </Card>
+        ) : null}
 
-        <div className="grid gap-6 xl:grid-cols-[1fr_390px]">
+        {activeView === 'sale' ? (
+          <>
+            {!cashSession && !cashSessionLoading ? (
+              <Card className="border-amber-500/20 bg-amber-500/[0.035] shadow-none">
+                <CardContent className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-start gap-3">
+                    <span className="mt-0.5 rounded-xl bg-amber-500/10 p-2 text-amber-300">
+                      <Wallet className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-medium">
+                        {locale === 'pt' ? 'Abre o caixa para começar a vender' : 'Open the register before selling'}
+                      </p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {locale === 'pt'
+                          ? 'É necessário iniciar uma sessão de caixa nesta localização antes de concluir uma venda.'
+                          : 'A cash session must be opened for this location before a sale can be completed.'}
+                      </p>
+                    </div>
+                  </div>
+                  <Button type="button" onClick={() => setActiveView('cash')}>
+                    {locale === 'pt' ? 'Abrir caixa' : 'Open register'}
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : null}
+            <div className="grid gap-6 xl:grid-cols-[1fr_390px]">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -1398,8 +1496,11 @@ export default function POSPage() {
               </div>
             </CardContent>
           </Card>
-        </div>
+            </div>
+          </>
+        ) : null}
 
+        {activeView === 'history' ? (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -1615,12 +1716,15 @@ export default function POSPage() {
             )}
           </CardContent>
         </Card>
+        ) : null}
 
+        {activeView === 'sale' ? (
         <Card>
           <CardContent className="flex items-center gap-3 py-4 text-sm text-muted-foreground">
             {t('posPage.serverValidationNote')}
           </CardContent>
         </Card>
+        ) : null}
       </div>
     </div>
   );
