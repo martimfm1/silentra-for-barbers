@@ -183,6 +183,9 @@ jobs:
       - name: Enterprise inventory stock transfer contracts
         run: pnpm qa:pos-inventory-transfers
 
+      - name: Enterprise location booking availability contracts
+        run: pnpm qa:enterprise-location-booking
+
       - name: Button accessible-name audit
         run: pnpm qa:buttons
 
