@@ -73,6 +73,17 @@ async function GET__unobserved(
     const date = searchParams.get('date');
     const serviceId = searchParams.get('serviceId');
     const requestedProfessionalId = searchParams.get('professionalId');
+    const requestedLocationId = searchParams.get('locationId');
+    if (
+      requestedLocationId !== null &&
+      requestedLocationId !== '' &&
+      !UUID_PATTERN.test(requestedLocationId)
+    ) {
+      return NextResponse.json(
+        { error: 'Localização inválida.' },
+        { status: 400 },
+      );
+    }
     if (!UUID_PATTERN.test(shopId) || !date || !isValidDate(date))
       return NextResponse.json(
         { error: 'Indica uma data válida.' },
@@ -113,6 +124,90 @@ async function GET__unobserved(
         { error: 'Configuração da barbearia indisponível.' },
         { status: 503 },
       );
+
+    const { data: activeLocations, error: locationsError } = await admin
+      .from('locations')
+      .select('id,name,slug,address,phone,opening_time,closing_time')
+      .eq('parent_barbershop_id', barbershopId)
+      .eq('active', true)
+      .order('name')
+      .limit(100);
+    if (locationsError) {
+      console.error('[BOOKING_LOCATIONS_ERROR]', locationsError.code ?? 'UNKNOWN');
+      return NextResponse.json(
+        { error: 'Não foi possível carregar as localizações.' },
+        { status: 503 },
+      );
+    }
+
+    const locations = activeLocations ?? [];
+    const effectiveLocationId =
+      requestedLocationId ||
+      (locations.length === 1 ? locations[0].id : null);
+    if (
+      effectiveLocationId &&
+      !locations.some((location) => location.id === effectiveLocationId)
+    ) {
+      return NextResponse.json(
+        { error: 'A localização selecionada não está disponível nesta barbearia.' },
+        { status: 404 },
+      );
+    }
+
+    let locationSettings: {
+      restrict_services: boolean;
+      restrict_professionals: boolean;
+    } | null = null;
+    let locationServiceIds: string[] = [];
+    let locationProfessionalIds: string[] = [];
+
+    if (effectiveLocationId) {
+      const [
+        locationSettingsResult,
+        locationServicesResult,
+        locationProfessionalsResult,
+      ] = await Promise.all([
+        admin
+          .from('location_booking_settings')
+          .select('restrict_services,restrict_professionals')
+          .eq('barbershop_id', barbershopId)
+          .eq('location_id', effectiveLocationId)
+          .maybeSingle(),
+        admin
+          .from('location_booking_services')
+          .select('service_id')
+          .eq('barbershop_id', barbershopId)
+          .eq('location_id', effectiveLocationId),
+        admin
+          .from('location_booking_professionals')
+          .select('professional_id')
+          .eq('barbershop_id', barbershopId)
+          .eq('location_id', effectiveLocationId),
+      ]);
+      if (
+        locationSettingsResult.error ||
+        locationServicesResult.error ||
+        locationProfessionalsResult.error
+      ) {
+        console.error('[BOOKING_LOCATION_AVAILABILITY_ERROR]', {
+          settings: locationSettingsResult.error?.code ?? null,
+          services: locationServicesResult.error?.code ?? null,
+          professionals: locationProfessionalsResult.error?.code ?? null,
+        });
+        return NextResponse.json(
+          { error: 'Não foi possível carregar a disponibilidade desta localização.' },
+          { status: 503 },
+        );
+      }
+      locationSettings = locationSettingsResult.data;
+      locationServiceIds = (locationServicesResult.data ?? []).map(
+        (item) => item.service_id,
+      );
+      locationProfessionalIds = (locationProfessionalsResult.data ?? []).map(
+        (item) => item.professional_id,
+      );
+    }
+
     const requestedDayRange = getLisbonDayRange(date);
     const appointmentsStart = requestedDayRange.start;
     const appointmentsEnd = getLisbonDayRange(
@@ -232,6 +327,14 @@ async function GET__unobserved(
         );
       servicesData = legacy.data ?? [];
     }
+
+    if (locationSettings?.restrict_services) {
+      const allowedServiceIds = new Set(locationServiceIds);
+      servicesData = servicesData.filter((service: any) =>
+        allowedServiceIds.has(service.id),
+      );
+    }
+
     if (professionalsResult.error) {
       console.error(
         '[BOOKING_PROFESSIONALS_ERROR]',
@@ -242,7 +345,13 @@ async function GET__unobserved(
         { status: 503 },
       );
     }
-    const professionalsData: any[] = professionalsResult.data ?? [];
+    let professionalsData: any[] = professionalsResult.data ?? [];
+    if (locationSettings?.restrict_professionals) {
+      const allowedProfessionalIds = new Set(locationProfessionalIds);
+      professionalsData = professionalsData.filter((professional: any) =>
+        allowedProfessionalIds.has(professional.id),
+      );
+    }
     const selectedProfessionalBuffer = requestedProfessionalId
       ? professionalsData.find((professional: any) => professional.id === requestedProfessionalId)?.buffer_minutes
       : null;
@@ -634,6 +743,8 @@ async function GET__unobserved(
     return NextResponse.json(
       {
         plan: resolvedPlan,
+        locations,
+        selectedLocationId: effectiveLocationId,
         services,
         professionals,
         availableSlots,
