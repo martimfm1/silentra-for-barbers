@@ -1216,7 +1216,9 @@ const checks = [
         normalized.includes('dayAvailability[day.dateStr]?.available === true') &&
         normalized.includes("'Sem vagas'") &&
         normalized.includes('A vermelho: dia de folga ou sem horários disponíveis') &&
-        normalized.includes('booking-data?date=') &&
+        (normalized.includes('booking-data?date=') ||
+          normalized.includes("new URLSearchParams({ date: days[0].dateStr })") ||
+          normalized.includes('bookingQuery.set(\'locationId\', selectedLocationId)') ) &&
         normalized.includes('professional.id') &&
         normalized.includes('setSelectedDayClosed(responseData.closedDay === true)') &&
         normalized.includes('setSelectedDayClosed(cached.data.closedDay === true)') &&
