@@ -36,7 +36,7 @@ assert.match(migration, /'cash_refund',[\s\S]*?v_cash_refund_amount/i);
 assert.match(route, /calculatePaymentSplit/);
 assert.match(route, /calculatePosTotals/);
 assert.match(route, /'paymentAllocations'/);
-assert.match(route, /METHODS = \\['cash', 'card', 'transfer', 'other', 'split'\\]/);
+assert.match(route, /METHODS = \['cash', 'card', 'transfer', 'other', 'split'\]/);
 assert.match(route, /paymentMethod === 'split'/);
 assert.match(route, /Payment allocations are only accepted for split tender/);
 assert.match(route, /create_pos_transaction_with_cash_session_and_payments_atomic/);
