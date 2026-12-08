@@ -2496,7 +2496,8 @@ export default function POSPage() {
                       {cashSessionHistory.map((session) => {
                         const variance = Number(session.variance);
                         return (
-                          <tr key={session.id}>
+                          <>
+                            <tr key={session.id}>
                             <td className="px-3 py-3">
                               <p className="font-medium">
                                 {new Date(session.closed_at).toLocaleString(
@@ -2551,6 +2552,7 @@ export default function POSPage() {
                               </td>
                             </tr>
                           ) : null}
+                          </>
                         );
                       })}
                     </tbody>
