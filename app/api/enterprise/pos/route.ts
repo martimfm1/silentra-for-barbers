@@ -2,6 +2,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { UUID_PATTERN } from '@/lib/validation';
+import { calculatePaymentSplit, calculatePosTotals } from '@/lib/pos/financial-rules';
 import {
   canAccessHistoricalLocation,
   canAccessLocation,
@@ -13,7 +14,8 @@ import {
 } from '@/services/modules/authorization';
 
 export const runtime = 'nodejs';
-const METHODS = ['cash', 'card', 'transfer', 'other'] as const;
+const METHODS = ['cash', 'card', 'transfer', 'other', 'split'] as const;
+const SPLIT_METHODS = ['cash', 'card', 'transfer', 'other'] as const;
 
 type ItemInput = {
   productId?: unknown;
@@ -72,7 +74,7 @@ async function GET__unobserved(request: Request) {
 
     let transactionsQuery = admin
       .from('pos_transactions')
-      .select('*,pos_transaction_items(*)')
+      .select('*,pos_transaction_items(*),pos_transaction_payments(*)')
       .eq('barbershop_id', barbershopId);
 
     if (requestedLocationId !== null) {
@@ -138,6 +140,7 @@ async function POST__unobserved(request: Request) {
         'appointmentId',
         'cashSessionId',
         'idempotencyKey',
+        'paymentAllocations',
       ],
     });
     if (!bodyResult.ok) return bodyResult.response;
@@ -263,8 +266,77 @@ async function POST__unobserved(request: Request) {
     const requestedDiscount =
       typeof body.discount === 'number' ? Math.max(0, body.discount) : 0;
 
+    let paymentAllocations: Array<{ method: string; amount: number }> | null = null;
+    if (paymentMethod === 'split') {
+      if (!Array.isArray(body.paymentAllocations)) {
+        return NextResponse.json(
+          { error: 'Split payments require allocation details' },
+          { status: 400 },
+        );
+      }
+
+      const submittedAllocations: Array<{ method: (typeof SPLIT_METHODS)[number]; amount: number }> = [];
+      for (const rawAllocation of body.paymentAllocations) {
+        if (
+          typeof rawAllocation !== 'object' ||
+          rawAllocation === null ||
+          Array.isArray(rawAllocation)
+        ) {
+          return NextResponse.json(
+            { error: 'Invalid split payment allocation' },
+            { status: 400 },
+          );
+        }
+        const allocation = rawAllocation as Record<string, unknown>;
+        if (Object.keys(allocation).some((key) => !['method', 'amount'].includes(key))) {
+          return NextResponse.json(
+            { error: 'Split payment allocation contains unsupported fields' },
+            { status: 400 },
+          );
+        }
+        if (
+          typeof allocation.method !== 'string' ||
+          !SPLIT_METHODS.includes(allocation.method as (typeof SPLIT_METHODS)[number]) ||
+          typeof allocation.amount !== 'number' ||
+          !Number.isFinite(allocation.amount)
+        ) {
+          return NextResponse.json(
+            { error: 'Invalid split payment method or amount' },
+            { status: 400 },
+          );
+        }
+        submittedAllocations.push({
+          method: allocation.method as (typeof SPLIT_METHODS)[number],
+          amount: allocation.amount,
+        });
+      }
+
+      try {
+        const saleTotal = calculatePosTotals(normalized, requestedDiscount).total;
+        paymentAllocations = calculatePaymentSplit(
+          saleTotal,
+          submittedAllocations,
+        ).allocations.map(({ method, amount }) => ({ method, amount }));
+      } catch (error) {
+        return NextResponse.json(
+          {
+            error:
+              error instanceof Error
+                ? error.message
+                : 'Invalid split payment allocations',
+          },
+          { status: 400 },
+        );
+      }
+    } else if (body.paymentAllocations !== undefined) {
+      return NextResponse.json(
+        { error: 'Payment allocations are only accepted for split tender' },
+        { status: 400 },
+      );
+    }
+
     const { data: transaction, error } = await admin.rpc(
-      'create_pos_transaction_with_cash_session_atomic',
+      'create_pos_transaction_with_cash_session_and_payments_atomic',
       {
         p_barbershop_id: barbershopId,
         p_location_id: locationId,
@@ -276,6 +348,7 @@ async function POST__unobserved(request: Request) {
         p_items: normalized,
         p_cash_session_id: cashSessionId,
         p_idempotency_key: idempotencyKey,
+        p_payment_allocations: paymentAllocations,
       },
     );
 
@@ -305,15 +378,31 @@ async function POST__unobserved(request: Request) {
       throw error ?? new Error(message);
     }
 
-    const { data: createdItems, error: itemsError } = await admin
-      .from('pos_transaction_items')
-      .select('*')
-      .eq('transaction_id', transaction.id);
+    const [{ data: createdItems, error: itemsError }, { data: paymentRows, error: paymentsError }] =
+      await Promise.all([
+        admin
+          .from('pos_transaction_items')
+          .select('*')
+          .eq('transaction_id', transaction.id),
+        admin
+          .from('pos_transaction_payments')
+          .select('id,payment_method,amount,created_at')
+          .eq('barbershop_id', barbershopId)
+          .eq('transaction_id', transaction.id)
+          .order('payment_method', { ascending: true }),
+      ]);
 
     if (itemsError) throw itemsError;
+    if (paymentsError) throw paymentsError;
 
     return NextResponse.json(
-      { transaction: { ...transaction, items: createdItems ?? [] } },
+      {
+        transaction: {
+          ...transaction,
+          items: createdItems ?? [],
+          payments: paymentRows ?? [],
+        },
+      },
       {
         status: 201,
         headers: {
