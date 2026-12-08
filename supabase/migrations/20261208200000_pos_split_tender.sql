@@ -53,6 +53,7 @@ begin
 end;
 $;
 
+drop trigger if exists pos_transaction_payments_append_only on public.pos_transaction_payments;
 create trigger pos_transaction_payments_append_only
 before update or delete on public.pos_transaction_payments
 for each row execute function public.prevent_pos_transaction_payment_mutation();
