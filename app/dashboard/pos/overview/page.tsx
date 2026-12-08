@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
+import { useAnimeEnter } from '@/hooks/use-anime-enter';
+import { useAnimePulse } from '@/hooks/use-anime-pulse';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { SilentraLoading } from '@/components/ui/silentra-loading';
@@ -68,6 +70,36 @@ async function authHeaders(locale: 'pt' | 'en') {
         : 'Your session has expired. Please sign in again.',
     );
   return { Authorization: `Bearer ${session.access_token}` };
+}
+
+
+function POSOverviewMetricCard({
+  label,
+  value,
+  description,
+}: {
+  label: string;
+  value: string;
+  description: string;
+}) {
+  const enterRef = useAnimeEnter<HTMLDivElement>();
+  const valueRef = useAnimePulse<HTMLSpanElement>(value);
+
+  return (
+    <div ref={enterRef} className="min-w-0">
+      <Card>
+        <CardContent className="p-5">
+          <p className="text-sm text-muted-foreground">{label}</p>
+          <p className="mt-2 text-2xl font-semibold">
+            <span ref={valueRef} className="inline-block">
+              {value}
+            </span>
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">{description}</p>
+        </CardContent>
+      </Card>
+    </div>
+  );
 }
 
 export default function SalesOverviewPage() {
@@ -325,67 +357,31 @@ export default function SalesOverviewPage() {
         </header>
 
         <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          <Card>
-            <CardContent className="p-5">
-              <p className="text-sm text-muted-foreground">
-                {t('posOverviewPage.revenue')}
-              </p>
-              <p className="mt-2 text-2xl font-semibold">
-                {money(revenue, locale)}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('posOverviewPage.completedSales')}
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-5">
-              <p className="text-sm text-muted-foreground">
-                {t('posOverviewPage.eyebrow')}
-              </p>
-              <p className="mt-2 text-2xl font-semibold">{completed.length}</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('posOverviewPage.completedOperations')}
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-5">
-              <p className="text-sm text-muted-foreground">
-                {t('posOverviewPage.averageValue')}
-              </p>
-              <p className="mt-2 text-2xl font-semibold">
-                {money(average, locale)}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('posOverviewPage.perSale')}
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-5">
-              <p className="text-sm text-muted-foreground">
-                {t('posOverviewPage.discounts')}
-              </p>
-              <p className="mt-2 text-2xl font-semibold">
-                {money(discounts, locale)}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('posOverviewPage.discountValue')}
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-5">
-              <p className="text-sm text-muted-foreground">
-                {t('posOverviewPage.refundsVoids')}
-              </p>
-              <p className="mt-2 text-2xl font-semibold">{reversed.length}</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {money(reversedValue, locale)} {t('posOverviewPage.reversed')}
-              </p>
-            </CardContent>
-          </Card>
+          <POSOverviewMetricCard
+            label={t('posOverviewPage.revenue')}
+            value={money(revenue, locale)}
+            description={t('posOverviewPage.completedSales')}
+          />
+          <POSOverviewMetricCard
+            label={t('posOverviewPage.eyebrow')}
+            value={String(completed.length)}
+            description={t('posOverviewPage.completedOperations')}
+          />
+          <POSOverviewMetricCard
+            label={t('posOverviewPage.averageValue')}
+            value={money(average, locale)}
+            description={t('posOverviewPage.perSale')}
+          />
+          <POSOverviewMetricCard
+            label={t('posOverviewPage.discounts')}
+            value={money(discounts, locale)}
+            description={t('posOverviewPage.discountValue')}
+          />
+          <POSOverviewMetricCard
+            label={t('posOverviewPage.refundsVoids')}
+            value={String(reversed.length)}
+            description={`${money(reversedValue, locale)} ${t('posOverviewPage.reversed')}`}
+          />
         </section>
 
         <section className="grid gap-6 lg:grid-cols-[1.35fr_.65fr]">
