@@ -200,6 +200,90 @@ function POSCartItem({
   );
 }
 
+
+type POSTransactionRowProps = {
+  transaction: Transaction;
+  dateLabel: string;
+  itemsLabel: string;
+  paymentLabel: string;
+  totalLabel: string;
+  statusLabel: string;
+  repeatLabel: string;
+  refundLabel: string;
+  voidLabel: string;
+  noActionsLabel: string;
+  repeatUrl: string;
+  reversing: boolean;
+  onRefund: () => void;
+  onVoid: () => void;
+};
+
+function POSTransactionRow({
+  transaction,
+  dateLabel,
+  itemsLabel,
+  paymentLabel,
+  totalLabel,
+  statusLabel,
+  repeatLabel,
+  refundLabel,
+  voidLabel,
+  noActionsLabel,
+  repeatUrl,
+  reversing,
+  onRefund,
+  onVoid,
+}: POSTransactionRowProps) {
+  const enterRef = useAnimeEnter<HTMLTableRowElement>();
+  const statusRef = useAnimePulse<HTMLSpanElement>(transaction.status);
+
+  return (
+    <tr ref={enterRef}>
+      <td className="px-3 py-4 text-muted-foreground">{dateLabel}</td>
+      <td className="max-w-[300px] px-3 py-4">{itemsLabel}</td>
+      <td className="px-3 py-4 capitalize">{paymentLabel}</td>
+      <td className="px-3 py-4 font-medium">{totalLabel}</td>
+      <td className="px-3 py-4">
+        <span
+          ref={statusRef}
+          className="inline-block rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs capitalize"
+        >
+          {statusLabel}
+        </span>
+      </td>
+      <td className="px-3 py-4">
+        {transaction.status === 'completed' ? (
+          <div className="flex justify-end gap-2">
+            <Button asChild size="sm" variant="outline">
+              <Link href={repeatUrl}>{repeatLabel}</Link>
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={reversing}
+              onClick={onRefund}
+            >
+              <Undo2 className="mr-1.5 h-3.5 w-3.5" /> {refundLabel}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={reversing}
+              onClick={onVoid}
+            >
+              <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> {voidLabel}
+            </Button>
+          </div>
+        ) : (
+          <span className="block text-right text-xs text-muted-foreground">
+            {noActionsLabel}
+          </span>
+        )}
+      </td>
+    </tr>
+  );
+}
+
 export default function POSPage() {
   const { t, locale } = useLanguage();
   const confirm = useDashboardConfirm();
@@ -790,83 +874,43 @@ export default function POSPage() {
                   </thead>
                   <tbody className="divide-y divide-white/10">
                     {transactions.map((transaction) => (
-                      <tr key={transaction.id}>
-                        <td className="px-3 py-4 text-muted-foreground">
-                          {new Date(transaction.created_at).toLocaleString(
-                            locale === 'pt' ? 'pt-PT' : 'en-IE',
-                          )}
-                        </td>
-                        <td className="max-w-[300px] px-3 py-4">
-                          {(transaction.pos_transaction_items ?? [])
-                            .map(
-                              (item) =>
-                                `${item.description} × ${item.quantity}`,
-                            )
-                            .join(', ') || '—'}
-                        </td>
-                        <td className="px-3 py-4 capitalize">
-                          {transaction.payment_method === 'cash'
+                      <POSTransactionRow
+                        key={transaction.id}
+                        transaction={transaction}
+                        dateLabel={new Date(transaction.created_at).toLocaleString(
+                          locale === 'pt' ? 'pt-PT' : 'en-IE',
+                        )}
+                        itemsLabel={(transaction.pos_transaction_items ?? [])
+                          .map((item) => `${item.description} × ${item.quantity}`)
+                          .join(', ') || '—'}
+                        paymentLabel={
+                          transaction.payment_method === 'cash'
                             ? t('posPage.cash')
                             : transaction.payment_method === 'card'
                               ? t('posPage.card')
                               : transaction.payment_method === 'transfer'
                                 ? t('posPage.transfer')
-                                : t('posPage.other')}
-                        </td>
-                        <td className="px-3 py-4 font-medium">
-                          {money(transaction.total, locale)}
-                        </td>
-                        <td className="px-3 py-4">
-                          <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs capitalize">
-                            {transaction.status === 'completed'
-                              ? t('posPage.transactionStatus.completed')
-                              : transaction.status === 'refunded'
-                                ? t('posPage.transactionStatus.refunded')
-                                : transaction.status === 'voided'
-                                  ? t('posPage.transactionStatus.voided')
-                                  : transaction.status}
-                          </span>
-                        </td>
-                        <td className="px-3 py-4">
-                          {transaction.status === 'completed' ? (
-                            <div className="flex justify-end gap-2">
-                              <Button asChild size="sm" variant="outline">
-                                <Link
-                                  href={`/dashboard/pos?repeat=${encodeURIComponent(transaction.id)}`}
-                                >
-                                  {t('posPage.repeatSale')}
-                                </Link>
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                disabled={reversing === transaction.id}
-                                onClick={() =>
-                                  void reverseTransaction(transaction, 'refund')
-                                }
-                              >
-                                <Undo2 className="mr-1.5 h-3.5 w-3.5" />{' '}
-                                {t('posPage.refundAction')}
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                disabled={reversing === transaction.id}
-                                onClick={() =>
-                                  void reverseTransaction(transaction, 'void')
-                                }
-                              >
-                                <RotateCcw className="mr-1.5 h-3.5 w-3.5" />{' '}
-                                {t('posPage.voidAction')}
-                              </Button>
-                            </div>
-                          ) : (
-                            <span className="block text-right text-xs text-muted-foreground">
-                              {t('posPage.noActions')}
-                            </span>
-                          )}
-                        </td>
-                      </tr>
+                                : t('posPage.other')
+                        }
+                        totalLabel={money(transaction.total, locale)}
+                        statusLabel={
+                          transaction.status === 'completed'
+                            ? t('posPage.transactionStatus.completed')
+                            : transaction.status === 'refunded'
+                              ? t('posPage.transactionStatus.refunded')
+                              : transaction.status === 'voided'
+                                ? t('posPage.transactionStatus.voided')
+                                : transaction.status
+                        }
+                        repeatLabel={t('posPage.repeatSale')}
+                        refundLabel={t('posPage.refundAction')}
+                        voidLabel={t('posPage.voidAction')}
+                        noActionsLabel={t('posPage.noActions')}
+                        repeatUrl={`/dashboard/pos?repeat=${encodeURIComponent(transaction.id)}`}
+                        reversing={reversing === transaction.id}
+                        onRefund={() => void reverseTransaction(transaction, 'refund')}
+                        onVoid={() => void reverseTransaction(transaction, 'void')}
+                      />
                     ))}
                   </tbody>
                 </table>
