@@ -105,7 +105,7 @@ export default function NotFound() {
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, scale: 0.94, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.4, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
           className="relative order-2 mx-auto flex aspect-square w-full max-w-[590px] items-center justify-center"
           aria-hidden="true"
         >
