@@ -299,7 +299,7 @@ export function DashboardSidebar() {
     const Icon = item.icon;
     const label = localizeNavLabel(item.label, locale);
     const className = cn(
-      'flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl border px-3 text-left text-sm font-medium transition-[background-color,border-color,color,transform] duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
+      'flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl border px-3 text-left text-sm font-medium transition-[background-color,border-color,color,transform] duration-100 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
       active
         ? 'border-white/10 bg-white/[0.09] text-white'
         : 'border-transparent bg-white/[0.025] text-zinc-300 hover:border-white/8 hover:bg-white/[0.06] hover:text-white',
@@ -366,7 +366,7 @@ export function DashboardSidebar() {
     const icon = (
       <Icon
         className={cn(
-          'size-4 shrink-0 transition-transform duration-150 motion-reduce:transition-none lg:size-5',
+          'size-4 shrink-0 transition-transform duration-100 ease-out motion-reduce:transition-none lg:size-5',
           active && !locked && 'text-emerald-400',
         )}
         aria-hidden="true"
@@ -434,7 +434,7 @@ export function DashboardSidebar() {
         }
         initial={motionEnabled ? { opacity: 0, x: -10 } : false}
         animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: motionEnabled ? 0.22 : 0, ease: 'easeOut' }}
+        transition={{ duration: motionEnabled ? 0.4 : 0, ease: [0.16, 1, 0.3, 1] }}
         className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-white/[0.07] bg-zinc-950/80 shadow-[12px_0_48px_rgba(0,0,0,0.18)] backdrop-blur-2xl lg:flex"
       >
         <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/[0.07] px-5">
@@ -473,7 +473,7 @@ export function DashboardSidebar() {
             onClick={() =>
               window.dispatchEvent(new Event('silentra:open-create-booking'))
             }
-            className="group flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-emerald-300/25 bg-emerald-400 px-3 text-sm font-semibold text-zinc-950 shadow-[0_8px_24px_rgba(52,211,153,0.14)] transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-emerald-300 hover:shadow-[0_12px_28px_rgba(52,211,153,0.2)] active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+            className="group flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-emerald-300/25 bg-emerald-400 px-3 text-sm font-semibold text-zinc-950 shadow-[0_8px_24px_rgba(52,211,153,0.14)] transition-[background-color,box-shadow,transform] duration-100 ease-out hover:-translate-y-0.5 hover:bg-emerald-300 hover:shadow-[0_12px_28px_rgba(52,211,153,0.2)] active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
           >
             <Plus
               className="size-[18px]"
@@ -543,7 +543,7 @@ export function DashboardSidebar() {
                   aria-label={
                     locale === 'en' ? 'Create appointment' : 'Criar marcação'
                   }
-                  className="group relative flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-xl border border-emerald-300/30 bg-emerald-400 px-2 text-[10px] font-semibold text-zinc-950 shadow-[0_8px_24px_rgba(52,211,153,0.2)] transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-emerald-300 hover:shadow-[0_12px_32px_rgba(52,211,153,0.28)] active:scale-[0.94] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 lg:size-[3.65rem] lg:min-h-0 lg:-translate-y-1 lg:gap-0"
+                  className="group relative flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-xl border border-emerald-300/30 bg-emerald-400 px-2 text-[10px] font-semibold text-zinc-950 shadow-[0_8px_24px_rgba(52,211,153,0.2)] transition-[background-color,box-shadow,transform] duration-100 ease-out hover:-translate-y-0.5 hover:bg-emerald-300 hover:shadow-[0_12px_32px_rgba(52,211,153,0.28)] active:scale-[0.94] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 lg:size-[3.65rem] lg:min-h-0 lg:-translate-y-1 lg:gap-0"
                 >
                   <Plus
                     className="size-5 shrink-0"
@@ -615,8 +615,8 @@ export function DashboardSidebar() {
             className="fixed inset-0 z-[60]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: motionEnabled ? 0.16 : 0 }}
+            exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] } }}
+            transition={motionEnabled ? { duration: 0.3, ease: [0.16, 1, 0.3, 1] } : { duration: 0 }}
           >
             <button
               type="button"
@@ -652,12 +652,18 @@ export function DashboardSidebar() {
               }}
               exit={
                 motionEnabled
-                  ? { opacity: 0, y: 18, scale: 0.97, filter: 'blur(3px)' }
+                  ? {
+                      opacity: 0,
+                      y: 18,
+                      scale: 0.97,
+                      filter: 'blur(3px)',
+                      transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] },
+                    }
                   : undefined
               }
               transition={
                 motionEnabled
-                  ? { type: 'spring', stiffness: 360, damping: 30, mass: 0.8 }
+                  ? { duration: 0.3, ease: [0.16, 1, 0.3, 1] }
                   : { duration: 0 }
               }
               className="absolute inset-x-2 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] mx-auto flex max-h-[min(72vh,42rem)] max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/98 shadow-2xl shadow-black/50 sm:inset-x-4 lg:bottom-[5.75rem]"
