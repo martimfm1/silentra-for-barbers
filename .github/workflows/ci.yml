@@ -159,6 +159,9 @@ jobs:
       - name: POS financial rules contracts
         run: pnpm qa:pos-financial-rules
 
+      - name: POS split tender persistence and cash allocation contracts
+        run: pnpm qa:pos-payment-splits
+
       - name: POS catalog SKU scanner contracts
         run: pnpm qa:pos-catalog
 
