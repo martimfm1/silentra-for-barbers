@@ -162,6 +162,9 @@ jobs:
       - name: POS split tender persistence and cash allocation contracts
         run: pnpm qa:pos-payment-splits
 
+      - name: POS item refunds, return stock and tender controls
+        run: pnpm qa:pos-item-refunds
+
       - name: POS catalog SKU scanner contracts
         run: pnpm qa:pos-catalog
 
