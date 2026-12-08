@@ -38,8 +38,8 @@ where payment_method in ('cash', 'card', 'transfer', 'other')
 on conflict (transaction_id, payment_method) do nothing;
 
 alter table public.pos_transaction_payments enable row level security;
-revoke all on table public.pos_transaction_payments from public, anon, authenticated;
-grant select, insert on table public.pos_transaction_payments to service_role;
+revoke all on table public.pos_transaction_payments from public, anon, authenticated, service_role;
+grant select on table public.pos_transaction_payments to service_role;
 
 create or replace function public.prevent_pos_transaction_payment_mutation()
 returns trigger
