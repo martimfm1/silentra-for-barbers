@@ -707,7 +707,7 @@ export default function POSStorePage() {
                     <div className="relative aspect-square overflow-hidden bg-white/[0.02]">
                       {item.image_url ? (
                         <div
-                          className="absolute inset-0 bg-cover bg-center transition duration-500 group-hover:scale-105"
+                          className="absolute inset-0 bg-cover bg-center transition duration-300 ease-out group-hover:scale-105"
                           style={{ backgroundImage: `url(${item.image_url})` }}
                           role="img"
                           aria-label={item.name}
