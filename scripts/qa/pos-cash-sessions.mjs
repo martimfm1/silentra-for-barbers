@@ -189,6 +189,8 @@ assert.match(reconciliationMigration, /public\.pos_transaction_payments/i);
 assert.match(reconciliationMigration, /public\.pos_transaction_refund_payments/i);
 assert.match(reconciliationMigration, /reversal_cash_session_id = p_cash_session_id/i);
 assert.match(reconciliationMigration, /cashTenderVariance/i);
+assert.match(reconciliationMigration, /paymentAllocationVariance/i);
+assert.match(reconciliationMigration, /allocationVariance/i);
 assert.match(reconciliationMigration, /movementsTruncated/i);
 assert.match(reconciliationMigration, /limit 100/i);
 assert.match(
@@ -208,6 +210,8 @@ assert.match(page, /toggleCashSessionAudit/);
 assert.match(page, /renderCashSessionAudit/);
 assert.match(page, /allocationVariance/);
 assert.match(page, /cashTenderVariance/);
+assert.match(page, /paymentAllocationVariance/);
+assert.match(page, /Movimentos da gaveta|Drawer movements/);
 assert.match(page, /movementsTruncated/);
 assert.match(page, /aria-expanded=\{expandedCashSessionId === session\.id\}/);
 assert.match(page, /Vendas brutas|Gross sales/);
