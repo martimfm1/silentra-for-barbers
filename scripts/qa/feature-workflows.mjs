@@ -60,6 +60,9 @@ const bookingSettingsMigration = read(
 const bookingRpcMigration = read(
   'supabase/migrations/20260905150000_finalize_atomic_booking_contract.sql',
 );
+const locationBookingMigration = read(
+  'supabase/migrations/20261208240000_location_booking_availability.sql',
+);
 const completionMigration = read(
   'supabase/migrations/20260827134500_enable_booking_completion_worker.sql',
 );
@@ -176,7 +179,11 @@ assert.match(marketingScheduleMigration, /x-marketing-signature/);
 assert.match(marketingCronWorkflow, /workflow_dispatch:/);
 assert.doesNotMatch(marketingCronWorkflow, /schedule:/);
 
-assert.match(bookingApi, /'create_booking_atomic'/);
+assert.match(bookingApi, /'create_booking_atomic_for_location'/);
+assert.match(
+  locationBookingMigration,
+  /v_appointment := public\.create_booking_atomic\(/,
+);
 assert.match(
   bookingApi,
   /p_status: isPrepayment \? 'prepayment_pending' : 'pending'/,
