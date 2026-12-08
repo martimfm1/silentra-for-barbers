@@ -83,6 +83,7 @@ type Transaction = {
   created_at: string;
   pos_transaction_items?: PosItem[];
   payments?: TransactionPayment[];
+  pos_transaction_payments?: TransactionPayment[];
 };
 type Location = { id: string; name: string; slug: string };
 type CashSession = {
@@ -672,7 +673,9 @@ export default function POSPage() {
     if (transaction.payment_method !== 'split') {
       return paymentMethodLabel(transaction.payment_method);
     }
-    const allocations = (transaction.payments ?? []).map(
+    const allocations = (
+      transaction.payments ?? transaction.pos_transaction_payments ?? []
+    ).map(
       (payment) =>
         `${paymentMethodLabel(payment.payment_method)} ${money(payment.amount, locale)}`,
     );
