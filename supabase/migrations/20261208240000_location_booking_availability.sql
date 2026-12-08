@@ -58,6 +58,20 @@ create index if not exists booking_waitlist_location_status_date_idx
   on public.booking_waitlist (barbershop_id, location_id, status, preferred_date)
   where location_id is not null;
 
+-- Location is part of the waitlist identity: the same customer may request
+-- the same service/date at another branch without colliding with this entry.
+drop index if exists public.booking_waitlist_active_duplicate_uidx;
+create unique index booking_waitlist_active_duplicate_uidx
+  on public.booking_waitlist (
+    shop_id,
+    lower(customer_email),
+    preferred_date,
+    service_id,
+    coalesce(location_id, '00000000-0000-0000-0000-000000000000'::uuid),
+    coalesce(professional_id, '00000000-0000-0000-0000-000000000000'::uuid)
+  )
+  where status in ('waiting', 'offered');
+
 create table if not exists public.location_booking_settings (
   barbershop_id uuid not null references public.barbershops(id) on delete cascade,
   location_id uuid not null,
