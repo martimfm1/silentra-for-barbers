@@ -171,6 +171,7 @@ type CashSessionReconciliation = {
     total: number;
     allocationTotal: number;
     allocationVariance: number;
+    cashTenderVariance: number;
     count: number;
     byMethod: Partial<Record<SplitPaymentMethod, number>>;
   };
@@ -180,6 +181,7 @@ type CashSessionReconciliation = {
     itemRefundCount: number;
     reversalCount: number;
     byMethod: Partial<Record<SplitPaymentMethod, number>>;
+    paymentAllocationVariance: number;
     cashTenderVariance: number;
   };
   movements: CashMovement[];
@@ -1520,6 +1522,20 @@ export default function POSPage() {
                 {locale === 'pt'
                   ? `As alocações de pagamento apresentam uma diferença de ${money(Number(audit.sales.allocationVariance), locale)} face ao total das vendas.`
                   : `Payment allocations differ from gross sales by ${money(Number(audit.sales.allocationVariance), locale)}.`}
+              </p>
+            ) : null}
+            {Math.abs(Number(audit.sales.cashTenderVariance)) >= 0.01 ? (
+              <p role="status" className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/5 p-3 text-xs text-amber-200">
+                {locale === 'pt'
+                  ? `As vendas pagas em dinheiro diferem do livro de caixa em ${money(Number(audit.sales.cashTenderVariance), locale)}.`
+                  : `Cash tender sales differ from the drawer ledger by ${money(Number(audit.sales.cashTenderVariance), locale)}.`}
+              </p>
+            ) : null}
+            {Math.abs(Number(audit.refunds.paymentAllocationVariance)) >= 0.01 ? (
+              <p role="status" className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/5 p-3 text-xs text-amber-200">
+                {locale === 'pt'
+                  ? `As alocações das devoluções diferem do total devolvido em ${money(Number(audit.refunds.paymentAllocationVariance), locale)}.`
+                  : `Refund payment allocations differ from the refund total by ${money(Number(audit.refunds.paymentAllocationVariance), locale)}.`}
               </p>
             ) : null}
             {Math.abs(Number(audit.refunds.cashTenderVariance)) >= 0.01 ? (
