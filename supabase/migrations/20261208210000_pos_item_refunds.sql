@@ -198,10 +198,10 @@ begin
 end;
 $$;
 
+-- The old stock-restoring helper may only be called by the owning
+-- security-definer wrapper; do not expose a bypass around cash-session controls.
 revoke all on function public.refund_pos_transaction_atomic(uuid, uuid, uuid, text)
-  from public, anon, authenticated;
-grant execute on function public.refund_pos_transaction_atomic(uuid, uuid, uuid, text)
-  to service_role;
+  from public, anon, authenticated, service_role;
 
 create or replace function public.reverse_pos_transaction_with_cash_session_atomic(
   p_transaction_id uuid,
