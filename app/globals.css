@@ -42,6 +42,15 @@
 }
 
 :root {
+  /* Global interaction motion contract */
+  --motion-duration-small: 100ms;
+  --motion-duration-large: 300ms;
+  --motion-duration-enter: 300ms;
+  --motion-duration-exit: 200ms;
+  --motion-duration-screen: 400ms;
+  --motion-duration-longest: 500ms;
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   --background: oklch(0.145 0.006 285.8);
   --foreground: oklch(0.96 0.003 286);
   --card: oklch(0.18 0.006 285.8);
@@ -126,9 +135,9 @@
     font-size: 0.875rem;
     outline: none;
     transition:
-      border-color 160ms ease,
-      background-color 160ms ease,
-      box-shadow 160ms ease;
+      border-color var(--motion-duration-small) var(--motion-ease-out),
+      background-color var(--motion-duration-small) var(--motion-ease-out),
+      box-shadow var(--motion-duration-small) var(--motion-ease-out);
   }
   select:not([data-slot]):hover {
     border-color: rgb(255 255 255 / 0.14);
@@ -147,6 +156,27 @@
 ::selection {
   background: rgb(52 211 153 / 0.22);
   color: #f8fafc;
+}
+
+.silentra-motion-small {
+  transition-duration: var(--motion-duration-small) !important;
+  transition-timing-function: var(--motion-ease-out) !important;
+}
+.silentra-motion-large {
+  transition-duration: var(--motion-duration-large) !important;
+  transition-timing-function: var(--motion-ease-out) !important;
+}
+.silentra-motion-screen {
+  transition-duration: var(--motion-duration-screen) !important;
+  transition-timing-function: var(--motion-ease-out) !important;
+}
+.silentra-motion-enter {
+  animation-duration: var(--motion-duration-enter) !important;
+  animation-timing-function: var(--motion-ease-out) !important;
+}
+.silentra-motion-exit {
+  animation-duration: var(--motion-duration-exit) !important;
+  animation-timing-function: var(--motion-ease-in) !important;
 }
 :focus-visible {
   outline: 2px solid rgb(52 211 153 / 0.82);
@@ -169,7 +199,7 @@
   font-size: 0.875rem;
   font-weight: 700;
   box-shadow: 0 12px 30px rgb(0 0 0 / 0.35);
-  transition: transform 120ms ease;
+  transition: transform var(--motion-duration-small) var(--motion-ease-out);
 }
 .skip-link:focus-visible {
   transform: translateY(0);
@@ -220,10 +250,10 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
   position: relative;
   overflow: hidden;
   transition:
-    transform 180ms ease,
-    border-color 180ms ease,
-    background-color 180ms ease,
-    box-shadow 180ms ease;
+    transform var(--motion-duration-small) var(--motion-ease-out),
+    border-color var(--motion-duration-small) var(--motion-ease-out),
+    background-color var(--motion-duration-small) var(--motion-ease-out),
+    box-shadow var(--motion-duration-small) var(--motion-ease-out);
 }
 .interactive-card:hover {
   transform: translateY(-2px);
@@ -399,9 +429,9 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
   background: rgb(255 255 255 / 0.028);
   box-shadow: none;
   transition:
-    border-color 160ms ease,
-    background-color 160ms ease,
-    box-shadow 160ms ease;
+    border-color var(--motion-duration-small) var(--motion-ease-out),
+    background-color var(--motion-duration-small) var(--motion-ease-out),
+    box-shadow var(--motion-duration-small) var(--motion-ease-out);
 }
 [data-slot='input']:hover,
 [data-slot='textarea']:hover,
@@ -436,10 +466,10 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
 }
 [data-slot='button'] {
   transition:
-    transform 160ms ease,
-    border-color 160ms ease,
-    background-color 160ms ease,
-    box-shadow 160ms ease;
+    transform var(--motion-duration-small) var(--motion-ease-out),
+    border-color var(--motion-duration-small) var(--motion-ease-out),
+    background-color var(--motion-duration-small) var(--motion-ease-out),
+    box-shadow var(--motion-duration-small) var(--motion-ease-out);
 }
 [data-slot='button']:active {
   transform: translateY(1px);
@@ -480,7 +510,7 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
   text-transform: uppercase;
 }
 .dashboard-page table tbody tr {
-  transition: background-color 160ms ease;
+  transition: background-color var(--motion-duration-small) var(--motion-ease-out);
 }
 .dashboard-page table tbody tr:hover {
   background: rgb(255 255 255 / 0.025);
@@ -1027,9 +1057,9 @@ body[data-dashboard-theme='true']
   .dashboard-dock-item {
     transform-origin: center bottom;
     transition:
-      transform 180ms cubic-bezier(0.2, 0.75, 0.25, 1),
-      background-color 160ms ease,
-      color 160ms ease;
+      transform var(--motion-duration-screen) var(--motion-ease-out),
+      background-color var(--motion-duration-small) var(--motion-ease-out),
+      color var(--motion-duration-small) var(--motion-ease-out);
     will-change: transform;
   }
 
@@ -1082,7 +1112,7 @@ body[data-dashboard-theme='true']
   72% {
     opacity: 1;
     filter: blur(0);
-    transform: perspective(700px) rotateX(1.5deg) scale(1.012);
+    transform: perspective(700px) rotateX(0) scale(1);
   }
   100% {
     opacity: 1;
@@ -1203,56 +1233,50 @@ body[data-dashboard-theme='true']
 [data-slot='alert-dialog-overlay'][data-state='open'],
 [data-slot='sheet-overlay'][data-state='open'],
 [data-slot='drawer-overlay'][data-state='open'] {
-  animation: silentra-modal-overlay-in 400ms cubic-bezier(0.215, 0.61, 0.355, 1)
-    both;
+  animation: silentra-modal-overlay-in var(--motion-duration-enter) var(--motion-ease-out) both;
 }
 [data-slot='dialog-overlay'][data-state='closed'],
 [data-slot='alert-dialog-overlay'][data-state='closed'],
 [data-slot='sheet-overlay'][data-state='closed'],
 [data-slot='drawer-overlay'][data-state='closed'] {
-  animation: silentra-modal-overlay-out 200ms
-    cubic-bezier(0.33, 0.17, 0.67, 0.5) both;
+  animation: silentra-modal-overlay-out var(--motion-duration-exit) var(--motion-ease-in) both;
 }
 [data-slot='dialog-content'][data-state='open'],
 [data-slot='alert-dialog-content'][data-state='open'] {
   transform-origin: center;
   backface-visibility: hidden;
   will-change: transform, opacity, filter;
-  animation: silentra-dialog-enter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: silentra-dialog-enter var(--motion-duration-enter) var(--motion-ease-out) both;
 }
 [data-slot='dialog-content'][data-state='closed'],
 [data-slot='alert-dialog-content'][data-state='closed'] {
   transform-origin: center;
   backface-visibility: hidden;
-  animation: silentra-dialog-exit 200ms cubic-bezier(0.33, 0.17, 0.67, 0.5) both;
+  animation: silentra-dialog-exit var(--motion-duration-exit) var(--motion-ease-in) both;
 }
 [data-slot='sheet-content'][data-side='right'][data-state='open'] {
-  animation: silentra-sheet-in-right 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: silentra-sheet-in-right var(--motion-duration-enter) var(--motion-ease-out) both;
 }
 [data-slot='sheet-content'][data-side='right'][data-state='closed'] {
-  animation: silentra-sheet-out-right 200ms cubic-bezier(0.33, 0.17, 0.67, 0.5)
-    both;
+  animation: silentra-sheet-out-right var(--motion-duration-exit) var(--motion-ease-in) both;
 }
 [data-slot='sheet-content'][data-side='left'][data-state='open'] {
-  animation: silentra-sheet-in-left 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: silentra-sheet-in-left var(--motion-duration-enter) var(--motion-ease-out) both;
 }
 [data-slot='sheet-content'][data-side='left'][data-state='closed'] {
-  animation: silentra-sheet-out-left 200ms cubic-bezier(0.33, 0.17, 0.67, 0.5)
-    both;
+  animation: silentra-sheet-out-left var(--motion-duration-exit) var(--motion-ease-in) both;
 }
 [data-slot='sheet-content'][data-side='top'][data-state='open'] {
-  animation: silentra-sheet-in-top 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: silentra-sheet-in-top var(--motion-duration-enter) var(--motion-ease-out) both;
 }
 [data-slot='sheet-content'][data-side='top'][data-state='closed'] {
-  animation: silentra-sheet-out-top 200ms cubic-bezier(0.33, 0.17, 0.67, 0.5)
-    both;
+  animation: silentra-sheet-out-top var(--motion-duration-exit) var(--motion-ease-in) both;
 }
 [data-slot='sheet-content'][data-side='bottom'][data-state='open'] {
-  animation: silentra-sheet-in-bottom 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: silentra-sheet-in-bottom var(--motion-duration-enter) var(--motion-ease-out) both;
 }
 [data-slot='sheet-content'][data-side='bottom'][data-state='closed'] {
-  animation: silentra-sheet-out-bottom 200ms cubic-bezier(0.33, 0.17, 0.67, 0.5)
-    both;
+  animation: silentra-sheet-out-bottom var(--motion-duration-exit) var(--motion-ease-in) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1260,12 +1284,12 @@ body[data-dashboard-theme='true']
   [data-slot='alert-dialog-overlay'],
   [data-slot='sheet-overlay'],
   [data-slot='drawer-overlay'] {
-    animation-duration: 100ms !important;
+    animation-duration: 1ms !important;
   }
   [data-slot='dialog-content'],
   [data-slot='alert-dialog-content'],
   [data-slot='sheet-content'] {
-    animation-duration: 100ms !important;
+    animation-duration: 1ms !important;
     filter: none !important;
   }
   [data-slot='dialog-content'],
@@ -1284,7 +1308,7 @@ body[data-dashboard-theme='true']
   78% {
     opacity: 1;
     filter: blur(0);
-    transform: translate3d(0, 0.04rem, 0) scale(1.006);
+    transform: translate3d(0, 0, 0) scale(1);
   }
   to {
     opacity: 1;
@@ -1309,22 +1333,21 @@ body[data-dashboard-theme='true']
 [data-slot='select-content'][data-state='open'],
 [data-slot='tooltip-content'][data-state='delayed-open'],
 [data-slot='tooltip-content'][data-state='instant-open'] {
-  animation: silentra-floating-enter 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: silentra-floating-enter var(--motion-duration-enter) var(--motion-ease-out) both;
   will-change: transform, opacity, filter;
 }
 [data-slot='popover-content'][data-state='closed'],
 [data-slot='dropdown-menu-content'][data-state='closed'],
 [data-slot='select-content'][data-state='closed'],
 [data-slot='tooltip-content'][data-state='closed'] {
-  animation: silentra-floating-exit 140ms cubic-bezier(0.33, 0.17, 0.67, 0.5)
-    both;
+  animation: silentra-floating-exit var(--motion-duration-exit) var(--motion-ease-in) both;
 }
 @media (prefers-reduced-motion: reduce) {
   [data-slot='popover-content'],
   [data-slot='dropdown-menu-content'],
   [data-slot='select-content'],
   [data-slot='tooltip-content'] {
-    animation-duration: 80ms !important;
+    animation-duration: 1ms !important;
     filter: none !important;
     transform: none !important;
   }
@@ -1352,12 +1375,12 @@ body[data-dashboard-theme='true']
 .silentra-stroke-char {
   stroke-dasharray: 640;
   stroke-dashoffset: 640;
-  animation: silentra-stroke-outline 1.25s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--stroke-index, 0) * 65ms);
+  animation: silentra-stroke-outline 320ms var(--motion-ease-out) both;
+  animation-delay: calc(var(--stroke-index, 0) * 10ms);
 }
 
 .silentra-stroke-fill-wipe {
-  animation: silentra-stroke-fill 700ms cubic-bezier(0.16, 1, 0.3, 1) 1.58s both;
+  animation: silentra-stroke-fill 300ms var(--motion-ease-out) 100ms both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1529,9 +1552,9 @@ body[data-dashboard-theme='true']
   color: rgb(161 161 170) !important;
   line-height: 1 !important;
   transition:
-    background 160ms ease,
-    color 160ms ease,
-    border-color 160ms ease;
+    background var(--motion-duration-small) var(--motion-ease-out),
+    color var(--motion-duration-small) var(--motion-ease-out),
+    border-color var(--motion-duration-small) var(--motion-ease-out);
 }
 
 .silentra-toast-close:hover {
