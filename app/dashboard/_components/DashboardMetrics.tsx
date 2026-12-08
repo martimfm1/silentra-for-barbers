@@ -1,9 +1,10 @@
 'use client';
 
+import type { LucideIcon } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   DASHBOARD_METRIC_DESCRIPTORS,
-  MetricKey,
+  type MetricKey,
 } from '@/app/dashboard/_constants';
 import { useAnimeEnter } from '@/hooks/use-anime-enter';
 import { useAnimePulse } from '@/hooks/use-anime-pulse';
@@ -15,7 +16,7 @@ interface DashboardMetricsProps {
 interface DashboardMetricCardProps {
   label: string;
   value: number | string;
-  icon: typeof DASHBOARD_METRIC_DESCRIPTORS[MetricKey]['icon'];
+  icon: LucideIcon;
 }
 
 function DashboardMetricCard({
