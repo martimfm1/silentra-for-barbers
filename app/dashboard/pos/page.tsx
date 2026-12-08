@@ -1412,6 +1412,113 @@ export default function POSPage() {
     }
   }
 
+  function renderTransactionRefundAudit(transaction: Transaction) {
+    const saleItems = new Map(
+      (transaction.pos_transaction_items ?? []).map((item) => [item.id, item]),
+    );
+    const refunds = [...(transaction.pos_transaction_refunds ?? [])].sort(
+      (a, b) =>
+        new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
+    );
+    const methodLabels: Record<SplitPaymentMethod, string> = {
+      cash: locale === 'pt' ? 'Dinheiro' : 'Cash',
+      card: locale === 'pt' ? 'Cartão' : 'Card',
+      transfer: locale === 'pt' ? 'Transferência' : 'Transfer',
+      other: locale === 'pt' ? 'Outro' : 'Other',
+    };
+
+    return (
+      <div className="mt-3 space-y-3">
+        {refunds.map((refund) => (
+          <article
+            key={refund.id}
+            className="rounded-lg border border-white/10 bg-black/10 p-3"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-xs text-muted-foreground">
+                  {new Date(refund.created_at).toLocaleString(
+                    locale === 'pt' ? 'pt-PT' : 'en-IE',
+                  )}
+                </p>
+                <p className="mt-1 break-words text-sm font-medium">
+                  {refund.reason}
+                </p>
+              </div>
+              <p className="shrink-0 text-sm font-semibold tabular-nums">
+                {money(Number(refund.refund_total), locale)}
+              </p>
+            </div>
+
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-muted-foreground">
+                  {locale === 'pt' ? 'Artigos devolvidos' : 'Returned items'}
+                </p>
+                {(refund.pos_transaction_refund_items ?? []).length > 0 ? (
+                  <ul className="mt-2 space-y-2 text-xs">
+                    {(refund.pos_transaction_refund_items ?? []).map((item) => {
+                      const saleItem = saleItems.get(item.transaction_item_id);
+                      return (
+                        <li
+                          key={item.transaction_item_id}
+                          className="flex items-start justify-between gap-2"
+                        >
+                          <span className="min-w-0 break-words">
+                            {saleItem?.description ??
+                              (locale === 'pt' ? 'Artigo da venda' : 'Sale item')}
+                            {' × '}
+                            {Number(item.quantity).toLocaleString(
+                              locale === 'pt' ? 'pt-PT' : 'en-IE',
+                            )}
+                          </span>
+                          <span className="shrink-0 tabular-nums">
+                            {money(Number(item.amount), locale)}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {locale === 'pt' ? 'Sem linhas de artigos.' : 'No item lines.'}
+                  </p>
+                )}
+              </div>
+
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-muted-foreground">
+                  {locale === 'pt' ? 'Devolução por método' : 'Refund by method'}
+                </p>
+                {(refund.pos_transaction_refund_payments ?? []).length > 0 ? (
+                  <ul className="mt-2 space-y-2 text-xs">
+                    {(refund.pos_transaction_refund_payments ?? []).map((payment) => (
+                      <li
+                        key={payment.payment_method}
+                        className="flex items-center justify-between gap-2"
+                      >
+                        <span>{methodLabels[payment.payment_method]}</span>
+                        <span className="font-medium tabular-nums">
+                          {money(Number(payment.amount), locale)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {locale === 'pt'
+                      ? 'Sem movimento financeiro (devolução de valor zero).'
+                      : 'No payment movement (zero-value return).'}
+                  </p>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    );
+  }
+
   function renderCashSessionAudit(sessionId: string) {
     const audit =
       cashSessionAudit?.session.id === sessionId ? cashSessionAudit : null;
@@ -2837,6 +2944,14 @@ export default function POSPage() {
                           )} · {(transaction.pos_transaction_refunds ?? []).length} {locale === 'pt' ? 'devoluções' : 'returns'}
                         </p>
                       ) : null}
+                      {(transaction.pos_transaction_refunds?.length ?? 0) > 0 ? (
+                        <details className="mt-2 rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2">
+                          <summary className="cursor-pointer text-xs font-medium text-primary">
+                            {locale === 'pt' ? 'Ver auditoria das devoluções' : 'View refund audit'}
+                          </summary>
+                          {renderTransactionRefundAudit(transaction)}
+                        </details>
+                      ) : null}
                       <p className="mt-3 break-words text-sm text-muted-foreground">
                         {(transaction.pos_transaction_items ?? [])
                           .map(
@@ -2975,6 +3090,14 @@ export default function POSPage() {
                                 locale,
                               )}
                             </p>
+                          ) : null}
+                          {(transaction.pos_transaction_refunds?.length ?? 0) > 0 ? (
+                            <details className="mt-2 max-w-[340px] rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2">
+                              <summary className="cursor-pointer text-xs font-medium text-primary">
+                                {locale === 'pt' ? 'Ver auditoria' : 'View audit'}
+                              </summary>
+                              {renderTransactionRefundAudit(transaction)}
+                            </details>
                           ) : null}
                         </td>
                         <td className="px-3 py-4">
