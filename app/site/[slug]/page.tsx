@@ -1020,7 +1020,7 @@ export default async function EnterpriseBarbershopLandingPage({
               {data.services.map((service) => (
                 <article
                   key={service.id}
-                  className="flex min-h-[210px] flex-col rounded-2xl border p-5 transition-transform duration-200 hover:-translate-y-0.5"
+                  className="flex min-h-[210px] flex-col rounded-2xl border p-5 transition-transform duration-100 ease-out hover:-translate-y-0.5"
                   style={cardStyle}
                 >
                   <div className="flex items-start justify-between gap-4">
