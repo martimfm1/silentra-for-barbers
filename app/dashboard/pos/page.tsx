@@ -236,7 +236,6 @@ export default function POSPage() {
   const [cashHistoryLoadingMore, setCashHistoryLoadingMore] = useState(false);
   const [cashSessionLoading, setCashSessionLoading] = useState(false);
   const locationIdRef = useRef(locationId);
-  locationIdRef.current = locationId;
   const [cashActionLoading, setCashActionLoading] = useState(false);
   const [openingFloat, setOpeningFloat] = useState('0');
   const [countedCash, setCountedCash] = useState('');
@@ -635,6 +634,10 @@ export default function POSPage() {
   useEffect(() => {
     if (!billingLoading && allowed) void loadData();
   }, [billingLoading, allowed]);
+
+  useEffect(() => {
+    locationIdRef.current = locationId;
+  }, [locationId]);
 
   useEffect(() => {
     if (!billingLoading && allowed && catalogReady) {
