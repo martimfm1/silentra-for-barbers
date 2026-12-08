@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
+import { useAnimePulse } from '@/hooks/use-anime-pulse';
 import { subscribeToBarbershopAvailabilityChanges } from '@/lib/realtime/availability';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import {
@@ -153,6 +154,7 @@ export function BookingDrawerCanonical({
   const { t, locale } = useLanguage();
   const days = useMemo(() => buildDays(locale), [locale]);
   const [step, setStep] = useState<Step>(1);
+  const stepProgressRef = useAnimePulse<HTMLSpanElement>(step);
   const [dayIndex, setDayIndex] = useState(0);
   const [calendarExpanded, setCalendarExpanded] = useState(false);
   const [serviceId, setServiceId] = useState<string | null>(selectedServiceId);
@@ -1347,6 +1349,7 @@ export function BookingDrawerCanonical({
               {[1, 2, 3].map((item) => (
                 <span
                   key={item}
+                  ref={item === step ? stepProgressRef : undefined}
                   className={`h-1 rounded-full ${step >= item ? 'bg-emerald-300' : 'bg-white/10'}`}
                 />
               ))}
