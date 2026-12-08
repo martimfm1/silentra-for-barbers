@@ -38,6 +38,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
+import { useAnimePulse } from '@/hooks/use-anime-pulse';
 import { useAnimeEnter } from '@/hooks/use-anime-enter';
 import { AgendaCalendarSkeleton } from './agenda-view-skeletons';
 import { getDailySchedule, normalizeWeeklySchedule } from '@/lib/scheduling/weekly-schedule';
@@ -255,6 +256,12 @@ export function AgendaCalendarView({
   const { barbershopId } = useBarbershop();
   const [month, setMonth] = useState(getLisbonCalendarDate);
   const [selectedDate, setSelectedDate] = useState(getLisbonCalendarDate);
+  const monthTitleRef = useAnimePulse<HTMLSpanElement>(
+    format(month, 'yyyy-MM'),
+  );
+  const selectedDayTitleRef = useAnimePulse<HTMLSpanElement>(
+    dayKey(selectedDate),
+  );
   const todayKey = getLisbonDayKey(new Date().toISOString()) ?? dayKey(new Date());
   const [blocks, setBlocks] = useState<CalendarBlock[]>([]);
   const [config, setConfig] = useState<ScheduleConfig>({});
@@ -477,7 +484,9 @@ export function AgendaCalendarView({
                 {t('agendaCalendar.title')}
               </div>
               <CardTitle className="mt-1 text-xl capitalize text-zinc-50 sm:text-2xl">
-                {format(month, 'MMMM yyyy', { locale: dateLocale })}
+                <span ref={monthTitleRef} className="inline-block">
+                  {format(month, 'MMMM yyyy', { locale: dateLocale })}
+                </span>
               </CardTitle>
               <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-500">
                 {t('agendaCalendar.description')}
@@ -886,11 +895,13 @@ export function AgendaCalendarView({
                 {t('agendaCalendar.selectedDay')}
               </p>
               <CardTitle className="mt-1 text-lg capitalize sm:text-xl">
-                {format(
-                  selectedDate,
-                  locale === 'en' ? 'EEEE, d MMMM' : "EEEE, d 'de' MMMM",
-                  { locale: dateLocale },
-                )}
+                <span ref={selectedDayTitleRef} className="inline-block">
+                  {format(
+                    selectedDate,
+                    locale === 'en' ? 'EEEE, d MMMM' : "EEEE, d 'de' MMMM",
+                    { locale: dateLocale },
+                  )}
+                </span>
               </CardTitle>
               <p
                 className={cn(
