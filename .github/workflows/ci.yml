@@ -180,6 +180,9 @@ jobs:
       - name: POS cash sessions and drawer ledger contracts
         run: pnpm qa:pos-cash-sessions
 
+      - name: Enterprise inventory stock transfer contracts
+        run: pnpm qa:pos-inventory-transfers
+
       - name: Button accessible-name audit
         run: pnpm qa:buttons
 
