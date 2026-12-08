@@ -30,7 +30,7 @@ assert.match(page, /\/api\/enterprise\/pos\/catalog/);
 assert.match(page, /const locationQuery = locationId/);
 assert.match(page, /const resolvedLocationId/);
 assert.match(page, /historyQuery/);
-assert.match(page, /catalog\\$\{locationQuery\}/);
+assert.ok(page.includes('/api/enterprise/pos/catalog${query}'));
 assert.doesNotMatch(page, /\.from\('inventory_products'\)/);
 assert.doesNotMatch(page, /\.from\('services'\)/);
 assert.doesNotMatch(page, /\.from\('users'\)/);
