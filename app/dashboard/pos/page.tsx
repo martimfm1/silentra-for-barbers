@@ -2426,7 +2426,7 @@ export default function POSPage() {
                         </div>
                       </div>
                       {transaction.status === 'completed' ? (
-                        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                           <Button asChild size="sm" variant="outline" className="w-full">
                             <Link
                               href={`/dashboard/pos?repeat=${encodeURIComponent(transaction.id)}`}
@@ -2438,26 +2438,40 @@ export default function POSPage() {
                             size="sm"
                             variant="outline"
                             className="w-full"
-                            disabled={reversing === transaction.id || !cashSession || cashSessionLoading || reversalReason.trim().length < 3}
-                            onClick={() =>
-                              void reverseTransaction(transaction, 'refund')
-                            }
+                            disabled={!cashSession || cashSessionLoading || cashSession.location_id !== transaction.location_id}
+                            onClick={() => openPartialRefund(transaction)}
                           >
                             <Undo2 className="mr-1.5 h-3.5 w-3.5" />
-                            {t('posPage.refundAction')}
+                            {locale === 'pt' ? 'Devolver artigos' : 'Return items'}
                           </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="w-full"
-                            disabled={reversing === transaction.id}
-                            onClick={() =>
-                              void reverseTransaction(transaction, 'void')
-                            }
-                          >
-                            <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-                            {t('posPage.voidAction')}
-                          </Button>
+                          {!transaction.pos_transaction_refunds?.length ? (
+                            <>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="w-full"
+                                disabled={reversing === transaction.id || !cashSession || cashSessionLoading || reversalReason.trim().length < 3}
+                                onClick={() =>
+                                  void reverseTransaction(transaction, 'refund')
+                                }
+                              >
+                                <Undo2 className="mr-1.5 h-3.5 w-3.5" />
+                                {t('posPage.refundAction')}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="w-full"
+                                disabled={reversing === transaction.id}
+                                onClick={() =>
+                                  void reverseTransaction(transaction, 'void')
+                                }
+                              >
+                                <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+                                {t('posPage.voidAction')}
+                              </Button>
+                            </>
+                          ) : null}
                         </div>
                       ) : (
                         <p className="mt-4 text-xs text-muted-foreground">
@@ -2527,25 +2541,38 @@ export default function POSPage() {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                disabled={reversing === transaction.id}
-                                onClick={() =>
-                                  void reverseTransaction(transaction, 'refund')
-                                }
+                                disabled={!cashSession || cashSessionLoading || cashSession.location_id !== transaction.location_id}
+                                onClick={() => openPartialRefund(transaction)}
                               >
-                                <Undo2 className="mr-1.5 h-3.5 w-3.5" />{' '}
-                                {t('posPage.refundAction')}
+                                <Undo2 className="mr-1.5 h-3.5 w-3.5" />
+                                {locale === 'pt' ? 'Devolver artigos' : 'Return items'}
                               </Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                disabled={reversing === transaction.id}
-                                onClick={() =>
-                                  void reverseTransaction(transaction, 'void')
-                                }
-                              >
-                                <RotateCcw className="mr-1.5 h-3.5 w-3.5" />{' '}
-                                {t('posPage.voidAction')}
-                              </Button>
+                              {!transaction.pos_transaction_refunds?.length ? (
+                                <>
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    disabled={reversing === transaction.id}
+                                    onClick={() =>
+                                      void reverseTransaction(transaction, 'refund')
+                                    }
+                                  >
+                                    <Undo2 className="mr-1.5 h-3.5 w-3.5" />{' '}
+                                    {t('posPage.refundAction')}
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    disabled={reversing === transaction.id}
+                                    onClick={() =>
+                                      void reverseTransaction(transaction, 'void')
+                                    }
+                                  >
+                                    <RotateCcw className="mr-1.5 h-3.5 w-3.5" />{' '}
+                                    {t('posPage.voidAction')}
+                                  </Button>
+                                </>
+                              ) : null}
                             </div>
                           ) : (
                             <span className="block text-right text-xs text-muted-foreground">
