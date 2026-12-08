@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
+import { useAnimeEnter } from '@/hooks/use-anime-enter';
 import { useAnimePulse } from '@/hooks/use-anime-pulse';
 import { useLanguage } from '@/context/LanguageContext';
 import { Button } from '@/components/ui/button';
@@ -85,6 +86,117 @@ const money = (value: number, locale: 'pt' | 'en' = 'pt') =>
     style: 'currency',
     currency: 'EUR',
   }).format(Number(value) || 0);
+
+
+type POSCatalogButtonProps = {
+  title: string;
+  description: string;
+  price: string;
+  onSelect: () => void;
+};
+
+function POSCatalogButton({
+  title,
+  description,
+  price,
+  onSelect,
+}: POSCatalogButtonProps) {
+  const enterRef = useAnimeEnter<HTMLButtonElement>();
+
+  return (
+    <button
+      ref={enterRef}
+      type="button"
+      onClick={onSelect}
+      className="rounded-xl border border-white/10 p-4 text-left transition hover:bg-white/[0.04] active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    >
+      <p className="font-medium">{title}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+      <p className="mt-2 font-semibold">{price}</p>
+    </button>
+  );
+}
+
+type POSCartItemProps = {
+  item: CartItem;
+  locale: 'pt' | 'en';
+  eachLabel: string;
+  decreaseLabel: string;
+  increaseLabel: string;
+  removeLabel: string;
+  onRemove: () => void;
+  onQuantityChange: (delta: number) => void;
+};
+
+function POSCartItem({
+  item,
+  locale,
+  eachLabel,
+  decreaseLabel,
+  increaseLabel,
+  removeLabel,
+  onRemove,
+  onQuantityChange,
+}: POSCartItemProps) {
+  const enterRef = useAnimeEnter<HTMLDivElement>();
+  const quantityRef = useAnimePulse<HTMLSpanElement>(item.quantity);
+  const lineTotal = item.quantity * item.unitPrice;
+  const lineTotalRef = useAnimePulse<HTMLSpanElement>(lineTotal);
+
+  return (
+    <div
+      ref={enterRef}
+      className="rounded-xl border border-white/10 p-3"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="font-medium">{item.description}</p>
+          <p className="text-sm text-muted-foreground">
+            {money(item.unitPrice, locale)} {eachLabel}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={removeLabel}
+          className="rounded-lg p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Trash2 className="h-4 w-4 text-muted-foreground" />
+        </button>
+      </div>
+      <div className="mt-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Button
+            size="icon"
+            variant="outline"
+            onClick={() => onQuantityChange(-1)}
+            aria-label={decreaseLabel}
+          >
+            <Minus className="h-4 w-4" />
+          </Button>
+          <span
+            ref={quantityRef}
+            className="inline-block w-6 text-center"
+            aria-label={String(item.quantity)}
+          >
+            {item.quantity}
+          </span>
+          <Button
+            size="icon"
+            variant="outline"
+            onClick={() => onQuantityChange(1)}
+            aria-label={increaseLabel}
+          >
+            <Plus className="h-4 w-4" />
+          </Button>
+        </div>
+        <span ref={lineTotalRef} className="inline-block font-semibold">
+          {money(lineTotal, locale)}
+        </span>
+      </div>
+    </div>
+  );
+}
 
 export default function POSPage() {
   const { t, locale } = useLanguage();
@@ -498,38 +610,26 @@ export default function POSPage() {
               ) : (
                 <div className="grid gap-3 sm:grid-cols-2">
                   {filteredProducts.map((p) => (
-                    <button
+                    <POSCatalogButton
                       key={p.id}
-                      type="button"
-                      onClick={() => addProduct(p)}
-                      className="rounded-xl border border-white/10 p-4 text-left transition hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    >
-                      <p className="font-medium">{p.name}</p>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {t('posPage.productAndStock', {
-                          count: p.stock_quantity,
-                        })}
-                      </p>
-                      <p className="mt-2 font-semibold">
-                        {money(p.unit_price, locale)}
-                      </p>
-                    </button>
+                      title={p.name}
+                      description={t('posPage.productAndStock', {
+                        count: p.stock_quantity,
+                      })}
+                      price={money(p.unit_price, locale)}
+                      onSelect={() => addProduct(p)}
+                    />
                   ))}
                   {filteredServices.map((s) => (
-                    <button
+                    <POSCatalogButton
                       key={s.id}
-                      type="button"
-                      onClick={() => addService(s)}
-                      className="rounded-xl border border-white/10 p-4 text-left transition hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    >
-                      <p className="font-medium">{s.name}</p>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {t('posPage.serviceDuration', { minutes: s.duration })}
-                      </p>
-                      <p className="mt-2 font-semibold">
-                        {money(s.price, locale)}
-                      </p>
-                    </button>
+                      title={s.name}
+                      description={t('posPage.serviceDuration', {
+                        minutes: s.duration,
+                      })}
+                      price={money(s.price, locale)}
+                      onSelect={() => addService(s)}
+                    />
                   ))}
                   {!filteredProducts.length && !filteredServices.length && (
                     <p className="col-span-full py-10 text-center text-muted-foreground">
@@ -555,64 +655,25 @@ export default function POSPage() {
               ) : (
                 <div className="space-y-3">
                   {cart.map((item) => (
-                    <div
+                    <POSCartItem
                       key={item.key}
-                      className="rounded-xl border border-white/10 p-3"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="font-medium">{item.description}</p>
-                          <p className="text-sm text-muted-foreground">
-                            {money(item.unitPrice, locale)} {t('posPage.each')}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setCart((current) =>
-                              current.filter((x) => x.key !== item.key),
-                            )
-                          }
-                          aria-label={t('posPage.removeItem', {
-                            item: item.description,
-                          })}
-                          className="rounded-lg p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                        >
-                          <Trash2 className="h-4 w-4 text-muted-foreground" />
-                        </button>
-                      </div>
-                      <div className="mt-3 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Button
-                            size="icon"
-                            variant="outline"
-                            onClick={() => changeQuantity(item.key, -1)}
-                            aria-label={t('posPage.decreaseQuantity')}
-                          >
-                            <Minus className="h-4 w-4" />
-                          </Button>
-                          <span
-                            className="w-6 text-center"
-                            aria-label={t('posPage.quantity', {
-                              count: item.quantity,
-                            })}
-                          >
-                            {item.quantity}
-                          </span>
-                          <Button
-                            size="icon"
-                            variant="outline"
-                            onClick={() => changeQuantity(item.key, 1)}
-                            aria-label={t('posPage.increaseQuantity')}
-                          >
-                            <Plus className="h-4 w-4" />
-                          </Button>
-                        </div>
-                        <span className="font-semibold">
-                          {money(item.quantity * item.unitPrice, locale)}
-                        </span>
-                      </div>
-                    </div>
+                      item={item}
+                      locale={locale}
+                      eachLabel={t('posPage.each')}
+                      decreaseLabel={t('posPage.decreaseQuantity')}
+                      increaseLabel={t('posPage.increaseQuantity')}
+                      removeLabel={t('posPage.removeItem', {
+                        item: item.description,
+                      })}
+                      onRemove={() =>
+                        setCart((current) =>
+                          current.filter((x) => x.key !== item.key),
+                        )
+                      }
+                      onQuantityChange={(delta) =>
+                        changeQuantity(item.key, delta)
+                      }
+                    />
                   ))}
                 </div>
               )}
