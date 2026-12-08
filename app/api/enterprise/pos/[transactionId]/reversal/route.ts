@@ -133,7 +133,7 @@ async function POST__unobserved(request: Request, context: RouteContext) {
         );
       }
 
-      if (/only completed transactions/i.test(message)) {
+      if (/only completed transactions|item-level refunds/i.test(message)) {
         return NextResponse.json(
           { error: message, code: 'TRANSACTION_NOT_REVERSIBLE' },
           { status: 409 },
