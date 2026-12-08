@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {
   calculateExpectedCash,
+  calculateItemRefundPreview,
   calculatePaymentSplit,
   calculatePosTotals,
   calculateRefund,
@@ -78,6 +79,103 @@ assert.throws(
       cashRefunds: 4,
     }),
   /cannot be negative/,
+);
+
+const firstItemReturn = calculateItemRefundPreview(30, 3, [
+  {
+    id: '00000000-0000-0000-0000-000000000001',
+    quantity: 2,
+    total: 20,
+    returnedQuantity: 0,
+    returnedAmount: 0,
+    returnQuantity: 1,
+  },
+  {
+    id: '00000000-0000-0000-0000-000000000002',
+    quantity: 1,
+    total: 10,
+    returnedQuantity: 0,
+    returnedAmount: 0,
+    returnQuantity: 0,
+  },
+]);
+assert.equal(firstItemReturn.refundTotalCents, 900);
+assert.equal(firstItemReturn.lines[0].refundCents, 900);
+
+const secondItemReturn = calculateItemRefundPreview(30, 3, [
+  {
+    id: '00000000-0000-0000-0000-000000000001',
+    quantity: 2,
+    total: 20,
+    returnedQuantity: 1,
+    returnedAmount: 9,
+    returnQuantity: 1,
+  },
+  {
+    id: '00000000-0000-0000-0000-000000000002',
+    quantity: 1,
+    total: 10,
+    returnedQuantity: 0,
+    returnedAmount: 0,
+    returnQuantity: 0,
+  },
+]);
+assert.equal(secondItemReturn.refundTotalCents, 900);
+assert.equal(secondItemReturn.lines[0].refundCents, 900);
+
+const noReturnPreview = calculateItemRefundPreview(30, 3, [
+  {
+    id: '00000000-0000-0000-0000-000000000001',
+    quantity: 2,
+    total: 20,
+    returnedQuantity: 2,
+    returnedAmount: 18,
+    returnQuantity: 0,
+  },
+  {
+    id: '00000000-0000-0000-0000-000000000002',
+    quantity: 1,
+    total: 10,
+    returnedQuantity: 0,
+    returnedAmount: 0,
+    returnQuantity: 0,
+  },
+]);
+assert.equal(noReturnPreview.refundTotalCents, 0);
+assert.throws(
+  () =>
+    calculateItemRefundPreview(30, 3, [
+      {
+        id: '00000000-0000-0000-0000-000000000001',
+        quantity: 2,
+        total: 20,
+        returnedQuantity: 2,
+        returnedAmount: 18,
+        returnQuantity: 0.001,
+      },
+      {
+        id: '00000000-0000-0000-0000-000000000002',
+        quantity: 1,
+        total: 10,
+        returnedQuantity: 0,
+        returnedAmount: 0,
+        returnQuantity: 0,
+      },
+    ]),
+  /remaining sold quantity/,
+);
+assert.throws(
+  () => calculateItemRefundPreview(31, 3, [
+    {
+      id: '00000000-0000-0000-0000-000000000001',
+      quantity: 2,
+      total: 20,
+      returnedQuantity: 0,
+      returnedAmount: 0,
+      returnQuantity: 1,
+    },
+  ]),
+  /do not match/,
 );
 
 const fullRefund = calculateRefund(50, 12.5, 37.5);
