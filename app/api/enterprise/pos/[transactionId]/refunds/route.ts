@@ -157,7 +157,7 @@ async function POST__unobserved(request: Request, context: RouteContext) {
 
     if (error || !data) {
       const message = error?.message ?? 'Unable to refund transaction items';
-      if (/does not belong|not belong to this transaction/i.test(message)) {
+      if (/does not belong|not belong to this transaction|location does not match the transaction location/i.test(message)) {
         return json({ error: message }, 403);
       }
       if (/cash refund exceeds/i.test(message)) {
@@ -169,7 +169,7 @@ async function POST__unobserved(request: Request, context: RouteContext) {
       if (/only completed transactions|quantity exceeds|remaining amount paid|exactly match|idempotency key was already used/i.test(message)) {
         return json({ error: message, code: 'REFUND_CONFLICT' }, 409);
       }
-      if (/invalid item refund|refund item|refund payment|refund quantity|refund methods|refund must contain/i.test(message)) {
+      if (/invalid item refund|refund item|refund payment|refund quantity|refund methods|refund must contain|method was not used for the original sale/i.test(message)) {
         return json({ error: message, code: 'INVALID_REFUND' }, 400);
       }
       throw error ?? new Error(message);
