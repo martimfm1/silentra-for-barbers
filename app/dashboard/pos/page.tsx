@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
   ArrowLeft,
+  Download,
   Lock,
   Minus,
   Plus,
@@ -1519,6 +1520,123 @@ export default function POSPage() {
     );
   }
 
+  function exportCashSessionAudit(audit: CashSessionReconciliation) {
+    const methods: SplitPaymentMethod[] = ['cash', 'card', 'transfer', 'other'];
+    const methodLabels: Record<SplitPaymentMethod, string> = {
+      cash: locale === 'pt' ? 'Dinheiro' : 'Cash',
+      card: locale === 'pt' ? 'Cartão' : 'Card',
+      transfer: locale === 'pt' ? 'Transferência' : 'Transfer',
+      other: locale === 'pt' ? 'Outro' : 'Other',
+    };
+    const movementLabels: Record<string, string> = {
+      opening_float: locale === 'pt' ? 'Fundo inicial' : 'Opening float',
+      cash_sale: locale === 'pt' ? 'Venda em dinheiro' : 'Cash sale',
+      cash_in: locale === 'pt' ? 'Entrada de dinheiro' : 'Cash in',
+      cash_out: locale === 'pt' ? 'Saída de dinheiro' : 'Cash out',
+      cash_refund: locale === 'pt' ? 'Devolução em dinheiro' : 'Cash refund',
+    };
+
+    const textCell = (value: unknown) => {
+      const raw = String(value ?? '');
+      const protectedValue = /^[\\s]*[=+\\-@\\t\\r]/.test(raw)
+        ? `'${raw}`
+        : raw;
+      return `"${protectedValue.replace(/"/g, '""')}"`;
+    };
+    const numberCell = (value: unknown) => {
+      const numeric = Number(value);
+      return Number.isFinite(numeric)
+        ? numeric.toFixed(2).replace('.', ',')
+        : '0,00';
+    };
+    const row = (...cells: Array<{ value: unknown; numeric?: boolean }>) =>
+      cells
+        .map((cell) =>
+          cell.numeric ? numberCell(cell.value) : textCell(cell.value),
+        )
+        .join(';');
+
+    const lines = [
+      'sep=;',
+      row({ value: locale === 'pt' ? 'RECONCILIAÇÃO DE CAIXA' : 'CASH RECONCILIATION' }),
+      row({ value: locale === 'pt' ? 'Localização (ID)' : 'Location (ID)' }, { value: audit.session.location_id ?? '—' }),
+      row({ value: locale === 'pt' ? 'Registo' : 'Register' }, { value: audit.session.register_key }),
+      row({ value: locale === 'pt' ? 'Sessão' : 'Session' }, { value: audit.session.id }),
+      row({ value: locale === 'pt' ? 'Abertura' : 'Opened' }, { value: audit.session.opened_at }),
+      row({ value: locale === 'pt' ? 'Fecho' : 'Closed' }, { value: audit.session.closed_at }),
+      '',
+      row({ value: locale === 'pt' ? 'CAIXA' : 'CASH DRAWER' }),
+      row({ value: locale === 'pt' ? 'Fundo inicial' : 'Opening float' }, { value: audit.session.opening_float, numeric: true }),
+      row({ value: locale === 'pt' ? 'Vendas em dinheiro' : 'Cash sales' }, { value: audit.cash.cash_sales, numeric: true }),
+      row({ value: locale === 'pt' ? 'Entradas' : 'Cash in' }, { value: audit.cash.cash_in, numeric: true }),
+      row({ value: locale === 'pt' ? 'Saídas' : 'Cash out' }, { value: audit.cash.cash_out, numeric: true }),
+      row({ value: locale === 'pt' ? 'Devoluções em dinheiro' : 'Cash refunds' }, { value: audit.cash.cash_refunds, numeric: true }),
+      row({ value: locale === 'pt' ? 'Numerário esperado' : 'Expected cash' }, { value: audit.cash.expected_cash, numeric: true }),
+      row({ value: locale === 'pt' ? 'Numerário contado' : 'Counted cash' }, { value: audit.session.counted_cash, numeric: true }),
+      row({ value: locale === 'pt' ? 'Diferença' : 'Variance' }, { value: audit.session.variance, numeric: true }),
+      '',
+      row({ value: locale === 'pt' ? 'VENDAS POR MÉTODO' : 'SALES BY TENDER' }),
+      row({ value: locale === 'pt' ? 'Método' : 'Method' }, { value: locale === 'pt' ? 'Vendas' : 'Sales' }, { value: locale === 'pt' ? 'Devolvido' : 'Refunded' }, { value: locale === 'pt' ? 'Líquido' : 'Net' }),
+      ...methods.map((method) => {
+        const sold = Number(audit.sales.byMethod[method] ?? 0);
+        const refunded = Number(audit.refunds.byMethod[method] ?? 0);
+        return row(
+          { value: methodLabels[method] },
+          { value: sold, numeric: true },
+          { value: refunded, numeric: true },
+          { value: sold - refunded, numeric: true },
+        );
+      }),
+      row({ value: locale === 'pt' ? 'Total de vendas' : 'Gross sales' }, { value: audit.sales.total, numeric: true }),
+      row({ value: locale === 'pt' ? 'Diferença de alocação das vendas' : 'Sales allocation variance' }, { value: audit.sales.allocationVariance, numeric: true }),
+      row({ value: locale === 'pt' ? 'Diferença de dinheiro das vendas' : 'Sales cash variance' }, { value: audit.sales.cashTenderVariance, numeric: true }),
+      '',
+      row({ value: locale === 'pt' ? 'DEVOLUÇÕES E ANULAÇÕES' : 'REFUNDS AND VOIDS' }),
+      row({ value: locale === 'pt' ? 'Total devolvido' : 'Total refunded' }, { value: audit.refunds.total, numeric: true }),
+      row({ value: locale === 'pt' ? 'Devoluções de artigos' : 'Item refunds' }, { value: audit.refunds.itemRefundCount, numeric: true }),
+      row({ value: locale === 'pt' ? 'Anulações/reversões' : 'Voids/reversals' }, { value: audit.refunds.reversalCount, numeric: true }),
+      row({ value: locale === 'pt' ? 'Diferença de alocação das devoluções' : 'Refund allocation variance' }, { value: audit.refunds.paymentAllocationVariance, numeric: true }),
+      row({ value: locale === 'pt' ? 'Diferença de dinheiro das devoluções' : 'Refund cash variance' }, { value: audit.refunds.cashTenderVariance, numeric: true }),
+      '',
+      row({ value: locale === 'pt' ? 'MOVIMENTOS DA GAVETA' : 'DRAWER MOVEMENTS' }),
+      row({ value: locale === 'pt' ? 'Data' : 'Date' }, { value: locale === 'pt' ? 'Tipo' : 'Type' }, { value: locale === 'pt' ? 'Motivo' : 'Reason' }, { value: 'Transaction ID' }, { value: locale === 'pt' ? 'Valor (€)' : 'Amount (€)' }),
+      ...audit.movements.map((movement) =>
+        row(
+          { value: movement.created_at },
+          { value: movementLabels[movement.movement_type] ?? movement.movement_type },
+          { value: movement.reason ?? '' },
+          { value: movement.pos_transaction_id ?? '' },
+          { value: movement.amount, numeric: true },
+        ),
+      ),
+    ];
+
+    if (audit.movementsTruncated) {
+      lines.push(
+        '',
+        row({
+          value: locale === 'pt'
+            ? 'Aviso: os totais incluem a sessão completa; o ficheiro contém apenas os 100 movimentos mais recentes.'
+            : 'Note: totals cover the full session; this file contains only the latest 100 movements.',
+        }),
+      );
+    }
+
+    const csv = `\\uFEFF${lines.join('\\r\\n')}`;
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const objectUrl = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    const datePart = new Date(audit.session.closed_at)
+      .toISOString()
+      .replace(/[:.]/g, '-');
+    anchor.href = objectUrl;
+    anchor.download = `silentra-pos-reconciliation-${datePart}.csv`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  }
+
   function renderCashSessionAudit(sessionId: string) {
     const audit =
       cashSessionAudit?.session.id === sessionId ? cashSessionAudit : null;
@@ -1551,6 +1669,17 @@ export default function POSPage() {
         className="mt-4 space-y-4 rounded-xl border border-white/10 bg-black/10 p-4"
         aria-label={locale === 'pt' ? 'Reconciliação da sessão de caixa' : 'Cash session reconciliation'}
       >
+        <div className="flex flex-wrap justify-end">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => exportCashSessionAudit(audit)}
+          >
+            <Download className="mr-2 h-4 w-4" />
+            {locale === 'pt' ? 'Exportar CSV' : 'Export CSV'}
+          </Button>
+        </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="rounded-lg border border-white/10 bg-white/[0.025] p-3">
             <p className="text-xs text-muted-foreground">
