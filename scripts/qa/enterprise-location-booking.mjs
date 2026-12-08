@@ -74,7 +74,7 @@ assert.match(managementRoute, /private, no-store/);
 assert.match(settingsPage, /Booking by location|Marcações por localização/);
 assert.match(settingsPage, /restrictServices/);
 assert.match(settingsPage, /restrictProfessionals/);
-assert.match(settingsPage, /location_booking_availability/);
+assert.match(settingsPage, /booking-availability/);
 assert.match(settingsPage, /serviceIds/);
 assert.match(settingsPage, /professionalIds/);
 assert.match(mainSettingsPage, /\/dashboard\/settings\/locations/);
@@ -88,7 +88,7 @@ assert.match(bookingData, /locationSettings\?\.restrict_services/);
 assert.match(bookingData, /locationSettings\?\.restrict_professionals/);
 assert.match(bookingData, /selectedLocationId: effectiveLocationId/);
 assert.match(bookingData, /locations,/);
-assert.match(bookingData, /selectedProfessionalId &&[\s\S]*?professionals\.some/);
+assert.match(bookingData, /requestedProfessionalId &&[\s\S]*?professionals\.some/);
 
 // New reservations require an explicit location when multiple active locations exist.
 // One location is inferred, and shops with no locations retain null/legacy behavior.
