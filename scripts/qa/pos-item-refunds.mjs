@@ -11,6 +11,7 @@ const reversalRoute = readFileSync(
   'utf8',
 );
 const saleRoute = readFileSync('app/api/enterprise/pos/route.ts', 'utf8');
+const page = readFileSync('app/dashboard/pos/page.tsx', 'utf8');
 const rules = readFileSync('lib/pos/financial-rules.ts', 'utf8');
 const financialTests = readFileSync('scripts/qa/pos-financial-rules.ts', 'utf8');
 
@@ -51,7 +52,10 @@ assert.match(route, /private, no-store/);
 assert.match(route, /REFUND_CONFLICT/);
 
 assert.match(reversalRoute, /reverse_pos_transaction_with_cash_session_atomic/);
+assert.match(reversalRoute, /item-level refunds/);
 assert.match(saleRoute, /pos_transaction_refunds/);
+assert.match(saleRoute, /pos_transaction_refund_items/);
+assert.match(saleRoute, /pos_transaction_refund_payments/);
 
 assert.match(rules, /export function calculateItemRefundPreview/);
 assert.match(rules, /grossBeforeCents/);
@@ -59,5 +63,15 @@ assert.match(rules, /previousAmountCents/);
 assert.match(financialTests, /firstItemReturn/);
 assert.match(financialTests, /secondItemReturn/);
 assert.match(financialTests, /remaining sold quantity/);
+
+assert.match(page, /Devolver artigos|Return items/);
+assert.match(page, /calculateItemRefundPreview/);
+assert.match(page, /partialRefundPaymentState\.valid/);
+assert.match(page, /submitPartialRefund/);
+assert.match(page, /pos_transaction_refunds/);
+assert.match(page, /remainingQuantity/);
+assert.match(page, /Máximo ainda reembolsável|Remaining refundable/);
+assert.match(page, /cashSession\.location_id !== partialRefundTransaction\.location_id/);
+assert.match(page, /item-level refunds/);
 
 console.log('POS item refund contracts passed: immutable audit, item quantity caps, discount allocation, original tender limits, stock returns and cash drawer controls.');
