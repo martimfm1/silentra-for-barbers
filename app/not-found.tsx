@@ -59,7 +59,7 @@ export default function NotFound() {
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: [0.2, 0.8, 0.2, 1] }}
+          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
           className="relative z-10 order-1 mx-auto w-full max-w-[610px] text-center md:mx-0 md:text-left"
         >
           <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-emerald-200/15 bg-emerald-300/[0.06] px-3.5 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,.05)]">
