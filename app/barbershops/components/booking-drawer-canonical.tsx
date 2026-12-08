@@ -36,7 +36,7 @@ import {
   trackWaitlistJoined,
 } from '@/lib/observability/booking-events';
 import { useAnimeEnter } from '@/hooks/use-anime-enter';
-import { useAnimePulse } from '@/hooks/use-anime-pulse';
+
 import { getDailySchedule } from '@/lib/scheduling/weekly-schedule';
 import type {
   BookingDayOption,
