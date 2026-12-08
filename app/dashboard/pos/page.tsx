@@ -211,10 +211,12 @@ const CASH_HISTORY_PAGE_SIZE = 20;
 
 export default function POSPage() {
   const { t, locale } = useLanguage();
-  const posPageEnterRef = useAnimeEnter<HTMLDivElement>();
   const confirm = useDashboardConfirm();
   const { hasFeature, loading: billingLoading } = useFeatureAccess();
   const allowed = hasFeature('pos');
+  const posPageEnterRef = useAnimeEnter<HTMLDivElement>(
+    !billingLoading && allowed,
+  );
   const searchParams = useSearchParams();
   const repeatedTransactionId = searchParams.get('repeat');
   const repeatedRef = useRef<string | null>(null);
