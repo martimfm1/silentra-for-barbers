@@ -131,6 +131,7 @@ type CashMovement = {
   movement_type: string;
   amount: number;
   reason: string | null;
+  pos_transaction_id?: string | null;
   created_at: string;
 };
 type CashSessionHistoryEntry = {
@@ -1538,7 +1539,7 @@ export default function POSPage() {
 
     const textCell = (value: unknown) => {
       const raw = String(value ?? '');
-      const protectedValue = /^[\\s]*[=+\\-@\\t\\r]/.test(raw)
+      const protectedValue = /^[\s]*[=+\-@\t\r\n]/.test(raw)
         ? `'${raw}`
         : raw;
       return `"${protectedValue.replace(/"/g, '""')}"`;
@@ -1622,7 +1623,7 @@ export default function POSPage() {
       );
     }
 
-    const csv = `\\uFEFF${lines.join('\\r\\n')}`;
+    const csv = `\uFEFF${lines.join('\r\n')}`;
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const objectUrl = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
