@@ -48,7 +48,7 @@ async function GET__unobserved(request: Request) {
     const url = new URL(request.url);
     const locationId = optionalUuid(url.searchParams.get('locationId'));
     const historyOffsetRaw = url.searchParams.get('historyOffset') ?? '0';
-    const historyOffset = /^\d{1,3}$/.test(historyOffsetRaw)
+    const historyOffset = /^\d{1,5}$/.test(historyOffsetRaw)
       ? Number(historyOffsetRaw)
       : Number.NaN;
     if (locationId === undefined) {
@@ -57,7 +57,7 @@ async function GET__unobserved(request: Request) {
     if (
       !Number.isSafeInteger(historyOffset) ||
       historyOffset < 0 ||
-      historyOffset > 500
+      historyOffset > 10_000
     ) {
       return json({ error: 'Cash history offset is invalid' }, 400);
     }
@@ -101,7 +101,8 @@ async function GET__unobserved(request: Request) {
     if (historyError) throw historyError;
 
     const history = historyRows ?? [];
-    const historyHasMore = history.length > CASH_HISTORY_PAGE_SIZE;
+    const historyHasMore =
+      history.length > CASH_HISTORY_PAGE_SIZE && historyOffset < 10_000;
     const visibleHistory = history.slice(0, CASH_HISTORY_PAGE_SIZE);
 
     if (!session) {
