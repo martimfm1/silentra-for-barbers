@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart3, ClipboardList, Package, ShoppingCart } from 'lucide-react';
+import { ArrowLeftRight, BarChart3, ClipboardList, Package, ShoppingCart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const tabs = [
@@ -10,6 +10,7 @@ const tabs = [
   { href: '/dashboard/pos/produtos', label: 'Produtos', icon: Package },
   { href: '/dashboard/pos/pedidos', label: 'Encomendas', icon: ClipboardList },
   { href: '/dashboard/pos/overview', label: 'Relatórios', icon: BarChart3 },
+  { href: '/dashboard/pos/transfers', label: 'Transferências', icon: ArrowLeftRight },
 ];
 
 export default function SalesLayout({
@@ -25,7 +26,7 @@ export default function SalesLayout({
         aria-label="Área de vendas"
         className="sticky top-2 z-30 mb-5 rounded-2xl bg-zinc-950/10 p-1.5 shadow-[0_14px_50px_rgba(0,0,0,0.18)] backdrop-blur-xl"
       >
-        <div className="grid grid-cols-2 gap-1 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-1 sm:grid-cols-5">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const active =
