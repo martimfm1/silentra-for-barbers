@@ -2599,6 +2599,239 @@ export default function POSPage() {
         </Card>
         ) : null}
       </div>
+
+      {partialRefundTransaction ? (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-3 sm:p-6">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pos-partial-refund-title"
+            className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-background shadow-2xl"
+          >
+            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-white/10 bg-background/95 px-5 py-4 backdrop-blur">
+              <div className="min-w-0">
+                <h2 id="pos-partial-refund-title" className="text-lg font-semibold">
+                  {locale === 'pt' ? 'Devolver artigos' : 'Return items'}
+                </h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {locale === 'pt' ? 'Venda' : 'Sale'} · {partialRefundTransaction.id.slice(0, 8)} · {money(partialRefundTransaction.total, locale)}
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={partialRefundSubmitting}
+                onClick={() => setPartialRefundTransaction(null)}
+              >
+                {locale === 'pt' ? 'Fechar' : 'Close'}
+              </Button>
+            </div>
+
+            <div className="space-y-5 px-5 py-5">
+              <div className="space-y-3">
+                <div>
+                  <h3 className="text-sm font-semibold">
+                    {locale === 'pt' ? 'Artigos e quantidades' : 'Items and quantities'}
+                  </h3>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {locale === 'pt'
+                      ? 'Indica apenas a quantidade que o cliente está a devolver. O valor é calculado com o desconto original da venda.'
+                      : 'Enter only the quantity the customer is returning. The amount is calculated using the original sale discount.'}
+                  </p>
+                </div>
+
+                {(partialRefundTransaction.pos_transaction_items ?? []).map((item) => {
+                  const returnedQuantity = (partialRefundTransaction.pos_transaction_refunds ?? [])
+                    .flatMap((refund) => refund.pos_transaction_refund_items ?? [])
+                    .filter((returned) => returned.transaction_item_id === item.id)
+                    .reduce((sum, returned) => sum + Number(returned.quantity), 0);
+                  const remainingQuantity = Math.max(0, Number(item.quantity) - returnedQuantity);
+                  const previewLine = partialRefundPreview.lines.find((line) => line.id === item.id);
+                  return (
+                    <div key={item.id} className="grid gap-3 rounded-xl border border-white/10 p-3 sm:grid-cols-[minmax(0,1fr)_120px] sm:items-center">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">{item.description}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {locale === 'pt' ? 'Vendido' : 'Sold'}: {item.quantity}
+                          {' · '}
+                          {locale === 'pt' ? 'Já devolvido' : 'Already returned'}: {returnedQuantity}
+                          {' · '}
+                          {locale === 'pt' ? 'Disponível' : 'Remaining'}: {remainingQuantity}
+                        </p>
+                        <p className="mt-1 text-xs font-medium tabular-nums">
+                          {locale === 'pt' ? 'Reembolso desta linha' : 'Line refund'}: {money((previewLine?.refundCents ?? 0) / 100, locale)}
+                        </p>
+                      </div>
+                      <div>
+                        <label
+                          className="mb-1 block text-xs text-muted-foreground"
+                          htmlFor={`pos-return-quantity-${item.id}`}
+                        >
+                          {locale === 'pt' ? 'Quantidade a devolver' : 'Quantity to return'}
+                        </label>
+                        <Input
+                          id={`pos-return-quantity-${item.id}`}
+                          type="number"
+                          min="0"
+                          max={remainingQuantity}
+                          step="0.001"
+                          inputMode="decimal"
+                          className="tabular-nums"
+                          disabled={remainingQuantity <= 0 || partialRefundSubmitting}
+                          value={partialRefundQuantities[item.id] ?? '0'}
+                          onChange={(event) =>
+                            setPartialRefundQuantities((current) => ({
+                              ...current,
+                              [item.id]: event.target.value,
+                            }))
+                          }
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="space-y-3 rounded-xl border border-white/10 p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-sm font-semibold">
+                      {locale === 'pt' ? 'Métodos de reembolso' : 'Refund methods'}
+                    </h3>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {locale === 'pt'
+                        ? 'O valor só pode ser devolvido pelos métodos usados na venda original.'
+                        : 'The refund can only use payment methods from the original sale.'}
+                    </p>
+                  </div>
+                  <span className="text-xs text-muted-foreground">
+                    {partialRefundPayments.length} {locale === 'pt' ? 'métodos' : 'methods'}
+                  </span>
+                </div>
+                {partialRefundPayments.length ? (
+                  <div className="space-y-3">
+                    {partialRefundPayments.map((line) => (
+                      <div key={line.method} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_160px] sm:items-end">
+                        <div>
+                          <p className="text-sm font-medium">{paymentMethodLabel(line.method)}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {locale === 'pt' ? 'Máximo ainda reembolsável' : 'Remaining refundable'}: {money(line.availableCents / 100, locale)}
+                          </p>
+                        </div>
+                        <div>
+                          <label
+                            className="mb-1 block text-xs text-muted-foreground"
+                            htmlFor={`pos-return-payment-${line.method}`}
+                          >
+                            {locale === 'pt' ? 'Valor (€)' : 'Amount (€)'}
+                          </label>
+                          <Input
+                            id={`pos-return-payment-${line.method}`}
+                            type="number"
+                            min="0"
+                            max={line.availableCents / 100}
+                            step="0.01"
+                            inputMode="decimal"
+                            className="tabular-nums"
+                            disabled={partialRefundSubmitting}
+                            value={line.amount}
+                            onChange={(event) =>
+                              setPartialRefundPayments((current) =>
+                                current.map((payment) =>
+                                  payment.method === line.method
+                                    ? { ...payment, amount: event.target.value }
+                                    : payment,
+                                ),
+                              )
+                            }
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    {locale === 'pt'
+                      ? 'Não existem métodos originais com saldo reembolsável.'
+                      : 'There are no original payment methods with refundable balance.'}
+                  </p>
+                )}
+                <div className="flex items-center justify-between border-t border-white/10 pt-3 text-sm">
+                  <span className="text-muted-foreground">
+                    {locale === 'pt' ? 'Total calculado' : 'Calculated refund'}
+                  </span>
+                  <span className="font-semibold tabular-nums">
+                    {money(partialRefundPreview.refundTotalCents / 100, locale)}
+                  </span>
+                </div>
+                <p
+                  className={`text-xs ${partialRefundPaymentState.valid ? 'text-emerald-500' : 'text-amber-500'}`}
+                  aria-live="polite"
+                >
+                  {partialRefundPaymentState.valid
+                    ? locale === 'pt'
+                      ? 'Os valores estão equilibrados e dentro dos limites da venda original.'
+                      : 'Amounts balance and are within the original sale limits.'
+                    : partialRefundPaymentState.message}
+                </p>
+              </div>
+
+              <div>
+                <label htmlFor="pos-partial-refund-reason" className="mb-1 block text-xs text-muted-foreground">
+                  {locale === 'pt' ? 'Motivo da devolução (obrigatório)' : 'Return reason (required)'}
+                </label>
+                <Input
+                  id="pos-partial-refund-reason"
+                  maxLength={300}
+                  disabled={partialRefundSubmitting}
+                  value={partialRefundReason}
+                  onChange={(event) => setPartialRefundReason(event.target.value)}
+                  placeholder={locale === 'pt' ? 'Ex.: artigo devolvido pelo cliente…' : 'e.g. item returned by customer…'}
+                />
+              </div>
+
+              {!cashSession || cashSession.location_id !== partialRefundTransaction.location_id ? (
+                <p className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-amber-600">
+                  {locale === 'pt'
+                    ? 'É necessário ter uma sessão de caixa aberta na localização desta venda.'
+                    : 'An open cash session is required at this sale location.'}
+                </p>
+              ) : null}
+
+              <div className="flex flex-col-reverse justify-end gap-2 border-t border-white/10 pt-4 sm:flex-row">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={partialRefundSubmitting}
+                  onClick={() => setPartialRefundTransaction(null)}
+                >
+                  {locale === 'pt' ? 'Cancelar' : 'Cancel'}
+                </Button>
+                <Button
+                  type="button"
+                  disabled={
+                    partialRefundSubmitting ||
+                    !cashSession ||
+                    cashSession.location_id !== partialRefundTransaction.location_id ||
+                    partialRefundReason.trim().length < 3 ||
+                    !partialRefundPaymentState.valid
+                  }
+                  onClick={() => void submitPartialRefund()}
+                >
+                  {partialRefundSubmitting
+                    ? locale === 'pt'
+                      ? 'A registar…'
+                      : 'Recording…'
+                    : locale === 'pt'
+                      ? 'Registar devolução'
+                      : 'Record return'}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
