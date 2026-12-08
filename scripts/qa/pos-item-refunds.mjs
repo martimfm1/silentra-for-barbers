@@ -72,6 +72,6 @@ assert.match(page, /pos_transaction_refunds/);
 assert.match(page, /remainingQuantity/);
 assert.match(page, /Máximo ainda reembolsável|Remaining refundable/);
 assert.match(page, /cashSession\.location_id !== partialRefundTransaction\.location_id/);
-assert.match(page, /item-level refunds/);
+assert.match(page, /!transaction\.pos_transaction_refunds\?\.length/);
 
 console.log('POS item refund contracts passed: immutable audit, item quantity caps, discount allocation, original tender limits, stock returns and cash drawer controls.');
