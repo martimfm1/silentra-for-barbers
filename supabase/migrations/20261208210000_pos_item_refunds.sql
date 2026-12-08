@@ -479,7 +479,10 @@ begin
     ) then
       raise exception using errcode = '22023', message = 'Refund item contains unsupported fields';
     end if;
-    if coalesce(v_submission->>'transactionItemId', '') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+    if coalesce(v_submission->>'transactionItemId', '') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+      raise exception using errcode = '22023', message = 'Refund item identifier must be a UUID';
+    end if;
+    if (v_submission->>'quantity')::numeric <= 0
       or (v_submission->>'quantity')::numeric > 100000
       or (v_submission->>'quantity')::numeric <> round((v_submission->>'quantity')::numeric, 3) then
       raise exception using errcode = '22023', message = 'Refund quantity must be positive with at most three decimal places';
