@@ -28,6 +28,8 @@ declare
   v_sales_total numeric(12,2) := 0;
   v_sales_allocation_total numeric(12,2) := 0;
   v_refunds_total numeric(12,2) := 0;
+  v_full_reversal_total numeric(12,2) := 0;
+  v_refunds_payment_total numeric(12,2) := 0;
   v_sales_count bigint := 0;
   v_item_refund_count bigint := 0;
   v_reversal_count bigint := 0;
@@ -104,12 +106,16 @@ begin
   where refund_row.barbershop_id = p_barbershop_id
     and refund_row.cash_session_id = p_cash_session_id;
 
-  select count(*), (v_refunds_total + coalesce(sum(transaction_row.total), 0))::numeric(12,2)
-  into v_reversal_count, v_refunds_total
+  select
+    count(*),
+    coalesce(sum(transaction_row.total), 0)::numeric(12,2)
+  into v_reversal_count, v_full_reversal_total
   from public.pos_transactions transaction_row
   where transaction_row.barbershop_id = p_barbershop_id
     and transaction_row.reversal_cash_session_id = p_cash_session_id
     and transaction_row.reversal_idempotency_key is not null;
+
+  v_refunds_total := v_refunds_total + v_full_reversal_total;
 
   select coalesce(jsonb_object_agg(tender.payment_method, tender.amount), '{}'::jsonb)
   into v_refunds_by_method
@@ -144,6 +150,10 @@ begin
     ) refund_tender
     group by refund_tender.payment_method
   ) tender;
+
+  select coalesce(sum(tender_amount.value::numeric), 0)::numeric(12,2)
+  into v_refunds_payment_total
+  from jsonb_each_text(v_refunds_by_method) tender_amount;
 
   select coalesce(
     jsonb_agg(
@@ -193,6 +203,12 @@ begin
       'total', v_sales_total,
       'allocationTotal', v_sales_allocation_total,
       'allocationVariance', round(v_sales_total - v_sales_allocation_total, 2),
+      'cashTenderVariance',
+        round(
+          coalesce((v_sales_by_method->>'cash')::numeric, 0)
+          - coalesce((v_cash->>'cash_sales')::numeric, 0),
+          2
+        ),
       'count', v_sales_count,
       'byMethod', v_sales_by_method
     ),
@@ -202,6 +218,8 @@ begin
       'itemRefundCount', v_item_refund_count,
       'reversalCount', v_reversal_count,
       'byMethod', v_refunds_by_method,
+      'paymentAllocationVariance',
+        round(v_refunds_total - v_refunds_payment_total, 2),
       'cashTenderVariance',
         round(
           coalesce((v_refunds_by_method->>'cash')::numeric, 0)
