@@ -4,7 +4,7 @@ import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import { useDashboardConfirm } from '@/components/dashboard/dashboard-confirm-provider';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
   ArrowLeft,
@@ -2496,8 +2496,8 @@ export default function POSPage() {
                       {cashSessionHistory.map((session) => {
                         const variance = Number(session.variance);
                         return (
-                          <>
-                            <tr key={session.id}>
+                          <Fragment key={session.id}>
+                            <tr>
                             <td className="px-3 py-3">
                               <p className="font-medium">
                                 {new Date(session.closed_at).toLocaleString(
@@ -2552,7 +2552,7 @@ export default function POSPage() {
                               </td>
                             </tr>
                           ) : null}
-                          </>
+                          </Fragment>
                         );
                       })}
                     </tbody>
