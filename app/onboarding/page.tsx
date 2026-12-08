@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
+import { useAnimeWidth } from '@/hooks/use-anime-width';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -482,6 +483,7 @@ export default function OnboardingPage() {
         ? Math.round((createStep / ONBOARDING_CREATE_STEP_COUNT) * 100)
         : 0;
 
+  const progressBarRef = useAnimeWidth<HTMLDivElement>(progress);
   const progressDescription =
     step === 'join'
       ? inviteCode.trim()
@@ -842,10 +844,9 @@ export default function OnboardingPage() {
                 aria-valuemax={100}
                 aria-valuenow={progress}
               >
-                <motion.div
-                  className="h-full rounded-full bg-emerald-400"
-                  animate={{ width: `${progress}%` }}
-                  transition={{ duration: 0.35 }}
+                <div
+                  ref={progressBarRef}
+                  className="h-full w-0 rounded-full bg-emerald-400"
                 />
               </div>
             )}
