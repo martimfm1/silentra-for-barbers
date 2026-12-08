@@ -124,12 +124,18 @@ async function GET__unobserved(
           settingsResult.data?.restrict_professionals === true,
         updatedAt: settingsResult.data?.updated_at ?? null,
       },
-      serviceIds: (serviceAssignmentsResult.data ?? []).map(
-        (item) => item.service_id,
-      ),
-      professionalIds: (professionalAssignmentsResult.data ?? []).map(
-        (item) => item.professional_id,
-      ),
+      serviceIds: (serviceAssignmentsResult.data ?? [])
+        .filter((item) =>
+          (servicesResult.data ?? []).some((service) => service.id === item.service_id),
+        )
+        .map((item) => item.service_id),
+      professionalIds: (professionalAssignmentsResult.data ?? [])
+        .filter((item) =>
+          (professionalsResult.data ?? []).some(
+            (professional) => professional.id === item.professional_id,
+          ),
+        )
+        .map((item) => item.professional_id),
     });
   } catch (error) {
     const response = moduleErrorResponse(error);
