@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { UUID_PATTERN } from '@/lib/validation';
 import {
+  canAccessHistoricalLocation,
   canAccessLocation,
   resolveLocationAccessScope,
 } from '@/services/modules/location-authorization';
