@@ -23,9 +23,9 @@ assert.match(migration, /foreign key \(transaction_id, transaction_item_id\)[\s\
 assert.match(migration, /pos_transaction_refunds_tenant_idempotency_uidx/i);
 assert.match(migration, /enable row level security/i);
 assert.match(migration, /revoke all on table public\.pos_transaction_refunds, public\.pos_transaction_refund_items,[\s\S]*?from public, anon, authenticated/i);
-assert.match(migration, /revoke all on table public\\.pos_transaction_refunds[\\s\\S]*?from public, anon, authenticated, service_role/i);
-assert.match(migration, /grant select on table public\\.pos_transaction_refunds to service_role/i);
-assert.match(migration, /revoke all on function public\\.refund_pos_transaction_atomic\\(uuid, uuid, uuid, text\\)[\\s\\S]*?from public, anon, authenticated, service_role/i);
+assert.match(migration, /revoke all on table public\.pos_transaction_refunds[\s\S]*?from public, anon, authenticated, service_role/i);
+assert.match(migration, /grant select on table public\.pos_transaction_refunds to service_role/i);
+assert.match(migration, /revoke all on function public\.refund_pos_transaction_atomic\(uuid, uuid, uuid, text\)[\s\S]*?from public, anon, authenticated, service_role/i);
 
 assert.match(migration, /POS refund records are immutable/i);
 assert.match(migration, /create trigger pos_transaction_refund_items_append_only[\s\S]*?before update or delete/i);
