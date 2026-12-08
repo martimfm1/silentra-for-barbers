@@ -3,6 +3,9 @@
 import Link from 'next/link';
 import { Gift, Sparkles, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useAnimeEnter } from '@/hooks/use-anime-enter';
+import { useAnimePulse } from '@/hooks/use-anime-pulse';
+import { useAnimeWidth } from '@/hooks/use-anime-width';
 
 type LoyaltyData = {
   enrolled: boolean;
@@ -12,39 +15,36 @@ type LoyaltyData = {
   nextReward?: { name: string; points_cost: number } | null;
 };
 
-export function LoyaltySummary() {
-  const [data, setData] = useState<LoyaltyData | null>(null);
+function LoyaltyProgressFill({ progress }: { progress: number }) {
+  const progressRef = useAnimeWidth<HTMLDivElement>(progress);
 
-  useEffect(() => {
-    let active = true;
-    fetch('/api/customer-portal/loyalty', { cache: 'no-store' })
-      .then(async (response) => {
-        if (response.status === 401) return null;
-        const payload = await response.json().catch(() => null);
-        if (!response.ok) return null;
-        return payload as LoyaltyData;
-      })
-      .then((payload) => {
-        if (active) setData(payload);
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, []);
+  return (
+    <div
+      ref={progressRef}
+      className="h-full rounded-full bg-emerald-400"
+      aria-hidden="true"
+    />
+  );
+}
 
-  if (!data?.enrolled || !data.barbershop) return null;
-
+function LoyaltySummaryContent({ data }: { data: LoyaltyData }) {
   const points = data.member?.pointsBalance ?? 0;
   const target = data.nextReward?.points_cost ?? points;
   const progress =
     target > 0 ? Math.min(100, Math.round((points / target) * 100)) : 100;
-  const href = data.barbershop.slug
+  const href = data.barbershop?.slug
     ? `/barbershops/${encodeURIComponent(data.barbershop.slug)}/loyalty`
     : '/barbershops';
+  const enterRef = useAnimeEnter<HTMLElement>();
+  const pointsRef = useAnimePulse<HTMLSpanElement>(points);
+
+  if (!data.barbershop) return null;
 
   return (
-    <section className="rounded-3xl border border-emerald-400/15 bg-gradient-to-br from-emerald-400/[0.08] via-white/[0.02] to-transparent p-5 shadow-xl sm:p-6">
+    <section
+      ref={enterRef}
+      className="rounded-3xl border border-emerald-400/15 bg-gradient-to-br from-emerald-400/[0.08] via-white/[0.02] to-transparent p-5 shadow-xl sm:p-6"
+    >
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
@@ -58,7 +58,12 @@ export function LoyaltySummary() {
               className="size-4 fill-emerald-300 text-emerald-300"
               aria-hidden="true"
             />
-            <span>{points} pontos</span>
+            <span>
+              <span ref={pointsRef} className="inline-block">
+                {points}
+              </span>{' '}
+              pontos
+            </span>
           </div>
         </div>
         <Link
@@ -94,11 +99,7 @@ export function LoyaltySummary() {
             aria-valuenow={progress}
             aria-valuetext={`${progress}% concluído · ${points} de ${data.nextReward.points_cost} pontos`}
           >
-            <div
-              className="h-full rounded-full bg-emerald-400 transition-all motion-reduce:transition-none"
-              style={{ width: `${progress}%` }}
-              aria-hidden="true"
-            />
+            <LoyaltyProgressFill progress={progress} />
           </div>
           <p className="mt-2 text-xs text-zinc-500">
             Faltam {Math.max(0, data.nextReward.points_cost - points)} pontos.
@@ -111,4 +112,30 @@ export function LoyaltySummary() {
       )}
     </section>
   );
+}
+
+export function LoyaltySummary() {
+  const [data, setData] = useState<LoyaltyData | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/customer-portal/loyalty', { cache: 'no-store' })
+      .then(async (response) => {
+        if (response.status === 401) return null;
+        const payload = await response.json().catch(() => null);
+        if (!response.ok) return null;
+        return payload as LoyaltyData;
+      })
+      .then((payload) => {
+        if (active) setData(payload);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (!data?.enrolled || !data.barbershop) return null;
+
+  return <LoyaltySummaryContent data={data} />;
 }
