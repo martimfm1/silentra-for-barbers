@@ -164,7 +164,11 @@ async function GET__unobserved(
       selectedLocation = (activeLocations ?? []).find(
         (location: any) => location.id === requestedLocationId,
       ) ?? null;
-      if (!selectedLocation || selectedLocation.booking_enabled === false)
+      if (
+        !selectedLocation ||
+        selectedLocation.booking_enabled === false ||
+        selectedLocation.public_visibility === false
+      )
         return NextResponse.json(
           { error: 'A localização selecionada não está disponível.' },
           { status: 404, headers: { 'Cache-Control': 'no-store' } },
