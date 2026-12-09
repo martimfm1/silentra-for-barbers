@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Check, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { SilentraLoading } from '@/components/ui/silentra-loading';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -196,7 +196,7 @@ export function EarningRulesCard() {
         </div>
 
         {loading ? (
-          <SilentraLoading variant="compact" message={t('common.loading')} />
+          <div className="space-y-3" role="status" aria-label={t('common.loading')}><Skeleton className="h-12 w-full rounded-xl" /><Skeleton className="h-12 w-full rounded-xl" /><Skeleton className="h-12 w-4/5 rounded-xl" /></div>
         ) : rules.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center">
             <p className="font-medium">{t('earningRules.noRules')}</p>
