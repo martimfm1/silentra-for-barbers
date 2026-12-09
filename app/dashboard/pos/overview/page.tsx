@@ -19,7 +19,7 @@ import { useAnimePulse } from '@/hooks/use-anime-pulse';
 import { useAnimeWidth } from '@/hooks/use-anime-width';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { SilentraLoading } from '@/components/ui/silentra-loading';
+import { DashboardSkeleton } from '@/app/dashboard/_components/dashboard-skeleton';
 import { useLanguage } from '@/context/LanguageContext';
 
 type TransactionItem = {
@@ -294,7 +294,7 @@ export default function SalesOverviewPage() {
   }, [completed]);
 
   if (accessLoading) {
-    return <SilentraLoading variant="dashboard" />;
+    return <DashboardSkeleton variant="analytics" />;
   }
 
   if (!allowed) {
