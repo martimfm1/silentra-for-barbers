@@ -96,7 +96,7 @@ assert.match(publicProfile, /embedMode/);
 assert.match(publicProfile, /public_visibility/);
 assert.match(embedSdk, /data-silentra-slug/);
 assert.match(embedSdk, /data-silentra-location/);
-assert.match(embedSdk, /searchParams\.set\\('embed', '1'\\)/);
+assert.match(embedSdk, /searchParams\.set\('embed', '1'\)/);
 assert.match(embedSdk, /event\.source !== iframe\.contentWindow/);
 assert.match(embedSdk, /event\.origin !== base\.origin/);
 assert.match(embedSdk, /silentra:booking-completed/);
