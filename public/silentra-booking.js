@@ -44,11 +44,17 @@
       console.error('[Silentra Embed] Invalid data-silentra-target selector.');
       return;
     }
+    if (!container) {
+      console.error('[Silentra Embed] data-silentra-target did not match an element.');
+      return;
+    }
   }
   if (!container) {
     container = document.createElement('div');
     container.className = 'silentra-booking-embed';
-    if (script.parentNode) script.parentNode.insertBefore(container, script.nextSibling);
+    if (script.parentNode && script.parentNode !== document.head) {
+      script.parentNode.insertBefore(container, script.nextSibling);
+    }
   }
   if (!container) return;
 
@@ -69,6 +75,15 @@
   iframe.setAttribute('data-silentra-booking-frame', '');
 
   container.appendChild(iframe);
+  if (!container.isConnected) {
+    if (document.body) {
+      document.body.appendChild(container);
+    } else {
+      document.addEventListener('DOMContentLoaded', function () {
+        if (!container.isConnected && document.body) document.body.appendChild(container);
+      }, { once: true });
+    }
+  }
 
   window.addEventListener('message', function (event) {
     if (event.origin !== base.origin || event.source !== iframe.contentWindow) return;
