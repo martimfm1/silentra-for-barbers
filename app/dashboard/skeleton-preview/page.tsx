@@ -45,7 +45,7 @@ export default function DashboardSkeletonPreviewPage() {
   const english = locale === 'en';
 
   return (
-    <main lang={english ? 'en' : 'pt-PT'} className="min-h-screen space-y-8 bg-[#09090b] px-3 pb-16 pt-5 text-zinc-50 sm:px-6">
+    <div lang={english ? 'en' : 'pt-PT'} className="min-h-screen space-y-8 bg-[#09090b] px-3 pb-16 pt-5 text-zinc-50 sm:px-6">
       <div className="mx-auto max-w-7xl">
         <Link href="/dashboard" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-sm text-zinc-400 transition-colors hover:border-white/20 hover:text-white">
           <ArrowLeft className="size-4" aria-hidden="true" />
