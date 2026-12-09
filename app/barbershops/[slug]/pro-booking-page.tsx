@@ -50,6 +50,8 @@ export type ProBookingPageProps = {
   cancellationWindowHours?: number;
   minimumBookingNoticeMinutes?: number;
   preselectedLocationId?: string | null;
+  /** Render only the booking flow for an external website iframe. */
+  embedMode?: boolean;
   /** Desktop split hero used by the dedicated Agenda do Victor page. */
   agendaHeroLayout?: boolean;
 };
@@ -81,6 +83,7 @@ export default function ProBookingPage({
   cancellationWindowHours = 24,
   minimumBookingNoticeMinutes = 0,
   preselectedLocationId = null,
+  embedMode = false,
   hideClosedDays = false,
   agendaHeroLayout = false,
 }: ProBookingPageProps) {
@@ -90,8 +93,9 @@ export default function ProBookingPage({
     bookingDefaults?.professionalId ?? null,
   );
   const [bookingOpen, setBookingOpen] = useState(
-    Boolean(bookingOffer || bookingDefaults || preselectedLocationId),
+    Boolean(embedMode || bookingOffer || bookingDefaults || preselectedLocationId),
   );
+  const [bookingCompleted, setBookingCompleted] = useState(false);
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(
     bookingOffer?.serviceId ?? bookingDefaults?.serviceId ?? null,
   );
@@ -136,6 +140,49 @@ export default function ProBookingPage({
     setSelectedServiceId(serviceId);
     setBookingOpen(true);
   };
+
+  if (embedMode) {
+    return (
+      <main className="min-h-dvh overflow-x-hidden bg-transparent text-foreground">
+        <BookingDrawer
+          shop={bookingShop}
+          isOpen={bookingOpen}
+          onClose={() => setBookingOpen(true)}
+          selectedServiceId={selectedServiceId}
+          selectedDate={activeBookingOffer?.date}
+          selectedTime={activeBookingOffer?.time}
+          selectedProfessionalId={activeBookingOffer?.professionalId ?? activeBookingProfessionalId}
+          preselectedLocationId={preselectedLocationId}
+          appearance="agenda"
+          hideClosedDays={hideClosedDays}
+          requireBirthDate={requireBirthDate}
+          cancellationWindowHours={cancellationWindowHours}
+          minimumBookingNoticeMinutes={minimumBookingNoticeMinutes}
+          onSuccess={() => {
+            setBookingOpen(false);
+            setBookingCompleted(true);
+            try {
+              const parentOrigin = document.referrer ? new URL(document.referrer).origin : '';
+              if (parentOrigin && parentOrigin !== window.location.origin) {
+                window.parent.postMessage(
+                  { type: 'silentra:booking-completed', slug: profile.slug },
+                  parentOrigin,
+                );
+              }
+            } catch {
+              // A direct visit or invalid referrer must not break booking completion.
+            }
+          }}
+        />
+        {bookingCompleted ? (
+          <div className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center px-6 text-center" role="status" aria-live="polite">
+            <h1 className="text-2xl font-semibold">{locale === 'en' ? 'Booking confirmed' : 'Marcação concluída'}</h1>
+            <p className="mt-2 text-sm text-muted-foreground">{locale === 'en' ? 'You can safely close this window.' : 'Já podes fechar esta janela.'}</p>
+          </div>
+        ) : null}
+      </main>
+    );
+  }
 
   return (
     <main
