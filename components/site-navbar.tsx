@@ -89,10 +89,10 @@ export function SiteNavbar() {
     let mounted = true;
     async function syncSession() {
       const {
-        data: { session },
-      } = await supabase.auth.getSession();
+        data: { user: authenticatedUser },
+      } = await supabase.auth.getUser();
       if (mounted) {
-        setUser(session?.user ?? null);
+        setUser(authenticatedUser ?? null);
         setLoading(false);
       }
     }
