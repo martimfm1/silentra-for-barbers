@@ -15,6 +15,7 @@ const [
   hostedSite,
   locationApi,
   legacyLocationsApi,
+  embedSdk,
 ] = await Promise.all([
   read('../../supabase/migrations/20261206203000_enterprise_location_booking_foundation.sql'),
   read('../../lib/bookings/time-zone.ts'),
@@ -27,6 +28,7 @@ const [
   read('../../app/site/[slug]/page.tsx'),
   read('../../app/api/enterprise/locations/route.ts'),
   read('../../app/api/barbershops/[barbershopId]/locations/route.ts'),
+  read('../../public/silentra-booking.js'),
 ]);
 
 // Schema and database invariants.
@@ -90,6 +92,14 @@ assert.match(drawer, /Location-specific waitlists are not available yet/);
 assert.match(publicProfile, /query\.location/);
 assert.match(publicProfile, /preselectedLocationId/);
 assert.match(hostedSite, /from\('locations'\)/);
+assert.match(publicProfile, /embedMode/);
+assert.match(publicProfile, /public_visibility/);
+assert.match(embedSdk, /data-silentra-slug/);
+assert.match(embedSdk, /data-silentra-location/);
+assert.match(embedSdk, /searchParams\\.set\\('embed', '1'\\)/);
+assert.match(embedSdk, /event\\.source !== iframe\\.contentWindow/);
+assert.match(embedSdk, /event\\.origin !== base\\.origin/);
+assert.match(embedSdk, /silentra:booking-completed/);
 assert.match(hostedSite, /\?location=/);
 
 // Both location-management APIs use transaction-safe create/update paths.
