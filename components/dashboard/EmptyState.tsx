@@ -54,7 +54,12 @@ export function EmptyState({
   ) : null;
 
   return (
-    <div className="silentra-empty flex flex-col items-center justify-center px-5 py-12 text-center sm:py-14">
+    <div
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      className="silentra-empty flex flex-col items-center justify-center px-5 py-12 text-center sm:py-14"
+    >
       <div
         className={`flex size-12 items-center justify-center rounded-xl border ${tones[tone]}`}
       >
