@@ -109,7 +109,8 @@ assert.match(
 );
 assert.match(serviceHook, /price < 0/);
 assert.match(serviceHook, /duration > 1440/);
-assert.match(serviceHook, /is_active: service\.is_active === false/);
+assert.match(serviceHook, /const nextIsActive = service\.is_active === false/);
+assert.match(serviceHook, /is_active: nextIsActive/);
 assert.match(serviceRepository, /linkedAppointments/);
 assert.match(serviceRepository, /SERVICE_HAS_BOOKINGS/);
 assert.match(serviceTypes, /is_active\?: boolean/);

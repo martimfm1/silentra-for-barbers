@@ -8,6 +8,10 @@ import { useLanguage } from '@/context/LanguageContext';
 export function useServices(
   barbershopId: string | null,
   onRefreshData: () => Promise<void>,
+  onOptimisticServiceUpdate?: (
+    serviceId: string,
+    patch: Partial<Service>,
+  ) => void,
 ) {
   const { locale } = useLanguage();
   const isPortuguese = locale === 'pt';
@@ -156,10 +160,12 @@ export function useServices(
 
   const handleToggleServiceActive = useCallback(
     async (service: Service) => {
+      const nextIsActive = service.is_active === false;
       setLoading(true);
+      onOptimisticServiceUpdate?.(service.id, { is_active: nextIsActive });
       try {
         const { error } = await servicesService.update(service.id, {
-          is_active: service.is_active === false,
+          is_active: nextIsActive,
         });
         if (error) throw error;
         toast.success(
@@ -173,13 +179,16 @@ export function useServices(
         );
         await onRefreshData();
       } catch (error) {
+        onOptimisticServiceUpdate?.(service.id, {
+          is_active: service.is_active,
+        });
         console.error('[Toggle Service Status Error]:', error);
         toast.error(getErrorMessage(error));
       } finally {
         setLoading(false);
       }
     },
-    [isPortuguese, onRefreshData],
+    [isPortuguese, onOptimisticServiceUpdate, onRefreshData],
   );
 
   const handleDeleteService = useCallback(
