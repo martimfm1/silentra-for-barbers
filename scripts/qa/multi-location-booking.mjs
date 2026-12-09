@@ -16,6 +16,8 @@ const [
   locationApi,
   legacyLocationsApi,
   embedSdk,
+  embedMigration,
+  embedApi,
 ] = await Promise.all([
   read('../../supabase/migrations/20261206203000_enterprise_location_booking_foundation.sql'),
   read('../../lib/bookings/time-zone.ts'),
@@ -29,6 +31,8 @@ const [
   read('../../app/api/enterprise/locations/route.ts'),
   read('../../app/api/barbershops/[barbershopId]/locations/route.ts'),
   read('../../public/silentra-booking.js'),
+  read('../../supabase/migrations/20261209191000_enterprise_booking_embed_origins.sql'),
+  read('../../app/api/enterprise/booking-embed/route.ts'),
 ]);
 
 // Schema and database invariants.
@@ -100,6 +104,14 @@ assert.match(embedSdk, /searchParams\.set\('embed', '1'\)/);
 assert.match(embedSdk, /event\.source !== iframe\.contentWindow/);
 assert.match(embedSdk, /event\.origin !== base\.origin/);
 assert.match(embedSdk, /silentra:booking-completed/);
+assert.match(embedMigration, /create table if not exists public\\.barbershop_booking_embed_settings/i);
+assert.match(embedMigration, /enable row level security/i);
+assert.match(embedMigration, /revoke all on table public\\.barbershop_booking_embed_settings/i);
+assert.match(embedApi, /requireModuleContext\\('multi_location', 'team'\\)/);
+assert.match(embedApi, /normalizeAllowedOrigins/);
+assert.match(embedApi, /parsed\\.protocol !== 'https:'/);
+assert.match(publicProfile, /requestHeaders\\.get\\('referer'\\)/);
+assert.match(publicProfile, /allowed_origins\\.includes\\(origin\\)/);
 assert.match(hostedSite, /\?location=/);
 
 // Both location-management APIs use transaction-safe create/update paths.
