@@ -116,10 +116,10 @@ assert.match(embedApi, /normalizeAllowedOrigins/);
 assert.match(embedApi, /parsed\.protocol !== 'https:'/);
 assert.match(publicProfile, /requestHeaders\.get\('referer'\)/);
 assert.match(publicProfile, /allowed_origins\.includes\(origin\)/);
-assert.match(embedSettingsUI, /api\\/enterprise\\/booking-embed/);
+assert.match(embedSettingsUI, /api\/enterprise\/booking-embed/);
 assert.match(embedSettingsUI, /data-silentra-slug/);
 assert.match(embedSettingsUI, /allowedOrigins/);
-assert.match(settingsPage, /dashboard\\/settings\\/booking-embed/);
+assert.match(settingsPage, /dashboard\/settings\/booking-embed/);
 assert.match(hostedSite, /\?location=/);
 
 // Both location-management APIs use transaction-safe create/update paths.
