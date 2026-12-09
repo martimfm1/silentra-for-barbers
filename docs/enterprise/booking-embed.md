@@ -41,6 +41,24 @@ Omit `data-silentra-location` to let the customer choose among public locations.
 | `data-silentra-height` | No | Iframe height in pixels. Defaults to 820; accepted range is 560–1600. |
 | `data-silentra-base-url` | No | Override for local development. Production origins must use HTTPS. |
 
+## Authorized origins
+
+Before the embed can load, the Enterprise owner must enable it and register exact HTTPS origins. The authenticated settings endpoint is:
+
+- `GET /api/enterprise/booking-embed`
+- `PATCH /api/enterprise/booking-embed`
+
+Example request:
+
+```json
+{
+  "enabled": true,
+  "allowedOrigins": ["https://www.example.com", "https://booking.example.com"]
+}
+```
+
+The server accepts up to 20 exact origins. Paths, wildcards, credentials and non-HTTPS origins are rejected. The embed page checks the browser-supplied `Referer` origin against this tenant-specific allowlist before rendering. The settings table is private and accessible only through trusted server routes.
+
 ## Completion event
 
 The host page can listen for a successful booking:
