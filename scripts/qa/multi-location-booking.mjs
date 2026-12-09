@@ -70,6 +70,7 @@ assert.match(createBooking, /professional_locations/);
 assert.match(createBooking, /location_services/);
 assert.match(createBooking, /toZonedDateTimeUtc/);
 assert.match(availability, /requestedLocationId/);
+assert.match(availability, /selectedLocation\.public_visibility === false/);
 assert.match(availability, /getZonedDayRange/);
 assert.match(availability, /getLocalDayIntersection/);
 assert.match(availability, /buildBlockedIntervalsForDate/);
