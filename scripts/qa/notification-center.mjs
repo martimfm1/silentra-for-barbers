@@ -141,6 +141,12 @@ assert.match(provider, /silentra:notification-toasts:/);
 assert.match(page, /Definições de notificações/);
 assert.match(page, /Notification settings/);
 assert.match(page, /toastPreferences\[key\]/);
+// The global mobile dashboard rule makes form controls full-width. Keep preference
+// checkboxes at their intrinsic size so their labels remain readable in Safari/PWA.
+assert.match(page, /notification-preference-option/);
+assert.match(page, /!size-4 !min-w-4 !max-w-4/);
+assert.match(page, /<span className="min-w-0 flex-1">/);
+assert.match(page, /grid gap-1 border-t border-white\/\[0\.07\] p-3 sm:grid-cols-2/);
 
 assert.match(toaster, /visibleToasts=\{3\}/);
 assert.match(toaster, /richColors=\{false\}/);
