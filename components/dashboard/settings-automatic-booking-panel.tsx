@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { SilentraLoading } from '@/components/ui/silentra-loading';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { barbershopService } from '@/app/dashboard/_services/barbershop.service';
@@ -87,9 +87,7 @@ export function SettingsAutomaticBookingPanel({
 
   if (planLoading || loading) {
     return (
-      <div className="flex min-h-36 items-center justify-center">
-        <SilentraLoading variant="compact" />
-      </div>
+      <div className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.02] p-5" role="status" aria-busy="true"><Skeleton className="h-5 w-48" /><Skeleton className="h-4 w-full max-w-md" /><Skeleton className="h-12 w-full rounded-xl" /><Skeleton className="h-12 w-4/5 rounded-xl" /></div>
     );
   }
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
-import { SilentraLoading } from '@/components/ui/silentra-loading';
+import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -843,10 +843,7 @@ export function MarketingWorkspace({
             {!hasLoaded && loading ? (
               <Card className="border-white/10 bg-white/[0.02]">
                 <CardContent className="py-6">
-                  <SilentraLoading
-                    variant="compact"
-                    message="A carregar campanhas…"
-                  />
+                  <div className="grid gap-3 sm:grid-cols-2" role="status" aria-label="A carregar campanhas"><Skeleton className="h-36 w-full rounded-2xl" /><Skeleton className="h-36 w-full rounded-2xl" /><Skeleton className="h-36 w-full rounded-2xl" /><Skeleton className="h-36 w-full rounded-2xl" /></div>
                 </CardContent>
               </Card>
             ) : !hasLoaded && loadError ? (
@@ -1037,7 +1034,7 @@ export function MarketingWorkspace({
                   </Button>
                 </>
               ) : (
-                <SilentraLoading variant="compact" message="A carregar automações…" />
+                <div className="space-y-3" role="status" aria-label="A carregar automações"><Skeleton className="h-12 w-full rounded-xl" /><Skeleton className="h-12 w-full rounded-xl" /><Skeleton className="h-12 w-4/5 rounded-xl" /></div>
               )}
             </CardContent>
           </Card>
