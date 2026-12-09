@@ -23,7 +23,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
-import { SilentraLoading } from '@/components/ui/silentra-loading';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type CalendarFeedResponse = {
   enabled?: boolean;
@@ -215,10 +215,7 @@ export function CalendarSyncCard({ compact = false }: { compact?: boolean }) {
 
           <div className="min-w-0 space-y-5 px-4 py-5 sm:px-6">
             {loading ? (
-              <SilentraLoading
-                variant="compact"
-                message={t('agenda.calendarSyncLoading')}
-              />
+              <div className="space-y-3" role="status" aria-label={t('agenda.calendarSyncLoading')}><Skeleton className="h-5 w-40" /><Skeleton className="h-10 w-full rounded-xl" /><Skeleton className="h-10 w-3/4 rounded-xl" /></div>
             ) : loadFailed ? (
               <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-rose-400/15 bg-rose-400/[.04] p-4 sm:flex-row sm:items-center sm:justify-between">
                 <p className="min-w-0 text-sm leading-5 text-rose-300">
