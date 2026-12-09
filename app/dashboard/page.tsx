@@ -1325,7 +1325,7 @@ export default function DashboardPage() {
                                 <CardDescription className="truncate text-xs font-medium text-zinc-400">
                                   {metric.label}
                                 </CardDescription>
-                                <CardTitle className="truncate text-2xl font-bold tracking-tight text-zinc-50">
+                                <CardTitle className="truncate text-3xl font-bold tracking-tight tabular-nums text-zinc-50">
                                   {metric.value}
                                 </CardTitle>
                               </div>
@@ -1340,7 +1340,7 @@ export default function DashboardPage() {
                                   color: 'var(--dashboard-accent)',
                                 }}
                               >
-                                <metric.icon className="size-5" />
+                                <metric.icon className="relative -translate-y-px size-5" aria-hidden="true" />
                               </span>
                             </CardHeader>
                           </Card>
