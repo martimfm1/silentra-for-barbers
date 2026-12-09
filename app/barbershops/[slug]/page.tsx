@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
+import { headers } from 'next/headers';
 import { isValidDate, isValidTime, UUID_PATTERN } from '@/lib/validation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
@@ -39,6 +40,41 @@ const PUBLIC_ORIGIN = (
 
 function absoluteUrl(path: string): string {
   return `${PUBLIC_ORIGIN}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+async function isAllowedBookingEmbedOrigin(
+  barbershopId: string,
+  referer: string | null,
+): Promise<boolean> {
+  if (!referer) return false;
+  let origin: string;
+  try {
+    const parsed = new URL(referer);
+    const isLocalDevelopment =
+      process.env.NODE_ENV !== 'production' &&
+      (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1');
+    if (parsed.protocol !== 'https:' && !isLocalDevelopment) return false;
+    origin = parsed.origin;
+  } catch {
+    return false;
+  }
+
+  const database = createAdminClient();
+  const { data, error } = await (database as any)
+    .from('barbershop_booking_embed_settings')
+    .select('enabled,allowed_origins')
+    .eq('barbershop_id', barbershopId)
+    .maybeSingle();
+  if (error) {
+    console.error('[PUBLIC_BOOKING_EMBED]', {
+      event: 'origin_settings_lookup_failed',
+      code: error.code ?? 'UNKNOWN',
+    });
+    return false;
+  }
+  return data?.enabled === true &&
+    Array.isArray(data.allowed_origins) &&
+    data.allowed_origins.includes(origin);
 }
 
 function logPublicProfile(
@@ -364,6 +400,15 @@ export default async function BarbershopPage({
     profile.plan === 'pro'
   ) {
     permanentRedirect('/agendadovictor');
+  }
+
+  if (embedMode) {
+    const requestHeaders = await headers();
+    const allowed = await isAllowedBookingEmbedOrigin(
+      profile.barbershop_id ?? profile.id,
+      requestHeaders.get('referer'),
+    );
+    if (!allowed) notFound();
   }
 
   const initialData = await getInitialPublicDetails(profile);
