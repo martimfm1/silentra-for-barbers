@@ -522,9 +522,13 @@ export default function SalesOverviewPage() {
             </CardHeader>
             <CardContent className="space-y-3">
               {paymentBreakdown.length === 0 ? (
-                <p className="py-10 text-center text-muted-foreground">
-                  {t('posOverviewPage.noSalesInPeriod')}
-                </p>
+                <div className="flex flex-col items-center gap-2 py-8 text-center">
+                  <p className="text-sm font-medium text-foreground">{t('posOverviewPage.noSalesInPeriod')}</p>
+                  <p className="max-w-sm text-xs leading-5 text-muted-foreground">{locale === 'pt' ? 'A distribuição por método de pagamento será apresentada assim que existirem vendas no período.' : 'Payment method breakdown will appear here once there are sales in this period.'}</p>
+                  <Button asChild size="sm" variant="outline" className="mt-1">
+                    <Link href="/dashboard/pos">{locale === 'pt' ? 'Registar uma venda' : 'Record a sale'}</Link>
+                  </Button>
+                </div>
               ) : (
                 paymentBreakdown.map(([method, stats]) => (
                   <POSOverviewPaymentRow
