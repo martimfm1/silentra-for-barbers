@@ -29,6 +29,11 @@ const WHOP_PIXEL_SCRIPT = `!function(w,d,s,u,n,a,b){if(w[n])return;a=w[n]={q:[],
 // canonical page URL contains no bearer token for GTM/Whop page-view events.
 const TRACKING_TOKEN_BOOTSTRAP_SCRIPT = `(()=>{try{if(window.location.pathname==="/marketplace/track"){const params=new URLSearchParams(window.location.hash.slice(1));const token=params.get("token");if(token){let pendingToken=token;window.__SILENTRA_CONSUME_MARKETPLACE_TRACKING_TOKEN__=()=>{const value=pendingToken;pendingToken=null;return value}}window.history.replaceState(null,"",window.location.pathname+window.location.search);return}const url=new URL(window.location.href);const reviewToken=url.searchParams.get("review_token");if(reviewToken&&/^[A-Za-z0-9_-]{43}$/.test(reviewToken)){window.__SILENTRA_REVIEW_TOKEN__=reviewToken;url.searchParams.delete("review_token");window.history.replaceState(null,"",url.pathname+url.search+url.hash)}}catch{}})();`;
 
+// One-time global session/cache reset. It removes only Silentra Supabase Auth
+// material and this origin's CacheStorage entries; preferences and user data
+// stored elsewhere in the browser are left untouched.
+const GLOBAL_SESSION_RESET_SCRIPT = `(()=>{const key="silentra:global-session-reset:2026-12-09";try{if(localStorage.getItem(key)==="done")return;const authKey=/^sb-.+-auth-token(?:\\.\\d+)?$/;for(let i=localStorage.length-1;i>=0;i--){const name=localStorage.key(i);if(name&&authKey.test(name))localStorage.removeItem(name)}for(const item of document.cookie.split(";")){const name=item.trim().split("=")[0];if(/^sb-.+-auth-token(?:\\.\\d+)?$/.test(name)||/^sb-.+-auth-token-code-verifier$/.test(name)){document.cookie=name+"=; Max-Age=0; Path=/; SameSite=Lax"}}localStorage.setItem(key,"done");const clearCaches=window.caches?caches.keys().then(names=>Promise.all(names.map(name=>caches.delete(name)))):Promise.resolve();Promise.resolve(clearCaches).finally(()=>{if(location.pathname.startsWith("/dashboard")||location.pathname.startsWith("/silentra-admin"))location.replace("/login?reason=session-reset")})}catch(error){console.warn("[SILENTRA_SESSION_RESET]",error);location.replace("/login?reason=session-reset")}})();`;
+
 const jetbrainsMonoHeading = JetBrains_Mono({
   subsets: ['latin'],
   variable: '--font-heading',
@@ -114,6 +119,10 @@ export default async function RootLayout({
         <script
           id="marketplace-tracking-token-bootstrap"
           dangerouslySetInnerHTML={{ __html: TRACKING_TOKEN_BOOTSTRAP_SCRIPT }}
+        />
+        <script
+          id="global-session-cache-reset"
+          dangerouslySetInnerHTML={{ __html: GLOBAL_SESSION_RESET_SCRIPT }}
         />
       </head>
       <body className="min-h-full bg-background text-foreground">
