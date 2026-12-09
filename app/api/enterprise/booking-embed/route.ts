@@ -8,11 +8,6 @@ import {
 
 export const runtime = 'nodejs';
 
-type EmbedSettings = {
-  enabled: boolean;
-  allowed_origins: string[];
-};
-
 function normalizeAllowedOrigins(value: unknown): string[] | null {
   if (!Array.isArray(value) || value.length > 20) return null;
   const origins = new Set<string>();
