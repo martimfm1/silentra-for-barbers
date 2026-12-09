@@ -20,7 +20,7 @@ import {
   type BarbershopConfigPayload,
 } from '@/app/dashboard/_services/barbershop.service';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
-import { Skeleton } from '@/components/ui/skeleton';
+import { DashboardHomeSkeleton } from '@/app/dashboard/_components/dashboard-skeleton';
 import {
   Card,
   CardContent,
@@ -911,15 +911,7 @@ export default function DashboardPage() {
     (!barbershopId && dashboardDataBarbershopId !== null)
   ) {
     return (
-      <div className="min-h-screen space-y-4 p-4 pt-20" aria-busy="true">
-        <Skeleton className="h-24 w-full rounded-2xl bg-white/10" />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <Skeleton key={index} className="h-28 rounded-2xl bg-white/10" />
-          ))}
-        </div>
-        <Skeleton className="h-72 w-full rounded-2xl bg-white/10" />
-      </div>
+      <DashboardHomeSkeleton />
     );
   }
 
