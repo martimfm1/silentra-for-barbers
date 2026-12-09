@@ -21,6 +21,7 @@ import {
 } from '@/app/dashboard/_services/barbershop.service';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { DashboardHomeSkeleton } from '@/app/dashboard/_components/dashboard-skeleton';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Card,
   CardContent,
