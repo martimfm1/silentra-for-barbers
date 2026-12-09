@@ -258,11 +258,27 @@ export function ServicesListCard({
               </select>
             </div>
             {filteredServices.length === 0 ? (
-              <p className="rounded-xl border border-white/10 p-6 text-center text-sm text-zinc-500">
-                {locale === 'pt'
-                  ? 'Não foram encontrados serviços.'
-                  : 'No services found.'}
-              </p>
+              <EmptyState
+                icon={Search}
+                title={
+                  locale === 'pt'
+                    ? 'Não foram encontrados serviços'
+                    : 'No services match your filters'
+                }
+                description={
+                  locale === 'pt'
+                    ? 'Experimenta alterar a pesquisa ou os filtros de estado para voltares a ver os serviços.'
+                    : 'Try changing your search or status filter to see your services again.'
+                }
+                actionLabel={
+                  locale === 'pt' ? 'Limpar pesquisa e filtros' : 'Clear search and filters'
+                }
+                onAction={() => {
+                  setSearch('');
+                  setStatusFilter('all');
+                }}
+                tone="neutral"
+              />
             ) : (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {filteredServices.map((service) => (
