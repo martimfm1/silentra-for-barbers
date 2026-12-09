@@ -324,7 +324,7 @@ export default function SalesOverviewPage() {
   }
 
   if (loading) {
-    return <SilentraLoading variant="dashboard" />;
+    return <DashboardSkeleton variant="analytics" />;
   }
 
   if (loadError && !hasLoadedTransactions) {
