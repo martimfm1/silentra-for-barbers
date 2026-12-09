@@ -23,6 +23,7 @@ type BarbershopSearchParams = {
   professional?: string;
   location?: string;
   rebook?: string;
+  embed?: string;
 };
 
 interface BarbershopPageProps {
@@ -283,7 +284,8 @@ export default async function BarbershopPage({
     params,
     searchParams ?? Promise.resolve({} as BarbershopSearchParams),
   ]);
-  const bookingMode = query.booking === '1' || Boolean(query.location);
+  const embedMode = query.embed === '1';
+  const bookingMode = query.booking === '1' || embedMode || Boolean(query.location);
   const bookingOffer =
     query.service &&
     UUID_PATTERN.test(query.service) &&
@@ -376,6 +378,7 @@ export default async function BarbershopPage({
       .eq('slug', query.location)
       .eq('active', true)
       .eq('booking_enabled', true)
+      .eq('public_visibility', true)
       .maybeSingle();
     if (locationError) {
       console.error('[PUBLIC_BARBERSHOP]', {
@@ -443,6 +446,7 @@ export default async function BarbershopPage({
           cancellationWindowHours={initialData.time_limit_cancellation_hours ?? 24}
           minimumBookingNoticeMinutes={initialData.minimum_booking_notice_minutes ?? 0}
           preselectedLocationId={preselectedLocationId}
+          embedMode={embedMode}
         />
       </>
     );
