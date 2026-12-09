@@ -83,6 +83,6 @@ export default function DashboardSkeletonPreviewPage() {
           ))}
         </div>
       </div>
-    </main>
+    </div>
   );
 }
