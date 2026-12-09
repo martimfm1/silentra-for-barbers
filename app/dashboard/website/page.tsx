@@ -2,7 +2,7 @@
 
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { SilentraLoading } from '@/components/ui/silentra-loading';
+import { DashboardSkeleton } from '@/app/dashboard/_components/dashboard-skeleton';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -283,10 +283,7 @@ export default function CustomWebsiteDashboardPage() {
 
   if (planLoading || (loading && !hasLoadedRequests)) {
     return (
-      <SilentraLoading
-        variant="dashboard"
-        message={pt ? 'A carregar os teus sites…' : 'Loading your websites…'}
-      />
+      <DashboardSkeleton variant="website" />
     );
   }
 
