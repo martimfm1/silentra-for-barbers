@@ -57,6 +57,17 @@ export default function ServicosPage() {
     }
   }, [barbershopId, fetchServices, isLoadingBarbershop]);
 
+  const updateServiceOptimistically = useCallback(
+    (serviceId: string, patch: Partial<Service>) => {
+      setServices((current) =>
+        current.map((service) =>
+          service.id === serviceId ? { ...service, ...patch } : service,
+        ),
+      );
+    },
+    [],
+  );
+
   const {
     loadingService,
     editingService,
@@ -67,7 +78,11 @@ export default function ServicosPage() {
     handleUpdateService,
     handleDeleteService,
     handleToggleServiceActive,
-  } = useServices(barbershopId, fetchServices);
+  } = useServices(
+    barbershopId,
+    fetchServices,
+    updateServiceOptimistically,
+  );
 
   return (
     <div className="w-full min-w-0">
