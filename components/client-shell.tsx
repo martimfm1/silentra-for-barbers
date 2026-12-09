@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
+import type { AuthChangeEvent, Session, User } from '@supabase/supabase-js';
 import { Toaster } from '@/components/ui/sonner';
 import { QueryProvider } from '@/components/providers/query-provider';
 import { CookieConsentManager } from '@/components/privacy/cookie-consent-manager';
@@ -36,8 +36,7 @@ function PostHogUserIdentification() {
   useEffect(() => {
     const supabase = createClient();
 
-    const identifySession = (session: Session | null) => {
-      const user = session?.user;
+    const identifyUser = (user: User | null) => {
       if (!user || identifiedUserId.current === user.id) return;
 
       if (identifiedUserId.current) resetProductUser();
@@ -47,15 +46,15 @@ function PostHogUserIdentification() {
     };
 
     void supabase.auth
-      .getSession()
-      .then(({ data: { session } }) => identifySession(session));
+      .getUser()
+      .then(({ data: { user } }) => identifyUser(user));
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(
       (event: AuthChangeEvent, session: Session | null) => {
         if (session?.user) {
-          identifySession(session);
+          identifyUser(session.user);
         } else if (event === 'SIGNED_OUT') {
           resetProductUser();
           identifiedUserId.current = null;
