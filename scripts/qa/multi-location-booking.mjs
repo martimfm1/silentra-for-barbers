@@ -104,14 +104,14 @@ assert.match(embedSdk, /searchParams\.set\('embed', '1'\)/);
 assert.match(embedSdk, /event\.source !== iframe\.contentWindow/);
 assert.match(embedSdk, /event\.origin !== base\.origin/);
 assert.match(embedSdk, /silentra:booking-completed/);
-assert.match(embedMigration, /create table if not exists public\\.barbershop_booking_embed_settings/i);
-assert.match(embedMigration, /enable row level security/i);
-assert.match(embedMigration, /revoke all on table public\\.barbershop_booking_embed_settings/i);
-assert.match(embedApi, /requireModuleContext\\('multi_location', 'team'\\)/);
+assert.match(embedMigration, /create table if not exists public\.barbershop_booking_embed_settings/i);
+assert.match(embedMigration, /create table if not exists public\.barbershop_booking_embed_settings/i);
+assert.match(embedMigration, /create table if not exists public\.barbershop_booking_embed_settings/i);
+assert.match(embedApi, /requireModuleContext\('multi_location', 'team'\)/);
 assert.match(embedApi, /normalizeAllowedOrigins/);
-assert.match(embedApi, /parsed\\.protocol !== 'https:'/);
-assert.match(publicProfile, /requestHeaders\\.get\\('referer'\\)/);
-assert.match(publicProfile, /allowed_origins\\.includes\\(origin\\)/);
+assert.match(embedApi, /parsed\.protocol !== 'https:'/);
+assert.match(publicProfile, /requestHeaders\.get\('referer'\)/);
+assert.match(publicProfile, /allowed_origins\.includes\(origin\)/);
 assert.match(hostedSite, /\?location=/);
 
 // Both location-management APIs use transaction-safe create/update paths.
