@@ -147,7 +147,7 @@ export default function ProBookingPage({
         <BookingDrawer
           shop={bookingShop}
           isOpen={bookingOpen}
-          onClose={() => setBookingOpen(true)}
+          onClose={() => setBookingOpen(false)}
           selectedServiceId={selectedServiceId}
           selectedDate={activeBookingOffer?.date}
           selectedTime={activeBookingOffer?.time}
@@ -163,7 +163,7 @@ export default function ProBookingPage({
             setBookingCompleted(true);
             try {
               const parentOrigin = document.referrer ? new URL(document.referrer).origin : '';
-              if (parentOrigin && parentOrigin !== window.location.origin) {
+              if (window.parent !== window && parentOrigin) {
                 window.parent.postMessage(
                   { type: 'silentra:booking-completed', slug: profile.slug },
                   parentOrigin,
@@ -178,6 +178,14 @@ export default function ProBookingPage({
           <div className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center px-6 text-center" role="status" aria-live="polite">
             <h1 className="text-2xl font-semibold">{locale === 'en' ? 'Booking confirmed' : 'Marcação concluída'}</h1>
             <p className="mt-2 text-sm text-muted-foreground">{locale === 'en' ? 'You can safely close this window.' : 'Já podes fechar esta janela.'}</p>
+          </div>
+        ) : null}
+        {!bookingOpen && !bookingCompleted ? (
+          <div className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center px-6 text-center">
+            <p className="text-sm text-muted-foreground">{locale === 'en' ? 'The booking panel is closed.' : 'O painel de marcações está fechado.'}</p>
+            <button type="button" className="mt-4 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground" onClick={() => setBookingOpen(true)}>
+              {locale === 'en' ? 'Open booking' : 'Abrir marcação'}
+            </button>
           </div>
         ) : null}
       </main>
