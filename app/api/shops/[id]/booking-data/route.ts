@@ -121,7 +121,7 @@ async function GET__unobserved(
     const { data: shopRecord, error: shopError } = await admin
       .from('shops')
       .select(
-        `id, barbershop_id, barbershops (opening_time, closing_time, lunch_start, lunch_end, closed_days, weekly_schedule, minimum_booking_notice_minutes, phone, mbway_enabled, mbway_phone)`,
+        `id, barbershop_id, barbershops (opening_time, closing_time, lunch_start, lunch_end, closed_days, weekly_schedule, minimum_booking_notice_minutes, address, phone, mbway_enabled, mbway_phone)`,
       )
       .eq('id', shopId)
       .single();
@@ -474,8 +474,6 @@ async function GET__unobserved(
         { status: 503 },
       );
     }
-    const blockedIntervals = buildBlockedIntervalsForDate(date);
-
     if (appointmentsError) {
       console.error(
         '[BOOKING_APPOINTMENTS_ERROR]',
@@ -518,32 +516,36 @@ async function GET__unobserved(
           new Date(appointment.payment_expires_at).getTime() <= Date.now()
         ),
     );
-    const locationTimeZoneById = new Map(
-      (allLocations ?? []).map((location: any) => [
-        location.id,
-        location.timezone || 'Europe/Lisbon',
+    const locationTimeZoneById = new Map<string, string>(
+      (allLocations ?? []).map((location: any): [string, string] => [
+        String(location.id),
+        typeof location.timezone === 'string' && location.timezone
+          ? location.timezone
+          : 'Europe/Lisbon',
       ]),
     );
     const buildBlockedIntervalsForDate = (targetDate: string) =>
       ((blockRows ?? []) as ScheduleBlockRow[])
         .flatMap((block) => {
-          const blockTimeZone = block.location_id
+          if (!block.date) return [];
+          const blockDate = block.date;
+          const blockTimeZone: string = block.location_id
             ? locationTimeZoneById.get(block.location_id) ?? 'Europe/Lisbon'
             : 'Europe/Lisbon';
           const allDay = !block.start_time || !block.end_time;
           const blockStart = toZonedDateTimeUtc(
-            block.date,
+            blockDate,
             allDay ? '00:00' : block.start_time!.slice(0, 5),
             blockTimeZone,
           );
           const blockEnd = allDay
             ? toZonedDateTimeUtc(
-                addDaysToDate(block.date, 1),
+                addDaysToDate(blockDate, 1),
                 '00:00',
                 blockTimeZone,
               )
             : toZonedDateTimeUtc(
-                block.date,
+                blockDate,
                 block.end_time!.slice(0, 5),
                 blockTimeZone,
               );
@@ -567,6 +569,7 @@ async function GET__unobserved(
             allDay: interval.start === 0 && interval.end === 1440,
           }];
         });
+    const blockedIntervals = buildBlockedIntervalsForDate(date);
     const appointmentIntervals = activeAppointments
       .flatMap((appointment) => {
         if (!appointment.date_hour) return [];
