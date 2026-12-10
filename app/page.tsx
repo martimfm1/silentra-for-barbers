@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { SiteNavbar } from '@/components/site-navbar';
 import { FooterSection } from '@/components/hero/footer-section';
 import { LocalizedHomepage } from '@/components/hero/localized-homepage';
@@ -40,7 +40,8 @@ export const metadata: Metadata = {
   },
 };
 
-function HomeStructuredData() {
+async function HomeStructuredData() {
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   const graph = [
     {
       '@type': 'WebSite',
@@ -76,6 +77,7 @@ function HomeStructuredData() {
   return (
     <script
       type="application/ld+json"
+      nonce={nonce}
       dangerouslySetInnerHTML={{
         __html: JSON.stringify({
           '@context': 'https://schema.org',
