@@ -20,6 +20,7 @@ import {
   type BarbershopConfigPayload,
 } from '@/app/dashboard/_services/barbershop.service';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
+import { useAnimeWidth } from '@/hooks/use-anime-width';
 import { DashboardHomeSkeleton } from '@/app/dashboard/_components/dashboard-skeleton';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -575,6 +576,9 @@ export default function DashboardPage() {
     },
   ];
   const setupCompleted = setupSteps.filter((step) => step.done).length;
+  const setupProgressRef = useAnimeWidth<HTMLDivElement>(
+    (setupCompleted / setupSteps.length) * 100,
+  );
   const nextSetupStep = setupSteps.find((step) => !step.done);
   const publicSlugForGrowth = (
     setupPublicProfile?.custom_slug ||
@@ -1040,10 +1044,8 @@ export default function DashboardPage() {
                     })}
                   >
                     <div
-                      className="h-full rounded-full bg-emerald-400 transition-all duration-500"
-                      style={{
-                        width: `${(setupCompleted / setupSteps.length) * 100}%`,
-                      }}
+                      ref={setupProgressRef}
+                      className="h-full w-0 rounded-full bg-emerald-400"
                     />
                   </div>
                 </div>
