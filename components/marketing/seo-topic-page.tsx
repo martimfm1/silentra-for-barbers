@@ -1,4 +1,4 @@
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import Link from 'next/link';
 import { ArrowRight, CalendarDays, CheckCircle2, Clock3, UsersRound } from 'lucide-react';
 import { SiteNavbar } from '@/components/site-navbar';
@@ -29,6 +29,7 @@ type Props = {
 const SITE_URL = 'https://barbers.silentra.me';
 
 export async function SeoTopicPage({ path, pageName, description, pt, en }: Props) {
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   const locale = (await cookies()).get('locale')?.value === 'en' ? 'en' : 'pt';
   const copy = locale === 'en' ? en : pt;
   const pageUrl = SITE_URL + path;
@@ -65,7 +66,7 @@ export async function SeoTopicPage({ path, pageName, description, pt, en }: Prop
 
   return (
     <div className="min-h-screen overflow-x-clip bg-zinc-950 text-zinc-50 antialiased">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
       <SiteNavbar />
       <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-28 sm:px-6 lg:px-8 lg:pt-36">
         <nav aria-label={locale === 'pt' ? 'Navegação estrutural' : 'Breadcrumb'} className="mb-6 text-xs text-zinc-500">
