@@ -1211,24 +1211,50 @@ async function main() {
       waitForRealtimeStatus(anonymousAvailabilityB, 'SUBSCRIBED', 'Anonymous Tenant B availability'),
       waitForRealtimeStatus(anonymousTenantBProbe, 'SUBSCRIBED', 'Second anonymous client on Tenant B public topic'),
     ]);
-    const probeResult = await anonymousTenantBProbe.channel.send({
-      type: 'broadcast',
-      event: 'availability.changed',
-      payload: { changedAt: new Date().toISOString() },
-    });
-    assert.equal(probeResult, 'ok', 'A public availability topic must accept the minimal probe message.');
-    await waitForRealtimeEvent(
-      anonymousAvailabilityB,
-      1,
-      'Anonymous Tenant B receives public-client probe',
+    // Exercise the real database trigger instead of client-to-client Broadcast.
+    // The trigger is the only permitted source of public availability invalidations.
+    const bookingBProbe = await createPublicBooking(
+      pageB,
+      shopB,
+      date,
+      '10:00',
+      'b-realtime-probe',
+      false,
     );
-    console.log('E2E_PUBLIC_TENANT_B_CLIENT_PROBE ' + JSON.stringify({
-      channelStatus: anonymousAvailabilityB.status,
-      result: probeResult,
-      received: anonymousAvailabilityB.events.length,
+    await Promise.all([
+      waitForRealtimeEvent(ownerBAppointmentEvents, 1, 'Tenant B owner receives its appointment event'),
+      waitForRealtimeEvent(staffBAppointmentEvents, 1, 'Tenant B staff receives its appointment event'),
+      waitForRealtimeEvent(anonymousAvailabilityB, 1, 'Anonymous Tenant B receives its database availability event'),
+      waitForRealtimeEvent(anonymousTenantBProbe, 1, 'Tenant A anonymous client receives only Tenant B public invalidation'),
+    ]);
+    assert.equal(ownerBAppointmentEvents.events[0].appointmentId, bookingBProbe.booking.id);
+    assert.equal(staffBAppointmentEvents.events[0].appointmentId, bookingBProbe.booking.id);
+    for (const [label, subscription] of [
+      ['Tenant B anonymous client', anonymousAvailabilityB],
+      ['Cross-tenant anonymous probe', anonymousTenantBProbe],
+    ]) {
+      const payload = subscription.events[0];
+      assert.deepEqual(
+        Object.keys(payload).sort(),
+        ['changedAt', 'id'],
+        label + ' must receive only the timestamp hint and Realtime transport id.',
+      );
+      assert.notEqual(payload.id, bookingBProbe.booking.id);
+      assert.ok(Number.isFinite(Date.parse(payload.changedAt)));
+    }
+    await waitForRealtimeSilence(
+      [ownerAAppointmentEvents, staffAAppointmentEvents, anonymousAvailabilityA],
+      'Tenant B booking must not reach Tenant A staff or availability channels',
+    );
+    console.log('E2E_PUBLIC_TENANT_B_DATABASE_PROBE ' + JSON.stringify({
+      bookingIdReceivedByTenantBStaff: ownerBAppointmentEvents.events[0].appointmentId,
+      anonymousPayloadKeys: Object.keys(anonymousAvailabilityB.events[0]).sort(),
+      crossTenantAnonymousPayloadKeys: Object.keys(anonymousTenantBProbe.events[0]).sort(),
     }));
+    ownerBAppointmentEvents.events.length = 0;
+    staffBAppointmentEvents.events.length = 0;
     anonymousAvailabilityB.events.length = 0;
-    await anonymousTenantBProbe.client.removeChannel(anonymousTenantBProbe.channel);
+    anonymousTenantBProbe.events.length = 0;
     const [staffACrossTenantStatus, staffBCrossTenantStatus] = await Promise.all([
       waitForRealtimeDenial(staffAAttemptTenantB, 'Tenant A barber cross-tenant channel'),
       waitForRealtimeDenial(staffBAttemptTenantA, 'Tenant B barber cross-tenant channel'),
