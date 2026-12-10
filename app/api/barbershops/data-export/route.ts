@@ -327,12 +327,8 @@ async function GET__unobserved(request: Request) {
 
       resource = requestedResource;
       const datasetKey = CSV_RESOURCES[requestedResource];
-      const datasetDefinition = DATASETS.find((item) => item.key === datasetKey);
-      if (!datasetDefinition) {
-        throw new ExportRequestError(500, 'Conjunto de dados indisponível.', 'EXPORT_RESOURCE_MISSING');
-      }
-
       if (datasetKey === 'clients' || datasetKey === 'team') {
+        // Clients and team members are role-based views over the tenant's users table.
         const allUsers = await fetchTenantRows(
           admin,
           'users',
@@ -343,6 +339,10 @@ async function GET__unobserved(request: Request) {
           datasetKey === 'clients' ? user.role === 'client' : user.role !== 'client',
         );
       } else {
+        const datasetDefinition = DATASETS.find((item) => item.key === datasetKey);
+        if (!datasetDefinition) {
+          throw new ExportRequestError(500, 'Conjunto de dados indisponível.', 'EXPORT_RESOURCE_MISSING');
+        }
         rows = await fetchTenantRows(
           admin,
           datasetDefinition.table,
