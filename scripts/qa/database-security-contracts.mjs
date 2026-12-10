@@ -29,6 +29,9 @@ const teamMemberHardening = await read(
 const internalTableHardening = await read(
   'supabase/migrations/20261101233354_revoke_internal_table_client_grants.sql',
 );
+const clientTableDdlPrivilegeHardening = await read(
+  'supabase/migrations/20261206235900_revoke_client_table_ddl_privileges.sql',
+);
 const appointmentReferenceIndexes = await read(
   'supabase/migrations/20261101235218_add_appointment_reference_indexes.sql',
 );
@@ -566,6 +569,42 @@ assert.ok(
       "whatsappPhone: manualPrepaymentEnabled ? whatsappPhone :",
     ),
   'Public booking availability must not return payment destination numbers when MB WAY prepayment is unavailable.',
+);
+
+assert.match(
+  clientTableDdlPrivilegeHardening,
+  /revoke truncate, references, trigger[\s\S]*on all tables in schema public[\s\S]*from public, anon, authenticated/i,
+  'Public, anonymous and authenticated roles must not retain table-level TRUNCATE, REFERENCES or TRIGGER privileges.',
+);
+assert.match(
+  clientTableDdlPrivilegeHardening,
+  /information_schema\.column_privileges[\s\S]*privilege_type = 'REFERENCES'[\s\S]*execute format\([\s\S]*revoke references/i,
+  'Column-level REFERENCES grants must also be revoked.',
+);
+assert.match(
+  clientTableDdlPrivilegeHardening,
+  /alter default privileges for role postgres in schema public[\s\S]*revoke truncate, references, trigger[\s\S]*on tables from public, anon, authenticated/i,
+  'Postgres-created public tables must not inherit client DDL privileges.',
+);
+assert.match(
+  clientTableDdlPrivilegeHardening,
+  /has_table_privilege\([\s\S]*'TRUNCATE'[\s\S]*'REFERENCES'[\s\S]*'TRIGGER'/i,
+  'The migration must fail if client table-level DDL privileges remain.',
+);
+assert.match(
+  clientTableDdlPrivilegeHardening,
+  /has_column_privilege\([\s\S]*'REFERENCES'/i,
+  'The migration must fail if client column-level REFERENCES privileges remain.',
+);
+assert.match(
+  clientTableDdlPrivilegeHardening,
+  /from public, anon, authenticated/i,
+  'The revocation must include inherited PUBLIC permissions as well as direct API-role grants.',
+);
+assert.doesNotMatch(
+  clientTableDdlPrivilegeHardening,
+  /revoke (?:all|select|insert|update|delete)[\s\S]*on all tables/i,
+  'The hardening must not remove normal application read/write privileges.',
 );
 
 console.log(
