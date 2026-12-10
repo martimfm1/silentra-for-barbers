@@ -201,6 +201,7 @@ function safeCsvCell(value: unknown): string {
         ? String(value)
         : JSON.stringify(value);
 
+  // Neutralises spreadsheet formula injection, including HYPERLINK-style CSV payloads.
   if (typeof value === 'string' && /^[\s]*[=+\-@]/.test(textValue)) {
     textValue = "'" + textValue;
   }
