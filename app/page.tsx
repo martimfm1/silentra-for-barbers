@@ -39,7 +39,8 @@ export const metadata: Metadata = {
   },
 };
 
-function HomeStructuredData() {
+async function HomeStructuredData() {
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   const graph = [
     {
       '@type': 'WebSite',
@@ -75,6 +76,7 @@ function HomeStructuredData() {
   return (
     <script
       type="application/ld+json"
+      nonce={nonce}
       dangerouslySetInnerHTML={{
         __html: JSON.stringify({
           '@context': 'https://schema.org',
