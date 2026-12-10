@@ -6,6 +6,10 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/isolated-e2e.yml"
+      - "proxy.ts"
+      - "lib/supabase/proxy.ts"
+      - "app/layout.tsx"
+      - "components/marketing/consented-analytics.tsx"
       - "scripts/e2e/**"
       - "scripts/qa/e2e-safety.mjs"
       - "supabase/**"
@@ -16,6 +20,10 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/isolated-e2e.yml"
+      - "proxy.ts"
+      - "lib/supabase/proxy.ts"
+      - "app/layout.tsx"
+      - "components/marketing/consented-analytics.tsx"
       - "scripts/e2e/**"
       - "scripts/qa/e2e-safety.mjs"
       - "supabase/**"
