@@ -196,8 +196,8 @@ export function ServicesListCard({
           />
         ) : (
           <div className="space-y-4">
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <div className="relative min-w-0 flex-1">
+            <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+              <div className="relative min-w-0">
                 <Search
                   className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500"
                   aria-hidden="true"
@@ -214,55 +214,78 @@ export function ServicesListCard({
                   className="min-h-11 bg-zinc-950/70 pl-9"
                 />
               </div>
-              <select
-                aria-label={
-                  locale === 'pt'
-                    ? 'Filtrar estado dos serviços'
-                    : 'Filter service status'
-                }
-                value={statusFilter}
-                onChange={(event) =>
-                  setStatusFilter(event.target.value as typeof statusFilter)
-                }
-                className="min-h-11 rounded-lg border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-200"
-              >
-                <option value="all">
-                  {locale === 'pt' ? 'Todos os estados' : 'All statuses'}
-                </option>
-                <option value="active">
-                  {locale === 'pt' ? 'Ativos' : 'Active'}
-                </option>
-                <option value="inactive">
-                  {locale === 'pt' ? 'Inativos' : 'Inactive'}
-                </option>
-              </select>
-              <select
-                aria-label={
-                  locale === 'pt' ? 'Ordenar serviços' : 'Sort services'
-                }
-                value={sortBy}
-                onChange={(event) =>
-                  setSortBy(event.target.value as typeof sortBy)
-                }
-                className="min-h-11 rounded-lg border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-200"
-              >
-                <option value="name">
-                  {locale === 'pt' ? 'Nome' : 'Name'}
-                </option>
-                <option value="price">
-                  {locale === 'pt' ? 'Preço' : 'Price'}
-                </option>
-                <option value="duration">
-                  {locale === 'pt' ? 'Duração' : 'Duration'}
-                </option>
-              </select>
+              <details className="min-w-0">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] px-4 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
+                  {locale === 'pt' ? 'Filtros e ordenação' : 'Filters and sorting'}
+                </summary>
+                <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                  <select
+                    aria-label={
+                      locale === 'pt'
+                        ? 'Filtrar estado dos serviços'
+                        : 'Filter service status'
+                    }
+                    value={statusFilter}
+                    onChange={(event) =>
+                      setStatusFilter(event.target.value as typeof statusFilter)
+                    }
+                    className="min-h-11 min-w-0 rounded-lg border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-200"
+                  >
+                    <option value="all">
+                      {locale === 'pt' ? 'Todos os estados' : 'All statuses'}
+                    </option>
+                    <option value="active">
+                      {locale === 'pt' ? 'Ativos' : 'Active'}
+                    </option>
+                    <option value="inactive">
+                      {locale === 'pt' ? 'Inativos' : 'Inactive'}
+                    </option>
+                  </select>
+                  <select
+                    aria-label={
+                      locale === 'pt' ? 'Ordenar serviços' : 'Sort services'
+                    }
+                    value={sortBy}
+                    onChange={(event) =>
+                      setSortBy(event.target.value as typeof sortBy)
+                    }
+                    className="min-h-11 min-w-0 rounded-lg border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-200"
+                  >
+                    <option value="name">
+                      {locale === 'pt' ? 'Nome' : 'Name'}
+                    </option>
+                    <option value="price">
+                      {locale === 'pt' ? 'Preço' : 'Price'}
+                    </option>
+                    <option value="duration">
+                      {locale === 'pt' ? 'Duração' : 'Duration'}
+                    </option>
+                  </select>
+                </div>
+              </details>
             </div>
             {filteredServices.length === 0 ? (
-              <p className="rounded-xl border border-white/10 p-6 text-center text-sm text-zinc-500">
-                {locale === 'pt'
-                  ? 'Não foram encontrados serviços.'
-                  : 'No services found.'}
-              </p>
+              <EmptyState
+                icon={Search}
+                title={
+                  locale === 'pt'
+                    ? 'Não foram encontrados serviços'
+                    : 'No services match your filters'
+                }
+                description={
+                  locale === 'pt'
+                    ? 'Experimenta alterar a pesquisa ou os filtros de estado para voltares a ver os serviços.'
+                    : 'Try changing your search or status filter to see your services again.'
+                }
+                actionLabel={
+                  locale === 'pt' ? 'Limpar pesquisa e filtros' : 'Clear search and filters'
+                }
+                onAction={() => {
+                  setSearch('');
+                  setStatusFilter('all');
+                }}
+                tone="neutral"
+              />
             ) : (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {filteredServices.map((service) => (

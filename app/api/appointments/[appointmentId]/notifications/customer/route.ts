@@ -3,6 +3,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { assertSameOrigin } from '@/services/billing/http';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
+import { recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -61,6 +62,14 @@ async function POST__unobserved(
 
   const email = appointment.manual_email?.trim().toLowerCase() || '';
   if (!email) {
+    await recordAppointmentNotificationDelivery(tenant.admin, {
+      barbershopId: tenant.barbershopId,
+      appointmentId: appointment.id,
+      channel: 'push',
+      type: 'manual_push',
+      provider: 'web_push',
+      status: 'no_recipient',
+    });
     return NextResponse.json(
       { success: true, skipped: true, reason: 'missing_email' },
       { headers: { 'Cache-Control': 'no-store' } },
@@ -88,6 +97,21 @@ async function POST__unobserved(
       (appointment.status === 'scheduled' ? ' · Confirmada' : ' · Aguarda confirmação'),
     url: '/my-bookings',
     tag: 'customer-booking-' + appointment.id,
+  });
+
+  const delivery = summarizeCustomerWebPushDelivery(result);
+  await recordAppointmentNotificationDelivery(tenant.admin, {
+    barbershopId: tenant.barbershopId,
+    appointmentId: appointment.id,
+    channel: 'push',
+    type: 'manual_push',
+    provider: 'web_push',
+    status: delivery.status,
+    attemptedCount: delivery.attemptedCount,
+    sentCount: delivery.sentCount,
+    failedCount: delivery.failedCount,
+    subscriptionCount: delivery.subscriptionCount,
+    errorCode: delivery.errorCode,
   });
 
   return NextResponse.json(

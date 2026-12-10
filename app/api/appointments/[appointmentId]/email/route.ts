@@ -2,6 +2,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { sendBookingConfirmationEmail } from '@/lib/brevo/brevo';
+import { classifyEmailDelivery, recordAppointmentNotificationDelivery } from '@/lib/appointments/activity';
 
 export const runtime = 'nodejs';
 
@@ -116,6 +117,14 @@ async function POST__unobserved(
 
     const email = appointment.manual_email?.trim().toLowerCase() || '';
     if (!email) {
+      await recordAppointmentNotificationDelivery(admin, {
+        barbershopId,
+        appointmentId: appointment.id,
+        channel: 'email',
+        type: 'booking_confirmation',
+        provider: 'brevo',
+        status: 'no_recipient',
+      });
       return NextResponse.json(
         { success: true, emailSent: false, emailSkipped: true },
         { headers: { 'Cache-Control': 'no-store' } },
@@ -190,6 +199,19 @@ async function POST__unobserved(
       barbershopName: shopResult.data.name || 'Barbearia',
       barbershopAddress: shopResult.data.address || 'Endereço sob consulta',
       language: shopResult.data.default_language === 'en' ? 'en' : 'pt',
+    });
+
+    await recordAppointmentNotificationDelivery(admin, {
+      barbershopId,
+      appointmentId: appointment.id,
+      channel: 'email',
+      type: appointment.status === 'scheduled' ? 'booking_confirmation' : 'booking_request',
+      provider: 'brevo',
+      status: classifyEmailDelivery(result),
+      attemptedCount: 1,
+      sentCount: result.success ? 1 : 0,
+      failedCount: !result.success && classifyEmailDelivery(result) === 'failed' ? 1 : 0,
+      errorCode: result.success ? null : result.errorCode ?? 'EMAIL_SEND_FAILED',
     });
 
     if (!result.success) {

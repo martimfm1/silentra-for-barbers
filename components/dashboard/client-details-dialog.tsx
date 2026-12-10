@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ClientPlansManager } from '@/components/dashboard/client-plans-manager';
 import { Spinner } from '@/components/ui/spinner';
-import { SilentraLoading } from '@/components/ui/silentra-loading';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Dialog,
   DialogContent,
@@ -443,10 +443,7 @@ export function ClientDetailsDialog({
             role="status"
             aria-label={t('crmDetail.loadingClient')}
           >
-            <SilentraLoading
-              variant="compact"
-              message={t('crmDetail.loadingClient')}
-            />
+            <div className="w-full space-y-3" role="status" aria-label={t('crmDetail.loadingClient')}><Skeleton className="h-5 w-44" /><Skeleton className="h-4 w-full" /><Skeleton className="h-24 w-full rounded-xl" /><Skeleton className="h-10 w-2/3 rounded-xl" /></div>
           </div>
         ) : error ? (
           <div

@@ -36,10 +36,62 @@ export async function proxySupabase(request: NextRequest) {
   // Auth user lookup on projects using asymmetric JWT signing keys.
   const { data: claimsData, error: claimsError } =
     await supabase.auth.getClaims();
+  const { pathname } = request.nextUrl;
+
+  // A stale/rotated refresh token can survive an OS or browser upgrade.
+  // Remove only Supabase Auth cookies for known invalid-session errors so the
+  // next navigation starts a clean login instead of repeatedly crashing.
+  const invalidRefreshTokenCodes = new Set([
+    'refresh_token_not_found',
+    'refresh_token_already_used',
+    'session_not_found',
+    'invalid_refresh_token',
+  ]);
+  if (claimsError && invalidRefreshTokenCodes.has(claimsError.code ?? '')) {
+    console.warn('[AUTH_PROXY_INVALID_SESSION]', {
+      code: claimsError.code,
+      path: pathname,
+    });
+    const authCookieNames = request.cookies
+      .getAll()
+      .map((cookie) => cookie.name)
+      .filter(
+        (name) =>
+          name.startsWith('sb-') &&
+          (name.includes('auth-token') || name.includes('code-verifier')),
+      );
+
+    for (const name of authCookieNames) {
+      response.cookies.set(name, '', {
+        path: '/',
+        maxAge: 0,
+        expires: new Date(0),
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+      });
+    }
+
+    if (
+      pathname.startsWith('/dashboard') ||
+      pathname.startsWith('/silentra-admin')
+    ) {
+      const loginResponse = NextResponse.redirect(new URL('/login', request.url));
+      for (const name of authCookieNames) {
+        loginResponse.cookies.set(name, '', {
+          path: '/',
+          maxAge: 0,
+          expires: new Date(0),
+          sameSite: 'lax',
+          secure: process.env.NODE_ENV === 'production',
+        });
+      }
+      return loginResponse;
+    }
+  }
+
   const claims = claimsError ? null : claimsData?.claims;
   const userId =
     typeof claims?.sub === 'string' ? claims.sub : null;
-  const { pathname } = request.nextUrl;
 
   const exactMfaProtectedApiRoutes = new Set([
     '/api/stripe/subscription',

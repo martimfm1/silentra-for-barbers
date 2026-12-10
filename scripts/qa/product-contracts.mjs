@@ -1457,30 +1457,29 @@ const checks = [
       source.includes('aria-busy="true"'),
   },
   {
-    name: 'Global route loading uses the shared Silentra scissors animation',
+    name: 'Global route loading uses the responsive public-page skeleton',
     file: 'app/loading.tsx',
     test: (source) =>
-      source.includes(
-        "import { SilentraLoading } from '@/components/ui/silentra-loading'",
-      ) && source.includes('<SilentraLoading />'),
+      source.includes("import { LandingPageSkeleton } from '@/app/dashboard/_components/dashboard-skeleton'") &&
+      source.includes('<LandingPageSkeleton />'),
   },
   {
-    name: 'Dashboard loading skeletons reuse the compact Silentra scissors animation',
+    name: 'Dashboard skeletons preserve page structure and reduced-motion accessibility',
     file: 'app/dashboard/_components/dashboard-skeleton.tsx',
     test: (source) =>
-      source.includes(
-        "import { SilentraLoading } from '@/components/ui/silentra-loading'",
-      ) &&
-      source.includes('<SilentraLoading variant="compact" />') &&
-      source.includes('<HeaderSkeleton />'),
+      source.includes("import { Skeleton } from '@/components/ui/skeleton'") &&
+      source.includes('function HeaderSkeleton()') &&
+      source.includes('function ContentSkeleton(') &&
+      source.includes('aria-busy="true"') &&
+      source.includes('motion-reduce:animate-none') &&
+      source.includes("| 'notifications' | 'tools'"),
   },
   {
-    name: 'Dashboard route loading uses the full-screen Silentra animation',
+    name: 'Dashboard route loading uses the dashboard-home skeleton',
     file: 'app/dashboard/loading.tsx',
     test: (source) =>
-      source.includes(
-        "import { SilentraLoading } from '@/components/ui/silentra-loading'",
-      ) && source.includes('<SilentraLoading variant="dashboard" />'),
+      source.includes("import { DashboardHomeSkeleton } from './_components/dashboard-skeleton'") &&
+      source.includes('<DashboardHomeSkeleton />'),
   },
   {
     name: 'Onboarding route loading uses the shared Silentra scissors loader',
@@ -1493,13 +1492,11 @@ const checks = [
       !source.includes('<Spinner'),
   },
   {
-    name: 'POS loading screens use the shared Silentra scissors loader',
+    name: 'POS loading uses a content-shaped dashboard skeleton',
     file: 'app/dashboard/pos/overview/page.tsx',
     test: (source) =>
-      source.includes(
-        "import { SilentraLoading } from '@/components/ui/silentra-loading'",
-      ) &&
-      source.includes('<SilentraLoading variant="dashboard" />') &&
+      source.includes("import { DashboardSkeleton } from '@/app/dashboard/_components/dashboard-skeleton'") &&
+      source.includes('<DashboardSkeleton variant="analytics" />') &&
       !source.includes('<Spinner'),
   },
   {

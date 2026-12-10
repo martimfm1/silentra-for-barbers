@@ -1,5 +1,5 @@
 import { withApiObservability } from '@/lib/observability/api';
-import { recordAppointmentActivity } from '@/lib/appointments/activity';
+import { classifyEmailDelivery, noRecipientCustomerWebPushDelivery, recordAppointmentActivity, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery, unknownCustomerWebPushDelivery } from '@/lib/appointments/activity';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { getClientIp } from '@/lib/security/public-rate-limit';
 import { createHmac } from 'node:crypto';
@@ -796,9 +796,12 @@ async function POST__unobserved(request: Request) {
       );
     }
 
+    let pushDelivery = email
+      ? unknownCustomerWebPushDelivery()
+      : noRecipientCustomerWebPushDelivery();
     if (email) {
       try {
-        await sendWebPushToCustomerEmail(email, {
+        const pushResult = await sendWebPushToCustomerEmail(email, {
           title: appointment.status === 'scheduled'
             ? 'Marcação confirmada · ' + barbershopName
             : 'Pedido recebido · ' + barbershopName,
@@ -806,12 +809,21 @@ async function POST__unobserved(request: Request) {
           url: '/my-bookings',
           tag: 'customer-booking-' + appointment.id,
         });
+        pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
       } catch (pushError) {
+        pushDelivery = unknownCustomerWebPushDelivery();
         console.error('[CUSTOMER_BOOKING_PUSH_ERROR]', pushError instanceof Error ? pushError.name : 'UNKNOWN');
       }
     }
 
+    let emailDeliveryStatus: 'accepted' | 'failed' | 'unknown' | 'deferred' | 'no_recipient' =
+      email ? (isPrepayment ? 'deferred' : 'failed') : 'no_recipient';
+    let emailAttempted = false;
+    let emailSentCount = 0;
+    let emailFailedCount = 0;
+
     if (appointment.status === 'scheduled') {
+      emailAttempted = true;
       try {
         const emailResult = await sendBookingConfirmationEmail({
           to: email,
@@ -826,19 +838,27 @@ async function POST__unobserved(request: Request) {
           barbershopName,
           barbershopAddress,
         });
+        emailDeliveryStatus = classifyEmailDelivery(emailResult);
         if (!emailResult.success) {
+          emailFailedCount = emailDeliveryStatus === 'failed' ? 1 : 0;
           console.error('[BOOKING_CONFIRMATION_EMAIL_FAILED]', {
             appointmentId: appointment.id,
             error: emailResult.error,
           });
+        } else {
+          emailDeliveryStatus = 'accepted';
+          emailSentCount = 1;
         }
       } catch (error) {
+        emailDeliveryStatus = 'unknown';
         console.error('[BOOKING_CONFIRMATION_EMAIL_ERROR]', {
           appointmentId: appointment.id,
           error: error instanceof Error ? error.message : 'UNKNOWN',
         });
       }
     } else if (!isPrepayment) {
+      emailDeliveryStatus = 'failed';
+      emailAttempted = true;
       const escapeEmailHtml = (value: string) =>
         value.replace(
           /[&<>"']/g,
@@ -859,19 +879,52 @@ async function POST__unobserved(request: Request) {
           subject: `Pedido de marcação recebido — ${barbershopName}`,
           htmlContent: `<!doctype html><html lang="pt"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>Recebemos o teu pedido de marcação</h1><p>Olá ${escapeEmailHtml(name)},</p><p>Recebemos o teu pedido para <strong>${escapeEmailHtml(selectedService.name || 'Serviço')}</strong> no dia <strong>${escapeEmailHtml(bookingDate)}</strong> às <strong>${escapeEmailHtml(bookingTime)}</strong>.</p><p>A marcação ainda não está confirmada. A barbearia irá analisar o pedido e receberás a confirmação quando for aceite.</p><p>Obrigado,<br>${escapeEmailHtml(barbershopName)}</p></body></html>`,
         });
+        emailDeliveryStatus = classifyEmailDelivery(emailResult);
         if (!emailResult.success) {
+          emailFailedCount = emailDeliveryStatus === 'failed' ? 1 : 0;
           console.error('[BOOKING_REQUEST_EMAIL_FAILED]', {
             appointmentId: appointment.id,
             error: emailResult.error,
           });
+        } else {
+          emailDeliveryStatus = 'accepted';
+          emailSentCount = 1;
         }
       } catch (error) {
+        emailDeliveryStatus = 'unknown';
         console.error('[BOOKING_REQUEST_EMAIL_ERROR]', {
           appointmentId: appointment.id,
           error: error instanceof Error ? error.message : 'UNKNOWN',
         });
       }
     }
+
+    await recordAppointmentNotificationDelivery(admin, {
+      barbershopId,
+      appointmentId: appointment.id,
+      channel: 'email',
+      type: appointment.status === 'scheduled' ? 'booking_confirmation' : 'booking_request',
+      provider: 'brevo',
+      status: emailDeliveryStatus,
+      attemptedCount: emailAttempted ? 1 : 0,
+      sentCount: emailSentCount,
+      failedCount: emailFailedCount,
+      errorCode: emailDeliveryStatus === 'failed' ? 'EMAIL_SEND_FAILED' : emailDeliveryStatus === 'unknown' ? 'EMAIL_OUTCOME_UNKNOWN' : null,
+    });
+    await recordAppointmentNotificationDelivery(admin, {
+      barbershopId,
+      appointmentId: appointment.id,
+      channel: 'push',
+      type: appointment.status === 'scheduled' ? 'booking_confirmation' : 'booking_request',
+      provider: 'web_push',
+      status: pushDelivery.status,
+      attemptedCount: pushDelivery.attemptedCount,
+      sentCount: pushDelivery.sentCount,
+      failedCount: pushDelivery.failedCount,
+      subscriptionCount: pushDelivery.subscriptionCount,
+      errorCode: pushDelivery.errorCode,
+    });
+
     if (!isPrepayment) {
       void dispatchAppointmentAutomations('booking_created', {
         appointmentId: appointment.id,

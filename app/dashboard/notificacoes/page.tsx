@@ -335,15 +335,18 @@ export default function NotificationsPage() {
             ['billing', language === 'pt' ? 'Alertas de faturação' : 'Billing alerts', language === 'pt' ? 'Renovações, pagamentos e avisos de fim de subscrição.' : 'Renewals, payments and subscription expiry alerts.'],
             ['announcements', language === 'pt' ? 'Comunicados Silentra' : 'Silentra announcements', language === 'pt' ? 'Mensagens enviadas pela equipa Silentra.' : 'Messages sent by the Silentra team.'],
           ] as const).map(([key, title, description]) => (
-            <label key={key} className="flex min-w-0 cursor-pointer items-start gap-3 rounded-xl px-3 py-3 transition hover:bg-white/[0.035]">
+            <label
+              key={key}
+              className="notification-preference-option flex w-full min-w-0 cursor-pointer items-start gap-3 rounded-xl px-3 py-3 transition hover:bg-white/[0.035]"
+            >
               <input
                 type="checkbox"
                 checked={toastPreferences[key]}
                 disabled={key !== 'enabled' && !toastPreferences.enabled}
                 onChange={(event) => updateToastPreferences({ [key]: event.target.checked } as Parameters<typeof updateToastPreferences>[0])}
-                className="mt-0.5 size-4 shrink-0 accent-emerald-400"
+                className="!size-4 !min-w-4 !max-w-4 mt-0.5 flex-none accent-emerald-400"
               />
-              <span className="min-w-0">
+              <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-zinc-200">{title}</span>
                 <span className="mt-0.5 block text-xs leading-5 text-zinc-500">{description}</span>
               </span>

@@ -4,7 +4,7 @@ import { useDashboardConfirm } from '@/components/dashboard/dashboard-confirm-pr
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { SilentraLoading } from '@/components/ui/silentra-loading';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -618,9 +618,7 @@ export function BillingHub() {
         </div>
         <div className="mt-5 space-y-2">
           {loadingInvoices ? (
-            <div className="rounded-2xl border border-white/8 bg-black/20 p-3">
-              <SilentraLoading variant="compact" />
-            </div>
+            <div className="space-y-3 rounded-2xl border border-white/8 bg-black/20 p-4" role="status" aria-busy="true"><Skeleton className="h-4 w-36" /><Skeleton className="h-10 w-full rounded-xl" /><Skeleton className="h-10 w-full rounded-xl" /></div>
           ) : invoices.length === 0 ? (
             <div className="rounded-2xl border border-white/8 bg-black/20 p-5 text-sm text-zinc-500">
               {t('billingHub.noReceipts')}
