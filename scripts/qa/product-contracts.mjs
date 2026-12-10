@@ -732,7 +732,9 @@ const checks = [
         source.includes('window.history.replaceState') &&
         bootstrap >= 0 &&
         whopPixel > bootstrap &&
-        source.includes('GoogleTagManager gtmId={GOOGLE_TAG_MANAGER_ID}')
+        source.indexOf('<ConsentedAnalytics') > bootstrap &&
+        source.includes('enableGoogleTagManager={allowAnalytics && allowMarketing}') &&
+        source.includes("from '@/components/marketing/consented-analytics'")
       );
     },
   },
