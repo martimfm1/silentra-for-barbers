@@ -69,6 +69,7 @@ assert.match(subscriptionHelper, /appointment\.changed/);
 assert.match(subscriptionHelper, /isAppointmentRealtimeEvent/);
 assert.match(availabilityHelper, /config: \{ private: false \}/);
 assert.match(availabilityHelper, /allowedKeys = new Set\(\['changedAt', 'id'\]\)/);
+assert.match(availabilityHelper, /typeof payload\.id !== 'string'/);
 assert.match(availabilityHelper, /onEvent\(\{ changedAt: payload\.changedAt \}\)/);
 assert.match(availabilityHelper, /availability\.changed/);
 assert.match(availabilityHelper, /changedAt/);
