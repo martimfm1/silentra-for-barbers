@@ -44,8 +44,8 @@ assert.match(rootLayout, /id="google-consent-mode-bootstrap"[\s\S]*?nonce=\{nonc
 assert.match(rootLayout, /id="marketplace-tracking-token-bootstrap"[\s\S]*?nonce=\{nonce\}/);
 assert.match(rootLayout, /id="global-session-cache-reset"[\s\S]*?nonce=\{nonce\}/);
 assert.match(rootLayout, /<Script id="whop-pixel" strategy="afterInteractive" nonce=\{nonce\}>/);
-assert.match(rootLayout, /<ConsentedAnalytics[\\s\\S]*?nonce=\\{nonce\\}/);
-assert.match(consentedAnalytics, /<GoogleTagManager gtmId=\\{GOOGLE_TAG_MANAGER_ID\\} nonce=\\{nonce\\} \/>/);
+assert.ok(rootLayout.includes('<ConsentedAnalytics\n          nonce={nonce}'));
+assert.ok(consentedAnalytics.includes('<GoogleTagManager gtmId={GOOGLE_TAG_MANAGER_ID} nonce={nonce} />'));
 
 for (const path of [
   'app/page.tsx',
