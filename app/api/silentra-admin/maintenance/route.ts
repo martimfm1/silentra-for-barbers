@@ -70,7 +70,7 @@ async function PUT__unobserved(request: Request) {
       starts_at: startsAt.toISOString(),
       ends_at: endsAt.toISOString(),
       updated_at: new Date().toISOString(),
-      updated_by: context.userId,
+      updated_by: context.user.id,
     };
     const result = existing?.id
       ? await admin.from('platform_maintenance_notice').update(values).eq('id', existing.id).select().single()
