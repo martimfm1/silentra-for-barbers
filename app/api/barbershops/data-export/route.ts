@@ -423,9 +423,9 @@ async function GET__unobserved(request: Request) {
       );
     }
 
+    // Avoid logging tenant or user identifiers; the audit table retains the
+    // actor and tenant relationship for authorised operational review.
     console.info('[BARBERSHOP_DATA_EXPORT_COMPLETED]', {
-      barbershopId: tenant.barbershopId,
-      actorUserId: tenant.userId,
       format,
       resource,
       recordCount: rows.length,
