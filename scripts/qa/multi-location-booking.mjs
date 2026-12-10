@@ -20,6 +20,7 @@ const [
   embedApi,
   embedSettingsUI,
   settingsPage,
+  proxy,
 ] = await Promise.all([
   read('../../supabase/migrations/20261206203000_enterprise_location_booking_foundation.sql'),
   read('../../lib/bookings/time-zone.ts'),
@@ -37,6 +38,7 @@ const [
   read('../../app/api/enterprise/booking-embed/route.ts'),
   read('../../app/dashboard/settings/booking-embed/booking-embed-settings.tsx'),
   read('../../app/dashboard/settings/settings-page.tsx'),
+  read('../../proxy.ts'),
 ]);
 
 // Schema and database invariants.
@@ -118,7 +120,7 @@ assert.match(publicProfile, /requestHeaders\.get\('referer'\)/);
 assert.match(publicProfile, /allowed_origins\.includes\(origin\)/);
 assert.match(embedSettingsUI, /api\/enterprise\/booking-embed/);
 assert.match(embedSettingsUI, /data-silentra-slug/);
-assert.match(embedSettingsUI, /allowedOrigins/);
+assert.match(embedSettingsUI, /allowedOrigins/);\nassert.match(proxy, /BOOKING_EMBED_CSP/);\nassert.match(proxy, /frame-ancestors \\${frameAncestors}/);\nassert.match(proxy, /allowedOrigins\.includes\(refererOrigin\)/);\nassert.match(proxy, /request\.nextUrl\.searchParams\.get\('embed',?\) === '1'/);
 assert.match(settingsPage, /dashboard\/settings\/booking-embed/);
 assert.match(hostedSite, /\?location=/);
 
