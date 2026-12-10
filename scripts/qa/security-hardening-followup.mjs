@@ -35,7 +35,7 @@ assert.match(documentProxy, /script-src-attr 'none'/);
 assert.match(documentProxy, /isLocalSupabaseOrigin/);
 assert.match(documentProxy, /connect-src 'self' https: wss: http: ws:/);
 assert.match(documentProxy, /NEXT_PUBLIC_SUPABASE_URL/);
-assert.match(documentProxy, /127\\.0\\.0\\.1/);
+assert.ok(documentProxy.includes("'127.0.0.1'"));
 assert.match(documentProxy, /frame-ancestors 'none'/);
 assert.match(documentProxy, /frame-ancestors 'self'/);
 assert.match(documentProxy, /isEmbeddableBookingPage/);
