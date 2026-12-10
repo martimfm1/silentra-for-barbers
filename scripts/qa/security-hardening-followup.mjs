@@ -36,7 +36,7 @@ assert.match(documentProxy, /frame-ancestors 'self'/);
 assert.match(documentProxy, /isEmbeddableBookingPage/);
 assert.match(documentProxy, /requiresNoFraming/);
 assert.match(documentProxy, /private, no-store/);
-assert.match(documentProxy, /source: '\/\(\(\?!api\//);
+assert.ok(documentProxy.includes("source: '/((?!api/"));
 assert.match(supabaseProxy, /securityRequestHeaders\?\.forEach/);
 assert.match(rootLayout, /requestHeaders\.get\('x-nonce'\)/);
 assert.match(rootLayout, /id="google-consent-mode-bootstrap"[\s\S]*?nonce=\{nonce\}/);
