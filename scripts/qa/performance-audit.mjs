@@ -31,6 +31,10 @@ const [
   subscriptionApi,
   pricingSection,
   pricingCta,
+  menuIcon,
+  languageSwitcher,
+  siteNavbar,
+  responsiveStyles,
 ] = await Promise.all([
   read('next.config.ts'),
   read('app/layout.tsx'),
@@ -58,6 +62,10 @@ const [
   read('app/api/stripe/subscription/route.ts'),
   read('components/hero/localized-pricing-section.tsx'),
   read('components/hero/pricing-cta.tsx'),
+  read('components/MenuIcon.tsx'),
+  read('components/LanguageSwitcher.tsx'),
+  read('components/site-navbar.tsx'),
+  read('app/silentra-responsive.css'),
 ]);
 
 assert.match(
@@ -320,6 +328,17 @@ assert.match(
   /fetch\('\/api\/stripe\/subscription'/,
   'Authenticated pricing visitors should still load their billing context.',
 );
+assert.doesNotMatch(menuIcon, /motion\/react|motion\./, 'Menu icon must not ship the animation runtime.');
+assert.match(menuIcon, /menu-icon__line--top/, 'Menu icon must use the CSS transition contract.');
+assert.doesNotMatch(languageSwitcher, /motion\/react|AnimatePresence|<motion\./, 'Language switcher must not ship the animation runtime.');
+assert.match(languageSwitcher, /language-switcher-dropdown-enter/, 'Language dropdown must retain its CSS entrance class.');
+assert.doesNotMatch(siteNavbar, /from ['"]@\/lib\/supabase\/client['"]/, 'Navbar must not statically import the Supabase SDK.');
+assert.match(siteNavbar, /import\(['"]@\/lib\/supabase\/client['"]\)/, 'Navbar must load Supabase dynamically.');
+assert.doesNotMatch(siteNavbar, /from ['"]@\/components\/pwa-install-button['"]/, 'Navbar must not statically import the PWA guide.');
+assert.match(siteNavbar, /dynamic\([\s\S]*pwa-install-button/, 'PWA guide must be loaded on demand.');
+assert.match(responsiveStyles, /\.menu-icon__line--top\.is-open/, 'Menu icon CSS transition must be present.');
+assert.match(responsiveStyles, /\.language-switcher-dropdown-enter/, 'Language switcher CSS entrance must be present.');
+assert.match(responsiveStyles, /prefers-reduced-motion: reduce/, 'Public navigation CSS must respect reduced-motion preferences.');
 
 console.log(
   '[PERFORMANCE_QA] image optimization, parallel data paths, tenant access aggregation and CRM database aggregates passed',
