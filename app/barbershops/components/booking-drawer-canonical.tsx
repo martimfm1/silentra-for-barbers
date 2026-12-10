@@ -252,13 +252,20 @@ export function BookingDrawerCanonical({
 
     let disposed = false;
     let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+    let lastRefreshAt = 0;
+    const MIN_AVAILABILITY_REFRESH_INTERVAL_MS = 1_000;
     const scheduleAvailabilityRefresh = () => {
-      if (disposed) return;
-      if (refreshTimer) clearTimeout(refreshTimer);
+      if (disposed || refreshTimer) return;
+      // Public Realtime topics can be written to by any visitor. Treat every
+      // payload as an untrusted hint and cap refetches to one per second.
+      const elapsed = Date.now() - lastRefreshAt;
+      const delay = Math.max(120, MIN_AVAILABILITY_REFRESH_INTERVAL_MS - elapsed);
       refreshTimer = setTimeout(() => {
+        refreshTimer = null;
+        lastRefreshAt = Date.now();
         cacheRef.current.clear();
         setRetryKey((current) => current + 1);
-      }, 120);
+      }, delay);
     };
 
     const subscription = subscribeToBarbershopAvailabilityChanges({
