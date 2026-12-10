@@ -231,7 +231,7 @@ async function POST__unobserved(request: Request) {
     );
   }
 }
-ort const GET = withApiObservability(
+export const GET = withApiObservability(
   '/api/enterprise/locations',
   GET__unobserved,
 );
