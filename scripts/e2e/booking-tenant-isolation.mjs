@@ -1207,6 +1207,116 @@ async function main() {
     assert.deepEqual(afterWithdrawal.photos, []);
 
     report('CRM reference photos require explicit consent, use private signed URLs, enforce tenant isolation, and delete on withdrawal.');
+    const exportJson = assertStatus(
+      await api(pageA, 'GET', '/api/barbershops/data-export?format=json'),
+      200,
+      'Owner downloads complete barbershop JSON export',
+    );
+    assert.equal(exportJson.scope, 'barbershop');
+    assert.equal(exportJson.barbershopId, shopA.id);
+    assert.ok(
+      exportJson.data?.clients?.some((client) => client.id === finalAppointment.client_id),
+      'JSON export must include this tenant CRM client.',
+    );
+    assert.ok(
+      exportJson.data?.appointments?.some((item) => item.id === appointmentA),
+      'JSON export must include this tenant appointment.',
+    );
+    const serializedExport = JSON.stringify(exportJson);
+    for (const privateField of [
+      'management_token',
+      'token_hash',
+      'code_hash',
+      'auth_user_id',
+      'storage_path',
+      'stripe_customer_id',
+      'service_role_key',
+    ]) {
+      assert.ok(
+        !serializedExport.includes(privateField),
+        'JSON export must never include private field ' + privateField,
+      );
+    }
+    assert.ok(Array.isArray(exportJson.privacy?.sensitiveFieldsRemoved));
+
+    const originalClient = await admin
+      .from('users')
+      .select('name_complete')
+      .eq('id', finalAppointment.client_id)
+      .eq('barbershop_id', shopA.id)
+      .maybeSingle();
+    assert.ifError(originalClient.error);
+    assert.ok(originalClient.data?.name_complete);
+    const formulaName = '=HYPERLINK("https://example.invalid","Open")';
+    const { error: formulaUpdateError } = await admin
+      .from('users')
+      .update({ name_complete: formulaName })
+      .eq('id', finalAppointment.client_id)
+      .eq('barbershop_id', shopA.id);
+    assert.ifError(formulaUpdateError);
+
+    const clientsCsv = await pageA.evaluate(async () => {
+      const response = await fetch('/api/barbershops/data-export?format=csv&resource=clients', {
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      return {
+        status: response.status,
+        contentType: response.headers.get('content-type'),
+        disposition: response.headers.get('content-disposition'),
+        hasUtf8Bom: bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf,
+        body: new TextDecoder().decode(bytes),
+      };
+    });
+    assert.equal(clientsCsv.status, 200);
+    assert.ok(clientsCsv.contentType?.includes('text/csv'));
+    assert.ok(clientsCsv.disposition?.includes('.csv'));
+    assert.equal(clientsCsv.hasUtf8Bom, true);
+    assert.ok(
+      clientsCsv.body.includes("'=HYPERLINK("),
+      'CSV export must neutralise spreadsheet formula injection.',
+    );
+
+    const { error: restoreClientError } = await admin
+      .from('users')
+      .update({ name_complete: originalClient.data.name_complete })
+      .eq('id', finalAppointment.client_id)
+      .eq('barbershop_id', shopA.id);
+    assert.ifError(restoreClientError);
+
+    const invalidCsvResource = await api(
+      pageA,
+      'GET',
+      '/api/barbershops/data-export?format=csv&resource=unlisted_table',
+    );
+    assertStatus(invalidCsvResource, 400, 'Reject arbitrary CSV table names');
+
+    const crossTenantExport = assertStatus(
+      await api(pageB, 'GET', '/api/barbershops/data-export?format=json'),
+      200,
+      'Owner exports only their own barbershop data',
+    );
+    assert.equal(crossTenantExport.barbershopId, shopB.id);
+    assert.ok(!JSON.stringify(crossTenantExport).includes(finalAppointment.client_id));
+
+    const staffExportDenied = await api(
+      pageStaffLink,
+      'GET',
+      '/api/barbershops/data-export?format=json',
+    );
+    assertStatus(staffExportDenied, 403, 'Staff cannot export full barbershop data');
+
+    const { data: exportAuditRows, error: exportAuditError } = await admin
+      .from('barbershop_data_exports')
+      .select('export_format,resource,record_count,file_size_bytes')
+      .eq('barbershop_id', shopA.id)
+      .eq('actor_user_id', ownerA.id);
+    assert.ifError(exportAuditError);
+    assert.ok(exportAuditRows?.some((row) => row.export_format === 'json' && row.resource === 'all'));
+    assert.ok(exportAuditRows?.some((row) => row.export_format === 'csv' && row.resource === 'clients'));
+    assert.ok(exportAuditRows?.every((row) => row.file_size_bytes > 0));
+    report('GDPR-aware JSON/CSV export is owner-only, tenant-scoped, audited and formula-safe.');
 
     const activityA = await api(pageStaffLink, 'GET', '/api/appointments/' + appointmentA + '/activity');
     const activityResult = assertStatus(activityA, 200, 'Staff reads own tenant activity');
