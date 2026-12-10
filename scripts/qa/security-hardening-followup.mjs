@@ -45,6 +45,21 @@ assert.match(rootLayout, /id="global-session-cache-reset"[\s\S]*?nonce=\{nonce\}
 assert.match(rootLayout, /<Script id="whop-pixel" strategy="afterInteractive" nonce=\{nonce\}>/);
 assert.match(rootLayout, /<GoogleTagManager gtmId=\{GOOGLE_TAG_MANAGER_ID\} nonce=\{nonce\} \/>/);
 
+for (const path of [
+  'app/page.tsx',
+  'app/plans/page.tsx',
+  'app/site/[slug]/page.tsx',
+  'app/barbershops/[slug]/page.tsx',
+  'components/marketing/seo-topic-page.tsx',
+  'app/software-gestao-barbearia/page.tsx',
+]) {
+  const source = read(path);
+  assert.match(source, /nonce=\{nonce\}/, path + ' structured data must receive the request nonce.');
+}
+assert.match(read('app/site/[slug]/page.tsx'), /async function EnterpriseLandingStructuredData/);
+assert.match(read('app/barbershops/[slug]/page.tsx'), /async function PublicBusinessJsonLd/);
+
+
 
 // Public JSON-LD must escape HTML's script-closing delimiter characters.
 const publicBarbershopPage = read('app/barbershops/[slug]/page.tsx');
