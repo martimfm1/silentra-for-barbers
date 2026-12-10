@@ -5,6 +5,7 @@ import path from 'node:path';
 const read = (file) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 const layout = read('app/layout.tsx');
+const consentedAnalytics = read('components/marketing/consented-analytics.tsx');
 const clientShell = read('components/client-shell.tsx');
 const consentManager = read('components/privacy/cookie-consent-manager.tsx');
 const cookiePreferencesLink = read(
@@ -82,7 +83,11 @@ assert.match(layout, /parseCookieConsent/);
 assert.match(layout, /allowMarketing \? \(/);
 assert.match(layout, /allowAnalytics && allowMarketing \? \(/);
 assert.match(layout, /enableVercelTelemetry && allowAnalytics/);
-assert.match(layout, /GOOGLE_TAG_MANAGER_ID = 'GTM-PBCWTRT5'/);
+assert.match(layout, /GOOGLE_TAG_MANAGER_ID/);
+assert.match(consentedAnalytics, /gtmId=\{GOOGLE_TAG_MANAGER_ID\}/);
+assert.doesNotMatch(layout, /from ['"]@next\/third-parties\/google['"]/);
+assert.doesNotMatch(layout, /from ['"]@vercel\/analytics\/next['"]/);
+assert.doesNotMatch(layout, /from ['"]@vercel\/speed-insights\/next['"]/);
 assert.match(layout, /id="google-consent-mode-bootstrap"/);
 assert.match(layout, /gtag\('consent', 'default'/);
 assert.match(layout, /gtag\('js', new Date\(\)\)/);
@@ -93,18 +98,33 @@ assert.match(googleConsent, /ad_user_data: marketingConsent/);
 assert.match(googleConsent, /analytics_storage: analyticsConsent/);
 assert.match(
   layout,
-  /allowAnalytics && allowMarketing \?\s*\(\s*<GoogleTagManager gtmId=\{GOOGLE_TAG_MANAGER_ID\}/,
-  'Google Tag Manager must use the requested container and be gated by both analytics and marketing consent.',
+  /enableGoogleTagManager=\{allowAnalytics && allowMarketing\}/,
+  'Google Tag Manager must be gated by both analytics and marketing consent.',
+);
+assert.match(
+  consentedAnalytics,
+  /dynamic\([\s\S]*@next\/third-parties\/google/,
+  'Google Tag Manager must load in a separate chunk after consent.',
+);
+assert.match(
+  consentedAnalytics,
+  /dynamic\([\s\S]*@vercel\/analytics\/next/,
+  'Vercel Analytics must load in a separate chunk after consent.',
+);
+assert.match(
+  consentedAnalytics,
+  /dynamic\([\s\S]*@vercel\/speed-insights\/next/,
+  'Speed Insights must load in a separate chunk after consent.',
 );
 assert.match(
   layout,
   /allowMarketing \? \(\s*<Script id="whop-pixel"/,
   'Whop pixel must be gated by marketing consent.',
 );
-assert.doesNotMatch(
+assert.match(
   layout,
-  /<GoogleTagManager gtmId=\{GOOGLE_TAG_MANAGER_ID\}\s*\/>\s*<LanguageProvider/,
-  'Google Tag Manager must not be mounted unconditionally.',
+  /<ConsentedAnalytics/,
+  'Optional analytics must be mounted only through the consent-aware dynamic loader.',
 );
 assert.match(consentManager, /updateGoogleConsent\(choices\)/);
 
