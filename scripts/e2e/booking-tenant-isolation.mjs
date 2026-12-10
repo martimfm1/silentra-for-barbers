@@ -14,6 +14,107 @@ const browserContexts = [];
 const createdPortalEmails = new Set();
 const passed = [];
 
+const realtimeClients = new Set();
+const realtimeChannels = [];
+
+async function createRealtimeClient(identity = null) {
+  const client = createClient(supabaseUrl, anonKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+  realtimeClients.add(client);
+  if (identity) {
+    const { error } = await client.auth.signInWithPassword({
+      email: identity.email,
+      password: identity.password,
+    });
+    assert.ifError(error);
+    await client.realtime.setAuth();
+  }
+  return client;
+}
+
+function subscribeRealtimeBroadcast(client, topic, eventName, isPrivate, label) {
+  let resolveReady;
+  const ready = new Promise((resolve) => { resolveReady = resolve; });
+  const entry = {
+    topic,
+    label,
+    events: [],
+    status: 'JOINING',
+    error: null,
+    ready,
+    channel: null,
+    client,
+  };
+  entry.channel = client
+    .channel(topic, { config: { private: isPrivate } })
+    .on('broadcast', { event: eventName }, (message) => entry.events.push(message.payload))
+    .subscribe((status, error) => {
+      entry.status = status;
+      entry.error = error ?? null;
+      if (['SUBSCRIBED', 'CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(status)) {
+        resolveReady(status);
+      }
+    });
+  realtimeChannels.push(entry);
+  return entry;
+}
+
+function realtimeWait(milliseconds) {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+async function waitForRealtimeStatus(subscription, expectedStatus, label) {
+  const status = await Promise.race([
+    subscription.ready,
+    realtimeWait(10_000).then(() => 'WAIT_TIMEOUT'),
+  ]);
+  assert.equal(
+    status,
+    expectedStatus,
+    label + ' expected ' + expectedStatus + ', received ' + status +
+      (subscription.error ? ' (' + String(subscription.error.message ?? subscription.error) + ')' : ''),
+  );
+}
+
+async function waitForRealtimeDenial(subscription, label) {
+  const status = await Promise.race([
+    subscription.ready,
+    realtimeWait(10_000).then(() => null),
+  ]);
+  assert.equal(
+    status,
+    'CHANNEL_ERROR',
+    label + ' must return CHANNEL_ERROR for an authorization denial; received ' + status,
+  );
+}
+
+async function waitForRealtimeEvent(subscription, label) {
+  const deadline = Date.now() + 10_000;
+  while (Date.now() < deadline) {
+    if (subscription.events.length > 0) return subscription.events[0];
+    await realtimeWait(50);
+  }
+  throw new Error(label + ' did not receive a Realtime event; status=' + subscription.status);
+}
+
+async function assertRealtimeSilence(subscriptions, label) {
+  const counts = subscriptions.map((item) => item.events.length);
+  await realtimeWait(750);
+  for (const [index, subscription] of subscriptions.entries()) {
+    assert.equal(
+      subscription.events.length,
+      counts[index],
+      label + ': unexpected event in ' + subscription.label,
+    );
+  }
+}
+
+
 function assertLoopbackUrl(value, label) {
   const parsed = new URL(value);
   assert.ok(
@@ -747,7 +848,95 @@ async function main() {
     assert.equal((listed.invites || []).length, 0, 'Used link and QR invites should no longer be listed as active.');
     report('Synthetic staff accepted link and QR invitations across two isolated tenants; membership survived refresh.');
 
-    // Public-page layout must be measured without an authenticated session.
+    // Realtime tests use only synthetic identities and the disposable local Supabase stack.
+    const realtimeOwnerA = await createRealtimeClient(ownerA);
+    const realtimeOwnerB = await createRealtimeClient(ownerB);
+    const realtimeStaffA = await createRealtimeClient(staffLink);
+    const realtimeStaffB = await createRealtimeClient(staffTenantB);
+    const realtimeAnonymousA = await createRealtimeClient();
+    const realtimeAnonymousB = await createRealtimeClient();
+
+    const ownerAEvents = subscribeRealtimeBroadcast(
+      realtimeOwnerA, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant A owner',
+    );
+    const ownerBEvents = subscribeRealtimeBroadcast(
+      realtimeOwnerB, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant B owner',
+    );
+    const staffAEvents = subscribeRealtimeBroadcast(
+      realtimeStaffA, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant A staff',
+    );
+    const staffBEvents = subscribeRealtimeBroadcast(
+      realtimeStaffB, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant B staff',
+    );
+    const staffACrossTenant = subscribeRealtimeBroadcast(
+      realtimeStaffA, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant A staff cross-tenant attempt',
+    );
+    const anonymousAEvents = subscribeRealtimeBroadcast(
+      realtimeAnonymousA, 'barbershop:' + shopA.id + ':availability', 'availability.changed', false, 'Anonymous Tenant A',
+    );
+    const anonymousBEvents = subscribeRealtimeBroadcast(
+      realtimeAnonymousB, 'barbershop:' + shopB.id + ':availability', 'availability.changed', false, 'Anonymous Tenant B',
+    );
+    const anonymousCrossTenantProbe = subscribeRealtimeBroadcast(
+      realtimeAnonymousA, 'barbershop:' + shopB.id + ':availability', 'availability.changed', false, 'Anonymous cross-tenant public topic',
+    );
+
+    await Promise.all([
+      waitForRealtimeStatus(ownerAEvents, 'SUBSCRIBED', 'Tenant A owner channel'),
+      waitForRealtimeStatus(ownerBEvents, 'SUBSCRIBED', 'Tenant B owner channel'),
+      waitForRealtimeStatus(staffAEvents, 'SUBSCRIBED', 'Tenant A staff channel'),
+      waitForRealtimeStatus(staffBEvents, 'SUBSCRIBED', 'Tenant B staff channel'),
+      waitForRealtimeStatus(anonymousAEvents, 'SUBSCRIBED', 'Anonymous Tenant A availability'),
+      waitForRealtimeStatus(anonymousBEvents, 'SUBSCRIBED', 'Anonymous Tenant B availability'),
+      waitForRealtimeStatus(anonymousCrossTenantProbe, 'SUBSCRIBED', 'Public availability remains publicly subscribable'),
+    ]);
+    await waitForRealtimeDenial(staffACrossTenant, 'Tenant A staff cross-tenant appointment channel');
+
+    const realtimeDate = nextWorkingDate();
+    const bookingBProbe = await createPublicBooking(
+      pageB, shopB, realtimeDate, '16:30', 'b-realtime-probe', false,
+    );
+    const [ownerBEvent, staffBEvent, anonymousBEvent, anonymousCrossEvent] = await Promise.all([
+      waitForRealtimeEvent(ownerBEvents, 'Tenant B owner appointment event'),
+      waitForRealtimeEvent(staffBEvents, 'Tenant B staff appointment event'),
+      waitForRealtimeEvent(anonymousBEvents, 'Anonymous Tenant B availability invalidation'),
+      waitForRealtimeEvent(anonymousCrossTenantProbe, 'Public availability cross-tenant invalidation'),
+    ]);
+    assert.equal(ownerBEvent.appointmentId, bookingBProbe.booking.id);
+    assert.equal(staffBEvent.appointmentId, bookingBProbe.booking.id);
+    for (const [label, payload] of [
+      ['Tenant B anonymous visitor', anonymousBEvent],
+      ['Cross-tenant anonymous visitor', anonymousCrossEvent],
+    ]) {
+      assert.deepEqual(Object.keys(payload).sort(), ['changedAt', 'id'], label + ' must receive only an opaque invalidation.');
+      assert.notEqual(payload.id, bookingBProbe.booking.id);
+      assert.ok(Number.isFinite(Date.parse(payload.changedAt)));
+    }
+    await assertRealtimeSilence(
+      [ownerAEvents, staffAEvents, anonymousAEvents],
+      'Tenant B booking must not reach Tenant A appointment or availability channels',
+    );
+
+    const bookingAProbe = await createPublicBooking(
+      pageA, shopA, realtimeDate, '16:30', 'a-realtime-probe', false,
+    );
+    const [ownerAEvent, staffAEvent, anonymousAEvent] = await Promise.all([
+      waitForRealtimeEvent(ownerAEvents, 'Tenant A owner appointment event'),
+      waitForRealtimeEvent(staffAEvents, 'Tenant A staff appointment event'),
+      waitForRealtimeEvent(anonymousAEvents, 'Anonymous Tenant A availability invalidation'),
+    ]);
+    assert.equal(ownerAEvent.appointmentId, bookingAProbe.booking.id);
+    assert.equal(staffAEvent.appointmentId, bookingAProbe.booking.id);
+    assert.deepEqual(Object.keys(anonymousAEvent).sort(), ['changedAt', 'id']);
+    assert.notEqual(anonymousAEvent.id, bookingAProbe.booking.id);
+    assert.ok(Number.isFinite(Date.parse(anonymousAEvent.changedAt)));
+    await assertRealtimeSilence(
+      [ownerBEvents, staffBEvents, anonymousBEvents],
+      'Tenant A booking must not reach Tenant B appointment or availability channels',
+    );
+    report('Realtime delivers private appointment events only within each tenant and public availability as timestamp-only hints.');
+
+    // Public-page layout must be measured without an authenticated session. must be measured without an authenticated session.
     // Reusing the owner dashboard tab can trigger auth refresh/redirects while
     // changing viewport sizes, destroying the browser execution context.
     const publicPage = await newPage(browser);
@@ -1402,6 +1591,14 @@ async function main() {
 
     console.log('E2E_RESULT ' + JSON.stringify({ runId, passed }));
   } finally {
+    await Promise.allSettled(
+      realtimeChannels.map((subscription) =>
+        subscription.client.removeChannel(subscription.channel),
+      ),
+    );
+    await Promise.allSettled(
+      [...realtimeClients].map((client) => client.auth.signOut()),
+    );
     await Promise.allSettled(browserContexts.map((context) => context.close()));
     await browser.close().catch(() => undefined);
 
