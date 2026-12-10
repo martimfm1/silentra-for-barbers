@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { SiteNavbar } from '@/components/site-navbar';
 import { FooterSection } from '@/components/hero/footer-section';
 import { LocalizedHomepage } from '@/components/hero/localized-homepage';
@@ -85,7 +86,10 @@ function HomeStructuredData() {
   );
 }
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const localeCookie = (await cookies()).get('locale')?.value;
+  const locale: 'pt' | 'en' = localeCookie === 'en' ? 'en' : 'pt';
+
   return (
     <div
       className="relative min-h-screen overflow-hidden text-zinc-50 antialiased"
@@ -97,9 +101,9 @@ export default function LandingPage() {
     >
       <HomeStructuredData />
       <SiteNavbar />
-      <LocalizedHomepage />
+      <LocalizedHomepage locale={locale} />
       <LocalizedPricingSection />
-      <FooterSection />
+      <FooterSection locale={locale} />
     </div>
   );
 }

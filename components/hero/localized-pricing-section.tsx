@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { ArrowRight, Check, Crown, Loader2, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
-import { createClient } from '@/lib/supabase/client';
+import { hasSupabaseBrowserSession } from '@/lib/supabase/has-browser-session';
 
 type PlanKey = 'free' | 'pro' | 'enterprise';
 
@@ -32,9 +32,16 @@ export function LocalizedPricingSection() {
     let active = true;
 
     async function loadBillingContext() {
+      // Anonymous visitors do not need a Supabase client or a billing lookup.
+      if (!hasSupabaseBrowserSession()) {
+        setBilling(null);
+        setBillingLoading(false);
+        return;
+      }
+
       try {
-        // Public visitors do not need a billing lookup. Read the local session
-        // first so anonymous page views never invoke the authenticated API.
+        // Load the browser SDK only when an auth cookie is present.
+        const { createClient } = await import('@/lib/supabase/client');
         const supabase = createClient();
         const {
           data: { session },
