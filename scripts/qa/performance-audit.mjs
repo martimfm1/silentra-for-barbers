@@ -30,6 +30,7 @@ const [
   idleCronDispatchMigration,
   subscriptionApi,
   pricingSection,
+  pricingCta,
 ] = await Promise.all([
   read('next.config.ts'),
   read('app/layout.tsx'),
@@ -56,6 +57,7 @@ const [
   read('supabase/migrations/20261129190000_optimize_idle_cron_dispatch.sql'),
   read('app/api/stripe/subscription/route.ts'),
   read('components/hero/localized-pricing-section.tsx'),
+  read('components/hero/pricing-cta.tsx'),
 ]);
 
 assert.match(
@@ -297,13 +299,24 @@ assert.match(
   /checkoutSessionId[\s\S]*syncFromStripe/,
   'An explicit checkout session should still be reconciled immediately.',
 );
-assert.match(
-  pricingSection,
-  /supabase\.auth\.getSession\(\)[\s\S]*if \(!session\?\.user\)/,
-  'The public pricing section should avoid billing API requests for anonymous visitors.',
+assert.ok(
+  !pricingSection.includes("useLanguage") &&
+    !pricingSection.includes('createClient') &&
+    pricingSection.includes('<PricingCta'),
+  'Pricing content should stay server-rendered with isolated client billing actions.',
 );
 assert.match(
-  pricingSection,
+  pricingCta,
+  /hasSupabaseBrowserSession\(\)[\s\S]*await import\('\@\/lib\/supabase\/client'\)/,
+  'Anonymous pricing visitors should not load the Supabase browser SDK.',
+);
+assert.match(
+  pricingCta,
+  /supabase\.auth\.getSession\(\)[\s\S]*if \(!session\?\.user\)/,
+  'Authenticated pricing actions should resolve the current browser session.',
+);
+assert.match(
+  pricingCta,
   /fetch\('\/api\/stripe\/subscription'/,
   'Authenticated pricing visitors should still load their billing context.',
 );
