@@ -68,7 +68,36 @@ function requiresSupabaseProxy(pathname: string) {
 }
 
 function isEmbeddableBookingPage(pathname: string) {
-  return /^\/barbershops\/[^/]+(?:\/.*)?$/.test(pathname);
+  return (
+    /^\/barbershops\/[^/]+(?:\/.*)?$/.test(pathname) &&
+    !/^\/barbershops\/[^/]+\/review\/claim(?:\/|$)/.test(pathname)
+  );
+}
+
+function requiresNoFraming(pathname: string) {
+  const protectedPrefixes = [
+    '/login',
+    '/forgot-password',
+    '/reset-password',
+    '/registo',
+    '/confirm-email',
+    '/email-confirmed',
+    '/email-confirmation-error',
+    '/my-bookings',
+    '/onboarding',
+    '/checkout',
+    '/dashboard',
+    '/mensagens',
+    '/silentra-admin',
+    '/_silentra-admin',
+  ];
+
+  return (
+    protectedPrefixes.some(
+      (prefix) => pathname === prefix || pathname.startsWith(prefix + '/'),
+    ) ||
+    /^\/barbershops\/[^/]+\/review\/claim(?:\/|$)/.test(pathname)
+  );
 }
 
 function buildContentSecurityPolicy(nonce: string, pathname: string) {
@@ -88,10 +117,9 @@ function buildContentSecurityPolicy(nonce: string, pathname: string) {
     "form-action 'self' https:",
   ];
 
-  // Public booking pages are intentionally embeddable by partner websites.
-  // Sensitive public-link routes opt out through the stricter route headers
-  // already configured in next.config.ts.
-  if (!isEmbeddableBookingPage(pathname)) {
+  if (requiresNoFraming(pathname)) {
+    directives.push("frame-ancestors 'none'");
+  } else if (!isEmbeddableBookingPage(pathname)) {
     directives.push("frame-ancestors 'self'");
   }
 
