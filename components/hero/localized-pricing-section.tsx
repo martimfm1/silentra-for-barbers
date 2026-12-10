@@ -1,10 +1,7 @@
-'use client';
-
 import Link from 'next/link';
-import { ArrowRight, Check, Crown, Loader2, Sparkles } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { useLanguage } from '@/context/LanguageContext';
-import { hasSupabaseBrowserSession } from '@/lib/supabase/has-browser-session';
+import { ArrowRight, Check, Crown, Sparkles } from 'lucide-react';
+import { PricingCta } from '@/components/hero/pricing-cta';
+
 
 type PlanKey = 'free' | 'pro' | 'enterprise';
 
@@ -17,77 +14,8 @@ type Plan = {
   features: string[];
 };
 
-type BillingContext = {
-  plan: PlanKey;
-  isBillingOwner: boolean;
-};
-
-export function LocalizedPricingSection() {
-  const { locale } = useLanguage();
+export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
   const pt = locale === 'pt';
-  const [billing, setBilling] = useState<BillingContext | null>(null);
-  const [billingLoading, setBillingLoading] = useState(true);
-
-  useEffect(() => {
-    let active = true;
-
-    async function loadBillingContext() {
-      // Anonymous visitors do not need a Supabase client or a billing lookup.
-      if (!hasSupabaseBrowserSession()) {
-        setBilling(null);
-        setBillingLoading(false);
-        return;
-      }
-
-      try {
-        // Load the browser SDK only when an auth cookie is present.
-        const { createClient } = await import('@/lib/supabase/client');
-        const supabase = createClient();
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-
-        if (!active) return;
-        if (!session?.user) {
-          setBilling(null);
-          return;
-        }
-
-        const response = await fetch('/api/stripe/subscription', {
-          cache: 'no-store',
-        });
-        if (!active) return;
-        if (response.status === 401) {
-          setBilling(null);
-          return;
-        }
-
-        const payload = await response.json().catch(() => null);
-        if (!active) return;
-        if (!response.ok || !payload) {
-          setBilling(null);
-          return;
-        }
-
-        setBilling({
-          plan: (payload.plan === 'pro' || payload.plan === 'enterprise'
-            ? payload.plan
-            : 'free') as PlanKey,
-          isBillingOwner: payload.isBillingOwner === true,
-        });
-      } catch {
-        if (active) setBilling(null);
-      } finally {
-        if (active) setBillingLoading(false);
-      }
-    }
-
-    void loadBillingContext();
-
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const plans: Plan[] = pt
     ? [
@@ -214,74 +142,6 @@ export function LocalizedPricingSection() {
     : 'Valid for eligible new users. No commitment.';
   const compare = pt ? 'Comparar planos em detalhe' : 'Compare plans in detail';
 
-  const ctaForPlan = useMemo(() => {
-    return (plan: PlanKey) => {
-      if (billingLoading) {
-        return {
-          label: '',
-          href: '/plans',
-          disabled: true,
-        };
-      }
-
-      if (!billing) {
-        return {
-          label:
-            plan === 'free'
-              ? pt
-                ? 'Começar grátis'
-                : 'Start for free'
-              : plan === 'pro'
-                ? pt
-                  ? 'Testar Pro grátis'
-                  : 'Try Pro free'
-                : pt
-                  ? 'Escolher Enterprise'
-                  : 'Choose Enterprise',
-          href: plan === 'free' ? '/registo' : `/plans#${plan}`,
-          disabled: false,
-        };
-      }
-
-      if (billing.plan === plan) {
-        return {
-          label: pt ? 'Plano atual' : 'Current plan',
-          href: '/dashboard/billing',
-          disabled: true,
-        };
-      }
-
-      if (!billing.isBillingOwner) {
-        return {
-          label: pt ? 'Ver planos' : 'View plans',
-          href: '/plans',
-          disabled: false,
-        };
-      }
-
-      return {
-        label:
-          plan === 'free'
-            ? pt
-              ? 'Manter Free'
-              : 'Keep Free'
-            : plan === 'pro'
-              ? billing.plan === 'enterprise'
-                ? pt
-                  ? 'Mudar para Pro'
-                  : 'Switch to Pro'
-                : pt
-                  ? 'Testar Pro grátis'
-                  : 'Try Pro free'
-              : pt
-                ? 'Fazer upgrade'
-                : 'Upgrade',
-        href: plan === 'free' ? '/dashboard/billing' : `/plans#${plan}`,
-        disabled: false,
-      };
-    };
-  }, [billing, billingLoading, pt]);
-
   return (
     <section id="planos">
       <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
@@ -323,9 +183,8 @@ export function LocalizedPricingSection() {
         </div>
 
         <div className="mt-10 grid gap-4 lg:grid-cols-3 lg:items-stretch">
-          {plans.map((plan) => {
-            const cta = ctaForPlan(plan.key);
-            return (
+          {plans.map((plan) => (
+            
               <article
                 key={plan.name}
                 className={`relative flex h-full flex-col rounded-2xl border p-6 transition ${plan.featured ? 'border-emerald-400/30 bg-emerald-400/[0.045] shadow-[0_30px_90px_rgba(16,185,129,0.08)]' : 'border-white/10 bg-white/[0.025]'}`}
@@ -360,31 +219,13 @@ export function LocalizedPricingSection() {
                     </li>
                   ))}
                 </ul>
-                {cta.disabled ? (
-                  <button
-                    aria-label="Escolher plano"
-                    type="button"
-                    disabled
-                    className="mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 text-sm font-semibold text-zinc-500 disabled:cursor-default"
-                  >
-                    {billingLoading ? (
-                      <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                      cta.label
-                    )}
-                  </button>
-                ) : (
-                  <Link
-                    href={cta.href}
-                    className={`mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition ${plan.featured ? 'bg-white text-zinc-950 hover:bg-zinc-100' : 'border border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.07]'}`}
-                  >
-                    {cta.label}
-                    <ArrowRight className="size-4" />
-                  </Link>
-                )}
+                <PricingCta
+                  locale={locale}
+                  plan={plan.key}
+                  featured={plan.featured === true}
+                />
               </article>
-            );
-          })}
+          ))}
         </div>
 
         <div className="mt-10 grid gap-3 md:grid-cols-2">
