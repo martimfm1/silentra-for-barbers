@@ -67,6 +67,21 @@ function requiresSupabaseProxy(pathname: string) {
   );
 }
 
+function isLocalSupabaseOrigin() {
+  const configuredUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!configuredUrl) return false;
+
+  try {
+    const url = new URL(configuredUrl);
+    return (
+      url.protocol === 'http:' &&
+      ['localhost', '127.0.0.1', '::1'].includes(url.hostname)
+    );
+  } catch {
+    return false;
+  }
+}
+
 function isEmbeddableBookingPage(pathname: string) {
   return (
     /^\/barbershops\/[^/]+(?:\/.*)?$/.test(pathname) &&
@@ -101,15 +116,22 @@ function requiresNoFraming(pathname: string) {
 }
 
 function buildContentSecurityPolicy(nonce: string, pathname: string) {
+  const allowLocalSupabase = isLocalSupabaseOrigin();
   const directives = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https:`,
     "script-src-attr 'none'",
     "style-src 'self' 'unsafe-inline' https:",
-    "img-src 'self' data: blob: https:",
+    allowLocalSupabase
+      ? "img-src 'self' data: blob: https: http:"
+      : "img-src 'self' data: blob: https:",
     "font-src 'self' data: https:",
-    "connect-src 'self' https: wss:",
-    "media-src 'self' data: blob: https:",
+    allowLocalSupabase
+      ? "connect-src 'self' https: wss: http: ws:"
+      : "connect-src 'self' https: wss:",
+    allowLocalSupabase
+      ? "media-src 'self' data: blob: https: http:"
+      : "media-src 'self' data: blob: https:",
     "worker-src 'self' blob:",
     "frame-src 'self' https:",
     "object-src 'none'",
