@@ -1,5 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { proxySupabase } from '@/lib/supabase/proxy';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { getPublicProfileBySlug } from '@/lib/barbershops/public-profile';
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -12,7 +14,58 @@ export async function proxy(request: NextRequest) {
     return NextResponse.rewrite(target);
   }
 
-  return await proxySupabase(request);
+  const response = await proxySupabase(request);
+
+  // The public booking embed is the only public page allowed to opt into
+  // cross-origin framing. Resolve the tenant allowlist here so CSP is emitted
+  // on the actual HTTP response (a Server Component cannot set response headers).
+  if (
+    pathname.startsWith('/barbershops/') &&
+    request.nextUrl.searchParams.get('embed') === '1'
+  ) {
+    const slug = pathname.slice('/barbershops/'.length).split('/')[0];
+    let frameAncestors = "'none'";
+    try {
+      const profile = await getPublicProfileBySlug(decodeURIComponent(slug));
+      const barbershopId = profile?.barbershop_id ?? profile?.id;
+      if (barbershopId) {
+        const database = createAdminClient();
+        const { data, error } = await database
+          .from('barbershop_booking_embed_settings')
+          .select('enabled,allowed_origins')
+          .eq('barbershop_id', barbershopId)
+          .maybeSingle();
+        if (error) throw error;
+
+        const referer = request.headers.get('referer');
+        const refererOrigin = referer ? new URL(referer).origin : null;
+        const allowedOrigins = Array.isArray(data?.allowed_origins)
+          ? data.allowed_origins.filter(
+              (origin: unknown): origin is string =>
+                typeof origin === 'string' &&
+                /^https:\/\/[a-z0-9.-]+(?::[0-9]+)?$/i.test(origin),
+            )
+          : [];
+        if (
+          data?.enabled === true &&
+          refererOrigin &&
+          allowedOrigins.includes(refererOrigin)
+        ) {
+          frameAncestors = ["'self'", ...allowedOrigins].join(' ');
+        }
+      }
+    } catch (error) {
+      console.error('[BOOKING_EMBED_CSP]', {
+        event: 'frame_ancestors_lookup_failed',
+        message: error instanceof Error ? error.message : 'UNKNOWN',
+      });
+    }
+    response.headers.set('Content-Security-Policy', `object-src 'none'; base-uri 'self'; frame-ancestors ${frameAncestors};`);
+    response.headers.set('Cache-Control', 'private, no-store, max-age=0');
+    response.headers.set('Vary', 'Referer');
+  }
+
+  return response;
 }
 
 export const config = {
