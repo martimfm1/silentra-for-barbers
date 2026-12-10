@@ -29,6 +29,7 @@ assert.match(read('next.config.ts'), /object-src 'none'; base-uri 'self'/);
 const documentProxy = read('proxy.ts');
 const supabaseProxy = read('lib/supabase/proxy.ts');
 const rootLayout = read('app/layout.tsx');
+const consentedAnalytics = read('components/marketing/consented-analytics.tsx');
 assert.ok(documentProxy.includes("script-src 'self' 'nonce-${nonce}' 'strict-dynamic'"));
 assert.match(documentProxy, /script-src-attr 'none'/);
 assert.match(documentProxy, /frame-ancestors 'none'/);
@@ -43,7 +44,8 @@ assert.match(rootLayout, /id="google-consent-mode-bootstrap"[\s\S]*?nonce=\{nonc
 assert.match(rootLayout, /id="marketplace-tracking-token-bootstrap"[\s\S]*?nonce=\{nonce\}/);
 assert.match(rootLayout, /id="global-session-cache-reset"[\s\S]*?nonce=\{nonce\}/);
 assert.match(rootLayout, /<Script id="whop-pixel" strategy="afterInteractive" nonce=\{nonce\}>/);
-assert.match(rootLayout, /<GoogleTagManager gtmId=\{GOOGLE_TAG_MANAGER_ID\} nonce=\{nonce\} \/>/);
+assert.match(rootLayout, /<ConsentedAnalytics[\\s\\S]*?nonce=\\{nonce\\}/);
+assert.match(consentedAnalytics, /<GoogleTagManager gtmId=\\{GOOGLE_TAG_MANAGER_ID\\} nonce=\\{nonce\\} \/>/);
 
 for (const path of [
   'app/page.tsx',
