@@ -29,8 +29,8 @@ const teamMemberHardening = await read(
 const internalTableHardening = await read(
   'supabase/migrations/20261101233354_revoke_internal_table_client_grants.sql',
 );
-const rlsInertClientDmlHardening = await read(
-  'supabase/migrations/20261207000500_revoke_rls_inert_client_dml.sql',
+const clientTableDdlPrivilegeHardening = await read(
+  'supabase/migrations/20261206235900_revoke_client_table_ddl_privileges.sql',
 );
 const appointmentReferenceIndexes = await read(
   'supabase/migrations/20261101235218_add_appointment_reference_indexes.sql',
@@ -572,143 +572,58 @@ assert.ok(
 );
 
 assert.match(
-  rlsInertClientDmlHardening,
-  /relrowsecurity[\s\S]*from pg_catalog\.pg_class[\s\S]*RLS must remain enabled/i,
-  'The migration must preflight that RLS stays enabled on every targeted table.',
+  clientTableDdlPrivilegeHardening,
+  /revoke truncate, references, trigger[\s\S]*on all tables in schema public[\s\S]*from public, anon, authenticated/i,
+  'Public, anonymous and authenticated roles must not retain table-level TRUNCATE, REFERENCES or TRIGGER privileges.',
 );
 assert.match(
-  rlsInertClientDmlHardening,
-  /pg_policy[\s\S]*polpermissive[\s\S]*polcmd in \('\*', 'a', 'w', 'd'\)[\s\S]*review before revoking DML/i,
-  'The migration must stop if a permissive client write policy appears on a targeted table.',
+  clientTableDdlPrivilegeHardening,
+  /information_schema\.column_privileges[\s\S]*privilege_type = 'REFERENCES'[\s\S]*execute format\([\s\S]*revoke references/i,
+  'Column-level REFERENCES grants must also be revoked.',
 );
 assert.match(
-  rlsInertClientDmlHardening,
-  /revoke insert, update, delete on table[\s\S]*from public, anon, authenticated/i,
-  'The migration must revoke only unused direct client DML from target tables.',
+  clientTableDdlPrivilegeHardening,
+  /alter default privileges for role postgres in schema public[\s\S]*revoke truncate, references, trigger[\s\S]*on tables from public, anon, authenticated/i,
+  'Postgres-created public tables must not inherit client DDL privileges.',
 );
 assert.match(
-  rlsInertClientDmlHardening,
-  /information_schema\.column_privileges[\s\S]*privilege_type in \('INSERT', 'UPDATE'\)[\s\S]*revoke %s \(%I\)/i,
-  'The migration must also revoke separate column-level INSERT/UPDATE grants.',
+  clientTableDdlPrivilegeHardening,
+  /has_table_privilege\([\s\S]*'TRUNCATE'[\s\S]*'REFERENCES'[\s\S]*'TRIGGER'/i,
+  'The migration must fail if client table-level DDL privileges remain.',
 );
 assert.match(
-  rlsInertClientDmlHardening,
-  /alter default privileges for role postgres in schema public[\s\S]*revoke insert, update, delete[\s\S]*on tables from public, anon, authenticated/i,
-  'Postgres-created future public tables must not inherit client DML grants.',
+  clientTableDdlPrivilegeHardening,
+  /has_column_privilege\([\s\S]*'REFERENCES'/i,
+  'The migration must fail if client column-level REFERENCES privileges remain.',
 );
 assert.match(
-  rlsInertClientDmlHardening,
-  /array\['anon', 'authenticated'\][\s\S]*has_table_privilege\([\s\S]*v_role[\s\S]*v_privilege/i,
-  'The migration must verify table-level DML is removed for anon and authenticated.',
-);
-assert.match(
-  rlsInertClientDmlHardening,
-  /has_table_privilege\([\s\S]*'service_role'[\s\S]*'INSERT'[\s\S]*'UPDATE'[\s\S]*'DELETE'/i,
-  'The migration must preserve service_role INSERT, UPDATE and DELETE.',
-);
-assert.match(
-  rlsInertClientDmlHardening,
-  /has_column_privilege[\s\S]*'INSERT'[\s\S]*'UPDATE'/i,
-  'The migration must fail if client column-level write privileges remain.',
+  clientTableDdlPrivilegeHardening,
+  /from public, anon, authenticated/i,
+  'The revocation must include inherited PUBLIC permissions as well as direct API-role grants.',
 );
 assert.doesNotMatch(
-  rlsInertClientDmlHardening,
-  /revoke (?:all|select)[\s\S]*on table/i,
-  'Normal authenticated SELECT access must remain unchanged.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'advanced_report_configs'"),
-  'The inert-DML revocation must include advanced_report_configs.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'automation_rules'"),
-  'The inert-DML revocation must include automation_rules.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'automation_runs'"),
-  'The inert-DML revocation must include automation_runs.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'barbershop_billing_accounts'"),
-  'The inert-DML revocation must include barbershop_billing_accounts.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'commissions'"),
-  'The inert-DML revocation must include commissions.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'customer_segments'"),
-  'The inert-DML revocation must include customer_segments.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'customer_tag_assignments'"),
-  'The inert-DML revocation must include customer_tag_assignments.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'customer_tags'"),
-  'The inert-DML revocation must include customer_tags.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'customers'"),
-  'The inert-DML revocation must include customers.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'inventory_movements'"),
-  'The inert-DML revocation must include inventory_movements.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'inventory_products'"),
-  'The inert-DML revocation must include inventory_products.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'location_members'"),
-  'The inert-DML revocation must include location_members.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'locations'"),
-  'The inert-DML revocation must include locations.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'marketing_campaign_recipients'"),
-  'The inert-DML revocation must include marketing_campaign_recipients.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'marketing_delivery_events'"),
-  'The inert-DML revocation must include marketing_delivery_events.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'marketplace_order_events'"),
-  'The inert-DML revocation must include marketplace_order_events.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'marketplace_order_items'"),
-  'The inert-DML revocation must include marketplace_order_items.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'marketplace_orders'"),
-  'The inert-DML revocation must include marketplace_orders.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'pos_transaction_items'"),
-  'The inert-DML revocation must include pos_transaction_items.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'pos_transactions'"),
-  'The inert-DML revocation must include pos_transactions.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'staff_permissions'"),
-  'The inert-DML revocation must include staff_permissions.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'subscription_requests'"),
-  'The inert-DML revocation must include subscription_requests.',
-);
-assert.ok(
-  rlsInertClientDmlHardening.includes("'subscriptions'"),
-  'The inert-DML revocation must include subscriptions.',
+  clientTableDdlPrivilegeHardening,
+  /revoke (?:all|select|insert|update|delete)[\s\S]*on all tables/i,
+  'The hardening must not remove normal application read/write privileges.',
 );
 
 console.log(
   '[DATABASE_SECURITY_QA] tenant RLS, privileged RPCs, internal table grants and loyalty redemption contracts passed',
 );
+
+
+const rlsInertClientDmlHardening = await read(
+  'supabase/migrations/20261207000500_revoke_rls_inert_client_dml.sql',
+);
+assert.match(rlsInertClientDmlHardening, /relrowsecurity[\\s\\S]*from pg_catalog\\.pg_class[\\s\\S]*RLS must remain enabled/i);
+assert.match(rlsInertClientDmlHardening, /pg_policy[\\s\\S]*polpermissive[\\s\\S]*polcmd in \\('[*]', 'a', 'w', 'd'\\)[\\s\\S]*review before revoking DML/i);
+assert.match(rlsInertClientDmlHardening, /revoke insert, update, delete on table[\\s\\S]*from public, anon, authenticated/i);
+assert.match(rlsInertClientDmlHardening, /information_schema\\.column_privileges[\\s\\S]*privilege_type in \\('INSERT', 'UPDATE'\\)[\\s\\S]*revoke %s \\(%I\\)/i);
+assert.match(rlsInertClientDmlHardening, /alter default privileges for role postgres in schema public[\\s\\S]*revoke insert, update, delete[\\s\\S]*on tables from public, anon, authenticated/i);
+assert.match(rlsInertClientDmlHardening, /array\\['anon', 'authenticated'\\][\\s\\S]*has_table_privilege\\([\\s\\S]*v_role[\\s\\S]*v_privilege/i);
+assert.match(rlsInertClientDmlHardening, /has_table_privilege\\([\\s\\S]*'service_role'[\\s\\S]*'INSERT'[\\s\\S]*'UPDATE'[\\s\\S]*'DELETE'/i);
+assert.match(rlsInertClientDmlHardening, /has_column_privilege[\\s\\S]*'INSERT'[\\s\\S]*'UPDATE'/i);
+assert.doesNotMatch(rlsInertClientDmlHardening, /revoke (?:all|select)[\\s\\S]*on table/i);
+for (const table of ['advanced_report_configs','automation_rules','automation_runs','barbershop_billing_accounts','commissions','customer_segments','customer_tag_assignments','customer_tags','customers','inventory_movements','inventory_products','location_members','locations','marketing_campaign_recipients','marketing_delivery_events','marketplace_order_events','marketplace_order_items','marketplace_orders','pos_transaction_items','pos_transactions','staff_permissions','subscription_requests','subscriptions']) {
+  assert.ok(rlsInertClientDmlHardening.includes(`'${table}'`), `Missing target table ${table}`);
+}
