@@ -8,6 +8,9 @@ const baseUrl = (process.env.QA_BASE_URL || 'http://127.0.0.1:3000').replace(
 const routes = [
   '/',
   '/login',
+  '/plans',
+  '/software-gestao-barbearia',
+  '/agenda-online-barbearia',
   '/api/health',
   '/status',
   '/api/public/status',
@@ -91,6 +94,25 @@ async function checkRoute(route) {
         html.includes('id="marketplace-tracking-token-bootstrap"') &&
         html.includes('id="global-session-cache-reset"'),
       '/: scripts de bootstrap esperados não foram renderizados',
+    );
+  }
+
+  if (
+    route === '/plans' ||
+    route === '/software-gestao-barbearia' ||
+    route === '/agenda-online-barbearia'
+  ) {
+    const html = await response.text();
+    const structuredDataScripts = [
+      ...html.matchAll(/<script type="application\\/ld\\+json"([^>]*)>/gi),
+    ];
+    assert(
+      structuredDataScripts.length > 0,
+      route + ': JSON-LD structured data is missing',
+    );
+    assert(
+      structuredDataScripts.every(([, attributes]) => /\\bnonce\\s*=/.test(attributes)),
+      route + ': JSON-LD script does not carry the request nonce',
     );
   }
 
