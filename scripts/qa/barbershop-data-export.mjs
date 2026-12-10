@@ -28,7 +28,7 @@ assert.match(api, /CSV_RESOURCES/);
 assert.match(api, /from\(table\)\s*\.select\('\*'\)/);
 assert.match(api, /PRIVATE_FIELD_PATTERN/);
 assert.match(api, /PRIVATE_PREFIX_PATTERN/);
-assert.match(api, /storage_path/);
+assert.match(api, /storagepath/); // Sanitizer normalizes storage_path before filtering.
 assert.match(api, /function safeCsvCell/);
 assert.match(api, /HYPERLINK|formula|spreadsheet/i);
 assert.match(api, /barbershop_data_exports/);
