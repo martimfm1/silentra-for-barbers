@@ -827,6 +827,13 @@ export default function PlatformAdminConsole() {
                   </div>
                 </div>
               ))}
+              <Link
+                href="/silentra-admin/manutencao"
+                className="flex min-h-10 min-w-0 items-center gap-2 rounded-xl border border-amber-300/10 bg-amber-300/[0.035] px-2.5 text-[11px] font-medium text-amber-200/80 transition hover:bg-amber-300/[0.08] sm:text-xs"
+              >
+                <Wrench className="size-4 shrink-0" /> Aviso de manutenção
+                <ArrowUpRight className="ml-auto size-3 opacity-60" />
+              </Link>
             </nav>
 
             <div className="mt-4 border-t border-white/[0.07] pt-3">

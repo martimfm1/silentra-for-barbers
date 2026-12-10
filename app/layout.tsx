@@ -8,6 +8,7 @@ import './silentra-responsive.css';
 import './silentra-design-system.css';
 import { cn } from '@/lib/utils';
 import { ClientShell } from '@/components/client-shell';
+import { PlatformMaintenanceBanner } from '@/components/platform-maintenance-banner';
 import { ProductionLogGuard } from '@/app/production-log-guard';
 import { PwaRegistration } from '@/components/pwa-registration';
 import { GrowthAttributionCapture } from '@/components/marketing/growth-attribution-capture';
@@ -148,6 +149,7 @@ export default async function RootLayout({
           <ProductionLogGuard />
           <PwaRegistration />
           <GrowthAttributionCapture enabled={allowMarketing} />
+          <PlatformMaintenanceBanner />
           {enableVercelTelemetry && allowAnalytics ? <SpeedInsights /> : null}
           {enableVercelTelemetry && allowAnalytics ? <Analytics /> : null}
           <ClientShell>{children}</ClientShell>
