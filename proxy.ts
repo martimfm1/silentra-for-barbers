@@ -14,15 +14,17 @@ export async function proxy(request: NextRequest) {
     return NextResponse.rewrite(target);
   }
 
-  const response = await proxySupabase(request);
+  const isBookingEmbedRequest =
+    pathname.startsWith('/barbershops/') &&
+    request.nextUrl.searchParams.get('embed') === '1';
+  const response = isBookingEmbedRequest
+    ? NextResponse.next({ request })
+    : await proxySupabase(request);
 
   // The public booking embed is the only public page allowed to opt into
   // cross-origin framing. Resolve the tenant allowlist here so CSP is emitted
   // on the actual HTTP response (a Server Component cannot set response headers).
-  if (
-    pathname.startsWith('/barbershops/') &&
-    request.nextUrl.searchParams.get('embed') === '1'
-  ) {
+  if (isBookingEmbedRequest) {
     const slug = pathname.slice('/barbershops/'.length).split('/')[0];
     let frameAncestors = "'none'";
     try {
