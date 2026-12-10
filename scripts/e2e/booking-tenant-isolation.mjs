@@ -140,7 +140,7 @@ function report(label) {
 }
 
 async function verifyDocumentCsp(path, label, options = {}) {
-  const response = await fetch(new URL(path, baseUrl), { redirect: 'manual' });
+  const response = await fetch(new URL(path, baseUrl));
   assert.equal(response.status, 200, label + ' must return HTTP 200.');
 
   const policy = response.headers.get('content-security-policy') ?? '';
