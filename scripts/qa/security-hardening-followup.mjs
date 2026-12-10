@@ -29,7 +29,7 @@ assert.match(read('next.config.ts'), /object-src 'none'; base-uri 'self'/);
 const documentProxy = read('proxy.ts');
 const supabaseProxy = read('lib/supabase/proxy.ts');
 const rootLayout = read('app/layout.tsx');
-assert.match(documentProxy, /script-src 'self' 'nonce-\\$\\{nonce\\}' 'strict-dynamic'/);
+assert.ok(documentProxy.includes("script-src 'self' 'nonce-${nonce}' 'strict-dynamic'"));
 assert.match(documentProxy, /script-src-attr 'none'/);
 assert.match(documentProxy, /frame-ancestors 'none'/);
 assert.match(documentProxy, /frame-ancestors 'self'/);
