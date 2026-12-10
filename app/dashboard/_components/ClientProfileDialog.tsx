@@ -20,7 +20,7 @@ import { clientsService } from '@/app/dashboard/_services/clients.service';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Spinner } from '@/components/ui/spinner';
-import { SilentraLoading } from '@/components/ui/silentra-loading';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Dialog,
   DialogContent,
@@ -274,10 +274,7 @@ export function ClientProfileDialog({
 
                   {loading ? (
                     <div className="flex min-h-28 items-center justify-center">
-                      <SilentraLoading
-                        variant="compact"
-                        message={t('clientsPage.loading')}
-                      />
+                      <div className="w-full space-y-3" role="status" aria-label={t('clientsPage.loading')}><Skeleton className="h-5 w-40" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-5/6" /><Skeleton className="h-16 w-full rounded-xl" /></div>
                     </div>
                   ) : history.length === 0 ? (
                     <p className="py-8 text-center text-sm text-zinc-500">

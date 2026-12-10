@@ -14,6 +14,107 @@ const browserContexts = [];
 const createdPortalEmails = new Set();
 const passed = [];
 
+const realtimeClients = new Set();
+const realtimeChannels = [];
+
+async function createRealtimeClient(identity = null) {
+  const client = createClient(supabaseUrl, anonKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+  realtimeClients.add(client);
+  if (identity) {
+    const { error } = await client.auth.signInWithPassword({
+      email: identity.email,
+      password: identity.password,
+    });
+    assert.ifError(error);
+    await client.realtime.setAuth();
+  }
+  return client;
+}
+
+function subscribeRealtimeBroadcast(client, topic, eventName, isPrivate, label) {
+  let resolveReady;
+  const ready = new Promise((resolve) => { resolveReady = resolve; });
+  const entry = {
+    topic,
+    label,
+    events: [],
+    status: 'JOINING',
+    error: null,
+    ready,
+    channel: null,
+    client,
+  };
+  entry.channel = client
+    .channel(topic, { config: { private: isPrivate } })
+    .on('broadcast', { event: eventName }, (message) => entry.events.push(message.payload))
+    .subscribe((status, error) => {
+      entry.status = status;
+      entry.error = error ?? null;
+      if (['SUBSCRIBED', 'CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(status)) {
+        resolveReady(status);
+      }
+    });
+  realtimeChannels.push(entry);
+  return entry;
+}
+
+function realtimeWait(milliseconds) {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+async function waitForRealtimeStatus(subscription, expectedStatus, label) {
+  const status = await Promise.race([
+    subscription.ready,
+    realtimeWait(10_000).then(() => 'WAIT_TIMEOUT'),
+  ]);
+  assert.equal(
+    status,
+    expectedStatus,
+    label + ' expected ' + expectedStatus + ', received ' + status +
+      (subscription.error ? ' (' + String(subscription.error.message ?? subscription.error) + ')' : ''),
+  );
+}
+
+async function waitForRealtimeDenial(subscription, label) {
+  const status = await Promise.race([
+    subscription.ready,
+    realtimeWait(10_000).then(() => null),
+  ]);
+  assert.equal(
+    status,
+    'CHANNEL_ERROR',
+    label + ' must return CHANNEL_ERROR for an authorization denial; received ' + status,
+  );
+}
+
+async function waitForRealtimeEvent(subscription, label) {
+  const deadline = Date.now() + 10_000;
+  while (Date.now() < deadline) {
+    if (subscription.events.length > 0) return subscription.events[0];
+    await realtimeWait(50);
+  }
+  throw new Error(label + ' did not receive a Realtime event; status=' + subscription.status);
+}
+
+async function assertRealtimeSilence(subscriptions, label) {
+  const counts = subscriptions.map((item) => item.events.length);
+  await realtimeWait(750);
+  for (const [index, subscription] of subscriptions.entries()) {
+    assert.equal(
+      subscription.events.length,
+      counts[index],
+      label + ': unexpected event in ' + subscription.label,
+    );
+  }
+}
+
+
 function assertLoopbackUrl(value, label) {
   const parsed = new URL(value);
   assert.ok(
@@ -37,6 +138,49 @@ function report(label) {
   passed.push(label);
   console.log('PASS ' + label);
 }
+
+async function verifyDocumentCsp(path, label, options = {}) {
+  const response = await fetch(new URL(path, baseUrl));
+  assert.equal(response.status, 200, label + ' must return HTTP 200.');
+
+  const policy = response.headers.get('content-security-policy') ?? '';
+  assert.ok(policy.includes("'strict-dynamic'"), label + ' must use strict-dynamic.');
+  const nonce = policy.match(/'nonce-([^']+)'/)?.[1];
+  assert.ok(nonce, label + ' must receive a per-request CSP nonce.');
+
+  const html = await response.text();
+  const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)];
+  assert.ok(scripts.length > 0, label + ' must render script elements.');
+  const inlineScriptsWithoutNonce = scripts.filter(([, attributes]) =>
+    !/\bsrc\s*=/.test(attributes) && !/\bnonce\s*=/.test(attributes),
+  );
+  assert.equal(
+    inlineScriptsWithoutNonce.length,
+    0,
+    label + ' must not render executable inline scripts without the CSP nonce.',
+  );
+
+  const frameOptions = response.headers.get('x-frame-options');
+  if (options.noFraming) {
+    assert.ok(policy.includes("frame-ancestors 'none'"), label + ' must deny all framing.');
+    assert.equal(frameOptions?.toLowerCase(), 'deny', label + ' must send X-Frame-Options DENY.');
+  }
+  if (options.embeddable) {
+    assert.ok(!policy.includes("frame-ancestors 'none'"), label + ' must remain embeddable.');
+    assert.notEqual(frameOptions?.toLowerCase(), 'deny', label + ' must not block partner embeds.');
+  }
+
+  const supabase = new URL(supabaseUrl);
+  if (
+    supabase.protocol === 'http:' &&
+    ['localhost', '127.0.0.1', '::1'].includes(supabase.hostname)
+  ) {
+    const connect = policy.split(';').map((part) => part.trim())
+      .find((part) => part.startsWith('connect-src ')) ?? '';
+    assert.ok(connect.includes('http:') && connect.includes('ws:'), label + ' must allow the local Supabase HTTP/Realtime origin.');
+  }
+}
+
 
 async function api(page, method, path, body, extraHeaders = {}) {
   return page.evaluate(async (input) => {
@@ -696,6 +840,14 @@ async function main() {
     await login(pageB, ownerB);
     const shopA = await createBarbershop(pageA, ownerA, 'A');
     const shopB = await createBarbershop(pageB, ownerB, 'B');
+    await verifyDocumentCsp('/', 'Homepage');
+    await verifyDocumentCsp('/login', 'Login page', { noFraming: true });
+    await verifyDocumentCsp(
+      '/barbershops/' + encodeURIComponent(shopA.slug),
+      'Public barbershop booking page',
+      { embeddable: true },
+    );
+    report('Nonce CSP covers the homepage and login while preserving embeddable public booking and local Supabase connectivity.');
     report('Two isolated owners completed persisted onboarding.');
 
     const linkResponse = await api(pageA, 'POST', '/api/team/invite', {
@@ -746,6 +898,100 @@ async function main() {
     const listed = assertStatus(inviteList, 200, 'List active invites');
     assert.equal((listed.invites || []).length, 0, 'Used link and QR invites should no longer be listed as active.');
     report('Synthetic staff accepted link and QR invitations across two isolated tenants; membership survived refresh.');
+
+    // Realtime tests use only synthetic identities and the disposable local Supabase stack.
+    const realtimeOwnerA = await createRealtimeClient(ownerA);
+    const realtimeOwnerB = await createRealtimeClient(ownerB);
+    const realtimeStaffA = await createRealtimeClient(staffLink);
+    const realtimeStaffB = await createRealtimeClient(staffTenantB);
+    const realtimeAnonymousA = await createRealtimeClient();
+    const realtimeAnonymousB = await createRealtimeClient();
+
+    const ownerAEvents = subscribeRealtimeBroadcast(
+      realtimeOwnerA, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant A owner',
+    );
+    const ownerBEvents = subscribeRealtimeBroadcast(
+      realtimeOwnerB, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant B owner',
+    );
+    const staffAEvents = subscribeRealtimeBroadcast(
+      realtimeStaffA, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant A staff',
+    );
+    const staffBEvents = subscribeRealtimeBroadcast(
+      realtimeStaffB, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant B staff',
+    );
+    const staffACrossTenant = subscribeRealtimeBroadcast(
+      realtimeStaffA, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant A staff cross-tenant attempt',
+    );
+    const staffBCrossTenant = subscribeRealtimeBroadcast(
+      realtimeStaffB, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant B staff cross-tenant attempt',
+    );
+    const anonymousAEvents = subscribeRealtimeBroadcast(
+      realtimeAnonymousA, 'barbershop:' + shopA.id + ':availability', 'availability.changed', false, 'Anonymous Tenant A',
+    );
+    const anonymousBEvents = subscribeRealtimeBroadcast(
+      realtimeAnonymousB, 'barbershop:' + shopB.id + ':availability', 'availability.changed', false, 'Anonymous Tenant B',
+    );
+    const anonymousCrossTenantProbe = subscribeRealtimeBroadcast(
+      realtimeAnonymousA, 'barbershop:' + shopB.id + ':availability', 'availability.changed', false, 'Anonymous cross-tenant public topic',
+    );
+
+    await Promise.all([
+      waitForRealtimeStatus(ownerAEvents, 'SUBSCRIBED', 'Tenant A owner channel'),
+      waitForRealtimeStatus(ownerBEvents, 'SUBSCRIBED', 'Tenant B owner channel'),
+      waitForRealtimeStatus(staffAEvents, 'SUBSCRIBED', 'Tenant A staff channel'),
+      waitForRealtimeStatus(staffBEvents, 'SUBSCRIBED', 'Tenant B staff channel'),
+      waitForRealtimeStatus(anonymousAEvents, 'SUBSCRIBED', 'Anonymous Tenant A availability'),
+      waitForRealtimeStatus(anonymousBEvents, 'SUBSCRIBED', 'Anonymous Tenant B availability'),
+      waitForRealtimeStatus(anonymousCrossTenantProbe, 'SUBSCRIBED', 'Public availability remains publicly subscribable'),
+    ]);
+    await Promise.all([
+      waitForRealtimeDenial(staffACrossTenant, 'Tenant A staff cross-tenant appointment channel'),
+      waitForRealtimeDenial(staffBCrossTenant, 'Tenant B staff cross-tenant appointment channel'),
+    ]);
+
+    const realtimeDate = nextWorkingDate();
+    const bookingBProbe = await createPublicBooking(
+      pageB, shopB, realtimeDate, '16:30', 'b-realtime-probe', false,
+    );
+    const [ownerBEvent, staffBEvent, anonymousBEvent, anonymousCrossEvent] = await Promise.all([
+      waitForRealtimeEvent(ownerBEvents, 'Tenant B owner appointment event'),
+      waitForRealtimeEvent(staffBEvents, 'Tenant B staff appointment event'),
+      waitForRealtimeEvent(anonymousBEvents, 'Anonymous Tenant B availability invalidation'),
+      waitForRealtimeEvent(anonymousCrossTenantProbe, 'Public availability cross-tenant invalidation'),
+    ]);
+    assert.equal(ownerBEvent.appointmentId, bookingBProbe.booking.id);
+    assert.equal(staffBEvent.appointmentId, bookingBProbe.booking.id);
+    for (const [label, payload] of [
+      ['Tenant B anonymous visitor', anonymousBEvent],
+      ['Cross-tenant anonymous visitor', anonymousCrossEvent],
+    ]) {
+      assert.deepEqual(Object.keys(payload).sort(), ['changedAt', 'id'], label + ' must receive only an opaque invalidation.');
+      assert.notEqual(payload.id, bookingBProbe.booking.id);
+      assert.ok(Number.isFinite(Date.parse(payload.changedAt)));
+    }
+    await assertRealtimeSilence(
+      [ownerAEvents, staffAEvents, anonymousAEvents],
+      'Tenant B booking must not reach Tenant A appointment or availability channels',
+    );
+
+    const bookingAProbe = await createPublicBooking(
+      pageA, shopA, realtimeDate, '16:30', 'a-realtime-probe', false,
+    );
+    const [ownerAEvent, staffAEvent, anonymousAEvent] = await Promise.all([
+      waitForRealtimeEvent(ownerAEvents, 'Tenant A owner appointment event'),
+      waitForRealtimeEvent(staffAEvents, 'Tenant A staff appointment event'),
+      waitForRealtimeEvent(anonymousAEvents, 'Anonymous Tenant A availability invalidation'),
+    ]);
+    assert.equal(ownerAEvent.appointmentId, bookingAProbe.booking.id);
+    assert.equal(staffAEvent.appointmentId, bookingAProbe.booking.id);
+    assert.deepEqual(Object.keys(anonymousAEvent).sort(), ['changedAt', 'id']);
+    assert.notEqual(anonymousAEvent.id, bookingAProbe.booking.id);
+    assert.ok(Number.isFinite(Date.parse(anonymousAEvent.changedAt)));
+    await assertRealtimeSilence(
+      [ownerBEvents, staffBEvents, anonymousBEvents, anonymousCrossTenantProbe],
+      'Tenant A booking must not reach Tenant B appointment or availability channels',
+    );
+    report('Realtime delivers private appointment events only within each tenant and public availability as timestamp-only hints.');
 
     // Public-page layout must be measured without an authenticated session.
     // Reusing the owner dashboard tab can trigger auth refresh/redirects while
@@ -1207,6 +1453,116 @@ async function main() {
     assert.deepEqual(afterWithdrawal.photos, []);
 
     report('CRM reference photos require explicit consent, use private signed URLs, enforce tenant isolation, and delete on withdrawal.');
+    const exportJson = assertStatus(
+      await api(pageA, 'GET', '/api/barbershops/data-export?format=json'),
+      200,
+      'Owner downloads complete barbershop JSON export',
+    );
+    assert.equal(exportJson.scope, 'barbershop');
+    assert.equal(exportJson.barbershopId, shopA.id);
+    assert.ok(
+      exportJson.data?.clients?.some((client) => client.id === finalAppointment.client_id),
+      'JSON export must include this tenant CRM client.',
+    );
+    assert.ok(
+      exportJson.data?.appointments?.some((item) => item.id === appointmentA),
+      'JSON export must include this tenant appointment.',
+    );
+    const serializedExport = JSON.stringify(exportJson);
+    for (const privateField of [
+      'management_token',
+      'token_hash',
+      'code_hash',
+      'auth_user_id',
+      'storage_path',
+      'stripe_customer_id',
+      'service_role_key',
+    ]) {
+      assert.ok(
+        !serializedExport.includes(privateField),
+        'JSON export must never include private field ' + privateField,
+      );
+    }
+    assert.ok(Array.isArray(exportJson.privacy?.sensitiveFieldsRemoved));
+
+    const originalClient = await admin
+      .from('users')
+      .select('name_complete')
+      .eq('id', finalAppointment.client_id)
+      .eq('barbershop_id', shopA.id)
+      .maybeSingle();
+    assert.ifError(originalClient.error);
+    assert.ok(originalClient.data?.name_complete);
+    const formulaName = '=HYPERLINK("https://example.invalid","Open")';
+    const { error: formulaUpdateError } = await admin
+      .from('users')
+      .update({ name_complete: formulaName })
+      .eq('id', finalAppointment.client_id)
+      .eq('barbershop_id', shopA.id);
+    assert.ifError(formulaUpdateError);
+
+    const clientsCsv = await pageA.evaluate(async () => {
+      const response = await fetch('/api/barbershops/data-export?format=csv&resource=clients', {
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      return {
+        status: response.status,
+        contentType: response.headers.get('content-type'),
+        disposition: response.headers.get('content-disposition'),
+        hasUtf8Bom: bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf,
+        body: new TextDecoder().decode(bytes),
+      };
+    });
+    assert.equal(clientsCsv.status, 200);
+    assert.ok(clientsCsv.contentType?.includes('text/csv'));
+    assert.ok(clientsCsv.disposition?.includes('.csv'));
+    assert.equal(clientsCsv.hasUtf8Bom, true);
+    assert.ok(
+      clientsCsv.body.includes("'=HYPERLINK("),
+      'CSV export must neutralise spreadsheet formula injection.',
+    );
+
+    const { error: restoreClientError } = await admin
+      .from('users')
+      .update({ name_complete: originalClient.data.name_complete })
+      .eq('id', finalAppointment.client_id)
+      .eq('barbershop_id', shopA.id);
+    assert.ifError(restoreClientError);
+
+    const invalidCsvResource = await api(
+      pageA,
+      'GET',
+      '/api/barbershops/data-export?format=csv&resource=unlisted_table',
+    );
+    assertStatus(invalidCsvResource, 400, 'Reject arbitrary CSV table names');
+
+    const crossTenantExport = assertStatus(
+      await api(pageB, 'GET', '/api/barbershops/data-export?format=json'),
+      200,
+      'Owner exports only their own barbershop data',
+    );
+    assert.equal(crossTenantExport.barbershopId, shopB.id);
+    assert.ok(!JSON.stringify(crossTenantExport).includes(finalAppointment.client_id));
+
+    const staffExportDenied = await api(
+      pageStaffLink,
+      'GET',
+      '/api/barbershops/data-export?format=json',
+    );
+    assertStatus(staffExportDenied, 403, 'Staff cannot export full barbershop data');
+
+    const { data: exportAuditRows, error: exportAuditError } = await admin
+      .from('barbershop_data_exports')
+      .select('export_format,resource,record_count,file_size_bytes')
+      .eq('barbershop_id', shopA.id)
+      .eq('actor_user_id', ownerA.id);
+    assert.ifError(exportAuditError);
+    assert.ok(exportAuditRows?.some((row) => row.export_format === 'json' && row.resource === 'all'));
+    assert.ok(exportAuditRows?.some((row) => row.export_format === 'csv' && row.resource === 'clients'));
+    assert.ok(exportAuditRows?.every((row) => row.file_size_bytes > 0));
+    report('GDPR-aware JSON/CSV export is owner-only, tenant-scoped, audited and formula-safe.');
 
     const activityA = await api(pageStaffLink, 'GET', '/api/appointments/' + appointmentA + '/activity');
     const activityResult = assertStatus(activityA, 200, 'Staff reads own tenant activity');
@@ -1402,6 +1758,14 @@ async function main() {
 
     console.log('E2E_RESULT ' + JSON.stringify({ runId, passed }));
   } finally {
+    await Promise.allSettled(
+      realtimeChannels.map((subscription) =>
+        subscription.client.removeChannel(subscription.channel),
+      ),
+    );
+    await Promise.allSettled(
+      [...realtimeClients].map((client) => client.auth.signOut()),
+    );
     await Promise.allSettled(browserContexts.map((context) => context.close()));
     await browser.close().catch(() => undefined);
 

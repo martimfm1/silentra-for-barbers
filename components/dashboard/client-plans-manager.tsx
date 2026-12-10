@@ -20,7 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Spinner } from '@/components/ui/spinner';
-import { SilentraLoading } from '@/components/ui/silentra-loading';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Dialog,
@@ -299,10 +299,7 @@ export function ClientPlansManager({ clientId }: { clientId: string }) {
               role="status"
               aria-label={t('clientsPage.planLoading')}
             >
-              <SilentraLoading
-                variant="compact"
-                message={t('clientsPage.planLoading')}
-              />
+              <div className="w-full space-y-3" aria-busy="true"><Skeleton className="h-5 w-40" /><Skeleton className="h-4 w-full" /><Skeleton className="h-10 w-2/3 rounded-xl" /></div>
             </div>
           ) : activePlan ? (
             <>

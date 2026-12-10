@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cookies, headers } from 'next/headers';
 import { SiteNavbar } from '@/components/site-navbar';
 import { FooterSection } from '@/components/hero/footer-section';
 import { LocalizedHomepage } from '@/components/hero/localized-homepage';
@@ -39,7 +40,8 @@ export const metadata: Metadata = {
   },
 };
 
-function HomeStructuredData() {
+async function HomeStructuredData() {
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   const graph = [
     {
       '@type': 'WebSite',
@@ -75,6 +77,7 @@ function HomeStructuredData() {
   return (
     <script
       type="application/ld+json"
+      nonce={nonce}
       dangerouslySetInnerHTML={{
         __html: JSON.stringify({
           '@context': 'https://schema.org',
@@ -85,7 +88,10 @@ function HomeStructuredData() {
   );
 }
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const localeCookie = (await cookies()).get('locale')?.value;
+  const locale: 'pt' | 'en' = localeCookie === 'en' ? 'en' : 'pt';
+
   return (
     <div
       className="relative min-h-screen overflow-hidden text-zinc-50 antialiased"
@@ -97,9 +103,9 @@ export default function LandingPage() {
     >
       <HomeStructuredData />
       <SiteNavbar />
-      <LocalizedHomepage />
-      <LocalizedPricingSection />
-      <FooterSection />
+      <LocalizedHomepage locale={locale} />
+      <LocalizedPricingSection locale={locale} />
+      <FooterSection locale={locale} />
     </div>
   );
 }

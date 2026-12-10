@@ -5,6 +5,7 @@ import { useDashboardConfirm } from '@/components/dashboard/dashboard-confirm-pr
 import { useCallback, useEffect, useState } from 'react';
 import { ShieldCheck, Trash2, UserRoundCheck, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Select,
   SelectContent,
@@ -168,9 +169,7 @@ export function TeamMembersManager({
       </CardHeader>
       <CardContent className="grid gap-4 p-5 sm:p-6">
         {loading ? (
-          <div className="flex min-h-40 items-center justify-center">
-            <Loader2 className="size-5 animate-spin text-zinc-500" />
-          </div>
+          <div className="space-y-3" role="status" aria-busy="true">{Array.from({ length: 3 }).map((_, index) => <div key={index} className="flex items-center gap-3 rounded-xl border border-white/10 p-3"><Skeleton className="size-10 rounded-full" /><div className="flex-1 space-y-2"><Skeleton className="h-4 w-36" /><Skeleton className="h-3 w-24" /></div><Skeleton className="h-9 w-20 rounded-lg" /></div>)}</div>
         ) : members.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-white/10 p-6 text-center text-sm text-zinc-500">
             {t('teamMembers.empty')}

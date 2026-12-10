@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import Link from 'next/link';
 import { cache, type CSSProperties } from 'react';
 import SilentraDemoBarbershop from '@/app/silentra/silentra-demo-barbershop';
@@ -558,13 +559,14 @@ const LANDING_COPY = {
   },
 } as const;
 
-function EnterpriseLandingStructuredData({
+async function EnterpriseLandingStructuredData({
   data,
   canonicalUrl,
 }: {
   data: LandingPageData;
   canonicalUrl: string;
 }) {
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   const profile = data.profile;
   const config = profile.theme_config;
   const dayNames: Record<WeekdayKey, string> = {
@@ -660,6 +662,7 @@ function EnterpriseLandingStructuredData({
   return (
     <script
       type="application/ld+json"
+      nonce={nonce}
       dangerouslySetInnerHTML={{
         __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
       }}

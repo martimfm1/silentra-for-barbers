@@ -12,6 +12,8 @@ import { TeamMembersManager } from '@/app/dashboard/_components/team/TeamMembers
 import { ManagementPageHeader } from '@/app/dashboard/_components/shared/ManagementPageHeader';
 import { AnimatedTabList } from '@/components/dashboard/animated-tabs';
 import { Spinner } from '@/components/ui/spinner';
+import { DashboardSkeleton } from '@/app/dashboard/_components/dashboard-skeleton';
+import { Skeleton } from '@/components/ui/skeleton';
 import { AlertTriangle, Briefcase, KeyRound, RefreshCw, UserPlus, UsersRound } from 'lucide-react';
 import {
   Dialog,
@@ -297,15 +299,7 @@ export default function EquipaPage() {
 
   if (isLoadingPlan || isLoadingBarbershop) {
     return (
-      <div
-        role="status"
-        aria-busy="true"
-        aria-label={t('common.loading')}
-        className="flex min-h-[40vh] items-center justify-center"
-      >
-        <Spinner />
-        <span className="sr-only">{t('common.loading')}</span>
-      </div>
+      <DashboardSkeleton variant="table" />
     );
   }
 
@@ -421,10 +415,7 @@ export default function EquipaPage() {
         {activeTab === 'invite' && !currentTeamSeats && (
           <div className="flex flex-col items-center gap-3 rounded-2xl border border-amber-300/20 bg-amber-300/[0.04] px-5 py-10 text-center">
             {teamLoading ? (
-              <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Spinner className="size-4" />
-                {t('teamPage.loadingSeats')}
-              </div>
+              <div role="status" aria-label={t('teamPage.loadingSeats')} className="w-full space-y-3"><Skeleton className="mx-auto h-4 w-32" /><Skeleton className="mx-auto h-10 w-48 rounded-xl" /></div>
             ) : (
               <div role="alert" className="flex flex-col items-center gap-2">
                 <AlertTriangle className="size-6 text-amber-200" aria-hidden="true" />

@@ -1,7 +1,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'silentra-static-';
-const CACHE_NAME = 'silentra-static-v2';
+const CACHE_NAME = 'silentra-static-v3';
 const PRECACHE_URLS = [
   '/icon-192.png',
   '/icon-512.png',
@@ -21,14 +21,15 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
+      // This release intentionally invalidates every cache owned by this
+      // origin so installed PWAs cannot keep stale application chunks.
       const cacheNames = await caches.keys();
       await Promise.all(
         cacheNames
-          .filter(
-            (name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME,
-          )
+          .filter((name) => name.startsWith(CACHE_PREFIX))
           .map((name) => caches.delete(name)),
       );
+      await caches.open(CACHE_NAME);
       await self.clients.claim();
     })(),
   );

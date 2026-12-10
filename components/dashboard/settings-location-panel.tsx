@@ -15,7 +15,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
-import { SilentraLoading } from '@/components/ui/silentra-loading';
+import { Skeleton } from '@/components/ui/skeleton';
 import { barbershopService } from '@/app/dashboard/_services/barbershop.service';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
@@ -134,9 +134,7 @@ export function SettingsLocationPanel({
   if (loading || (!isCurrentBarbershopLoaded && !hasCurrentBarbershopLoadError)) {
     return (
       <Card className="border-white/10 bg-black/40" aria-busy="true">
-        <CardContent className="flex min-h-32 items-center justify-center">
-          <SilentraLoading variant="compact" />
-        </CardContent>
+        <CardContent className="space-y-3 p-5" aria-busy="true"><Skeleton className="h-5 w-40" /><Skeleton className="h-4 w-full max-w-sm" /><Skeleton className="h-10 w-full rounded-xl" /><Skeleton className="h-10 w-2/3 rounded-xl" /></CardContent>
       </Card>
     );
   }

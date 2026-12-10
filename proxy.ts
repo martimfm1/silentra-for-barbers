@@ -1,6 +1,157 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { proxySupabase } from '@/lib/supabase/proxy';
 
+const PROTECTED_API_EXACT = new Set([
+  '/api/stripe/subscription',
+  '/api/support/conversations',
+  '/api/modules/access',
+  '/api/crm/tags',
+  '/api/crm/clients',
+  '/api/analytics',
+  '/api/appointments',
+  '/api/crm/segments',
+  '/api/navigation/context',
+  '/api/notifications/email',
+  '/api/notifications/push',
+  '/api/calendar/feed/settings',
+  '/api/periodic-reports',
+  '/api/messages/birthdays',
+  '/api/onboarding/create',
+  '/api/onboarding/draft',
+  '/api/onboarding/join-v2',
+  '/api/stripe/cancel',
+  '/api/stripe/resume',
+  '/api/stripe/invoices',
+  '/api/stripe/update-plan',
+  '/api/stripe/setup-intent',
+  '/api/stripe/payment-methods',
+  '/api/stripe/customer-portal',
+  '/api/stripe/trial-eligibility',
+  '/api/stripe/checkout-intent',
+  '/api/stripe/checkout-promotion',
+  '/api/stripe/finalize-plan-change',
+  '/api/stripe/billing-summary',
+  '/api/stripe/checkout-complete',
+  '/api/stripe/embedded-checkout',
+]);
+
+const PROTECTED_API_PREFIXES = [
+  '/api/barbershops/',
+  '/api/billing/',
+  '/api/team/',
+  '/api/appointments/',
+  '/api/analytics/',
+  '/api/automations/',
+  '/api/enterprise/',
+  '/api/dashboard/',
+  '/api/_silentra-admin/',
+  '/api/crm/clients/',
+  '/api/marketplace/manage/',
+  '/api/crm/segments/',
+  '/api/notifications/push/',
+  '/api/silentra-admin/',
+  '/api/marketplace/orders/',
+];
+
+function requiresSupabaseProxy(pathname: string) {
+  return (
+    pathname === '/dashboard' ||
+    pathname.startsWith('/dashboard/') ||
+    pathname === '/silentra-admin' ||
+    pathname.startsWith('/silentra-admin/') ||
+    pathname === '/onboarding' ||
+    pathname.startsWith('/onboarding/') ||
+    PROTECTED_API_EXACT.has(pathname) ||
+    PROTECTED_API_PREFIXES.some((prefix) => pathname.startsWith(prefix)) ||
+    pathname === '/api/marketplace/orders'
+  );
+}
+
+function isLocalSupabaseOrigin() {
+  const configuredUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!configuredUrl) return false;
+
+  try {
+    const url = new URL(configuredUrl);
+    return (
+      url.protocol === 'http:' &&
+      ['localhost', '127.0.0.1', '::1'].includes(url.hostname)
+    );
+  } catch {
+    return false;
+  }
+}
+
+function isEmbeddableBookingPage(pathname: string) {
+  return (
+    /^\/barbershops\/[^/]+(?:\/.*)?$/.test(pathname) &&
+    !/^\/barbershops\/[^/]+\/review\/claim(?:\/|$)/.test(pathname)
+  );
+}
+
+function requiresNoFraming(pathname: string) {
+  const protectedPrefixes = [
+    '/login',
+    '/forgot-password',
+    '/reset-password',
+    '/registo',
+    '/confirm-email',
+    '/email-confirmed',
+    '/email-confirmation-error',
+    '/my-bookings',
+    '/onboarding',
+    '/checkout',
+    '/dashboard',
+    '/mensagens',
+    '/silentra-admin',
+    '/_silentra-admin',
+  ];
+
+  return (
+    protectedPrefixes.some(
+      (prefix) => pathname === prefix || pathname.startsWith(prefix + '/'),
+    ) ||
+    /^\/barbershops\/[^/]+\/review\/claim(?:\/|$)/.test(pathname)
+  );
+}
+
+function buildContentSecurityPolicy(nonce: string, pathname: string) {
+  const allowLocalSupabase = isLocalSupabaseOrigin();
+  const directives = [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https:`,
+    "script-src-attr 'none'",
+    "style-src 'self' 'unsafe-inline' https:",
+    allowLocalSupabase
+      ? "img-src 'self' data: blob: https: http:"
+      : "img-src 'self' data: blob: https:",
+    "font-src 'self' data: https:",
+    allowLocalSupabase
+      ? "connect-src 'self' https: wss: http: ws:"
+      : "connect-src 'self' https: wss:",
+    allowLocalSupabase
+      ? "media-src 'self' data: blob: https: http:"
+      : "media-src 'self' data: blob: https:",
+    "worker-src 'self' blob:",
+    "frame-src 'self' https:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self' https:",
+  ];
+
+  if (requiresNoFraming(pathname)) {
+    directives.push("frame-ancestors 'none'");
+  } else if (!isEmbeddableBookingPage(pathname)) {
+    directives.push("frame-ancestors 'self'");
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    directives.push('upgrade-insecure-requests');
+  }
+
+  return directives.join('; ');
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -12,11 +163,42 @@ export async function proxy(request: NextRequest) {
     return NextResponse.rewrite(target);
   }
 
-  return await proxySupabase(request);
+  // APIs keep their existing authentication/MFA behavior and do not need a
+  // document nonce. The nonce policy below applies only to HTML navigation.
+  if (pathname.startsWith('/api/')) {
+    return await proxySupabase(request);
+  }
+
+  const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+  const contentSecurityPolicy = buildContentSecurityPolicy(nonce, pathname);
+  const securityRequestHeaders = new Headers();
+  securityRequestHeaders.set('x-nonce', nonce);
+  securityRequestHeaders.set('Content-Security-Policy', contentSecurityPolicy);
+
+  let response: NextResponse;
+  if (requiresSupabaseProxy(pathname)) {
+    response = await proxySupabase(request, securityRequestHeaders);
+  } else {
+    const headers = new Headers(request.headers);
+    securityRequestHeaders.forEach((value, key) => headers.set(key, value));
+    response = NextResponse.next({ request: { headers } });
+  }
+
+  response.headers.set('Content-Security-Policy', contentSecurityPolicy);
+  // A nonce is unique per request and must never be stored in a shared cache.
+  response.headers.set('Cache-Control', 'private, no-store');
+  return response;
 }
 
 export const config = {
   matcher: [
+    {
+      source: '/((?!api/|_next/static|_next/image|favicon.ico|.*\\.).*)',
+      missing: [
+        { type: 'header', key: 'next-router-prefetch' },
+        { type: 'header', key: 'purpose', value: 'prefetch' },
+      ],
+    },
     '/api/stripe/subscription',
     '/api/support/conversations',
     '/api/modules/access',

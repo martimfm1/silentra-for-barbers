@@ -2,9 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, Languages } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
 import { useLanguage } from '@/context/LanguageContext';
-import { NAVBAR_POPUP_TRANSITION } from './navbar-motion';
 
 type Locale = 'pt' | 'en';
 
@@ -79,25 +77,20 @@ export function LanguageSwitcher() {
   const menuLabel = locale === 'pt' ? 'Selecionar idioma' : 'Select language';
 
   return (
-    <AnimatePresence initial={false}>
+    <>
       {!mobileMenuOpen ? (
-        <motion.div
+        <div
           key="language-switcher"
-          initial={{ opacity: 0, scale: 0.96, y: -2 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: -2 }}
-          transition={{ duration: 0.16, ease: 'easeOut' }}
           ref={dropdownRef}
-          className="relative shrink-0"
+          className="language-switcher-enter relative shrink-0"
         >
-          <motion.button
+          <button
             type="button"
             onClick={() => setIsOpen((open) => !open)}
             aria-haspopup="menu"
             aria-expanded={isOpen}
             aria-label={ariaLabel}
-            whileTap={{ scale: 0.98 }}
-            className="group flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-transparent px-2.5 text-xs font-medium text-zinc-300 transition-[background-color,border-color,color,box-shadow] hover:border-white/15 hover:bg-white/[0.045] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
+            className="group flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-transparent px-2.5 text-xs font-medium text-zinc-300 transition-[background-color,border-color,color,box-shadow] hover:border-white/15 hover:bg-white/[0.045] hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
           >
             <Languages
               className="size-3.5 text-zinc-500 transition-colors group-hover:text-zinc-300"
@@ -111,18 +104,14 @@ export function LanguageSwitcher() {
               className={`size-3 text-zinc-500 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
               aria-hidden="true"
             />
-          </motion.button>
+          </button>
 
-          <AnimatePresence>
+          
             {isOpen ? (
-              <motion.div
-                initial={{ opacity: 0, y: -4, scale: 0.985 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -4, scale: 0.985 }}
-                transition={NAVBAR_POPUP_TRANSITION}
+              <div
                 role="menu"
                 aria-label={menuLabel}
-                className="absolute right-0 top-[calc(100%+0.55rem)] z-[230] w-52 overflow-hidden rounded-xl border bg-zinc-950/93 border-white/10 backdrop-blur-2xl mt-4 p-1 shadow-2xl shadow-black/30"
+                className="language-switcher-dropdown-enter absolute right-0 top-[calc(100%+0.55rem)] z-[230] w-52 overflow-hidden rounded-xl border bg-zinc-950/93 border-white/10 backdrop-blur-2xl mt-4 p-1 shadow-2xl shadow-black/30"
               >
                 <div className="px-2.5 pb-1.5 pt-2">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
@@ -169,11 +158,11 @@ export function LanguageSwitcher() {
                     );
                   })}
                 </div>
-              </motion.div>
+              </div>
             ) : null}
-          </AnimatePresence>
-        </motion.div>
+          
+        </div>
       ) : null}
-    </AnimatePresence>
+    </>
   );
 }

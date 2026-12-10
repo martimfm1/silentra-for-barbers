@@ -14,9 +14,12 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
+import { useAnimeEnter } from '@/hooks/use-anime-enter';
+import { useAnimePulse } from '@/hooks/use-anime-pulse';
+import { useAnimeWidth } from '@/hooks/use-anime-width';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { SilentraLoading } from '@/components/ui/silentra-loading';
+import { DashboardSkeleton } from '@/app/dashboard/_components/dashboard-skeleton';
 import { useLanguage } from '@/context/LanguageContext';
 
 type TransactionItem = {
@@ -68,6 +71,111 @@ async function authHeaders(locale: 'pt' | 'en') {
         : 'Your session has expired. Please sign in again.',
     );
   return { Authorization: `Bearer ${session.access_token}` };
+}
+
+
+
+function POSOverviewTopItemRow({
+  name,
+  index,
+  quantity,
+  share,
+  revenueLabel,
+  unitsLabel,
+  shareLabel,
+}: {
+  name: string;
+  index: number;
+  quantity: number;
+  share: number;
+  revenueLabel: string;
+  unitsLabel: string;
+  shareLabel: string;
+}) {
+  const enterRef = useAnimeEnter<HTMLDivElement>();
+  const barRef = useAnimeWidth<HTMLDivElement>(share);
+
+  return (
+    <div
+      ref={enterRef}
+      className="rounded-2xl border border-white/10 bg-white/[0.02] p-4"
+    >
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-semibold text-primary">
+            {index + 1}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate font-medium">{name}</p>
+            <p className="text-xs text-muted-foreground">
+              {quantity} · {unitsLabel} · {share}% {shareLabel}
+            </p>
+          </div>
+        </div>
+        <p className="font-semibold tabular-nums tracking-tight">{revenueLabel}</p>
+      </div>
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
+        <div
+          ref={barRef}
+          className="h-full w-0 rounded-full bg-primary"
+        />
+      </div>
+    </div>
+  );
+}
+
+function POSOverviewPaymentRow({
+  methodLabel,
+  salesLabel,
+  revenueLabel,
+}: {
+  methodLabel: string;
+  salesLabel: string;
+  revenueLabel: string;
+}) {
+  const enterRef = useAnimeEnter<HTMLDivElement>();
+
+  return (
+    <div
+      ref={enterRef}
+      className="flex items-center justify-between rounded-xl border border-white/10 p-3"
+    >
+      <div>
+        <p className="font-medium">{methodLabel}</p>
+        <p className="text-xs text-muted-foreground">{salesLabel}</p>
+      </div>
+      <p className="font-semibold tabular-nums tracking-tight">{revenueLabel}</p>
+    </div>
+  );
+}
+
+function POSOverviewMetricCard({
+  label,
+  value,
+  description,
+}: {
+  label: string;
+  value: string;
+  description: string;
+}) {
+  const enterRef = useAnimeEnter<HTMLDivElement>();
+  const valueRef = useAnimePulse<HTMLSpanElement>(value);
+
+  return (
+    <div ref={enterRef} className="min-w-0">
+      <Card>
+        <CardContent className="p-5">
+          <p className="text-sm text-muted-foreground">{label}</p>
+          <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
+            <span ref={valueRef} className="inline-block">
+              {value}
+            </span>
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">{description}</p>
+        </CardContent>
+      </Card>
+    </div>
+  );
 }
 
 export default function SalesOverviewPage() {
@@ -186,7 +294,7 @@ export default function SalesOverviewPage() {
   }, [completed]);
 
   if (accessLoading) {
-    return <SilentraLoading variant="dashboard" />;
+    return <DashboardSkeleton variant="analytics" />;
   }
 
   if (!allowed) {
@@ -216,7 +324,7 @@ export default function SalesOverviewPage() {
   }
 
   if (loading) {
-    return <SilentraLoading variant="dashboard" />;
+    return <DashboardSkeleton variant="analytics" />;
   }
 
   if (loadError && !hasLoadedTransactions) {
@@ -325,67 +433,31 @@ export default function SalesOverviewPage() {
         </header>
 
         <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          <Card>
-            <CardContent className="p-5">
-              <p className="text-sm text-muted-foreground">
-                {t('posOverviewPage.revenue')}
-              </p>
-              <p className="mt-2 text-2xl font-semibold">
-                {money(revenue, locale)}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('posOverviewPage.completedSales')}
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-5">
-              <p className="text-sm text-muted-foreground">
-                {t('posOverviewPage.eyebrow')}
-              </p>
-              <p className="mt-2 text-2xl font-semibold">{completed.length}</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('posOverviewPage.completedOperations')}
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-5">
-              <p className="text-sm text-muted-foreground">
-                {t('posOverviewPage.averageValue')}
-              </p>
-              <p className="mt-2 text-2xl font-semibold">
-                {money(average, locale)}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('posOverviewPage.perSale')}
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-5">
-              <p className="text-sm text-muted-foreground">
-                {t('posOverviewPage.discounts')}
-              </p>
-              <p className="mt-2 text-2xl font-semibold">
-                {money(discounts, locale)}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('posOverviewPage.discountValue')}
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-5">
-              <p className="text-sm text-muted-foreground">
-                {t('posOverviewPage.refundsVoids')}
-              </p>
-              <p className="mt-2 text-2xl font-semibold">{reversed.length}</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {money(reversedValue, locale)} {t('posOverviewPage.reversed')}
-              </p>
-            </CardContent>
-          </Card>
+          <POSOverviewMetricCard
+            label={t('posOverviewPage.revenue')}
+            value={money(revenue, locale)}
+            description={t('posOverviewPage.completedSales')}
+          />
+          <POSOverviewMetricCard
+            label={t('posOverviewPage.eyebrow')}
+            value={String(completed.length)}
+            description={t('posOverviewPage.completedOperations')}
+          />
+          <POSOverviewMetricCard
+            label={t('posOverviewPage.averageValue')}
+            value={money(average, locale)}
+            description={t('posOverviewPage.perSale')}
+          />
+          <POSOverviewMetricCard
+            label={t('posOverviewPage.discounts')}
+            value={money(discounts, locale)}
+            description={t('posOverviewPage.discountValue')}
+          />
+          <POSOverviewMetricCard
+            label={t('posOverviewPage.refundsVoids')}
+            value={String(reversed.length)}
+            description={`${money(reversedValue, locale)} ${t('posOverviewPage.reversed')}`}
+          />
         </section>
 
         <section className="grid gap-6 lg:grid-cols-[1.35fr_.65fr]">
@@ -398,9 +470,13 @@ export default function SalesOverviewPage() {
             </CardHeader>
             <CardContent>
               {topItems.length === 0 ? (
-                <p className="py-10 text-center text-muted-foreground">
-                  {t('posOverviewPage.noCompletedInPeriod')}
-                </p>
+                <div className="flex flex-col items-center gap-2 py-8 text-center">
+                  <p className="text-sm font-medium text-foreground">{t('posOverviewPage.noCompletedInPeriod')}</p>
+                  <p className="max-w-sm text-xs leading-5 text-muted-foreground">{locale === 'pt' ? 'Quando registares vendas concluídas neste período, os artigos com melhor desempenho aparecem aqui.' : 'Once you record completed sales in this period, your best-performing items will appear here.'}</p>
+                  <Button asChild size="sm" variant="outline" className="mt-1">
+                    <Link href="/dashboard/pos">{locale === 'pt' ? 'Abrir ponto de venda' : 'Open point of sale'}</Link>
+                  </Button>
+                </div>
               ) : (
                 <div className="space-y-3">
                   <div role="group" aria-label={locale === 'en' ? 'Items by revenue share' : 'Artigos por percentagem da faturação'} className="mb-3 space-y-1.5">
@@ -420,36 +496,16 @@ export default function SalesOverviewPage() {
                         ? Math.round((item.revenue / revenue) * 100)
                         : 0;
                     return (
-                      <div
+                      <POSOverviewTopItemRow
                         key={item.name}
-                        className="rounded-2xl border border-white/10 bg-white/[0.02] p-4"
-                      >
-                        <div className="flex items-center justify-between gap-4">
-                          <div className="flex min-w-0 items-center gap-3">
-                            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-semibold text-primary">
-                              {index + 1}
-                            </span>
-                            <div className="min-w-0">
-                              <p className="truncate font-medium">
-                                {item.name}
-                              </p>
-                              <p className="text-xs text-muted-foreground">
-                                {item.quantity} · {t('posOverviewPage.units')} ·{' '}
-                                {share}% {t('posOverviewPage.ofRevenue')}
-                              </p>
-                            </div>
-                          </div>
-                          <p className="font-semibold">
-                            {money(item.revenue, locale)}
-                          </p>
-                        </div>
-                        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
-                          <div
-                            className="h-full rounded-full bg-primary"
-                            style={{ width: `${share}%` }}
-                          />
-                        </div>
-                      </div>
+                        name={item.name}
+                        index={index}
+                        quantity={item.quantity}
+                        share={share}
+                        revenueLabel={money(item.revenue, locale)}
+                        unitsLabel={t('posOverviewPage.units')}
+                        shareLabel={t('posOverviewPage.ofRevenue')}
+                      />
                     );
                   })}
                 </div>
@@ -466,27 +522,21 @@ export default function SalesOverviewPage() {
             </CardHeader>
             <CardContent className="space-y-3">
               {paymentBreakdown.length === 0 ? (
-                <p className="py-10 text-center text-muted-foreground">
-                  {t('posOverviewPage.noSalesInPeriod')}
-                </p>
+                <div className="flex flex-col items-center gap-2 py-8 text-center">
+                  <p className="text-sm font-medium text-foreground">{t('posOverviewPage.noSalesInPeriod')}</p>
+                  <p className="max-w-sm text-xs leading-5 text-muted-foreground">{locale === 'pt' ? 'A distribuição por método de pagamento será apresentada assim que existirem vendas no período.' : 'Payment method breakdown will appear here once there are sales in this period.'}</p>
+                  <Button asChild size="sm" variant="outline" className="mt-1">
+                    <Link href="/dashboard/pos">{locale === 'pt' ? 'Registar uma venda' : 'Record a sale'}</Link>
+                  </Button>
+                </div>
               ) : (
                 paymentBreakdown.map(([method, stats]) => (
-                  <div
+                  <POSOverviewPaymentRow
                     key={method}
-                    className="flex items-center justify-between rounded-xl border border-white/10 p-3"
-                  >
-                    <div>
-                      <p className="font-medium">
-                        {paymentLabel(method, locale)}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {stats.count} {t('posOverviewPage.salesCount')}
-                      </p>
-                    </div>
-                    <p className="font-semibold">
-                      {money(stats.revenue, locale)}
-                    </p>
-                  </div>
+                    methodLabel={paymentLabel(method, locale)}
+                    salesLabel={`${stats.count} ${t('posOverviewPage.salesCount')}`}
+                    revenueLabel={money(stats.revenue, locale)}
+                  />
                 ))
               )}
             </CardContent>
@@ -502,9 +552,13 @@ export default function SalesOverviewPage() {
           </CardHeader>
           <CardContent>
             {completed.length === 0 ? (
-              <p className="py-10 text-center text-muted-foreground">
-                {t('posOverviewPage.noCompletedSales')}
-              </p>
+              <div className="flex flex-col items-center gap-2 py-8 text-center">
+                <p className="text-sm font-medium text-foreground">{t('posOverviewPage.noCompletedSales')}</p>
+                <p className="max-w-sm text-xs leading-5 text-muted-foreground">{locale === 'pt' ? 'As vendas concluídas ficam disponíveis aqui para consulta e acompanhamento.' : 'Completed sales will be listed here so you can review and track them.'}</p>
+                <Button asChild size="sm" variant="outline" className="mt-1">
+                  <Link href="/dashboard/pos">{locale === 'pt' ? 'Começar a vender' : 'Start selling'}</Link>
+                </Button>
+              </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[720px] text-sm">

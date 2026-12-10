@@ -80,6 +80,7 @@ for (const [label, source] of [
 
 
 assert.match(runner, /width: 320[\s\S]*width: 375[\s\S]*width: 390[\s\S]*width: 430[\s\S]*width: 844/, 'E2E must cover small, standard, large and landscape mobile viewports.');
+assert.ok(runner.includes('Realtime delivers private appointment events only within each tenant'), 'E2E must exercise private tenant broadcasts and anonymous timestamp-only availability invalidations.');
 assert.ok(runner.includes('Create public waitlist entry') && runner.includes('Duplicate waitlist entry') && runner.includes('Cross-tenant waitlist update'), 'E2E must cover waitlist creation, duplicate prevention and tenant isolation.');
 assert.ok(runner.includes('Overlapping public booking conflict') && runner.includes('Cancel recurring appointment series'), 'E2E must cover booking conflicts and recurring-series cancellation.');
 assert.ok(runner.includes("page.locator('#shop-name').fill") && runner.includes("page.locator('form').filter({ has: page.locator('#first-service-name') })") && runner.includes('serviceForm.locator(\'input#first-service-name\')') && runner.includes("serviceNameInput.evaluate((input) => input.type), 'text'") && runner.includes('serviceForm.locator(\'input[type="number"]\')') && runner.includes('serviceNumericInputs.nth(0)') && runner.includes('serviceNumericInputs.nth(1)') && runner.includes("page.locator('#tags').fill"), 'E2E must complete the actual multi-step onboarding UI in the browser using explicitly scoped service fields.');

@@ -1,5 +1,6 @@
 'use client';
 
+import { DataExportShortcut } from './data-export/DataExportPanel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -734,6 +735,7 @@ export default function SettingsPageOrganized() {
           <div role="alert" className="flex flex-col items-center gap-2">
             <AlertTriangle className="size-7 text-amber-200" aria-hidden="true" />
             <h1 className="text-lg font-semibold">{t('settingsPage.title')}</h1>
+            <div className="mt-4"><DataExportShortcut /></div>
             <p className="max-w-lg text-sm text-muted-foreground">{loadError}</p>
           </div>
           <Button onClick={() => void load(true)}>

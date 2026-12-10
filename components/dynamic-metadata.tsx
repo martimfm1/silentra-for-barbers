@@ -67,9 +67,9 @@ export function DynamicMetadata() {
 
     const syncFromSession = async () => {
       const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      applyMetadata(Boolean(session?.user));
+        data: { user },
+      } = await supabase.auth.getUser();
+      applyMetadata(Boolean(user));
     };
 
     syncFromSession();

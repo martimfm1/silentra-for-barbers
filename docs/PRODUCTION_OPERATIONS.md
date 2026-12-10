@@ -87,7 +87,7 @@ Migration `20261123010746_manual_marketing_campaigns_and_preferences`:
 
 ### Migration 20261206202214 — consentimento de marketing por canal
 
-Migration `20261206202214_marketing_channel_preferences`:
+Migration `20261206202214_marketing_channel_preferences` (registada em produção com a versão `20261206202214` e o nome `marketing_channel_preferences`; o ficheiro do repositório usa exatamente essa versão para evitar uma segunda aplicação):
 
 - Acrescenta consentimento SMS separado ao registo de contacto, associado ao cliente, barbearia e número exato autorizado.
 - Os registos históricos de email não são alterados e não são convertidos em consentimento SMS.

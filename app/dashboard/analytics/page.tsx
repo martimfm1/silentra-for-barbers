@@ -37,6 +37,7 @@ import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { useLanguage } from '@/context/LanguageContext';
 import { cn } from '@/lib/utils';
+import { useAnimeHeight } from '@/hooks/use-anime-height';
 import { PeriodReportsHistory } from '@/components/dashboard/periodic-business-reports';
 
 type Analytics = {
@@ -88,6 +89,36 @@ type RevenuePoint = {
   fullLabel: string;
   value: number;
 };
+
+function AnimatedRevenueBar({
+  item,
+  maxRevenue,
+  locale,
+}: {
+  item: RevenuePoint;
+  maxRevenue: number;
+  locale: string;
+}) {
+  const heightPercent =
+    item.value > 0 ? Math.max((item.value / maxRevenue) * 100, 3) : 0;
+  const heightRef = useAnimeHeight<HTMLDivElement>(heightPercent, item.value > 0);
+
+  return (
+    <div className="group flex h-full min-w-0 flex-1 flex-col justify-end">
+      <div
+        ref={heightRef}
+        title={item.fullLabel + ' · ' + money(item.value, locale)}
+        aria-label={item.fullLabel + ': ' + money(item.value, locale)}
+        className={cn(
+          'w-full rounded-t-sm transition-colors duration-200',
+          item.value > 0 ? 'bg-primary/85 group-hover:bg-primary' : 'bg-muted/70',
+        )}
+        style={item.value > 0 ? undefined : { height: '2px' }}
+      />
+    </div>
+  );
+}
+
 
 const GLASS_PANEL = 'border-border/60';
 
@@ -880,22 +911,12 @@ export default function AnalyticsPage() {
                             </div>
                             <div className="relative flex h-full min-w-0 items-end gap-1 sm:gap-2">
                               {revenueSeries.map((item) => (
-                                <div
+                                <AnimatedRevenueBar
                                   key={item.key}
-                                  className="group flex h-full min-w-0 flex-1 flex-col justify-end"
-                                >
-                                  <div
-                                    title={item.fullLabel + ' · ' + money(item.value, locale)}
-                                    aria-label={item.fullLabel + ': ' + money(item.value, locale)}
-                                    className={cn(
-                                      'w-full rounded-t-sm transition-[height,opacity] duration-300',
-                                      item.value > 0 ? 'bg-primary/85 group-hover:bg-primary' : 'bg-muted/70',
-                                    )}
-                                    style={{
-                                      height: item.value > 0 ? Math.max((item.value / maxRevenue) * 100, 3) + '%' : '2px',
-                                    }}
-                                  />
-                                </div>
+                                  item={item}
+                                  maxRevenue={maxRevenue}
+                                  locale={locale}
+                                />
                               ))}
                             </div>
                           </div>

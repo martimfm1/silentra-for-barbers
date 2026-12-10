@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
+import { useAnimeEnter } from '@/hooks/use-anime-enter';
+import { useAnimePulse } from '@/hooks/use-anime-pulse';
 import { useLanguage } from '@/context/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -84,6 +86,203 @@ const money = (value: number, locale: 'pt' | 'en' = 'pt') =>
     style: 'currency',
     currency: 'EUR',
   }).format(Number(value) || 0);
+
+
+type POSCatalogButtonProps = {
+  title: string;
+  description: string;
+  price: string;
+  onSelect: () => void;
+};
+
+function POSCatalogButton({
+  title,
+  description,
+  price,
+  onSelect,
+}: POSCatalogButtonProps) {
+  const enterRef = useAnimeEnter<HTMLButtonElement>();
+
+  return (
+    <button
+      ref={enterRef}
+      type="button"
+      onClick={onSelect}
+      className="rounded-xl border border-white/10 p-4 text-left transition hover:bg-white/[0.04] active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    >
+      <p className="font-medium">{title}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+      <p className="mt-2 font-semibold">{price}</p>
+    </button>
+  );
+}
+
+type POSCartItemProps = {
+  item: CartItem;
+  locale: 'pt' | 'en';
+  eachLabel: string;
+  decreaseLabel: string;
+  increaseLabel: string;
+  removeLabel: string;
+  quantityLabel: string;
+  onRemove: () => void;
+  onQuantityChange: (delta: number) => void;
+};
+
+function POSCartItem({
+  item,
+  locale,
+  eachLabel,
+  decreaseLabel,
+  increaseLabel,
+  removeLabel,
+  quantityLabel,
+  onRemove,
+  onQuantityChange,
+}: POSCartItemProps) {
+  const enterRef = useAnimeEnter<HTMLDivElement>();
+  const quantityRef = useAnimePulse<HTMLSpanElement>(item.quantity);
+  const lineTotal = item.quantity * item.unitPrice;
+  const lineTotalRef = useAnimePulse<HTMLSpanElement>(lineTotal);
+
+  return (
+    <div
+      ref={enterRef}
+      className="rounded-xl border border-white/10 p-3"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="font-medium">{item.description}</p>
+          <p className="text-sm text-muted-foreground">
+            {money(item.unitPrice, locale)} {eachLabel}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={removeLabel}
+          className="rounded-lg p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Trash2 className="h-4 w-4 text-muted-foreground" />
+        </button>
+      </div>
+      <div className="mt-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Button
+            size="icon"
+            variant="outline"
+            onClick={() => onQuantityChange(-1)}
+            aria-label={decreaseLabel}
+          >
+            <Minus className="h-4 w-4" />
+          </Button>
+          <span
+            ref={quantityRef}
+            className="inline-block w-6 text-center"
+            aria-label={quantityLabel}
+          >
+            {item.quantity}
+          </span>
+          <Button
+            size="icon"
+            variant="outline"
+            onClick={() => onQuantityChange(1)}
+            aria-label={increaseLabel}
+          >
+            <Plus className="h-4 w-4" />
+          </Button>
+        </div>
+        <span ref={lineTotalRef} className="inline-block font-semibold">
+          {money(lineTotal, locale)}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+
+type POSTransactionRowProps = {
+  transaction: Transaction;
+  dateLabel: string;
+  itemsLabel: string;
+  paymentLabel: string;
+  totalLabel: string;
+  statusLabel: string;
+  repeatLabel: string;
+  refundLabel: string;
+  voidLabel: string;
+  noActionsLabel: string;
+  repeatUrl: string;
+  reversing: boolean;
+  onRefund: () => void;
+  onVoid: () => void;
+};
+
+function POSTransactionRow({
+  transaction,
+  dateLabel,
+  itemsLabel,
+  paymentLabel,
+  totalLabel,
+  statusLabel,
+  repeatLabel,
+  refundLabel,
+  voidLabel,
+  noActionsLabel,
+  repeatUrl,
+  reversing,
+  onRefund,
+  onVoid,
+}: POSTransactionRowProps) {
+  const enterRef = useAnimeEnter<HTMLTableRowElement>();
+  const statusRef = useAnimePulse<HTMLSpanElement>(transaction.status);
+
+  return (
+    <tr ref={enterRef}>
+      <td className="px-3 py-4 text-muted-foreground">{dateLabel}</td>
+      <td className="max-w-[300px] px-3 py-4">{itemsLabel}</td>
+      <td className="px-3 py-4 capitalize">{paymentLabel}</td>
+      <td className="px-3 py-4 font-medium">{totalLabel}</td>
+      <td className="px-3 py-4">
+        <span
+          ref={statusRef}
+          className="inline-block rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs capitalize"
+        >
+          {statusLabel}
+        </span>
+      </td>
+      <td className="px-3 py-4">
+        {transaction.status === 'completed' ? (
+          <div className="flex justify-end gap-2">
+            <Button asChild size="sm" variant="outline">
+              <Link href={repeatUrl}>{repeatLabel}</Link>
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={reversing}
+              onClick={onRefund}
+            >
+              <Undo2 className="mr-1.5 h-3.5 w-3.5" /> {refundLabel}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={reversing}
+              onClick={onVoid}
+            >
+              <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> {voidLabel}
+            </Button>
+          </div>
+        ) : (
+          <span className="block text-right text-xs text-muted-foreground">
+            {noActionsLabel}
+          </span>
+        )}
+      </td>
+    </tr>
+  );
+}
 
 export default function POSPage() {
   const { t, locale } = useLanguage();
@@ -181,6 +380,7 @@ export default function POSPage() {
     subtotal,
   );
   const total = Math.max(0, subtotal - appliedDiscount);
+  const totalRef = useAnimePulse<HTMLSpanElement>(total);
 
   function addProduct(product: Product) {
     const stock = Number(product.stock_quantity);
@@ -496,38 +696,26 @@ export default function POSPage() {
               ) : (
                 <div className="grid gap-3 sm:grid-cols-2">
                   {filteredProducts.map((p) => (
-                    <button
+                    <POSCatalogButton
                       key={p.id}
-                      type="button"
-                      onClick={() => addProduct(p)}
-                      className="rounded-xl border border-white/10 p-4 text-left transition hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    >
-                      <p className="font-medium">{p.name}</p>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {t('posPage.productAndStock', {
-                          count: p.stock_quantity,
-                        })}
-                      </p>
-                      <p className="mt-2 font-semibold">
-                        {money(p.unit_price, locale)}
-                      </p>
-                    </button>
+                      title={p.name}
+                      description={t('posPage.productAndStock', {
+                        count: p.stock_quantity,
+                      })}
+                      price={money(p.unit_price, locale)}
+                      onSelect={() => addProduct(p)}
+                    />
                   ))}
                   {filteredServices.map((s) => (
-                    <button
+                    <POSCatalogButton
                       key={s.id}
-                      type="button"
-                      onClick={() => addService(s)}
-                      className="rounded-xl border border-white/10 p-4 text-left transition hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    >
-                      <p className="font-medium">{s.name}</p>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {t('posPage.serviceDuration', { minutes: s.duration })}
-                      </p>
-                      <p className="mt-2 font-semibold">
-                        {money(s.price, locale)}
-                      </p>
-                    </button>
+                      title={s.name}
+                      description={t('posPage.serviceDuration', {
+                        minutes: s.duration,
+                      })}
+                      price={money(s.price, locale)}
+                      onSelect={() => addService(s)}
+                    />
                   ))}
                   {!filteredProducts.length && !filteredServices.length && (
                     <p className="col-span-full py-10 text-center text-muted-foreground">
@@ -553,64 +741,28 @@ export default function POSPage() {
               ) : (
                 <div className="space-y-3">
                   {cart.map((item) => (
-                    <div
+                    <POSCartItem
                       key={item.key}
-                      className="rounded-xl border border-white/10 p-3"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="font-medium">{item.description}</p>
-                          <p className="text-sm text-muted-foreground">
-                            {money(item.unitPrice, locale)} {t('posPage.each')}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setCart((current) =>
-                              current.filter((x) => x.key !== item.key),
-                            )
-                          }
-                          aria-label={t('posPage.removeItem', {
-                            item: item.description,
-                          })}
-                          className="rounded-lg p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                        >
-                          <Trash2 className="h-4 w-4 text-muted-foreground" />
-                        </button>
-                      </div>
-                      <div className="mt-3 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Button
-                            size="icon"
-                            variant="outline"
-                            onClick={() => changeQuantity(item.key, -1)}
-                            aria-label={t('posPage.decreaseQuantity')}
-                          >
-                            <Minus className="h-4 w-4" />
-                          </Button>
-                          <span
-                            className="w-6 text-center"
-                            aria-label={t('posPage.quantity', {
-                              count: item.quantity,
-                            })}
-                          >
-                            {item.quantity}
-                          </span>
-                          <Button
-                            size="icon"
-                            variant="outline"
-                            onClick={() => changeQuantity(item.key, 1)}
-                            aria-label={t('posPage.increaseQuantity')}
-                          >
-                            <Plus className="h-4 w-4" />
-                          </Button>
-                        </div>
-                        <span className="font-semibold">
-                          {money(item.quantity * item.unitPrice, locale)}
-                        </span>
-                      </div>
-                    </div>
+                      item={item}
+                      locale={locale}
+                      eachLabel={t('posPage.each')}
+                      decreaseLabel={t('posPage.decreaseQuantity')}
+                      increaseLabel={t('posPage.increaseQuantity')}
+                      removeLabel={t('posPage.removeItem', {
+                        item: item.description,
+                      })}
+                      quantityLabel={t('posPage.quantity', {
+                        count: item.quantity,
+                      })}
+                      onRemove={() =>
+                        setCart((current) =>
+                          current.filter((x) => x.key !== item.key),
+                        )
+                      }
+                      onQuantityChange={(delta) =>
+                        changeQuantity(item.key, delta)
+                      }
+                    />
                   ))}
                 </div>
               )}
@@ -677,7 +829,7 @@ export default function POSPage() {
                 </div>
                 <div className="mt-2 flex justify-between text-xl font-semibold">
                   <span>{t('posPage.total')}</span>
-                  <span>{money(total, locale)}</span>
+                  <span ref={totalRef} className="inline-block">{money(total, locale)}</span>
                 </div>
                 <Button
                   className="mt-5 w-full"
@@ -722,83 +874,43 @@ export default function POSPage() {
                   </thead>
                   <tbody className="divide-y divide-white/10">
                     {transactions.map((transaction) => (
-                      <tr key={transaction.id}>
-                        <td className="px-3 py-4 text-muted-foreground">
-                          {new Date(transaction.created_at).toLocaleString(
-                            locale === 'pt' ? 'pt-PT' : 'en-IE',
-                          )}
-                        </td>
-                        <td className="max-w-[300px] px-3 py-4">
-                          {(transaction.pos_transaction_items ?? [])
-                            .map(
-                              (item) =>
-                                `${item.description} × ${item.quantity}`,
-                            )
-                            .join(', ') || '—'}
-                        </td>
-                        <td className="px-3 py-4 capitalize">
-                          {transaction.payment_method === 'cash'
+                      <POSTransactionRow
+                        key={transaction.id}
+                        transaction={transaction}
+                        dateLabel={new Date(transaction.created_at).toLocaleString(
+                          locale === 'pt' ? 'pt-PT' : 'en-IE',
+                        )}
+                        itemsLabel={(transaction.pos_transaction_items ?? [])
+                          .map((item) => `${item.description} × ${item.quantity}`)
+                          .join(', ') || '—'}
+                        paymentLabel={
+                          transaction.payment_method === 'cash'
                             ? t('posPage.cash')
                             : transaction.payment_method === 'card'
                               ? t('posPage.card')
                               : transaction.payment_method === 'transfer'
                                 ? t('posPage.transfer')
-                                : t('posPage.other')}
-                        </td>
-                        <td className="px-3 py-4 font-medium">
-                          {money(transaction.total, locale)}
-                        </td>
-                        <td className="px-3 py-4">
-                          <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs capitalize">
-                            {transaction.status === 'completed'
-                              ? t('posPage.transactionStatus.completed')
-                              : transaction.status === 'refunded'
-                                ? t('posPage.transactionStatus.refunded')
-                                : transaction.status === 'voided'
-                                  ? t('posPage.transactionStatus.voided')
-                                  : transaction.status}
-                          </span>
-                        </td>
-                        <td className="px-3 py-4">
-                          {transaction.status === 'completed' ? (
-                            <div className="flex justify-end gap-2">
-                              <Button asChild size="sm" variant="outline">
-                                <Link
-                                  href={`/dashboard/pos?repeat=${encodeURIComponent(transaction.id)}`}
-                                >
-                                  {t('posPage.repeatSale')}
-                                </Link>
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                disabled={reversing === transaction.id}
-                                onClick={() =>
-                                  void reverseTransaction(transaction, 'refund')
-                                }
-                              >
-                                <Undo2 className="mr-1.5 h-3.5 w-3.5" />{' '}
-                                {t('posPage.refundAction')}
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                disabled={reversing === transaction.id}
-                                onClick={() =>
-                                  void reverseTransaction(transaction, 'void')
-                                }
-                              >
-                                <RotateCcw className="mr-1.5 h-3.5 w-3.5" />{' '}
-                                {t('posPage.voidAction')}
-                              </Button>
-                            </div>
-                          ) : (
-                            <span className="block text-right text-xs text-muted-foreground">
-                              {t('posPage.noActions')}
-                            </span>
-                          )}
-                        </td>
-                      </tr>
+                                : t('posPage.other')
+                        }
+                        totalLabel={money(transaction.total, locale)}
+                        statusLabel={
+                          transaction.status === 'completed'
+                            ? t('posPage.transactionStatus.completed')
+                            : transaction.status === 'refunded'
+                              ? t('posPage.transactionStatus.refunded')
+                              : transaction.status === 'voided'
+                                ? t('posPage.transactionStatus.voided')
+                                : transaction.status
+                        }
+                        repeatLabel={t('posPage.repeatSale')}
+                        refundLabel={t('posPage.refundAction')}
+                        voidLabel={t('posPage.voidAction')}
+                        noActionsLabel={t('posPage.noActions')}
+                        repeatUrl={`/dashboard/pos?repeat=${encodeURIComponent(transaction.id)}`}
+                        reversing={reversing === transaction.id}
+                        onRefund={() => void reverseTransaction(transaction, 'refund')}
+                        onVoid={() => void reverseTransaction(transaction, 'void')}
+                      />
                     ))}
                   </tbody>
                 </table>

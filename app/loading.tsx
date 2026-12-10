@@ -1,5 +1,5 @@
-import { SilentraLoading } from '@/components/ui/silentra-loading';
+import { LandingPageSkeleton } from '@/app/dashboard/_components/dashboard-skeleton';
 
 export default function Loading() {
-  return <SilentraLoading />;
+  return <LandingPageSkeleton />;
 }

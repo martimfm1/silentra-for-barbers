@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { CheckCircle2, CircleHelp, ShieldCheck } from 'lucide-react';
 import { SiteNavbar } from '@/components/site-navbar';
 import { PricingSection } from '@/components/hero/pricing-section';
@@ -118,6 +118,7 @@ const englishFaqs = [
 ] as const;
 
 export default async function PlansPage() {
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   const cookieStore = await cookies();
   const english = cookieStore.get('locale')?.value === 'en';
   const localizedFaqs = english ? englishFaqs : faqs;
@@ -138,6 +139,7 @@ export default async function PlansPage() {
     <div className="min-h-screen overflow-x-clip bg-zinc-950 text-zinc-50 antialiased">
       <script
         type="application/ld+json"
+        nonce={nonce}
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(faqStructuredData).replace(/</g, '\\u003c'),
         }}

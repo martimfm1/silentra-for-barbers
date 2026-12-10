@@ -20,6 +20,8 @@ import {
   type BarbershopConfigPayload,
 } from '@/app/dashboard/_services/barbershop.service';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
+import { useAnimeWidth } from '@/hooks/use-anime-width';
+import { DashboardHomeSkeleton } from '@/app/dashboard/_components/dashboard-skeleton';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Card,
@@ -574,6 +576,9 @@ export default function DashboardPage() {
     },
   ];
   const setupCompleted = setupSteps.filter((step) => step.done).length;
+  const setupProgressRef = useAnimeWidth<HTMLDivElement>(
+    (setupCompleted / setupSteps.length) * 100,
+  );
   const nextSetupStep = setupSteps.find((step) => !step.done);
   const publicSlugForGrowth = (
     setupPublicProfile?.custom_slug ||
@@ -911,15 +916,7 @@ export default function DashboardPage() {
     (!barbershopId && dashboardDataBarbershopId !== null)
   ) {
     return (
-      <div className="min-h-screen space-y-4 p-4 pt-20" aria-busy="true">
-        <Skeleton className="h-24 w-full rounded-2xl bg-white/10" />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <Skeleton key={index} className="h-28 rounded-2xl bg-white/10" />
-          ))}
-        </div>
-        <Skeleton className="h-72 w-full rounded-2xl bg-white/10" />
-      </div>
+      <DashboardHomeSkeleton />
     );
   }
 
@@ -1047,10 +1044,8 @@ export default function DashboardPage() {
                     })}
                   >
                     <div
-                      className="h-full rounded-full bg-emerald-400 transition-all duration-500"
-                      style={{
-                        width: `${(setupCompleted / setupSteps.length) * 100}%`,
-                      }}
+                      ref={setupProgressRef}
+                      className="h-full w-0 rounded-full bg-emerald-400"
                     />
                   </div>
                 </div>
@@ -1332,7 +1327,7 @@ export default function DashboardPage() {
                                 <CardDescription className="truncate text-xs font-medium text-zinc-400">
                                   {metric.label}
                                 </CardDescription>
-                                <CardTitle className="truncate text-2xl font-bold tracking-tight text-zinc-50">
+                                <CardTitle className="truncate text-3xl font-bold tracking-tight tabular-nums text-zinc-50">
                                   {metric.value}
                                 </CardTitle>
                               </div>
@@ -1347,7 +1342,7 @@ export default function DashboardPage() {
                                   color: 'var(--dashboard-accent)',
                                 }}
                               >
-                                <metric.icon className="size-5" />
+                                <metric.icon className="relative -translate-y-px size-5" aria-hidden="true" />
                               </span>
                             </CardHeader>
                           </Card>

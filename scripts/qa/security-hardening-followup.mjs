@@ -26,6 +26,47 @@ assert.match(brevoWebhook, /constantTimeSecretMatch\(headerSecret/);
 
 assert.match(read('next.config.ts'), /object-src 'none'; base-uri 'self'/);
 
+const documentProxy = read('proxy.ts');
+const supabaseProxy = read('lib/supabase/proxy.ts');
+const rootLayout = read('app/layout.tsx');
+const consentedAnalytics = read('components/marketing/consented-analytics.tsx');
+assert.ok(documentProxy.includes("script-src 'self' 'nonce-${nonce}' 'strict-dynamic'"));
+assert.match(documentProxy, /script-src-attr 'none'/);
+assert.match(documentProxy, /isLocalSupabaseOrigin/);
+assert.match(documentProxy, /connect-src 'self' https: wss: http: ws:/);
+assert.match(documentProxy, /NEXT_PUBLIC_SUPABASE_URL/);
+assert.ok(documentProxy.includes("'127.0.0.1'"));
+assert.match(documentProxy, /frame-ancestors 'none'/);
+assert.match(documentProxy, /frame-ancestors 'self'/);
+assert.match(documentProxy, /isEmbeddableBookingPage/);
+assert.match(documentProxy, /requiresNoFraming/);
+assert.match(documentProxy, /private, no-store/);
+assert.ok(documentProxy.includes("source: '/((?!api/"));
+assert.match(supabaseProxy, /securityRequestHeaders\?\.forEach/);
+assert.match(rootLayout, /requestHeaders\.get\('x-nonce'\)/);
+assert.match(rootLayout, /id="google-consent-mode-bootstrap"[\s\S]*?nonce=\{nonce\}/);
+assert.match(rootLayout, /id="marketplace-tracking-token-bootstrap"[\s\S]*?nonce=\{nonce\}/);
+assert.match(rootLayout, /id="global-session-cache-reset"[\s\S]*?nonce=\{nonce\}/);
+assert.match(rootLayout, /<Script id="whop-pixel" strategy="afterInteractive" nonce=\{nonce\}>/);
+assert.ok(rootLayout.includes('<ConsentedAnalytics\n          nonce={nonce}'));
+assert.ok(consentedAnalytics.includes('<GoogleTagManager gtmId={GOOGLE_TAG_MANAGER_ID} nonce={nonce} />'));
+
+for (const path of [
+  'app/page.tsx',
+  'app/plans/page.tsx',
+  'app/site/[slug]/page.tsx',
+  'app/barbershops/[slug]/page.tsx',
+  'components/marketing/seo-topic-page.tsx',
+  'app/software-gestao-barbearia/page.tsx',
+]) {
+  const source = read(path);
+  assert.match(source, /nonce=\{nonce\}/, path + ' structured data must receive the request nonce.');
+}
+assert.match(read('app/site/[slug]/page.tsx'), /async function EnterpriseLandingStructuredData/);
+assert.match(read('app/barbershops/[slug]/page.tsx'), /async function PublicBusinessJsonLd/);
+
+
+
 // Public JSON-LD must escape HTML's script-closing delimiter characters.
 const publicBarbershopPage = read('app/barbershops/[slug]/page.tsx');
 assert.match(
