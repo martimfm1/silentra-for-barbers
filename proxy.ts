@@ -70,6 +70,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    '/barbershops/:path*',
     '/api/stripe/subscription',
     '/api/support/conversations',
     '/api/modules/access',
