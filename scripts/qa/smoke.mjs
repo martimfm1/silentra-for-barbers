@@ -78,9 +78,9 @@ async function checkRoute(route) {
     );
 
     const html = await response.text();
-    const scripts = [...html.matchAll(/<script\\b([^>]*)>/gi)];
+    const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)];
     const executableScriptsWithoutNonce = scripts.filter(([, attributes]) =>
-      !/\\bnonce\\s*=/.test(attributes),
+      !/\bnonce\s*=/.test(attributes),
     );
     assert(
       executableScriptsWithoutNonce.length === 0,
