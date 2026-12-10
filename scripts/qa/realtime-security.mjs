@@ -8,10 +8,10 @@ const migration = read(
 const forwardMigration = read(
   'supabase/migrations/20261210195500_realtime_public_availability_forward_fix.sql',
 );
-assert.match(forwardMigration, /event => 'availability\\.changed'[\\s\\S]*?private => false/);
-assert.match(forwardMigration, /event => 'appointment\\.changed'[\\s\\S]*?private => true/);
+assert.match(forwardMigration, /event => 'availability\.changed'[\s\S]*?private => false/);
+assert.match(forwardMigration, /event => 'appointment\.changed'[\s\S]*?private => true/);
 assert.match(forwardMigration, /drop policy if exists barbershop_public_availability_broadcast_read/i);
-assert.match(forwardMigration, /drop function if exists private\\.is_public_booking_tenant\\(uuid\\)/i);
+assert.match(forwardMigration, /drop function if exists private\.is_public_booking_tenant\(uuid\)/i);
 const schema = read('supabase/schema.sql');
 const appointmentTable = schema.match(
   /CREATE TABLE IF NOT EXISTS "public"\."appointments" \(([\s\S]*?)\n\);/,
