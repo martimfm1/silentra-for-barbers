@@ -104,14 +104,14 @@ async function checkRoute(route) {
   ) {
     const html = await response.text();
     const structuredDataScripts = [
-      ...html.matchAll(/<script type="application\\/ld\\+json"([^>]*)>/gi),
+      ...html.matchAll(/<script type="application\/ld\+json"([^>]*)>/gi),
     ];
     assert(
       structuredDataScripts.length > 0,
       route + ': JSON-LD structured data is missing',
     );
     assert(
-      structuredDataScripts.every(([, attributes]) => /\\bnonce\\s*=/.test(attributes)),
+      structuredDataScripts.every(([, attributes]) => /\bnonce\s*=/.test(attributes)),
       route + ': JSON-LD script does not carry the request nonce',
     );
   }
