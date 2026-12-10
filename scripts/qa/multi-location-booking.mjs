@@ -120,7 +120,11 @@ assert.match(publicProfile, /requestHeaders\.get\('referer'\)/);
 assert.match(publicProfile, /allowed_origins\.includes\(origin\)/);
 assert.match(embedSettingsUI, /api\/enterprise\/booking-embed/);
 assert.match(embedSettingsUI, /data-silentra-slug/);
-assert.match(embedSettingsUI, /allowedOrigins/);\nassert.match(proxy, /BOOKING_EMBED_CSP/);\nassert.match(proxy, /frame-ancestors \\${frameAncestors}/);\nassert.match(proxy, /allowedOrigins\.includes\(refererOrigin\)/);\nassert.match(proxy, /request\.nextUrl\.searchParams\.get\('embed',?\) === '1'/);
+assert.match(embedSettingsUI, /allowedOrigins/);
+assert.match(proxy, /BOOKING_EMBED_CSP/);
+assert.match(proxy, /frame-ancestors \\$\\{frameAncestors\\}/);
+assert.match(proxy, /allowedOrigins\\.includes\\(refererOrigin\\)/);
+assert.match(proxy, /request\\.nextUrl\\.searchParams\\.get\\('embed'\\) === '1'/);
 assert.match(settingsPage, /dashboard\/settings\/booking-embed/);
 assert.match(hostedSite, /\?location=/);
 
