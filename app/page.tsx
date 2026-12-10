@@ -102,7 +102,7 @@ export default async function LandingPage() {
       <HomeStructuredData />
       <SiteNavbar />
       <LocalizedHomepage locale={locale} />
-      <LocalizedPricingSection />
+      <LocalizedPricingSection locale={locale} />
       <FooterSection locale={locale} />
     </div>
   );
