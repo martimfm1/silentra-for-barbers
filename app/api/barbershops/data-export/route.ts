@@ -65,7 +65,7 @@ const DATASETS: DatasetDefinition[] = [
   },
   {
     key: 'dashboard_customizations',
-    table: 'dashboard_customizations',
+    table: 'barbershop_dashboard_customizations',
     filterColumn: 'barbershop_id',
   },
 ];
