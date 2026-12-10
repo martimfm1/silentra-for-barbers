@@ -871,6 +871,9 @@ async function main() {
     const staffACrossTenant = subscribeRealtimeBroadcast(
       realtimeStaffA, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant A staff cross-tenant attempt',
     );
+    const staffBCrossTenant = subscribeRealtimeBroadcast(
+      realtimeStaffB, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant B staff cross-tenant attempt',
+    );
     const anonymousAEvents = subscribeRealtimeBroadcast(
       realtimeAnonymousA, 'barbershop:' + shopA.id + ':availability', 'availability.changed', false, 'Anonymous Tenant A',
     );
@@ -890,7 +893,10 @@ async function main() {
       waitForRealtimeStatus(anonymousBEvents, 'SUBSCRIBED', 'Anonymous Tenant B availability'),
       waitForRealtimeStatus(anonymousCrossTenantProbe, 'SUBSCRIBED', 'Public availability remains publicly subscribable'),
     ]);
-    await waitForRealtimeDenial(staffACrossTenant, 'Tenant A staff cross-tenant appointment channel');
+    await Promise.all([
+      waitForRealtimeDenial(staffACrossTenant, 'Tenant A staff cross-tenant appointment channel'),
+      waitForRealtimeDenial(staffBCrossTenant, 'Tenant B staff cross-tenant appointment channel'),
+    ]);
 
     const realtimeDate = nextWorkingDate();
     const bookingBProbe = await createPublicBooking(
@@ -931,7 +937,7 @@ async function main() {
     assert.notEqual(anonymousAEvent.id, bookingAProbe.booking.id);
     assert.ok(Number.isFinite(Date.parse(anonymousAEvent.changedAt)));
     await assertRealtimeSilence(
-      [ownerBEvents, staffBEvents, anonymousBEvents],
+      [ownerBEvents, staffBEvents, anonymousBEvents, anonymousCrossTenantProbe],
       'Tenant A booking must not reach Tenant B appointment or availability channels',
     );
     report('Realtime delivers private appointment events only within each tenant and public availability as timestamp-only hints.');
