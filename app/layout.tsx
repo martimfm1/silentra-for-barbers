@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { GoogleTagManager } from '@next/third-parties/google';
 import Script from 'next/script';
 import { cookies, headers } from 'next/headers';
 import { Geist_Mono, Source_Sans_3, JetBrains_Mono } from 'next/font/google';
@@ -14,14 +13,14 @@ import { PwaRegistration } from '@/components/pwa-registration';
 import { GrowthAttributionCapture } from '@/components/marketing/growth-attribution-capture';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { guestMetadata } from '@/lib/site-metadata';
-import { Analytics } from '@vercel/analytics/next';
-import { SpeedInsights } from '@vercel/speed-insights/next';
+import { getTranslationsForLocale } from '@/lib/locale-translations';
+import { ConsentedAnalytics } from '@/components/marketing/consented-analytics';
+import { GOOGLE_TAG_MANAGER_ID } from '@/lib/analytics/config';
 import {
   COOKIE_CONSENT_COOKIE,
   parseCookieConsent,
 } from '@/lib/privacy/cookie-consent';
 
-const GOOGLE_TAG_MANAGER_ID = 'GTM-PBCWTRT5';
 
 const WHOP_PIXEL_SCRIPT = `!function(w,d,s,u,n,a,b){if(w[n])return;a=w[n]={q:[],t:+new Date,s:[],o:u,track:function(){a.q.push([+new Date].concat([].slice.call(arguments)))},setScope:function(){a.s=[].slice.call(arguments).filter(function(x){return typeof x==="string"});a.q.push([+new Date,"setScope"].concat(a.s))},scope:function(){var c=[].slice.call(arguments);return{track:function(){a.q.push([+new Date].concat([].slice.call(arguments)).concat([{__scope:c}]))}}}};b=d.createElement(s);b.async=1;b.src=u+"/s.js";d.getElementsByTagName(s)[0].parentNode.insertBefore(b,d.getElementsByTagName(s)[0])}(window,document,"script","https://t.whop.tw","whop");whop.setScope("biz_edgYPA5mT3GkKH");whop.track("page");`;
 
@@ -38,6 +37,7 @@ const GLOBAL_SESSION_RESET_SCRIPT = `(()=>{const key="silentra:global-session-re
 const jetbrainsMonoHeading = JetBrains_Mono({
   subsets: ['latin'],
   variable: '--font-heading',
+  preload: false,
 });
 const sourceSans3 = Source_Sans_3({
   subsets: ['latin'],
@@ -46,6 +46,7 @@ const sourceSans3 = Source_Sans_3({
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
+  preload: false,
 });
 
 export const metadata: Metadata = guestMetadata;
@@ -63,6 +64,7 @@ export default async function RootLayout({
   const nonce = requestHeaders.get('x-nonce') ?? undefined;
   const storedLocale = cookieStore.get('locale')?.value;
   const initialLocale = storedLocale === 'en' ? 'en' : 'pt';
+  const initialTranslations = getTranslationsForLocale(initialLocale);
   const enableVercelTelemetry = process.env.NODE_ENV === 'production';
   const cookieConsent = parseCookieConsent(
     cookieStore.get(COOKIE_CONSENT_COOKIE)?.value,
@@ -147,16 +149,16 @@ export default async function RootLayout({
             {WHOP_PIXEL_SCRIPT}
           </Script>
         ) : null}
-        {allowAnalytics && allowMarketing ? (
-          <GoogleTagManager gtmId={GOOGLE_TAG_MANAGER_ID} nonce={nonce} />
-        ) : null}
-        <LanguageProvider initialLocale={initialLocale}>
+        <ConsentedAnalytics
+          nonce={nonce}
+          enableGoogleTagManager={allowAnalytics && allowMarketing}
+          enableVercelTelemetry={enableVercelTelemetry && allowAnalytics}
+        />
+        <LanguageProvider initialLocale={initialLocale} initialTranslations={initialTranslations}>
           <ProductionLogGuard />
           <PwaRegistration />
           <GrowthAttributionCapture enabled={allowMarketing} />
           <PlatformMaintenanceBanner />
-          {enableVercelTelemetry && allowAnalytics ? <SpeedInsights /> : null}
-          {enableVercelTelemetry && allowAnalytics ? <Analytics /> : null}
           <ClientShell>{children}</ClientShell>
         </LanguageProvider>
       </body>
