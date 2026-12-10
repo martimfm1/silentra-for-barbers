@@ -207,8 +207,8 @@ export function LocalizedPricingSection() {
     ? 'Começa grátis. Faz upgrade quando a tua barbearia precisar de mais controlo, automação e escala.'
     : 'Start free. Upgrade when your barbershop needs more control, automation and scale.';
   const trial = pt
-    ? 'Oferta de lançamento: 1.º mês de Pro grátis com o cupão TRIALPRO'
-    : 'Launch offer: 1st month of Pro free with coupon TRIALPRO';
+    ? 'Oferta de lançamento: 14 dias de Pro grátis com o cupão TRIALPRO'
+    : 'Launch offer: 14 days of Pro free with coupon TRIALPRO';
   const trialDetails = pt
     ? 'Válido para novos utilizadores elegíveis. Sem compromisso.'
     : 'Valid for eligible new users. No commitment.';
