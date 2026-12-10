@@ -850,6 +850,140 @@ async function main() {
     report('Nonce CSP covers the homepage and login while preserving embeddable public booking and local Supabase connectivity.');
     report('Two isolated owners completed persisted onboarding.');
 
+    // Public Marketplace responses expose only coarse availability. Actual
+    // stock remains private and is checked atomically by the checkout RPC.
+    const { error: marketplaceSettingsError } = await admin
+      .from('barbershops')
+      .update({
+        is_public_in_directory: true,
+        marketplace_sales_mode: 'physical_and_online',
+      })
+      .eq('id', shopA.id);
+    assert.ifError(marketplaceSettingsError);
+
+    const { data: marketplaceProduct, error: marketplaceProductError } = await admin
+      .from('inventory_products')
+      .insert({
+        barbershop_id: shopA.id,
+        name: 'Produto E2E Marketplace ' + runId,
+        description: 'Produto sintético para testar a disponibilidade pública.',
+        category: 'E2E',
+        unit_price: 9.99,
+        stock_quantity: 3,
+        active: true,
+        marketplace_visible: true,
+      })
+      .select('id')
+      .single();
+    assert.ifError(marketplaceProductError);
+    assert.ok(marketplaceProduct?.id);
+
+    const publicMarketplaceCatalog = assertStatus(
+      await api(
+        pageA,
+        'GET',
+        '/api/marketplace/products?shop=' + encodeURIComponent(shopA.id),
+      ),
+      200,
+      'Public marketplace catalogue',
+    );
+    const publicMarketplaceProduct = publicMarketplaceCatalog.products?.find(
+      (product) => product.id === marketplaceProduct.id,
+    );
+    assert.ok(publicMarketplaceProduct, 'The in-stock synthetic product must appear in the public catalogue.');
+    assert.equal(publicMarketplaceProduct.stock_status, 'available');
+    assert.equal(
+      Object.hasOwn(publicMarketplaceProduct, 'stock_quantity'),
+      false,
+      'Public catalogue must not disclose exact stock_quantity.',
+    );
+
+    const publicMarketplaceDetail = assertStatus(
+      await api(
+        pageA,
+        'GET',
+        '/api/marketplace/products?id=' + encodeURIComponent(marketplaceProduct.id),
+      ),
+      200,
+      'Public marketplace product detail',
+    );
+    assert.equal(publicMarketplaceDetail.product.stock_status, 'available');
+    assert.equal(
+      Object.hasOwn(publicMarketplaceDetail.product, 'stock_quantity'),
+      false,
+      'Public product detail must not disclose exact stock_quantity.',
+    );
+
+    const insufficientMarketplaceOrder = await api(pageA, 'POST', '/api/marketplace/orders', {
+      barbershopId: shopA.id,
+      customerName: 'Cliente E2E Marketplace ' + runId,
+      customerEmail: 'marketplace-stock-conflict-' + runId + '@e2e.invalid',
+      customerPhone: '912345678',
+      fulfillmentMethod: 'pickup',
+      items: [{ productId: marketplaceProduct.id, quantity: 4 }],
+    });
+    assertStatus(insufficientMarketplaceOrder, 409, 'Marketplace rejects quantities above real stock');
+    const { data: unchangedMarketplaceProduct, error: unchangedMarketplaceProductError } = await admin
+      .from('inventory_products')
+      .select('stock_quantity')
+      .eq('id', marketplaceProduct.id)
+      .single();
+    assert.ifError(unchangedMarketplaceProductError);
+    assert.equal(unchangedMarketplaceProduct.stock_quantity, 3, 'Rejected marketplace order must not decrement stock.');
+
+    const marketplaceOrder = assertStatus(
+      await api(pageA, 'POST', '/api/marketplace/orders', {
+        barbershopId: shopA.id,
+        customerName: 'Cliente E2E Marketplace ' + runId,
+        customerEmail: 'marketplace-order-' + runId + '@e2e.invalid',
+        customerPhone: '912345678',
+        fulfillmentMethod: 'pickup',
+        items: [{ productId: marketplaceProduct.id, quantity: 2 }],
+      }),
+      201,
+      'Marketplace order within available stock',
+    );
+    assert.ok(marketplaceOrder.order?.id);
+
+    const { data: marketplaceStockAfterSale, error: marketplaceStockAfterSaleError } = await admin
+      .from('inventory_products')
+      .select('stock_quantity')
+      .eq('id', marketplaceProduct.id)
+      .single();
+    assert.ifError(marketplaceStockAfterSaleError);
+    assert.equal(marketplaceStockAfterSale.stock_quantity, 1, 'Successful order must decrement actual stock atomically.');
+
+    assertStatus(
+      await api(pageA, 'POST', '/api/marketplace/orders', {
+        barbershopId: shopA.id,
+        customerName: 'Cliente E2E Marketplace ' + runId,
+        customerEmail: 'marketplace-final-unit-' + runId + '@e2e.invalid',
+        customerPhone: '912345678',
+        fulfillmentMethod: 'pickup',
+        items: [{ productId: marketplaceProduct.id, quantity: 1 }],
+      }),
+      201,
+      'Marketplace order for final unit',
+    );
+
+    const soldOutMarketplaceDetail = assertStatus(
+      await api(
+        pageA,
+        'GET',
+        '/api/marketplace/products?id=' + encodeURIComponent(marketplaceProduct.id),
+      ),
+      200,
+      'Sold-out marketplace product detail',
+    );
+    assert.equal(soldOutMarketplaceDetail.product.stock_status, 'sold_out');
+    assert.equal(
+      Object.hasOwn(soldOutMarketplaceDetail.product, 'stock_quantity'),
+      false,
+      'Sold-out product detail must not disclose exact stock.',
+    );
+    report('Marketplace catalogue exposes coarse availability only; atomic checkout rejects insufficient stock and updates real inventory.');
+
+
     const linkResponse = await api(pageA, 'POST', '/api/team/invite', {
       method: 'link',
       expiresInHours: 24,

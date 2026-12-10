@@ -17,6 +17,14 @@ const UUID_PATTERN =
 const SORT_MODES = ['featured', 'price_asc', 'price_desc', 'newest'] as const;
 type SortMode = (typeof SORT_MODES)[number];
 
+function toPublicProduct<T extends { stock_quantity: number }>(item: T) {
+  const { stock_quantity, ...publicProduct } = item;
+  return {
+    ...publicProduct,
+    stock_status: stock_quantity > 0 ? ('available' as const) : ('sold_out' as const),
+  };
+}
+
 function normalizeSearchQuery(value: string): string {
   // Keep user input out of the PostgREST filter grammar. Only letters,
   // numbers, spaces, apostrophes and hyphens can reach the text filter.
@@ -199,7 +207,7 @@ async function GET__unobserved(request: Request) {
       );
     })
     .map((item) => ({
-      ...item,
+      ...toPublicProduct(item),
       marketplace_featured:
         item.marketplace_featured === true &&
         typeof item.marketplace_featured_until === 'string' &&
@@ -248,7 +256,10 @@ async function GET__unobserved(request: Request) {
           relation?.marketplace_sales_mode === 'physical_and_online'
         );
       })
-      .map((item) => ({ ...item, marketplace_featured: true }));
+      .map((item) => ({
+        ...toPublicProduct(item),
+        marketplace_featured: true,
+      }));
     const featuredIds = new Set(activeFeatured.map((item) => item.id));
     catalog = [
       ...activeFeatured,
