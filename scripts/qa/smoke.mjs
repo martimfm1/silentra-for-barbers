@@ -54,6 +54,46 @@ async function checkRoute(route) {
     `${route}: estado inesperado ${response.status}${location ? ` -> ${location}` : ''}`,
   );
 
+  if (route === '/') {
+    const csp = response.headers.get('content-security-policy') ?? '';
+    const nonce = csp.match(/'nonce-([^']+)'/)?.[1];
+    assert(
+      Boolean(nonce) && csp.includes("'strict-dynamic'"),
+      '/: Content-Security-Policy nonce/strict-dynamic ausente',
+    );
+    assert(
+      csp.includes("script-src-attr 'none'") &&
+        csp.includes("object-src 'none'") &&
+        csp.includes("base-uri 'self'"),
+      '/: Content-Security-Policy sem as diretivas de proteção base',
+    );
+    assert(
+      response.headers.get('x-frame-options') !== 'DENY' &&
+        !csp.includes("frame-ancestors 'none'"),
+      '/: a homepage não deve perder a possibilidade de embed apenas por CSP',
+    );
+    assert(
+      (response.headers.get('cache-control') ?? '').includes('no-store'),
+      '/: HTML com nonce não pode ser partilhado em cache',
+    );
+
+    const html = await response.text();
+    const scripts = [...html.matchAll(/<script\\b([^>]*)>/gi)];
+    const executableScriptsWithoutNonce = scripts.filter(([, attributes]) =>
+      !/\\bnonce\\s*=/.test(attributes),
+    );
+    assert(
+      executableScriptsWithoutNonce.length === 0,
+      '/: existem scripts sem nonce no HTML, incluindo scripts de hidratação',
+    );
+    assert(
+      html.includes('id="google-consent-mode-bootstrap"') &&
+        html.includes('id="marketplace-tracking-token-bootstrap"') &&
+        html.includes('id="global-session-cache-reset"'),
+      '/: scripts de bootstrap esperados não foram renderizados',
+    );
+  }
+
   if (route === '/api/public/status') {
     assert(response.status === 200, '/api/public/status: esperado 200');
     const payload = await response.json();
