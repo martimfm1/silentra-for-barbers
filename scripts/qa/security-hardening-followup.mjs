@@ -26,6 +26,26 @@ assert.match(brevoWebhook, /constantTimeSecretMatch\(headerSecret/);
 
 assert.match(read('next.config.ts'), /object-src 'none'; base-uri 'self'/);
 
+const documentProxy = read('proxy.ts');
+const supabaseProxy = read('lib/supabase/proxy.ts');
+const rootLayout = read('app/layout.tsx');
+assert.match(documentProxy, /script-src 'self' 'nonce-\\$\\{nonce\\}' 'strict-dynamic'/);
+assert.match(documentProxy, /script-src-attr 'none'/);
+assert.match(documentProxy, /frame-ancestors 'none'/);
+assert.match(documentProxy, /frame-ancestors 'self'/);
+assert.match(documentProxy, /isEmbeddableBookingPage/);
+assert.match(documentProxy, /requiresNoFraming/);
+assert.match(documentProxy, /private, no-store/);
+assert.match(documentProxy, /source: '\/\(\(\?!api\//);
+assert.match(supabaseProxy, /securityRequestHeaders\?\.forEach/);
+assert.match(rootLayout, /requestHeaders\.get\('x-nonce'\)/);
+assert.match(rootLayout, /id="google-consent-mode-bootstrap"[\s\S]*?nonce=\{nonce\}/);
+assert.match(rootLayout, /id="marketplace-tracking-token-bootstrap"[\s\S]*?nonce=\{nonce\}/);
+assert.match(rootLayout, /id="global-session-cache-reset"[\s\S]*?nonce=\{nonce\}/);
+assert.match(rootLayout, /<Script id="whop-pixel" strategy="afterInteractive" nonce=\{nonce\}>/);
+assert.match(rootLayout, /<GoogleTagManager gtmId=\{GOOGLE_TAG_MANAGER_ID\} nonce=\{nonce\} \/>/);
+
+
 // Public JSON-LD must escape HTML's script-closing delimiter characters.
 const publicBarbershopPage = read('app/barbershops/[slug]/page.tsx');
 assert.match(
