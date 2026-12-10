@@ -26,16 +26,18 @@ const SpeedInsights = dynamic(
 );
 
 export function ConsentedAnalytics({
+  nonce,
   enableGoogleTagManager,
   enableVercelTelemetry,
 }: {
+  nonce?: string;
   enableGoogleTagManager: boolean;
   enableVercelTelemetry: boolean;
 }) {
   return (
     <>
       {enableGoogleTagManager ? (
-        <GoogleTagManager gtmId={GOOGLE_TAG_MANAGER_ID} />
+        <GoogleTagManager gtmId={GOOGLE_TAG_MANAGER_ID} nonce={nonce} />
       ) : null}
       {enableVercelTelemetry ? (
         <>

@@ -1,8 +1,17 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-export async function proxySupabase(request: NextRequest) {
-  let response = NextResponse.next({ request });
+export async function proxySupabase(
+  request: NextRequest,
+  securityRequestHeaders?: Headers,
+) {
+  const createNextResponse = () => {
+    const headers = new Headers(request.headers);
+    securityRequestHeaders?.forEach((value, key) => headers.set(key, value));
+    return NextResponse.next({ request: { headers } });
+  };
+
+  let response = createNextResponse();
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -23,7 +32,7 @@ export async function proxySupabase(request: NextRequest) {
           cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value),
           );
-          response = NextResponse.next({ request });
+          response = createNextResponse();
           cookiesToSet.forEach(({ name, value, options }) =>
             response.cookies.set(name, value, options),
           );

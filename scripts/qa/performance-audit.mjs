@@ -80,7 +80,7 @@ assert.doesNotMatch(
 );
 assert.match(
   layout,
-  /<Script id="whop-pixel" strategy="afterInteractive">/,
+  /<Script id="whop-pixel" strategy="afterInteractive" nonce=\{nonce\}>/,
   'The Whop pixel must not compete with critical first paint resources.',
 );
 assert.doesNotMatch(

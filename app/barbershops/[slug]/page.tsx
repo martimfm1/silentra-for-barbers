@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { isValidDate, isValidTime, UUID_PATTERN } from '@/lib/validation';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -112,7 +113,7 @@ export async function generateMetadata({
   };
 }
 
-function PublicBusinessJsonLd({
+async function PublicBusinessJsonLd({
   name,
   url,
   address,
@@ -127,6 +128,7 @@ function PublicBusinessJsonLd({
   phone: string | null;
   image: string | null;
 }) {
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Barbershop',
@@ -148,6 +150,7 @@ function PublicBusinessJsonLd({
   return (
     <script
       type="application/ld+json"
+      nonce={nonce}
       dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
     />
   );

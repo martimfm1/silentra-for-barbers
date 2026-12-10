@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -260,6 +260,7 @@ const featureIcons = [
 ];
 
 export default async function BarbershopManagementSoftwarePage() {
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   const locale = (await cookies()).get('locale')?.value === 'en' ? 'en' : 'pt';
   const copy = content[locale];
 
@@ -322,6 +323,7 @@ export default async function BarbershopManagementSoftwarePage() {
     <div className="min-h-screen overflow-x-clip bg-zinc-950 text-zinc-50 antialiased">
       <script
         type="application/ld+json"
+        nonce={nonce}
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
       />
       <SiteNavbar />

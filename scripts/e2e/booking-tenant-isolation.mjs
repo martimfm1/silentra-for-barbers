@@ -139,6 +139,49 @@ function report(label) {
   console.log('PASS ' + label);
 }
 
+async function verifyDocumentCsp(path, label, options = {}) {
+  const response = await fetch(new URL(path, baseUrl));
+  assert.equal(response.status, 200, label + ' must return HTTP 200.');
+
+  const policy = response.headers.get('content-security-policy') ?? '';
+  assert.ok(policy.includes("'strict-dynamic'"), label + ' must use strict-dynamic.');
+  const nonce = policy.match(/'nonce-([^']+)'/)?.[1];
+  assert.ok(nonce, label + ' must receive a per-request CSP nonce.');
+
+  const html = await response.text();
+  const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)];
+  assert.ok(scripts.length > 0, label + ' must render script elements.');
+  const inlineScriptsWithoutNonce = scripts.filter(([, attributes]) =>
+    !/\bsrc\s*=/.test(attributes) && !/\bnonce\s*=/.test(attributes),
+  );
+  assert.equal(
+    inlineScriptsWithoutNonce.length,
+    0,
+    label + ' must not render executable inline scripts without the CSP nonce.',
+  );
+
+  const frameOptions = response.headers.get('x-frame-options');
+  if (options.noFraming) {
+    assert.ok(policy.includes("frame-ancestors 'none'"), label + ' must deny all framing.');
+    assert.equal(frameOptions?.toLowerCase(), 'deny', label + ' must send X-Frame-Options DENY.');
+  }
+  if (options.embeddable) {
+    assert.ok(!policy.includes("frame-ancestors 'none'"), label + ' must remain embeddable.');
+    assert.notEqual(frameOptions?.toLowerCase(), 'deny', label + ' must not block partner embeds.');
+  }
+
+  const supabase = new URL(supabaseUrl);
+  if (
+    supabase.protocol === 'http:' &&
+    ['localhost', '127.0.0.1', '::1'].includes(supabase.hostname)
+  ) {
+    const connect = policy.split(';').map((part) => part.trim())
+      .find((part) => part.startsWith('connect-src ')) ?? '';
+    assert.ok(connect.includes('http:') && connect.includes('ws:'), label + ' must allow the local Supabase HTTP/Realtime origin.');
+  }
+}
+
+
 async function api(page, method, path, body, extraHeaders = {}) {
   return page.evaluate(async (input) => {
     const response = await fetch(input.path, {
@@ -797,6 +840,14 @@ async function main() {
     await login(pageB, ownerB);
     const shopA = await createBarbershop(pageA, ownerA, 'A');
     const shopB = await createBarbershop(pageB, ownerB, 'B');
+    await verifyDocumentCsp('/', 'Homepage');
+    await verifyDocumentCsp('/login', 'Login page', { noFraming: true });
+    await verifyDocumentCsp(
+      '/barbershops/' + encodeURIComponent(shopA.slug),
+      'Public barbershop booking page',
+      { embeddable: true },
+    );
+    report('Nonce CSP covers the homepage and login while preserving embeddable public booking and local Supabase connectivity.');
     report('Two isolated owners completed persisted onboarding.');
 
     const linkResponse = await api(pageA, 'POST', '/api/team/invite', {
