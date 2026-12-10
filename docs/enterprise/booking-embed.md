@@ -57,7 +57,7 @@ Example request:
 }
 ```
 
-The server accepts up to 20 exact origins. Paths, wildcards, credentials and non-HTTPS origins are rejected. The embed page checks the browser-supplied `Referer` origin against this tenant-specific allowlist before rendering. The settings table is private and accessible only through trusted server routes.
+The server accepts up to 20 exact origins. Paths, wildcards, credentials and non-HTTPS origins are rejected. The embed page checks the browser-supplied `Referer` origin against this tenant-specific allowlist before rendering. The request proxy also emits a per-tenant `Content-Security-Policy` with `frame-ancestors` restricted to the registered origins (and `self`); missing, unregistered or failed lookups receive `frame-ancestors 'none'`. Embed responses are marked private and non-cacheable. The settings table is private and accessible only through trusted server routes.
 
 ## Completion event
 
@@ -74,4 +74,4 @@ The SDK validates both the iframe's origin and its `contentWindow` before forwar
 
 ## Release requirements
 
-This loader is part of the Enterprise draft implementation. Before enabling it for production customers, complete the per-tenant allowed-origin configuration and enforcement, validate the embed origin at the server boundary, and run browser E2E tests for booking, payment/prepayment, mobile sizing, and cross-origin messaging. Do not treat possession of the script URL as an authorization mechanism.
+This loader is part of the Enterprise implementation. Before enabling it for production customers, run browser E2E tests for allowed and denied origins, missing Referer, booking, payment/prepayment, mobile sizing, and cross-origin messaging. Do not treat possession of the script URL as an authorization mechanism.
