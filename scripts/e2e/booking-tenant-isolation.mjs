@@ -968,6 +968,10 @@ async function main() {
       { headers: { Referer: 'https://untrusted.partner.example/widget' } },
     );
     assert.equal(rejectedEmbedOrigin.status, 404, 'Unlisted partner origins must not receive the embed page.');
+    const missingEmbedReferer = await fetch(
+      new URL('/booking-embed/' + encodeURIComponent(shopA.slug) + '?embed=1&booking=1', baseUrl),
+    );
+    assert.equal(missingEmbedReferer.status, 404, 'Requests without Referer must not receive the embed page.');
     const crossTenantEmbed = await fetch(
       new URL('/booking-embed/' + encodeURIComponent(shopB.slug) + '?embed=1&booking=1', baseUrl),
       { headers: { Referer: 'https://embed.partner.example/widget' } },
