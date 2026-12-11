@@ -19,7 +19,13 @@ const [
   readFile('vercel.json', 'utf8').then(JSON.parse),
 ]);
 
-assert.match(route, /process\.env\.CRON_SECRET/);
+assert.match(route, /process\.env\.SUBSCRIPTION_EXPIRY_CRON_SECRET/);
+assert.match(route, /x-subscription-expiry-timestamp/);
+assert.match(route, /x-subscription-expiry-signature/);
+assert.match(route, /timingSafeEqual/);
+assert.match(route, /export const POST/);
+assert.match(route, /expire_manual_subscriptions/);
+assert.ok(route.indexOf("'expire_manual_subscriptions'") < route.indexOf("'claim_subscription_expiry_reminder_events'"));
 assert.match(route, /claim_subscription_expiry_reminder_events/);
 assert.match(route, /dispatchSubscriptionExpiryReminder/);
 assert.match(route, /PROCESS_CONCURRENCY = 10/);
@@ -45,6 +51,11 @@ assert.match(lifecycleMigration, /add column if not exists plan_snapshot text/i)
 assert.match(lifecycleMigration, /check \(days_before in \(7, 3, 1, 0\)\)/i);
 assert.match(lifecycleMigration, /values \(3::smallint\), \(1::smallint\)/i);
 assert.match(lifecycleMigration, /'seven_day_reminder_retired'/);
+assert.match(lifecycleMigration, /silentra-subscription-expiry-notifications/);
+assert.match(lifecycleMigration, /'\\*\\/5 \\* \\* \\*'/);
+assert.match(lifecycleMigration, /silentra_subscription_expiry_cron_secret/);
+assert.match(lifecycleMigration, /silentra_subscription_expiry_url/);
+assert.match(lifecycleMigration, /extensions\.hmac/);
 assert.match(lifecycleMigration, /days_before,\s*plan_snapshot[\s\S]*?\n\s*0,/i);
 assert.match(lifecycleMigration, /create or replace function public\.expire_manual_subscriptions/);
 assert.match(lifecycleMigration, /grant execute on function public\.expire_manual_subscriptions\(\)[\s\S]*?to service_role/i);
@@ -57,6 +68,6 @@ const manualCron = vercel.crons.find(
 const expiryCron = vercel.crons.find(
   (cron) => cron.path === '/api/cron/subscription-expiry-reminders',
 );
-assert.equal(manualCron?.schedule, '20 0 * * *');
+assert.equal(manualCron?.schedule, '30 0 * * *');
 assert.equal(expiryCron?.schedule, '25 0 * * *');
 console.log('[SUBSCRIPTION_EXPIRY_QA] three-day, one-day and ended email/dashboard/PWA lifecycle contracts passed.');
