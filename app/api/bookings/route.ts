@@ -176,10 +176,7 @@ async function POST__unobserved(request: Request) {
       !EMAIL_PATTERN.test(email) ||
       !isSafePublicBookingDate(bookingDate) ||
       !isValidTime(bookingTime) ||
-      (normalizedProfessionalId && !UUID_PATTERN.test(normalizedProfessionalId)) ||
-      (locationId !== undefined && locationId !== null && (
-        typeof locationId !== 'string' || !UUID_PATTERN.test(locationId)
-      ))
+      (normalizedProfessionalId && !UUID_PATTERN.test(normalizedProfessionalId))
     )
       return NextResponse.json(
         {
