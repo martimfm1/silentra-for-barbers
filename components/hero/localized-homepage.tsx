@@ -34,8 +34,9 @@ const featureIcons = [
   Store,
 ];
 
-export function LocalizedHomepage() {
-  const { locale } = useLanguage();
+export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en' } = {}) {
+  const { locale: contextLocale } = useLanguage();
+  const locale = localeProp ?? contextLocale;
   const pt = locale === 'pt';
 
   const copy = pt
