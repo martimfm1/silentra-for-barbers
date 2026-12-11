@@ -26,6 +26,7 @@ const [
   embedSettingsUI,
   settingsPage,
   proxy,
+  nextConfig,
 ] = await Promise.all([
   read('../../supabase/migrations/20261206203000_enterprise_location_booking_foundation.sql'),
   read('../../supabase/migrations/20261211143000_scope_location_assignment_reads.sql'),
@@ -49,6 +50,7 @@ const [
   read('../../app/dashboard/settings/booking-embed/booking-embed-settings.tsx'),
   read('../../app/dashboard/settings/settings-page.tsx'),
   read('../../proxy.ts'),
+  read('../../next.config.ts'),
 ]);
 
 // Schema, constraints, RPCs, triggers and tenant-scoped database invariants.
@@ -165,6 +167,7 @@ assert.match(proxy, /BOOKING_EMBED_CSP/);
 assert.match(proxy, /frame-ancestors \$\{frameAncestors\}/);
 assert.match(proxy, /allowedOrigins\.includes\(refererOrigin\)/);
 assert.match(proxy, /request\.nextUrl\.searchParams\.get\('embed'\) !== '1'/);
+assert.match(nextConfig, /source: '\/barbershops\/:path\*'[\s\S]*?key: 'Vary', value: 'Referer'/);
 assert.match(settingsPage, /dashboard\/settings\/booking-embed/);
 
 // All location mutation routes use atomic RPCs; rescheduling remains
