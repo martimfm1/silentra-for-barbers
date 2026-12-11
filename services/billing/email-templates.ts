@@ -28,7 +28,7 @@ export type SubscriptionExpiryReminderContext = {
   customerName?: string | null;
   plan: Exclude<BillingPlan, 'free'>;
   expiresAt: string;
-  daysRemaining: 1 | 3 | 7;
+  daysRemaining: 0 | 1 | 3;
   locale?: 'pt' | 'en';
   dashboardUrl?: string | null;
 };
@@ -458,29 +458,52 @@ export function customerSubscriptionExpiryReminderEmail(
   const name =
     context.customerName?.trim() || (isEnglish ? 'there' : 'Cliente');
   const days = context.daysRemaining;
+  const hasEnded = days === 0;
   const title = isEnglish
-    ? days === 1
-      ? 'Your subscription ends tomorrow'
-      : `Your subscription ends in ${days} days`
-    : days === 1
-      ? 'A tua subscrição termina amanhã'
-      : `A tua subscrição termina daqui a ${days} dias`;
+    ? hasEnded
+      ? 'Your subscription has ended'
+      : days === 1
+        ? 'Your subscription ends tomorrow'
+        : 'Your subscription ends in 3 days'
+    : hasEnded
+      ? 'A tua subscrição terminou'
+      : days === 1
+        ? 'A tua subscrição termina amanhã'
+        : 'A tua subscrição termina daqui a 3 dias';
   const expiryDate = new Intl.DateTimeFormat(
     isEnglish ? 'en-GB' : 'pt-PT',
     { dateStyle: 'long', timeZone: 'Europe/Lisbon' },
   ).format(new Date(context.expiresAt));
-  const urgency = days === 1 ? '#b45309' : '#52525b';
+  const urgency = hasEnded || days === 1 ? '#b45309' : '#52525b';
+  const timeLeft = hasEnded
+    ? isEnglish
+      ? 'SUBSCRIPTION ENDED'
+      : 'SUBSCRIÇÃO TERMINADA'
+    : isEnglish
+      ? 'TIME LEFT'
+      : 'TEMPO RESTANTE';
+  const counter = hasEnded
+    ? isEnglish
+      ? 'Your paid access has ended'
+      : 'O teu acesso pago terminou'
+    : `${days} <span style="font-size:14px;font-weight:650;letter-spacing:0;color:#71717a">${isEnglish ? (days === 1 ? 'day' : 'days') : (days === 1 ? 'dia' : 'dias')}</span>`;
   const content =
     `<div style="margin-bottom:17px;padding:17px 18px;background:#ffffff;border:1px solid #e4e4e7;border-radius:12px">
-      <div style="color:${urgency};font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase">${isEnglish ? 'TIME LEFT' : 'TEMPO RESTANTE'}</div>
-      <div style="margin-top:5px;color:#18181b;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.05em">${days} <span style="font-size:14px;font-weight:650;letter-spacing:0;color:#71717a">${isEnglish ? (days === 1 ? 'day' : 'days') : (days === 1 ? 'dia' : 'dias')}</span></div>
-      <div style="margin-top:8px;color:#71717a;font-size:12px;line-height:1.5">${isEnglish ? 'Your current access is scheduled to end on' : 'O teu acesso atual está previsto terminar a'} <strong style="color:#3f3f46">${escapeHtml(expiryDate)}</strong>.</div>
+      <div style="color:${urgency};font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase">${timeLeft}</div>
+      <div style="margin-top:5px;color:#18181b;font-size:${hasEnded ? '18px' : '30px'};line-height:1.2;font-weight:800;letter-spacing:-.03em">${counter}</div>
+      <div style="margin-top:8px;color:#71717a;font-size:12px;line-height:1.5">${isEnglish ? (hasEnded ? 'Your paid access ended on' : 'Your current access is scheduled to end on') : (hasEnded ? 'O teu acesso pago terminou a' : 'O teu acesso atual está previsto terminar a')} <strong style="color:#3f3f46">${escapeHtml(expiryDate)}</strong>.</div>
     </div>` +
     details([
-      [isEnglish ? 'Current plan' : 'Plano atual', planLabel(context.plan)],
-      [isEnglish ? 'Access ends' : 'Fim do acesso', expiryDate],
+      [isEnglish ? 'Plan' : 'Plano', planLabel(context.plan)],
+      [isEnglish ? 'End date' : 'Data de fim', expiryDate],
     ]) +
-    `<p style="margin:17px 0 0;color:#52525b;font-size:12px;line-height:1.7">${isEnglish ? 'Your workspace and booking data remain associated with your account. Manage your subscription before the end date to avoid an interruption.' : 'O teu espaço e os dados das marcações continuam associados à tua conta. Gere a subscrição antes desta data para evitares uma interrupção no serviço.'}</p>`;
+    `<p style="margin:17px 0 0;color:#52525b;font-size:12px;line-height:1.7">${isEnglish
+      ? hasEnded
+        ? 'Your workspace and booking data remain associated with your account. You can renew from the billing area to restore paid features.'
+        : 'Your workspace and booking data remain associated with your account. Manage your subscription before the end date to avoid an interruption.'
+      : hasEnded
+        ? 'O teu espaço e os dados das marcações continuam associados à tua conta. Podes renovar a subscrição na área de faturação para recuperar as funcionalidades pagas.'
+        : 'O teu espaço e os dados das marcações continuam associados à tua conta. Gere a subscrição antes desta data para evitares uma interrupção no serviço.'}</p>`;
 
   return shell({
     lang: isEnglish ? 'en' : 'pt',
@@ -490,16 +513,20 @@ export function customerSubscriptionExpiryReminderEmail(
       : 'Faturação · Fim da subscrição',
     title,
     intro: isEnglish
-      ? `Hello ${escapeHtml(name)}. Your ${escapeHtml(planLabel(context.plan))} subscription ends ${days === 1 ? 'tomorrow' : `in ${days} days`}. To keep using your plan, review the renewal options in your billing area.`
-      : `Olá ${escapeHtml(name)}. A tua subscrição ${escapeHtml(planLabel(context.plan))} termina ${days === 1 ? 'amanhã' : `daqui a ${days} dias`}. Para continuares a utilizar o plano, consulta as opções de renovação na área de faturação.`,
+      ? hasEnded
+        ? `Hello ${escapeHtml(name)}. Your ${escapeHtml(planLabel(context.plan))} subscription ended on ${escapeHtml(expiryDate)}. You can renew it from the billing area.`
+        : `Hello ${escapeHtml(name)}. Your ${escapeHtml(planLabel(context.plan))} subscription ends ${days === 1 ? 'tomorrow' : 'in 3 days'}. To keep using your plan, review the renewal options in your billing area.`
+      : hasEnded
+        ? `Olá ${escapeHtml(name)}. A tua subscrição ${escapeHtml(planLabel(context.plan))} terminou a ${escapeHtml(expiryDate)}. Podes renová-la na área de faturação.`
+        : `Olá ${escapeHtml(name)}. A tua subscrição ${escapeHtml(planLabel(context.plan))} termina ${days === 1 ? 'amanhã' : 'daqui a 3 dias'}. Para continuares a utilizar o plano, consulta as opções de renovação na área de faturação.`,
     content,
     cta: {
       label: isEnglish ? 'Renew / manage subscription' : 'Renovar / gerir subscrição',
       href: dashboardUrl,
     },
     footer: isEnglish
-      ? 'You are receiving this operational reminder because your subscription is scheduled to end.'
-      : 'Recebes este aviso porque a tua subscrição está prevista para terminar nesta data.',
+      ? 'You are receiving this operational message because your subscription is scheduled to end or has ended.'
+      : 'Recebes esta comunicação operacional porque a tua subscrição está prevista para terminar ou já terminou.',
   });
 }
 
