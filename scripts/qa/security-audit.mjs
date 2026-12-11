@@ -911,7 +911,7 @@ const routeSecurityChecks = [
     label: 'Private API matcher explicitly excludes broad public API and webhook namespaces',
   },
   {
-    file: 'supabase/migrations/20261129234000_enforce_mfa_assurance_for_authenticated_rls.sql',
+    file: 'supabase/migrations/20261202211956_enforce_mfa_assurance_for_authenticated_rls.sql',
     markers: [
       'private.current_session_meets_mfa_assurance()',
       'SECURITY DEFINER',
@@ -1086,7 +1086,7 @@ const routeSecurityChecks = [
 
 const mfaRlsMigration = execFileSync(
   'git',
-  ['show', 'HEAD:supabase/migrations/20261129234000_enforce_mfa_assurance_for_authenticated_rls.sql'],
+  ['show', 'HEAD:supabase/migrations/20261202211956_enforce_mfa_assurance_for_authenticated_rls.sql'],
   { encoding: 'utf8' },
 );
 const protectedTableList =
