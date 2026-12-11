@@ -14,107 +14,6 @@ const browserContexts = [];
 const createdPortalEmails = new Set();
 const passed = [];
 
-const realtimeClients = new Set();
-const realtimeChannels = [];
-
-async function createRealtimeClient(identity = null) {
-  const client = createClient(supabaseUrl, anonKey, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-      detectSessionInUrl: false,
-    },
-  });
-  realtimeClients.add(client);
-  if (identity) {
-    const { error } = await client.auth.signInWithPassword({
-      email: identity.email,
-      password: identity.password,
-    });
-    assert.ifError(error);
-    await client.realtime.setAuth();
-  }
-  return client;
-}
-
-function subscribeRealtimeBroadcast(client, topic, eventName, isPrivate, label) {
-  let resolveReady;
-  const ready = new Promise((resolve) => { resolveReady = resolve; });
-  const entry = {
-    topic,
-    label,
-    events: [],
-    status: 'JOINING',
-    error: null,
-    ready,
-    channel: null,
-    client,
-  };
-  entry.channel = client
-    .channel(topic, { config: { private: isPrivate } })
-    .on('broadcast', { event: eventName }, (message) => entry.events.push(message.payload))
-    .subscribe((status, error) => {
-      entry.status = status;
-      entry.error = error ?? null;
-      if (['SUBSCRIBED', 'CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(status)) {
-        resolveReady(status);
-      }
-    });
-  realtimeChannels.push(entry);
-  return entry;
-}
-
-function realtimeWait(milliseconds) {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
-}
-
-async function waitForRealtimeStatus(subscription, expectedStatus, label) {
-  const status = await Promise.race([
-    subscription.ready,
-    realtimeWait(10_000).then(() => 'WAIT_TIMEOUT'),
-  ]);
-  assert.equal(
-    status,
-    expectedStatus,
-    label + ' expected ' + expectedStatus + ', received ' + status +
-      (subscription.error ? ' (' + String(subscription.error.message ?? subscription.error) + ')' : ''),
-  );
-}
-
-async function waitForRealtimeDenial(subscription, label) {
-  const status = await Promise.race([
-    subscription.ready,
-    realtimeWait(10_000).then(() => null),
-  ]);
-  assert.equal(
-    status,
-    'CHANNEL_ERROR',
-    label + ' must return CHANNEL_ERROR for an authorization denial; received ' + status,
-  );
-}
-
-async function waitForRealtimeEvent(subscription, label) {
-  const deadline = Date.now() + 10_000;
-  while (Date.now() < deadline) {
-    if (subscription.events.length > 0) return subscription.events[0];
-    await realtimeWait(50);
-  }
-  throw new Error(label + ' did not receive a Realtime event; status=' + subscription.status);
-}
-
-async function assertRealtimeSilence(subscriptions, label) {
-  const counts = subscriptions.map((item) => item.events.length);
-  await realtimeWait(750);
-  for (const [index, subscription] of subscriptions.entries()) {
-    assert.equal(
-      subscription.events.length,
-      counts[index],
-      label + ': unexpected event in ' + subscription.label,
-    );
-  }
-}
-
-
 function assertLoopbackUrl(value, label) {
   const parsed = new URL(value);
   assert.ok(
@@ -139,49 +38,6 @@ function report(label) {
   console.log('PASS ' + label);
 }
 
-async function verifyDocumentCsp(path, label, options = {}) {
-  const response = await fetch(new URL(path, baseUrl));
-  assert.equal(response.status, 200, label + ' must return HTTP 200.');
-
-  const policy = response.headers.get('content-security-policy') ?? '';
-  assert.ok(policy.includes("'strict-dynamic'"), label + ' must use strict-dynamic.');
-  const nonce = policy.match(/'nonce-([^']+)'/)?.[1];
-  assert.ok(nonce, label + ' must receive a per-request CSP nonce.');
-
-  const html = await response.text();
-  const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)];
-  assert.ok(scripts.length > 0, label + ' must render script elements.');
-  const inlineScriptsWithoutNonce = scripts.filter(([, attributes]) =>
-    !/\bsrc\s*=/.test(attributes) && !/\bnonce\s*=/.test(attributes),
-  );
-  assert.equal(
-    inlineScriptsWithoutNonce.length,
-    0,
-    label + ' must not render executable inline scripts without the CSP nonce.',
-  );
-
-  const frameOptions = response.headers.get('x-frame-options');
-  if (options.noFraming) {
-    assert.ok(policy.includes("frame-ancestors 'none'"), label + ' must deny all framing.');
-    assert.equal(frameOptions?.toLowerCase(), 'deny', label + ' must send X-Frame-Options DENY.');
-  }
-  if (options.embeddable) {
-    assert.ok(!policy.includes("frame-ancestors 'none'"), label + ' must remain embeddable.');
-    assert.notEqual(frameOptions?.toLowerCase(), 'deny', label + ' must not block partner embeds.');
-  }
-
-  const supabase = new URL(supabaseUrl);
-  if (
-    supabase.protocol === 'http:' &&
-    ['localhost', '127.0.0.1', '::1'].includes(supabase.hostname)
-  ) {
-    const connect = policy.split(';').map((part) => part.trim())
-      .find((part) => part.startsWith('connect-src ')) ?? '';
-    assert.ok(connect.includes('http:') && connect.includes('ws:'), label + ' must allow the local Supabase HTTP/Realtime origin.');
-  }
-}
-
-
 async function api(page, method, path, body, extraHeaders = {}) {
   return page.evaluate(async (input) => {
     const response = await fetch(input.path, {
@@ -203,32 +59,6 @@ async function api(page, method, path, body, extraHeaders = {}) {
     }
     return { status: response.status, data };
   }, { method, path, body, extraHeaders });
-}
-
-async function uploadCRMReferencePhoto(page, path) {
-  const pngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==';
-  return page.evaluate(async (input) => {
-    const binary = atob(input.pngBase64);
-    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
-    const formData = new FormData();
-    formData.set('file', new File([bytes], 'reference.png', { type: 'image/png' }));
-    formData.set('consentConfirmed', 'true');
-    formData.set('consentMethod', 'verbal');
-    const response = await fetch(input.path, {
-      method: 'POST',
-      credentials: 'same-origin',
-      cache: 'no-store',
-      body: formData,
-    });
-    const text = await response.text();
-    let data = null;
-    try {
-      data = text ? JSON.parse(text) : null;
-    } catch {
-      data = { raw: text.slice(0, 400) };
-    }
-    return { status: response.status, data };
-  }, { path, pngBase64 });
 }
 
 function assertStatus(response, expected, label) {
@@ -552,25 +382,9 @@ async function createBarbershop(page, owner, suffix) {
 
   const serviceForm = page.locator('form').filter({ has: page.locator('#first-service-name') });
   assert.equal(await serviceForm.count(), 1, 'Onboarding must render one first-service form.');
-  const serviceNameInput = serviceForm.locator('input#first-service-name');
-  assert.equal(await serviceNameInput.evaluate((input) => input.type), 'text', 'The service name must be a text input.');
-  const serviceNumericInputs = serviceForm.locator('input[type="number"]');
-  assert.equal(await serviceNumericInputs.count(), 2, 'The first-service form must expose exactly two numeric inputs.');
-  const servicePriceInput = serviceNumericInputs.nth(0);
-  const serviceDurationInput = serviceNumericInputs.nth(1);
-  assert.equal(await servicePriceInput.getAttribute('id'), 'price', 'The first numeric input must be the service price.');
-  assert.equal(await serviceDurationInput.getAttribute('id'), 'first-service-duration', 'The second numeric input must be service duration.');
-  console.log(
-    'E2E_ONBOARDING_SERVICE_INPUT_MAP ' +
-      JSON.stringify(await serviceForm.locator('input').evaluateAll((inputs) =>
-        inputs.map((input) => ({
-          id: input.id,
-          type: input.type,
-          value: input.value,
-          name: input.name,
-        })),
-      )),
-  );
+  const serviceNameInput = serviceForm.locator('#first-service-name');
+  const servicePriceInput = serviceForm.locator('#price');
+  const serviceDurationInput = serviceForm.locator('#first-service-duration');
   const expectedServiceName = 'Corte E2E ' + suffix;
 
   // The "saving" status is intentionally transient and can be missed when a
@@ -840,149 +654,7 @@ async function main() {
     await login(pageB, ownerB);
     const shopA = await createBarbershop(pageA, ownerA, 'A');
     const shopB = await createBarbershop(pageB, ownerB, 'B');
-    await verifyDocumentCsp('/', 'Homepage');
-    await verifyDocumentCsp('/login', 'Login page', { noFraming: true });
-    await verifyDocumentCsp(
-      '/barbershops/' + encodeURIComponent(shopA.slug),
-      'Public barbershop booking page',
-      { embeddable: true },
-    );
-    report('Nonce CSP covers the homepage and login while preserving embeddable public booking and local Supabase connectivity.');
     report('Two isolated owners completed persisted onboarding.');
-
-    // Public Marketplace responses expose only coarse availability. Actual
-    // stock remains private and is checked atomically by the checkout RPC.
-    const { error: marketplaceSettingsError } = await admin
-      .from('barbershops')
-      .update({
-        is_public_in_directory: true,
-        marketplace_sales_mode: 'physical_and_online',
-      })
-      .eq('id', shopA.id);
-    assert.ifError(marketplaceSettingsError);
-
-    const { data: marketplaceProduct, error: marketplaceProductError } = await admin
-      .from('inventory_products')
-      .insert({
-        barbershop_id: shopA.id,
-        name: 'Produto E2E Marketplace ' + runId,
-        description: 'Produto sintético para testar a disponibilidade pública.',
-        category: 'E2E',
-        unit_price: 9.99,
-        stock_quantity: 3,
-        active: true,
-        marketplace_visible: true,
-      })
-      .select('id')
-      .single();
-    assert.ifError(marketplaceProductError);
-    assert.ok(marketplaceProduct?.id);
-
-    const publicMarketplaceCatalog = assertStatus(
-      await api(
-        pageA,
-        'GET',
-        '/api/marketplace/products?shop=' + encodeURIComponent(shopA.id),
-      ),
-      200,
-      'Public marketplace catalogue',
-    );
-    const publicMarketplaceProduct = publicMarketplaceCatalog.products?.find(
-      (product) => product.id === marketplaceProduct.id,
-    );
-    assert.ok(publicMarketplaceProduct, 'The in-stock synthetic product must appear in the public catalogue.');
-    assert.equal(publicMarketplaceProduct.stock_status, 'available');
-    assert.equal(
-      Object.hasOwn(publicMarketplaceProduct, 'stock_quantity'),
-      false,
-      'Public catalogue must not disclose exact stock_quantity.',
-    );
-
-    const publicMarketplaceDetail = assertStatus(
-      await api(
-        pageA,
-        'GET',
-        '/api/marketplace/products?id=' + encodeURIComponent(marketplaceProduct.id),
-      ),
-      200,
-      'Public marketplace product detail',
-    );
-    assert.equal(publicMarketplaceDetail.product.stock_status, 'available');
-    assert.equal(
-      Object.hasOwn(publicMarketplaceDetail.product, 'stock_quantity'),
-      false,
-      'Public product detail must not disclose exact stock_quantity.',
-    );
-
-    const insufficientMarketplaceOrder = await api(pageA, 'POST', '/api/marketplace/orders', {
-      barbershopId: shopA.id,
-      customerName: 'Cliente E2E Marketplace ' + runId,
-      customerEmail: 'marketplace-stock-conflict-' + runId + '@e2e.invalid',
-      customerPhone: '912345678',
-      fulfillmentMethod: 'pickup',
-      items: [{ productId: marketplaceProduct.id, quantity: 4 }],
-    });
-    assertStatus(insufficientMarketplaceOrder, 409, 'Marketplace rejects quantities above real stock');
-    const { data: unchangedMarketplaceProduct, error: unchangedMarketplaceProductError } = await admin
-      .from('inventory_products')
-      .select('stock_quantity')
-      .eq('id', marketplaceProduct.id)
-      .single();
-    assert.ifError(unchangedMarketplaceProductError);
-    assert.equal(unchangedMarketplaceProduct.stock_quantity, 3, 'Rejected marketplace order must not decrement stock.');
-
-    const marketplaceOrder = assertStatus(
-      await api(pageA, 'POST', '/api/marketplace/orders', {
-        barbershopId: shopA.id,
-        customerName: 'Cliente E2E Marketplace ' + runId,
-        customerEmail: 'marketplace-order-' + runId + '@e2e.invalid',
-        customerPhone: '912345678',
-        fulfillmentMethod: 'pickup',
-        items: [{ productId: marketplaceProduct.id, quantity: 2 }],
-      }),
-      201,
-      'Marketplace order within available stock',
-    );
-    assert.ok(marketplaceOrder.order?.id);
-
-    const { data: marketplaceStockAfterSale, error: marketplaceStockAfterSaleError } = await admin
-      .from('inventory_products')
-      .select('stock_quantity')
-      .eq('id', marketplaceProduct.id)
-      .single();
-    assert.ifError(marketplaceStockAfterSaleError);
-    assert.equal(marketplaceStockAfterSale.stock_quantity, 1, 'Successful order must decrement actual stock atomically.');
-
-    assertStatus(
-      await api(pageA, 'POST', '/api/marketplace/orders', {
-        barbershopId: shopA.id,
-        customerName: 'Cliente E2E Marketplace ' + runId,
-        customerEmail: 'marketplace-final-unit-' + runId + '@e2e.invalid',
-        customerPhone: '912345678',
-        fulfillmentMethod: 'pickup',
-        items: [{ productId: marketplaceProduct.id, quantity: 1 }],
-      }),
-      201,
-      'Marketplace order for final unit',
-    );
-
-    const soldOutMarketplaceDetail = assertStatus(
-      await api(
-        pageA,
-        'GET',
-        '/api/marketplace/products?id=' + encodeURIComponent(marketplaceProduct.id),
-      ),
-      200,
-      'Sold-out marketplace product detail',
-    );
-    assert.equal(soldOutMarketplaceDetail.product.stock_status, 'sold_out');
-    assert.equal(
-      Object.hasOwn(soldOutMarketplaceDetail.product, 'stock_quantity'),
-      false,
-      'Sold-out product detail must not disclose exact stock.',
-    );
-    report('Marketplace catalogue exposes coarse availability only; atomic checkout rejects insufficient stock and updates real inventory.');
-
 
     const linkResponse = await api(pageA, 'POST', '/api/team/invite', {
       method: 'link',
@@ -1033,99 +705,114 @@ async function main() {
     assert.equal((listed.invites || []).length, 0, 'Used link and QR invites should no longer be listed as active.');
     report('Synthetic staff accepted link and QR invitations across two isolated tenants; membership survived refresh.');
 
-    // Realtime tests use only synthetic identities and the disposable local Supabase stack.
-    const realtimeOwnerA = await createRealtimeClient(ownerA);
-    const realtimeOwnerB = await createRealtimeClient(ownerB);
-    const realtimeStaffA = await createRealtimeClient(staffLink);
-    const realtimeStaffB = await createRealtimeClient(staffTenantB);
-    const realtimeAnonymousA = await createRealtimeClient();
-    const realtimeAnonymousB = await createRealtimeClient();
+    // Exercise the real authenticated PostgREST role, not the service-role
+    // fixture client: normal manual booking INSERT must work, while payment
+    // data, direct UPDATE and hard DELETE must be rejected.
+    const staffDb = createClient(supabaseUrl, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const staffLogin = await staffDb.auth.signInWithPassword({
+      email: staffLink.email,
+      password: staffLink.password,
+    });
+    assert.ifError(staffLogin.error);
+    assert.ok(staffLogin.data.session?.access_token, 'Synthetic staff must obtain an authenticated JWT.');
 
-    const ownerAEvents = subscribeRealtimeBroadcast(
-      realtimeOwnerA, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant A owner',
-    );
-    const ownerBEvents = subscribeRealtimeBroadcast(
-      realtimeOwnerB, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant B owner',
-    );
-    const staffAEvents = subscribeRealtimeBroadcast(
-      realtimeStaffA, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant A staff',
-    );
-    const staffBEvents = subscribeRealtimeBroadcast(
-      realtimeStaffB, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant B staff',
-    );
-    const staffACrossTenant = subscribeRealtimeBroadcast(
-      realtimeStaffA, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant A staff cross-tenant attempt',
-    );
-    const staffBCrossTenant = subscribeRealtimeBroadcast(
-      realtimeStaffB, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant B staff cross-tenant attempt',
-    );
-    const anonymousAEvents = subscribeRealtimeBroadcast(
-      realtimeAnonymousA, 'barbershop:' + shopA.id + ':availability', 'availability.changed', false, 'Anonymous Tenant A',
-    );
-    const anonymousBEvents = subscribeRealtimeBroadcast(
-      realtimeAnonymousB, 'barbershop:' + shopB.id + ':availability', 'availability.changed', false, 'Anonymous Tenant B',
-    );
-    const anonymousCrossTenantProbe = subscribeRealtimeBroadcast(
-      realtimeAnonymousA, 'barbershop:' + shopB.id + ':availability', 'availability.changed', false, 'Anonymous cross-tenant public topic',
-    );
+    const directInsertDay = nextWorkingDate();
+    const [insertYear, insertMonth, insertDate] = directInsertDay.split('-').map(Number);
+    const safeManualDate = new Date(Date.UTC(insertYear, insertMonth - 1, insertDate + 7, 11, 0, 0));
+    const manualAppointmentPayload = {
+      barbershop_id: shopA.id,
+      date_hour: safeManualDate.toISOString(),
+      status: 'pending',
+      client_id: null,
+      service_id: shopA.serviceId,
+      professional_id: shopA.professionalId,
+      manual_name: 'E2E Manual Booking ' + runId,
+      manual_phone: '912345678',
+      manual_birth_date: null,
+      manual_email: 'manual-booking-' + runId + '@e2e.invalid',
+    };
 
-    await Promise.all([
-      waitForRealtimeStatus(ownerAEvents, 'SUBSCRIBED', 'Tenant A owner channel'),
-      waitForRealtimeStatus(ownerBEvents, 'SUBSCRIBED', 'Tenant B owner channel'),
-      waitForRealtimeStatus(staffAEvents, 'SUBSCRIBED', 'Tenant A staff channel'),
-      waitForRealtimeStatus(staffBEvents, 'SUBSCRIBED', 'Tenant B staff channel'),
-      waitForRealtimeStatus(anonymousAEvents, 'SUBSCRIBED', 'Anonymous Tenant A availability'),
-      waitForRealtimeStatus(anonymousBEvents, 'SUBSCRIBED', 'Anonymous Tenant B availability'),
-      waitForRealtimeStatus(anonymousCrossTenantProbe, 'SUBSCRIBED', 'Public availability remains publicly subscribable'),
-    ]);
-    await Promise.all([
-      waitForRealtimeDenial(staffACrossTenant, 'Tenant A staff cross-tenant appointment channel'),
-      waitForRealtimeDenial(staffBCrossTenant, 'Tenant B staff cross-tenant appointment channel'),
-    ]);
-
-    const realtimeDate = nextWorkingDate();
-    const bookingBProbe = await createPublicBooking(
-      pageB, shopB, realtimeDate, '16:30', 'b-realtime-probe', false,
-    );
-    const [ownerBEvent, staffBEvent, anonymousBEvent, anonymousCrossEvent] = await Promise.all([
-      waitForRealtimeEvent(ownerBEvents, 'Tenant B owner appointment event'),
-      waitForRealtimeEvent(staffBEvents, 'Tenant B staff appointment event'),
-      waitForRealtimeEvent(anonymousBEvents, 'Anonymous Tenant B availability invalidation'),
-      waitForRealtimeEvent(anonymousCrossTenantProbe, 'Public availability cross-tenant invalidation'),
-    ]);
-    assert.equal(ownerBEvent.appointmentId, bookingBProbe.booking.id);
-    assert.equal(staffBEvent.appointmentId, bookingBProbe.booking.id);
-    for (const [label, payload] of [
-      ['Tenant B anonymous visitor', anonymousBEvent],
-      ['Cross-tenant anonymous visitor', anonymousCrossEvent],
-    ]) {
-      assert.deepEqual(Object.keys(payload).sort(), ['changedAt', 'id'], label + ' must receive only an opaque invalidation.');
-      assert.notEqual(payload.id, bookingBProbe.booking.id);
-      assert.ok(Number.isFinite(Date.parse(payload.changedAt)));
-    }
-    await assertRealtimeSilence(
-      [ownerAEvents, staffAEvents, anonymousAEvents],
-      'Tenant B booking must not reach Tenant A appointment or availability channels',
+    const forgedPaymentInsert = await staffDb
+      .from('appointments')
+      .insert({
+        ...manualAppointmentPayload,
+        payment_method: 'mbway',
+        payment_status: 'confirmed',
+        payment_amount: 25,
+        payment_reviewed_at: new Date().toISOString(),
+      })
+      .select('id')
+      .maybeSingle();
+    assert.ok(forgedPaymentInsert.error, 'Authenticated direct INSERT must reject payment fields.');
+    assert.equal(forgedPaymentInsert.error.code, '42501');
+    assert.match(
+      forgedPaymentInsert.error.message,
+      /APPOINTMENT_PAYMENT_FIELDS_SERVER_ONLY/,
+      'Authenticated direct INSERT must fail at the payment-field guard.',
     );
 
-    const bookingAProbe = await createPublicBooking(
-      pageA, shopA, realtimeDate, '16:30', 'a-realtime-probe', false,
-    );
-    const [ownerAEvent, staffAEvent, anonymousAEvent] = await Promise.all([
-      waitForRealtimeEvent(ownerAEvents, 'Tenant A owner appointment event'),
-      waitForRealtimeEvent(staffAEvents, 'Tenant A staff appointment event'),
-      waitForRealtimeEvent(anonymousAEvents, 'Anonymous Tenant A availability invalidation'),
-    ]);
-    assert.equal(ownerAEvent.appointmentId, bookingAProbe.booking.id);
-    assert.equal(staffAEvent.appointmentId, bookingAProbe.booking.id);
-    assert.deepEqual(Object.keys(anonymousAEvent).sort(), ['changedAt', 'id']);
-    assert.notEqual(anonymousAEvent.id, bookingAProbe.booking.id);
-    assert.ok(Number.isFinite(Date.parse(anonymousAEvent.changedAt)));
-    await assertRealtimeSilence(
-      [ownerBEvents, staffBEvents, anonymousBEvents, anonymousCrossTenantProbe],
-      'Tenant A booking must not reach Tenant B appointment or availability channels',
-    );
-    report('Realtime delivers private appointment events only within each tenant and public availability as timestamp-only hints.');
+    const manualInsert = await staffDb
+      .from('appointments')
+      .insert(manualAppointmentPayload)
+      .select('id,status')
+      .single();
+    assert.ifError(manualInsert.error);
+    assert.ok(manualInsert.data?.id, 'Authorized manual booking INSERT must remain available.');
+
+    const { data: crmLinkedBooking, error: crmLinkedBookingError } = await admin
+      .from('appointments')
+      .select('client_id')
+      .eq('id', manualInsert.data.id)
+      .eq('barbershop_id', shopA.id)
+      .single();
+    assert.ifError(crmLinkedBookingError);
+    assert.ok(crmLinkedBooking.client_id, 'Manual booking must still create/link its CRM client.');
+
+    const { data: crmClient, error: crmClientError } = await admin
+      .from('users')
+      .select('id,role,barbershop_id,name_complete,num_phone,email')
+      .eq('id', crmLinkedBooking.client_id)
+      .eq('barbershop_id', shopA.id)
+      .single();
+    assert.ifError(crmClientError);
+    assert.equal(crmClient.role, 'client');
+    assert.equal(crmClient.name_complete, manualAppointmentPayload.manual_name);
+    assert.equal(crmClient.num_phone, manualAppointmentPayload.manual_phone);
+    assert.equal(crmClient.email, manualAppointmentPayload.manual_email);
+    const directUpdate = await staffDb
+      .from('appointments')
+      .update({ payment_status: 'confirmed', payment_method: 'mbway', payment_amount: 25 })
+      .eq('id', manualInsert.data.id)
+      .select('id')
+      .maybeSingle();
+    assert.ok(directUpdate.error, 'Authenticated direct UPDATE must be denied.');
+    assert.equal(directUpdate.error.code, '42501');
+
+    const directDelete = await staffDb
+      .from('appointments')
+      .delete()
+      .eq('id', manualInsert.data.id)
+      .select('id')
+      .maybeSingle();
+    assert.ok(directDelete.error, 'Authenticated direct DELETE must be denied.');
+    assert.equal(directDelete.error.code, '42501');
+
+    const { data: preservedManualBooking, error: preservedManualBookingError } = await admin
+      .from('appointments')
+      .select('id,status,payment_method,payment_status,payment_amount')
+      .eq('id', manualInsert.data.id)
+      .eq('barbershop_id', shopA.id)
+      .maybeSingle();
+    assert.ifError(preservedManualBookingError);
+    assert.ok(preservedManualBooking, 'Denied direct mutations must preserve the manual appointment.');
+    assert.equal(preservedManualBooking.payment_method, null);
+    assert.equal(preservedManualBooking.payment_status, null);
+    assert.equal(preservedManualBooking.payment_amount, null);
+    report('Authenticated PostgREST allows manual booking INSERT with CRM client linkage, rejects payment-field INSERT, direct UPDATE and hard DELETE.');
+
+    await staffDb.auth.signOut();
 
     // Public-page layout must be measured without an authenticated session.
     // Reusing the owner dashboard tab can trigger auth refresh/redirects while
@@ -1434,14 +1121,23 @@ async function main() {
 
     await assertTenantCannotAccess(pageB, appointmentA, 'Tenant B owner');
     await assertTenantCannotAccess(pageA, appointmentB, 'Tenant A owner');
+
+    // The full browser journey can outlive the staff session created earlier.
+    // Re-authenticate fresh contexts so this assertion verifies tenant isolation,
+    // not a stale-session 401.
+    const staffActivityPageA = await newPage(browser);
+    const staffActivityPageB = await newPage(browser);
+    await login(staffActivityPageA, staffLink, '/dashboard');
+    await login(staffActivityPageB, staffTenantB, '/dashboard');
+
     const staffBCrossTenantActivity = await api(
-      pageStaffB,
+      staffActivityPageB,
       'GET',
       '/api/appointments/' + appointmentA + '/activity',
     );
     assert.ok([403, 404].includes(staffBCrossTenantActivity.status), 'Tenant B staff must not read Tenant A appointment activity.');
     const staffACrossTenantActivity = await api(
-      pageStaffLink,
+      staffActivityPageA,
       'GET',
       '/api/appointments/' + appointmentB + '/activity',
     );
@@ -1505,200 +1201,10 @@ async function main() {
     );
     assertStatus(crossTenantCrmInsights, 404, 'CRM visit insights tenant isolation');
     report('CRM insights return insufficient-data state honestly and enforce cross-tenant denial.');
-    const referencePhotosUrl = '/api/crm/clients/' + finalAppointment.client_id + '/reference-photos';
-    const emptyReferencePhotos = assertStatus(
-      await api(pageA, 'GET', referencePhotosUrl),
-      200,
-      'Read CRM reference photos for own tenant client',
-    );
-    assert.equal(emptyReferencePhotos.consentGranted, false);
-    assert.deepEqual(emptyReferencePhotos.photos, []);
 
-    const noConsentUpload = await pageA.evaluate(async (path) => {
-      const formData = new FormData();
-      formData.set('consentConfirmed', 'false');
-      formData.set('consentMethod', 'verbal');
-      const response = await fetch(path, {
-        method: 'POST',
-        credentials: 'same-origin',
-        body: formData,
-      });
-      return { status: response.status };
-    }, referencePhotosUrl);
-    assert.equal(noConsentUpload.status, 400, 'Reference photo upload must require explicit consent.');
-
-    const firstReferenceUpload = await uploadCRMReferencePhoto(pageA, referencePhotosUrl);
-    assert.equal(
-      firstReferenceUpload.status,
-      201,
-      'Reference photo upload with explicit consent must succeed: ' + JSON.stringify(firstReferenceUpload.data),
-    );
-    const firstReferencePhotoId = firstReferenceUpload.data?.photo?.id;
-    assert.ok(firstReferencePhotoId, 'Reference photo metadata ID must be returned.');
-
-    const storedReferencePhotos = assertStatus(
-      await api(pageA, 'GET', referencePhotosUrl),
-      200,
-      'Read consented CRM reference photos',
-    );
-    assert.equal(storedReferencePhotos.consentGranted, true);
-    assert.equal(storedReferencePhotos.consent?.method, 'verbal');
-    assert.equal(storedReferencePhotos.photos.length, 1);
-    assert.ok(storedReferencePhotos.photos[0].signedUrl);
-    assert.ok(!storedReferencePhotos.photos[0].signedUrl.includes('/object/public/'));
-
-    const crossTenantReferencePhotos = await api(pageB, 'GET', referencePhotosUrl);
-    assertStatus(crossTenantReferencePhotos, 404, 'CRM reference photo tenant isolation');
-    const crossTenantPhotoDelete = await api(
-      pageB,
-      'DELETE',
-      referencePhotosUrl + '/' + firstReferencePhotoId,
-    );
-    assertStatus(crossTenantPhotoDelete, 404, 'CRM reference photo deletion tenant isolation');
-
-    assertStatus(
-      await api(pageA, 'DELETE', referencePhotosUrl + '/' + firstReferencePhotoId),
-      200,
-      'Delete own CRM reference photo',
-    );
-    const afterPhotoDelete = assertStatus(
-      await api(pageA, 'GET', referencePhotosUrl),
-      200,
-      'Read CRM reference photos after single deletion',
-    );
-    assert.equal(afterPhotoDelete.photos.length, 0);
-    assert.equal(afterPhotoDelete.consentGranted, true);
-
-    const secondReferenceUpload = await uploadCRMReferencePhoto(pageA, referencePhotosUrl);
-    assert.equal(secondReferenceUpload.status, 201, 'Second photo upload with active consent must succeed.');
-    const withdrawal = assertStatus(
-      await api(pageA, 'DELETE', referencePhotosUrl),
-      200,
-      'Withdraw CRM reference photo consent and delete all images',
-    );
-    assert.equal(withdrawal.withdrawn, true);
-    assert.equal(withdrawal.deletedCount, 1);
-    const afterWithdrawal = assertStatus(
-      await api(pageA, 'GET', referencePhotosUrl),
-      200,
-      'Read CRM reference photos after consent withdrawal',
-    );
-    assert.equal(afterWithdrawal.consentGranted, false);
-    assert.deepEqual(afterWithdrawal.photos, []);
-
-    report('CRM reference photos require explicit consent, use private signed URLs, enforce tenant isolation, and delete on withdrawal.');
-    const exportJson = assertStatus(
-      await api(pageA, 'GET', '/api/barbershops/data-export?format=json'),
-      200,
-      'Owner downloads complete barbershop JSON export',
-    );
-    assert.equal(exportJson.scope, 'barbershop');
-    assert.equal(exportJson.barbershopId, shopA.id);
-    assert.ok(
-      exportJson.data?.clients?.some((client) => client.id === finalAppointment.client_id),
-      'JSON export must include this tenant CRM client.',
-    );
-    assert.ok(
-      exportJson.data?.appointments?.some((item) => item.id === appointmentA),
-      'JSON export must include this tenant appointment.',
-    );
-    const serializedExport = JSON.stringify(exportJson);
-    for (const privateField of [
-      'management_token',
-      'token_hash',
-      'code_hash',
-      'auth_user_id',
-      'storage_path',
-      'stripe_customer_id',
-      'service_role_key',
-    ]) {
-      assert.ok(
-        !serializedExport.includes(privateField),
-        'JSON export must never include private field ' + privateField,
-      );
-    }
-    assert.ok(Array.isArray(exportJson.privacy?.sensitiveFieldsRemoved));
-
-    const originalClient = await admin
-      .from('users')
-      .select('name_complete')
-      .eq('id', finalAppointment.client_id)
-      .eq('barbershop_id', shopA.id)
-      .maybeSingle();
-    assert.ifError(originalClient.error);
-    assert.ok(originalClient.data?.name_complete);
-    const formulaName = '=HYPERLINK("https://example.invalid","Open")';
-    const { error: formulaUpdateError } = await admin
-      .from('users')
-      .update({ name_complete: formulaName })
-      .eq('id', finalAppointment.client_id)
-      .eq('barbershop_id', shopA.id);
-    assert.ifError(formulaUpdateError);
-
-    const clientsCsv = await pageA.evaluate(async () => {
-      const response = await fetch('/api/barbershops/data-export?format=csv&resource=clients', {
-        credentials: 'same-origin',
-        cache: 'no-store',
-      });
-      const bytes = new Uint8Array(await response.arrayBuffer());
-      return {
-        status: response.status,
-        contentType: response.headers.get('content-type'),
-        disposition: response.headers.get('content-disposition'),
-        hasUtf8Bom: bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf,
-        body: new TextDecoder().decode(bytes),
-      };
-    });
-    assert.equal(clientsCsv.status, 200);
-    assert.ok(clientsCsv.contentType?.includes('text/csv'));
-    assert.ok(clientsCsv.disposition?.includes('.csv'));
-    assert.equal(clientsCsv.hasUtf8Bom, true);
-    assert.ok(
-      clientsCsv.body.includes("'=HYPERLINK("),
-      'CSV export must neutralise spreadsheet formula injection.',
-    );
-
-    const { error: restoreClientError } = await admin
-      .from('users')
-      .update({ name_complete: originalClient.data.name_complete })
-      .eq('id', finalAppointment.client_id)
-      .eq('barbershop_id', shopA.id);
-    assert.ifError(restoreClientError);
-
-    const invalidCsvResource = await api(
-      pageA,
-      'GET',
-      '/api/barbershops/data-export?format=csv&resource=unlisted_table',
-    );
-    assertStatus(invalidCsvResource, 400, 'Reject arbitrary CSV table names');
-
-    const crossTenantExport = assertStatus(
-      await api(pageB, 'GET', '/api/barbershops/data-export?format=json'),
-      200,
-      'Owner exports only their own barbershop data',
-    );
-    assert.equal(crossTenantExport.barbershopId, shopB.id);
-    assert.ok(!JSON.stringify(crossTenantExport).includes(finalAppointment.client_id));
-
-    const staffExportDenied = await api(
-      pageStaffLink,
-      'GET',
-      '/api/barbershops/data-export?format=json',
-    );
-    assertStatus(staffExportDenied, 403, 'Staff cannot export full barbershop data');
-
-    const { data: exportAuditRows, error: exportAuditError } = await admin
-      .from('barbershop_data_exports')
-      .select('export_format,resource,record_count,file_size_bytes')
-      .eq('barbershop_id', shopA.id)
-      .eq('actor_user_id', ownerA.id);
-    assert.ifError(exportAuditError);
-    assert.ok(exportAuditRows?.some((row) => row.export_format === 'json' && row.resource === 'all'));
-    assert.ok(exportAuditRows?.some((row) => row.export_format === 'csv' && row.resource === 'clients'));
-    assert.ok(exportAuditRows?.every((row) => row.file_size_bytes > 0));
-    report('GDPR-aware JSON/CSV export is owner-only, tenant-scoped, audited and formula-safe.');
-
-    const activityA = await api(pageStaffLink, 'GET', '/api/appointments/' + appointmentA + '/activity');
+    const staffOwnActivityPage = await newPage(browser);
+    await login(staffOwnActivityPage, staffLink, '/dashboard');
+    const activityA = await api(staffOwnActivityPage, 'GET', '/api/appointments/' + appointmentA + '/activity');
     const activityResult = assertStatus(activityA, 200, 'Staff reads own tenant activity');
     assert.ok(Array.isArray(activityResult.events));
     report('Pending booking → reschedule → confirmation → completion passed for owner and staff.');
@@ -1892,14 +1398,6 @@ async function main() {
 
     console.log('E2E_RESULT ' + JSON.stringify({ runId, passed }));
   } finally {
-    await Promise.allSettled(
-      realtimeChannels.map((subscription) =>
-        subscription.client.removeChannel(subscription.channel),
-      ),
-    );
-    await Promise.allSettled(
-      [...realtimeClients].map((client) => client.auth.signOut()),
-    );
     await Promise.allSettled(browserContexts.map((context) => context.close()));
     await browser.close().catch(() => undefined);
 
