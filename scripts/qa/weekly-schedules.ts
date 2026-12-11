@@ -380,7 +380,18 @@ const publicBookingAvailability = readFileSync(
   'app/api/shops/[id]/booking-data/route.ts',
   'utf8',
 );
-assert.ok(publicBookingAvailability.includes('getLisbonDateTimeParts(value)'));
+assert.ok(
+  publicBookingAvailability.includes('getZonedDateTimeParts(new Date(startMs).toISOString(), timeZone)'),
+  'Availability must compare appointment instants using the selected location timezone',
+);
+assert.ok(
+  publicBookingAvailability.includes('getZonedDayRange(date, timeZone)'),
+  'Availability day boundaries must be resolved in the selected location timezone',
+);
+assert.ok(
+  publicBookingAvailability.includes("const timeZone = selectedLocation?.timezone || 'Europe/Lisbon'"),
+  'Legacy tenants must retain Europe/Lisbon while locations use their configured IANA timezone',
+);
 assert.ok(publicBookingAvailability.includes(".gte('date_hour', appointmentsStart)"));
 assert.ok(publicBookingAvailability.includes(".lt('date_hour', appointmentsEnd)"));
 const publicBookingCreation = readFileSync('app/api/bookings/route.ts', 'utf8');
