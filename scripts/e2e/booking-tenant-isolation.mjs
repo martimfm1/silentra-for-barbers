@@ -1041,6 +1041,13 @@ async function main() {
       p_payload: { phone: '351912345678' },
     });
     assert.ifError(updateLocationError);
+    const { data: updatedLocation, error: updatedLocationError } = await admin
+      .from('locations')
+      .select('phone')
+      .eq('id', newYorkLocation.id)
+      .single();
+    assert.ifError(updatedLocationError);
+    assert.equal(updatedLocation.phone, '351912345678', 'Atomic location update must persist its fields.');
     const { error: archiveLocationError } = await admin.rpc('update_location_atomic', {
       p_parent_barbershop_id: shopA.id,
       p_location_id: newYorkLocation.id,
