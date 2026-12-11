@@ -8,6 +8,7 @@ const [
   assignmentReadMigration,
   agendaCatalogMigration,
   locationRpcPrivilegesMigration,
+  singleLocationMembershipMigration,
   timeZone,
   minimumNotice,
   createBooking,
@@ -29,6 +30,7 @@ const [
   read('../../supabase/migrations/20261211143000_scope_location_assignment_reads.sql'),
   read('../../supabase/migrations/20261211150000_allow_agenda_scoped_catalog_reads.sql'),
   read('../../supabase/migrations/20261211150000_allow_agenda_scoped_catalog_reads.sql'),
+  read('../../supabase/migrations/20261211160000_seed_single_location_staff_memberships.sql'),
   read('../../lib/bookings/time-zone.ts'),
   read('../../lib/bookings/minimum-notice.ts'),
   read('../../app/api/bookings/route.ts'),
@@ -81,6 +83,10 @@ assert.match(locationRpcPrivilegesMigration, /revoke all on function public\.cre
 assert.match(locationRpcPrivilegesMigration, /grant execute on function public\.create_location_atomic\(uuid, jsonb\)[\s\S]*?to service_role/i);
 assert.match(locationRpcPrivilegesMigration, /revoke all on function public\.update_location_atomic\(uuid, uuid, jsonb\)[\s\S]*?from public, anon, authenticated/i);
 assert.match(locationRpcPrivilegesMigration, /grant execute on function public\.update_location_atomic\(uuid, uuid, jsonb\)[\s\S]*?to service_role/i);
+assert.match(singleLocationMembershipMigration, /create or replace function private\.seed_user_location_memberships/i);
+assert.match(singleLocationMembershipMigration, /create trigger users_seed_location_memberships[\s\S]*after insert or update of barbershop_id, role/i);
+assert.match(singleLocationMembershipMigration, /v_active_location_count = 1 and location\.is_default = true/i);
+assert.match(singleLocationMembershipMigration, /create or replace function private\.seed_location_owner_memberships/i);
 assert.match(migration, /revoke all on function public\.create_booking_for_location_atomic[\s\S]*?from public, anon, authenticated/i);
 assert.match(migration, /grant execute on function public\.create_booking_for_location_atomic[\s\S]*?to service_role/i);
 
