@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { withApiObservability } from '@/lib/observability/api';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { NextResponse } from 'next/server';
@@ -43,11 +44,34 @@ type AssignmentSnapshot = {
 };
 
 function authorized(request: Request): boolean {
-  const expected = process.env.CRON_SECRET?.trim();
-  if (!expected) return false;
+  const secret = (
+    process.env.SUBSCRIPTION_EXPIRY_CRON_SECRET ?? process.env.CRON_SECRET
+  )?.trim();
+  if (!secret) return false;
+  if (
+    request.headers.get('authorization') === `Bearer ${secret}` ||
+    request.headers.get('x-cron-secret') === secret
+  )
+    return true;
+
+  const timestamp =
+    request.headers.get('x-subscription-expiry-timestamp') ?? '';
+  const signature =
+    request.headers.get('x-subscription-expiry-signature') ?? '';
+  if (!/^\\d{10}$/.test(timestamp) || !/^[a-f0-9]{64}$/i.test(signature))
+    return false;
+  const seconds = Number(timestamp);
+  if (
+    !Number.isSafeInteger(seconds) ||
+    Math.abs(Date.now() / 1000 - seconds) > 300
+  )
+    return false;
+  const expected = createHmac('sha256', secret)
+    .update(`${timestamp}:subscription-expiry`)
+    .digest();
+  const supplied = Buffer.from(signature, 'hex');
   return (
-    request.headers.get('authorization') === `Bearer ${expected}` ||
-    request.headers.get('x-cron-secret') === expected
+    supplied.length === expected.length && timingSafeEqual(supplied, expected)
   );
 }
 
@@ -154,6 +178,11 @@ async function GET__unobserved(request: Request) {
   let claimedEvents: ReminderEvent[] = [];
 
   try {
+    const { error: manualExpiryError } = await admin.rpc(
+      'expire_manual_subscriptions',
+    );
+    if (manualExpiryError) throw manualExpiryError;
+
     const { data, error } = await admin.rpc(
       'claim_subscription_expiry_reminder_events',
       { p_batch_size: BATCH_SIZE },
@@ -345,6 +374,10 @@ async function GET__unobserved(request: Request) {
 }
 
 export const GET = withApiObservability(
+  '/api/cron/subscription-expiry-reminders',
+  GET__unobserved,
+);
+export const POST = withApiObservability(
   '/api/cron/subscription-expiry-reminders',
   GET__unobserved,
 );
