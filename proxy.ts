@@ -85,14 +85,14 @@ function isLocalSupabaseOrigin() {
 }
 
 function getEmbeddableBookingSlug(pathname: string): string | null {
-  const iframeRoute = /^\\/booking-embed\\/([a-z0-9-]{1,120})\\/?$/.exec(pathname);
+  const iframeRoute = /^\/booking-embed\/([a-z0-9-]{1,120})\/?$/.exec(pathname);
   if (iframeRoute) return iframeRoute[1];
 
-  if (/^\\/barbershops\\/[^/]+\\/review\\/claim(?:\\/|$)/.test(pathname)) {
+  if (/^\/barbershops\/[^/]+\/review\/claim(?:\/|$)/.test(pathname)) {
     return null;
   }
 
-  return /^\\/barbershops\\/([^/]+)(?:\\/.*)?$/.exec(pathname)?.[1] ?? null;
+  return /^\/barbershops\/([^/]+)(?:\/.*)?$/.exec(pathname)?.[1] ?? null;
 }
 
 function isEmbeddableBookingPage(pathname: string) {
