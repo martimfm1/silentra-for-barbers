@@ -154,4 +154,9 @@ assert.ok(updateLocationRpc.includes('LAST_ACTIVE_LOCATION_REQUIRED'));
 assert.ok(updateLocationRpc.includes('return v_location;'));
 assert.ok(updateLocationRpc.includes('$function$;'));
 
+assert.equal((migration.match(/create or replace function public\.create_location_atomic/g) ?? []).length, 1);
+assert.equal((migration.match(/create or replace function public\.update_location_atomic/g) ?? []).length, 1);
+assert.equal((migration.match(/create or replace function public\.create_booking_for_location_atomic/g) ?? []).length, 1);
+assert.ok(!migration.includes('commit;\n  then'));
+
 console.log('[MULTI_LOCATION_BOOKING_QA] SQL, RLS, timezone, API, UI and location lifecycle contracts passed.');
