@@ -1365,6 +1365,102 @@ async function main() {
     );
     report('Realtime delivers private appointment events only within each tenant and public availability as timestamp-only hints.');
 
+
+
+    // Realtime tests use only synthetic identities and the disposable local Supabase stack.
+    const realtimeOwnerA = await createRealtimeClient(ownerA);
+    const realtimeOwnerB = await createRealtimeClient(ownerB);
+    const realtimeStaffA = await createRealtimeClient(staffLink);
+    const realtimeStaffB = await createRealtimeClient(staffTenantB);
+    const realtimeAnonymousA = await createRealtimeClient();
+    const realtimeAnonymousB = await createRealtimeClient();
+
+    const ownerAEvents = subscribeRealtimeBroadcast(
+      realtimeOwnerA, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant A owner',
+    );
+    const ownerBEvents = subscribeRealtimeBroadcast(
+      realtimeOwnerB, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant B owner',
+    );
+    const staffAEvents = subscribeRealtimeBroadcast(
+      realtimeStaffA, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant A staff',
+    );
+    const staffBEvents = subscribeRealtimeBroadcast(
+      realtimeStaffB, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant B staff',
+    );
+    const staffACrossTenant = subscribeRealtimeBroadcast(
+      realtimeStaffA, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant A staff cross-tenant attempt',
+    );
+    const staffBCrossTenant = subscribeRealtimeBroadcast(
+      realtimeStaffB, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant B staff cross-tenant attempt',
+    );
+    const anonymousAEvents = subscribeRealtimeBroadcast(
+      realtimeAnonymousA, 'barbershop:' + shopA.id + ':availability', 'availability.changed', false, 'Anonymous Tenant A',
+    );
+    const anonymousBEvents = subscribeRealtimeBroadcast(
+      realtimeAnonymousB, 'barbershop:' + shopB.id + ':availability', 'availability.changed', false, 'Anonymous Tenant B',
+    );
+    const anonymousCrossTenantProbe = subscribeRealtimeBroadcast(
+      realtimeAnonymousA, 'barbershop:' + shopB.id + ':availability', 'availability.changed', false, 'Anonymous cross-tenant public topic',
+    );
+
+    await Promise.all([
+      waitForRealtimeStatus(ownerAEvents, 'SUBSCRIBED', 'Tenant A owner channel'),
+      waitForRealtimeStatus(ownerBEvents, 'SUBSCRIBED', 'Tenant B owner channel'),
+      waitForRealtimeStatus(staffAEvents, 'SUBSCRIBED', 'Tenant A staff channel'),
+      waitForRealtimeStatus(staffBEvents, 'SUBSCRIBED', 'Tenant B staff channel'),
+      waitForRealtimeStatus(anonymousAEvents, 'SUBSCRIBED', 'Anonymous Tenant A availability'),
+      waitForRealtimeStatus(anonymousBEvents, 'SUBSCRIBED', 'Anonymous Tenant B availability'),
+      waitForRealtimeStatus(anonymousCrossTenantProbe, 'SUBSCRIBED', 'Public availability remains publicly subscribable'),
+    ]);
+    await Promise.all([
+      waitForRealtimeDenial(staffACrossTenant, 'Tenant A staff cross-tenant appointment channel'),
+      waitForRealtimeDenial(staffBCrossTenant, 'Tenant B staff cross-tenant appointment channel'),
+    ]);
+
+    const realtimeDate = nextWorkingDate();
+    const bookingBProbe = await createPublicBooking(
+      pageB, shopB, realtimeDate, '16:30', 'b-realtime-probe', false,
+    );
+    const [ownerBEvent, staffBEvent, anonymousBEvent, anonymousCrossEvent] = await Promise.all([
+      waitForRealtimeEvent(ownerBEvents, 'Tenant B owner appointment event'),
+      waitForRealtimeEvent(staffBEvents, 'Tenant B staff appointment event'),
+      waitForRealtimeEvent(anonymousBEvents, 'Anonymous Tenant B availability invalidation'),
+      waitForRealtimeEvent(anonymousCrossTenantProbe, 'Public availability cross-tenant invalidation'),
+    ]);
+    assert.equal(ownerBEvent.appointmentId, bookingBProbe.booking.id);
+    assert.equal(staffBEvent.appointmentId, bookingBProbe.booking.id);
+    for (const [label, payload] of [
+      ['Tenant B anonymous visitor', anonymousBEvent],
+      ['Cross-tenant anonymous visitor', anonymousCrossEvent],
+    ]) {
+      assert.deepEqual(Object.keys(payload).sort(), ['changedAt', 'id'], label + ' must receive only an opaque invalidation.');
+      assert.notEqual(payload.id, bookingBProbe.booking.id);
+      assert.ok(Number.isFinite(Date.parse(payload.changedAt)));
+    }
+    await assertRealtimeSilence(
+      [ownerAEvents, staffAEvents, anonymousAEvents],
+      'Tenant B booking must not reach Tenant A appointment or availability channels',
+    );
+
+    const bookingAProbe = await createPublicBooking(
+      pageA, shopA, realtimeDate, '16:30', 'a-realtime-probe', false,
+    );
+    const [ownerAEvent, staffAEvent, anonymousAEvent] = await Promise.all([
+      waitForRealtimeEvent(ownerAEvents, 'Tenant A owner appointment event'),
+      waitForRealtimeEvent(staffAEvents, 'Tenant A staff appointment event'),
+      waitForRealtimeEvent(anonymousAEvents, 'Anonymous Tenant A availability invalidation'),
+    ]);
+    assert.equal(ownerAEvent.appointmentId, bookingAProbe.booking.id);
+    assert.equal(staffAEvent.appointmentId, bookingAProbe.booking.id);
+    assert.deepEqual(Object.keys(anonymousAEvent).sort(), ['changedAt', 'id']);
+    assert.notEqual(anonymousAEvent.id, bookingAProbe.booking.id);
+    assert.ok(Number.isFinite(Date.parse(anonymousAEvent.changedAt)));
+    await assertRealtimeSilence(
+      [ownerBEvents, staffBEvents, anonymousBEvents, anonymousCrossTenantProbe],
+      'Tenant A booking must not reach Tenant B appointment or availability channels',
+    );
+    report('Realtime delivers private appointment events only within each tenant and public availability as timestamp-only hints.');
+
     // Public-page layout must be measured without an authenticated session.
     // Reusing the owner dashboard tab can trigger auth refresh/redirects while
     // changing viewport sizes, destroying the browser execution context.
@@ -1672,14 +1768,19 @@ async function main() {
 
     await assertTenantCannotAccess(pageB, appointmentA, 'Tenant B owner');
     await assertTenantCannotAccess(pageA, appointmentB, 'Tenant A owner');
+
+    const staffActivityPageA = await newPage(browser);
+    const staffActivityPageB = await newPage(browser);
+    await login(staffActivityPageA, staffLink, '/dashboard');
+    await login(staffActivityPageB, staffTenantB, '/dashboard');
     const staffBCrossTenantActivity = await api(
-      pageStaffB,
+      staffActivityPageB,
       'GET',
       '/api/appointments/' + appointmentA + '/activity',
     );
     assert.ok([403, 404].includes(staffBCrossTenantActivity.status), 'Tenant B staff must not read Tenant A appointment activity.');
     const staffACrossTenantActivity = await api(
-      pageStaffLink,
+      staffActivityPageA,
       'GET',
       '/api/appointments/' + appointmentB + '/activity',
     );
@@ -1936,7 +2037,9 @@ async function main() {
     assert.ok(exportAuditRows?.every((row) => row.file_size_bytes > 0));
     report('GDPR-aware JSON/CSV export is owner-only, tenant-scoped, audited and formula-safe.');
 
-    const activityA = await api(pageStaffLink, 'GET', '/api/appointments/' + appointmentA + '/activity');
+    const staffOwnActivityPage = await newPage(browser);
+    await login(staffOwnActivityPage, staffLink, '/dashboard');
+    const activityA = await api(staffOwnActivityPage, 'GET', '/api/appointments/' + appointmentA + '/activity');
     const activityResult = assertStatus(activityA, 200, 'Staff reads own tenant activity');
     assert.ok(Array.isArray(activityResult.events));
     report('Pending booking → reschedule → confirmation → completion passed for owner and staff.');
