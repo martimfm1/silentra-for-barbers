@@ -17,7 +17,6 @@ import {
 export const runtime = 'nodejs';
 const METHODS = ['cash', 'card', 'transfer', 'other', 'split'] as const;
 const SPLIT_METHODS = ['cash', 'card', 'transfer', 'other'] as const;
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 type ItemInput = {
   productId?: unknown;
@@ -156,22 +155,6 @@ async function POST__unobserved(request: Request) {
         { status: 400 },
       );
     }
-    const idempotencyKey = request.headers.get('idempotency-key')?.trim() ?? '';
-
-    if (items.length > 100) {
-      return NextResponse.json(
-        { error: 'A POS sale can contain at most 100 items' },
-        { status: 400 },
-      );
-    }
-
-    if (!UUID_PATTERN.test(idempotencyKey)) {
-      return NextResponse.json(
-        { error: 'A valid Idempotency-Key header is required' },
-        { status: 400 },
-      );
-    }
-
     if (
       !Array.isArray(body.items) ||
       body.items.length === 0 ||
@@ -188,12 +171,16 @@ async function POST__unobserved(request: Request) {
     const appointmentId = optionalUuid(body.appointmentId);
     const cashSessionId = optionalUuid(body.cashSessionId);
     const idempotencyKey = optionalUuid(body.idempotencyKey);
+    const headerIdempotencyKey = request.headers.get('idempotency-key')?.trim() ?? '';
     if (
       clientId === undefined ||
       locationId === undefined ||
       appointmentId === undefined ||
       !cashSessionId ||
-      !idempotencyKey
+      !idempotencyKey ||
+      !UUID_PATTERN.test(idempotencyKey) ||
+      !headerIdempotencyKey ||
+      headerIdempotencyKey !== idempotencyKey
     ) {
       return NextResponse.json(
         { error: 'Client, location or appointment identifier is invalid' },
@@ -351,14 +338,7 @@ async function POST__unobserved(request: Request) {
         { status: 400 },
       );
     }
-    const locationId =
-      typeof body?.locationId === 'string' ? body.locationId : null;
-    const clientId =
-      typeof body?.clientId === 'string' ? body.clientId : null;
-    const appointmentId =
-      typeof body?.appointmentId === 'string' ? body.appointmentId : null;
-
-    const { data: transaction, error } = await admin.rpc(
+    const { data: result, error } = await admin.rpc(
       'create_pos_transaction_with_cash_session_and_payments_atomic',
       {
         p_barbershop_id: barbershopId,
