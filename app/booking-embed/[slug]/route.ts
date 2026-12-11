@@ -113,6 +113,16 @@ export async function GET(
       headers.delete(headerName);
     }
 
+    const upstreamCsp = headers.get('Content-Security-Policy') ?? '';
+    console.info('[PUBLIC_BOOKING_EMBED_ROUTE]', {
+      event: 'upstream_response_security_headers',
+      status: upstream.status,
+      hasCsp: upstreamCsp.length > 0,
+      hasNoncePolicy: upstreamCsp.includes("'strict-dynamic'") && /'nonce-[^']+'/.test(upstreamCsp),
+      hasFrameAncestors: /frame-ancestors/i.test(upstreamCsp),
+      upstreamVariesByReferer: /\\breferer\\b/i.test(headers.get('Vary') ?? ''),
+    });
+
     headers.set('Vary', appendVary(headers.get('Vary'), 'Referer'));
     headers.set('Cache-Control', 'private, no-store');
     if (!headers.has('Content-Type')) {
