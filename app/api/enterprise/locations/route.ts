@@ -12,21 +12,10 @@ export const runtime = 'nodejs';
 
 async function GET__unobserved() {
   try {
-import { withApiObservability } from '@/lib/observability/api';
-import { NextResponse } from 'next/server';
-import { readJsonObject } from '@/lib/security/request-validation';
-import {
-  moduleErrorResponse,
-  requireModuleContext,
-} from '@/services/modules/authorization';
-import { isValidTimeZone } from '@/lib/bookings/time-zone';
-import { assertWithinLimit } from '@/lib/billing/entitlements';
-
-export const runtime = 'nodejs';
-
-async function GET__unobserved() {
-  try {
-
+    const { admin, barbershopId, plan } = await requireModuleContext(
+      'multi_location',
+      'team',
+    );
     const { data, error } = await admin
       .from('locations')
       .select('*')
