@@ -8,9 +8,9 @@ export async function FooterSection({ locale }: { locale?: 'pt' | 'en' } = {}) {
   const pt = activeLocale === 'pt';
 
   return (
-    <footer className="relative overflow-hidden border-t border-white/[0.07] px-6 py-12 sm:px-8 sm:py-14 lg:px-10">
-
-      <div className="relative grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+    <footer className="relative overflow-hidden border-t border-white/[0.07] px-4 py-12 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+      <div className="mx-auto max-w-7xl">
+      <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end lg:gap-10">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] uppercase tracking-[0.34em] text-zinc-300">
             <Sparkles className="size-3.5 text-emerald-300" />
@@ -29,7 +29,7 @@ export async function FooterSection({ locale }: { locale?: 'pt' | 'en' } = {}) {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-3xl border border-white/10 bg-white/5 p-5">
+          <div className="silentra-section-block rounded-2xl bg-white/[0.02] p-5 sm:p-6">
             <p className="text-xs uppercase tracking-[0.3em] text-zinc-500">
               {pt ? 'Produto' : 'Product'}
             </p>
@@ -75,7 +75,7 @@ export async function FooterSection({ locale }: { locale?: 'pt' | 'en' } = {}) {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-white/10 bg-white/5 p-5">
+          <div className="silentra-section-block rounded-2xl bg-white/[0.02] p-5 sm:p-6">
             <p className="text-xs uppercase tracking-[0.3em] text-zinc-500">
               {pt ? 'Contacto' : 'Contact'}
             </p>
@@ -123,7 +123,7 @@ export async function FooterSection({ locale }: { locale?: 'pt' | 'en' } = {}) {
         </div>
       </div>
 
-      <div className="relative mt-8 flex flex-col gap-4 pt-6 text-sm text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
+      <div className="relative mt-8 flex flex-col gap-4 border-t border-white/[0.07] pt-6 text-sm text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
         <p>
           © 2026{' '}
           <a
@@ -175,6 +175,7 @@ export async function FooterSection({ locale }: { locale?: 'pt' | 'en' } = {}) {
             {pt ? 'Começar grátis' : 'Start free'}
           </Link>
         </div>
+      </div>
       </div>
     </footer>
   );

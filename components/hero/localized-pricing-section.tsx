@@ -143,8 +143,8 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
   const compare = pt ? 'Comparar planos em detalhe' : 'Compare plans in detail';
 
   return (
-    <section id="planos">
-      <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+    <section id="planos" className="scroll-mt-24">
+      <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80">
             {eyebrow}
@@ -182,12 +182,12 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
           </div>
         </div>
 
-        <div className="mt-10 grid gap-4 lg:grid-cols-3 lg:items-stretch">
+        <div className="mt-10 grid gap-3 lg:grid-cols-3 lg:items-stretch">
           {plans.map((plan) => (
             
               <article
                 key={plan.name}
-                className={`relative flex h-full flex-col rounded-2xl border p-6 transition ${plan.featured ? 'border-emerald-400/30 bg-emerald-400/[0.045] shadow-[0_30px_90px_rgba(16,185,129,0.08)]' : 'border-white/10 bg-white/[0.025]'}`}
+                className={`silentra-section-block relative flex h-full min-w-0 flex-col rounded-[1.5rem] p-6 sm:p-7 transition-all duration-300 ease-out ${plan.featured ? 'border-emerald-400/30 bg-emerald-400/[0.055] shadow-[0_24px_70px_rgba(16,185,129,0.10)] ring-1 ring-emerald-300/10' : 'bg-white/[0.02] hover:-translate-y-0.5 hover:border-white/15 hover:bg-white/[0.035] motion-reduce:transform-none motion-reduce:transition-none'}`}
               >
                 {plan.featured && (
                   <div className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-200">
@@ -199,7 +199,7 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
                   <p className="text-sm font-semibold text-white">
                     {plan.name}
                   </p>
-                  <p className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-white">
+                  <p className="mt-4 text-4xl font-semibold tracking-[-0.05em] text-white tabular-nums">
                     {plan.price}
                   </p>
                   <p className="mt-2 min-h-12 text-sm leading-6 text-zinc-400">
@@ -229,7 +229,7 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
         </div>
 
         <div className="mt-10 grid gap-3 md:grid-cols-2">
-          <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
+          <div className="silentra-section-block rounded-2xl bg-white/[0.015] p-5 sm:p-6">
             <p className="text-sm font-semibold text-white">
               {pt ? 'Para começar' : 'Start simple'}
             </p>
@@ -241,7 +241,7 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
           </div>
           <Link
             href="/plans"
-            className="group rounded-2xl border border-white/10 bg-black/20 p-5 transition hover:border-white/20 hover:bg-white/[0.03]"
+            className="silentra-section-block group rounded-2xl bg-white/[0.015] p-5 transition-colors duration-100 ease-out hover:border-white/20 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 motion-reduce:transition-none sm:p-6"
           >
             <p className="flex items-center justify-between text-sm font-semibold text-white">
               {compare}

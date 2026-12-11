@@ -252,22 +252,22 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
   const slots = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30'];
 
   return (
-    <main className="relative mt-24 overflow-hidden">
-      <section className="mx-auto max-w-7xl px-4 pb-20 pt-8 sm:px-6 lg:px-8 lg:pb-28 lg:pt-14">
-        <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+    <main className="relative mt-24 min-w-0 overflow-hidden">
+      <section className="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 sm:px-6 sm:pb-20 lg:px-8 lg:pb-24 lg:pt-12">
+        <div className="grid min-w-0 items-center gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-300">
               <Sparkles className="size-3.5 text-emerald-300" />
               {copy.eyebrow}
             </div>
-            <h1 className="mt-6 max-w-3xl text-[2.75rem] font-semibold leading-[0.95] tracking-[-0.065em] text-white sm:text-6xl lg:text-[5.2rem]">
+            <h1 className="mt-6 max-w-2xl text-[2.75rem] font-semibold leading-[0.98] tracking-[-0.06em] text-white sm:text-6xl lg:text-[4.75rem]">
               {copy.heroTitle}
             </h1>
-            <p className="mt-6 max-w-xl text-[15px] leading-7 text-zinc-400 sm:text-lg">
+            <p className="mt-6 max-w-[34rem] text-[15px] leading-7 text-zinc-400 sm:text-lg">
               {copy.heroText}
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-              <span className="font-semibold text-white">{pt ? 'Pro · 9,90 €/mês' : 'Pro · €9.90/month'}</span>
+            <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+              <span className="font-semibold tabular-nums text-white">{pt ? 'Pro · 9,90 €/mês' : 'Pro · €9.90/month'}</span>
               <span className="text-zinc-600">·</span>
               <span className="text-zinc-300">{pt ? 'Até 5 barbeiros' : 'Up to 5 barbers'}</span>
               <span className="text-zinc-600">·</span>
@@ -278,7 +278,7 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
                 href="/registo"
                 ctaId="homepage_start_free_hero"
                 ctaLocation="homepage_hero"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-zinc-950 transition hover:-translate-y-0.5"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-zinc-950 transition-all duration-100 ease-out hover:-translate-y-0.5 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transform-none motion-reduce:transition-none"
               >
                 {copy.barberCta}
                 <ArrowRight className="size-4" />
@@ -287,14 +287,14 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
                 href="https://wa.me/351965671355?text=Ol%C3%A1%2C%20gostava%20de%20saber%20mais%20sobre%20a%20Silentra%20for%20Barbers."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-5 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-400/15"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-5 text-sm font-semibold text-emerald-200 transition-colors duration-100 ease-out hover:bg-emerald-400/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transition-none"
               >
                 <MessageCircle className="size-4" />
                 {pt ? 'Falar no WhatsApp' : 'Talk on WhatsApp'}
               </a>
               <Link
                 href="#howitworks"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 text-sm font-semibold text-zinc-100 transition hover:border-white/20 hover:bg-white/[0.07]"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 text-sm font-semibold text-zinc-100 transition-colors duration-100 ease-out hover:border-white/20 hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transition-none"
               >
                 {copy.customerCta}
                 <ChevronRight className="size-4" />
@@ -317,8 +317,8 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
             className="relative"
           >
             <div className="absolute -inset-12 bg-emerald-400/[0.035] blur-3xl" />
-            <div className="relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-zinc-900/80 p-2 shadow-[0_35px_110px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:p-3">
-              <div className="rounded-[1.25rem] border border-white/10 bg-black/25 p-4 sm:p-6">
+            <div className="silentra-gradient-panel relative overflow-hidden rounded-[1.6rem] p-2 backdrop-blur-xl sm:p-3">
+              <div className="rounded-[1.2rem] border border-white/[0.08] bg-black/25 p-4 sm:p-6 lg:p-7">
                 <div className="flex items-start justify-between gap-4 border-b border-white/8 pb-5">
                   <div>
                     <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-500">
@@ -401,8 +401,8 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
           </motion.div>
         </div>
       </section>
-      <section>
-        <div className="mx-auto grid max-w-7xl gap-px px-4 sm:grid-cols-3 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid gap-3 sm:grid-cols-3">
           {[
             {
               title: pt ? '0% de comissão' : '0% commission',
@@ -420,16 +420,16 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
               icon: Gift,
             },
           ].map(({ title, text, icon: Icon }) => (
-            <div key={title} className="flex items-start gap-3 py-6 sm:px-5 lg:py-7">
+            <article key={title} className="silentra-section-block flex h-full items-start gap-4 bg-white/[0.02] p-5 sm:p-6">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-200"><Icon className="size-5" /></span>
-              <div><p className="text-sm font-semibold text-white">{title}</p><p className="mt-1 text-xs leading-5 text-zinc-500">{text}</p></div>
-            </div>
+              <div className="min-w-0"><p className="text-sm font-semibold text-white">{title}</p><p className="mt-1 text-xs leading-5 text-zinc-500">{text}</p></div>
+            </article>
           ))}
         </div>
       </section>
-      <section id="howitworks">
-        <div className="mx-auto grid max-w-7xl md:grid-cols-2">
-          <div className="border-b border-white/8 p-6 sm:p-8 lg:p-10 md:border-r">
+      <section id="howitworks" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+        <div className="grid overflow-hidden rounded-[1.5rem] border border-white/[0.08] bg-white/[0.015] md:grid-cols-2">
+          <div className="border-b border-white/[0.08] p-6 sm:p-8 lg:p-10 md:border-b-0 md:border-r">
             <div className="flex items-center gap-3">
               <Store className="size-5 text-emerald-300" />
               <h2 className="text-xl font-semibold text-white">
@@ -446,7 +446,7 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
               {copy.explore}
               <ArrowRight className="size-4" />
             </Link>
-            <div className="mt-6 grid gap-2 sm:grid-cols-2">
+            <div className="mt-6 grid gap-x-5 gap-y-3 sm:grid-cols-2">
               {copy.customerItems.map((item) => (
                 <div
                   key={item}
@@ -475,7 +475,7 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
               {copy.start}
               <ArrowRight className="size-4" />
             </Link>
-            <div className="mt-6 grid gap-2 sm:grid-cols-2">
+            <div className="mt-6 grid gap-x-5 gap-y-3 sm:grid-cols-2">
               {copy.barberItems.map((item) => (
                 <div
                   key={item}
@@ -492,7 +492,7 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
 
       <SavingsCalculator />
 
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <div className="max-w-3xl">
           <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80">
             {copy.allInOneEyebrow}
@@ -504,7 +504,7 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
             {copy.allInOneText}
           </p>
         </div>
-        <div className="mt-10 grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="mt-10 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {copy.flow.map((item, index) => (
             <motion.div
               key={item}
@@ -512,7 +512,7 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.4 }}
               transition={{ delay: index * 0.04 }}
-              className="rounded-2xl border border-white/8 bg-white/[0.02] p-4"
+              className="silentra-section-block rounded-2xl bg-white/[0.02] p-4 sm:p-5"
             >
               <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
                 0{index + 1}
@@ -524,7 +524,7 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
       </section>
 
       <section>
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
           <div className="max-w-3xl">
             <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80">
               {copy.modulesEyebrow}
@@ -533,13 +533,13 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
               {copy.modulesTitle}
             </h2>
           </div>
-          <div className="mt-10 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {copy.modules.map(([title, text], index) => {
               const Icon = featureIcons[index];
               return (
                 <article
                   key={title}
-                  className="group rounded-2xl border border-white/8 bg-zinc-950/50 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-white/15 hover:bg-white/[0.035]"
+                  className="silentra-section-block group rounded-2xl bg-white/[0.02] p-5 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-white/15 hover:bg-white/[0.035] motion-reduce:transform-none motion-reduce:transition-none"
                 >
                   <div className="flex size-10 items-center justify-center rounded-xl border border-white/8 bg-white/[0.03] text-emerald-300">
                     <Icon className="size-5" />
@@ -555,9 +555,9 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-        <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="rounded-[1.5rem] border border-white/8 bg-white/[0.02] p-6 sm:p-8 lg:p-10">
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+        <div className="grid items-stretch gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+          <article className="silentra-section-block h-full rounded-[1.5rem] bg-white/[0.02] p-6 sm:p-8 lg:p-10">
             <div className="flex size-11 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300">
               <ShieldCheck className="size-5" />
             </div>
@@ -567,8 +567,8 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
             <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-400">
               {copy.securityText}
             </p>
-          </div>
-          <div className="rounded-[1.5rem] border border-white/8 bg-white/[0.02] p-6 sm:p-8 lg:p-10">
+          </article>
+          <article className="silentra-section-block h-full rounded-[1.5rem] bg-white/[0.02] p-6 sm:p-8 lg:p-10">
             <div className="flex size-11 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300">
               <Sparkles className="size-5" />
             </div>
@@ -578,15 +578,15 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
             <p className="mt-3 text-sm leading-6 text-zinc-400">
               {copy.proText}
             </p>
-          </div>
+          </article>
         </div>
       </section>
 
-      <section id="perguntas">
-        <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <section id="perguntas" className="scroll-mt-24">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
           <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80">{pt ? 'Perguntas frequentes' : 'Frequently asked questions'}</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-white sm:text-4xl">{pt ? 'Sem letras pequenas naquilo que importa.' : 'No guesswork about the essentials.'}</h2>
-          <div className="mt-8 divide-y divide-white/10 border-y border-white/10">
+          <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-[-0.05em] text-white sm:text-4xl">{pt ? 'Sem letras pequenas naquilo que importa.' : 'No guesswork about the essentials.'}</h2>
+          <div className="silentra-section-block mt-8 overflow-hidden bg-white/[0.015] px-5 sm:px-8">
             {[
               [pt ? 'A Silentra cobra comissão por marcação?' : 'Does Silentra charge a booking commission?', pt ? 'Não. A Silentra não cobra comissão por cada marcação.' : 'No. Silentra does not charge a commission on each booking.'],
               [pt ? 'O cliente precisa de criar conta para marcar?' : 'Do customers need an account to book?', pt ? 'Não. Pode escolher o serviço e o horário na página pública da barbearia e reservar sem criar conta.' : 'No. Customers can choose a service and time on your public page and book without creating an account.'],
@@ -594,7 +594,7 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
               [pt ? 'O que está incluído no Pro?' : 'What is included in Pro?', pt ? 'O Pro inclui ferramentas de gestão de clientes, estatísticas, fidelização com pontos e recompensas e automações, incluindo aniversários. O preço apresentado é 9,90 €/mês para até 5 barbeiros.' : 'Pro includes customer management, analytics, points and rewards loyalty, and automations including birthdays. The listed price is €9.90/month for up to 5 barbers.'],
               [pt ? 'Posso começar sem pagar?' : 'Can I start for free?', pt ? 'Sim. O plano Free inclui marcações ilimitadas e não exige cartão para começar.' : 'Yes. The Free plan includes unlimited bookings and does not require a card to get started.'],
             ].map(([question, answer]) => (
-              <details key={question} className="group py-5">
+              <details key={question} className="group border-b border-white/[0.08] py-5 last:border-b-0">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-zinc-100 marker:hidden">{question}<ChevronRight className="size-4 shrink-0 text-zinc-500 transition-transform group-open:rotate-90" /></summary>
                 <p className="mt-3 max-w-3xl pr-8 text-sm leading-6 text-zinc-400">{answer}</p>
               </details>
@@ -602,8 +602,8 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
           </div>
         </div>
       </section>
-      <section>
-        <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-16 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:py-20">
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+        <div className="silentra-gradient-panel flex flex-col gap-8 overflow-hidden rounded-[1.5rem] p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between lg:p-10">
           <div className="max-w-2xl">
             <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80">
               Silentra
@@ -615,17 +615,17 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
               {copy.finalText}
             </p>
           </div>
-          <div className="grid gap-2 sm:flex sm:flex-wrap">
+          <div className="grid gap-2 sm:flex sm:flex-wrap lg:max-w-[30rem] lg:justify-end">
             <Link
               href="/registo"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-zinc-950"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-zinc-950 transition-colors duration-100 ease-out hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transition-none"
             >
               {copy.finalBarber}
               <ArrowRight className="size-4" />
             </Link>
             <Link
               href="#planos"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 text-sm font-semibold text-white"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 text-sm font-semibold text-white transition-colors duration-100 ease-out hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transition-none"
             >
               {copy.finalCustomer}
               <MapPin className="size-4" />
@@ -635,12 +635,12 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
               target="_blank"
               rel="noopener noreferrer"
               aria-label={copy.whatsappLabel}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-5 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-400/15"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-5 text-sm font-semibold text-emerald-200 transition-colors duration-100 ease-out hover:bg-emerald-400/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transition-none"
             >
               <MessageCircle className="size-4" />
               {copy.whatsappLabel}
             </a>
-            <p className="text-xs leading-5 text-zinc-500 sm:basis-full">{copy.whatsappText}</p>
+            <p className="text-xs leading-5 text-zinc-500 sm:basis-full lg:text-right">{copy.whatsappText}</p>
           </div>
         </div>
       </section>
