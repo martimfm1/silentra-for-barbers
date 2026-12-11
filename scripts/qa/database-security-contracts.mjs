@@ -17,6 +17,9 @@ const serviceRoleUsersPrivileges = await read(
 const appointmentUpdateHardening = await read(
   'supabase/migrations/20261101230103_harden_appointment_update_rls.sql',
 );
+const enterpriseModuleReadHardening = await read(
+  'supabase/migrations/20261206235000_scope_enterprise_module_reads.sql',
+);
 const privateHelperHardening = await read(
   'supabase/migrations/20261101230225_move_tenant_permission_helper_private.sql',
 );
@@ -606,6 +609,90 @@ assert.doesNotMatch(
   /revoke (?:all|select|insert|update|delete)[\s\S]*on all tables/i,
   'The hardening must not remove normal application read/write privileges.',
 );
+
+
+const enterpriseReadPolicies = [
+  [
+    /create policy pos_transactions_staff_read[\s\S]*private\.has_barbershop_permission[\s\S]*array\['pos'\]::text\[\]/i,
+    'POS transaction reads must require the POS permission.',
+  ],
+  [
+    /create policy pos_transaction_items_staff_read[\s\S]*private\.has_barbershop_permission[\s\S]*array\['pos'\]::text\[\]/i,
+    'POS item reads must inherit POS permission from their parent transaction.',
+  ],
+  [
+    /create policy inventory_products_staff_read[\s\S]*private\.has_barbershop_permission[\s\S]*array\['pos', 'inventory'\]::text\[\]/i,
+    'The browser POS catalogue must be readable only with POS or inventory permission.',
+  ],
+  [
+    /create policy inventory_movements_staff_read[\s\S]*private\.has_barbershop_permission[\s\S]*array\['inventory'\]::text\[\]/i,
+    'Inventory movement reads must require inventory permission.',
+  ],
+  [
+    /create policy commissions_staff_read[\s\S]*private\.has_barbershop_permission[\s\S]*array\['commissions'\]::text\[\]/i,
+    'Commission reads must require commissions permission.',
+  ],
+  [
+    /create policy marketplace_orders_staff_read[\s\S]*private\.has_barbershop_permission[\s\S]*array\['pos'\]::text\[\]/i,
+    'Marketplace order reads must require POS permission.',
+  ],
+  [
+    /create policy marketplace_order_items_staff_read[\s\S]*private\.has_barbershop_permission[\s\S]*array\['pos'\]::text\[\]/i,
+    'Marketplace order item reads must inherit POS permission from their parent order.',
+  ],
+  [
+    /create policy locations_staff_read[\s\S]*private\.has_barbershop_permission[\s\S]*array\['team'\]::text\[\]/i,
+    'Location reads must require team permission.',
+  ],
+  [
+    /create policy location_members_staff_read[\s\S]*private\.has_barbershop_permission[\s\S]*array\['team'\]::text\[\]/i,
+    'Location membership reads must require team permission.',
+  ],
+];
+for (const [pattern, message] of enterpriseReadPolicies) {
+  assert.match(enterpriseModuleReadHardening, pattern, message);
+}
+assert.match(
+  enterpriseModuleReadHardening,
+  /revoke all privileges on table[\s\S]*from public, anon, authenticated/i,
+  'Enterprise table writes must be revoked from API client roles.',
+);
+assert.match(
+  enterpriseModuleReadHardening,
+  /grant select on table[\s\S]*to authenticated/i,
+  'Authenticated browser reads must remain available only through module-scoped SELECT policies.',
+);
+assert.match(
+  enterpriseModuleReadHardening,
+  /alter default privileges for role postgres in schema public[\s\S]*revoke all on tables from public, anon, authenticated/i,
+  'Postgres-created public tables must not inherit client access.',
+);
+assert.match(
+  enterpriseModuleReadHardening,
+  /alter default privileges for role postgres in schema public[\s\S]*revoke all on sequences from public, anon, authenticated/i,
+  'Postgres-created public sequences must not inherit client access.',
+);
+assert.match(
+  enterpriseModuleReadHardening,
+  /supabase_admin[\s\S]*separately authorized admin change/i,
+  'Supabase-admin-owned defaults must remain an explicit privileged follow-up, not a silently assumed migration capability.',
+);
+assert.match(
+  enterpriseModuleReadHardening,
+  /has_column_privilege[\s\S]*column-level write privileges/i,
+  'The migration must fail if column-level client writes remain.',
+);
+assert.match(
+  enterpriseModuleReadHardening,
+  /has_table_privilege\([\s\S]*'service_role'[\s\S]*'INSERT'[\s\S]*'UPDATE'[\s\S]*'DELETE'/i,
+  'Trusted service-role writers must remain available.',
+);
+assert.doesNotMatch(
+  enterpriseModuleReadHardening,
+  /get_my_barbershop_id\(\)/i,
+  'Enterprise financial and location read policies must not rely on tenant membership alone.',
+);
+
 
 console.log(
   '[DATABASE_SECURITY_QA] tenant RLS, privileged RPCs, internal table grants and loyalty redemption contracts passed',
