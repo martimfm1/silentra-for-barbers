@@ -31,7 +31,7 @@
     return;
   }
 
-  var src = new URL('/barbershops/' + encodeURIComponent(slug), base);
+  var src = new URL('/booking-embed/' + encodeURIComponent(slug), base);
   src.searchParams.set('booking', '1');
   src.searchParams.set('embed', '1');
   if (location) src.searchParams.set('location', location);
