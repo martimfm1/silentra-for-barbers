@@ -52,7 +52,7 @@ assert.match(lifecycleMigration, /check \(days_before in \(7, 3, 1, 0\)\)/i);
 assert.match(lifecycleMigration, /values \(3::smallint\), \(1::smallint\)/i);
 assert.match(lifecycleMigration, /'seven_day_reminder_retired'/);
 assert.match(lifecycleMigration, /silentra-subscription-expiry-notifications/);
-assert.match(lifecycleMigration, /'\\*\\/5 \\* \\* \\*'/);
+assert.ok(lifecycleMigration.includes("'*/5 * * * *'"));
 assert.match(lifecycleMigration, /silentra_subscription_expiry_cron_secret/);
 assert.match(lifecycleMigration, /silentra_subscription_expiry_url/);
 assert.match(lifecycleMigration, /extensions\.hmac/);
