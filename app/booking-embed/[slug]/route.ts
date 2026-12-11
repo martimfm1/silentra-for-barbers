@@ -139,9 +139,9 @@ export async function GET(
     }
 
     const html = await upstream.text();
-    const rewrittenHtml = html.replace(/<script\\b([^>]*)>/gi, (_tag, attributes: string) => {
+    const rewrittenHtml = html.replace(/<script\b([^>]*)>/gi, (_tag, attributes: string) => {
       const safeAttributes = attributes.replace(
-        /\\snonce=(?:"[^"]*"|'[^']*'|[^\\s>]+)/i,
+        /\snonce=(?:"[^"]*"|'[^']*'|[^\s>]+)/i,
         '',
       );
       return '<script' + safeAttributes + ' nonce="' + nonce + '">';
