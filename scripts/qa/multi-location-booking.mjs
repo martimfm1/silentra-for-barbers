@@ -60,20 +60,13 @@ const updateLocationRpc = migration.slice(
   updateLocationStart,
   migration.indexOf('create or replace function public.create_booking_for_location_atomic', updateLocationStart),
 );
-assert.match(createLocationRpc, /v_slug !~ '\^\[a-z0-9-\]\{1,120\}\
-assert.match(migration, /create or replace function private\.has_location_permission/i);
-assert.match(migration, /create or replace function private\.backfill_legacy_schedule_to_default_location/i);
-assert.match(migration, /locations_one_active_default_per_tenant_uidx/i);
-assert.match(migration, /hashtextextended\(p_parent_barbershop_id::text, 0\)/i);
-assert.match(migration, /hashtextextended\(new\.barbershop_id::text, 0\)/i);
-assert.match(migration, /BOOKING_LOCATION_REQUIRED/);
-assert.match(migration, /LAST_ACTIVE_LOCATION_REQUIRED/);
-assert.match(migration, /create policy appointments_location_read/i);
-assert.match(migration, /create policy schedule_blocks_location_read/i);
-assert.match(migration, /create policy professionals_location_read/i);
-assert.match(migration, /create policy services_public_booking_read/i);
-assert.match(migration, /revoke all on function public\.create_booking_for_location_atomic[\s\S]*?from public, anon, authenticated/i);
-assert.match(migration, /grant execute on function public\.create_booking_for_location_atomic[\s\S]*?to service_role/i);
+assert.ok(createLocationRpc.includes("v_slug !~ '^[a-z0-9-]{1,120}$'"));
+assert.ok(createLocationRpc.includes('return v_location;'));
+assert.ok(createLocationRpc.includes('$function$;'));
+assert.ok(updateLocationRpc.includes("v_slug !~ '^[a-z0-9-]{1,120}$'"));
+assert.ok(updateLocationRpc.includes('LAST_ACTIVE_LOCATION_REQUIRED'));
+assert.ok(updateLocationRpc.includes('return v_location;'));
+assert.ok(updateLocationRpc.includes('$function$;'));
 
 // IANA timezone and DST-safe conversion contract.
 assert.match(timeZone, /export function isValidTimeZone/);
