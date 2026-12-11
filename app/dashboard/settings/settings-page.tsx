@@ -1209,6 +1209,16 @@ export default function SettingsPageOrganized() {
             saving={saving || planLoading}
           />
         </div>
+        <Link
+          href="/dashboard/settings/booking-embed"
+          className="mt-3 flex min-h-12 items-center justify-between gap-3 rounded-xl border border-emerald-400/15 bg-emerald-400/[.035] px-4 py-3 text-sm font-medium text-emerald-100 transition-colors hover:bg-emerald-400/[.07]"
+        >
+          <span className="flex min-w-0 items-center gap-3">
+            <Globe2 className="size-4 shrink-0 text-emerald-300" aria-hidden="true" />
+            <span>{locale === 'en' ? 'Configure external booking embed' : 'Configurar booking integrado noutro website'}</span>
+          </span>
+          <span aria-hidden="true" className="text-emerald-300">→</span>
+        </Link>
       </section>
     ) : null}
   </div>
