@@ -77,7 +77,7 @@ export function HeroSection({ services, slots }: HeroSectionProps) {
       >
         <motion.div
           variants={reveal}
-          transition={{ duration: 0.6, ease: 'easeOut' }}
+          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className="max-w-4xl"
         >
           <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] uppercase tracking-[0.34em] text-zinc-300 backdrop-blur-xl">
@@ -99,7 +99,7 @@ export function HeroSection({ services, slots }: HeroSectionProps) {
 
         <motion.div
           variants={reveal}
-          transition={{ duration: 0.6, ease: 'easeOut', delay: 0.08 }}
+          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1], delay: 0.08 }}
           className="mt-10 rounded-3xl border border-white/10 bg-zinc-900/55 p-4 shadow-[0_30px_120px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:p-6"
         >
           <div className="grid gap-4 lg:grid-cols-[1.08fr_0.92fr]">

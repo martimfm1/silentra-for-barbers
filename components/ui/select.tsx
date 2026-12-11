@@ -55,7 +55,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "group/select flex w-full min-w-0 max-w-full items-center justify-between gap-2 border border-white/10 bg-white/[0.035] font-medium text-foreground shadow-sm transition-[color,background-color,border-color,box-shadow] duration-200 outline-none hover:border-white/15 hover:bg-white/[0.055] focus-visible:border-emerald-300/60 focus-visible:ring-4 focus-visible:ring-emerald-300/10 data-[state=open]:border-emerald-300/50 data-[state=open]:bg-white/[0.06] data-[state=open]:shadow-[0_0_0_3px_rgba(52,211,153,0.08)] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:flex-1 *:data-[slot=select-value]:truncate *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group/select flex w-full min-w-0 max-w-full items-center justify-between gap-2 border border-white/10 bg-white/[0.035] font-medium text-foreground shadow-sm transition-[color,background-color,border-color,box-shadow] duration-100 ease-out outline-none hover:border-white/15 hover:bg-white/[0.055] focus-visible:border-emerald-300/60 focus-visible:ring-4 focus-visible:ring-emerald-300/10 data-[state=open]:border-emerald-300/50 data-[state=open]:bg-white/[0.06] data-[state=open]:shadow-[0_0_0_3px_rgba(52,211,153,0.08)] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:flex-1 *:data-[slot=select-value]:truncate *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         size === 'sm'
           ? 'h-10 min-h-10 rounded-lg px-3 text-sm'
           : 'h-11 min-h-11 rounded-xl px-3.5 text-sm',
@@ -65,7 +65,7 @@ function SelectTrigger({
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <IconChevronDown className="pointer-events-none ml-auto size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]/select:rotate-180" />
+        <IconChevronDown className="pointer-events-none ml-auto size-4 shrink-0 text-muted-foreground transition-transform duration-100 ease-out group-data-[state=open]/select:rotate-180" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );

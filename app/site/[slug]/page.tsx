@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 import Link from 'next/link';
 import { cache, type CSSProperties } from 'react';
 import SilentraDemoBarbershop from '@/app/silentra/silentra-demo-barbershop';
@@ -559,14 +558,13 @@ const LANDING_COPY = {
   },
 } as const;
 
-async function EnterpriseLandingStructuredData({
+function EnterpriseLandingStructuredData({
   data,
   canonicalUrl,
 }: {
   data: LandingPageData;
   canonicalUrl: string;
 }) {
-  const nonce = (await headers()).get('x-nonce') ?? undefined;
   const profile = data.profile;
   const config = profile.theme_config;
   const dayNames: Record<WeekdayKey, string> = {
@@ -662,7 +660,6 @@ async function EnterpriseLandingStructuredData({
   return (
     <script
       type="application/ld+json"
-      nonce={nonce}
       dangerouslySetInnerHTML={{
         __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
       }}
@@ -1023,7 +1020,7 @@ export default async function EnterpriseBarbershopLandingPage({
               {data.services.map((service) => (
                 <article
                   key={service.id}
-                  className="flex min-h-[210px] flex-col rounded-2xl border p-5 transition-transform duration-200 hover:-translate-y-0.5"
+                  className="flex min-h-[210px] flex-col rounded-2xl border p-5 transition-transform duration-100 ease-out hover:-translate-y-0.5"
                   style={cardStyle}
                 >
                   <div className="flex items-start justify-between gap-4">

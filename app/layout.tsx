@@ -7,6 +7,8 @@ import './silentra-responsive.css';
 import './silentra-design-system.css';
 import { cn } from '@/lib/utils';
 import { ClientShell } from '@/components/client-shell';
+import { MotionConfig as FramerMotionConfig } from 'framer-motion';
+import { MotionConfig as MotionReactConfig } from 'motion/react';
 import { PlatformMaintenanceBanner } from '@/components/platform-maintenance-banner';
 import { ProductionLogGuard } from '@/app/production-log-guard';
 import { PwaRegistration } from '@/components/pwa-registration';
@@ -159,7 +161,17 @@ export default async function RootLayout({
           <PwaRegistration />
           <GrowthAttributionCapture enabled={allowMarketing} />
           <PlatformMaintenanceBanner />
-          <ClientShell>{children}</ClientShell>
+          <FramerMotionConfig
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            reducedMotion="user"
+          >
+            <MotionReactConfig
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              reducedMotion="user"
+            >
+              <ClientShell>{children}</ClientShell>
+            </MotionReactConfig>
+          </FramerMotionConfig>
         </LanguageProvider>
       </body>
     </html>

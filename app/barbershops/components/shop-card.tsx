@@ -148,7 +148,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             quality={60}
             loading="lazy"
             onError={() => setBannerError(true)}
-            className="object-cover opacity-65 transition duration-700 group-hover:scale-[1.04] group-hover:opacity-80"
+            className="object-cover opacity-65 transition duration-300 ease-out group-hover:scale-[1.04] group-hover:opacity-80"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent" />
         </div>
