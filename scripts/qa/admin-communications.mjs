@@ -12,7 +12,6 @@ const provider = read('app/dashboard/_components/DashboardNotificationsProvider.
 const notificationPage = read('app/dashboard/notificacoes/page.tsx');
 const renewalApi = read('app/api/billing/renew/route.ts');
 const manualPayments = read('services/billing/manual-payment.service.ts');
-const expiryCron = read('app/api/cron/subscription-expiry-reminders/route.ts');
 const expiryDispatcher = read('services/billing/subscription-expiry-notification.service.ts');
 
 assert.match(adminConsole, /id: 'communications'/);
@@ -54,7 +53,7 @@ assert.match(emailTestService, /paymentLink: 'https:\/\/example\.com\/pagamento-
 
 assert.match(renewalApi, /type: 'billing\.alert'/);
 assert.match(manualPayments, /type: 'billing\.alert'/);
-assert.match(expiryCron, /reminderOutboxId: event\.id/);
-assert.match(expiryCron, /type: 'billing\.alert'/);
+assert.match(expiryDispatcher, /reminderOutboxId: event\.id/);
+assert.match(expiryDispatcher, /type: 'billing\.alert'/);
 
 console.log('[ADMIN_COMMUNICATIONS_QA] targeted announcements, tenant notification inbox, billing alerts and safe email template test dispatch verified');
