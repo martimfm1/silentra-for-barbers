@@ -146,7 +146,12 @@ async function verifyDocumentCsp(path, label, options = {}) {
   assert.equal(response.status, 200, label + ' must return HTTP 200.');
 
   const policy = response.headers.get('content-security-policy') ?? '';
-  assert.ok(policy.includes("'strict-dynamic'"), label + ' must use strict-dynamic. Received CSP: ' + (policy || '<missing>') + '; Vary: ' + (response.headers.get('vary') ?? '<missing>'));
+  assert.ok(policy.includes("'strict-dynamic'"), label + ' must use strict-dynamic.');
+  assert.ok(/frame-ancestors\\s/.test(policy), label + ' must include tenant-specific frame-ancestors.');
+  assert.ok(
+    (response.headers.get('vary') ?? '').toLowerCase().split(',').map((value) => value.trim()).includes('referer'),
+    label + ' must vary on Referer after rendering.',
+  );
   const nonce = policy.match(/'nonce-([^']+)'/)?.[1];
   assert.ok(nonce, label + ' must receive a per-request CSP nonce.');
 
