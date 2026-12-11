@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { cache, type CSSProperties } from 'react';
 import SilentraDemoBarbershop from '@/app/silentra/silentra-demo-barbershop';
 import { notFound, permanentRedirect } from 'next/navigation';
+import { headers } from 'next/headers';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { normalizeBarbershopAmenities, type BarbershopAmenities } from '@/lib/barbershops/amenities';
 import { normalizeWeeklySchedule, WEEKDAY_KEYS, type WeeklySchedule, type WeekdayKey } from '@/lib/scheduling/weekly-schedule';
@@ -580,13 +581,15 @@ const LANDING_COPY = {
   },
 } as const;
 
-function EnterpriseLandingStructuredData({
+async function EnterpriseLandingStructuredData({
   data,
   canonicalUrl,
 }: {
   data: LandingPageData;
   canonicalUrl: string;
 }) {
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get('x-nonce') ?? undefined;
   const profile = data.profile;
   const config = profile.theme_config;
   const dayNames: Record<WeekdayKey, string> = {
@@ -681,6 +684,7 @@ function EnterpriseLandingStructuredData({
 
   return (
     <script
+      nonce={nonce}
       type="application/ld+json"
       dangerouslySetInnerHTML={{
         __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
