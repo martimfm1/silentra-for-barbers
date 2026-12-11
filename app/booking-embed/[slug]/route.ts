@@ -113,23 +113,41 @@ export async function GET(
       headers.delete(headerName);
     }
 
-    const upstreamCsp = headers.get('Content-Security-Policy') ?? '';
-    console.info('[PUBLIC_BOOKING_EMBED_ROUTE]', {
-      event: 'upstream_response_security_headers',
-      status: upstream.status,
-      hasCsp: upstreamCsp.length > 0,
-      hasNoncePolicy: upstreamCsp.includes("'strict-dynamic'") && /'nonce-[^']+'/.test(upstreamCsp),
-      hasFrameAncestors: /frame-ancestors/i.test(upstreamCsp),
-      upstreamVariesByReferer: /\\breferer\\b/i.test(headers.get('Vary') ?? ''),
-    });
+    // The outer Proxy injects the nonce and the tenant-authorized CSP into
+    // this Route Handler's request. The inner App Page renders its own nonce,
+    // but Next.js can replace its response CSP on nested App Router fetches.
+    // Rebind every script tag to the outer nonce so the final document and
+    // final CSP remain a single, matching security policy.
+    const nonce = request.headers.get('x-nonce');
+    const contentSecurityPolicy = request.headers.get('Content-Security-Policy');
+    if (
+      !nonce ||
+      !contentSecurityPolicy?.includes("'strict-dynamic'") ||
+      !contentSecurityPolicy.includes("'nonce-" + nonce + "'") ||
+      !/frame-ancestors\\s+/i.test(contentSecurityPolicy)
+    ) {
+      return failureResponse(502, 'Booking embed security policy unavailable');
+    }
 
+    headers.delete('Content-Security-Policy');
+    headers.set('Content-Security-Policy', contentSecurityPolicy);
     headers.set('Vary', appendVary(headers.get('Vary'), 'Referer'));
     headers.set('Cache-Control', 'private, no-store');
+    headers.set('X-Content-Type-Options', 'nosniff');
     if (!headers.has('Content-Type')) {
       headers.set('Content-Type', 'text/html; charset=utf-8');
     }
 
-    return new Response(upstream.body, {
+    const html = await upstream.text();
+    const rewrittenHtml = html.replace(/<script\\b([^>]*)>/gi, (_tag, attributes: string) => {
+      const safeAttributes = attributes.replace(
+        /\\snonce=(?:"[^"]*"|'[^']*'|[^\\s>]+)/i,
+        '',
+      );
+      return '<script' + safeAttributes + ' nonce="' + nonce + '">';
+    });
+
+    return new Response(rewrittenHtml, {
       status: upstream.status,
       statusText: upstream.statusText,
       headers,
