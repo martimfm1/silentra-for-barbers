@@ -1,5 +1,18 @@
 begin;
 
+-- Location lifecycle RPCs are SECURITY DEFINER and must never be callable
+-- directly by browser roles. Application routes authorize Enterprise access
+-- and quotas before invoking them with the server-side service_role client.
+revoke all on function public.create_location_atomic(uuid, jsonb)
+  from public, anon, authenticated;
+grant execute on function public.create_location_atomic(uuid, jsonb)
+  to service_role;
+
+revoke all on function public.update_location_atomic(uuid, uuid, jsonb)
+  from public, anon, authenticated;
+grant execute on function public.update_location_atomic(uuid, uuid, jsonb)
+  to service_role;
+
 -- Agenda-authorized staff must be able to resolve the service and professional
 -- references used by the appointment RLS checks. Location-scoped staff remain
 -- restricted to assignments at locations for which they hold permission.
