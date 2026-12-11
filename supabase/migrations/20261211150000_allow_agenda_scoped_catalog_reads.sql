@@ -65,7 +65,8 @@ stable
 security definer
 set search_path = ''
 as $function$
-  select p_professional_id is null
+  select (
+    p_professional_id is null
     or (
       exists (
         select 1
@@ -86,14 +87,15 @@ as $function$
         )
       )
     )
-    and (
-      (p_location_id is null and private.has_barbershop_permission(
-        p_barbershop_id, array['agenda','appointments']::text[]
-      ))
-      or (p_location_id is not null and private.has_location_permission(
-        p_location_id, array['agenda','appointments']::text[]
-      ))
-    );
+  )
+  and (
+    (p_location_id is null and private.has_barbershop_permission(
+      p_barbershop_id, array['agenda','appointments']::text[]
+    ))
+    or (p_location_id is not null and private.has_location_permission(
+      p_location_id, array['agenda','appointments']::text[]
+    ))
+  );
 $function$;
 
 revoke all on function private.appointment_service_scope_valid(uuid, uuid, uuid)
