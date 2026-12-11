@@ -34,6 +34,14 @@ as $function$
       and service.barbershop_id = p_barbershop_id
   )
   and (
+    (p_location_id is null and private.has_barbershop_permission(
+      p_barbershop_id, array['agenda','appointments']::text[]
+    ))
+    or (p_location_id is not null and private.has_location_permission(
+      p_location_id, array['agenda','appointments']::text[]
+    ))
+  )
+  and (
     p_location_id is null
     or exists (
       select 1
@@ -77,6 +85,14 @@ as $function$
             and assignment.active = true
         )
       )
+    )
+    and (
+      (p_location_id is null and private.has_barbershop_permission(
+        p_barbershop_id, array['agenda','appointments']::text[]
+      ))
+      or (p_location_id is not null and private.has_location_permission(
+        p_location_id, array['agenda','appointments']::text[]
+      ))
     );
 $function$;
 
