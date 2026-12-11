@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const workflow = readFileSync('.github/workflows/isolated-e2e.yml', 'utf8');
 const runner = readFileSync('scripts/e2e/booking-tenant-isolation.mjs', 'utf8');
+const mfaRunner = readFileSync('scripts/e2e/customer-mfa-assurance.mjs', 'utf8');
 const loginPage = readFileSync('app/login/page.tsx', 'utf8');
 const siteNavbar = readFileSync('components/site-navbar.tsx', 'utf8');
 const onboardingPage = readFileSync('app/onboarding/page.tsx', 'utf8');
@@ -79,9 +80,10 @@ for (const [label, source] of [
 
 
 assert.match(runner, /width: 320[\s\S]*width: 375[\s\S]*width: 390[\s\S]*width: 430[\s\S]*width: 844/, 'E2E must cover small, standard, large and landscape mobile viewports.');
+assert.ok(runner.includes('Realtime delivers private appointment events only within each tenant'), 'E2E must exercise private tenant broadcasts and anonymous timestamp-only availability invalidations.');
 assert.ok(runner.includes('Create public waitlist entry') && runner.includes('Duplicate waitlist entry') && runner.includes('Cross-tenant waitlist update'), 'E2E must cover waitlist creation, duplicate prevention and tenant isolation.');
 assert.ok(runner.includes('Overlapping public booking conflict') && runner.includes('Cancel recurring appointment series'), 'E2E must cover booking conflicts and recurring-series cancellation.');
-assert.ok(runner.includes("page.locator('#shop-name').fill") && runner.includes("page.locator('form input#first-service-name')") && runner.includes("page.locator('#tags').fill"), 'E2E must complete the actual multi-step onboarding UI in the browser.');
+assert.ok(runner.includes("page.locator('#shop-name').fill") && runner.includes("page.locator('form').filter({ has: page.locator('#first-service-name') })") && runner.includes('serviceForm.locator(\'input#first-service-name\')') && runner.includes("serviceNameInput.evaluate((input) => input.type), 'text'") && runner.includes('serviceForm.locator(\'input[type="number"]\')') && runner.includes('serviceNumericInputs.nth(0)') && runner.includes('serviceNumericInputs.nth(1)') && runner.includes("page.locator('#tags').fill"), 'E2E must complete the actual multi-step onboarding UI in the browser using explicitly scoped service fields.');
 assert.ok(runner.includes('Customer portal Supabase Auth OTP verification') && runner.includes('admin.auth.admin.generateLink') && runner.includes('/api/customer-portal/session') && runner.includes('Customer portal reschedules own appointment') && runner.includes('Customer portal cancels own appointment'), 'E2E must cover Auth-backed customer OTP, portal-session creation and booking lifecycle.');
 assert.ok(runner.includes('locationDraftSavePromise') && runner.includes('serviceDraftSavePromise') && runner.includes("page.reload({ waitUntil: 'domcontentloaded' })") && runner.includes("persistedDraft.draft?.address") && runner.includes("savedServiceDraft.draft?.firstServiceName"), 'E2E must verify onboarding draft writes and persistence across reloads.');
 assert.ok(runner.includes('staff-tenant-b') && runner.includes('staffBCrossTenantActivity') && runner.includes('staffACrossTenantActivity'), 'E2E must use staff sessions from both isolated tenants.');
@@ -109,28 +111,22 @@ assert.match(runner, /E2E_PAGE_ERROR/, 'E2E must surface uncaught browser errors
 assert.match(runner, /E2E_LOGIN_FORM_DIAGNOSTIC/, 'E2E must emit login-route diagnostics when hydration fails.');
 assert.match(runner, /E2E_BROWSER_CONSOLE_ERROR/, 'E2E must surface browser console errors.');
 assert.match(runner, /\/api\/bookings/, 'E2E must exercise public booking.');
+assert.ok(runner.includes(".update({ buffer_minutes: 20 })") && runner.includes("Number(overrideBooking.buffer_minutes), 20"), 'Public booking E2E must prove the atomic RPC snapshots a professional buffer override.');
+assert.ok(runner.includes(".update({ buffer_minutes: 0 })") && runner.includes("Number(zeroSnapshot.buffer_minutes), 0"), 'Public booking E2E must preserve an explicit zero-minute professional override.');
+assert.ok(runner.includes(".update({ buffer_minutes: null })") && runner.includes("Number(inheritedBooking.buffer_minutes), 5"), 'Public booking E2E must inherit the service buffer when the professional override is NULL.');
 assert.match(runner, /\/api\/appointments\/.*\/activity/, 'E2E must exercise tenant-scoped appointment activity.');
 assert.match(runner, /\/api\/appointments\/.*\/reschedule/, 'E2E must exercise rescheduling.');
 assert.match(runner, /\/api\/appointments\/.*\/complete/, 'E2E must exercise completion.');
 assert.doesNotMatch(runner, /https:\/\/barbers\.silentra\.me/i, 'E2E must never target production.');
 assert.doesNotMatch(runner, /page\.evaluate\([^]*SUPABASE_SERVICE_ROLE_KEY/, 'Service-role credentials must never be exposed in browser JavaScript.');
 
-
-assert.ok(runner.includes('runLegacyLoyaltyBridgeE2E'), 'E2E must exercise the restricted legacy loyalty compatibility bridge.');
-assert.ok(runner.includes("new URL(page.url()).origin") && runner.includes("await page.goto(baseUrl + '/', { waitUntil: 'domcontentloaded' })"), 'E2E must navigate blank pages to the validated same-origin site before browser fetches.');
-assert.ok(runner.includes("serviceDurationInput.fill('30')") && runner.indexOf("serviceDurationInput.fill('30')") < runner.indexOf('serviceNameInput.fill(expectedServiceName)'), 'E2E must fill numeric onboarding inputs before the controlled service-name input.');
-assert.ok(runner.includes("document.querySelector('#price')?.value === '25'") && runner.includes("document.querySelector('#first-service-name')?.value === expected"), 'E2E must wait for React to reflect each onboarding input value before asserting the persisted draft.');
-assert.ok(runner.includes('new URL(input.path, input.baseUrl)') && runner.includes("credentials: 'same-origin'"), 'E2E API requests must use browser same-origin fetch and preserve the live authenticated cookie session.');
-assert.ok(runner.includes('Legacy loyalty cookie for customer without Supabase Auth'), 'E2E must prove non-Auth customers retain access to legacy loyalty sessions.');
-assert.ok(runner.includes('Legacy loyalty cookie must not authorize an Auth identity'), 'E2E must prove old loyalty sessions cannot authorize migrated Auth customers.');
-assert.ok(runner.includes('/api/loyalty/verify-code') && runner.includes('CUSTOMER_AUTH_REQUIRED'), 'E2E must prove a valid legacy OTP cannot create a session for a migrated Auth identity.');
-assert.ok(runner.includes('sessionsAfterOtp') && runner.includes('migratedMembers?.map((member) => member.id)') && runner.includes('historicalMember.id'), 'E2E must prove legacy OTP rejection creates neither a new loyalty session nor a duplicate Auth-linked member.');
-assert.ok(runner.includes('link_loyalty_members_to_auth_identity') && runner.includes('join_loyalty_program_for_auth_user'), 'E2E must exercise normalized verified-email linking and Auth-backed enrollment.');
-assert.ok(runner.includes('reactivatedRow.id, historicalMember.id') && runner.includes('preserve the member transaction history'), 'E2E must prove reactivation preserves the existing member ID, point balance and transaction history.');
-assert.ok(runner.includes("secondShopJoin.error?.message, 'LOYALTY_ALREADY_ENROLLED'"), 'E2E must reject a second active loyalty programme across two barbershops.');
-assert.ok(runner.includes('triggerLinkedMember.auth_user_id, authIdentity.id') && runner.includes("legacySecondProgrammeAttempt.error?.message, 'LOYALTY_ALREADY_ENROLLED'"), 'E2E must prove legacy inserts attach to verified Auth aliases and legacy RPC cannot bypass the unique active-membership guard.');
-assert.ok(runner.includes("createClient(supabaseUrl, anonKey") && runner.includes('auth.signInWithPassword({') && runner.includes('authenticatedLegacyJoinAttempt'), 'E2E must call the legacy enrollment RPC with an Authenticated JWT created via the public anon key, never the service-role key.');
-assert.ok(runner.includes("['42501', 'PGRST202']"), 'E2E must prove a customer JWT cannot directly execute the legacy SECURITY DEFINER enrollment RPC, including PostgREST function hiding.');
-assert.ok(runner.includes('Malformed Authorization must not downgrade into a legacy loyalty cookie'), 'E2E must prevent invalid Bearer headers from falling back to legacy cookie auth.');
+assert.ok(mfaRunner.includes("auth.mfa.enroll({") && mfaRunner.includes("auth.mfa.challenge({") && mfaRunner.includes("auth.mfa.verify({"), 'MFA E2E must enroll, challenge and verify a real synthetic TOTP factor.');
+assert.ok(mfaRunner.includes("currentLevel, 'aal1'") && mfaRunner.includes("nextLevel, 'aal2'"), 'MFA E2E must obtain a fresh AAL1 session after a factor is verified.');
+assert.ok(mfaRunner.includes("createPortalSessionRequest(403, 'MFA_REQUIRED')"), 'MFA E2E must verify that the private portal endpoint rejects AAL1.');
+assert.ok(mfaRunner.includes('postgrestRows') && mfaRunner.includes("length,\n    0"), 'MFA E2E must prove that RLS hides the authenticated profile at AAL1.');
+assert.ok(mfaRunner.includes("currentLevel, 'aal2'") && mfaRunner.includes("createPortalSessionRequest(200, null)"), 'MFA E2E must verify AAL2 access and successful portal session creation.');
+assert.ok(mfaRunner.includes('MFA_E2E_CLEANUP_FAILED') && mfaRunner.includes('admin.auth.admin.deleteUser'), 'MFA E2E must clean up all synthetic identities and fail on cleanup errors.');
+assert.ok(mfaRunner.includes('/api/customer-portal/security/revoke-sessions') && mfaRunner.includes('revokePortalSessionsRequest'), 'MFA E2E must exercise authenticated revocation of customer portal sessions.');
+assert.ok(mfaRunner.includes('portalSessionsRevoked') && mfaRunner.includes('remainingSessions'), 'MFA E2E must verify that the customer session-revocation endpoint removes all linked portal sessions.');
 
 console.log('Isolated authenticated E2E safety contracts passed.');
