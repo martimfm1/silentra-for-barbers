@@ -13,6 +13,7 @@ const notificationPage = read('app/dashboard/notificacoes/page.tsx');
 const renewalApi = read('app/api/billing/renew/route.ts');
 const manualPayments = read('services/billing/manual-payment.service.ts');
 const expiryCron = read('app/api/cron/subscription-expiry-reminders/route.ts');
+const expiryDispatcher = read('services/billing/subscription-expiry-notification.service.ts');
 
 assert.match(adminConsole, /id: 'communications'/);
 assert.match(adminConsole, /<CommunicationsConsole \/>/);
