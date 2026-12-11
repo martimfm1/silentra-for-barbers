@@ -119,6 +119,16 @@ begin
 end;
 $function$;
 
+revoke all on function private.seed_user_location_memberships()
+  from public, anon, authenticated;
+grant execute on function private.seed_user_location_memberships()
+  to service_role;
+
+revoke all on function private.seed_location_owner_memberships()
+  from public, anon, authenticated;
+grant execute on function private.seed_location_owner_memberships()
+  to service_role;
+
 notify pgrst, 'reload schema';
 
 commit;
