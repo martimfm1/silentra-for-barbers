@@ -192,7 +192,8 @@ const updateLocationRpc = migration.slice(
   updateLocationStart,
   migration.indexOf('create or replace function public.create_booking_for_location_atomic', updateLocationStart),
 );
-assert.ok(createLocationRpc.includes("v_slug !~ '^[a-z0-9-]{1,120}
+assert.ok(createLocationRpc.includes("v_slug !~ '^[a-z0-9-]{1,120}$'"));
+assert.ok(createLocationRpc.includes('return v_location;'));
 assert.ok(updateLocationRpc.includes("v_slug !~ '^[a-z0-9-]{1,120}$'"));
 assert.ok(updateLocationRpc.includes('LAST_ACTIVE_LOCATION_REQUIRED'));
 assert.ok(updateLocationRpc.includes('return v_location;'));
