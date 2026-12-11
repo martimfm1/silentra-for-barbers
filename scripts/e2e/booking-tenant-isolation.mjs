@@ -888,6 +888,7 @@ async function main() {
   let staffLink;
   let staffQr;
   let staffTenantB;
+  let staffTransfer;
   let pageA;
   let pageB;
   let pageStaffLink;
@@ -899,6 +900,7 @@ async function main() {
     staffLink = await createIdentity('barber', 'staff-link');
     staffQr = await createIdentity('barber', 'staff-qr');
     staffTenantB = await createIdentity('barber', 'staff-tenant-b');
+    staffTransfer = await createIdentity('barber', 'staff-transfer');
 
     pageA = await newPage(browser);
     pageB = await newPage(browser);
@@ -982,6 +984,58 @@ async function main() {
     const newYorkLocation = await createLocationFixture(
       shopA, 'e2e-' + runId + '-new-york', 'E2E New York ' + runId, 'America/New_York', false,
     );
+
+    // A tenant transfer must remove old location memberships and their local
+    // permission rows before the composite users(id, barbershop_id) FK is checked.
+    const { error: transferUserToAError } = await admin
+      .from('users')
+      .update({ barbershop_id: shopA.id })
+      .eq('id', staffTransfer.id);
+    assert.ifError(transferUserToAError);
+
+    const { error: transferMembershipError } = await admin
+      .from('location_members')
+      .insert({
+        location_id: lisbonLocation.id,
+        user_id: staffTransfer.id,
+        role: 'staff',
+        barbershop_id: shopA.id,
+        active: true,
+      });
+    assert.ifError(transferMembershipError);
+
+    const { error: transferPermissionsError } = await admin
+      .from('location_member_permissions')
+      .insert({
+        location_id: lisbonLocation.id,
+        user_id: staffTransfer.id,
+        barbershop_id: shopA.id,
+        permissions: { agenda: true },
+      });
+    assert.ifError(transferPermissionsError);
+
+    const { error: transferUserToBError } = await admin
+      .from('users')
+      .update({ barbershop_id: shopB.id })
+      .eq('id', staffTransfer.id);
+    assert.ifError(transferUserToBError);
+
+    const [{ data: oldTransferMembership, error: oldTransferMembershipError },
+      { data: oldTransferPermission, error: oldTransferPermissionError },
+      { data: newTransferMembership, error: newTransferMembershipError }] = await Promise.all([
+      admin.from('location_members').select('id').eq('user_id', staffTransfer.id).eq('barbershop_id', shopA.id).maybeSingle(),
+      admin.from('location_member_permissions').select('id').eq('user_id', staffTransfer.id).eq('barbershop_id', shopA.id).maybeSingle(),
+      admin.from('location_members').select('id,active,role').eq('user_id', staffTransfer.id).eq('barbershop_id', shopB.id).eq('location_id', singleLocationShopB.id).maybeSingle(),
+    ]);
+    assert.ifError(oldTransferMembershipError);
+    assert.ifError(oldTransferPermissionError);
+    assert.ifError(newTransferMembershipError);
+    assert.equal(oldTransferMembership, null, 'Tenant transfer must remove all memberships in the previous tenant.');
+    assert.equal(oldTransferPermission, null, 'Tenant transfer must remove all local permission grants in the previous tenant.');
+    assert.ok(newTransferMembership?.id, 'A transferred staff member must inherit the sole destination location.');
+    assert.equal(newTransferMembership.active, true);
+    assert.equal(newTransferMembership.role, 'staff');
+    report('Tenant transfer removed old location permissions before composite FK validation and seeded the destination single-location membership.');
 
     // SECURITY DEFINER location lifecycle functions are server-only. Even an
     // authenticated tenant owner must use the authorized application route.
