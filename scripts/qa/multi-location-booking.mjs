@@ -171,7 +171,24 @@ const updateLocationRpc = migration.slice(
   updateLocationStart,
   migration.indexOf('create or replace function public.create_booking_for_location_atomic', updateLocationStart),
 );
-assert.ok(createLocationRpc.includes("v_slug !~ '^[a-z0-9-]{1,120}$'"));
+assert.ok(createLocationRpc.includes("v_slug !~ '^[a-z0-9-]{1,120}
+assert.ok(createLocationRpc.includes('return v_location;'));
+assert.ok(createLocationRpc.includes('$function$;'));
+assert.ok(updateLocationRpc.includes("v_slug !~ '^[a-z0-9-]{1,120}$'"));
+assert.ok(updateLocationRpc.includes('LAST_ACTIVE_LOCATION_REQUIRED'));
+assert.ok(updateLocationRpc.includes('return v_location;'));
+assert.ok(updateLocationRpc.includes('$function$;'));
+
+assert.equal((migration.match(/create or replace function public\.create_location_atomic/g) ?? []).length, 1);
+assert.equal((migration.match(/create or replace function public\.update_location_atomic/g) ?? []).length, 1);
+assert.equal((migration.match(/create or replace function public\.create_booking_for_location_atomic/g) ?? []).length, 1);
+assert.ok(!migration.includes('commit;\n  then'));
+
+console.log('[MULTI_LOCATION_BOOKING_QA] SQL, RLS, timezone, API, UI and location lifecycle contracts passed.');
+"));
+assert.ok(createLocationRpc.includes('pg_advisory_xact_lock'));
+assert.ok(updateLocationRpc.includes('pg_advisory_xact_lock'));
+assert.ok(updateLocationRpc.includes('for update'));
 assert.ok(createLocationRpc.includes('return v_location;'));
 assert.ok(createLocationRpc.includes('$function$;'));
 assert.ok(updateLocationRpc.includes("v_slug !~ '^[a-z0-9-]{1,120}$'"));
