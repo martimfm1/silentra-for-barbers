@@ -81,7 +81,7 @@ assert.match(
 assert.match(helper, /timeZone = 'Europe\/Lisbon'/);
 assert.match(
   booking,
-  /isBeforeMinimumBookingNotice\(\s*bookingDate,\s*bookingTime,\s*minimumNoticeMinutes,?\s*\)/,
+  /isBeforeMinimumBookingNotice\(\s*bookingDate,\s*bookingTime,\s*minimumNoticeMinutes,\s*new Date\(\),\s*bookingTimeZone\s*\)/,
 );
 assert.match(availability, /isBeforeMinimumBookingNotice\(/);
 assert.match(legacySlots, /isBeforeMinimumBookingNotice\(/);
