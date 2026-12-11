@@ -1731,6 +1731,10 @@ begin
     v_is_default := true;
   end if;
 
+  if not v_active then
+    v_is_default := false;
+  end if;
+
   update public.locations
   set
     name = v_name,
