@@ -622,7 +622,9 @@ const requestValidationChecks = [
     file: 'app/api/enterprise/locations/route.ts',
     markers: [
       'readJsonObject(request',
-      "allowedKeys: ['name', 'slug', 'phone', 'address']",
+      'allowedKeys: [',
+      "'timezone',",
+      "'weekly_schedule',",
       ".eq('parent_barbershop_id', barbershopId)",
       "assertWithinLimit(plan, 'locations'",
     ],
