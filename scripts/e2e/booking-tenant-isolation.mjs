@@ -1543,14 +1543,19 @@ async function main() {
 
     await assertTenantCannotAccess(pageB, appointmentA, 'Tenant B owner');
     await assertTenantCannotAccess(pageA, appointmentB, 'Tenant A owner');
+
+    const staffActivityPageA = await newPage(browser);
+    const staffActivityPageB = await newPage(browser);
+    await login(staffActivityPageA, staffLink, '/dashboard');
+    await login(staffActivityPageB, staffTenantB, '/dashboard');
     const staffBCrossTenantActivity = await api(
-      pageStaffB,
+      staffActivityPageB,
       'GET',
       '/api/appointments/' + appointmentA + '/activity',
     );
     assert.ok([403, 404].includes(staffBCrossTenantActivity.status), 'Tenant B staff must not read Tenant A appointment activity.');
     const staffACrossTenantActivity = await api(
-      pageStaffLink,
+      staffActivityPageA,
       'GET',
       '/api/appointments/' + appointmentB + '/activity',
     );
@@ -1807,7 +1812,9 @@ async function main() {
     assert.ok(exportAuditRows?.every((row) => row.file_size_bytes > 0));
     report('GDPR-aware JSON/CSV export is owner-only, tenant-scoped, audited and formula-safe.');
 
-    const activityA = await api(pageStaffLink, 'GET', '/api/appointments/' + appointmentA + '/activity');
+    const staffOwnActivityPage = await newPage(browser);
+    await login(staffOwnActivityPage, staffLink, '/dashboard');
+    const activityA = await api(staffOwnActivityPage, 'GET', '/api/appointments/' + appointmentA + '/activity');
     const activityResult = assertStatus(activityA, 200, 'Staff reads own tenant activity');
     assert.ok(Array.isArray(activityResult.events));
     report('Pending booking → reschedule → confirmation → completion passed for owner and staff.');
