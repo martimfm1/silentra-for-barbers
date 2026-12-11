@@ -1794,8 +1794,10 @@ async function main() {
     assert.equal(crossTenantExport.barbershopId, shopB.id);
     assert.ok(!JSON.stringify(crossTenantExport).includes(finalAppointment.client_id));
 
+    const staffExportPage = await newPage(browser);
+    await login(staffExportPage, staffLink, '/dashboard');
     const staffExportDenied = await api(
-      pageStaffLink,
+      staffExportPage,
       'GET',
       '/api/barbershops/data-export?format=json',
     );
