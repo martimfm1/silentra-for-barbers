@@ -395,7 +395,14 @@ assert.ok(
 assert.ok(publicBookingAvailability.includes(".gte('date_hour', appointmentsStart)"));
 assert.ok(publicBookingAvailability.includes(".lt('date_hour', appointmentsEnd)"));
 const publicBookingCreation = readFileSync('app/api/bookings/route.ts', 'utf8');
-assert.ok(publicBookingCreation.includes('toLisbonDateTimeUtc(bookingDate, bookingTime)'));
+assert.ok(
+  publicBookingCreation.includes('toZonedDateTimeUtc(bookingDate, bookingTime, bookingTimeZone)'),
+  'Booking creation must convert local wall-clock time with the selected location timezone',
+);
+assert.ok(
+  publicBookingCreation.includes("const bookingTimeZone = bookingLocation?.timezone || 'Europe/Lisbon'"),
+  'Booking creation must preserve the Lisbon fallback for legacy tenants',
+);
 assert.ok(publicBookingCreation.includes('p_date_hour: bookingDateTime.toISOString()'));
 
 console.log('Weekly schedule QA passed: split shifts, breaks, duration, day off, shop-wide unassigned capacity and database-enforced schedule blocks.');
