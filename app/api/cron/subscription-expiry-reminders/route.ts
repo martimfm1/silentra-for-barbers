@@ -1,11 +1,11 @@
 import { withApiObservability } from '@/lib/observability/api';
-import { sendEmail } from '@/lib/notifications';
 import { createAdminClient } from '@/lib/supabase/admin';
-import {
-  customerSubscriptionExpiryReminderEmail,
-  getBillingEmailBaseUrl,
-} from '@/services/billing/email-templates';
 import { NextResponse } from 'next/server';
+import {
+  dispatchSubscriptionExpiryReminder,
+  type SubscriptionExpiryReminderEvent,
+  type SubscriptionExpirySubscription,
+} from '@/services/billing/subscription-expiry-notification.service';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -14,25 +14,7 @@ const BATCH_SIZE = 100;
 const MAX_ATTEMPTS = 8;
 const PROCESS_CONCURRENCY = 10;
 
-type ReminderEvent = {
-  id: string;
-  subscription_id: string;
-  period_end: string;
-  days_before: 1 | 3 | 7;
-  attempts: number;
-};
-
-type SubscriptionSnapshot = {
-  id: string;
-  user_id: string;
-  barbershop_id: string | null;
-  plan: string;
-  status: string;
-  payment_method: string;
-  current_period_end: string | null;
-  cancel_at_period_end: boolean;
-  plan_override: string | null;
-};
+type ReminderEvent = SubscriptionExpiryReminderEvent;
 
 type OwnerSnapshot = {
   id: string;
@@ -121,152 +103,27 @@ async function processEvent(
   },
 ) {
   const subscription = context.subscriptions.get(event.subscription_id);
-  if (
-    !subscription ||
-    !subscription.barbershop_id ||
-    !subscription.current_period_end ||
-    new Date(subscription.current_period_end).getTime() !==
-      new Date(event.period_end).getTime() ||
-    !['pro', 'enterprise'].includes(subscription.plan) ||
-    !['active', 'trialing'].includes(subscription.status) ||
-    subscription.plan_override !== null ||
-    !(
-      subscription.payment_method === 'MANUAL' ||
-      (subscription.payment_method === 'STRIPE' &&
-        subscription.cancel_at_period_end === true)
-    ) ||
-    context.activeAssignments.has(subscription.barbershop_id)
-  ) {
+  if (!subscription) {
     await updateOutbox(admin, event.id, {
       status: 'skipped',
       locked_at: null,
-      last_error: 'subscription_no_longer_ending',
+      last_error: 'subscription_not_found',
     });
     return 'skipped' as const;
   }
 
-  const owner = context.owners.get(subscription.user_id);
-  if (
-    !owner ||
-    owner.barbershop_id !== subscription.barbershop_id ||
-    String(owner.role ?? '').toLowerCase() !== 'owner'
-  ) {
-    await updateOutbox(admin, event.id, {
-      status: 'skipped',
-      locked_at: null,
-      last_error: 'billing_owner_not_found',
-    });
-    return 'skipped' as const;
-  }
-
-  const billingAccount = context.billingAccounts.get(
-    subscription.barbershop_id,
-  );
-  const billingEmail =
-    billingAccount?.billing_owner_user_id === owner.id
-      ? billingAccount.billing_email?.trim()
-      : null;
-  const recipient = billingEmail || owner.email?.trim();
-  if (!recipient) {
-    await updateOutbox(admin, event.id, {
-      status: 'skipped',
-      locked_at: null,
-      last_error: 'billing_email_missing',
-    });
-    return 'skipped' as const;
-  }
-
-  const locale =
-    context.shops.get(subscription.barbershop_id)?.default_language === 'en'
-      ? 'en'
-      : 'pt';
-  const template = customerSubscriptionExpiryReminderEmail({
-    customerName: owner.name_complete,
-    plan: subscription.plan as 'pro' | 'enterprise',
-    expiresAt: subscription.current_period_end,
-    daysRemaining: event.days_before,
-    locale,
-    dashboardUrl: new URL(
-      '/dashboard/billing',
-      getBillingEmailBaseUrl(),
-    ).toString(),
+  return dispatchSubscriptionExpiryReminder(admin, event, subscription, {
+    owner: context.owners.get(subscription.user_id) ?? null,
+    shop: subscription.barbershop_id
+      ? context.shops.get(subscription.barbershop_id) ?? null
+      : null,
+    billingAccount: subscription.barbershop_id
+      ? context.billingAccounts.get(subscription.barbershop_id) ?? null
+      : null,
+    hasActiveAssignment: subscription.barbershop_id
+      ? context.activeAssignments.has(subscription.barbershop_id)
+      : false,
   });
-  const subject =
-    locale === 'en'
-      ? event.days_before === 1
-        ? 'Your Silentra subscription ends tomorrow'
-        : `Your Silentra subscription ends in ${event.days_before} days`
-      : event.days_before === 1
-        ? 'A tua subscrição Silentra termina amanhã'
-        : `A tua subscrição Silentra termina daqui a ${event.days_before} dias`;
-
-  const { data: existingDashboardAlert, error: existingAlertError } = await admin
-    .from('dashboard_notifications')
-    .select('id')
-    .eq('recipient_user_id', owner.id)
-    .eq('type', 'billing.alert')
-    .contains('metadata', { reminderOutboxId: event.id })
-    .maybeSingle();
-  if (!existingAlertError && !existingDashboardAlert) {
-    const { error: dashboardAlertError } = await admin
-      .from('dashboard_notifications')
-      .insert({
-        barbershop_id: subscription.barbershop_id,
-        recipient_user_id: owner.id,
-        type: 'billing.alert',
-        metadata: {
-          title: locale === 'en'
-            ? event.days_before === 1 ? 'Subscription ends tomorrow' : `Subscription ends in ${event.days_before} days`
-            : event.days_before === 1 ? 'A subscrição termina amanhã' : `A subscrição termina daqui a ${event.days_before} dias`,
-          description: locale === 'en'
-            ? `Your ${subscription.plan} plan is scheduled to end on ${new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'Europe/Lisbon' }).format(new Date(event.period_end))}. Review your renewal options to avoid interruption.`
-            : `O teu plano ${subscription.plan} está previsto terminar a ${new Intl.DateTimeFormat('pt-PT', { dateStyle: 'medium', timeZone: 'Europe/Lisbon' }).format(new Date(event.period_end))}. Consulta as opções de renovação para evitares uma interrupção.`,
-          href: '/dashboard/billing',
-          category: 'expiry',
-          reminderOutboxId: event.id,
-          daysRemaining: event.days_before,
-        },
-      });
-    if (dashboardAlertError) {
-      console.error('[SUBSCRIPTION_EXPIRY_DASHBOARD_ALERT_FAILED]', {
-        eventId: event.id,
-        code: dashboardAlertError.code ?? null,
-      });
-    }
-  }
-
-  const result = await sendEmail(
-    { email: recipient, userId: owner.id },
-    {
-      subject,
-      body: template.text,
-      html: template.html,
-      senderName: 'Silentra Billing',
-      senderPurpose: 'billing',
-    },
-  );
-
-  if (result.success) {
-    await updateOutbox(admin, event.id, {
-      status: 'sent',
-      sent_at: new Date().toISOString(),
-      email_message_id: result.messageId ?? null,
-      locked_at: null,
-      last_error: null,
-    });
-    return 'sent' as const;
-  }
-
-  if (result.skipped) {
-    await updateOutbox(admin, event.id, {
-      status: 'skipped',
-      locked_at: null,
-      last_error: 'email_notifications_disabled',
-    });
-    return 'skipped' as const;
-  }
-
-  throw new Error('EMAIL_DELIVERY_FAILED');
 }
 
 async function retryEvent(
