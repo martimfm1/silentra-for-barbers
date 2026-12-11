@@ -74,11 +74,11 @@ function readStored(): StoredAttribution | null {
   }
 }
 
-export function GrowthAttributionCapture() {
+export function GrowthAttributionCapture({ enabled }: { enabled: boolean }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!currentConsentAllowsMarketing()) return;
+    if (!enabled || !currentConsentAllowsMarketing()) return;
     const touch = getTouch();
     if (!touch) return;
 
@@ -100,7 +100,7 @@ export function GrowthAttributionCapture() {
       keepalive: true,
       body: JSON.stringify(attribution),
     }).catch(() => undefined);
-  }, [pathname]);
+  }, [pathname, enabled]);
 
   return null;
 }
