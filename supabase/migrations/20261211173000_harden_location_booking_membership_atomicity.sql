@@ -148,4 +148,35 @@ grant execute on function private.seed_user_location_memberships()
 
 notify pgrst, 'reload schema';
 
+
+-- Keep every location write on the strict seven-day schedule contract. The
+-- schedule contains local wall-clock intervals; timezone conversion is used
+-- when resolving dates/weekdays, not by rewriting the stored interval values.
+create or replace function private.validate_location_weekly_schedule()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if new.weekly_schedule is not null
+    and not public.is_valid_weekly_schedule(new.weekly_schedule) then
+    raise exception using errcode = '22023',
+      message = 'INVALID_LOCATION_WEEKLY_SCHEDULE';
+  end if;
+  return new;
+end;
+$function$;
+
+revoke all on function private.validate_location_weekly_schedule()
+  from public, anon, authenticated;
+grant execute on function private.validate_location_weekly_schedule()
+  to service_role;
+
+drop trigger if exists locations_validate_weekly_schedule on public.locations;
+create trigger locations_validate_weekly_schedule
+before insert or update of weekly_schedule
+on public.locations
+for each row execute function private.validate_location_weekly_schedule();
+
 commit;
