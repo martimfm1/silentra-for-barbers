@@ -615,15 +615,15 @@ console.log(
 const rlsInertClientDmlHardening = await read(
   'supabase/migrations/20261207000500_revoke_rls_inert_client_dml.sql',
 );
-assert.match(rlsInertClientDmlHardening, /relrowsecurity[\\s\\S]*from pg_catalog\\.pg_class[\\s\\S]*RLS must remain enabled/i);
-assert.match(rlsInertClientDmlHardening, /pg_policy[\\s\\S]*polpermissive[\\s\\S]*polcmd in \\('[*]', 'a', 'w', 'd'\\)[\\s\\S]*review before revoking DML/i);
-assert.match(rlsInertClientDmlHardening, /revoke insert, update, delete on table[\\s\\S]*from public, anon, authenticated/i);
-assert.match(rlsInertClientDmlHardening, /information_schema\\.column_privileges[\\s\\S]*privilege_type in \\('INSERT', 'UPDATE'\\)[\\s\\S]*revoke %s \\(%I\\)/i);
-assert.match(rlsInertClientDmlHardening, /alter default privileges for role postgres in schema public[\\s\\S]*revoke insert, update, delete[\\s\\S]*on tables from public, anon, authenticated/i);
-assert.match(rlsInertClientDmlHardening, /array\\['anon', 'authenticated'\\][\\s\\S]*has_table_privilege\\([\\s\\S]*v_role[\\s\\S]*v_privilege/i);
-assert.match(rlsInertClientDmlHardening, /has_table_privilege\\([\\s\\S]*'service_role'[\\s\\S]*'INSERT'[\\s\\S]*'UPDATE'[\\s\\S]*'DELETE'/i);
-assert.match(rlsInertClientDmlHardening, /has_column_privilege[\\s\\S]*'INSERT'[\\s\\S]*'UPDATE'/i);
-assert.doesNotMatch(rlsInertClientDmlHardening, /revoke (?:all|select)[\\s\\S]*on table/i);
+assert.match(rlsInertClientDmlHardening, /relrowsecurity[\s\S]*from pg_catalog\.pg_class[\s\S]*RLS must remain enabled/i);
+assert.match(rlsInertClientDmlHardening, /pg_policy[\s\S]*polpermissive[\s\S]*polcmd in \('[*]', 'a', 'w', 'd'\)[\s\S]*review before revoking DML/i);
+assert.match(rlsInertClientDmlHardening, /revoke insert, update, delete on table[\s\S]*from public, anon, authenticated/i);
+assert.match(rlsInertClientDmlHardening, /information_schema\.column_privileges[\s\S]*privilege_type in \('INSERT', 'UPDATE'\)[\s\S]*revoke %s \(%I\)/i);
+assert.match(rlsInertClientDmlHardening, /alter default privileges for role postgres in schema public[\s\S]*revoke insert, update, delete[\s\S]*on tables from public, anon, authenticated/i);
+assert.match(rlsInertClientDmlHardening, /array\['anon', 'authenticated'\][\s\S]*has_table_privilege\([\s\S]*v_role[\s\S]*v_privilege/i);
+assert.match(rlsInertClientDmlHardening, /has_table_privilege\([\s\S]*'service_role'[\s\S]*'INSERT'[\s\S]*'UPDATE'[\s\S]*'DELETE'/i);
+assert.match(rlsInertClientDmlHardening, /has_column_privilege[\s\S]*'INSERT'[\s\S]*'UPDATE'/i);
+assert.doesNotMatch(rlsInertClientDmlHardening, /revoke (?:all|select)[\s\S]*on table/i);
 for (const table of ['advanced_report_configs','automation_rules','automation_runs','barbershop_billing_accounts','commissions','customer_segments','customer_tag_assignments','customer_tags','customers','inventory_movements','inventory_products','location_members','locations','marketing_campaign_recipients','marketing_delivery_events','marketplace_order_events','marketplace_order_items','marketplace_orders','pos_transaction_items','pos_transactions','staff_permissions','subscription_requests','subscriptions']) {
   assert.ok(rlsInertClientDmlHardening.includes(`'${table}'`), `Missing target table ${table}`);
 }
