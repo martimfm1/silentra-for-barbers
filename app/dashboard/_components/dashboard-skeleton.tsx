@@ -1,4 +1,5 @@
 import { Skeleton } from '@/components/ui/skeleton';
+import { SilentraLoading } from '@/components/ui/silentra-loading';
 
 export type DashboardSkeletonVariant =
   | 'overview' | 'table' | 'calendar' | 'analytics' | 'settings' | 'billing'
@@ -50,8 +51,53 @@ export function DashboardSkeleton({ variant = 'overview' }: { variant?: Dashboar
   return <div role="status" aria-busy="true" aria-label="A carregar conteúdo" className="min-h-[60vh] bg-background px-3 pb-10 pt-6 text-foreground sm:px-5 md:px-8 md:pt-8"><span className="sr-only">A carregar conteúdo</span><div className="mx-auto max-w-7xl space-y-6"><HeaderSkeleton />{variant !== 'tools' && variant !== 'detail' ? <MetricsSkeleton /> : null}<ContentSkeleton variant={variant} /></div></div>;
 }
 export function DashboardHomeSkeleton() {
-  return <div role="status" aria-busy="true" aria-label="A carregar a página inicial da dashboard" className="min-h-screen space-y-5 px-3 pb-8 pt-20 text-foreground sm:px-5 md:px-8 md:pt-24"><span className="sr-only">A carregar a página inicial da dashboard</span><div className="flex flex-col gap-4 rounded-3xl border border-white/10 bg-white/[0.025] p-5 sm:flex-row sm:items-end sm:justify-between sm:p-7"><div className="min-w-0 flex-1 space-y-3"><Block className="h-3 w-28" /><Block className="h-9 w-72 max-w-full" /><Block className="h-4 w-96 max-w-full" /></div><div className="flex gap-2"><Block className="h-10 w-28 rounded-xl" /><Block className="h-10 w-36 rounded-xl" /></div></div><MetricsSkeleton /><div className="grid gap-4 xl:grid-cols-[1.4fr_0.8fr]"><div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5"><Block className="h-5 w-44" /><Block className="mt-2 h-3 w-64 max-w-full" /><Block className="mt-6 h-64 w-full rounded-xl" /></div><div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5"><Block className="h-5 w-40" /><div className="mt-5 space-y-3">{Array.from({ length: 5 }).map((_, i) => <div key={i} className="flex gap-3 rounded-xl border border-white/10 p-3"><Block className="size-10 rounded-xl" /><div className="flex-1 space-y-2"><Block className="h-4 w-32" /><Block className="h-3 w-24" /></div><Block className="h-6 w-16 rounded-full" /></div>)}</div></div></div><div className="grid gap-4 lg:grid-cols-2"><div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5"><Block className="h-5 w-44" /><Block className="mt-5 h-32 w-full rounded-xl" /></div><div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5"><Block className="h-5 w-40" /><Block className="mt-5 h-32 w-full rounded-xl" /></div></div></div>;
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="A carregar a página inicial da dashboard"
+      className="min-h-screen space-y-5 px-3 pb-8 pt-20 text-foreground sm:px-5 md:px-8 md:pt-24"
+    >
+      <span className="sr-only">A carregar a página inicial da dashboard</span>
+      <HeaderSkeleton />
+      <SilentraLoading variant="compact" />
+      <MetricsSkeleton />
+      <div className="grid gap-4 xl:grid-cols-[1.4fr_0.8fr]">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+          <Block className="h-5 w-44" />
+          <Block className="mt-2 h-3 w-64 max-w-full" />
+          <Block className="mt-6 h-64 w-full rounded-xl" />
+        </div>
+        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+          <Block className="h-5 w-40" />
+          <div className="mt-5 space-y-3">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="flex gap-3 rounded-xl border border-white/10 p-3">
+                <Block className="size-10 rounded-xl" />
+                <div className="flex-1 space-y-2">
+                  <Block className="h-4 w-32" />
+                  <Block className="h-3 w-24" />
+                </div>
+                <Block className="h-6 w-16 rounded-full" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+          <Block className="h-5 w-44" />
+          <Block className="mt-5 h-32 w-full rounded-xl" />
+        </div>
+        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+          <Block className="h-5 w-40" />
+          <Block className="mt-5 h-32 w-full rounded-xl" />
+        </div>
+      </div>
+    </div>
+  );
 }
+
 export function LandingPageSkeleton() {
   return <div role="status" aria-busy="true" aria-label="A carregar página principal" className="min-h-screen bg-[#09090b] px-4 pb-16 text-zinc-50 sm:px-8"><span className="sr-only">A carregar página principal</span><div className="mx-auto flex h-20 max-w-7xl items-center justify-between border-b border-white/10"><Block className="h-9 w-36" /><div className="hidden gap-5 md:flex">{Array.from({ length: 4 }).map((_, i) => <Block key={i} className="h-4 w-20" />)}</div><Block className="h-10 w-28 rounded-full" /></div><section className="mx-auto grid min-h-[620px] max-w-7xl items-center gap-12 py-16 lg:grid-cols-[1.1fr_0.9fr]"><div className="space-y-6"><Block className="h-7 w-48 rounded-full" /><Block className="h-14 w-full max-w-2xl" /><Block className="h-14 w-4/5 max-w-xl" /><Block className="h-5 w-full max-w-xl" /><Block className="h-5 w-4/5 max-w-lg" /><div className="flex flex-wrap gap-3 pt-3"><Block className="h-12 w-44 rounded-full" /><Block className="h-12 w-36 rounded-full" /></div></div><div className="rounded-3xl border border-white/10 bg-white/[0.025] p-5"><Block className="h-8 w-40" /><Block className="mt-5 h-72 w-full rounded-2xl" /><div className="mt-4 grid grid-cols-3 gap-3">{Array.from({ length: 3 }).map((_, i) => <Block key={i} className="h-16 rounded-xl" />)}</div></div></section><section className="mx-auto max-w-7xl space-y-6 py-10"><Block className="mx-auto h-9 w-72 max-w-full" /><div className="grid gap-4 md:grid-cols-3">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="rounded-3xl border border-white/10 bg-white/[0.02] p-6"><Block className="h-6 w-32" /><Block className="mt-5 h-10 w-40" /><Block className="mt-5 h-32 w-full rounded-xl" /></div>)}</div></section></div>;
 }
