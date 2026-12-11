@@ -13,7 +13,7 @@ import {
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import { classifyEmailDelivery, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
 import { getReservedAppointmentMinutes } from '@/lib/bookings/appointment-capacity';
-import { getZonedDateTimeParts, getZonedDayRange, getZonedNow, getZonedWeekday, toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
+import { getZonedDayRange, getZonedNow, getZonedWeekday, toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
 import {
   appointmentsShareProfessionalCapacity,
   getDailySchedule,
@@ -495,11 +495,14 @@ async function PATCH__unobserved(
         .eq('date', date),
       (() => {
         const bounds = getZonedDayRange(date, timeZone);
+        const startWithOverlap = new Date(
+          new Date(bounds.start).getTime() - 26 * 60 * 60_000,
+        ).toISOString();
         return admin
           .from('appointments')
           .select('id,date_hour,duration_minutes,buffer_minutes,professional_id,location_id,services(duration,buffer_minutes)')
           .eq('barbershop_id', barbershopId)
-          .gte('date_hour', bounds.start)
+          .gte('date_hour', startWithOverlap)
           .lt('date_hour', bounds.end)
           .in('status', ['pending', 'scheduled'])
           .neq('id', appointmentId);
@@ -570,6 +573,8 @@ async function PATCH__unobserved(
         },
         { status: 409 },
       );
+    const candidateStartMs = new Date(newDateHour).getTime();
+    const candidateEndMs = candidateStartMs + reservedMinutes * 60_000;
     const conflict = (others ?? []).some((item) => {
       if (
         !appointmentsShareProfessionalCapacity(
@@ -578,11 +583,10 @@ async function PATCH__unobserved(
         )
       )
         return false;
-      const local = getZonedDateTimeParts(String(item.date_hour ?? ''), timeZone);
-      if (!local || local.date !== date) return false;
-      const otherStart = local.minutes;
-      const otherEnd = otherStart + getReservedAppointmentMinutes(item);
-      return startMinutes < otherEnd && endMinutes > otherStart;
+      const otherStartMs = new Date(item.date_hour).getTime();
+      if (!Number.isFinite(otherStartMs)) return false;
+      const otherEndMs = otherStartMs + getReservedAppointmentMinutes(item) * 60_000;
+      return candidateStartMs < otherEndMs && candidateEndMs > otherStartMs;
     });
     if (conflict)
       return NextResponse.json(
