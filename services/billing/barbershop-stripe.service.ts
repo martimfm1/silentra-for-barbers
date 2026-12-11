@@ -15,6 +15,10 @@ import {
   type SubscriptionRecord,
 } from '@/types/stripe';
 import { StripePriceService } from './stripe-price.service';
+import {
+  dispatchSubscriptionExpiryReminder,
+  type SubscriptionExpiryReminderEvent,
+} from './subscription-expiry-notification.service';
 
 const PENDING_INVOICE_TTL_MS = 10 * 60 * 1000;
 const CHECKOUT_IDEMPOTENCY_BUCKET_MS = 10 * 60 * 1000;
@@ -253,6 +257,7 @@ export class BarbershopStripeService {
   ): Promise<SubscriptionRecord | null> {
     if (subscription?.payment_method === 'MANUAL') {
       const expired =
+        subscription.plan_override === null &&
         subscription.plan !== PLANS.FREE &&
         ['active', 'trialing'].includes(subscription.status) &&
         subscription.current_period_end !== null &&
@@ -262,6 +267,31 @@ export class BarbershopStripeService {
 
       const now = new Date().toISOString();
       const database = createAdminClient();
+      const { error: expiryQueueError } = await database
+        .from('subscription_expiry_reminder_outbox')
+        .upsert(
+          {
+            subscription_id: subscription.id,
+            period_end: subscription.current_period_end,
+            days_before: 0,
+            plan_snapshot: subscription.plan,
+            status: 'pending',
+            available_at: now,
+            locked_at: null,
+            last_error: null,
+            updated_at: now,
+          },
+          {
+            onConflict: 'subscription_id,period_end,days_before',
+            ignoreDuplicates: true,
+          },
+        );
+      if (expiryQueueError)
+        throw new BillingError(
+          'Could not queue subscription expiry notifications.',
+          'DB_WRITE_FAILED',
+          { barbershopId },
+        );
       const { data: updated, error } = await database
         .from('subscriptions')
         .update({
@@ -803,7 +833,7 @@ export class BarbershopStripeService {
     const database = createAdminClient();
     const { data: owner, error: ownerError } = await database
       .from('users')
-      .select('id, email, barbershop_id, role')
+      .select('id, email, barbershop_id, role, name_complete')
       .eq('id', ownerUserId)
       .maybeSingle();
 
@@ -824,7 +854,7 @@ export class BarbershopStripeService {
 
     const { data: billingAccount, error: billingAccountError } = await database
       .from('barbershop_billing_accounts')
-      .select('stripe_customer_id, billing_owner_user_id')
+      .select('stripe_customer_id, billing_owner_user_id, billing_email')
       .eq('barbershop_id', barbershopId)
       .maybeSingle();
     if (billingAccountError)
@@ -891,6 +921,39 @@ export class BarbershopStripeService {
       : PLANS.FREE;
 
     const existing = await this.getSubscriptionForBarbershop(barbershopId);
+    const periodEndIso = new Date(periodEnd * 1000).toISOString();
+    const shouldNotifyExpiry =
+      subscription.status === 'canceled' &&
+      existing?.stripe_subscription_id === subscription.id &&
+      ['pro', 'enterprise'].includes(existing.plan) &&
+      (existing.plan_override ?? null) === null;
+
+    if (shouldNotifyExpiry && existing) {
+      const { error: expiryQueueError } = await database
+        .from('subscription_expiry_reminder_outbox')
+        .upsert(
+          {
+            subscription_id: existing.id,
+            period_end: periodEndIso,
+            days_before: 0,
+            plan_snapshot: existing.plan,
+            status: 'pending',
+            available_at: new Date().toISOString(),
+            locked_at: null,
+            last_error: null,
+            updated_at: new Date().toISOString(),
+          },
+          {
+            onConflict: 'subscription_id,period_end,days_before',
+            ignoreDuplicates: true,
+          },
+        );
+      if (expiryQueueError)
+        throw new BillingError(
+          'Could not queue Stripe subscription expiry notifications.',
+          'DB_WRITE_FAILED',
+        );
+    }
 
     if (
       existing?.payment_method === 'MANUAL' &&
@@ -938,7 +1001,7 @@ export class BarbershopStripeService {
       trial_end: subscription.trial_end
         ? new Date(subscription.trial_end * 1000).toISOString()
         : null,
-      current_period_end: new Date(periodEnd * 1000).toISOString(),
+      current_period_end: periodEndIso,
       cancel_at_period_end: subscription.cancel_at_period_end,
       payment_method: 'STRIPE',
       updated_at: new Date().toISOString(),
@@ -957,6 +1020,123 @@ export class BarbershopStripeService {
         'Could not persist subscription state.',
         'DB_WRITE_FAILED',
       );
+
+    if (shouldNotifyExpiry && existing) {
+      try {
+        const { data: pendingEvent, error: eventReadError } = await database
+          .from('subscription_expiry_reminder_outbox')
+          .select('id,subscription_id,period_end,days_before,attempts,plan_snapshot')
+          .eq('subscription_id', existing.id)
+          .eq('period_end', periodEndIso)
+          .eq('days_before', 0)
+          .eq('status', 'pending')
+          .maybeSingle();
+        if (eventReadError) throw eventReadError;
+
+        if (pendingEvent) {
+          const now = new Date().toISOString();
+          const { data: claimedEvent, error: claimError } = await database
+            .from('subscription_expiry_reminder_outbox')
+            .update({
+              status: 'processing',
+              locked_at: now,
+              attempts: Number(pendingEvent.attempts ?? 0) + 1,
+              updated_at: now,
+            })
+            .eq('id', pendingEvent.id)
+            .eq('status', 'pending')
+            .select('id,subscription_id,period_end,days_before,attempts,plan_snapshot')
+            .maybeSingle();
+          if (claimError) throw claimError;
+
+          if (claimedEvent) {
+            const [
+              { data: shop, error: shopError },
+              { data: assignment, error: assignmentError },
+            ] = await Promise.all([
+              database
+                .from('barbershops')
+                .select('id,name,default_language')
+                .eq('id', barbershopId)
+                .maybeSingle(),
+              database
+                .from('barbershop_plan_assignments')
+                .select('barbershop_id,expires_at')
+                .eq('barbershop_id', barbershopId)
+                .maybeSingle(),
+            ]);
+            if (shopError || assignmentError)
+              throw shopError ?? assignmentError;
+
+            const event = claimedEvent as SubscriptionExpiryReminderEvent;
+            await dispatchSubscriptionExpiryReminder(
+              database,
+              event,
+              {
+                id: existing.id,
+                user_id: ownerUserId,
+                barbershop_id: barbershopId,
+                plan,
+                status: subscription.status,
+                payment_method: 'STRIPE',
+                current_period_end: periodEndIso,
+                cancel_at_period_end: subscription.cancel_at_period_end,
+                plan_override: existing.plan_override ?? null,
+              },
+              {
+                owner: {
+                  id: owner.id,
+                  name_complete: owner.name_complete ?? null,
+                  email: owner.email ?? null,
+                  barbershop_id: owner.barbershop_id,
+                  role: owner.role,
+                },
+                shop: shop ?? null,
+                billingAccount: billingAccount
+                  ? {
+                      barbershop_id: barbershopId,
+                      billing_owner_user_id:
+                        billingAccount.billing_owner_user_id ?? null,
+                      billing_email: billingAccount.billing_email ?? null,
+                    }
+                  : null,
+                hasActiveAssignment: Boolean(
+                  assignment &&
+                    (!assignment.expires_at ||
+                      new Date(assignment.expires_at).getTime() > Date.now()),
+                ),
+              },
+            );
+          }
+        }
+      } catch (notificationError) {
+        console.error('[STRIPE_SUBSCRIPTION_EXPIRY_DISPATCH_FAILED]', {
+          barbershopId,
+          error:
+            notificationError instanceof Error
+              ? notificationError.name
+              : 'UNKNOWN',
+        });
+        const { error: releaseError } = await database
+          .from('subscription_expiry_reminder_outbox')
+          .update({
+            status: 'pending',
+            available_at: new Date(Date.now() + 10 * 60_000).toISOString(),
+            locked_at: null,
+            last_error: 'immediate_dispatch_failed',
+            updated_at: new Date().toISOString(),
+          })
+          .eq('subscription_id', existing.id)
+          .eq('period_end', periodEndIso)
+          .eq('days_before', 0)
+          .eq('status', 'processing');
+        if (releaseError)
+          console.error('[STRIPE_SUBSCRIPTION_EXPIRY_RELEASE_FAILED]', {
+            barbershopId,
+            code: releaseError.code ?? 'UNKNOWN',
+          });
+      }
+    }
   }
 
   static async findBarbershopByCustomerId(
