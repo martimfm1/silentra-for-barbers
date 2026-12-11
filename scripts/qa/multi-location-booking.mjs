@@ -19,6 +19,8 @@ const [
   hostedSite,
   locationApi,
   legacyLocationsApi,
+  staffReschedule,
+  customerPortalReschedule,
   embedSdk,
   embedMigration,
   embedApi,
@@ -41,6 +43,8 @@ const [
   read('../../app/site/[slug]/page.tsx'),
   read('../../app/api/enterprise/locations/route.ts'),
   read('../../app/api/barbershops/[barbershopId]/locations/route.ts'),
+  read('../../app/api/appointments/[appointmentId]/reschedule/route.ts'),
+  read('../../app/api/customer-portal/appointments/[appointmentId]/route.ts'),
   read('../../public/silentra-booking.js'),
   read('../../supabase/migrations/20261209191000_enterprise_booking_embed_origins.sql'),
   read('../../app/api/enterprise/booking-embed/route.ts'),
@@ -167,6 +171,14 @@ assert.match(locationApi, /create_location_atomic/);
 assert.match(legacyLocationsApi, /create_location_atomic/);
 assert.match(legacyLocationsApi, /update_location_atomic/);
 assert.doesNotMatch(legacyLocationsApi, /\.delete\(\)/);
+assert.match(staffReschedule, /getZonedDayRange/);
+assert.match(staffReschedule, /toZonedDateTimeUtc/);
+assert.match(staffReschedule, /location_services/);
+assert.match(staffReschedule, /professional_locations/);
+assert.match(customerPortalReschedule, /getZonedDayRange/);
+assert.match(customerPortalReschedule, /toZonedDateTimeUtc/);
+assert.match(customerPortalReschedule, /location_services/);
+assert.match(customerPortalReschedule, /professional_locations/);
 assert.match(legacyLocationsApi, /active: false/);
 
 // Guard against incomplete SQL function bodies in the migration.
