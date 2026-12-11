@@ -6,15 +6,27 @@ import {
   requireModuleContext,
 } from '@/services/modules/authorization';
 import { isValidTimeZone } from '@/lib/bookings/time-zone';
+import { assertWithinLimit } from '@/lib/billing/entitlements';
 
 export const runtime = 'nodejs';
 
 async function GET__unobserved() {
   try {
-    const { admin, barbershopId } = await requireModuleContext(
-      'multi_location',
-      'team',
-    );
+import { withApiObservability } from '@/lib/observability/api';
+import { NextResponse } from 'next/server';
+import { readJsonObject } from '@/lib/security/request-validation';
+import {
+  moduleErrorResponse,
+  requireModuleContext,
+} from '@/services/modules/authorization';
+import { isValidTimeZone } from '@/lib/bookings/time-zone';
+import { assertWithinLimit } from '@/lib/billing/entitlements';
+
+export const runtime = 'nodejs';
+
+async function GET__unobserved() {
+  try {
+
     const { data, error } = await admin
       .from('locations')
       .select('*')
@@ -64,6 +76,20 @@ async function POST__unobserved(request: Request) {
     });
     if (!bodyResult.ok) return bodyResult.response;
     const body = bodyResult.value;
+    const { count: activeLocationCount, error: countError } = await admin
+      .from('locations')
+      .select('id', { count: 'exact', head: true })
+      .eq('parent_barbershop_id', barbershopId)
+      .eq('active', true);
+    if (countError) throw countError;
+    try {
+      assertWithinLimit(plan, 'locations', activeLocationCount ?? 0);
+    } catch {
+      return NextResponse.json(
+        { error: 'LOCATION_LIMIT_REACHED' },
+        { status: 403 },
+      );
+    }
     const name = typeof body.name === 'string' ? body.name.trim() : '';
     const slug =
       typeof body.slug === 'string' ? body.slug.trim().toLowerCase() : '';
