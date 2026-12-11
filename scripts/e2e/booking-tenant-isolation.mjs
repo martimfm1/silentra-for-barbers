@@ -140,7 +140,9 @@ function report(label) {
 }
 
 async function verifyDocumentCsp(path, label, options = {}) {
-  const response = await fetch(new URL(path, baseUrl));
+  const response = await fetch(new URL(path, baseUrl), {
+    headers: options.referer ? { Referer: options.referer } : undefined,
+  });
   assert.equal(response.status, 200, label + ' must return HTTP 200.');
 
   const policy = response.headers.get('content-security-policy') ?? '';
@@ -168,6 +170,13 @@ async function verifyDocumentCsp(path, label, options = {}) {
   if (options.embeddable) {
     assert.ok(!policy.includes("frame-ancestors 'none'"), label + ' must remain embeddable.');
     assert.notEqual(frameOptions?.toLowerCase(), 'deny', label + ' must not block partner embeds.');
+  }
+  if (options.allowedOrigin) {
+    assert.ok(
+      policy.includes(`frame-ancestors 'self' ${options.allowedOrigin}`),
+      label + ' must allow only the configured partner origin in frame-ancestors.',
+    );
+    assert.match(response.headers.get('vary') ?? '', /referer/i);
   }
 
   const supabase = new URL(supabaseUrl);
@@ -738,6 +747,62 @@ async function createBarbershop(page, owner, suffix) {
   };
 }
 
+async function createLocationFixture(shop, slug, name, timezone, isDefault) {
+  const weeklySchedule = Object.fromEntries(
+    ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => [
+      day,
+      {
+        day_off: false,
+        work_intervals: [{ start: '09:00', end: '19:00' }],
+        break_intervals: [],
+      },
+    ]),
+  );
+  const { error: createError } = await admin.rpc('create_location_atomic', {
+    p_parent_barbershop_id: shop.id,
+    p_payload: {
+      name,
+      slug,
+      timezone,
+      weekly_schedule: weeklySchedule,
+      opening_time: '09:00',
+      closing_time: '19:00',
+      is_default: isDefault,
+      public_visibility: true,
+      booking_enabled: true,
+    },
+  });
+  assert.ifError(createError);
+
+  const { data: location, error: locationError } = await admin
+    .from('locations')
+    .select('id,name,slug,timezone,is_default,active')
+    .eq('parent_barbershop_id', shop.id)
+    .eq('slug', slug)
+    .single();
+  assert.ifError(locationError);
+  assert.ok(location?.id, 'Atomic location creation must persist a location row.');
+
+  const [serviceAssignment, professionalAssignment] = await Promise.all([
+    admin.from('location_services').upsert({
+      barbershop_id: shop.id,
+      location_id: location.id,
+      service_id: shop.serviceId,
+      active: true,
+    }, { onConflict: 'barbershop_id,service_id,location_id' }),
+    admin.from('professional_locations').upsert({
+      barbershop_id: shop.id,
+      location_id: location.id,
+      professional_id: shop.professionalId,
+      active: true,
+      is_primary: isDefault,
+    }, { onConflict: 'barbershop_id,professional_id,location_id' }),
+  ]);
+  assert.ifError(serviceAssignment.error);
+  assert.ifError(professionalAssignment.error);
+  return location;
+}
+
 async function joinWithInvite(browser, identity, inviteValue, label) {
   const page = await newPage(browser);
   const redirectPath = '/onboarding?invite=' + encodeURIComponent(inviteValue);
@@ -779,13 +844,14 @@ function nextWorkingDate() {
   ].join('-');
 }
 
-async function createPublicBooking(page, shop, date, slot, label, prepayment) {
+async function createPublicBooking(page, shop, date, slot, label, prepayment, locationId) {
   const response = await api(page, 'POST', '/api/bookings', {
     shopId: shop.shopId,
     service: shop.serviceId,
     date,
     slot,
     professionalId: shop.professionalId,
+    ...(locationId ? { locationId } : {}),
     customerName: 'Cliente E2E ' + label,
     customerPhone: '912345678',
     customerEmail: 'customer-' + label + '-' + runId + '@e2e.invalid',
@@ -849,6 +915,130 @@ async function main() {
     );
     report('Nonce CSP covers the homepage and login while preserving embeddable public booking and local Supabase connectivity.');
     report('Two isolated owners completed persisted onboarding.');
+
+    // The embed allowlist is tenant-owned, exact-origin-only, and reflected in
+    // both the page authorization and the dynamic nonce CSP.
+    const invalidEmbedOrigins = await api(pageA, 'PATCH', '/api/enterprise/booking-embed', {
+      enabled: true,
+      allowedOrigins: ['https://embed.partner.example/widget'],
+    });
+    assert.equal(invalidEmbedOrigins.status, 400, 'Embed settings must reject origins containing paths.');
+    const savedEmbedSettings = await api(pageA, 'PATCH', '/api/enterprise/booking-embed', {
+      enabled: true,
+      allowedOrigins: ['https://embed.partner.example'],
+    });
+    assertStatus(savedEmbedSettings, 200, 'Save exact HTTPS embed origin');
+    await verifyDocumentCsp(
+      '/barbershops/' + encodeURIComponent(shopA.slug) + '?embed=1',
+      'Allowed partner booking embed',
+      {
+        embeddable: true,
+        referer: 'https://embed.partner.example/widget',
+        allowedOrigin: 'https://embed.partner.example',
+      },
+    );
+    const rejectedEmbedOrigin = await fetch(
+      new URL('/barbershops/' + encodeURIComponent(shopA.slug) + '?embed=1', baseUrl),
+      { headers: { Referer: 'https://untrusted.partner.example/widget' } },
+    );
+    assert.equal(rejectedEmbedOrigin.status, 404, 'Unlisted partner origins must not receive the embed page.');
+    const crossTenantEmbed = await fetch(
+      new URL('/barbershops/' + encodeURIComponent(shopB.slug) + '?embed=1', baseUrl),
+      { headers: { Referer: 'https://embed.partner.example/widget' } },
+    );
+    assert.equal(crossTenantEmbed.status, 404, 'Tenant A embed origins must not authorize tenant B.');
+    report('External embed enforces exact HTTPS Referer allowlists, dynamic frame-ancestors CSP, Vary: Referer and cross-tenant isolation.');
+
+    // Exercise atomic location lifecycle and real bookings at two different
+    // IANA timezones. Both customers choose 09:00 local time; the stored
+    // instants must therefore differ while retaining the same local wall time.
+    const lisbonLocation = await createLocationFixture(
+      shopA, 'e2e-' + runId + '-lisbon', 'E2E Lisbon ' + runId, 'Europe/Lisbon', true,
+    );
+    const newYorkLocation = await createLocationFixture(
+      shopA, 'e2e-' + runId + '-new-york', 'E2E New York ' + runId, 'America/New_York', false,
+    );
+    const locationBookingDate = nextWorkingDate();
+    const lisbonLocationBooking = await createPublicBooking(
+      pageA, shopA, locationBookingDate, '09:00', 'Location Lisbon', false, lisbonLocation.id,
+    );
+    const newYorkLocationBooking = await createPublicBooking(
+      pageA, shopA, locationBookingDate, '09:00', 'Location New York', false, newYorkLocation.id,
+    );
+    const { data: locationAppointments, error: locationAppointmentsError } = await admin
+      .from('appointments')
+      .select('id,date_hour,location_id')
+      .in('id', [lisbonLocationBooking.booking.id, newYorkLocationBooking.booking.id]);
+    assert.ifError(locationAppointmentsError);
+    const lisbonAppointment = locationAppointments?.find((row) => row.id === lisbonLocationBooking.booking.id);
+    const newYorkAppointment = locationAppointments?.find((row) => row.id === newYorkLocationBooking.booking.id);
+    assert.ok(lisbonAppointment && newYorkAppointment, 'Both location bookings must persist.');
+    assert.equal(lisbonAppointment.location_id, lisbonLocation.id);
+    assert.equal(newYorkAppointment.location_id, newYorkLocation.id);
+    const localParts = (instant, timezone) => {
+      const values = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+        timeZone: timezone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      }).formatToParts(new Date(instant)).map((part) => [part.type, part.value]));
+      return {
+        date: values.year + '-' + values.month + '-' + values.day,
+        time: values.hour + ':' + values.minute,
+      };
+    };
+    assert.deepEqual(
+      localParts(lisbonAppointment.date_hour, 'Europe/Lisbon'),
+      { date: locationBookingDate, time: '09:00' },
+    );
+    assert.deepEqual(
+      localParts(newYorkAppointment.date_hour, 'America/New_York'),
+      { date: locationBookingDate, time: '09:00' },
+    );
+    assert.notEqual(
+      new Date(lisbonAppointment.date_hour).getTime(),
+      new Date(newYorkAppointment.date_hour).getTime(),
+      'Equal wall-clock times at different timezones must persist as different UTC instants.',
+    );
+
+    const { error: updateLocationError } = await admin.rpc('update_location_atomic', {
+      p_parent_barbershop_id: shopA.id,
+      p_location_id: newYorkLocation.id,
+      p_payload: { phone: '351912345678' },
+    });
+    assert.ifError(updateLocationError);
+    const { error: archiveLocationError } = await admin.rpc('update_location_atomic', {
+      p_parent_barbershop_id: shopA.id,
+      p_location_id: newYorkLocation.id,
+      p_payload: { active: false },
+    });
+    assert.ifError(archiveLocationError);
+    const { data: archivedLocation, error: archivedLocationError } = await admin
+      .from('locations')
+      .select('active')
+      .eq('id', newYorkLocation.id)
+      .single();
+    assert.ifError(archivedLocationError);
+    assert.equal(archivedLocation.active, false, 'Location archive must deactivate without deleting history.');
+    const { data: retainedAppointment, error: retainedAppointmentError } = await admin
+      .from('appointments')
+      .select('location_id')
+      .eq('id', newYorkLocationBooking.booking.id)
+      .single();
+    assert.ifError(retainedAppointmentError);
+    assert.equal(retainedAppointment.location_id, newYorkLocation.id, 'Archived location history must remain attached.');
+    const lastLocationArchive = await admin.rpc('update_location_atomic', {
+      p_parent_barbershop_id: shopA.id,
+      p_location_id: lisbonLocation.id,
+      p_payload: { active: false },
+    });
+    assert.equal(lastLocationArchive.error?.code, '22023', 'The last active location must not be archived.');
+    report('Atomic location create/update/archive safeguards passed; Lisbon and New York bookings preserved their local 09:00 time.');
+
+
 
     // Public Marketplace responses expose only coarse availability. Actual
     // stock remains private and is checked atomically by the checkout RPC.
