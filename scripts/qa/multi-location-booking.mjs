@@ -5,6 +5,7 @@ const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 
 const [
   migration,
+  assignmentReadMigration,
   timeZone,
   minimumNotice,
   createBooking,
@@ -23,6 +24,7 @@ const [
   proxy,
 ] = await Promise.all([
   read('../../supabase/migrations/20261206203000_enterprise_location_booking_foundation.sql'),
+  read('../../supabase/migrations/20261211143000_scope_location_assignment_reads.sql'),
   read('../../lib/bookings/time-zone.ts'),
   read('../../lib/bookings/minimum-notice.ts'),
   read('../../app/api/bookings/route.ts'),
@@ -62,6 +64,11 @@ assert.match(migration, /create policy appointments_location_read/i);
 assert.match(migration, /create policy schedule_blocks_location_read/i);
 assert.match(migration, /create policy professionals_location_read/i);
 assert.match(migration, /create policy services_public_booking_read/i);
+assert.match(assignmentReadMigration, /create policy professional_locations_member_read/i);
+assert.match(assignmentReadMigration, /create policy location_services_member_read/i);
+assert.match(assignmentReadMigration, /private\.has_location_permission/i);
+assert.match(assignmentReadMigration, /grant select on table[\s\S]*professional_locations[\s\S]*location_services[\s\S]*to authenticated/i);
+assert.match(assignmentReadMigration, /revoke insert, update, delete, truncate, references, trigger/i);
 assert.match(migration, /revoke all on function public\.create_booking_for_location_atomic[\s\S]*?from public, anon, authenticated/i);
 assert.match(migration, /grant execute on function public\.create_booking_for_location_atomic[\s\S]*?to service_role/i);
 
