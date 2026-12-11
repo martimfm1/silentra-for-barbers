@@ -23,8 +23,6 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
-import { useAnimeEnter } from '@/hooks/use-anime-enter';
-import { useAnimePulse } from '@/hooks/use-anime-pulse';
 import { useLanguage } from '@/context/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -220,6 +218,7 @@ export default function POSPage() {
   const searchParams = useSearchParams();
   const repeatedTransactionId = searchParams.get('repeat');
   const repeatedRef = useRef<string | null>(null);
+  const checkoutIntentRef = useRef<{ fingerprint: string; key: string } | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
@@ -701,7 +700,6 @@ export default function POSPage() {
     discount: appliedDiscount,
     total,
   } = useMemo(() => calculatePosTotals(cart, discount), [cart, discount]);
-  const totalRef = useAnimePulse<HTMLSpanElement>(total);
   const splitTenderState = useMemo(() => {
     const totalCents = Math.round((total + Number.EPSILON) * 100);
     const parsed = splitPayments.map((line) => ({
@@ -1164,11 +1162,31 @@ export default function POSPage() {
     }
     const idempotencyKey = checkoutIdempotencyRef.current.key;
     try {
+      const payload = {
+        paymentMethod,
+        discount: appliedDiscount,
+        clientId: clientId || null,
+        items: cart.map(
+          ({ key: _key, maxStock: _maxStock, ...item }) => item,
+        ),
+      };
+      const serializedPayload = JSON.stringify(payload);
+      const currentIntent = checkoutIntentRef.current;
+      const checkoutIntent =
+        currentIntent?.fingerprint === serializedPayload
+          ? currentIntent
+          : {
+              fingerprint: serializedPayload,
+              key: crypto.randomUUID(),
+            };
+      checkoutIntentRef.current = checkoutIntent;
+
       const response = await fetch('/api/enterprise/pos', {
         method: 'POST',
         headers: {
           ...(await authHeaders(t)),
           'Content-Type': 'application/json',
+          'Idempotency-Key': checkoutIntent.key,
         },
         body: JSON.stringify({
           paymentMethod,
@@ -1194,6 +1212,7 @@ export default function POSPage() {
           total: money(json.transaction.total, locale),
         }),
       );
+      checkoutIntentRef.current = null;
       setCart([]);
       setDiscount(0);
       setSplitPayments([

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { readJsonObject } from '@/lib/security/request-validation';
@@ -16,6 +17,7 @@ import {
 export const runtime = 'nodejs';
 const METHODS = ['cash', 'card', 'transfer', 'other', 'split'] as const;
 const SPLIT_METHODS = ['cash', 'card', 'transfer', 'other'] as const;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 type ItemInput = {
   productId?: unknown;
@@ -151,6 +153,21 @@ async function POST__unobserved(request: Request) {
     if (!METHODS.includes(paymentMethod as (typeof METHODS)[number])) {
       return NextResponse.json(
         { error: 'Payment method is invalid' },
+        { status: 400 },
+      );
+    }
+    const idempotencyKey = request.headers.get('idempotency-key')?.trim() ?? '';
+
+    if (items.length > 100) {
+      return NextResponse.json(
+        { error: 'A POS sale can contain at most 100 items' },
+        { status: 400 },
+      );
+    }
+
+    if (!UUID_PATTERN.test(idempotencyKey)) {
+      return NextResponse.json(
+        { error: 'A valid Idempotency-Key header is required' },
         { status: 400 },
       );
     }
@@ -334,6 +351,12 @@ async function POST__unobserved(request: Request) {
         { status: 400 },
       );
     }
+    const locationId =
+      typeof body?.locationId === 'string' ? body.locationId : null;
+    const clientId =
+      typeof body?.clientId === 'string' ? body.clientId : null;
+    const appointmentId =
+      typeof body?.appointmentId === 'string' ? body.appointmentId : null;
 
     const { data: transaction, error } = await admin.rpc(
       'create_pos_transaction_with_cash_session_and_payments_atomic',
@@ -351,8 +374,13 @@ async function POST__unobserved(request: Request) {
         p_payment_allocations: paymentAllocations,
       },
     );
+    const rpcResult = result as
+      | { transaction?: Record<string, unknown>; replayed?: boolean }
+      | null;
+    const transaction = rpcResult?.transaction;
+    const replayed = rpcResult?.replayed === true;
 
-    if (error || !transaction) {
+    if (error || !transaction || typeof transaction.id !== 'string') {
       const message = error?.message ?? 'Unable to create POS transaction';
       if (/insufficient stock/i.test(message)) {
         return NextResponse.json(
