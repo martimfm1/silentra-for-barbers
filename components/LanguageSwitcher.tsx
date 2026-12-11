@@ -80,8 +80,9 @@ export function LanguageSwitcher() {
     <>
       {!mobileMenuOpen ? (
         <div
+          key="language-switcher"
           ref={dropdownRef}
-          className="relative shrink-0 transition-opacity duration-100 ease-out motion-reduce:transition-none"
+          className="language-switcher-enter relative shrink-0 transition-opacity duration-100 ease-out motion-reduce:transition-none"
         >
           <button
             type="button"
@@ -109,7 +110,7 @@ export function LanguageSwitcher() {
             role="menu"
             aria-label={menuLabel}
             aria-hidden={!isOpen}
-            className={`absolute right-0 top-[calc(100%+0.55rem)] z-[230] mt-4 w-52 overflow-hidden rounded-xl border border-white/10 bg-zinc-950/93 p-1 shadow-2xl shadow-black/30 backdrop-blur-2xl transition-[opacity,transform] duration-100 ease-out motion-reduce:transition-none ${
+            className={`language-switcher-dropdown-enter absolute right-0 top-[calc(100%+0.55rem)] z-[230] mt-4 w-52 overflow-hidden rounded-xl border border-white/10 bg-zinc-950/93 p-1 shadow-2xl shadow-black/30 backdrop-blur-2xl transition-[opacity,transform] duration-100 ease-out motion-reduce:transition-none ${
               isOpen
                 ? 'pointer-events-auto translate-y-0 scale-100 opacity-100'
                 : 'pointer-events-none -translate-y-1 scale-[0.985] opacity-0'
