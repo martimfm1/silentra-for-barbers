@@ -1,44 +1,74 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [route, templates, migration, vercel] = await Promise.all([
+const [
+  route,
+  dispatcher,
+  templates,
+  originalMigration,
+  lifecycleMigration,
+  stripeService,
+  vercel,
+] = await Promise.all([
   readFile('app/api/cron/subscription-expiry-reminders/route.ts', 'utf8'),
+  readFile('services/billing/subscription-expiry-notification.service.ts', 'utf8'),
   readFile('services/billing/email-templates.ts', 'utf8'),
   readFile('supabase/migrations/20261111230000_subscription_expiry_email_reminders.sql', 'utf8'),
+  readFile('supabase/migrations/20261211070000_subscription_expiry_multichannel_notifications.sql', 'utf8'),
+  readFile('services/billing/barbershop-stripe.service.ts', 'utf8'),
   readFile('vercel.json', 'utf8').then(JSON.parse),
 ]);
 
-assert.match(route, /process\.env\.CRON_SECRET/);
+assert.match(route, /process\.env\.SUBSCRIPTION_EXPIRY_CRON_SECRET/);
+assert.match(route, /x-subscription-expiry-timestamp/);
+assert.match(route, /x-subscription-expiry-signature/);
+assert.match(route, /timingSafeEqual/);
+assert.match(route, /export const POST/);
+assert.match(route, /expire_manual_subscriptions/);
+assert.ok(route.indexOf("'expire_manual_subscriptions'") < route.indexOf("'claim_subscription_expiry_reminder_events'"));
 assert.match(route, /claim_subscription_expiry_reminder_events/);
-assert.match(route, /sendEmail\(/);
-assert.match(route, /role \?\? ''\)\.toLowerCase\(\) !== 'owner'/);
-assert.match(route, /payment_method === 'MANUAL'/);
-assert.match(route, /payment_method === 'STRIPE'[\s\S]*?cancel_at_period_end === true/);
-assert.match(route, /plan_override !== null/);
-assert.match(route, /activeAssignments\.has\(subscription\.barbershop_id\)/);
-assert.match(route, /billingAccount\?\.billing_owner_user_id === owner\.id/);
-assert.match(route, /MAX_ATTEMPTS = 8/);
-assert.match(route, /status: exhausted \? 'failed' : 'pending'/);
-assert.match(route, /status: 'sent'/);
-assert.match(route, /status: 'skipped'/);
+assert.match(route, /dispatchSubscriptionExpiryReminder/);
 assert.match(route, /PROCESS_CONCURRENCY = 10/);
-assert.match(templates, /customerSubscriptionExpiryReminderEmail/);
-assert.match(templates, /daysRemaining: 1 \| 3 \| 7/);
+assert.match(route, /status: exhausted \? 'failed' : 'pending'/);
+assert.match(dispatcher, /sendEmail\(/);
+assert.match(dispatcher, /sendWebPushToUser\(/);
+assert.match(dispatcher, /from\('dashboard_notifications'\)\.insert/);
+assert.match(dispatcher, /reminderOutboxId: event\.id/);
+assert.match(dispatcher, /days_before === 0/);
+assert.match(dispatcher, /Your Silentra subscription has ended/);
+assert.match(dispatcher, /A tua subscrição Silentra terminou/);
+assert.match(dispatcher, /role \?\? ''\)\.toLowerCase\(\) !== 'owner'/);
+assert.match(dispatcher, /context\.hasActiveAssignment/);
+assert.match(templates, /daysRemaining: 0 \| 1 \| 3/);
+assert.match(templates, /Your subscription has ended/);
+assert.match(templates, /A tua subscrição terminou/);
 assert.match(templates, /timeZone: 'Europe\/Lisbon'/);
-assert.match(templates, /Your subscription ends tomorrow/);
-assert.match(templates, /A tua subscrição termina amanhã/);
 assert.match(templates, /lang: isEnglish \? 'en' : 'pt'/);
-assert.match(migration, /unique \(subscription_id, period_end, days_before\)/);
-assert.match(migration, /check \(days_before in \(7, 3, 1\)\)/);
-assert.match(migration, /Europe\/Lisbon/);
-assert.match(migration, /for update skip locked/i);
-assert.match(migration, /grant execute on function public\.claim_subscription_expiry_reminder_events\(integer\)[\s\S]*?to service_role/i);
-assert.ok(
-  vercel.crons.some(
-    (cron) =>
-      cron.path === '/api/cron/subscription-expiry-reminders' &&
-      cron.schedule === '25 0 * * *',
-  ),
-  'Subscription expiry reminder cron must run daily at 00:25 UTC.',
+assert.match(originalMigration, /unique \(subscription_id, period_end, days_before\)/);
+assert.match(originalMigration, /for update skip locked/i);
+assert.match(originalMigration, /grant execute on function public\.claim_subscription_expiry_reminder_events\(integer\)[\s\S]*?to service_role/i);
+assert.match(lifecycleMigration, /add column if not exists plan_snapshot text/i);
+assert.match(lifecycleMigration, /check \(days_before in \(7, 3, 1, 0\)\)/i);
+assert.match(lifecycleMigration, /values \(3::smallint\), \(1::smallint\)/i);
+assert.match(lifecycleMigration, /'seven_day_reminder_retired'/);
+assert.match(lifecycleMigration, /silentra-subscription-expiry-notifications/);
+assert.ok(lifecycleMigration.includes("'*/5 * * * *'"));
+assert.match(lifecycleMigration, /silentra_subscription_expiry_cron_secret/);
+assert.match(lifecycleMigration, /silentra_subscription_expiry_url/);
+assert.match(lifecycleMigration, /extensions\.hmac/);
+assert.match(lifecycleMigration, /days_before,\s*plan_snapshot[\s\S]*?\n\s*0,/i);
+assert.match(lifecycleMigration, /create or replace function public\.expire_manual_subscriptions/);
+assert.match(lifecycleMigration, /s\.status in \('active', 'trialing'\)/);
+assert.match(lifecycleMigration, /grant execute on function public\.expire_manual_subscriptions\(\)[\s\S]*?to service_role/i);
+assert.match(stripeService, /days_before: 0/);
+assert.match(stripeService, /dispatchSubscriptionExpiryReminder/);
+
+const manualCron = vercel.crons.find(
+  (cron) => cron.path === '/api/cron/manual-subscriptions',
 );
-console.log('Subscription expiry email reminder contracts passed.');
+const expiryCron = vercel.crons.find(
+  (cron) => cron.path === '/api/cron/subscription-expiry-reminders',
+);
+assert.equal(manualCron?.schedule, '30 0 * * *');
+assert.equal(expiryCron?.schedule, '25 0 * * *');
+console.log('[SUBSCRIPTION_EXPIRY_QA] three-day, one-day and ended email/dashboard/PWA lifecycle contracts passed.');

@@ -92,8 +92,8 @@ export async function sendEmailTest(templateId: EmailTestTemplateId, to: string)
     case 'billing.expiry':
       return sendRendered(to, 'TESTE · Subscrição a terminar — Silentra', customerSubscriptionExpiryReminderEmail({
         customerName: 'Cliente de teste', plan: 'pro',
-        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60_000).toISOString(),
-        daysRemaining: 7, locale: 'pt', dashboardUrl,
+        expiresAt: new Date(Date.now() + 3 * 24 * 60 * 60_000).toISOString(),
+        daysRemaining: 3, locale: 'pt', dashboardUrl,
       }), 'billing');
     case 'booking.confirmed':
     case 'booking.pending': {
