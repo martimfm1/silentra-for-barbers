@@ -107,7 +107,7 @@ async function GET__unobserved(
         { error: 'Profissional inválido.' },
         { status: 400 },
       );
-    if (requestedLocationId && !UUID_PATTERN.test(requestedLocationId))
+    if (requestedLocationId !== null && requestedLocationId !== '' && !UUID_PATTERN.test(requestedLocationId))
       return NextResponse.json(
         { error: 'Localização inválida.' },
         { status: 400 },
@@ -302,7 +302,7 @@ async function GET__unobserved(
     const { data: blockRows, error: blocksError } = blocksResult;
     const { data: appointments, error: appointmentsError } = appointmentsResult;
 
-    const [locationServiceIds, locationProfessionalIds] = selectedLocation
+    const [locationServiceIds, locationProfessionalIds, bookingSettings, bookingServices, bookingProfessionals] = selectedLocation
       ? await Promise.all([
           admin
             .from('location_services')
@@ -316,24 +316,61 @@ async function GET__unobserved(
             .eq('barbershop_id', barbershopId)
             .eq('location_id', selectedLocation.id)
             .eq('active', true),
+          admin
+            .from('location_booking_settings')
+            .select('restrict_services,restrict_professionals')
+            .eq('barbershop_id', barbershopId)
+            .eq('location_id', selectedLocation.id)
+            .maybeSingle(),
+          admin
+            .from('location_booking_services')
+            .select('service_id')
+            .eq('barbershop_id', barbershopId)
+            .eq('location_id', selectedLocation.id),
+          admin
+            .from('location_booking_professionals')
+            .select('professional_id')
+            .eq('barbershop_id', barbershopId)
+            .eq('location_id', selectedLocation.id),
         ])
-      : [null, null];
-    if (locationServiceIds?.error || locationProfessionalIds?.error) {
+      : [null, null, null, null, null];
+    if (
+      locationServiceIds?.error ||
+      locationProfessionalIds?.error ||
+      bookingSettings?.error ||
+      bookingServices?.error ||
+      bookingProfessionals?.error
+    ) {
       console.error('[BOOKING_LOCATION_ASSIGNMENTS_ERROR]', {
         services: locationServiceIds?.error?.code ?? null,
         professionals: locationProfessionalIds?.error?.code ?? null,
+        settings: bookingSettings?.error?.code ?? null,
+        restrictedServices: bookingServices?.error?.code ?? null,
+        restrictedProfessionals: bookingProfessionals?.error?.code ?? null,
       });
       return NextResponse.json(
         { error: 'Não foi possível carregar os serviços e profissionais desta localização.' },
         { status: 503, headers: { 'Cache-Control': 'no-store' } },
       );
     }
-    const assignedServiceIds = locationServiceIds
+    let assignedServiceIds: Set<string> | null = locationServiceIds
       ? new Set((locationServiceIds.data ?? []).map((assignment: any) => assignment.service_id))
       : null;
-    const assignedProfessionalIds = locationProfessionalIds
+    let assignedProfessionalIds: Set<string> | null = locationProfessionalIds
       ? new Set((locationProfessionalIds.data ?? []).map((assignment: any) => assignment.professional_id))
       : null;
+    if (bookingSettings?.data?.restrict_services) {
+      const restricted = new Set((bookingServices?.data ?? []).map((assignment: any) => assignment.service_id));
+      assignedServiceIds = assignedServiceIds
+        ? new Set([...assignedServiceIds].filter((id) => restricted.has(id)))
+        : restricted;
+    }
+    if (bookingSettings?.data?.restrict_professionals) {
+      const restricted = new Set((bookingProfessionals?.data ?? []).map((assignment: any) => assignment.professional_id));
+      assignedProfessionalIds = assignedProfessionalIds
+        ? new Set([...assignedProfessionalIds].filter((id) => restricted.has(id)))
+        : restricted;
+    }
     const bookingRelation = selectedLocation
       ? {
           ...relation,
