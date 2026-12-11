@@ -688,6 +688,7 @@ async function PATCH__unobserved(
           appointmentId: appointment.id,
           status: updated.status === 'scheduled' ? 'scheduled' : 'pending',
           language: shop?.default_language === 'en' ? 'en' : 'pt',
+          timeZone,
         });
         notificationSent = emailResult.success;
         emailDeliveryStatus = classifyEmailDelivery(emailResult);
@@ -706,10 +707,9 @@ async function PATCH__unobserved(
         const pushResult = await sendWebPushToCustomerEmail(recipientEmail, {
           title: shop?.default_language === 'en' ? 'Your appointment was changed' : 'A tua marcação foi alterada',
           body: String(selectedService.name || 'Serviço') + ' · ' + String(selectedProfessional?.name || 'Sem preferência') + ' · ' + new Intl.DateTimeFormat(shop?.default_language === 'en' ? 'en-GB' : 'pt-PT', {
-            timeZone: 'Europe/Lisbon',
+            timeZone,
             dateStyle: 'medium',
             timeStyle: 'short',
-            timeZone,
           }).format(new Date(updated.date_hour)),
           url: '/my-bookings',
           tag: 'customer-booking-' + appointment.id,
@@ -735,6 +735,7 @@ async function PATCH__unobserved(
       professionalName: String(selectedProfessional?.name || 'Sem preferência').trim(),
       previousDateHour: appointment.date_hour,
       newDateHour: updated.date_hour,
+      timeZone,
     });
 
     await recordAppointmentActivity(admin, {
