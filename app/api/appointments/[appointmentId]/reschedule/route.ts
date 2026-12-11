@@ -448,6 +448,39 @@ async function PATCH__unobserved(
         { status: 409 },
       );
     }
+    if (appointment.location_id) {
+      const [serviceAssignment, professionalAssignment] = await Promise.all([
+        admin
+          .from('location_services')
+          .select('service_id')
+          .eq('barbershop_id', barbershopId)
+          .eq('location_id', appointment.location_id)
+          .eq('service_id', nextServiceId)
+          .eq('active', true)
+          .maybeSingle(),
+        nextProfessionalId
+          ? admin
+              .from('professional_locations')
+              .select('professional_id')
+              .eq('barbershop_id', barbershopId)
+              .eq('location_id', appointment.location_id)
+              .eq('professional_id', nextProfessionalId)
+              .eq('active', true)
+              .maybeSingle()
+          : Promise.resolve({ data: null, error: null }),
+      ]);
+      if (serviceAssignment.error || professionalAssignment.error)
+        return NextResponse.json(
+          { success: false, error: 'Não foi possível validar os serviços e profissionais desta localização.' },
+          { status: 503 },
+        );
+      if (!serviceAssignment.data || (nextProfessionalId && !professionalAssignment.data))
+        return NextResponse.json(
+          { success: false, error: 'O serviço ou profissional não está disponível nesta localização.' },
+          { status: 409 },
+        );
+    }
+
     if (
       serviceChanged &&
       ['awaiting_review', 'confirmed'].includes(String(appointment.payment_status ?? ''))
