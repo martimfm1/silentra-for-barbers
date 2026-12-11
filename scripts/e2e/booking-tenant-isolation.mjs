@@ -991,10 +991,10 @@ async function main() {
 
     const locationBookingDate = nextWorkingDate();
     const lisbonLocationBooking = await createPublicBooking(
-      pageA, shopA, locationBookingDate, '09:00', 'Location Lisbon', false, lisbonLocation.id,
+      pageA, shopA, locationBookingDate, '09:00', 'Location-Lisbon', false, lisbonLocation.id,
     );
     const newYorkLocationBooking = await createPublicBooking(
-      pageA, shopA, locationBookingDate, '09:00', 'Location New York', false, newYorkLocation.id,
+      pageA, shopA, locationBookingDate, '09:00', 'Location-New-York', false, newYorkLocation.id,
     );
     const staffLocationReschedule = await api(
       pageA,
