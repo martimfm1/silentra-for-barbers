@@ -58,6 +58,7 @@ assert.match(lifecycleMigration, /silentra_subscription_expiry_url/);
 assert.match(lifecycleMigration, /extensions\.hmac/);
 assert.match(lifecycleMigration, /days_before,\s*plan_snapshot[\s\S]*?\n\s*0,/i);
 assert.match(lifecycleMigration, /create or replace function public\.expire_manual_subscriptions/);
+assert.match(lifecycleMigration, /s\.status in \('active', 'trialing'\)/);
 assert.match(lifecycleMigration, /grant execute on function public\.expire_manual_subscriptions\(\)[\s\S]*?to service_role/i);
 assert.match(stripeService, /days_before: 0/);
 assert.match(stripeService, /dispatchSubscriptionExpiryReminder/);
