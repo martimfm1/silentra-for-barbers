@@ -2180,6 +2180,17 @@ async function main() {
     }
 
     for (const barbershopId of createdBarbershopIds) {
+      // The Enterprise fixture now creates location-scoped appointments and
+      // schedule blocks. Remove these tenant-owned records before deleting the
+      // parent so their location/barbershop foreign keys do not strand fixtures.
+      const [appointmentsCleanup, blocksCleanup] = await Promise.all([
+        admin.from('appointments').delete().eq('barbershop_id', barbershopId),
+        admin.from('schedule_blocks').delete().eq('barbershop_id', barbershopId),
+      ]);
+      if (appointmentsCleanup.error || blocksCleanup.error) {
+        console.error('E2E cleanup failed for synthetic booking records (' +
+          (appointmentsCleanup.error?.code || blocksCleanup.error?.code || 'unknown') + ').');
+      }
       const { error } = await admin.from('barbershops').delete().eq('id', barbershopId);
       if (error) console.error('E2E cleanup failed for synthetic barbershop (' + (error.code || 'unknown') + ').');
     }
