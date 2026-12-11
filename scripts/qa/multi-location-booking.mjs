@@ -6,6 +6,7 @@ const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const [
   migration,
   assignmentReadMigration,
+  agendaCatalogMigration,
   timeZone,
   minimumNotice,
   createBooking,
@@ -25,6 +26,7 @@ const [
 ] = await Promise.all([
   read('../../supabase/migrations/20261206203000_enterprise_location_booking_foundation.sql'),
   read('../../supabase/migrations/20261211143000_scope_location_assignment_reads.sql'),
+  read('../../supabase/migrations/20261211150000_allow_agenda_scoped_catalog_reads.sql'),
   read('../../lib/bookings/time-zone.ts'),
   read('../../lib/bookings/minimum-notice.ts'),
   read('../../app/api/bookings/route.ts'),
@@ -69,6 +71,10 @@ assert.match(assignmentReadMigration, /create policy location_services_member_re
 assert.match(assignmentReadMigration, /private\.has_location_permission/i);
 assert.match(assignmentReadMigration, /grant select on table[\s\S]*professional_locations[\s\S]*location_services[\s\S]*to authenticated/i);
 assert.match(assignmentReadMigration, /revoke insert, update, delete, truncate, references, trigger/i);
+assert.match(agendaCatalogMigration, /create policy professionals_location_read/i);
+assert.match(agendaCatalogMigration, /array\[[\s\S]*?'agenda'[\s\S]*?'appointments'[\s\S]*?\]::text\[\]/i);
+assert.match(agendaCatalogMigration, /create policy services_location_read/i);
+assert.match(agendaCatalogMigration, /has_barbershop_permission\([\s\S]*?array\['services','agenda','appointments'\]::text\[\]/i);
 assert.match(migration, /revoke all on function public\.create_booking_for_location_atomic[\s\S]*?from public, anon, authenticated/i);
 assert.match(migration, /grant execute on function public\.create_booking_for_location_atomic[\s\S]*?to service_role/i);
 
