@@ -1,55 +1,106 @@
 'use client';
 
 import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
+import {
+  COOKIE_CONSENT_COOKIE,
+  parseCookieConsent,
+} from '@/lib/privacy/cookie-consent';
 
-const COOKIE = 'sil_growth_attribution';
-const MAX_AGE = 60 * 60 * 24 * 90;
-const KEYS = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'] as const;
+type Touch = {
+  source: string | null;
+  medium: string | null;
+  campaign: string | null;
+  content: string | null;
+  term: string | null;
+  referrer: string | null;
+  landingPath: string;
+  capturedAt: string;
+};
 
-type Touch = { source?: string; medium?: string; campaign?: string; content?: string; term?: string; referrer?: string; landing_page?: string; captured_at: string };
-type Attribution = { version: 1; anonymous_id: string; first_touch: Touch; last_touch: Touch };
+type StoredAttribution = { firstTouch: Touch; lastTouch: Touch };
+const STORAGE_KEY = 'silentra_growth_attribution_v1';
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const;
 
-function readCookie(): Attribution | null {
-  const item = document.cookie.split('; ').find(value => value.startsWith(COOKIE + '='));
-  if (!item) return null;
+function currentConsentAllowsMarketing() {
+  const item = document.cookie
+    .split(';')
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${COOKIE_CONSENT_COOKIE}=`));
+  return parseCookieConsent(item?.slice(COOKIE_CONSENT_COOKIE.length + 1))?.marketing === true;
+}
+
+function safeValue(value: string | null) {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed.slice(0, 160) : null;
+}
+
+function getTouch(): Touch | null {
+  const params = new URLSearchParams(window.location.search);
+  const hasUtm = UTM_KEYS.some((key) => params.has(key));
+  let referrer: string | null = null;
   try {
-    const value = JSON.parse(decodeURIComponent(item.slice(COOKIE.length + 1))) as Attribution;
-    return value?.version === 1 && typeof value.anonymous_id === 'string' && value.first_touch && value.last_touch ? value : null;
-  } catch { return null; }
-}
-function writeCookie(value: Attribution) {
-  document.cookie = COOKIE + '=' + encodeURIComponent(JSON.stringify(value)) + '; Max-Age=' + MAX_AGE + '; Path=/; SameSite=Lax; Secure';
-}
-function captureTouch(): Touch | null {
-  const url = new URL(window.location.href);
-  const values: Record<string, string> = {};
-  for (const key of KEYS) {
-    const value = url.searchParams.get(key)?.trim().slice(0, 200);
-    if (value) values[key.replace('utm_', '')] = value;
+    const candidate = document.referrer ? new URL(document.referrer) : null;
+    if (candidate && candidate.origin !== window.location.origin) {
+      referrer = candidate.origin.slice(0, 200);
+    }
+  } catch {
+    referrer = null;
   }
-  const referrer = document.referrer ? new URL(document.referrer).origin : '';
-  if (!Object.keys(values).length && !referrer) return null;
+  if (!hasUtm && !referrer) return null;
+
   return {
-    ...values,
-    ...(referrer ? { referrer: referrer.slice(0, 300) } : {}),
-    landing_page: (url.origin + url.pathname).slice(0, 500),
-    captured_at: new Date().toISOString(),
+    source: safeValue(params.get('utm_source')) ?? (referrer ? 'referral' : null),
+    medium: safeValue(params.get('utm_medium')),
+    campaign: safeValue(params.get('utm_campaign')),
+    content: safeValue(params.get('utm_content')),
+    term: safeValue(params.get('utm_term')),
+    referrer,
+    // Keep only the path; never persist query strings, fragments, or possible PII.
+    landingPath: window.location.pathname.slice(0, 300),
+    capturedAt: new Date().toISOString(),
   };
 }
 
-export function GrowthAttributionCapture({ enabled }: { enabled: boolean }) {
+function readStored(): StoredAttribution | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const value = JSON.parse(raw) as StoredAttribution;
+    if (!value?.firstTouch || !value?.lastTouch) return null;
+    return value;
+  } catch {
+    return null;
+  }
+}
+
+export function GrowthAttributionCapture() {
+  const pathname = usePathname();
+
   useEffect(() => {
-    if (!enabled) {
-      document.cookie = COOKIE + '=; Max-Age=0; Path=/; SameSite=Lax; Secure';
+    if (!currentConsentAllowsMarketing()) return;
+    const touch = getTouch();
+    if (!touch) return;
+
+    const stored = readStored();
+    const attribution: StoredAttribution = stored
+      ? { firstTouch: stored.firstTouch, lastTouch: touch }
+      : { firstTouch: touch, lastTouch: touch };
+
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(attribution));
+    } catch {
       return;
     }
-    const touch = captureTouch();
-    if (!touch) return;
-    const current = readCookie();
-    const next: Attribution = current
-      ? { ...current, last_touch: touch }
-      : { version: 1, anonymous_id: window.crypto.randomUUID(), first_touch: touch, last_touch: touch };
-    writeCookie(next);
-  }, [enabled]);
+
+    void fetch('/api/growth/attribution', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      keepalive: true,
+      body: JSON.stringify(attribution),
+    }).catch(() => undefined);
+  }, [pathname]);
+
   return null;
 }
