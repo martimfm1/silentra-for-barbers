@@ -179,4 +179,40 @@ before insert or update of weekly_schedule
 on public.locations
 for each row execute function private.validate_location_weekly_schedule();
 
+
+-- Composite tenant foreign keys reject a users.barbershop_id change while
+-- child memberships still reference the old (user_id, barbershop_id) pair.
+-- Remove those children in a BEFORE trigger; the AFTER trigger above can then
+-- safely seed the user's new single-location membership in the destination.
+create or replace function private.cleanup_user_location_memberships_before_transfer()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if old.barbershop_id is distinct from new.barbershop_id then
+    delete from public.location_member_permissions as local_permissions
+    where local_permissions.user_id = old.id
+      and local_permissions.barbershop_id = old.barbershop_id;
+
+    delete from public.location_members as membership
+    where membership.user_id = old.id
+      and membership.barbershop_id = old.barbershop_id;
+  end if;
+  return new;
+end;
+$function$;
+
+revoke all on function private.cleanup_user_location_memberships_before_transfer()
+  from public, anon, authenticated;
+grant execute on function private.cleanup_user_location_memberships_before_transfer()
+  to service_role;
+
+drop trigger if exists users_cleanup_location_memberships_before_transfer on public.users;
+create trigger users_cleanup_location_memberships_before_transfer
+before update of barbershop_id
+on public.users
+for each row execute function private.cleanup_user_location_memberships_before_transfer();
+
 commit;
