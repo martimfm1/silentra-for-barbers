@@ -195,7 +195,7 @@ export async function getCustomerAuthContext(
       supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
     ]);
   const user = userResult.user;
-  if (userError || assuranceError || !user?.id || !user.email) return null;
+  if (userError || assuranceError || !user?.id || !user.email || !user.email_confirmed_at) return null;
 
   return {
     userId: user.id,

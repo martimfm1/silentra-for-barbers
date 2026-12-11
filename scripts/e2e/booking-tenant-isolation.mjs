@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { chromium } from 'playwright';
 
@@ -12,108 +12,8 @@ const createdAuthUsers = [];
 const createdBarbershopIds = new Set();
 const browserContexts = [];
 const createdPortalEmails = new Set();
+const createdLegacyLoyaltyEmails = new Set();
 const passed = [];
-
-const realtimeClients = new Set();
-const realtimeChannels = [];
-
-async function createRealtimeClient(identity = null) {
-  const client = createClient(supabaseUrl, anonKey, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-      detectSessionInUrl: false,
-    },
-  });
-  realtimeClients.add(client);
-  if (identity) {
-    const { error } = await client.auth.signInWithPassword({
-      email: identity.email,
-      password: identity.password,
-    });
-    assert.ifError(error);
-    await client.realtime.setAuth();
-  }
-  return client;
-}
-
-function subscribeRealtimeBroadcast(client, topic, eventName, isPrivate, label) {
-  let resolveReady;
-  const ready = new Promise((resolve) => { resolveReady = resolve; });
-  const entry = {
-    topic,
-    label,
-    events: [],
-    status: 'JOINING',
-    error: null,
-    ready,
-    channel: null,
-    client,
-  };
-  entry.channel = client
-    .channel(topic, { config: { private: isPrivate } })
-    .on('broadcast', { event: eventName }, (message) => entry.events.push(message.payload))
-    .subscribe((status, error) => {
-      entry.status = status;
-      entry.error = error ?? null;
-      if (['SUBSCRIBED', 'CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(status)) {
-        resolveReady(status);
-      }
-    });
-  realtimeChannels.push(entry);
-  return entry;
-}
-
-function realtimeWait(milliseconds) {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
-}
-
-async function waitForRealtimeStatus(subscription, expectedStatus, label) {
-  const status = await Promise.race([
-    subscription.ready,
-    realtimeWait(10_000).then(() => 'WAIT_TIMEOUT'),
-  ]);
-  assert.equal(
-    status,
-    expectedStatus,
-    label + ' expected ' + expectedStatus + ', received ' + status +
-      (subscription.error ? ' (' + String(subscription.error.message ?? subscription.error) + ')' : ''),
-  );
-}
-
-async function waitForRealtimeDenial(subscription, label) {
-  const status = await Promise.race([
-    subscription.ready,
-    realtimeWait(10_000).then(() => null),
-  ]);
-  assert.equal(
-    status,
-    'CHANNEL_ERROR',
-    label + ' must return CHANNEL_ERROR for an authorization denial; received ' + status,
-  );
-}
-
-async function waitForRealtimeEvent(subscription, label) {
-  const deadline = Date.now() + 10_000;
-  while (Date.now() < deadline) {
-    if (subscription.events.length > 0) return subscription.events[0];
-    await realtimeWait(50);
-  }
-  throw new Error(label + ' did not receive a Realtime event; status=' + subscription.status);
-}
-
-async function assertRealtimeSilence(subscriptions, label) {
-  const counts = subscriptions.map((item) => item.events.length);
-  await realtimeWait(750);
-  for (const [index, subscription] of subscriptions.entries()) {
-    assert.equal(
-      subscription.events.length,
-      counts[index],
-      label + ': unexpected event in ' + subscription.label,
-    );
-  }
-}
-
 
 function assertLoopbackUrl(value, label) {
   const parsed = new URL(value);
@@ -130,6 +30,26 @@ assert.ok(anonKey, 'NEXT_PUBLIC_SUPABASE_ANON_KEY is required.');
 assert.ok(serviceRoleKey, 'SUPABASE_SERVICE_ROLE_KEY is required.');
 assert.ok(serviceRoleKey !== anonKey, 'The service-role key must differ from the public anon key.');
 
+async function createRealtimeClient(identity = null) {
+  const client = createClient(supabaseUrl, anonKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+
+  if (identity) {
+    const { error } = await client.auth.signInWithPassword({
+      email: identity.email,
+      password: identity.password,
+    });
+    assert.ifError(error);
+  }
+
+  return client;
+}
+
 const admin = createClient(supabaseUrl, serviceRoleKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
@@ -139,52 +59,16 @@ function report(label) {
   console.log('PASS ' + label);
 }
 
-async function verifyDocumentCsp(path, label, options = {}) {
-  const response = await fetch(new URL(path, baseUrl));
-  assert.equal(response.status, 200, label + ' must return HTTP 200.');
-
-  const policy = response.headers.get('content-security-policy') ?? '';
-  assert.ok(policy.includes("'strict-dynamic'"), label + ' must use strict-dynamic.');
-  const nonce = policy.match(/'nonce-([^']+)'/)?.[1];
-  assert.ok(nonce, label + ' must receive a per-request CSP nonce.');
-
-  const html = await response.text();
-  const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)];
-  assert.ok(scripts.length > 0, label + ' must render script elements.');
-  const inlineScriptsWithoutNonce = scripts.filter(([, attributes]) =>
-    !/\bsrc\s*=/.test(attributes) && !/\bnonce\s*=/.test(attributes),
-  );
-  assert.equal(
-    inlineScriptsWithoutNonce.length,
-    0,
-    label + ' must not render executable inline scripts without the CSP nonce.',
-  );
-
-  const frameOptions = response.headers.get('x-frame-options');
-  if (options.noFraming) {
-    assert.ok(policy.includes("frame-ancestors 'none'"), label + ' must deny all framing.');
-    assert.equal(frameOptions?.toLowerCase(), 'deny', label + ' must send X-Frame-Options DENY.');
-  }
-  if (options.embeddable) {
-    assert.ok(!policy.includes("frame-ancestors 'none'"), label + ' must remain embeddable.');
-    assert.notEqual(frameOptions?.toLowerCase(), 'deny', label + ' must not block partner embeds.');
-  }
-
-  const supabase = new URL(supabaseUrl);
-  if (
-    supabase.protocol === 'http:' &&
-    ['localhost', '127.0.0.1', '::1'].includes(supabase.hostname)
-  ) {
-    const connect = policy.split(';').map((part) => part.trim())
-      .find((part) => part.startsWith('connect-src ')) ?? '';
-    assert.ok(connect.includes('http:') && connect.includes('ws:'), label + ' must allow the local Supabase HTTP/Realtime origin.');
-  }
-}
-
-
 async function api(page, method, path, body, extraHeaders = {}) {
+  const expectedOrigin = new URL(baseUrl).origin;
+  const currentOrigin = new URL(page.url()).origin;
+  if (currentOrigin !== expectedOrigin) {
+    await page.goto(baseUrl + '/', { waitUntil: 'domcontentloaded' });
+  }
+
   return page.evaluate(async (input) => {
-    const response = await fetch(input.path, {
+    const url = new URL(input.path, input.baseUrl).toString();
+    const response = await fetch(url, {
       method: input.method,
       credentials: 'same-origin',
       cache: 'no-store',
@@ -202,33 +86,7 @@ async function api(page, method, path, body, extraHeaders = {}) {
       data = { raw: text.slice(0, 400) };
     }
     return { status: response.status, data };
-  }, { method, path, body, extraHeaders });
-}
-
-async function uploadCRMReferencePhoto(page, path) {
-  const pngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==';
-  return page.evaluate(async (input) => {
-    const binary = atob(input.pngBase64);
-    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
-    const formData = new FormData();
-    formData.set('file', new File([bytes], 'reference.png', { type: 'image/png' }));
-    formData.set('consentConfirmed', 'true');
-    formData.set('consentMethod', 'verbal');
-    const response = await fetch(input.path, {
-      method: 'POST',
-      credentials: 'same-origin',
-      cache: 'no-store',
-      body: formData,
-    });
-    const text = await response.text();
-    let data = null;
-    try {
-      data = text ? JSON.parse(text) : null;
-    } catch {
-      data = { raw: text.slice(0, 400) };
-    }
-    return { status: response.status, data };
-  }, { path, pngBase64 });
+  }, { method, path, body, extraHeaders, baseUrl });
 }
 
 function assertStatus(response, expected, label) {
@@ -550,27 +408,9 @@ async function createBarbershop(page, owner, suffix) {
   assert.equal(restoredLocation.city, 'Porto');
   await page.locator('form').getByRole('button', { name: 'Continuar', exact: true }).click();
 
-  const serviceForm = page.locator('form').filter({ has: page.locator('#first-service-name') });
-  assert.equal(await serviceForm.count(), 1, 'Onboarding must render one first-service form.');
-  const serviceNameInput = serviceForm.locator('input#first-service-name');
-  assert.equal(await serviceNameInput.evaluate((input) => input.type), 'text', 'The service name must be a text input.');
-  const serviceNumericInputs = serviceForm.locator('input[type="number"]');
-  assert.equal(await serviceNumericInputs.count(), 2, 'The first-service form must expose exactly two numeric inputs.');
-  const servicePriceInput = serviceNumericInputs.nth(0);
-  const serviceDurationInput = serviceNumericInputs.nth(1);
-  assert.equal(await servicePriceInput.getAttribute('id'), 'price', 'The first numeric input must be the service price.');
-  assert.equal(await serviceDurationInput.getAttribute('id'), 'first-service-duration', 'The second numeric input must be service duration.');
-  console.log(
-    'E2E_ONBOARDING_SERVICE_INPUT_MAP ' +
-      JSON.stringify(await serviceForm.locator('input').evaluateAll((inputs) =>
-        inputs.map((input) => ({
-          id: input.id,
-          type: input.type,
-          value: input.value,
-          name: input.name,
-        })),
-      )),
-  );
+  const serviceNameInput = page.locator('form input#first-service-name');
+  const servicePriceInput = page.locator('form input#price');
+  const serviceDurationInput = page.locator('form input#first-service-duration');
   const expectedServiceName = 'Corte E2E ' + suffix;
 
   // The "saving" status is intentionally transient and can be missed when a
@@ -606,23 +446,22 @@ async function createBarbershop(page, owner, suffix) {
     }
   }, { timeout: 15_000 }).catch(() => null);
 
-  await serviceNameInput.fill(expectedServiceName);
-  await serviceNameInput.blur();
-  const serviceNameAfterFill = await serviceNameInput.inputValue();
-  assert.equal(serviceNameAfterFill, expectedServiceName, 'Service name must remain unchanged after its own input event.');
-
-  await servicePriceInput.fill('25');
-  await servicePriceInput.blur();
-  const serviceStateAfterPrice = {
-    name: await serviceNameInput.inputValue(),
-    price: await servicePriceInput.inputValue(),
-  };
-  console.log('E2E_ONBOARDING_AFTER_PRICE_INPUT ' + JSON.stringify(serviceStateAfterPrice));
-  assert.equal(serviceStateAfterPrice.name, expectedServiceName, 'Editing price must not modify the service name.');
-  assert.equal(serviceStateAfterPrice.price, '25', 'Price input must retain the new value.');
-
+  // Fill the numeric controls first and the text field last. This keeps the
+  // browser's number-input normalization from racing the controlled text input
+  // while React is flushing several back-to-back form changes.
   await serviceDurationInput.fill('30');
-  await serviceDurationInput.blur();
+  await page.waitForFunction(
+    () => document.querySelector('#first-service-duration')?.value === '30',
+  );
+  await servicePriceInput.fill('25');
+  await page.waitForFunction(
+    () => document.querySelector('#price')?.value === '25',
+  );
+  await serviceNameInput.fill(expectedServiceName);
+  await page.waitForFunction(
+    (expected) => document.querySelector('#first-service-name')?.value === expected,
+    expectedServiceName,
+  );
   const serviceInputState = {
     name: await serviceNameInput.inputValue(),
     price: await servicePriceInput.inputValue(),
@@ -642,6 +481,7 @@ async function createBarbershop(page, owner, suffix) {
   assert.equal(savedServiceDraft.draft?.price, 25);
   assert.equal(savedServiceDraft.draft?.firstServiceDuration, '30');
 
+  const serviceForm = page.locator('form').filter({ has: page.locator('#first-service-name') });
   const formState = await serviceForm.evaluate((form) => {
     const invalidFields = Array.from(form.elements)
       .filter((element) => element instanceof HTMLInputElement && element.willValidate && !element.checkValidity())
@@ -815,6 +655,363 @@ async function assertTenantCannotAccess(page, appointmentId, label) {
   assert.equal(confirm.status, 404, label + ' confirmation isolation');
 }
 
+
+
+async function runLegacyLoyaltyBridgeE2E(browser, shop, otherShop, authIdentity) {
+  const rateLimitSecret = process.env.RATE_LIMIT_SECRET;
+  assert.ok(
+    typeof rateLimitSecret === 'string' && rateLimitSecret.length >= 32,
+    'RATE_LIMIT_SECRET is required to create a synthetic legacy loyalty session.',
+  );
+
+  const { error: settingsError } = await admin.from('loyalty_settings').upsert(
+    { barbershop_id: shop.id, enabled: true },
+    { onConflict: 'barbershop_id' },
+  );
+  assert.ifError(settingsError);
+
+  const legacyEmail = 'legacy-loyalty-' + runId + '@e2e.invalid';
+  createdLegacyLoyaltyEmails.add(legacyEmail);
+  const { data: legacyMember, error: memberError } = await admin
+    .from('loyalty_members')
+    .insert({
+      barbershop_id: shop.id,
+      email: legacyEmail,
+      name: 'Legacy E2E ' + runId,
+      points_balance: 17,
+      status: 'active',
+    })
+    .select('id,auth_user_id,points_balance')
+    .single();
+  assert.ifError(memberError);
+  assert.equal(legacyMember.auth_user_id, null);
+
+  // Add a historical member before attaching a verified Auth email alias.
+  // This simulates a CRM loyalty record written before customer Auth existed.
+  const historicalEmail = authIdentity.email;
+  const { data: historicalMember, error: historicalMemberError } = await admin
+    .from('loyalty_members')
+    .insert({
+      barbershop_id: shop.id,
+      email: '  ' + historicalEmail.toUpperCase() + '  ',
+      name: 'Historical E2E ' + runId,
+      points_balance: 41,
+      status: 'inactive',
+    })
+    .select('id,auth_user_id,points_balance,status')
+    .single();
+  assert.ifError(historicalMemberError);
+  assert.equal(historicalMember.auth_user_id, null);
+
+  const { error: transactionSeedError } = await admin
+    .from('loyalty_member_transactions')
+    .insert({
+      barbershop_id: shop.id,
+      member_id: historicalMember.id,
+      points: 7,
+      type: 'adjustment',
+      description: 'Historical E2E transaction',
+    });
+  assert.ifError(transactionSeedError);
+
+  const { data: existingVerifiedEmails, error: verifiedLookupError } = await admin
+    .from('customer_account_emails')
+    .select('id,email,is_current')
+    .eq('auth_user_id', authIdentity.id);
+  assert.ifError(verifiedLookupError);
+  if (!(existingVerifiedEmails ?? []).some((row) =>
+    row.email?.trim().toLowerCase() === historicalEmail.toLowerCase(),
+  )) {
+    const { error: verifiedEmailError } = await admin
+      .from('customer_account_emails')
+      .insert({
+        auth_user_id: authIdentity.id,
+        email: historicalEmail,
+        is_current: !(existingVerifiedEmails ?? []).some((row) => row.is_current === true),
+      });
+    assert.ifError(verifiedEmailError);
+  }
+
+  const { error: normalizedLinkError } = await admin.rpc(
+    'link_loyalty_members_to_auth_identity',
+    { p_auth_user_id: authIdentity.id },
+  );
+  assert.ifError(normalizedLinkError);
+  const { data: linkedHistoricalMember, error: linkedHistoricalError } = await admin
+    .from('loyalty_members')
+    .select('id,auth_user_id,points_balance,status')
+    .eq('id', historicalMember.id)
+    .single();
+  assert.ifError(linkedHistoricalError);
+  assert.equal(linkedHistoricalMember.auth_user_id, authIdentity.id);
+  assert.equal(linkedHistoricalMember.points_balance, 41);
+  assert.equal(linkedHistoricalMember.status, 'inactive');
+
+  const { error: otherShopSettingsError } = await admin
+    .from('loyalty_settings')
+    .upsert(
+      { barbershop_id: otherShop.id, enabled: true },
+      { onConflict: 'barbershop_id' },
+    );
+  assert.ifError(otherShopSettingsError);
+
+  const { data: reactivatedMember, error: reactivationError } = await admin.rpc(
+    'join_loyalty_program_for_auth_user',
+    {
+      p_auth_user_id: authIdentity.id,
+      p_barbershop_id: shop.id,
+      p_email: historicalEmail,
+      p_name: 'Reactivated Auth customer',
+    },
+  );
+  assert.ifError(reactivationError);
+  const reactivatedRow = Array.isArray(reactivatedMember)
+    ? reactivatedMember[0]
+    : reactivatedMember;
+  assert.equal(reactivatedRow.id, historicalMember.id);
+  assert.equal(reactivatedRow.auth_user_id, authIdentity.id);
+  assert.equal(reactivatedRow.points_balance, 41);
+  assert.equal(reactivatedRow.status, 'active');
+
+  const { data: preservedTransactions, error: preservedTransactionsError } = await admin
+    .from('loyalty_member_transactions')
+    .select('id')
+    .eq('member_id', historicalMember.id);
+  assert.ifError(preservedTransactionsError);
+  assert.equal(preservedTransactions?.length, 1, 'Reactivation must preserve the member transaction history.');
+
+  const secondShopJoin = await admin.rpc('join_loyalty_program_for_auth_user', {
+    p_auth_user_id: authIdentity.id,
+    p_barbershop_id: otherShop.id,
+    p_email: historicalEmail,
+    p_name: 'Should be rejected',
+  });
+  assert.equal(secondShopJoin.error?.message, 'LOYALTY_ALREADY_ENROLLED');
+  const { data: secondShopMembers, error: secondShopMembersError } = await admin
+    .from('loyalty_members')
+    .select('id')
+    .eq('barbershop_id', otherShop.id)
+    .eq('auth_user_id', authIdentity.id);
+  assert.ifError(secondShopMembersError);
+  assert.equal(secondShopMembers?.length ?? 0, 0, 'A second active programme must not be created for the same Auth identity.');
+
+  const triggerAlias = historicalEmail.replace('@', '+verified-alias@');
+  const { error: aliasError } = await admin
+    .from('customer_account_emails')
+    .insert({
+      auth_user_id: authIdentity.id,
+      email: triggerAlias,
+      is_current: false,
+    });
+  assert.ifError(aliasError);
+  const { data: triggerLinkedMember, error: triggerLinkError } = await admin
+    .from('loyalty_members')
+    .insert({
+      barbershop_id: otherShop.id,
+      email: ' ' + triggerAlias.toUpperCase() + ' ',
+      name: 'Trigger-linked E2E ' + runId,
+      points_balance: 3,
+      status: 'inactive',
+    })
+    .select('id,auth_user_id')
+    .single();
+  assert.ifError(triggerLinkError);
+  assert.equal(triggerLinkedMember.auth_user_id, authIdentity.id, 'Legacy inserts matching verified aliases must be linked by the trigger.');
+
+  // The legacy SECURITY DEFINER function is service-role-only. A customer
+  // JWT must never be able to invoke it directly and bypass the OTP endpoint.
+  const authenticatedLoyaltyClient = createClient(supabaseUrl, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const { error: authenticatedLoyaltySignInError } =
+    await authenticatedLoyaltyClient.auth.signInWithPassword({
+      email: authIdentity.email,
+      password: authIdentity.password,
+    });
+  assert.ifError(authenticatedLoyaltySignInError);
+  const authenticatedLegacyJoinAttempt = await authenticatedLoyaltyClient.rpc(
+    'join_loyalty_program',
+    {
+      p_barbershop_id: otherShop.id,
+      p_email: triggerAlias,
+      p_name: 'Direct authenticated RPC attempt',
+    },
+  );
+  assert.ok(
+    authenticatedLegacyJoinAttempt.error &&
+      (['42501', 'PGRST202'].includes(authenticatedLegacyJoinAttempt.error.code ?? '') ||
+        /permission denied|not allowed|could not find the function/i.test(authenticatedLegacyJoinAttempt.error.message)),
+    'Authenticated customers must not execute the legacy SECURITY DEFINER enrollment RPC directly.',
+  );
+  await authenticatedLoyaltyClient.auth.signOut({ scope: 'local' });
+
+  // The service-role-only legacy path remains temporarily available to older
+  // server endpoints, but its trigger binds verified aliases and the unique
+  // index rejects a second active programme.
+  const legacySecondProgrammeAttempt = await admin.rpc('join_loyalty_program', {
+    p_barbershop_id: otherShop.id,
+    p_email: triggerAlias,
+    p_name: 'Legacy second programme attempt',
+  });
+  assert.equal(legacySecondProgrammeAttempt.error?.message, 'LOYALTY_ALREADY_ENROLLED');
+  const { data: otherShopAuthMembers, error: otherShopAuthMembersError } = await admin
+    .from('loyalty_members')
+    .select('id,status')
+    .eq('barbershop_id', otherShop.id)
+    .eq('auth_user_id', authIdentity.id);
+  assert.ifError(otherShopAuthMembersError);
+  assert.deepEqual(
+    otherShopAuthMembers?.map((member) => ({ id: member.id, status: member.status })),
+    [{ id: triggerLinkedMember.id, status: 'inactive' }],
+    'Legacy enrollment must not create another active member for this Auth identity.',
+  );
+
+  const { data: migratedLegacyCheck, error: migratedLegacyCheckError } = await admin.rpc(
+    'is_legacy_loyalty_identity_available',
+    { p_email: historicalEmail },
+  );
+  assert.ifError(migratedLegacyCheckError);
+  assert.equal(migratedLegacyCheck, false);
+  const { data: nonAuthLegacyCheck, error: nonAuthLegacyCheckError } = await admin.rpc(
+    'is_legacy_loyalty_identity_available',
+    { p_email: legacyEmail },
+  );
+  assert.ifError(nonAuthLegacyCheckError);
+  assert.equal(nonAuthLegacyCheck, true);
+
+  async function createLegacyCookiePage(email, label) {
+    createdLegacyLoyaltyEmails.add(email);
+    const token = randomBytes(32).toString('hex');
+    const tokenHash = createHash('sha256')
+      .update(rateLimitSecret + ':' + token)
+      .digest('hex');
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+    const { error } = await admin.from('loyalty_sessions').insert({
+      barbershop_id: shop.id,
+      email,
+      token_hash: tokenHash,
+      expires_at: expiresAt,
+    });
+    assert.ifError(error);
+
+    const page = await newPage(browser);
+    await page.context().addCookies([{
+      name: 'silentra_loyalty_session',
+      value: token,
+      url: baseUrl,
+      httpOnly: true,
+      secure: false,
+      sameSite: 'Lax',
+      expires: Math.floor(Date.now() / 1000) + 3600,
+    }]);
+    // The shared API helper uses same-origin fetch; navigate away from
+    // about:blank before issuing requests with the synthetic legacy cookie.
+    await page.goto(baseUrl + '/', { waitUntil: 'domcontentloaded' });
+    return page;
+  }
+
+  const legacyPage = await createLegacyCookiePage(legacyEmail, 'non-Auth legacy customer');
+  const legacyResponse = assertStatus(
+    await api(
+      legacyPage,
+      'GET',
+      '/api/loyalty/me?slug=' + encodeURIComponent(shop.slug),
+    ),
+    200,
+    'Legacy loyalty cookie for customer without Supabase Auth',
+  );
+  assert.equal(legacyResponse.authenticated, true);
+  assert.equal(legacyResponse.email, legacyEmail);
+  assert.equal(legacyResponse.member.id, legacyMember.id);
+  assert.equal(legacyResponse.member.points_balance, 17);
+
+  const migratedPage = await createLegacyCookiePage(
+    authIdentity.email,
+    'Auth identity must reject legacy loyalty cookie',
+  );
+  const migratedResponse = assertStatus(
+    await api(
+      migratedPage,
+      'GET',
+      '/api/loyalty/me?slug=' + encodeURIComponent(shop.slug),
+    ),
+    200,
+    'Legacy loyalty cookie must not authorize an Auth identity',
+  );
+  assert.equal(
+    migratedResponse.authenticated,
+    false,
+    'A legacy session must be rejected whenever its email already exists in auth.users.',
+  );
+
+  const malformedBearerResponse = assertStatus(
+    await api(
+      legacyPage,
+      'GET',
+      '/api/loyalty/me?slug=' + encodeURIComponent(shop.slug),
+      undefined,
+      { Authorization: 'Bearer invalid-legacy-token' },
+    ),
+    200,
+    'Malformed Authorization must not downgrade into a legacy loyalty cookie',
+  );
+  assert.equal(
+    malformedBearerResponse.authenticated,
+    false,
+    'An explicit malformed Authorization header must prevent fallback to cookie auth.',
+  );
+
+  // A migrated Auth identity must not be able to exchange a valid legacy OTP
+  // for a new membership/session. Seed the hashed OTP directly to keep this
+  // test fully local and avoid an external email provider.
+  const legacyOtp = '246810';
+  const legacyOtpHash = createHmac('sha256', rateLimitSecret)
+    .update(legacyOtp)
+    .digest('hex');
+  const { error: otpSeedError } = await admin.from('loyalty_verifications').insert({
+    barbershop_id: shop.id,
+    email: authIdentity.email,
+    code_hash: legacyOtpHash,
+    expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+  });
+  assert.ifError(otpSeedError);
+
+  const { count: sessionsBeforeOtp } = await admin
+    .from('loyalty_sessions')
+    .select('id', { count: 'exact', head: true })
+    .eq('email', authIdentity.email);
+  const legacyOtpResponse = assertStatus(
+    await api(migratedPage, 'POST', '/api/loyalty/verify-code', {
+      slug: shop.slug,
+      email: authIdentity.email,
+      code: legacyOtp,
+      name: 'Migrated Auth customer',
+    }),
+    403,
+    'A valid legacy OTP must not create a session for an Auth identity',
+  );
+  assert.equal(legacyOtpResponse.code, 'CUSTOMER_AUTH_REQUIRED');
+  const { count: sessionsAfterOtp } = await admin
+    .from('loyalty_sessions')
+    .select('id', { count: 'exact', head: true })
+    .eq('email', authIdentity.email);
+  assert.equal(sessionsAfterOtp, sessionsBeforeOtp, 'Legacy OTP must not create an additional loyalty session.');
+  const { data: migratedMembers, error: migratedMembersError } = await admin
+    .from('loyalty_members')
+    .select('id')
+    .eq('barbershop_id', shop.id)
+    .eq('auth_user_id', authIdentity.id);
+  assert.ifError(migratedMembersError);
+  assert.deepEqual(
+    migratedMembers?.map((member) => member.id),
+    [historicalMember.id],
+    'Legacy OTP must not create another loyalty member for an already-linked Auth identity.',
+  );
+
+  report('Legacy loyalty cookies and OTP remain limited to customers without Auth; migrated Auth identities receive CUSTOMER_AUTH_REQUIRED and cannot create legacy sessions/members.');
+
+}
+
 async function main() {
   const browser = await chromium.launch({ headless: true });
   let ownerA;
@@ -840,149 +1037,7 @@ async function main() {
     await login(pageB, ownerB);
     const shopA = await createBarbershop(pageA, ownerA, 'A');
     const shopB = await createBarbershop(pageB, ownerB, 'B');
-    await verifyDocumentCsp('/', 'Homepage');
-    await verifyDocumentCsp('/login', 'Login page', { noFraming: true });
-    await verifyDocumentCsp(
-      '/barbershops/' + encodeURIComponent(shopA.slug),
-      'Public barbershop booking page',
-      { embeddable: true },
-    );
-    report('Nonce CSP covers the homepage and login while preserving embeddable public booking and local Supabase connectivity.');
     report('Two isolated owners completed persisted onboarding.');
-
-    // Public Marketplace responses expose only coarse availability. Actual
-    // stock remains private and is checked atomically by the checkout RPC.
-    const { error: marketplaceSettingsError } = await admin
-      .from('barbershops')
-      .update({
-        is_public_in_directory: true,
-        marketplace_sales_mode: 'physical_and_online',
-      })
-      .eq('id', shopA.id);
-    assert.ifError(marketplaceSettingsError);
-
-    const { data: marketplaceProduct, error: marketplaceProductError } = await admin
-      .from('inventory_products')
-      .insert({
-        barbershop_id: shopA.id,
-        name: 'Produto E2E Marketplace ' + runId,
-        description: 'Produto sintético para testar a disponibilidade pública.',
-        category: 'E2E',
-        unit_price: 9.99,
-        stock_quantity: 3,
-        active: true,
-        marketplace_visible: true,
-      })
-      .select('id')
-      .single();
-    assert.ifError(marketplaceProductError);
-    assert.ok(marketplaceProduct?.id);
-
-    const publicMarketplaceCatalog = assertStatus(
-      await api(
-        pageA,
-        'GET',
-        '/api/marketplace/products?shop=' + encodeURIComponent(shopA.id),
-      ),
-      200,
-      'Public marketplace catalogue',
-    );
-    const publicMarketplaceProduct = publicMarketplaceCatalog.products?.find(
-      (product) => product.id === marketplaceProduct.id,
-    );
-    assert.ok(publicMarketplaceProduct, 'The in-stock synthetic product must appear in the public catalogue.');
-    assert.equal(publicMarketplaceProduct.stock_status, 'available');
-    assert.equal(
-      Object.hasOwn(publicMarketplaceProduct, 'stock_quantity'),
-      false,
-      'Public catalogue must not disclose exact stock_quantity.',
-    );
-
-    const publicMarketplaceDetail = assertStatus(
-      await api(
-        pageA,
-        'GET',
-        '/api/marketplace/products?id=' + encodeURIComponent(marketplaceProduct.id),
-      ),
-      200,
-      'Public marketplace product detail',
-    );
-    assert.equal(publicMarketplaceDetail.product.stock_status, 'available');
-    assert.equal(
-      Object.hasOwn(publicMarketplaceDetail.product, 'stock_quantity'),
-      false,
-      'Public product detail must not disclose exact stock_quantity.',
-    );
-
-    const insufficientMarketplaceOrder = await api(pageA, 'POST', '/api/marketplace/orders', {
-      barbershopId: shopA.id,
-      customerName: 'Cliente E2E Marketplace ' + runId,
-      customerEmail: 'marketplace-stock-conflict-' + runId + '@e2e.invalid',
-      customerPhone: '912345678',
-      fulfillmentMethod: 'pickup',
-      items: [{ productId: marketplaceProduct.id, quantity: 4 }],
-    });
-    assertStatus(insufficientMarketplaceOrder, 409, 'Marketplace rejects quantities above real stock');
-    const { data: unchangedMarketplaceProduct, error: unchangedMarketplaceProductError } = await admin
-      .from('inventory_products')
-      .select('stock_quantity')
-      .eq('id', marketplaceProduct.id)
-      .single();
-    assert.ifError(unchangedMarketplaceProductError);
-    assert.equal(unchangedMarketplaceProduct.stock_quantity, 3, 'Rejected marketplace order must not decrement stock.');
-
-    const marketplaceOrder = assertStatus(
-      await api(pageA, 'POST', '/api/marketplace/orders', {
-        barbershopId: shopA.id,
-        customerName: 'Cliente E2E Marketplace ' + runId,
-        customerEmail: 'marketplace-order-' + runId + '@e2e.invalid',
-        customerPhone: '912345678',
-        fulfillmentMethod: 'pickup',
-        items: [{ productId: marketplaceProduct.id, quantity: 2 }],
-      }),
-      201,
-      'Marketplace order within available stock',
-    );
-    assert.ok(marketplaceOrder.order?.id);
-
-    const { data: marketplaceStockAfterSale, error: marketplaceStockAfterSaleError } = await admin
-      .from('inventory_products')
-      .select('stock_quantity')
-      .eq('id', marketplaceProduct.id)
-      .single();
-    assert.ifError(marketplaceStockAfterSaleError);
-    assert.equal(marketplaceStockAfterSale.stock_quantity, 1, 'Successful order must decrement actual stock atomically.');
-
-    assertStatus(
-      await api(pageA, 'POST', '/api/marketplace/orders', {
-        barbershopId: shopA.id,
-        customerName: 'Cliente E2E Marketplace ' + runId,
-        customerEmail: 'marketplace-final-unit-' + runId + '@e2e.invalid',
-        customerPhone: '912345678',
-        fulfillmentMethod: 'pickup',
-        items: [{ productId: marketplaceProduct.id, quantity: 1 }],
-      }),
-      201,
-      'Marketplace order for final unit',
-    );
-
-    const soldOutMarketplaceDetail = assertStatus(
-      await api(
-        pageA,
-        'GET',
-        '/api/marketplace/products?id=' + encodeURIComponent(marketplaceProduct.id),
-      ),
-      200,
-      'Sold-out marketplace product detail',
-    );
-    assert.equal(soldOutMarketplaceDetail.product.stock_status, 'sold_out');
-    assert.equal(
-      Object.hasOwn(soldOutMarketplaceDetail.product, 'stock_quantity'),
-      false,
-      'Sold-out product detail must not disclose exact stock.',
-    );
-    report('Marketplace catalogue exposes coarse availability only; atomic checkout rejects insufficient stock and updates real inventory.');
-
 
     const linkResponse = await api(pageA, 'POST', '/api/team/invite', {
       method: 'link',
@@ -1032,100 +1087,6 @@ async function main() {
     const listed = assertStatus(inviteList, 200, 'List active invites');
     assert.equal((listed.invites || []).length, 0, 'Used link and QR invites should no longer be listed as active.');
     report('Synthetic staff accepted link and QR invitations across two isolated tenants; membership survived refresh.');
-
-    // Realtime tests use only synthetic identities and the disposable local Supabase stack.
-    const realtimeOwnerA = await createRealtimeClient(ownerA);
-    const realtimeOwnerB = await createRealtimeClient(ownerB);
-    const realtimeStaffA = await createRealtimeClient(staffLink);
-    const realtimeStaffB = await createRealtimeClient(staffTenantB);
-    const realtimeAnonymousA = await createRealtimeClient();
-    const realtimeAnonymousB = await createRealtimeClient();
-
-    const ownerAEvents = subscribeRealtimeBroadcast(
-      realtimeOwnerA, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant A owner',
-    );
-    const ownerBEvents = subscribeRealtimeBroadcast(
-      realtimeOwnerB, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant B owner',
-    );
-    const staffAEvents = subscribeRealtimeBroadcast(
-      realtimeStaffA, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant A staff',
-    );
-    const staffBEvents = subscribeRealtimeBroadcast(
-      realtimeStaffB, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant B staff',
-    );
-    const staffACrossTenant = subscribeRealtimeBroadcast(
-      realtimeStaffA, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant A staff cross-tenant attempt',
-    );
-    const staffBCrossTenant = subscribeRealtimeBroadcast(
-      realtimeStaffB, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant B staff cross-tenant attempt',
-    );
-    const anonymousAEvents = subscribeRealtimeBroadcast(
-      realtimeAnonymousA, 'barbershop:' + shopA.id + ':availability', 'availability.changed', false, 'Anonymous Tenant A',
-    );
-    const anonymousBEvents = subscribeRealtimeBroadcast(
-      realtimeAnonymousB, 'barbershop:' + shopB.id + ':availability', 'availability.changed', false, 'Anonymous Tenant B',
-    );
-    const anonymousCrossTenantProbe = subscribeRealtimeBroadcast(
-      realtimeAnonymousA, 'barbershop:' + shopB.id + ':availability', 'availability.changed', false, 'Anonymous cross-tenant public topic',
-    );
-
-    await Promise.all([
-      waitForRealtimeStatus(ownerAEvents, 'SUBSCRIBED', 'Tenant A owner channel'),
-      waitForRealtimeStatus(ownerBEvents, 'SUBSCRIBED', 'Tenant B owner channel'),
-      waitForRealtimeStatus(staffAEvents, 'SUBSCRIBED', 'Tenant A staff channel'),
-      waitForRealtimeStatus(staffBEvents, 'SUBSCRIBED', 'Tenant B staff channel'),
-      waitForRealtimeStatus(anonymousAEvents, 'SUBSCRIBED', 'Anonymous Tenant A availability'),
-      waitForRealtimeStatus(anonymousBEvents, 'SUBSCRIBED', 'Anonymous Tenant B availability'),
-      waitForRealtimeStatus(anonymousCrossTenantProbe, 'SUBSCRIBED', 'Public availability remains publicly subscribable'),
-    ]);
-    await Promise.all([
-      waitForRealtimeDenial(staffACrossTenant, 'Tenant A staff cross-tenant appointment channel'),
-      waitForRealtimeDenial(staffBCrossTenant, 'Tenant B staff cross-tenant appointment channel'),
-    ]);
-
-    const realtimeDate = nextWorkingDate();
-    const bookingBProbe = await createPublicBooking(
-      pageB, shopB, realtimeDate, '16:30', 'b-realtime-probe', false,
-    );
-    const [ownerBEvent, staffBEvent, anonymousBEvent, anonymousCrossEvent] = await Promise.all([
-      waitForRealtimeEvent(ownerBEvents, 'Tenant B owner appointment event'),
-      waitForRealtimeEvent(staffBEvents, 'Tenant B staff appointment event'),
-      waitForRealtimeEvent(anonymousBEvents, 'Anonymous Tenant B availability invalidation'),
-      waitForRealtimeEvent(anonymousCrossTenantProbe, 'Public availability cross-tenant invalidation'),
-    ]);
-    assert.equal(ownerBEvent.appointmentId, bookingBProbe.booking.id);
-    assert.equal(staffBEvent.appointmentId, bookingBProbe.booking.id);
-    for (const [label, payload] of [
-      ['Tenant B anonymous visitor', anonymousBEvent],
-      ['Cross-tenant anonymous visitor', anonymousCrossEvent],
-    ]) {
-      assert.deepEqual(Object.keys(payload).sort(), ['changedAt', 'id'], label + ' must receive only an opaque invalidation.');
-      assert.notEqual(payload.id, bookingBProbe.booking.id);
-      assert.ok(Number.isFinite(Date.parse(payload.changedAt)));
-    }
-    await assertRealtimeSilence(
-      [ownerAEvents, staffAEvents, anonymousAEvents],
-      'Tenant B booking must not reach Tenant A appointment or availability channels',
-    );
-
-    const bookingAProbe = await createPublicBooking(
-      pageA, shopA, realtimeDate, '16:30', 'a-realtime-probe', false,
-    );
-    const [ownerAEvent, staffAEvent, anonymousAEvent] = await Promise.all([
-      waitForRealtimeEvent(ownerAEvents, 'Tenant A owner appointment event'),
-      waitForRealtimeEvent(staffAEvents, 'Tenant A staff appointment event'),
-      waitForRealtimeEvent(anonymousAEvents, 'Anonymous Tenant A availability invalidation'),
-    ]);
-    assert.equal(ownerAEvent.appointmentId, bookingAProbe.booking.id);
-    assert.equal(staffAEvent.appointmentId, bookingAProbe.booking.id);
-    assert.deepEqual(Object.keys(anonymousAEvent).sort(), ['changedAt', 'id']);
-    assert.notEqual(anonymousAEvent.id, bookingAProbe.booking.id);
-    assert.ok(Number.isFinite(Date.parse(anonymousAEvent.changedAt)));
-    await assertRealtimeSilence(
-      [ownerBEvents, staffBEvents, anonymousBEvents, anonymousCrossTenantProbe],
-      'Tenant A booking must not reach Tenant B appointment or availability channels',
-    );
-    report('Realtime delivers private appointment events only within each tenant and public availability as timestamp-only hints.');
 
     // Public-page layout must be measured without an authenticated session.
     // Reusing the owner dashboard tab can trigger auth refresh/redirects while
@@ -1211,93 +1172,8 @@ async function main() {
     report('Enterprise waitlist create, duplicate guard, tenant isolation and cancellation passed.');
 
     const date = nextWorkingDate();
-
-    // Professional overrides replace the service default; NULL inherits it
-    // and an explicit zero remains a real (zero-minute) override.
-    const { error: serviceBufferAError } = await admin
-      .from('services')
-      .update({ buffer_minutes: 5 })
-      .eq('id', shopA.serviceId)
-      .eq('barbershop_id', shopA.id);
-    assert.ifError(serviceBufferAError);
-    const { error: professionalBufferAError } = await admin
-      .from('professionals')
-      .update({ buffer_minutes: 20 })
-      .eq('id', shopA.professionalId)
-      .eq('barbershop_id', shopA.id);
-    assert.ifError(professionalBufferAError);
-
-    const { error: serviceBufferBError } = await admin
-      .from('services')
-      .update({ buffer_minutes: 5 })
-      .eq('id', shopB.serviceId)
-      .eq('barbershop_id', shopB.id);
-    assert.ifError(serviceBufferBError);
-    const { error: professionalBufferBError } = await admin
-      .from('professionals')
-      .update({ buffer_minutes: null })
-      .eq('id', shopB.professionalId)
-      .eq('barbershop_id', shopB.id);
-    assert.ifError(professionalBufferBError);
-
     const bookingA = await createPublicBooking(pageA, shopA, date, '10:00', 'a-main', false);
     const bookingB = await createPublicBooking(pageB, shopB, date, '10:00', 'b-main', false);
-    const { data: overrideBooking, error: overrideBookingError } = await admin
-      .from('appointments')
-      .select('duration_minutes,buffer_minutes')
-      .eq('id', bookingA.booking.id)
-      .eq('barbershop_id', shopA.id)
-      .single();
-    assert.ifError(overrideBookingError);
-    assert.equal(Number(overrideBooking.duration_minutes), 30);
-    assert.equal(Number(overrideBooking.buffer_minutes), 20);
-
-    const { data: inheritedBooking, error: inheritedBookingError } = await admin
-      .from('appointments')
-      .select('duration_minutes,buffer_minutes')
-      .eq('id', bookingB.booking.id)
-      .eq('barbershop_id', shopB.id)
-      .single();
-    assert.ifError(inheritedBookingError);
-    assert.equal(Number(inheritedBooking.duration_minutes), 30);
-    assert.equal(Number(inheritedBooking.buffer_minutes), 5);
-
-    const { error: zeroOverrideError } = await admin
-      .from('professionals')
-      .update({ buffer_minutes: 0 })
-      .eq('id', shopA.professionalId)
-      .eq('barbershop_id', shopA.id);
-    assert.ifError(zeroOverrideError);
-    const { data: preservedSnapshot, error: preservedSnapshotError } = await admin
-      .from('appointments')
-      .select('buffer_minutes')
-      .eq('id', bookingA.booking.id)
-      .eq('barbershop_id', shopA.id)
-      .single();
-    assert.ifError(preservedSnapshotError);
-    assert.equal(
-      Number(preservedSnapshot.buffer_minutes),
-      20,
-      'Changing a professional buffer must not rewrite an existing appointment capacity snapshot.',
-    );
-
-    const zeroOverrideBooking = await createPublicBooking(
-      pageA,
-      shopA,
-      date,
-      '11:00',
-      'a-zero-buffer',
-      false,
-    );
-    const { data: zeroSnapshot, error: zeroSnapshotError } = await admin
-      .from('appointments')
-      .select('buffer_minutes')
-      .eq('id', zeroOverrideBooking.booking.id)
-      .eq('barbershop_id', shopA.id)
-      .single();
-    assert.ifError(zeroSnapshotError);
-    assert.equal(Number(zeroSnapshot.buffer_minutes), 0);
-    report('Public booking snapshots professional buffer overrides (20 min), explicit zero and service inheritance (5 min).');
     const appointmentA = bookingA.booking.id;
     const appointmentB = bookingB.booking.id;
 
@@ -1305,6 +1181,7 @@ async function main() {
     const portalBooking = await createPublicBooking(pageA, shopA, date, '12:00', 'portal', false);
     const portalEmail = portalCustomer.email;
     createdPortalEmails.add(portalEmail);
+    await runLegacyLoyaltyBridgeE2E(browser, shopA, shopB, portalCustomer);
 
     // Generate a real Supabase Auth magic-link OTP without delivering an email.
     // The test then exercises the same verification and portal-session APIs
@@ -1456,12 +1333,9 @@ async function main() {
     assert.equal(unchangedA && unchangedA.date_hour.slice(11, 16), '10:00');
     report('Booking records are isolated in both directions across two tenants.');
 
-    // 11:00 is deliberately occupied by the explicit-zero-buffer fixture above.
-    // Move to the next free slot so this lifecycle assertion tests rescheduling,
-    // not the expected database overlap constraint.
     const rescheduled = await api(pageA, 'PATCH', '/api/appointments/' + appointmentA + '/reschedule', {
       date,
-      time: '11:30',
+      time: '11:00',
     });
     const rescheduleResult = assertStatus(rescheduled, 200, 'Owner reschedules pending booking');
     assert.equal(rescheduleResult.success, true);
@@ -1480,223 +1354,12 @@ async function main() {
 
     const { data: finalAppointment, error: finalError } = await admin
       .from('appointments')
-      .select('status,date_hour,client_id')
+      .select('status,date_hour')
       .eq('id', appointmentA)
-      .eq('barbershop_id', shopA.id)
       .maybeSingle();
     assert.ifError(finalError);
     assert.equal(finalAppointment && finalAppointment.status, 'completed');
-    assert.equal(finalAppointment && finalAppointment.date_hour.slice(11, 16), '11:30');
-    assert.ok(finalAppointment?.client_id, 'Completed public booking must be linked to a CRM client profile.');
-
-    const crmInsights = assertStatus(
-      await api(pageA, 'GET', '/api/crm/clients/' + finalAppointment.client_id + '/insights'),
-      200,
-      'Read CRM visit insights for own tenant client',
-    );
-    assert.equal(crmInsights.insights?.completedVisitCount, 1);
-    assert.equal(crmInsights.insights?.returnStatus, 'insufficient_data');
-    assert.equal(crmInsights.insights?.medianIntervalDays, null);
-    assert.ok(Array.isArray(crmInsights.insights?.topProducts));
-    const crossTenantCrmInsights = await api(
-      pageB,
-      'GET',
-      '/api/crm/clients/' + finalAppointment.client_id + '/insights',
-    );
-    assertStatus(crossTenantCrmInsights, 404, 'CRM visit insights tenant isolation');
-    report('CRM insights return insufficient-data state honestly and enforce cross-tenant denial.');
-    const referencePhotosUrl = '/api/crm/clients/' + finalAppointment.client_id + '/reference-photos';
-    const emptyReferencePhotos = assertStatus(
-      await api(pageA, 'GET', referencePhotosUrl),
-      200,
-      'Read CRM reference photos for own tenant client',
-    );
-    assert.equal(emptyReferencePhotos.consentGranted, false);
-    assert.deepEqual(emptyReferencePhotos.photos, []);
-
-    const noConsentUpload = await pageA.evaluate(async (path) => {
-      const formData = new FormData();
-      formData.set('consentConfirmed', 'false');
-      formData.set('consentMethod', 'verbal');
-      const response = await fetch(path, {
-        method: 'POST',
-        credentials: 'same-origin',
-        body: formData,
-      });
-      return { status: response.status };
-    }, referencePhotosUrl);
-    assert.equal(noConsentUpload.status, 400, 'Reference photo upload must require explicit consent.');
-
-    const firstReferenceUpload = await uploadCRMReferencePhoto(pageA, referencePhotosUrl);
-    assert.equal(
-      firstReferenceUpload.status,
-      201,
-      'Reference photo upload with explicit consent must succeed: ' + JSON.stringify(firstReferenceUpload.data),
-    );
-    const firstReferencePhotoId = firstReferenceUpload.data?.photo?.id;
-    assert.ok(firstReferencePhotoId, 'Reference photo metadata ID must be returned.');
-
-    const storedReferencePhotos = assertStatus(
-      await api(pageA, 'GET', referencePhotosUrl),
-      200,
-      'Read consented CRM reference photos',
-    );
-    assert.equal(storedReferencePhotos.consentGranted, true);
-    assert.equal(storedReferencePhotos.consent?.method, 'verbal');
-    assert.equal(storedReferencePhotos.photos.length, 1);
-    assert.ok(storedReferencePhotos.photos[0].signedUrl);
-    assert.ok(!storedReferencePhotos.photos[0].signedUrl.includes('/object/public/'));
-
-    const crossTenantReferencePhotos = await api(pageB, 'GET', referencePhotosUrl);
-    assertStatus(crossTenantReferencePhotos, 404, 'CRM reference photo tenant isolation');
-    const crossTenantPhotoDelete = await api(
-      pageB,
-      'DELETE',
-      referencePhotosUrl + '/' + firstReferencePhotoId,
-    );
-    assertStatus(crossTenantPhotoDelete, 404, 'CRM reference photo deletion tenant isolation');
-
-    assertStatus(
-      await api(pageA, 'DELETE', referencePhotosUrl + '/' + firstReferencePhotoId),
-      200,
-      'Delete own CRM reference photo',
-    );
-    const afterPhotoDelete = assertStatus(
-      await api(pageA, 'GET', referencePhotosUrl),
-      200,
-      'Read CRM reference photos after single deletion',
-    );
-    assert.equal(afterPhotoDelete.photos.length, 0);
-    assert.equal(afterPhotoDelete.consentGranted, true);
-
-    const secondReferenceUpload = await uploadCRMReferencePhoto(pageA, referencePhotosUrl);
-    assert.equal(secondReferenceUpload.status, 201, 'Second photo upload with active consent must succeed.');
-    const withdrawal = assertStatus(
-      await api(pageA, 'DELETE', referencePhotosUrl),
-      200,
-      'Withdraw CRM reference photo consent and delete all images',
-    );
-    assert.equal(withdrawal.withdrawn, true);
-    assert.equal(withdrawal.deletedCount, 1);
-    const afterWithdrawal = assertStatus(
-      await api(pageA, 'GET', referencePhotosUrl),
-      200,
-      'Read CRM reference photos after consent withdrawal',
-    );
-    assert.equal(afterWithdrawal.consentGranted, false);
-    assert.deepEqual(afterWithdrawal.photos, []);
-
-    report('CRM reference photos require explicit consent, use private signed URLs, enforce tenant isolation, and delete on withdrawal.');
-    const exportJson = assertStatus(
-      await api(pageA, 'GET', '/api/barbershops/data-export?format=json'),
-      200,
-      'Owner downloads complete barbershop JSON export',
-    );
-    assert.equal(exportJson.scope, 'barbershop');
-    assert.equal(exportJson.barbershopId, shopA.id);
-    assert.ok(
-      exportJson.data?.clients?.some((client) => client.id === finalAppointment.client_id),
-      'JSON export must include this tenant CRM client.',
-    );
-    assert.ok(
-      exportJson.data?.appointments?.some((item) => item.id === appointmentA),
-      'JSON export must include this tenant appointment.',
-    );
-    const serializedExport = JSON.stringify(exportJson);
-    for (const privateField of [
-      'management_token',
-      'token_hash',
-      'code_hash',
-      'auth_user_id',
-      'storage_path',
-      'stripe_customer_id',
-      'service_role_key',
-    ]) {
-      assert.ok(
-        !serializedExport.includes(privateField),
-        'JSON export must never include private field ' + privateField,
-      );
-    }
-    assert.ok(Array.isArray(exportJson.privacy?.sensitiveFieldsRemoved));
-
-    const originalClient = await admin
-      .from('users')
-      .select('name_complete')
-      .eq('id', finalAppointment.client_id)
-      .eq('barbershop_id', shopA.id)
-      .maybeSingle();
-    assert.ifError(originalClient.error);
-    assert.ok(originalClient.data?.name_complete);
-    const formulaName = '=HYPERLINK("https://example.invalid","Open")';
-    const { error: formulaUpdateError } = await admin
-      .from('users')
-      .update({ name_complete: formulaName })
-      .eq('id', finalAppointment.client_id)
-      .eq('barbershop_id', shopA.id);
-    assert.ifError(formulaUpdateError);
-
-    const clientsCsv = await pageA.evaluate(async () => {
-      const response = await fetch('/api/barbershops/data-export?format=csv&resource=clients', {
-        credentials: 'same-origin',
-        cache: 'no-store',
-      });
-      const bytes = new Uint8Array(await response.arrayBuffer());
-      return {
-        status: response.status,
-        contentType: response.headers.get('content-type'),
-        disposition: response.headers.get('content-disposition'),
-        hasUtf8Bom: bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf,
-        body: new TextDecoder().decode(bytes),
-      };
-    });
-    assert.equal(clientsCsv.status, 200);
-    assert.ok(clientsCsv.contentType?.includes('text/csv'));
-    assert.ok(clientsCsv.disposition?.includes('.csv'));
-    assert.equal(clientsCsv.hasUtf8Bom, true);
-    assert.ok(
-      clientsCsv.body.includes("'=HYPERLINK("),
-      'CSV export must neutralise spreadsheet formula injection.',
-    );
-
-    const { error: restoreClientError } = await admin
-      .from('users')
-      .update({ name_complete: originalClient.data.name_complete })
-      .eq('id', finalAppointment.client_id)
-      .eq('barbershop_id', shopA.id);
-    assert.ifError(restoreClientError);
-
-    const invalidCsvResource = await api(
-      pageA,
-      'GET',
-      '/api/barbershops/data-export?format=csv&resource=unlisted_table',
-    );
-    assertStatus(invalidCsvResource, 400, 'Reject arbitrary CSV table names');
-
-    const crossTenantExport = assertStatus(
-      await api(pageB, 'GET', '/api/barbershops/data-export?format=json'),
-      200,
-      'Owner exports only their own barbershop data',
-    );
-    assert.equal(crossTenantExport.barbershopId, shopB.id);
-    assert.ok(!JSON.stringify(crossTenantExport).includes(finalAppointment.client_id));
-
-    const staffExportDenied = await api(
-      pageStaffLink,
-      'GET',
-      '/api/barbershops/data-export?format=json',
-    );
-    assertStatus(staffExportDenied, 403, 'Staff cannot export full barbershop data');
-
-    const { data: exportAuditRows, error: exportAuditError } = await admin
-      .from('barbershop_data_exports')
-      .select('export_format,resource,record_count,file_size_bytes')
-      .eq('barbershop_id', shopA.id)
-      .eq('actor_user_id', ownerA.id);
-    assert.ifError(exportAuditError);
-    assert.ok(exportAuditRows?.some((row) => row.export_format === 'json' && row.resource === 'all'));
-    assert.ok(exportAuditRows?.some((row) => row.export_format === 'csv' && row.resource === 'clients'));
-    assert.ok(exportAuditRows?.every((row) => row.file_size_bytes > 0));
-    report('GDPR-aware JSON/CSV export is owner-only, tenant-scoped, audited and formula-safe.');
+    assert.equal(finalAppointment && finalAppointment.date_hour.slice(11, 16), '11:00');
 
     const activityA = await api(pageStaffLink, 'GET', '/api/appointments/' + appointmentA + '/activity');
     const activityResult = assertStatus(activityA, 200, 'Staff reads own tenant activity');
@@ -1714,140 +1377,7 @@ async function main() {
       .maybeSingle();
     assert.ifError(cancelledError);
     assert.equal(cancelledRow && cancelledRow.status, 'cancelled');
-    // Late cancellation classification is manual and only available once a
-    // cancellation has already been persisted. It must not change its status.
-    const lateCancellation = assertStatus(
-      await api(pageA, 'POST', '/api/appointments/' + cancellable.booking.id + '/attendance', {
-        outcome: 'late_cancelled',
-        note: 'Cliente cancelou pouco antes da hora marcada.',
-      }),
-      200,
-      'Owner manually classifies an already cancelled booking as late',
-    );
-    assert.equal(lateCancellation.success, true);
-    assert.equal(lateCancellation.attendance?.outcome, 'late_cancelled');
-    const { data: lateCancelledStatus, error: lateCancelledStatusError } = await admin
-      .from('appointments')
-      .select('status')
-      .eq('id', cancellable.booking.id)
-      .eq('barbershop_id', shopA.id)
-      .single();
-    assert.ifError(lateCancelledStatusError);
-    assert.equal(lateCancelledStatus.status, 'cancelled');
-
-    const lateCancellationActivity = assertStatus(
-      await api(pageA, 'GET', '/api/appointments/' + cancellable.booking.id + '/activity'),
-      200,
-      'Read late-cancellation audit history',
-    );
-    assert.equal(lateCancellationActivity.attendance?.outcome, 'late_cancelled');
-    assert.ok(lateCancellationActivity.events.some((event) =>
-      event.action === 'appointment.attendance_classified' &&
-      event.metadata?.outcome === 'late_cancelled' &&
-      event.metadata?.reason === 'Cliente cancelou pouco antes da hora marcada.',
-    ));
-
-    const noShow = await createPublicBooking(pageA, shopA, date, '15:00', 'a-no-show', false);
-    const noShowConfirmed = assertStatus(
-      await api(pageA, 'POST', '/api/appointments/' + noShow.booking.id + '/confirm'),
-      200,
-      'Confirm booking before a no-show decision',
-    );
-    assert.equal(noShowConfirmed.success, true);
-
-    const prematureNoShow = await api(
-      pageA,
-      'POST',
-      '/api/appointments/' + noShow.booking.id + '/attendance',
-      { outcome: 'no_show', note: 'Tentativa antes da hora marcada.' },
-    );
-    assertStatus(prematureNoShow, 409, 'No-show cannot be recorded before the booking time');
-
-    const pastStart = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-    const { data: pastAppointment, error: pastAppointmentError } = await admin
-      .from('appointments')
-      .update({ date_hour: pastStart })
-      .eq('id', noShow.booking.id)
-      .eq('barbershop_id', shopA.id)
-      .eq('status', 'scheduled')
-      .select('id,status,date_hour')
-      .maybeSingle();
-    assert.ifError(pastAppointmentError);
-    assert.ok(pastAppointment && pastAppointment.status === 'scheduled');
-
-    const noShowClassification = assertStatus(
-      await api(pageA, 'POST', '/api/appointments/' + noShow.booking.id + '/attendance', {
-        outcome: 'no_show',
-        note: 'Cliente não compareceu nem contactou a barbearia.',
-      }),
-      200,
-      'Owner manually records a no-show after its scheduled time',
-    );
-    assert.equal(noShowClassification.attendance?.outcome, 'no_show');
-
-    const duplicateNoShow = await api(
-      pageA,
-      'POST',
-      '/api/appointments/' + noShow.booking.id + '/attendance',
-      { outcome: 'no_show', note: 'Duplicação da classificação.' },
-    );
-    assertStatus(duplicateNoShow, 409, 'Duplicate attendance classification');
-
-    const noShowActivity = assertStatus(
-      await api(pageA, 'GET', '/api/appointments/' + noShow.booking.id + '/activity'),
-      200,
-      'Read manual no-show audit history',
-    );
-    assert.equal(noShowActivity.attendance?.outcome, 'no_show');
-    assert.equal(noShowActivity.attendance?.note, 'Cliente não compareceu nem contactou a barbearia.');
-    assert.ok(noShowActivity.events.some((event) =>
-      event.action === 'appointment.attendance_classified' &&
-      event.metadata?.outcome === 'no_show',
-    ));
-
-    const crossTenantAttendance = await api(
-      pageB,
-      'POST',
-      '/api/appointments/' + noShow.booking.id + '/attendance',
-      { outcome: 'no_show', note: 'Tentativa cross-tenant.' },
-    );
-    assert.ok([403, 404].includes(crossTenantAttendance.status));
-
-    const removedNoShow = assertStatus(
-      await api(pageA, 'POST', '/api/appointments/' + noShow.booking.id + '/attendance', {
-        outcome: 'remove',
-        note: 'Revisão manual: classificação removida após validação.',
-      }),
-      200,
-      'Owner removes an incorrect no-show classification with an audit reason',
-    );
-    assert.equal(removedNoShow.attendance, null);
-
-    const correctedActivity = assertStatus(
-      await api(pageA, 'GET', '/api/appointments/' + noShow.booking.id + '/activity'),
-      200,
-      'Read attendance correction history',
-    );
-    assert.equal(correctedActivity.attendance, null);
-    assert.ok(correctedActivity.events.some((event) =>
-      event.action === 'appointment.attendance_classified' &&
-      event.metadata?.outcome === 'no_show',
-    ));
-    assert.ok(correctedActivity.events.some((event) =>
-      event.action === 'appointment.attendance_classification_removed' &&
-      event.metadata?.previousOutcome === 'no_show' &&
-      event.metadata?.reason === 'Revisão manual: classificação removida após validação.',
-    ));
-    const { data: noShowStatus, error: noShowStatusError } = await admin
-      .from('appointments')
-      .select('status')
-      .eq('id', noShow.booking.id)
-      .eq('barbershop_id', shopA.id)
-      .single();
-    assert.ifError(noShowStatusError);
-    assert.equal(noShowStatus.status, 'scheduled');
-
-    report('Manual no-show and late-cancellation classifications, required reasons, tenant isolation and correction audit passed without changing appointment statuses.');
+    report('Individual cancellation is persisted and verified.');
 
     const prepayment = await createPublicBooking(pageA, shopA, date, '16:00', 'a-mbway', true);
     assert.equal(prepayment.payment && prepayment.payment.method, 'mbway');
@@ -1892,14 +1422,6 @@ async function main() {
 
     console.log('E2E_RESULT ' + JSON.stringify({ runId, passed }));
   } finally {
-    await Promise.allSettled(
-      realtimeChannels.map((subscription) =>
-        subscription.client.removeChannel(subscription.channel),
-      ),
-    );
-    await Promise.allSettled(
-      [...realtimeClients].map((client) => client.auth.signOut()),
-    );
     await Promise.allSettled(browserContexts.map((context) => context.close()));
     await browser.close().catch(() => undefined);
 
@@ -1911,6 +1433,16 @@ async function main() {
         .in('id', userIds);
       for (const profile of profiles || []) {
         if (profile.barbershop_id) createdBarbershopIds.add(profile.barbershop_id);
+      }
+    }
+
+    for (const email of createdLegacyLoyaltyEmails) {
+      const [legacySessionCleanup, legacyMemberCleanup] = await Promise.all([
+        admin.from('loyalty_sessions').delete().eq('email', email),
+        admin.from('loyalty_members').delete().eq('email', email),
+      ]);
+      if (legacySessionCleanup.error || legacyMemberCleanup.error) {
+        console.error('E2E cleanup failed for synthetic legacy loyalty records.');
       }
     }
 

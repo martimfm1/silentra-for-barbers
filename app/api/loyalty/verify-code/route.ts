@@ -110,6 +110,34 @@ async function POST__unobserved(request: Request) {
         { status: 401 },
       );
 
+    // The legacy email OTP remains available only for addresses that have
+    // never been migrated to Supabase Auth. Check after proving mailbox
+    // ownership so this endpoint cannot be used to enumerate Auth accounts.
+    const { data: legacyIdentityAvailable, error: legacyIdentityError } =
+      await admin.rpc('is_legacy_loyalty_identity_available', {
+        p_email: email,
+      });
+    if (legacyIdentityError) {
+      console.error('[LOYALTY_VERIFY_LEGACY_IDENTITY_CHECK]', {
+        code: legacyIdentityError.code ?? 'UNKNOWN',
+      });
+      return NextResponse.json(
+        { error: 'Não foi possível validar a conta. Tenta novamente.' },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+    if (legacyIdentityAvailable !== true) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'CUSTOMER_AUTH_REQUIRED',
+          error:
+            'Esta conta já está ligada ao acesso seguro. Entra através do Portal de cliente para continuar.',
+        },
+        { status: 403, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+
     const { error: joinError } = await admin.rpc('join_loyalty_program', {
       p_barbershop_id: tenant.barbershopId,
       p_email: email,
