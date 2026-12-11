@@ -10,6 +10,7 @@ import {
   Clock3,
   Loader2,
   Mail,
+  MapPin,
   MessageCircle,
   Phone,
   Scissors,
@@ -484,6 +485,8 @@ export function BookingDrawerCanonical({
     setProfessional(null);
     setServices([]);
     setProfessionals([]);
+    setLocations([]);
+    setSelectedLocationId(null);
     setShopPlan(shop?.plan ?? null);
     setSlots([]);
     setSelectedSlot(null);
@@ -574,6 +577,8 @@ export function BookingDrawerCanonical({
     if (selectedLocationId) query.set('locationId', selectedLocationId);
     setLoadingBookingData(true);
     setError('');
+    const bookingQuery = new URLSearchParams({ date: days[0].dateStr });
+    if (selectedLocationId) bookingQuery.set('locationId', selectedLocationId);
     void fetch(
       `/api/shops/${shop.id}/booking-data?${query.toString()}`,
       { signal: controller.signal, cache: 'no-store' },
@@ -588,6 +593,25 @@ export function BookingDrawerCanonical({
       })
       .then((responseData) => {
         if (controller.signal.aborted) return;
+        const loadedLocations = responseData.locations ?? [];
+        setLocations(loadedLocations);
+        const loadedLocationIds = new Set(loadedLocations.map((item) => item.id));
+        if (
+          selectedLocationId &&
+          !loadedLocationIds.has(selectedLocationId)
+        ) {
+          setSelectedLocationId(null);
+          setServiceId(null);
+          setProfessional(null);
+          setSelectedSlot(null);
+          setSlots([]);
+          return;
+        }
+        if (!selectedLocationId && responseData.selectedLocationId) {
+          setSelectedLocationId(responseData.selectedLocationId);
+        }
+
+        const loadedServices = responseData.services ?? [];
         const loadedProfessionals = responseData.professionals ?? [];
         setLocations(responseData.locations ?? []);
         setRequiresLocationSelection(responseData.requiresLocationSelection === true);
@@ -598,22 +622,33 @@ export function BookingDrawerCanonical({
           setSelectedLocationId(responseData.selectedLocationId);
         }
         setShopPlan(responseData.plan ?? shop?.plan ?? 'free');
+        setServices(loadedServices);
+        setServiceId((current) =>
+          current && loadedServices.some((item) => item.id === current)
+            ? current
+            : null,
+        );
         setProfessionals(loadedProfessionals);
         const requestedProfessional = selectedProfessionalId
           ? loadedProfessionals.find(
               (item) => item.id === selectedProfessionalId,
             )
           : null;
-        if (requestedProfessional) {
-          setProfessional(requestedProfessional);
-        } else if (loadedProfessionals.length === 1) {
-          // A single-professional shop has no meaningful choice to present.
-          // Assign that professional automatically in every public booking flow.
-          setProfessional(loadedProfessionals[0]);
-        } else if (selectedProfessionalId) {
+        setProfessional((current) => {
+          if (requestedProfessional) return requestedProfessional;
+          if (current && loadedProfessionals.some((item) => item.id === current.id)) {
+            return current;
+          }
+          return loadedProfessionals.length === 1
+            ? loadedProfessionals[0]
+            : null;
+        });
+        if (
+          selectedProfessionalId &&
+          !loadedProfessionals.some((item) => item.id === selectedProfessionalId)
+        ) {
           setStep(1);
         }
-        setServices(responseData.services ?? []);
         setManualPrepayment(
           responseData.manualPrepayment?.enabled ? responseData.manualPrepayment : null,
         );
@@ -635,6 +670,7 @@ export function BookingDrawerCanonical({
     days,
     isOpen,
     retryKey,
+    selectedLocationId,
     selectedProfessionalId,
     selectedLocationId,
     shop,
@@ -662,6 +698,7 @@ export function BookingDrawerCanonical({
       serviceId,
       availabilityOverview: '1',
     });
+    if (selectedLocationId) query.set('locationId', selectedLocationId);
     if (professional?.id) query.set('professionalId', professional.id);
     if (selectedLocationId) query.set('locationId', selectedLocationId);
 
@@ -770,6 +807,12 @@ export function BookingDrawerCanonical({
     setLoadingAvailability(true);
     setSelectedDayClosed(false);
     setError('');
+    const slotQuery = new URLSearchParams({
+      date: currentDay.dateStr,
+      professionalId: professional.id,
+      serviceId: service.id,
+    });
+    if (selectedLocationId) slotQuery.set('locationId', selectedLocationId);
     void fetch(
       `/api/shops/${shop.id}/booking-data?date=${encodeURIComponent(currentDay.dateStr)}&professionalId=${encodeURIComponent(professional.id)}&serviceId=${encodeURIComponent(service.id)}${selectedLocationId ? `&locationId=${encodeURIComponent(selectedLocationId)}` : ''}`,
       { signal: controller.signal, cache: 'no-store' },
@@ -812,6 +855,7 @@ export function BookingDrawerCanonical({
     professional,
     retryKey,
     selectedDate,
+    selectedLocationId,
     selectedTime,
     service,
     selectedLocationId,
@@ -1071,6 +1115,7 @@ export function BookingDrawerCanonical({
       (!requiresLocationSelection || Boolean(selectedLocationId)) &&
       professional &&
       service &&
+      (locations.length === 0 || Boolean(selectedLocationId)) &&
       !currentDayUnavailable &&
       !loadingBookingData &&
       !loadingDayAvailability &&
@@ -1169,6 +1214,7 @@ export function BookingDrawerCanonical({
               ? {
                   serviceId: service.id,
                   professionalId: professional.id,
+                  locationId: selectedLocationId,
                   date: currentDay.dateStr,
                   customerName: name.trim(),
                   customerPhone: phone.trim(),
@@ -1500,6 +1546,64 @@ export function BookingDrawerCanonical({
                     : 'Loading barbers and services…'}
                 </div>
               ) : null}
+              {locations.length > 0 && (
+                <div className="rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.035] p-4">
+                  <div className="mb-2 flex items-center gap-2">
+                    <MapPin className="size-4 text-emerald-300" aria-hidden="true" />
+                    <label
+                      htmlFor="public-booking-location"
+                      className="text-sm font-semibold text-zinc-100"
+                    >
+                      {locale === 'pt' ? 'Localização da marcação' : 'Booking location'}
+                    </label>
+                  </div>
+                  <select
+                    id="public-booking-location"
+                    value={selectedLocationId ?? ''}
+                    onChange={(event) => {
+                      const nextLocationId = event.target.value || null;
+                      setSelectedLocationId(nextLocationId);
+                      setProfessional(null);
+                      setServiceId(null);
+                      setSelectedSlot(null);
+                      setSlots([]);
+                      setDayIndex(0);
+                      setDayAvailability({});
+                      setVerifiedDayAvailabilityKey(null);
+                      cacheRef.current.clear();
+                    }}
+                    disabled={loadingBookingData || locations.length === 1}
+                    required={locations.length > 1}
+                    className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-70"
+                  >
+                    {locations.length > 1 && (
+                      <option value="">
+                        {locale === 'pt' ? 'Escolhe uma localização' : 'Choose a location'}
+                      </option>
+                    )}
+                    {locations.map((location) => (
+                      <option key={location.id} value={location.id}>
+                        {location.name}
+                      </option>
+                    ))}
+                  </select>
+                  {locations.length > 1 && !selectedLocationId && (
+                    <p className="mt-2 text-xs text-emerald-200/80" role="status">
+                      {locale === 'pt'
+                        ? 'Escolhe primeiro a localização. Os serviços e profissionais serão filtrados automaticamente.'
+                        : 'Choose a location first. Services and professionals will be filtered automatically.'}
+                    </p>
+                  )}
+                </div>
+              )}
+              {locations.length > 1 && !selectedLocationId ? (
+                <p className="rounded-xl border border-white/10 bg-white/[0.02] p-4 text-sm text-zinc-400">
+                  {locale === 'pt'
+                    ? 'Depois de escolheres a localização, poderás selecionar o serviço, o profissional e o horário.'
+                    : 'After choosing a location, you can select the service, professional and time.'}
+                </p>
+              ) : (
+                <>
               {(appearance !== 'agenda' || professionals.length !== 1) &&
                 (professionals.length === 1 ? (
                   <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
@@ -1753,6 +1857,8 @@ export function BookingDrawerCanonical({
                 )}
               </div>
 
+                </>
+              )}
               <Button
                 type="button"
                 disabled={!canContinueOne || loadingBookingData}
