@@ -1697,7 +1697,7 @@ begin
 
   v_is_default := coalesce((p_payload->>'is_default')::boolean, v_location.is_default);
 
-  if not v_active and v_is_default then
+  if not v_active and v_location.is_default then
     select active_location.id
       into v_promote_id
     from public.locations as active_location
