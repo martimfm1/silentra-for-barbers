@@ -112,7 +112,7 @@ create or replace function public.expire_manual_subscriptions()
 returns integer
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $function$
 declare
   v_count integer := 0;
