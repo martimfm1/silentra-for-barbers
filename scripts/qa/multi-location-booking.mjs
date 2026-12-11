@@ -27,7 +27,7 @@ const [
   embedSettingsUI,
   settingsPage,
   proxy,
-  nextConfig,
+  embedPageRoute,
 ] = await Promise.all([
   read('../../supabase/migrations/20261206203000_enterprise_location_booking_foundation.sql'),
   read('../../supabase/migrations/20261211143000_scope_location_assignment_reads.sql'),
@@ -52,7 +52,7 @@ const [
   read('../../app/dashboard/settings/booking-embed/booking-embed-settings.tsx'),
   read('../../app/dashboard/settings/settings-page.tsx'),
   read('../../proxy.ts'),
-  read('../../next.config.ts'),
+  read('../../app/booking-embed/[slug]/route.ts'),
 ]);
 
 // Schema, constraints, RPCs, triggers and tenant-scoped database invariants.
@@ -185,10 +185,15 @@ assert.match(embedSettingsUI, /api\/enterprise\/booking-embed/);
 assert.match(embedSettingsUI, /data-silentra-slug/);
 assert.match(embedSettingsUI, /allowedOrigins/);
 assert.match(proxy, /BOOKING_EMBED_CSP/);
-assert.match(proxy, /frame-ancestors \$\{frameAncestors\}/);
-assert.match(proxy, /allowedOrigins\.includes\(refererOrigin\)/);
-assert.match(proxy, /request\.nextUrl\.searchParams\.get\('embed'\) !== '1'/);
-assert.match(nextConfig, /source: '\/barbershops\/:path\*'[\s\S]*?key: 'Vary', value: 'Referer'/);
+assert.match(proxy, /frame-ancestors \\${frameAncestors}/);
+assert.match(proxy, /allowedOrigins\\.includes\\(refererOrigin\\)/);
+assert.match(proxy, /request\\.nextUrl\\.searchParams\\.get\\('embed'\\) !== '1'/);
+assert.ok(proxy.includes('booking-embed'), 'The tenant CSP proxy must recognize the final iframe route.');
+assert.ok(embedPageRoute.includes("request.headers.get('referer')"), 'The final route must forward the browser Referer unchanged.');
+assert.ok(embedPageRoute.includes("headers.set('Vary', appendVary(headers.get('Vary'), 'Referer'))"), 'The final route must merge Referer into Vary after rendering.');
+assert.ok(embedPageRoute.includes("headers.set('Cache-Control', 'private, no-store')"));
+assert.ok(embedPageRoute.includes("redirect: 'manual'"));
+assert.ok(embedSdk.includes("new URL('/booking-embed/' + encodeURIComponent(slug), base)"), 'The loader must use the final iframe response route.');
 assert.match(settingsPage, /dashboard\/settings\/booking-embed/);
 
 // All location mutation routes use atomic RPCs; rescheduling remains
