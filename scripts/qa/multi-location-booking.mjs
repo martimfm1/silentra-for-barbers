@@ -7,6 +7,7 @@ const [
   migration,
   assignmentReadMigration,
   agendaCatalogMigration,
+  locationRpcPrivilegesMigration,
   timeZone,
   minimumNotice,
   createBooking,
@@ -26,6 +27,7 @@ const [
 ] = await Promise.all([
   read('../../supabase/migrations/20261206203000_enterprise_location_booking_foundation.sql'),
   read('../../supabase/migrations/20261211143000_scope_location_assignment_reads.sql'),
+  read('../../supabase/migrations/20261211150000_allow_agenda_scoped_catalog_reads.sql'),
   read('../../supabase/migrations/20261211150000_allow_agenda_scoped_catalog_reads.sql'),
   read('../../lib/bookings/time-zone.ts'),
   read('../../lib/bookings/minimum-notice.ts'),
@@ -75,6 +77,10 @@ assert.match(agendaCatalogMigration, /create policy professionals_location_read/
 assert.match(agendaCatalogMigration, /array\[[\s\S]*?'agenda'[\s\S]*?'appointments'[\s\S]*?\]::text\[\]/i);
 assert.match(agendaCatalogMigration, /create policy services_location_read/i);
 assert.match(agendaCatalogMigration, /has_barbershop_permission\([\s\S]*?array\['services','agenda','appointments'\]::text\[\]/i);
+assert.match(locationRpcPrivilegesMigration, /revoke all on function public\.create_location_atomic\(uuid, jsonb\)[\s\S]*?from public, anon, authenticated/i);
+assert.match(locationRpcPrivilegesMigration, /grant execute on function public\.create_location_atomic\(uuid, jsonb\)[\s\S]*?to service_role/i);
+assert.match(locationRpcPrivilegesMigration, /revoke all on function public\.update_location_atomic\(uuid, uuid, jsonb\)[\s\S]*?from public, anon, authenticated/i);
+assert.match(locationRpcPrivilegesMigration, /grant execute on function public\.update_location_atomic\(uuid, uuid, jsonb\)[\s\S]*?to service_role/i);
 assert.match(migration, /revoke all on function public\.create_booking_for_location_atomic[\s\S]*?from public, anon, authenticated/i);
 assert.match(migration, /grant execute on function public\.create_booking_for_location_atomic[\s\S]*?to service_role/i);
 
