@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
+import { useAnimeEnter } from '@/hooks/use-anime-enter';
 import { useLanguage } from '@/context/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -218,7 +219,6 @@ export default function POSPage() {
   const searchParams = useSearchParams();
   const repeatedTransactionId = searchParams.get('repeat');
   const repeatedRef = useRef<string | null>(null);
-  const checkoutIntentRef = useRef<{ fingerprint: string; key: string } | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
@@ -1162,31 +1162,12 @@ export default function POSPage() {
     }
     const idempotencyKey = checkoutIdempotencyRef.current.key;
     try {
-      const payload = {
-        paymentMethod,
-        discount: appliedDiscount,
-        clientId: clientId || null,
-        items: cart.map(
-          ({ key: _key, maxStock: _maxStock, ...item }) => item,
-        ),
-      };
-      const serializedPayload = JSON.stringify(payload);
-      const currentIntent = checkoutIntentRef.current;
-      const checkoutIntent =
-        currentIntent?.fingerprint === serializedPayload
-          ? currentIntent
-          : {
-              fingerprint: serializedPayload,
-              key: crypto.randomUUID(),
-            };
-      checkoutIntentRef.current = checkoutIntent;
-
       const response = await fetch('/api/enterprise/pos', {
         method: 'POST',
         headers: {
           ...(await authHeaders(t)),
           'Content-Type': 'application/json',
-          'Idempotency-Key': checkoutIntent.key,
+          'Idempotency-Key': idempotencyKey,
         },
         body: JSON.stringify({
           paymentMethod,
@@ -3006,7 +2987,7 @@ export default function POSPage() {
                         <span className="text-muted-foreground">
                           {locale === 'pt' ? 'Total da venda' : 'Sale total'}
                         </span>
-                        <span ref={totalRef} className="inline-block font-semibold tabular-nums">
+                        <span className="inline-block font-semibold tabular-nums">
                           {money(total, locale)}
                         </span>
                       </div>
