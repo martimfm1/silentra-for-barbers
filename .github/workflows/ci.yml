@@ -156,6 +156,10 @@ jobs:
       - name: Closed-day localization contracts
         run: pnpm qa:closed-days
 
+      - name: Enterprise multi-location booking contracts
+        run: pnpm qa:multi-location-booking
+      - name: Multi-location timezone conversion contracts
+        run: pnpm qa:multi-location-timezones
       - name: Weekly barber schedule contracts
         run: pnpm qa:weekly-schedules
 
