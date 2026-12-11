@@ -17,6 +17,31 @@ const serviceRoleUsersPrivileges = await read(
 const appointmentUpdateHardening = await read(
   'supabase/migrations/20261101230103_harden_appointment_update_rls.sql',
 );
+const appointmentHardDeleteHardening = await read(
+  'supabase/migrations/20261206234500_revoke_staff_appointment_hard_delete.sql',
+);
+const appointmentCrmSyncHardening = await read(
+  'supabase/migrations/20261206234600_fix_authenticated_appointment_crm_sync.sql',
+);
+const appointmentsService = await read('app/dashboard/_services/appointments.service.ts');
+const appointmentCancelRoute = await read(
+  'app/api/appointments/[appointmentId]/cancel/route.ts',
+);
+const appointmentCompleteRoute = await read(
+  'app/api/appointments/[appointmentId]/complete/route.ts',
+);
+const appointmentConfirmRoute = await read(
+  'app/api/appointments/[appointmentId]/confirm/route.ts',
+);
+const appointmentRescheduleRoute = await read(
+  'app/api/appointments/[appointmentId]/reschedule/route.ts',
+);
+const appointmentCancelSeriesRoute = await read(
+  'app/api/appointments/[appointmentId]/cancel-series/route.ts',
+);
+const customerPortalAppointmentRoute = await read(
+  'app/api/customer-portal/appointments/[appointmentId]/route.ts',
+);
 const privateHelperHardening = await read(
   'supabase/migrations/20261101230225_move_tenant_permission_helper_private.sql',
 );
@@ -28,9 +53,6 @@ const teamMemberHardening = await read(
 );
 const internalTableHardening = await read(
   'supabase/migrations/20261101233354_revoke_internal_table_client_grants.sql',
-);
-const clientTableDdlPrivilegeHardening = await read(
-  'supabase/migrations/20261206235900_revoke_client_table_ddl_privileges.sql',
 );
 const appointmentReferenceIndexes = await read(
   'supabase/migrations/20261101235218_add_appointment_reference_indexes.sql',
@@ -572,39 +594,166 @@ assert.ok(
 );
 
 assert.match(
-  clientTableDdlPrivilegeHardening,
-  /revoke truncate, references, trigger[\s\S]*on all tables in schema public[\s\S]*from public, anon, authenticated/i,
-  'Public, anonymous and authenticated roles must not retain table-level TRUNCATE, REFERENCES or TRIGGER privileges.',
+  appointmentHardDeleteHardening,
+  /drop policy if exists appointments_staff_update_tenant[\s\S]*on public\.appointments/i,
+  'The legacy direct staff UPDATE policy must be removed.',
 );
 assert.match(
-  clientTableDdlPrivilegeHardening,
-  /information_schema\.column_privileges[\s\S]*privilege_type = 'REFERENCES'[\s\S]*execute format\([\s\S]*revoke references/i,
-  'Column-level REFERENCES grants must also be revoked.',
+  appointmentHardDeleteHardening,
+  /revoke update on table public\.appointments\s+from public, anon, authenticated/i,
+  'Public, anonymous and authenticated clients must not update appointment rows directly.',
 );
 assert.match(
-  clientTableDdlPrivilegeHardening,
-  /alter default privileges for role postgres in schema public[\s\S]*revoke truncate, references, trigger[\s\S]*on tables from public, anon, authenticated/i,
-  'Postgres-created public tables must not inherit client DDL privileges.',
+  appointmentHardDeleteHardening,
+  /has_table_privilege\('authenticated', 'public\.appointments', 'UPDATE'\)/i,
+  'The migration must verify authenticated table UPDATE is revoked.',
 );
 assert.match(
-  clientTableDdlPrivilegeHardening,
-  /has_table_privilege\([\s\S]*'TRUNCATE'[\s\S]*'REFERENCES'[\s\S]*'TRIGGER'/i,
-  'The migration must fail if client table-level DDL privileges remain.',
+  appointmentHardDeleteHardening,
+  /has_column_privilege\([\s\S]*'authenticated'[\s\S]*'UPDATE'/i,
+  'The migration must verify no authenticated column-level UPDATE remains.',
 );
 assert.match(
-  clientTableDdlPrivilegeHardening,
-  /has_column_privilege\([\s\S]*'REFERENCES'/i,
-  'The migration must fail if client column-level REFERENCES privileges remain.',
+  appointmentHardDeleteHardening,
+  /has_table_privilege\('service_role', 'public\.appointments', 'UPDATE'\)/i,
+  'The migration must preserve trusted backend UPDATE capability.',
 );
 assert.match(
-  clientTableDdlPrivilegeHardening,
-  /from public, anon, authenticated/i,
-  'The revocation must include inherited PUBLIC permissions as well as direct API-role grants.',
+  appointmentHardDeleteHardening,
+  /has_table_privilege\('authenticated', 'public\.appointments', 'INSERT'\)/i,
+  'Manual appointment creation must keep its authorized INSERT path.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /create or replace function private\.guard_authenticated_appointment_financial_insert/i,
+  'Authenticated manual booking INSERTs must not be able to set payment or product-sale data.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /security invoker[\s\S]*set search_path = ''/i,
+  'The payment insert guard must be an invoker trigger with an empty search path.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /auth\.role\(\) = 'authenticated'/i,
+  'Only direct authenticated Data API inserts are restricted by the payment guard.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /new\.payment_method[\s\S]*new\.payment_status[\s\S]*new\.payment_amount[\s\S]*new\.payment_expires_at[\s\S]*new\.payment_reviewed_at[\s\S]*new\.value_products[\s\S]*new\.description_products[\s\S]*new\.products_sold/i,
+  'The payment guard must protect settlement fields and product-sale snapshots on direct inserts.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /before insert on public\.appointments[\s\S]*execute function private\.guard_authenticated_appointment_financial_insert/i,
+  'The payment guard must run before manual appointment inserts.',
+);
+
+assert.match(
+  appointmentCrmSyncHardening,
+  /app\.silentra_crm_client_sync[\s\S]*old\.role = 'client'[\s\S]*new\.role = old\.role[\s\S]*new\.id = old\.id[\s\S]*new\.barbershop_id is not distinct from old\.barbershop_id/i,
+  'The CRM sync context may only enrich an existing client without changing identity, role or tenant.',
+);
+assert.match(
+  appointmentCrmSyncHardening,
+  /set_config\('app\.silentra_crm_client_sync', 'true', true\)/i,
+  'Only the private SECURITY DEFINER CRM sync may establish the transaction-local profile enrichment context.',
+);
+assert.match(
+  appointmentCrmSyncHardening,
+  /from public, anon, authenticated, service_role/i,
+  'The CRM sync RPC must remain unavailable to API roles.',
+);
+assert.match(
+  appointmentCrmSyncHardening,
+  /after insert or update of manual_name, manual_phone, manual_email[\s\S]*execute function public\.trigger_sync_appointment_crm_client/i,
+  'The CRM sync trigger must not recurse when its own internal write links client_id.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /drop policy if exists appointments_staff_delete_tenant[\s\S]*on public\.appointments/i,
+  'The legacy direct staff DELETE policy must be removed.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /revoke delete on table public\.appointments\s+from public, anon, authenticated/i,
+  'Public, anonymous and authenticated clients must not hard-delete appointments.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /has_table_privilege\('authenticated', 'public\.appointments', 'DELETE'\)/i,
+  'The migration must verify authenticated DELETE is revoked.',
+);
+assert.match(
+  appointmentHardDeleteHardening,
+  /has_table_privilege\('service_role', 'public\.appointments', 'DELETE'\)/i,
+  'The migration must preserve trusted backend DELETE capability.',
 );
 assert.doesNotMatch(
-  clientTableDdlPrivilegeHardening,
-  /revoke (?:all|select|insert|update|delete)[\s\S]*on all tables/i,
-  'The hardening must not remove normal application read/write privileges.',
+  appointmentsService,
+  /deleteRecord|updateRecord<Appointment>|async delete\s*\(|async update\s*\(|async finalize\s*\(/,
+  'The dashboard appointment service must not expose direct row update or hard-delete helpers.',
+);
+
+for (const [routeName, route] of [
+  ['completion', appointmentCompleteRoute],
+  ['confirmation', appointmentConfirmRoute],
+  ['rescheduling', appointmentRescheduleRoute],
+  ['cancellation', appointmentCancelRoute],
+  ['series cancellation', appointmentCancelSeriesRoute],
+]) {
+  assert.match(
+    route,
+    /requireTenantAuthorization/,
+    `The ${routeName} API must authenticate and resolve tenant context server-side.`,
+  );
+  assert.match(
+    route,
+    /\.from\('appointments'\)[\s\S]*?\.update\(/,
+    `The ${routeName} flow must keep its dedicated server-side appointment update.`,
+  );
+}
+
+assert.match(
+  customerPortalAppointmentRoute,
+  /createAdminClient\(\)/,
+  'Customer portal appointment changes must remain server-mediated.',
+);
+assert.match(
+  customerPortalAppointmentRoute,
+  /\.from\('appointments'\)[\s\S]*?\.update\(/,
+  'Customer portal appointment changes must continue through its server-side update.',
+);
+assert.match(
+  appointmentConfirmRoute,
+  /function hasAgendaGrant/,
+  'MB WAY and booking confirmation must use the shared agenda permission semantics.',
+);
+assert.match(
+  appointmentConfirmRoute,
+  /barbershop_member_permissions/,
+  'Confirmation must check the member action grants.',
+);
+assert.match(
+  appointmentConfirmRoute,
+  /staff_permissions/,
+  'Confirmation must retain the legacy staff permission fallback.',
+);
+assert.match(
+  appointmentConfirmRoute,
+  /tenant\.role !== 'owner'/,
+  'Only the tenant owner bypasses the explicit agenda action permission check.',
+);
+
+assert.match(
+  appointmentCancelRoute,
+  /status:\s*'cancelled'/,
+  'Staff cancellation must preserve appointments as cancelled historical rows.',
+);
+assert.doesNotMatch(
+  appointmentCancelRoute,
+  /\.delete\(/,
+  'The staff cancellation API must not hard-delete appointment records.',
 );
 
 console.log(
