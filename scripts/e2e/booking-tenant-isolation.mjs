@@ -906,6 +906,9 @@ async function main() {
     await login(pageB, ownerB);
     const shopA = await createBarbershop(pageA, ownerA, 'A');
     const shopB = await createBarbershop(pageB, ownerB, 'B');
+    const singleLocationShopB = await createLocationFixture(
+      shopB, 'e2e-' + runId + '-single', 'E2E Single Location ' + runId, 'Europe/Lisbon', true,
+    );
     await verifyDocumentCsp('/', 'Homepage');
     await verifyDocumentCsp('/login', 'Login page', { noFraming: true });
     await verifyDocumentCsp(
@@ -1245,6 +1248,15 @@ async function main() {
     assert.ifError(membershipBError);
     assert.equal(membershipB && membershipB.barbershop_id, shopB.id);
     assert.equal(membershipB && membershipB.role, 'barber');
+    const { data: singleLocationMembership, error: singleLocationMembershipError } = await admin
+      .from('location_members')
+      .select('id,active,role')
+      .eq('location_id', singleLocationShopB.id)
+      .eq('user_id', staffTenantB.id)
+      .single();
+    assert.ifError(singleLocationMembershipError);
+    assert.equal(singleLocationMembership.active, true);
+    assert.equal(singleLocationMembership.role, 'staff');
 
     const inviteList = await api(pageA, 'GET', '/api/team/invite');
     const listed = assertStatus(inviteList, 200, 'List active invites');
@@ -1309,12 +1321,17 @@ async function main() {
 
     const { data: crmLinkedBooking, error: crmLinkedBookingError } = await admin
       .from('appointments')
-      .select('client_id')
+      .select('client_id,location_id')
       .eq('id', manualInsert.data.id)
       .eq('barbershop_id', shopB.id)
       .single();
     assert.ifError(crmLinkedBookingError);
     assert.ok(crmLinkedBooking.client_id, 'Manual booking must still create/link its CRM client.');
+    assert.equal(
+      crmLinkedBooking.location_id,
+      singleLocationShopB.id,
+      'A legacy-style manual insert must resolve to the sole default location.',
+    );
 
     const { data: crmClient, error: crmClientError } = await admin
       .from('users')
