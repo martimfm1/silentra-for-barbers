@@ -220,44 +220,13 @@ async function POST__unobserved(request: Request) {
       );
     }
     const barbershopId = shop.barbershop_id;
+    const shopRelation = Array.isArray(shop.barbershops)
+      ? shop.barbershops[0]
+      : shop.barbershops;
     const requestedLocationId =
       typeof locationId === 'string' && locationId.trim()
         ? locationId.trim()
         : null;
-    const { data: activeLocations, error: locationsError } = await admin
-      .from('locations')
-      .select('id')
-      .eq('parent_barbershop_id', barbershopId)
-      .eq('active', true)
-      .order('name')
-      .limit(100);
-    if (locationsError) {
-      console.error('[API_BOOKING_LOCATIONS_ERROR]', locationsError.code ?? 'UNKNOWN');
-      return NextResponse.json(
-        { success: false, error: 'Não foi possível validar a localização da marcação.' },
-        { status: 503 },
-      );
-    }
-    const availableLocationIds = (activeLocations ?? []).map((item) => item.id);
-    let resolvedLocationId = requestedLocationId;
-    if (resolvedLocationId && !availableLocationIds.includes(resolvedLocationId)) {
-      return NextResponse.json(
-        { success: false, error: 'A localização selecionada não está disponível nesta barbearia.' },
-        { status: 400 },
-      );
-    }
-    if (!resolvedLocationId && availableLocationIds.length === 1) {
-      resolvedLocationId = availableLocationIds[0];
-    } else if (!resolvedLocationId && availableLocationIds.length > 1) {
-      return NextResponse.json(
-        { success: false, error: 'Escolhe a localização onde pretendes fazer a marcação.' },
-        { status: 400 },
-      );
-    }
-    const shopRelation = Array.isArray(shop.barbershops)
-      ? shop.barbershops[0]
-      : shop.barbershops;
-
     const { data: activeLocations, error: locationsError } = await (admin as any)
       .from('locations')
       .select('id,name,address,phone,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,minimum_booking_notice_minutes,auto_confirm_bookings,auto_confirm_manual_bookings,mbway_enabled,mbway_phone,is_default,public_visibility,booking_enabled,active')
@@ -276,14 +245,12 @@ async function POST__unobserved(request: Request) {
       (location: any) => location.public_visibility !== false && location.booking_enabled !== false,
     );
     let bookingLocation: any = null;
-    const requestedLocationId =
-      typeof locationId === 'string' && locationId.trim() ? locationId.trim() : null;
 
     if (requestedLocationId) {
       bookingLocation = (activeLocations ?? []).find(
         (location: any) => location.id === requestedLocationId,
       ) ?? null;
-      if (!bookingLocation || bookingLocation.booking_enabled === false) {
+      if (!bookingLocation || bookingLocation.booking_enabled === false || bookingLocation.public_visibility === false) {
         return NextResponse.json(
           { success: false, error: 'A localização selecionada não está disponível para marcações.' },
           { status: 404 },
