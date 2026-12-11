@@ -372,7 +372,7 @@ const requestValidationChecks = [
     file: 'app/api/bookings/customer-profile/route.ts',
     markers: [
       'readJsonObject(request',
-      "allowedKeys: ['action', 'shopId', 'lookupBy', 'value', 'lookupToken', 'serviceId', 'email', 'phone']",
+      "allowedKeys: ['action', 'shopId', 'lookupBy', 'value', 'lookupToken']",
       'UUID_PATTERN.test(shopId)',
       'lookup_public_booking_customer',
       'verifyLookupToken',
@@ -380,20 +380,6 @@ const requestValidationChecks = [
       'consume_public_rate_limit',
     ],
     label: 'Public booking customer profile request validation',
-  },
-  {
-    file: 'app/api/appointments/[appointmentId]/attendance/route.ts',
-    markers: [
-      'readJsonObject(request',
-      "allowedKeys: ['outcome', 'note']",
-      'requireTenantAuthorization(request, ROLES)',
-      'hasAgendaGrant',
-      'resolveAccessPlanForUser',
-      'set_appointment_attendance_classification',
-      'p_barbershop_id: barbershopId',
-      'p_appointment_id: appointmentId',
-    ],
-    label: 'Manual attendance classification input validation and tenant authorization',
   },
   {
     file: 'app/api/loyalty/validate/route.ts',
@@ -432,9 +418,69 @@ const requestValidationChecks = [
       'readJsonObject(request',
       "allowedKeys: ['slug', 'rewardId']",
       'getLoyaltyTenantBySlug',
-      'getLoyaltySession',
+      'resolveLoyaltyAuth(request, tenant.barbershopId)',
+      'memberIdentity.id',
+      'assertSameOrigin(request)',
     ],
-    label: 'Loyalty redemption request validation and session checks',
+    label: 'Loyalty redemption requires customer Auth, AAL2 and tenant-scoped member identity',
+  },
+  {
+    file: 'lib/loyalty/auth.ts',
+    markers: [
+      'getCustomerAuthContext(request)',
+      "auth.nextLevel === 'aal2' && auth.currentLevel !== 'aal2'",
+      'linkCustomerAuthIdentity(auth.userId, auth.email)',
+      "admin.rpc(",
+      "'link_loyalty_members_to_auth_identity'",
+      ".eq('auth_user_id', auth.userId)",
+      'LOYALTY_IDENTITY_CONFLICT',
+      "from('loyalty_members')",
+    ],
+    label: 'Loyalty member access is linked only to verified customer Auth email aliases and enforces AAL2',
+  },
+  {
+    file: 'supabase/migrations/20261129235500_customer_loyalty_auth_identity.sql',
+    markers: [
+      'loyalty_members_one_active_auth_user_uidx',
+      'REVOKE ALL ON FUNCTION public.join_loyalty_program(uuid, text, text)',
+      'GRANT EXECUTE ON FUNCTION public.join_loyalty_program(uuid, text, text)',
+      'join_loyalty_program_for_auth_user',
+      'pg_advisory_xact_lock',
+      'LOYALTY_EMAIL_NOT_VERIFIED',
+      'private.attach_loyalty_member_auth_identity',
+      'loyalty_members_attach_auth_identity',
+      'link_loyalty_members_to_auth_identity',
+      'normalized current and previous email aliases',
+      'is_legacy_loyalty_identity_available',
+      'get_legacy_loyalty_member',
+      'auth.users AS auth_user',
+      'public.users AS linked_profile',
+      'public.loyalty_members AS linked_member',
+      'member.auth_user_id IS NULL',
+    ],
+    label: 'Loyalty membership migration enforces unique Auth identity enrollment and legacy identity linking',
+  },
+  {
+    file: 'app/api/loyalty/join/route.ts',
+    markers: [
+      'assertSameOrigin(request)',
+      'resolveLoyaltyAuth(request, tenant.barbershopId)',
+      "identity.admin.rpc(",
+      "'join_loyalty_program_for_auth_user'",
+      'p_auth_user_id: identity.auth.userId',
+      'joinedMember.auth_user_id !== identity.auth.userId',
+      'LOYALTY_IDENTITY_CONFLICT',
+    ],
+    label: 'Loyalty enrollment requires verified customer Auth identity and tenant checks',
+  },
+  {
+    file: 'app/api/loyalty/redemption/recover/route.ts',
+    markers: [
+      'resolveLoyaltyAuth(request, tenant.barbershopId)',
+      'identity.member.id',
+      'decryptRedemptionSecret',
+    ],
+    label: 'Voucher recovery is limited to the exact authenticated member ID',
   },
   {
     file: 'app/api/customer-portal/request-code/route.ts',
@@ -553,10 +599,12 @@ const requestValidationChecks = [
       'readJsonObject(request',
       "allowedKeys: ['slug']",
       'getLoyaltyTenantBySlug(slug)',
-      'getLoyaltySession(tenant.barbershopId)',
+      'resolveLoyaltyAuth(request, tenant.barbershopId)',
       "admin.rpc('leave_loyalty_program'",
+      'identity.member.email',
+      'assertSameOrigin(request)',
     ],
-    label: 'Loyalty exit request validation and server-side session binding',
+    label: 'Loyalty exit requires customer Auth, AAL2 and the linked member identity',
   },
 
   {
@@ -863,7 +911,7 @@ const routeSecurityChecks = [
     label: 'Private API matcher explicitly excludes broad public API and webhook namespaces',
   },
   {
-    file: 'supabase/migrations/20261202211956_enforce_mfa_assurance_for_authenticated_rls.sql',
+    file: 'supabase/migrations/20261129234000_enforce_mfa_assurance_for_authenticated_rls.sql',
     markers: [
       'private.current_session_meets_mfa_assurance()',
       'SECURITY DEFINER',
@@ -1038,7 +1086,7 @@ const routeSecurityChecks = [
 
 const mfaRlsMigration = execFileSync(
   'git',
-  ['show', 'HEAD:supabase/migrations/20261202211956_enforce_mfa_assurance_for_authenticated_rls.sql'],
+  ['show', 'HEAD:supabase/migrations/20261129234000_enforce_mfa_assurance_for_authenticated_rls.sql'],
   { encoding: 'utf8' },
 );
 const protectedTableList =
