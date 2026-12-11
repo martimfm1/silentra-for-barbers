@@ -996,6 +996,13 @@ async function main() {
     const newYorkLocationBooking = await createPublicBooking(
       pageA, shopA, locationBookingDate, '09:00', 'Location New York', false, newYorkLocation.id,
     );
+    const staffLocationReschedule = await api(
+      pageA,
+      'PATCH',
+      '/api/appointments/' + newYorkLocationBooking.booking.id + '/reschedule',
+      { date: locationBookingDate, time: '10:00' },
+    );
+    assertStatus(staffLocationReschedule, 200, 'Reschedule New York booking in local time');
     const { data: locationAppointments, error: locationAppointmentsError } = await admin
       .from('appointments')
       .select('id,date_hour,location_id')
@@ -1027,7 +1034,7 @@ async function main() {
     );
     assert.deepEqual(
       localParts(newYorkAppointment.date_hour, 'America/New_York'),
-      { date: locationBookingDate, time: '09:00' },
+      { date: locationBookingDate, time: '10:00' },
     );
     assert.notEqual(
       new Date(lisbonAppointment.date_hour).getTime(),
