@@ -75,6 +75,19 @@ const specializedGuards = [
 
 const routeSecurityChecks = [
   {
+    pattern: /\\/growth\\/attribution\\/route\\.ts$/,
+    markers: [
+      'sameOrigin(request)',
+      'consentAllowsMarketing(request)',
+      'normalizeTouch(input.firstTouch)',
+      'normalizeTouch(input.lastTouch)',
+      'consumePublicRateLimit',
+      'GROWTH_ATTRIBUTION_RATE_LIMIT = 20',
+      'status: 429',
+      'Cache-Control',
+    ],
+  },
+  {
     pattern: /\/shops\/route\.ts$/,
     markers: [
       'barbershops!inner',
