@@ -192,6 +192,12 @@ assert.ok(proxy.includes('booking-embed'), 'The tenant CSP proxy must recognize 
 assert.ok(embedPageRoute.includes("['accept', 'accept-language', 'referer', 'user-agent']"), 'The final route must explicitly forward the Referer header.');
 assert.ok(embedPageRoute.includes('request.headers.get(headerName)'), 'The final route must preserve the incoming header value when proxying the public page.');
 assert.ok(embedPageRoute.includes("headers.set('Vary', appendVary(headers.get('Vary'), 'Referer'))"), 'The final route must merge Referer into Vary after rendering.');
+assert.ok(embedPageRoute.includes("request.headers.get('x-nonce')"), 'The final route must receive the outer Proxy nonce.');
+assert.ok(embedPageRoute.includes("request.headers.get('Content-Security-Policy')"), 'The final route must receive the tenant-authorized outer CSP.');
+assert.ok(embedPageRoute.includes("headers.set('Content-Security-Policy', contentSecurityPolicy)"), 'The final HTML response must preserve the matching CSP.');
+assert.ok(embedPageRoute.includes("'<script' + safeAttributes + ' nonce=\"' + nonce + '\">'"), 'The rendered HTML scripts must use the final response nonce.');
+assert.ok(proxy.includes("securityRequestHeaders.set('x-nonce', nonce)"));
+assert.ok(proxy.includes("response.headers.set('Content-Security-Policy', contentSecurityPolicy)"));
 assert.ok(embedPageRoute.includes("headers.set('Cache-Control', 'private, no-store')"));
 assert.ok(embedPageRoute.includes("redirect: 'manual'"));
 assert.ok(embedSdk.includes("new URL('/booking-embed/' + encodeURIComponent(slug), base)"), 'The loader must use the final iframe response route.');
