@@ -10,7 +10,7 @@
     },
     {
       "path": "/api/cron/manual-subscriptions",
-      "schedule": "20 0 * * *"
+      "schedule": "30 0 * * *"
     },
     {
       "path": "/api/cron/moneyflow-sync",
