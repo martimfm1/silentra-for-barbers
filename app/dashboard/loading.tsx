@@ -1,5 +1,5 @@
-import { DashboardHomeSkeleton } from './_components/dashboard-skeleton';
+import { SilentraLoading } from '@/components/ui/silentra-loading';
 
 export default function DashboardLoading() {
-  return <DashboardHomeSkeleton />;
+  return <SilentraLoading variant="dashboard" />;
 }

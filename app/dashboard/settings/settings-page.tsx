@@ -1,6 +1,5 @@
 'use client';
 
-import { DataExportShortcut } from './data-export/DataExportPanel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -20,6 +19,7 @@ import {
   Globe2,
   ImageIcon,
   LogOut,
+  MapPin,
   Palette,
   RefreshCw,
   Save,
@@ -735,7 +735,6 @@ export default function SettingsPageOrganized() {
           <div role="alert" className="flex flex-col items-center gap-2">
             <AlertTriangle className="size-7 text-amber-200" aria-hidden="true" />
             <h1 className="text-lg font-semibold">{t('settingsPage.title')}</h1>
-            <div className="mt-4"><DataExportShortcut /></div>
             <p className="max-w-lg text-sm text-muted-foreground">{loadError}</p>
           </div>
           <Button onClick={() => void load(true)}>
@@ -818,6 +817,26 @@ export default function SettingsPageOrganized() {
         </header>
         <div className="mt-5">
           <p className="mb-3 text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Everything that controls how your barbershop works, looks and accepts bookings.' : 'Tudo o que define como a tua barbearia funciona, se apresenta e recebe marcações.'}</p>
+          {hasFeature('multi_location') && (
+            <Link
+              href="/dashboard/settings/locations"
+              className="mb-4 flex min-h-14 items-center gap-3 rounded-xl border border-emerald-400/15 bg-emerald-400/[.04] px-4 py-3 transition hover:border-emerald-300/30 hover:bg-emerald-400/[.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            >
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-emerald-400/15 bg-emerald-400/[.06] text-emerald-300">
+                <MapPin className="size-4" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-zinc-100">
+                  {locale === 'en' ? 'Booking by location' : 'Marcações por localização'}
+                </span>
+                <span className="mt-0.5 block text-xs text-zinc-500">
+                  {locale === 'en'
+                    ? 'Choose the services and professionals available at each location.'
+                    : 'Escolhe os serviços e profissionais disponíveis em cada localização.'}
+                </span>
+              </span>
+            </Link>
+          )}
           <div className="min-w-0 space-y-3">
             <details open data-settings-category className="settings-accordion group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-white/[.012]">
   <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">

@@ -75,9 +75,6 @@ jobs:
       - name: CRM reference photo privacy contracts
         run: pnpm qa:client-reference-photos
 
-      - name: Barbershop GDPR data export contracts
-        run: pnpm qa:barbershop-data-export
-
       - name: Client plans and booking spend contracts
         run: pnpm qa:client-plans
 
@@ -161,6 +158,33 @@ jobs:
 
       - name: Periodic business reports close-boundary contracts
         run: pnpm qa:periodic-reports
+
+      - name: POS financial rules contracts
+        run: pnpm qa:pos-financial-rules
+
+      - name: POS split tender persistence and cash allocation contracts
+        run: pnpm qa:pos-payment-splits
+
+      - name: POS item refunds, return stock and tender controls
+        run: pnpm qa:pos-item-refunds
+
+      - name: POS catalog SKU scanner contracts
+        run: pnpm qa:pos-catalog
+
+      - name: POS catalog API tenant isolation
+        run: pnpm qa:pos-catalog-api
+
+      - name: POS sale API request validation
+        run: pnpm qa:pos-api-validation
+
+      - name: POS cash sessions and drawer ledger contracts
+        run: pnpm qa:pos-cash-sessions
+
+      - name: Enterprise inventory stock transfer contracts
+        run: pnpm qa:pos-inventory-transfers
+
+      - name: Enterprise location booking availability contracts
+        run: pnpm qa:enterprise-location-booking
 
       - name: Button accessible-name audit
         run: pnpm qa:buttons

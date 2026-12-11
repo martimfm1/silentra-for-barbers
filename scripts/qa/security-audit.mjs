@@ -623,10 +623,15 @@ const requestValidationChecks = [
     markers: [
       'readJsonObject(request',
       "allowedKeys: ['name', 'slug', 'phone', 'address']",
+      "allowedKeys: ['locationId', 'name', 'slug', 'phone', 'address', 'active']",
       ".eq('parent_barbershop_id', barbershopId)",
       "assertWithinLimit(plan, 'locations'",
+      "requireModuleContext(\n      'multi_location',\n      'team',\n      request",
+      "updates.active = body.active",
+      "'Cache-Control': 'private, no-store'",
+      'LOCATION_HAS_OPEN_CASH_SESSION',
     ],
-    label: 'Enterprise location request validation, tenant binding and quota',
+    label: 'Enterprise location creation, updates, deactivation guard, tenant binding and quota',
   },
   {
     file: 'app/api/enterprise/commissions/route.ts',

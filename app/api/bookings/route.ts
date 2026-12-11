@@ -27,6 +27,7 @@ import {
 
 type BookingRequestBody = {
   shopId?: unknown;
+  locationId?: unknown;
   service?: unknown;
   date?: unknown;
   slot?: unknown;
@@ -99,6 +100,7 @@ async function POST__unobserved(request: Request) {
       maxBytes: 16 * 1024,
       allowedKeys: [
         'shopId',
+        'locationId',
         'service',
         'date',
         'slot',
@@ -115,6 +117,7 @@ async function POST__unobserved(request: Request) {
     const payload = payloadResult.value;
     const {
       shopId,
+      locationId,
       service,
       date,
       slot,
@@ -161,6 +164,10 @@ async function POST__unobserved(request: Request) {
     if (
       typeof shopId !== 'string' ||
       !UUID_PATTERN.test(shopId) ||
+      (locationId !== undefined &&
+        locationId !== null &&
+        locationId !== '' &&
+        (typeof locationId !== 'string' || !UUID_PATTERN.test(locationId))) ||
       typeof service !== 'string' ||
       !UUID_PATTERN.test(service) ||
       !name ||
@@ -219,6 +226,40 @@ async function POST__unobserved(request: Request) {
       );
     }
     const barbershopId = shop.barbershop_id;
+    const requestedLocationId =
+      typeof locationId === 'string' && locationId.trim()
+        ? locationId.trim()
+        : null;
+    const { data: activeLocations, error: locationsError } = await admin
+      .from('locations')
+      .select('id')
+      .eq('parent_barbershop_id', barbershopId)
+      .eq('active', true)
+      .order('name')
+      .limit(100);
+    if (locationsError) {
+      console.error('[API_BOOKING_LOCATIONS_ERROR]', locationsError.code ?? 'UNKNOWN');
+      return NextResponse.json(
+        { success: false, error: 'Não foi possível validar a localização da marcação.' },
+        { status: 503 },
+      );
+    }
+    const availableLocationIds = (activeLocations ?? []).map((item) => item.id);
+    let resolvedLocationId = requestedLocationId;
+    if (resolvedLocationId && !availableLocationIds.includes(resolvedLocationId)) {
+      return NextResponse.json(
+        { success: false, error: 'A localização selecionada não está disponível nesta barbearia.' },
+        { status: 400 },
+      );
+    }
+    if (!resolvedLocationId && availableLocationIds.length === 1) {
+      resolvedLocationId = availableLocationIds[0];
+    } else if (!resolvedLocationId && availableLocationIds.length > 1) {
+      return NextResponse.json(
+        { success: false, error: 'Escolhe a localização onde pretendes fazer a marcação.' },
+        { status: 400 },
+      );
+    }
     const shopRelation = Array.isArray(shop.barbershops)
       ? shop.barbershops[0]
       : shop.barbershops;
@@ -563,7 +604,7 @@ async function POST__unobserved(request: Request) {
       );
     }
     const { data: appointment, error: createError } = await admin.rpc(
-      'create_booking_atomic',
+      'create_booking_atomic_for_location',
       {
         p_barbershop_id: barbershopId,
         p_service_id: service,
@@ -574,8 +615,8 @@ async function POST__unobserved(request: Request) {
         p_manual_phone: phone,
         p_manual_email: email,
         p_manual_birth_date: birthDate,
-        // Prepayment requests must bypass automatic confirmation until the barber reviews the transfer.
         p_status: isPrepayment ? 'prepayment_pending' : 'pending',
+        p_location_id: resolvedLocationId,
       },
     );
     if (createError || !appointment) {
@@ -611,6 +652,19 @@ async function POST__unobserved(request: Request) {
           {
             success: false,
             error: 'A barbearia está fechada neste dia. Escolhe outro dia.',
+          },
+          { status: 409 },
+        );
+      if (
+        createError?.message === 'BOOKING_LOCATION_NOT_AVAILABLE' ||
+        createError?.message === 'BOOKING_SERVICE_NOT_AVAILABLE_AT_LOCATION' ||
+        createError?.message === 'BOOKING_PROFESSIONAL_NOT_AVAILABLE_AT_LOCATION' ||
+        createError?.message === 'BOOKING_NO_PROFESSIONALS_AT_LOCATION'
+      )
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'O serviço ou profissional selecionado não está disponível nesta localização.',
           },
           { status: 409 },
         );
