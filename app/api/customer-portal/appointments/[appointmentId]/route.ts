@@ -396,6 +396,7 @@ async function DELETE__unobserved(
     const service = Array.isArray(appointment.services)
       ? appointment.services[0]
       : appointment.services;
+    const timeZone = appointment.location?.timezone || 'Europe/Lisbon';
     const barberNotification = await notifyBarberOfAppointmentChange({
       event: 'cancelled',
       appointmentId: appointment.id,
@@ -407,6 +408,7 @@ async function DELETE__unobserved(
         session.email,
       serviceName: service?.name?.trim() || 'Serviço',
       dateHour: appointment.date_hour,
+      timeZone,
     });
     await recordAppointmentActivity(admin, {
       barbershopId: appointment.barbershop_id,
@@ -649,6 +651,7 @@ async function PATCH__unobserved(
       professionalName: String(nextProfessional?.name || 'Sem preferência').trim(),
       previousDateHour: appointment.date_hour,
       newDateHour: updated.date_hour,
+      timeZone,
     });
     await recordAppointmentActivity(admin, {
       barbershopId: appointment.barbershop_id,
@@ -701,6 +704,7 @@ async function PATCH__unobserved(
           appointmentId: appointment.id,
           status: updated.status === 'scheduled' ? 'scheduled' : 'pending',
           language: shop?.default_language === 'en' ? 'en' : 'pt',
+          timeZone,
         });
         customerNotificationSent = customerEmailResult.success;
       } catch (emailError) {
