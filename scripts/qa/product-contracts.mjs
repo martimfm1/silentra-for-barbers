@@ -1242,8 +1242,8 @@ const checks = [
     test: (source) =>
       source.includes("searchParams.get('availabilityOverview') === '1'") &&
       source.includes('addDaysToDate(date, 41)') &&
-      source.includes(".gte('date', date)") &&
-      source.includes('.lte(\'date\', availabilityEndDate)') &&
+      source.includes(".gte('date', blocksStartDate)") &&
+      source.includes(".lte('date', blocksEndDate)") &&
       source.includes('const appointmentsStart = new Date(') &&
       source.includes('requestedDayRange.start') &&
       source.includes('getZonedDayRange(') &&
