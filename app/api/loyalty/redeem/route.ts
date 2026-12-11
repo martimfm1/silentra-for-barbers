@@ -2,11 +2,9 @@ import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { createAdminClient } from '@/lib/supabase/admin';
-import {
-  getLoyaltySession,
-  hashLoyaltyToken,
-  generateLoyaltyToken,
-} from '@/lib/loyalty/session';
+import { assertSameOrigin } from '@/services/billing/http';
+import { hashLoyaltyToken, generateLoyaltyToken } from '@/lib/loyalty/session';
+import { loyaltyAuthFailure, resolveLoyaltyAuth } from '@/lib/loyalty/auth';
 import { sendLoyaltyRedemptionEmail } from '@/lib/brevo/loyalty';
 import { requireTenantAuthorization } from '@/lib/security/tenant-guard';
 import { getLoyaltyTenantBySlug } from '@/lib/loyalty/public-tenant';
@@ -37,6 +35,13 @@ function errorResponse(
 }
 
 async function POST__unobserved(request: Request) {
+  if (!request.headers.get('authorization')) {
+    try {
+      assertSameOrigin(request);
+    } catch {
+      return errorResponse('A origem do pedido não pôde ser validada.', 403);
+    }
+  }
   const requestId = crypto.randomUUID();
   let tenantId: string | null = null;
   let rewardIdForLog: string | null = null;
@@ -65,13 +70,21 @@ async function POST__unobserved(request: Request) {
       allowPublicTenant: true,
     });
 
-    const session = await getLoyaltySession(tenant.barbershopId);
-    if (!session)
-      return errorResponse(
-        'Sessão expirada. Confirma novamente o teu email.',
-        401,
-        { requestId },
-      );
+    const identity = await resolveLoyaltyAuth(request, tenant.barbershopId);
+    if (
+      identity.status !== 'authenticated' &&
+      identity.status !== 'legacy_authenticated'
+    ) {
+      const failure = loyaltyAuthFailure(identity);
+      return errorResponse(failure.body.error, failure.status, {
+        requestId,
+        code: failure.body.code,
+      });
+    }
+    const memberIdentity = identity.member;
+    if (!memberIdentity || memberIdentity.status !== 'active') {
+      return errorResponse('Não tens uma adesão ativa nesta barbearia.', 409, { requestId });
+    }
 
     const admin = createAdminClient();
     const [
@@ -121,7 +134,7 @@ async function POST__unobserved(request: Request) {
       .from('loyalty_members')
       .select('id, email, name, points_balance, status')
       .eq('barbershop_id', tenant.barbershopId)
-      .eq('email', session.email)
+      .eq('id', memberIdentity.id)
       .eq('status', 'active')
       .maybeSingle();
     if (memberError || !member)

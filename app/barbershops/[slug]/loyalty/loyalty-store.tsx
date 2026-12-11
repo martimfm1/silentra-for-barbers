@@ -64,6 +64,11 @@ function formatRemaining(expiresAt: string): string {
 }
 
 export default function LoyaltyStore({ slug, shopName }: Props) {
+  function redirectToMfa() {
+    const nextPath = window.location.pathname + window.location.search;
+    window.location.assign('/auth/mfa?next=' + encodeURIComponent(nextPath));
+  }
+
   const [authenticated, setAuthenticated] = useState(false);
   const [member, setMember] = useState<Member | null>(null);
   const [rewards, setRewards] = useState<Reward[]>([]);
@@ -103,6 +108,10 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
         { cache: 'no-store' },
       );
       const data = await response.json().catch(() => ({}));
+      if (response.status === 403 && data.code === 'MFA_REQUIRED') {
+        redirectToMfa();
+        return;
+      }
       if (!response.ok)
         throw new Error(
           data.error || 'Não foi possível carregar a fidelização.',
@@ -158,43 +167,26 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
 
     setBusy(true);
     setError(null);
-    console.info('[LOYALTY_UI] request-code:start', {
-      slug,
-      emailLength: normalizedEmail.length,
-    });
-
     try {
-      const response = await fetch('/api/loyalty/request-code', {
+      const response = await fetch('/api/customer-portal/request-code', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({ slug, email: normalizedEmail }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: normalizedEmail }),
         credentials: 'same-origin',
         cache: 'no-store',
       });
-
       const data = await response.json().catch(() => ({}));
-      console.info('[LOYALTY_UI] request-code:response', {
-        status: response.status,
-        success: Boolean(data?.success),
-      });
       if (!response.ok)
-        throw new Error(
-          data?.error ||
-            `Não foi possível enviar o código (${response.status}).`,
-        );
+        throw new Error(data.error || 'Não foi possível enviar o código.');
 
       setEmail(normalizedEmail);
       setStep('code');
-      toast.success('Código enviado. Verifica o teu email.');
+      toast.success('Se o pedido for elegível, vais receber um código por email. Verifica também a pasta de spam.');
     } catch (err) {
       const message =
         err instanceof Error
           ? err.message
           : 'Não foi possível enviar o código.';
-      console.error('[LOYALTY_UI] request-code:error', message);
       setError(message);
       toast.error(message);
     } finally {
@@ -207,17 +199,73 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
     setBusy(true);
     setError(null);
     try {
-      const response = await fetch('/api/loyalty/verify-code', {
+      const response = await fetch('/api/customer-portal/verify-code', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug, email, code }),
+        body: JSON.stringify({ email, code, clientPlatform: 'web' }),
+        credentials: 'same-origin',
+        cache: 'no-store',
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Código inválido.');
       setCode('');
+
+      if (data.mfaRequired) {
+        redirectToMfa();
+        return;
+      }
+
+      const joinResponse = await fetch('/api/loyalty/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug }),
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      const joinData = await joinResponse.json().catch(() => ({}));
+      if (joinResponse.status === 403 && joinData.code === 'MFA_REQUIRED') {
+        redirectToMfa();
+        return;
+      }
+      if (!joinResponse.ok)
+        throw new Error(joinData.error || 'Não foi possível ativar a adesão à fidelização.');
+
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Código inválido.');
+      const message = err instanceof Error ? err.message : 'Código inválido.';
+      setError(message);
+      toast.error(message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function joinProgram() {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch('/api/loyalty/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug }),
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 403 && data.code === 'MFA_REQUIRED') {
+        redirectToMfa();
+        return;
+      }
+      if (!response.ok)
+        throw new Error(data.error || 'Não foi possível ativar a adesão à fidelização.');
+      await load();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Não foi possível ativar a adesão à fidelização.',
+      );
     } finally {
       setBusy(false);
     }
@@ -250,6 +298,10 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
         { cache: 'no-store', credentials: 'same-origin' },
       );
       const data = await response.json().catch(() => ({}));
+      if (response.status === 403 && data.code === 'MFA_REQUIRED') {
+        redirectToMfa();
+        return;
+      }
       if (!response.ok)
         throw new Error(data.error || 'Não foi possível recuperar o voucher.');
       const recovered = data.redemption;
@@ -282,6 +334,10 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
         body: JSON.stringify({ slug, rewardId: selectedReward.id }),
       });
       const data = await response.json().catch(() => ({}));
+      if (response.status === 403 && data.code === 'MFA_REQUIRED') {
+        redirectToMfa();
+        return;
+      }
       if (!response.ok)
         throw new Error(
           data.error || 'Não foi possível resgatar a recompensa.',
@@ -423,6 +479,30 @@ export default function LoyaltyStore({ slug, shopName }: Props) {
             </button>
           </form>
         )}
+      </div>
+    );
+  }
+
+  if (authenticated && !member) {
+    return (
+      <div className="mx-auto max-w-md rounded-3xl border border-white/10 bg-zinc-900/70 p-6 shadow-2xl sm:p-8">
+        <div className="flex size-11 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-200">
+          <Star className="size-5" />
+        </div>
+        <h2 className="mt-5 text-xl font-semibold">Adere ao programa de fidelização</h2>
+        <p className="mt-2 text-sm leading-6 text-zinc-400">
+          A tua identidade está confirmada. Ativa a adesão para consultar os pontos e começar a acumular recompensas na {shopName}.
+        </p>
+        {error ? <p role="alert" className="mt-4 text-xs text-red-300">{error}</p> : null}
+        <button
+          type="button"
+          onClick={() => void joinProgram()}
+          disabled={busy}
+          className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-400 text-sm font-semibold text-zinc-950 disabled:opacity-50"
+        >
+          {busy ? <Loader2 className="size-4 animate-spin" /> : null}
+          {busy ? 'A ativar…' : 'Ativar adesão'}
+        </button>
       </div>
     );
   }
