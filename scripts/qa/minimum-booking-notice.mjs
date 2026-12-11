@@ -78,7 +78,7 @@ assert.match(
   migration,
   /minimum_booking_notice_minutes = case[\s\S]*?v_booking_notice_minutes/,
 );
-assert.match(helper, /timeZone: 'Europe\/Lisbon'/);
+assert.match(helper, /timeZone = 'Europe\/Lisbon'/);
 assert.match(
   booking,
   /isBeforeMinimumBookingNotice\(\s*bookingDate,\s*bookingTime,\s*minimumNoticeMinutes,?\s*\)/,
