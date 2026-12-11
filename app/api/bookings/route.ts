@@ -164,6 +164,10 @@ async function POST__unobserved(request: Request) {
     if (
       typeof shopId !== 'string' ||
       !UUID_PATTERN.test(shopId) ||
+      (locationId !== undefined &&
+        locationId !== null &&
+        locationId !== '' &&
+        (typeof locationId !== 'string' || !UUID_PATTERN.test(locationId))) ||
       typeof service !== 'string' ||
       !UUID_PATTERN.test(service) ||
       !name ||
@@ -216,6 +220,40 @@ async function POST__unobserved(request: Request) {
       );
     }
     const barbershopId = shop.barbershop_id;
+    const requestedLocationId =
+      typeof locationId === 'string' && locationId.trim()
+        ? locationId.trim()
+        : null;
+    const { data: activeLocations, error: locationsError } = await admin
+      .from('locations')
+      .select('id')
+      .eq('parent_barbershop_id', barbershopId)
+      .eq('active', true)
+      .order('name')
+      .limit(100);
+    if (locationsError) {
+      console.error('[API_BOOKING_LOCATIONS_ERROR]', locationsError.code ?? 'UNKNOWN');
+      return NextResponse.json(
+        { success: false, error: 'Não foi possível validar a localização da marcação.' },
+        { status: 503 },
+      );
+    }
+    const availableLocationIds = (activeLocations ?? []).map((item) => item.id);
+    let resolvedLocationId = requestedLocationId;
+    if (resolvedLocationId && !availableLocationIds.includes(resolvedLocationId)) {
+      return NextResponse.json(
+        { success: false, error: 'A localização selecionada não está disponível nesta barbearia.' },
+        { status: 400 },
+      );
+    }
+    if (!resolvedLocationId && availableLocationIds.length === 1) {
+      resolvedLocationId = availableLocationIds[0];
+    } else if (!resolvedLocationId && availableLocationIds.length > 1) {
+      return NextResponse.json(
+        { success: false, error: 'Escolhe a localização onde pretendes fazer a marcação.' },
+        { status: 400 },
+      );
+    }
     const shopRelation = Array.isArray(shop.barbershops)
       ? shop.barbershops[0]
       : shop.barbershops;
