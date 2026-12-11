@@ -1033,6 +1033,115 @@ async function main() {
     assert.equal((listed.invites || []).length, 0, 'Used link and QR invites should no longer be listed as active.');
     report('Synthetic staff accepted link and QR invitations across two isolated tenants; membership survived refresh.');
 
+    // Exercise the real authenticated PostgREST role, not the service-role
+    // fixture client: normal manual booking INSERT must work, while payment
+    // data, direct UPDATE and hard DELETE must be rejected.
+    const staffDb = createClient(supabaseUrl, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const staffLogin = await staffDb.auth.signInWithPassword({
+      email: staffLink.email,
+      password: staffLink.password,
+    });
+    assert.ifError(staffLogin.error);
+    assert.ok(staffLogin.data.session?.access_token, 'Synthetic staff must obtain an authenticated JWT.');
+
+    const directInsertDay = nextWorkingDate();
+    const [insertYear, insertMonth, insertDate] = directInsertDay.split('-').map(Number);
+    const safeManualDate = new Date(Date.UTC(insertYear, insertMonth - 1, insertDate + 7, 11, 0, 0));
+    const manualAppointmentPayload = {
+      barbershop_id: shopA.id,
+      date_hour: safeManualDate.toISOString(),
+      status: 'pending',
+      client_id: null,
+      service_id: shopA.serviceId,
+      professional_id: shopA.professionalId,
+      manual_name: 'E2E Manual Booking ' + runId,
+      manual_phone: '912345678',
+      manual_birth_date: null,
+      manual_email: 'manual-booking-' + runId + '@e2e.invalid',
+    };
+
+    const forgedPaymentInsert = await staffDb
+      .from('appointments')
+      .insert({
+        ...manualAppointmentPayload,
+        payment_method: 'mbway',
+        payment_status: 'confirmed',
+        payment_amount: 25,
+        payment_reviewed_at: new Date().toISOString(),
+      })
+      .select('id')
+      .maybeSingle();
+    assert.ok(forgedPaymentInsert.error, 'Authenticated direct INSERT must reject payment fields.');
+    assert.equal(forgedPaymentInsert.error.code, '42501');
+    assert.match(
+      forgedPaymentInsert.error.message,
+      /APPOINTMENT_PAYMENT_FIELDS_SERVER_ONLY/,
+      'Authenticated direct INSERT must fail at the payment-field guard.',
+    );
+
+    const manualInsert = await staffDb
+      .from('appointments')
+      .insert(manualAppointmentPayload)
+      .select('id,status')
+      .single();
+    assert.ifError(manualInsert.error);
+    assert.ok(manualInsert.data?.id, 'Authorized manual booking INSERT must remain available.');
+
+    const { data: crmLinkedBooking, error: crmLinkedBookingError } = await admin
+      .from('appointments')
+      .select('client_id')
+      .eq('id', manualInsert.data.id)
+      .eq('barbershop_id', shopA.id)
+      .single();
+    assert.ifError(crmLinkedBookingError);
+    assert.ok(crmLinkedBooking.client_id, 'Manual booking must still create/link its CRM client.');
+
+    const { data: crmClient, error: crmClientError } = await admin
+      .from('users')
+      .select('id,role,barbershop_id,name_complete,num_phone,email')
+      .eq('id', crmLinkedBooking.client_id)
+      .eq('barbershop_id', shopA.id)
+      .single();
+    assert.ifError(crmClientError);
+    assert.equal(crmClient.role, 'client');
+    assert.equal(crmClient.name_complete, manualAppointmentPayload.manual_name);
+    assert.equal(crmClient.num_phone, manualAppointmentPayload.manual_phone);
+    assert.equal(crmClient.email, manualAppointmentPayload.manual_email);
+    const directUpdate = await staffDb
+      .from('appointments')
+      .update({ payment_status: 'confirmed', payment_method: 'mbway', payment_amount: 25 })
+      .eq('id', manualInsert.data.id)
+      .select('id')
+      .maybeSingle();
+    assert.ok(directUpdate.error, 'Authenticated direct UPDATE must be denied.');
+    assert.equal(directUpdate.error.code, '42501');
+
+    const directDelete = await staffDb
+      .from('appointments')
+      .delete()
+      .eq('id', manualInsert.data.id)
+      .select('id')
+      .maybeSingle();
+    assert.ok(directDelete.error, 'Authenticated direct DELETE must be denied.');
+    assert.equal(directDelete.error.code, '42501');
+
+    const { data: preservedManualBooking, error: preservedManualBookingError } = await admin
+      .from('appointments')
+      .select('id,status,payment_method,payment_status,payment_amount')
+      .eq('id', manualInsert.data.id)
+      .eq('barbershop_id', shopA.id)
+      .maybeSingle();
+    assert.ifError(preservedManualBookingError);
+    assert.ok(preservedManualBooking, 'Denied direct mutations must preserve the manual appointment.');
+    assert.equal(preservedManualBooking.payment_method, null);
+    assert.equal(preservedManualBooking.payment_status, null);
+    assert.equal(preservedManualBooking.payment_amount, null);
+    report('Authenticated PostgREST allows manual booking INSERT with CRM client linkage, rejects payment-field INSERT, direct UPDATE and hard DELETE.');
+
+    await staffDb.auth.signOut();
+
     // Realtime tests use only synthetic identities and the disposable local Supabase stack.
     const realtimeOwnerA = await createRealtimeClient(ownerA);
     const realtimeOwnerB = await createRealtimeClient(ownerB);
@@ -1434,14 +1543,19 @@ async function main() {
 
     await assertTenantCannotAccess(pageB, appointmentA, 'Tenant B owner');
     await assertTenantCannotAccess(pageA, appointmentB, 'Tenant A owner');
+
+    const staffActivityPageA = await newPage(browser);
+    const staffActivityPageB = await newPage(browser);
+    await login(staffActivityPageA, staffLink, '/dashboard');
+    await login(staffActivityPageB, staffTenantB, '/dashboard');
     const staffBCrossTenantActivity = await api(
-      pageStaffB,
+      staffActivityPageB,
       'GET',
       '/api/appointments/' + appointmentA + '/activity',
     );
     assert.ok([403, 404].includes(staffBCrossTenantActivity.status), 'Tenant B staff must not read Tenant A appointment activity.');
     const staffACrossTenantActivity = await api(
-      pageStaffLink,
+      staffActivityPageA,
       'GET',
       '/api/appointments/' + appointmentB + '/activity',
     );
@@ -1680,8 +1794,10 @@ async function main() {
     assert.equal(crossTenantExport.barbershopId, shopB.id);
     assert.ok(!JSON.stringify(crossTenantExport).includes(finalAppointment.client_id));
 
+    const staffExportPage = await newPage(browser);
+    await login(staffExportPage, staffLink, '/dashboard');
     const staffExportDenied = await api(
-      pageStaffLink,
+      staffExportPage,
       'GET',
       '/api/barbershops/data-export?format=json',
     );
@@ -1698,7 +1814,9 @@ async function main() {
     assert.ok(exportAuditRows?.every((row) => row.file_size_bytes > 0));
     report('GDPR-aware JSON/CSV export is owner-only, tenant-scoped, audited and formula-safe.');
 
-    const activityA = await api(pageStaffLink, 'GET', '/api/appointments/' + appointmentA + '/activity');
+    const staffOwnActivityPage = await newPage(browser);
+    await login(staffOwnActivityPage, staffLink, '/dashboard');
+    const activityA = await api(staffOwnActivityPage, 'GET', '/api/appointments/' + appointmentA + '/activity');
     const activityResult = assertStatus(activityA, 200, 'Staff reads own tenant activity');
     assert.ok(Array.isArray(activityResult.events));
     report('Pending booking → reschedule → confirmation → completion passed for owner and staff.');

@@ -15,6 +15,12 @@ const CONFIRM_ROLES = [
   'barber',
 ] as const;
 
+function hasAgendaGrant(value: unknown): boolean {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const permissions = value as Record<string, unknown>;
+  return permissions.agenda === true || permissions.appointments === true;
+}
+
 async function POST__unobserved(
   request: Request,
   context: { params: Promise<{ appointmentId: string }> },
@@ -34,6 +40,67 @@ async function POST__unobserved(
         { status: tenant.status },
       );
     }
+    if (tenant.role !== 'owner') {
+      const { data: grant, error: grantError } = await tenant.admin
+        .from('barbershop_member_permissions')
+        .select('permissions')
+        .eq('barbershop_id', tenant.barbershopId)
+        .eq('user_id', tenant.userId)
+        .maybeSingle();
+
+      if (grantError) {
+        console.error(
+          '[APPOINTMENT_CONFIRM_PERMISSION_ERROR]',
+          grantError.code ?? 'UNKNOWN',
+        );
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'Não foi possível validar as permissões da agenda.',
+          },
+          { status: 503 },
+        );
+      }
+
+      let allowed = grant ? hasAgendaGrant(grant.permissions) : false;
+      if (!grant) {
+        const { data: legacyGrant, error: legacyError } = await tenant.admin
+          .from('staff_permissions')
+          .select('allowed')
+          .eq('barbershop_id', tenant.barbershopId)
+          .eq('user_id', tenant.userId)
+          .in('permission', ['agenda', 'appointments'])
+          .eq('allowed', true)
+          .limit(1)
+          .maybeSingle();
+
+        if (legacyError) {
+          console.error(
+            '[APPOINTMENT_CONFIRM_LEGACY_PERMISSION_ERROR]',
+            legacyError.code ?? 'UNKNOWN',
+          );
+          return NextResponse.json(
+            {
+              success: false,
+              error: 'Não foi possível validar as permissões da agenda.',
+            },
+            { status: 503 },
+          );
+        }
+        allowed = legacyGrant?.allowed === true;
+      }
+
+      if (!allowed) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'Sem permissão para confirmar marcações.',
+          },
+          { status: 403 },
+        );
+      }
+    }
+
     const { admin, barbershopId } = tenant;
 
     const { data: appointment, error: appointmentError } = await admin
