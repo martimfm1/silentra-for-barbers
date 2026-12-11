@@ -122,6 +122,10 @@ assert.match(bookingMembershipHardeningMigration, /membership\.barbershop_id is 
 assert.match(bookingMembershipHardeningMigration, /local_permissions\.barbershop_id is distinct from new\.barbershop_id/i);
 assert.match(bookingMembershipHardeningMigration, /delete from public\.location_members/i);
 assert.match(bookingMembershipHardeningMigration, /delete from public\.location_member_permissions/i);
+assert.match(bookingMembershipHardeningMigration, /create trigger users_cleanup_location_memberships_before_transfer[\s\S]*?before update of barbershop_id/i);
+assert.match(bookingMembershipHardeningMigration, /old\.barbershop_id is distinct from new\.barbershop_id/i);
+assert.match(bookingMembershipHardeningMigration, /delete from public\.location_members as membership[\s\S]*?membership\.barbershop_id = old\.barbershop_id/i);
+assert.match(bookingMembershipHardeningMigration, /delete from public\.location_member_permissions as local_permissions[\s\S]*?local_permissions\.barbershop_id = old\.barbershop_id/i);
 assert.match(bookingMembershipHardeningMigration, /create trigger locations_validate_weekly_schedule[\s\S]*?before insert or update of weekly_schedule/i);
 assert.match(bookingMembershipHardeningMigration, /not public\.is_valid_weekly_schedule\(new\.weekly_schedule\)/i);
 assert.match(bookingMembershipHardeningMigration, /revoke all on function private\.seed_user_location_memberships\(\)[\s\S]*?from public, anon, authenticated/i);
