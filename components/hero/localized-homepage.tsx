@@ -427,7 +427,7 @@ export function LocalizedHomepage({ locale: localeProp }: { locale?: 'pt' | 'en'
           ))}
         </div>
       </section>
-      <section id="howitworks" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+      <section id="howitworks" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <div className="grid overflow-hidden rounded-[1.5rem] border border-white/[0.08] bg-white/[0.015] md:grid-cols-2">
           <div className="border-b border-white/[0.08] p-6 sm:p-8 lg:p-10 md:border-b-0 md:border-r">
             <div className="flex items-center gap-3">

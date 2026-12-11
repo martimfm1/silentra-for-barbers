@@ -187,7 +187,7 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
             
               <article
                 key={plan.name}
-                className={`silentra-section-block relative flex h-full min-w-0 flex-col rounded-[1.5rem] p-6 sm:p-7 transition-all duration-300 ease-out ${plan.featured ? 'border-emerald-400/30 bg-emerald-400/[0.055] shadow-[0_24px_70px_rgba(16,185,129,0.10)] ring-1 ring-emerald-300/10' : 'bg-white/[0.02] hover:-translate-y-0.5 hover:border-white/15 hover:bg-white/[0.035] motion-reduce:transform-none motion-reduce:transition-none'}`}
+                className={`silentra-section-block relative flex h-full min-w-0 flex-col rounded-[1.5rem] p-6 sm:p-7 transition-all duration-300 ease-out ${plan.featured ? 'silentra-section-block--accent bg-emerald-400/[0.055]' : 'bg-white/[0.02] hover:-translate-y-0.5 hover:border-white/15 hover:bg-white/[0.035] motion-reduce:transform-none motion-reduce:transition-none'}`}
               >
                 {plan.featured && (
                   <div className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-200">
