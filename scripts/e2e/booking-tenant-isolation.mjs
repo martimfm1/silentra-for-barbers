@@ -1142,40 +1142,169 @@ async function main() {
 
     await staffDb.auth.signOut();
 
+    // Module-scoped RLS must agree with the server-side requireModuleContext
+    // checks. A tenant member without POS/inventory permission cannot read the
+    // POS catalogue or call either module API; granting the module restores only
+    // the intended reads, never direct Data API writes.
+    const { data: staffPermissionRow, error: staffPermissionReadError } = await admin
+      .from('barbershop_member_permissions')
+      .select('permissions')
+      .eq('barbershop_id', shopA.id)
+      .eq('user_id', staffLink.id)
+      .maybeSingle();
+    assert.ifError(staffPermissionReadError);
+    const originalStaffPermissions = staffPermissionRow?.permissions ?? {};
+    assert.notEqual(originalStaffPermissions.pos, true, 'Synthetic barber fixture must start without POS permission.');
+    assert.notEqual(originalStaffPermissions.inventory, true, 'Synthetic barber fixture must start without inventory permission.');
+
+    const moduleTestProduct = await admin
+      .from('inventory_products')
+      .insert({
+        barbershop_id: shopA.id,
+        name: 'E2E module scoped product ' + runId,
+        unit_price: 9.99,
+        stock_quantity: 3,
+        low_stock_threshold: 1,
+      })
+      .select('id')
+      .single();
+    assert.ifError(moduleTestProduct.error);
+    assert.ok(moduleTestProduct.data?.id);
+
+    const modulePermissionPage = await newPage(browser);
+    await login(modulePermissionPage, staffLink, '/dashboard');
+
+    const moduleStaffDb = createClient(supabaseUrl, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const moduleStaffLogin = await moduleStaffDb.auth.signInWithPassword({
+      email: staffLink.email,
+      password: staffLink.password,
+    });
+    assert.ifError(moduleStaffLogin.error);
+    assert.ok(moduleStaffLogin.data.session?.access_token);
+
+    const deniedCatalog = await moduleStaffDb
+      .from('inventory_products')
+      .select('id')
+      .eq('id', moduleTestProduct.data.id);
+    assert.ifError(deniedCatalog.error);
+    assert.equal(
+      (deniedCatalog.data ?? []).length,
+      0,
+      'A tenant member without POS/inventory permission must not read the inventory catalogue directly.',
+    );
+    assertStatus(
+      await api(modulePermissionPage, 'GET', '/api/enterprise/pos'),
+      403,
+      'POS API denies member without POS permission',
+    );
+    assertStatus(
+      await api(modulePermissionPage, 'GET', '/api/enterprise/inventory'),
+      403,
+      'Inventory API denies member without inventory permission',
+    );
+
+    const grantedStaffPermissions = {
+      ...originalStaffPermissions,
+      pos: true,
+      inventory: true,
+    };
+    const permissionWrite = staffPermissionRow
+      ? await admin
+          .from('barbershop_member_permissions')
+          .update({ permissions: grantedStaffPermissions })
+          .eq('barbershop_id', shopA.id)
+          .eq('user_id', staffLink.id)
+          .select('permissions')
+          .single()
+      : await admin
+          .from('barbershop_member_permissions')
+          .insert({
+            barbershop_id: shopA.id,
+            user_id: staffLink.id,
+            permissions: grantedStaffPermissions,
+          })
+          .select('permissions')
+          .single();
+    assert.ifError(permissionWrite.error);
+    assert.equal(permissionWrite.data.permissions.pos, true);
+    assert.equal(permissionWrite.data.permissions.inventory, true);
+
+    const allowedCatalog = await moduleStaffDb
+      .from('inventory_products')
+      .select('id,name,unit_price,stock_quantity,active')
+      .eq('id', moduleTestProduct.data.id);
+    assert.ifError(allowedCatalog.error);
+    assert.equal(allowedCatalog.data?.length, 1, 'POS or inventory permission must restore the scoped catalogue read.');
+
+    assertStatus(
+      await api(modulePermissionPage, 'GET', '/api/enterprise/pos'),
+      200,
+      'POS API allows member with POS permission',
+    );
+    assertStatus(
+      await api(modulePermissionPage, 'GET', '/api/enterprise/inventory'),
+      200,
+      'Inventory API allows member with inventory permission',
+    );
+
+    const directInventoryUpdate = await moduleStaffDb
+      .from('inventory_products')
+      .update({ stock_quantity: 999 })
+      .eq('id', moduleTestProduct.data.id)
+      .select('id')
+      .maybeSingle();
+    assert.ok(directInventoryUpdate.error, 'Authenticated direct inventory UPDATE must be denied.');
+    assert.equal(directInventoryUpdate.error.code, '42501');
+
+    const { data: unchangedProduct, error: unchangedProductError } = await admin
+      .from('inventory_products')
+      .select('stock_quantity')
+      .eq('id', moduleTestProduct.data.id)
+      .single();
+    assert.ifError(unchangedProductError);
+    assert.equal(unchangedProduct.stock_quantity, 3, 'Denied direct writes must preserve inventory stock.');
+    report('Module-scoped RLS denies POS/inventory reads without permissions, restores authorized reads, and blocks direct inventory writes.');
+
+    await moduleStaffDb.auth.signOut();
+
+
+
     // Realtime tests use only synthetic identities and the disposable local Supabase stack.
-    const realtimeOwnerA = await createRealtimeClient(ownerA);
-    const realtimeOwnerB = await createRealtimeClient(ownerB);
-    const realtimeStaffA = await createRealtimeClient(staffLink);
-    const realtimeStaffB = await createRealtimeClient(staffTenantB);
-    const realtimeAnonymousA = await createRealtimeClient();
-    const realtimeAnonymousB = await createRealtimeClient();
+    const module_realtimeOwnerA = await createRealtimeClient(ownerA);
+    const module_realtimeOwnerB = await createRealtimeClient(ownerB);
+    const module_realtimeStaffA = await createRealtimeClient(staffLink);
+    const module_realtimeStaffB = await createRealtimeClient(staffTenantB);
+    const module_realtimeAnonymousA = await createRealtimeClient();
+    const module_realtimeAnonymousB = await createRealtimeClient();
 
     const ownerAEvents = subscribeRealtimeBroadcast(
-      realtimeOwnerA, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant A owner',
+      module_realtimeOwnerA, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant A owner',
     );
     const ownerBEvents = subscribeRealtimeBroadcast(
-      realtimeOwnerB, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant B owner',
+      module_realtimeOwnerB, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant B owner',
     );
     const staffAEvents = subscribeRealtimeBroadcast(
-      realtimeStaffA, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant A staff',
+      module_realtimeStaffA, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant A staff',
     );
     const staffBEvents = subscribeRealtimeBroadcast(
-      realtimeStaffB, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant B staff',
+      module_realtimeStaffB, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant B staff',
     );
     const staffACrossTenant = subscribeRealtimeBroadcast(
-      realtimeStaffA, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant A staff cross-tenant attempt',
+      module_realtimeStaffA, 'barbershop:' + shopB.id + ':appointments', 'appointment.changed', true, 'Tenant A staff cross-tenant attempt',
     );
     const staffBCrossTenant = subscribeRealtimeBroadcast(
-      realtimeStaffB, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant B staff cross-tenant attempt',
+      module_realtimeStaffB, 'barbershop:' + shopA.id + ':appointments', 'appointment.changed', true, 'Tenant B staff cross-tenant attempt',
     );
     const anonymousAEvents = subscribeRealtimeBroadcast(
-      realtimeAnonymousA, 'barbershop:' + shopA.id + ':availability', 'availability.changed', false, 'Anonymous Tenant A',
+      module_realtimeAnonymousA, 'barbershop:' + shopA.id + ':availability', 'availability.changed', false, 'Anonymous Tenant A',
     );
     const anonymousBEvents = subscribeRealtimeBroadcast(
-      realtimeAnonymousB, 'barbershop:' + shopB.id + ':availability', 'availability.changed', false, 'Anonymous Tenant B',
+      module_realtimeAnonymousB, 'barbershop:' + shopB.id + ':availability', 'availability.changed', false, 'Anonymous Tenant B',
     );
     const anonymousCrossTenantProbe = subscribeRealtimeBroadcast(
-      realtimeAnonymousA, 'barbershop:' + shopB.id + ':availability', 'availability.changed', false, 'Anonymous cross-tenant public topic',
+      module_realtimeAnonymousA, 'barbershop:' + shopB.id + ':availability', 'availability.changed', false, 'Anonymous cross-tenant public topic',
     );
 
     await Promise.all([
@@ -1192,9 +1321,9 @@ async function main() {
       waitForRealtimeDenial(staffBCrossTenant, 'Tenant B staff cross-tenant appointment channel'),
     ]);
 
-    const realtimeDate = nextWorkingDate();
+    const module_realtimeDate = nextWorkingDate();
     const bookingBProbe = await createPublicBooking(
-      pageB, shopB, realtimeDate, '16:30', 'b-realtime-probe', false,
+      pageB, shopB, module_realtimeDate, '16:30', 'b-realtime-probe', false,
     );
     const [ownerBEvent, staffBEvent, anonymousBEvent, anonymousCrossEvent] = await Promise.all([
       waitForRealtimeEvent(ownerBEvents, 'Tenant B owner appointment event'),
@@ -1218,7 +1347,7 @@ async function main() {
     );
 
     const bookingAProbe = await createPublicBooking(
-      pageA, shopA, realtimeDate, '16:30', 'a-realtime-probe', false,
+      pageA, shopA, module_realtimeDate, '16:30', 'a-realtime-probe', false,
     );
     const [ownerAEvent, staffAEvent, anonymousAEvent] = await Promise.all([
       waitForRealtimeEvent(ownerAEvents, 'Tenant A owner appointment event'),
@@ -1235,6 +1364,14 @@ async function main() {
       'Tenant A booking must not reach Tenant B appointment or availability channels',
     );
     report('Realtime delivers private appointment events only within each tenant and public availability as timestamp-only hints.');
+
+
+
+
+
+
+
+
 
     // Public-page layout must be measured without an authenticated session.
     // Reusing the owner dashboard tab can trigger auth refresh/redirects while
