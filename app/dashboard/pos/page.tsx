@@ -1193,7 +1193,6 @@ export default function POSPage() {
           total: money(json.transaction.total, locale),
         }),
       );
-      checkoutIntentRef.current = null;
       setCart([]);
       setDiscount(0);
       setSplitPayments([
