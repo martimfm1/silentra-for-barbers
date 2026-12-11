@@ -550,7 +550,7 @@ async function PATCH__unobserved(
 
     const minimumNoticeMinutes = Math.max(
       0,
-      Math.min(43200, Number(shop?.minimum_booking_notice_minutes ?? 0)),
+      Math.min(43200, Number(appointment.location?.minimum_booking_notice_minutes ?? shop?.minimum_booking_notice_minutes ?? 0)),
     );
     const currentAppointmentTime = new Date(appointment.date_hour).getTime();
     if (
