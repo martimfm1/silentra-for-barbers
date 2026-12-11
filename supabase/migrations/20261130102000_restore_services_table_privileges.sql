@@ -3,7 +3,7 @@ BEGIN;
 -- Restore the Data API table privileges for the public service catalogue.
 -- RLS already limits authenticated writes to the caller's active barbershop;
 -- the public SELECT policy is intentional for the storefront and booking flow.
-REVOKE ALL PRIVILEGES ON TABLE public.services FROM PUBLIC;
+REVOKE ALL PRIVILEGES ON TABLE public.services FROM PUBLIC, anon;
 GRANT SELECT ON TABLE public.services TO anon, authenticated;
 GRANT INSERT, UPDATE, DELETE ON TABLE public.services TO authenticated;
 GRANT ALL PRIVILEGES ON TABLE public.services TO service_role;
