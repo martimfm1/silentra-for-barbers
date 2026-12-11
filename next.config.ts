@@ -73,6 +73,12 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Next.js adds its own RSC-related Vary dimensions while rendering App Router pages.
+        // Keep Referer as an additional cache key for tenant-specific embed CSP responses.
+        source: '/barbershops/:path*',
+        headers: [{ key: 'Vary', value: 'Referer' }],
+      },
+      {
         source: '/login/:path*',
         headers: [
           {
