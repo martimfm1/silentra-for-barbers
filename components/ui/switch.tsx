@@ -51,7 +51,7 @@ export function Switch({
         maxHeight: dimensions.height,
       }}
       className={cn(
-        'group relative inline-flex shrink-0 items-center rounded-full border outline-none transition-colors duration-200 ease-out',
+        'group relative inline-flex shrink-0 items-center rounded-full border outline-none transition-colors duration-100 ease-out',
         'border-white/10 bg-white/[0.06] shadow-[inset_0_1px_2px_rgb(0_0_0/0.4)]',
         'hover:border-white/20 hover:bg-white/[0.08]',
         'data-[state=checked]:border-emerald-400/50 data-[state=checked]:bg-emerald-500',
@@ -73,7 +73,7 @@ export function Switch({
       )}
       <span
         aria-hidden="true"
-        className="pointer-events-none relative z-10 block rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.4)] transition-transform duration-200 ease-out disabled:bg-zinc-200"
+        className="pointer-events-none relative z-10 block rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.4)] transition-transform duration-100 ease-out disabled:bg-zinc-200"
         style={{
           width: thumbDimensions,
           height: thumbDimensions,

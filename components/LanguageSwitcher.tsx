@@ -82,7 +82,7 @@ export function LanguageSwitcher() {
         <div
           key="language-switcher"
           ref={dropdownRef}
-          className="language-switcher-enter relative shrink-0"
+          className="language-switcher-enter relative shrink-0 transition-opacity duration-100 ease-out motion-reduce:transition-none"
         >
           <button
             type="button"
@@ -90,7 +90,7 @@ export function LanguageSwitcher() {
             aria-haspopup="menu"
             aria-expanded={isOpen}
             aria-label={ariaLabel}
-            className="group flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-transparent px-2.5 text-xs font-medium text-zinc-300 transition-[background-color,border-color,color,box-shadow] hover:border-white/15 hover:bg-white/[0.045] hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
+            className="group flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-transparent px-2.5 text-xs font-medium text-zinc-300 transition-[background-color,border-color,color,box-shadow,transform] duration-100 ease-out active:scale-[0.98] motion-reduce:transition-none hover:border-white/15 hover:bg-white/[0.045] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
           >
             <Languages
               className="size-3.5 text-zinc-500 transition-colors group-hover:text-zinc-300"
@@ -101,18 +101,21 @@ export function LanguageSwitcher() {
               {current.short}
             </span>
             <ChevronDown
-              className={`size-3 text-zinc-500 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+              className={`size-3 text-zinc-500 transition-transform duration-100 ease-out ${isOpen ? 'rotate-180' : ''}`}
               aria-hidden="true"
             />
           </button>
 
-          
-            {isOpen ? (
-              <div
-                role="menu"
-                aria-label={menuLabel}
-                className="language-switcher-dropdown-enter absolute right-0 top-[calc(100%+0.55rem)] z-[230] w-52 overflow-hidden rounded-xl border bg-zinc-950/93 border-white/10 backdrop-blur-2xl mt-4 p-1 shadow-2xl shadow-black/30"
-              >
+          <div
+            role="menu"
+            aria-label={menuLabel}
+            aria-hidden={!isOpen}
+            className={`language-switcher-dropdown-enter absolute right-0 top-[calc(100%+0.55rem)] z-[230] mt-4 w-52 overflow-hidden rounded-xl border border-white/10 bg-zinc-950/93 p-1 shadow-2xl shadow-black/30 backdrop-blur-2xl transition-[opacity,transform] duration-100 ease-out motion-reduce:transition-none ${
+              isOpen
+                ? 'pointer-events-auto translate-y-0 scale-100 opacity-100'
+                : 'pointer-events-none -translate-y-1 scale-[0.985] opacity-0'
+            }`}
+          >
                 <div className="px-2.5 pb-1.5 pt-2">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
                     {label}
@@ -124,6 +127,7 @@ export function LanguageSwitcher() {
                     return (
                       <button
                         key={option.value}
+                        tabIndex={isOpen ? 0 : -1}
                         type="button"
                         role="menuitemradio"
                         aria-checked={selected}
@@ -158,9 +162,7 @@ export function LanguageSwitcher() {
                     );
                   })}
                 </div>
-              </div>
-            ) : null}
-          
+          </div>
         </div>
       ) : null}
     </>

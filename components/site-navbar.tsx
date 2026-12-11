@@ -15,6 +15,11 @@ import { cn } from '@/lib/utils';
 import { lockBodyScroll } from '@/lib/ui/body-scroll-lock';
 import { NAVBAR_POPUP_TRANSITION, NAVBAR_TRANSITION } from './navbar-motion';
 
+const PwaInstallButton = dynamic(
+  () => import('@/components/pwa-install-button').then((module) => module.PwaInstallButton),
+  { ssr: false },
+);
+
 type NavigationRole =
   | 'owner'
   | 'admin'
@@ -38,17 +43,6 @@ type NavPermission =
   | 'settings'
   | 'billing';
 type NavLink = { label: string; href: string; permission?: NavPermission };
-type SupabaseBrowserClient = ReturnType<
-  typeof import('@/lib/supabase/client').createClient
->;
-
-const PwaInstallButton = dynamic(
-  () =>
-    import('@/components/pwa-install-button').then(
-      (module) => module.PwaInstallButton,
-    ),
-  { ssr: false, loading: () => null },
-);
 
 const NAV_PERMISSIONS: NavPermission[] = [
   'dashboard',
@@ -88,55 +82,53 @@ export function SiteNavbar() {
   const pathname = usePathname();
   const router = useRouter();
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const supabaseClientRef = useRef<SupabaseBrowserClient | null>(null);
+  const supabasePromise = useMemo(
+    () => import('@/lib/supabase/client').then(({ createClient }) => createClient()),
+    [],
+  );
   const prefersReducedMotion = useReducedMotion();
   const isMotionEnabled = !prefersReducedMotion;
   const microSpring = isMotionEnabled
-    ? { type: 'spring' as const, stiffness: 420, damping: 30, mass: 0.7 }
+    ? { duration: 0.1, ease: [0.16, 1, 0.3, 1] as const }
     : { duration: 0 };
 
   useEffect(() => {
     let mounted = true;
-    let unsubscribe = () => {};
+    let unsubscribe: (() => void) | undefined;
 
-    void import('@/lib/supabase/client')
-      .then(({ createClient }) => {
-        if (!mounted) return;
-        const supabase = createClient();
-        supabaseClientRef.current = supabase;
+    void supabasePromise.then(async (supabase) => {
+      if (!mounted) return;
 
-        void supabase.auth.getSession().then(({ data: { session } }) => {
+      const {
+        data: { subscription },
+      } = supabase.auth.onAuthStateChange(
+        (_event: AuthChangeEvent, session: Session | null) => {
           if (!mounted) return;
           setUser(session?.user ?? null);
-          setLoading(false);
-        });
+          if (!session?.user) {
+            setNavigationRole('client');
+            setPermissions([]);
+          }
+        },
+      );
+      unsubscribe = () => subscription.unsubscribe();
 
-        const {
-          data: { subscription },
-        } = supabase.auth.onAuthStateChange(
-          (_event: AuthChangeEvent, session: Session | null) => {
-            if (!mounted) return;
-            setUser(session?.user ?? null);
-            if (!session?.user) {
-              setNavigationRole('client');
-              setPermissions([]);
-            }
-          },
-        );
-        unsubscribe = () => subscription.unsubscribe();
-      })
-      .catch(() => {
-        if (mounted) setLoading(false);
-      });
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (mounted) {
+        setUser(session?.user ?? null);
+        setLoading(false);
+      } else {
+        unsubscribe();
+      }
+    });
 
     return () => {
       mounted = false;
-      unsubscribe();
-      supabaseClientRef.current = null;
+      unsubscribe?.();
     };
-  }, []);
-
-  useEffect(() => {
+  }, [supabasePromise]);  useEffect(() => {
     if (!user) return;
     let cancelled = false;
     async function syncNavigationContext() {
@@ -387,7 +379,8 @@ export function SiteNavbar() {
         ? pathname === '/'
         : pathname === href || pathname.startsWith(`${href}/`);
   const handleLogout = async () => {
-    await supabaseClientRef.current?.auth.signOut({ scope: 'local' });
+    const supabase = await supabasePromise;
+    await supabase.auth.signOut({ scope: 'local' });
     setDropdownOpen(false);
     setOpen(false);
     setNavigationRole('client');
@@ -402,7 +395,7 @@ export function SiteNavbar() {
         animate={{ opacity: 1, y: 0 }}
         transition={
           isMotionEnabled
-            ? { duration: 0.42, ease: 'easeOut' }
+            ? { duration: 0.4, ease: [0.16, 1, 0.3, 1] }
             : { duration: 0 }
         }
         className="fixed inset-x-0 top-0 z-[200] px-3 pt-3 sm:px-4 sm:pt-4"
@@ -458,7 +451,7 @@ export function SiteNavbar() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={
                       isMotionEnabled
-                        ? { delay: index * 0.035, duration: 0.22 }
+                        ? { delay: index * 0.035, duration: 0.1 }
                         : { duration: 0 }
                     }
                   >
@@ -528,13 +521,23 @@ export function SiteNavbar() {
                     <motion.div
                       initial={
                         isMotionEnabled
-                          ? { opacity: 0, y: -6, scale: 0.97 }
+                          ? {
+                             opacity: 0,
+                             y: -6,
+                             scale: 0.97,
+                             transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] },
+                           }
                           : false
                       }
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={
                         isMotionEnabled
-                          ? { opacity: 0, y: -6, scale: 0.97 }
+                          ? {
+                             opacity: 0,
+                             y: -6,
+                             scale: 0.97,
+                             transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] },
+                           }
                           : undefined
                       }
                       transition={NAVBAR_POPUP_TRANSITION}
@@ -563,7 +566,7 @@ export function SiteNavbar() {
                             animate={{ opacity: 1, x: 0 }}
                             transition={
                               isMotionEnabled
-                                ? { delay: index * 0.025, duration: 0.17 }
+                                ? { delay: index * 0.025, duration: 0.1 }
                                 : { duration: 0 }
                             }
                           >
@@ -653,7 +656,7 @@ export function SiteNavbar() {
             id="site-navigation-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] } }}
             transition={NAVBAR_TRANSITION}
             className="glassmorphism fixed inset-0 z-[150] flex min-h-0 flex-col overflow-hidden bg-zinc-950/97 px-5 pb-6 pt-24 text-zinc-50 backdrop-blur-2xl sm:px-8 sm:pt-28"
             role="dialog"

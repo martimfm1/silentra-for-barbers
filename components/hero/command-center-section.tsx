@@ -94,7 +94,7 @@ export function CommandCenterSection() {
       <div className="grid gap-4 lg:grid-cols-3">
         <motion.article
           variants={reveal}
-          transition={{ duration: 0.55 }}
+          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className="overflow-hidden rounded-3xl border border-white/10 bg-zinc-900/80 p-5 shadow-[0_20px_80px_rgba(0,0,0,0.35)] backdrop-blur-xl lg:col-span-2"
         >
           <div className="flex items-center justify-between gap-4">
@@ -148,7 +148,7 @@ export function CommandCenterSection() {
 
         <motion.article
           variants={reveal}
-          transition={{ duration: 0.55 }}
+          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className="rounded-3xl border border-white/10 bg-zinc-900/80 p-5 shadow-[0_20px_80px_rgba(0,0,0,0.35)] backdrop-blur-xl"
         >
           <p className="text-xs uppercase tracking-[0.34em] text-zinc-500">

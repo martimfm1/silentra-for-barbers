@@ -83,7 +83,8 @@ export const Spotlight = ({
         opacity: 1,
       }}
       transition={{
-        duration: 1.5,
+        duration: 0.3,
+        ease: [0.16, 1, 0.3, 1],
       }}
       className="pointer-events-none absolute inset-0 h-full w-full"
     >

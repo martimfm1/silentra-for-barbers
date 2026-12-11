@@ -80,7 +80,7 @@ export default function ConfirmEmailPage() {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               className="w-full max-w-[460px] border border-white/10 bg-zinc-950/85 p-6 sm:p-8 shadow-2xl shadow-black/80 backdrop-blur-xl rounded-2xl text-center"
             >
               <div className="mx-auto mb-6 flex size-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5 shadow-inner text-zinc-100">

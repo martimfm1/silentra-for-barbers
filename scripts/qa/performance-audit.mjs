@@ -336,8 +336,7 @@ assert.doesNotMatch(siteNavbar, /from ['"]@\/lib\/supabase\/client['"]/, 'Navbar
 assert.match(siteNavbar, /import\(['"]@\/lib\/supabase\/client['"]\)/, 'Navbar must load Supabase dynamically.');
 assert.doesNotMatch(siteNavbar, /from ['"]@\/components\/pwa-install-button['"]/, 'Navbar must not statically import the PWA guide.');
 assert.match(siteNavbar, /dynamic\([\s\S]*pwa-install-button/, 'PWA guide must be loaded on demand.');
-assert.match(responsiveStyles, /\.menu-icon__line--top\.is-open/, 'Menu icon CSS transition must be present.');
-assert.match(responsiveStyles, /\.language-switcher-dropdown-enter/, 'Language switcher CSS entrance must be present.');
+assert.match(menuIcon, /menu-icon__line--top[\s\S]*rotate-45[\s\S]*duration-100 ease-out/, 'Menu icon must use the 100ms CSS rotation transition.');
 assert.match(responsiveStyles, /prefers-reduced-motion: reduce/, 'Public navigation CSS must respect reduced-motion preferences.');
 
 console.log(

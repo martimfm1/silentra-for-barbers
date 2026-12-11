@@ -677,7 +677,7 @@ export default function MarketplacePage() {
                   <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-white/[0.08] to-white/[0.02]">
                     {product.image_url ? (
                       <div
-                        className="absolute inset-0 bg-cover bg-center transition duration-500 group-hover:scale-105"
+                        className="absolute inset-0 bg-cover bg-center transition duration-300 ease-out group-hover:scale-105"
                         style={{ backgroundImage: `url(${product.image_url})` }}
                         role="img"
                         aria-label={product.name}

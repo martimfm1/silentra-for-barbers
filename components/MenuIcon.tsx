@@ -6,28 +6,21 @@ interface MenuIconProps {
 }
 
 export function MenuIcon({ open, className = 'size-6' }: MenuIconProps) {
-  const stateClass = open ? ' is-open' : '';
+  const line =
+    'absolute left-1/2 top-1/2 h-[1.75px] w-[18px] -translate-x-1/2 rounded-full bg-current transition-transform duration-100 ease-out motion-reduce:transition-none';
 
   return (
     <span
       data-icon-swap
       data-state={open ? 'open' : 'closed'}
-      className={className}
+      className={`relative inline-block ${className}`}
+      aria-hidden="true"
     >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        strokeWidth={1.75}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        stroke="currentColor"
-        className="size-full"
-        aria-hidden="true"
-      >
-        <line x1="3" y1="6" x2="21" y2="6" className={'menu-icon__line menu-icon__line--top' + stateClass} />
-        <line x1="3" y1="12" x2="21" y2="12" className={'menu-icon__line menu-icon__line--middle' + stateClass} />
-        <line x1="3" y1="18" x2="21" y2="18" className={'menu-icon__line menu-icon__line--bottom' + stateClass} />
-      </svg>
+      <span className={`${line} menu-icon__line--top ${open ? 'rotate-45' : '-translate-y-[6px]'}`} />
+      <span
+        className={`${line} menu-icon__line--middle transition-opacity duration-100 ease-out motion-reduce:transition-none ${open ? 'opacity-0' : 'opacity-100'}`}
+      />
+      <span className={`${line} menu-icon__line--bottom ${open ? '-rotate-45' : 'translate-y-[6px]'}`} />
     </span>
   );
 }
