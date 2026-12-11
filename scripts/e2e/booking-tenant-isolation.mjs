@@ -146,7 +146,7 @@ async function verifyDocumentCsp(path, label, options = {}) {
   assert.equal(response.status, 200, label + ' must return HTTP 200.');
 
   const policy = response.headers.get('content-security-policy') ?? '';
-  assert.ok(policy.includes("'strict-dynamic'"), label + ' must use strict-dynamic.');
+  assert.ok(policy.includes("'strict-dynamic'"), label + ' must use strict-dynamic. Received CSP: ' + (policy || '<missing>') + '; Vary: ' + (response.headers.get('vary') ?? '<missing>'));
   const nonce = policy.match(/'nonce-([^']+)'/)?.[1];
   assert.ok(nonce, label + ' must receive a per-request CSP nonce.');
 
