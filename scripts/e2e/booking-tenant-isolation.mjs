@@ -906,6 +906,27 @@ async function main() {
     await login(pageB, ownerB);
     const shopA = await createBarbershop(pageA, ownerA, 'A');
     const shopB = await createBarbershop(pageB, ownerB, 'B');
+
+    const invalidLocationSchedule = await admin.rpc('create_location_atomic', {
+      p_parent_barbershop_id: shopA.id,
+      p_payload: {
+        name: 'Invalid E2E Weekly Schedule ' + runId,
+        slug: 'e2e-' + runId + '-invalid-weekly-schedule',
+        timezone: 'Pacific/Kiritimati',
+        weekly_schedule: {
+          monday: {
+            day_off: false,
+            work_intervals: [],
+            break_intervals: [],
+          },
+        },
+      },
+    });
+    assert.equal(
+      invalidLocationSchedule.error?.code,
+      '22023',
+      'Location creation must reject incomplete/invalid weekly schedule contracts.',
+    );
     const singleLocationShopB = await createLocationFixture(
       shopB, 'e2e-' + runId + '-single', 'E2E Single Location ' + runId, 'Europe/Lisbon', true,
     );
