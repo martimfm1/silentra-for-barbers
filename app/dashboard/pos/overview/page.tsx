@@ -294,7 +294,7 @@ export default function SalesOverviewPage() {
   }, [completed]);
 
   if (accessLoading) {
-    return <DashboardSkeleton variant="analytics" />;
+    return <SilentraLoading variant="dashboard" />;
   }
 
   if (!allowed) {
