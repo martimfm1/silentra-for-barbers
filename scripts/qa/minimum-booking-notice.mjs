@@ -63,7 +63,7 @@ assert.doesNotMatch(settings, /settingsPage\.cancellationWindow/);
 assert.match(service, /minimum_booking_notice_minutes/);
 assert.ok(settings.includes('settingsPage.requireBirthDate'));
 assert.match(service, /require_birth_date/);
-assert.ok(booking.includes('shopRelation?.require_birth_date !== false'));
+assert.ok(booking.includes('bookingRelation?.require_birth_date !== false'));
 assert.match(
   birthDateMigration,
   /add column if not exists require_birth_date boolean not null default true/i,
