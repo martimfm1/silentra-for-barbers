@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
 import { COOKIE_CONSENT_COOKIE, parseCookieConsent } from '@/lib/privacy/cookie-consent';
 
 export const runtime = 'nodejs';
@@ -8,6 +9,8 @@ export const dynamic = 'force-dynamic';
 
 const VISITOR_COOKIE = 'silentra_growth_visitor';
 const MAX_AGE = 60 * 60 * 24 * 180;
+const GROWTH_ATTRIBUTION_RATE_LIMIT = 20;
+const GROWTH_ATTRIBUTION_RATE_WINDOW_SECONDS = 60 * 60;
 const TOUCH_KEYS = ['source', 'medium', 'campaign', 'content', 'term', 'referrer', 'landingPath', 'capturedAt'] as const;
 
 type Touch = Record<(typeof TOUCH_KEYS)[number], string | null>;
@@ -91,6 +94,25 @@ export async function POST(request: NextRequest) {
   const visitorId = request.cookies.get(VISITOR_COOKIE)?.value ?? randomUUID();
   if (!/^[0-9a-f-]{36}$/i.test(visitorId)) {
     return NextResponse.json({ ok: false }, { status: 400 });
+  }
+
+  let rateLimitAllowed = false;
+  try {
+    rateLimitAllowed = await consumePublicRateLimit(
+      request,
+      'growth-attribution',
+      visitorId,
+      GROWTH_ATTRIBUTION_RATE_LIMIT,
+      GROWTH_ATTRIBUTION_RATE_WINDOW_SECONDS,
+    );
+  } catch {
+    return NextResponse.json({ ok: false }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  }
+  if (!rateLimitAllowed) {
+    return NextResponse.json(
+      { ok: false, reason: 'rate_limited' },
+      { status: 429, headers: { 'Cache-Control': 'no-store', 'Retry-After': String(GROWTH_ATTRIBUTION_RATE_WINDOW_SECONDS) } },
+    );
   }
 
   const admin = createAdminClient();
