@@ -955,7 +955,7 @@ async function main() {
     });
     assertStatus(savedEmbedSettings, 200, 'Save exact HTTPS embed origin');
     await verifyDocumentCsp(
-      '/barbershops/' + encodeURIComponent(shopA.slug) + '?embed=1',
+      '/booking-embed/' + encodeURIComponent(shopA.slug) + '?embed=1&booking=1',
       'Allowed partner booking embed',
       {
         embeddable: true,
@@ -964,12 +964,12 @@ async function main() {
       },
     );
     const rejectedEmbedOrigin = await fetch(
-      new URL('/barbershops/' + encodeURIComponent(shopA.slug) + '?embed=1', baseUrl),
+      new URL('/booking-embed/' + encodeURIComponent(shopA.slug) + '?embed=1&booking=1', baseUrl),
       { headers: { Referer: 'https://untrusted.partner.example/widget' } },
     );
     assert.equal(rejectedEmbedOrigin.status, 404, 'Unlisted partner origins must not receive the embed page.');
     const crossTenantEmbed = await fetch(
-      new URL('/barbershops/' + encodeURIComponent(shopB.slug) + '?embed=1', baseUrl),
+      new URL('/booking-embed/' + encodeURIComponent(shopB.slug) + '?embed=1&booking=1', baseUrl),
       { headers: { Referer: 'https://embed.partner.example/widget' } },
     );
     assert.equal(crossTenantEmbed.status, 404, 'Tenant A embed origins must not authorize tenant B.');
