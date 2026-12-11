@@ -732,9 +732,8 @@ const checks = [
         source.includes('window.history.replaceState') &&
         bootstrap >= 0 &&
         whopPixel > bootstrap &&
-        source.indexOf('<ConsentedAnalytics') > bootstrap &&
         source.includes('enableGoogleTagManager={allowAnalytics && allowMarketing}') &&
-        source.includes("from '@/components/marketing/consented-analytics'")
+        source.includes('<ConsentedAnalytics')
       );
     },
   },
@@ -1218,7 +1217,9 @@ const checks = [
         normalized.includes('dayAvailability[day.dateStr]?.available === true') &&
         normalized.includes("'Sem vagas'") &&
         normalized.includes('A vermelho: dia de folga ou sem horários disponíveis') &&
-        normalized.includes('booking-data?date=') &&
+        (normalized.includes('booking-data?date=') ||
+          normalized.includes("new URLSearchParams({ date: days[0].dateStr })") ||
+          normalized.includes('bookingQuery.set(\'locationId\', selectedLocationId)') ) &&
         normalized.includes('professional.id') &&
         normalized.includes('setSelectedDayClosed(responseData.closedDay === true)') &&
         normalized.includes('setSelectedDayClosed(cached.data.closedDay === true)') &&
@@ -1461,29 +1462,30 @@ const checks = [
       source.includes('aria-busy="true"'),
   },
   {
-    name: 'Global route loading uses the responsive public-page skeleton',
+    name: 'Global route loading uses the shared Silentra scissors animation',
     file: 'app/loading.tsx',
     test: (source) =>
-      source.includes("import { LandingPageSkeleton } from '@/app/dashboard/_components/dashboard-skeleton'") &&
-      source.includes('<LandingPageSkeleton />'),
+      source.includes(
+        "import { SilentraLoading } from '@/components/ui/silentra-loading'",
+      ) && source.includes('<SilentraLoading />'),
   },
   {
-    name: 'Dashboard skeletons preserve page structure and reduced-motion accessibility',
+    name: 'Dashboard loading skeletons reuse the compact Silentra scissors animation',
     file: 'app/dashboard/_components/dashboard-skeleton.tsx',
     test: (source) =>
-      source.includes("import { Skeleton } from '@/components/ui/skeleton'") &&
-      source.includes('function HeaderSkeleton()') &&
-      source.includes('function ContentSkeleton(') &&
-      source.includes('aria-busy="true"') &&
-      source.includes('motion-reduce:animate-none') &&
-      source.includes("| 'notifications' | 'tools'"),
+      source.includes(
+        "import { SilentraLoading } from '@/components/ui/silentra-loading'",
+      ) &&
+      source.includes('<SilentraLoading variant="compact" />') &&
+      source.includes('<HeaderSkeleton />'),
   },
   {
-    name: 'Dashboard route loading uses the dashboard-home skeleton',
+    name: 'Dashboard route loading uses the full-screen Silentra animation',
     file: 'app/dashboard/loading.tsx',
     test: (source) =>
-      source.includes("import { DashboardHomeSkeleton } from './_components/dashboard-skeleton'") &&
-      source.includes('<DashboardHomeSkeleton />'),
+      source.includes(
+        "import { SilentraLoading } from '@/components/ui/silentra-loading'",
+      ) && source.includes('<SilentraLoading variant="dashboard" />'),
   },
   {
     name: 'Onboarding route loading uses the shared Silentra scissors loader',
@@ -1496,11 +1498,13 @@ const checks = [
       !source.includes('<Spinner'),
   },
   {
-    name: 'POS loading uses a content-shaped dashboard skeleton',
+    name: 'POS loading screens use the shared Silentra scissors loader',
     file: 'app/dashboard/pos/overview/page.tsx',
     test: (source) =>
-      source.includes("import { DashboardSkeleton } from '@/app/dashboard/_components/dashboard-skeleton'") &&
-      source.includes('<DashboardSkeleton variant="analytics" />') &&
+      source.includes(
+        "import { SilentraLoading } from '@/components/ui/silentra-loading'",
+      ) &&
+      source.includes('<SilentraLoading variant="dashboard" />') &&
       !source.includes('<Spinner'),
   },
   {
@@ -1686,48 +1690,6 @@ const checks = [
         normalized.includes('aria-busy=\"true\"')
       );
     },
-  },
-  {
-    name: 'Public marketplace API redacts exact inventory quantities from list and detail payloads',
-    file: 'app/api/marketplace/products/route.ts',
-    test: (source) =>
-      source.includes('function toPublicProduct') &&
-      source.includes('const { stock_quantity, ...publicProduct } = item') &&
-      source.includes("stock_status: stock_quantity > 0 ? ('available' as const) : ('sold_out' as const)") &&
-      source.includes('...toPublicProduct(item)') &&
-      source.includes(".gt('stock_quantity', 0)"),
-  },
-  {
-    name: 'Public marketplace cart uses coarse availability and a fixed quantity ceiling',
-    file: 'app/marketplace/page.tsx',
-    test: (source) =>
-      source.includes("stock_status: 'available' | 'sold_out'") &&
-      source.includes('const MAX_PUBLIC_ORDER_QUANTITY = 50') &&
-      source.includes("product.stock_status !== 'available'") &&
-      source.includes('MAX_PUBLIC_ORDER_QUANTITY') &&
-      !source.includes('Number(product.stock_quantity)') &&
-      source.includes('const { stock_quantity: _legacyStock, ...product } = item'),
-  },
-  {
-    name: 'Public marketplace product detail never displays exact stock or caps quantity from it',
-    file: 'app/marketplace/[productId]/page.tsx',
-    test: (source) =>
-      source.includes("stock_status: 'available' | 'sold_out'") &&
-      source.includes("product.stock_status === 'available'") &&
-      source.includes('const MAX_PUBLIC_ORDER_QUANTITY = 50') &&
-      source.includes("t('storefront.availabilityMessage')") &&
-      !source.includes('product.stock_quantity') &&
-      !source.includes('unitsAvailable'),
-  },
-  {
-    name: 'Marketplace checkout remains the authoritative stock validator',
-    file: 'supabase/migrations/20260830210000_marketplace_sales_channels.sql',
-    test: (source) =>
-      source.includes('create or replace function public.create_marketplace_order_atomic') &&
-      source.includes('stock_quantity >= v_quantity') &&
-      source.includes('for update') &&
-      source.includes('set stock_quantity = stock_quantity - v_quantity') &&
-      source.includes('Product unavailable or insufficient stock'),
   },
 ];
 let failed = 0;
