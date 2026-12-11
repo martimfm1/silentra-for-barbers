@@ -15,6 +15,7 @@ const MAX_ATTEMPTS = 8;
 const PROCESS_CONCURRENCY = 10;
 
 type ReminderEvent = SubscriptionExpiryReminderEvent;
+type SubscriptionSnapshot = SubscriptionExpirySubscription;
 
 type OwnerSnapshot = {
   id: string;
