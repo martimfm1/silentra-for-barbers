@@ -1258,8 +1258,8 @@ async function main() {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
     const staffLogin = await staffDb.auth.signInWithPassword({
-      email: staffLink.email,
-      password: staffLink.password,
+      email: staffTenantB.email,
+      password: staffTenantB.password,
     });
     assert.ifError(staffLogin.error);
     assert.ok(staffLogin.data.session?.access_token, 'Synthetic staff must obtain an authenticated JWT.');
@@ -1268,12 +1268,12 @@ async function main() {
     const [insertYear, insertMonth, insertDate] = directInsertDay.split('-').map(Number);
     const safeManualDate = new Date(Date.UTC(insertYear, insertMonth - 1, insertDate + 7, 11, 0, 0));
     const manualAppointmentPayload = {
-      barbershop_id: shopA.id,
+      barbershop_id: shopB.id,
       date_hour: safeManualDate.toISOString(),
       status: 'pending',
       client_id: null,
-      service_id: shopA.serviceId,
-      professional_id: shopA.professionalId,
+      service_id: shopB.serviceId,
+      professional_id: shopB.professionalId,
       manual_name: 'E2E Manual Booking ' + runId,
       manual_phone: '912345678',
       manual_birth_date: null,
@@ -1311,7 +1311,7 @@ async function main() {
       .from('appointments')
       .select('client_id')
       .eq('id', manualInsert.data.id)
-      .eq('barbershop_id', shopA.id)
+      .eq('barbershop_id', shopB.id)
       .single();
     assert.ifError(crmLinkedBookingError);
     assert.ok(crmLinkedBooking.client_id, 'Manual booking must still create/link its CRM client.');
@@ -1320,7 +1320,7 @@ async function main() {
       .from('users')
       .select('id,role,barbershop_id,name_complete,num_phone,email')
       .eq('id', crmLinkedBooking.client_id)
-      .eq('barbershop_id', shopA.id)
+      .eq('barbershop_id', shopB.id)
       .single();
     assert.ifError(crmClientError);
     assert.equal(crmClient.role, 'client');
@@ -1349,7 +1349,7 @@ async function main() {
       .from('appointments')
       .select('id,status,payment_method,payment_status,payment_amount')
       .eq('id', manualInsert.data.id)
-      .eq('barbershop_id', shopA.id)
+      .eq('barbershop_id', shopB.id)
       .maybeSingle();
     assert.ifError(preservedManualBookingError);
     assert.ok(preservedManualBooking, 'Denied direct mutations must preserve the manual appointment.');
