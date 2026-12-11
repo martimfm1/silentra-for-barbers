@@ -12,7 +12,7 @@ export const runtime = 'nodejs';
 
 async function GET__unobserved() {
   try {
-    const { admin, barbershopId, plan } = await requireModuleContext(
+    const { admin, barbershopId } = await requireModuleContext(
       'multi_location',
       'team',
     );
@@ -35,7 +35,7 @@ async function GET__unobserved() {
 
 async function POST__unobserved(request: Request) {
   try {
-    const { admin, barbershopId } = await requireModuleContext(
+    const { admin, barbershopId, plan } = await requireModuleContext(
       'multi_location',
       'team',
     );
