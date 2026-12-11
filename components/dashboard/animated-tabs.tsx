@@ -20,10 +20,8 @@ export type AnimatedTabOption<T extends string = string> = {
 };
 
 const springTransition = {
-  type: 'spring' as const,
-  stiffness: 420,
-  damping: 36,
-  mass: 0.75,
+  duration: 0.3,
+  ease: [0.16, 1, 0.3, 1] as const,
 };
 
 function ActiveBackground({ layoutId }: { layoutId: string }) {
@@ -55,7 +53,7 @@ function TabContent({
       {icon ? (
         <span
           className={cn(
-            'shrink-0 transition-colors duration-200',
+            'shrink-0 transition-colors duration-100 ease-out',
             active
               ? 'text-[var(--dashboard-accent,#34d399)]'
               : 'text-zinc-500 group-hover:text-zinc-300',
@@ -69,7 +67,7 @@ function TabContent({
         {description ? (
           <span
             className={cn(
-              'mt-0.5 block truncate text-[11px] transition-colors duration-200',
+              'mt-0.5 block truncate text-[11px] transition-colors duration-100 ease-out',
               active
                 ? 'text-zinc-400'
                 : 'text-zinc-600 group-hover:text-zinc-500',
@@ -87,7 +85,7 @@ const containerClasses =
   'flex w-full min-w-0 flex-wrap gap-1 rounded-2xl border border-white/10 bg-white/[0.025] p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.025)] backdrop-blur-xl';
 
 const tabClasses =
-  'group relative min-h-11 min-w-0 flex-1 basis-[calc(50%-0.25rem)] overflow-hidden rounded-xl px-3 py-2 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-accent,#34d399)] focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transition-none sm:basis-auto sm:px-4';
+  'group relative min-h-11 min-w-0 flex-1 basis-[calc(50%-0.25rem)] overflow-hidden rounded-xl px-3 py-2 text-left transition-colors duration-100 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-accent,#34d399)] focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 motion-reduce:transition-none sm:basis-auto sm:px-4';
 
 export function AnimatedTabs({
   tabs,

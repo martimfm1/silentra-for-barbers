@@ -178,7 +178,7 @@ export function SaaSHomepage() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               className="relative border border-white/10 bg-zinc-900/75 p-3 shadow-[0_40px_120px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:p-4"
             >
               <div className="border border-white/10 bg-black/30 p-4 sm:p-5">

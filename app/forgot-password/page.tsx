@@ -77,7 +77,7 @@ export default function ForgotPasswordPage() {
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, ease: 'easeOut' }}
+                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                 className="glassmorphism w-full border border-white/10 bg-zinc-950/85 shadow-2xl shadow-black/80 backdrop-blur-xl rounded-2xl focus-within:border-white/20 transition-colors"
               >
                 <CardHeader className="gap-2 pb-2 px-5 sm:px-6 pt-6 sm:pt-7">
@@ -120,8 +120,12 @@ export default function ForgotPasswordPage() {
                         key="reset-form"
                         initial={{ opacity: 0, x: -12 }}
                         animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: 12 }}
-                        transition={{ duration: 0.2 }}
+                        exit={{
+                          opacity: 0,
+                          x: 12,
+                          transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] },
+                        }}
+                        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                         className="grid gap-4"
                         onSubmit={handleSubmit}
                       >
@@ -205,7 +209,7 @@ export default function ForgotPasswordPage() {
                         key="success-state"
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.2 }}
+                        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                         className="flex flex-col items-center text-center py-4 space-y-5"
                       >
                         <div className="size-12 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">

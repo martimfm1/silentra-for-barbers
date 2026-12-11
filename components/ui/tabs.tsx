@@ -60,7 +60,7 @@ export const Tabs = ({
             {active.value === tab.value && (
               <motion.div
                 layoutId="clickedbutton"
-                transition={{ type: 'spring', bounce: 0.3, duration: 0.6 }}
+                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                 className={cn(
                   'absolute inset-0 bg-gray-200 dark:bg-zinc-800 rounded-full ',
                   activeTabClassName,

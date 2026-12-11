@@ -144,22 +144,21 @@ export function DashboardPageTransition({
                   transformOrigin:
                     transition.direction > 0 ? '50% 100%' : '50% 0%',
                   filter: 'blur(6px)',
+                  transition: {
+                    duration: 0.2,
+                    ease: [0.7, 0, 0.84, 0],
+                  },
                 }
           }
           transition={
             reducedMotion
-              ? { duration: 0.12 }
+              ? { duration: 0.01 }
               : {
-                  opacity: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
-                  y: {
-                    type: 'spring',
-                    stiffness: 280,
-                    damping: 30,
-                    mass: 0.78,
-                  },
-                  scale: { duration: 0.42, ease: [0.22, 1, 0.36, 1] },
-                  rotateX: { duration: 0.42, ease: [0.22, 1, 0.36, 1] },
-                  filter: { duration: 0.28, ease: 'easeOut' },
+                  opacity: { duration: 0.3, ease: [0.16, 1, 0.3, 1] },
+                  y: { duration: 0.4, ease: [0.16, 1, 0.3, 1] },
+                  scale: { duration: 0.4, ease: [0.16, 1, 0.3, 1] },
+                  rotateX: { duration: 0.4, ease: [0.16, 1, 0.3, 1] },
+                  filter: { duration: 0.3, ease: [0.16, 1, 0.3, 1] },
                 }
           }
           className="dashboard-transition-panel col-start-1 row-start-1 min-w-0 will-change-transform [backface-visibility:hidden]"

@@ -97,8 +97,8 @@ export function CursorFollowHint() {
         scale: visible ? 1 : 0.78,
       }}
       transition={{
-        opacity: { duration: 0.16, ease: 'easeOut' },
-        scale: FOLLOW_SPRING,
+        opacity: { duration: 0.1, ease: [0.16, 1, 0.3, 1] },
+        scale: { duration: 0.1, ease: [0.16, 1, 0.3, 1] },
       }}
       style={{ x, y }}
       className="pointer-events-none fixed left-0 top-0 z-[10002] hidden -translate-y-1/2 items-center rounded-full border border-emerald-300/20 bg-zinc-950/95 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-emerald-100 shadow-[0_8px_28px_rgba(0,0,0,0.38)] backdrop-blur-xl md:flex"

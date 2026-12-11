@@ -24,7 +24,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
-import { DashboardSkeleton } from '@/app/dashboard/_components/dashboard-skeleton';
+import { SilentraLoading } from '@/components/ui/silentra-loading';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
 
@@ -477,7 +477,7 @@ export default function POSStorePage() {
   }
 
   if (accessLoading || loading) {
-    return <DashboardSkeleton variant="pos" />;
+    return <SilentraLoading variant="dashboard" />;
   }
 
   if (!allowed) {
@@ -707,7 +707,7 @@ export default function POSStorePage() {
                     <div className="relative aspect-square overflow-hidden bg-white/[0.02]">
                       {item.image_url ? (
                         <div
-                          className="absolute inset-0 bg-cover bg-center transition duration-500 group-hover:scale-105"
+                          className="absolute inset-0 bg-cover bg-center transition duration-300 ease-out group-hover:scale-105"
                           style={{ backgroundImage: `url(${item.image_url})` }}
                           role="img"
                           aria-label={item.name}

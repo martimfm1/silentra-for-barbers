@@ -630,7 +630,7 @@ export default function SilentraDemoBarbershop() {
           <div className="relative mx-auto w-full max-w-[570px] pb-7 pl-3 sm:pl-6 lg:pb-10">
             <div className="relative aspect-[4/4.7] overflow-hidden border border-white/10 bg-[#28211a] shadow-[0_35px_100px_rgba(0,0,0,0.42)]">
               <div
-                className="absolute inset-0 bg-cover bg-center transition duration-700 hover:scale-[1.025]"
+                className="absolute inset-0 bg-cover bg-center transition duration-300 ease-out hover:scale-[1.025]"
                 style={{
                   backgroundImage: 'url("' + PHOTO.hero + '")',
                   backgroundPosition: 'center 48%',
@@ -807,7 +807,7 @@ export default function SilentraDemoBarbershop() {
         <div className="relative min-w-0">
           <div className="aspect-[4/5] overflow-hidden bg-[#28211a]">
             <div
-              className="size-full bg-cover bg-center transition duration-700 hover:scale-[1.025]"
+              className="size-full bg-cover bg-center transition duration-300 ease-out hover:scale-[1.025]"
               style={{ backgroundImage: 'url("' + PHOTO.detail + '")' }}
               role="img"
               aria-label={
@@ -973,7 +973,7 @@ export default function SilentraDemoBarbershop() {
             >
               <div className="relative aspect-[4/4.2] overflow-hidden bg-[#28211a]">
                 <div
-                  className="absolute inset-0 bg-cover bg-center transition duration-700 group-hover:scale-[1.04]"
+                  className="absolute inset-0 bg-cover bg-center transition duration-300 ease-out group-hover:scale-[1.04]"
                   style={{ backgroundImage: 'url("' + barber.image + '")' }}
                   role="img"
                   aria-label={

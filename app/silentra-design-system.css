@@ -107,10 +107,10 @@
   grid-area: 1 / 1;
 }
 [data-icon-swap][data-state='open'] {
-  animation: silentra-icon-open 260ms ease both;
+  animation: silentra-icon-open var(--motion-duration-small) var(--motion-ease-out) both;
 }
 [data-icon-swap][data-state='closed'] {
-  animation: silentra-icon-closed 260ms ease both;
+  animation: silentra-icon-closed var(--motion-duration-small) var(--motion-ease-out) both;
 }
 @keyframes silentra-icon-open {
   0% {
