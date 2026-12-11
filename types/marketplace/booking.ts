@@ -17,6 +17,14 @@ export interface MarketplaceProfessional {
   weekly_schedule?: WeeklySchedule;
 }
 
+export interface MarketplaceBookingLocation {
+  id: string;
+  name: string;
+  slug: string;
+  address?: string | null;
+  phone?: string | null;
+}
+
 export interface BookingBlockedInterval {
   id: string;
   professionalId: string | null;
@@ -56,6 +64,8 @@ export interface BookingSuccessData {
 
 export interface MarketplaceBookingResponse {
   plan?: 'free' | 'pro' | 'enterprise';
+  locations?: MarketplaceBookingLocation[];
+  selectedLocationId?: string | null;
   services: MarketplaceService[];
   availableSlots: string[];
   dayAvailability?: Record<

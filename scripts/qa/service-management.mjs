@@ -14,7 +14,7 @@ const [
   publicApi,
   publicV1Api,
   agendaPage,
-  posPage,
+  posCatalogApi,
   serviceTypes,
   referenceMigration,
   linkedRecordsMigration,
@@ -39,7 +39,7 @@ const [
   read('app/api/public/barbershops/[slug]/route.ts'),
   read('app/api/v1/public/barbershops/[slug]/route.ts'),
   read('app/agendadovictor/page.tsx'),
-  read('app/dashboard/pos/page.tsx'),
+  read('app/api/enterprise/pos/catalog/route.ts'),
   read('types/dashboard/entities.ts'),
   read(
     'supabase/migrations/20261102115012_preserve_service_appointment_references.sql',
@@ -109,8 +109,7 @@ assert.match(
 );
 assert.match(serviceHook, /price < 0/);
 assert.match(serviceHook, /duration > 1440/);
-assert.match(serviceHook, /const nextIsActive = service\.is_active === false/);
-assert.match(serviceHook, /is_active: nextIsActive/);
+assert.match(serviceHook, /is_active: service\.is_active === false/);
 assert.match(serviceRepository, /linkedAppointments/);
 assert.match(serviceRepository, /SERVICE_HAS_BOOKINGS/);
 assert.match(serviceTypes, /is_active\?: boolean/);
@@ -140,7 +139,7 @@ for (const source of [
   publicApi,
   publicV1Api,
   agendaPage,
-  posPage,
+  posCatalogApi,
   manualAppointmentsApi,
   crmPlansApi,
   loyaltyApi,

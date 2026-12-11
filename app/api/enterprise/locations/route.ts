@@ -9,11 +9,12 @@ import { assertWithinLimit } from '@/lib/billing/entitlements';
 
 export const runtime = 'nodejs';
 
-async function GET__unobserved() {
+async function GET__unobserved(request: Request) {
   try {
     const { admin, barbershopId } = await requireModuleContext(
       'multi_location',
       'team',
+      request,
     );
     const { data, error } = await admin
       .from('locations')
@@ -21,7 +22,7 @@ async function GET__unobserved() {
       .eq('parent_barbershop_id', barbershopId)
       .order('name');
     if (error) throw error;
-    return NextResponse.json({ locations: data ?? [] });
+    return NextResponse.json({ locations: data ?? [] }, { headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
   } catch (error) {
     const response = moduleErrorResponse(error);
     if (response) return response;
@@ -37,6 +38,7 @@ async function POST__unobserved(request: Request) {
     const { admin, barbershopId, plan } = await requireModuleContext(
       'multi_location',
       'team',
+      request,
     );
     const bodyResult = await readJsonObject(request, {
       maxBytes: 8 * 1024,
@@ -96,7 +98,7 @@ async function POST__unobserved(request: Request) {
         { status: 409 },
       );
     if (error) throw error;
-    return NextResponse.json({ location: data }, { status: 201 });
+    return NextResponse.json({ location: data }, { status: 201, headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
   } catch (error) {
     const response = moduleErrorResponse(error);
     if (response) return response;
@@ -107,6 +109,82 @@ async function POST__unobserved(request: Request) {
   }
 }
 
+async function PATCH__unobserved(request: Request) {
+  try {
+    const { admin, barbershopId } = await requireModuleContext(
+      'multi_location',
+      'team',
+      request,
+    );
+    const bodyResult = await readJsonObject(request, {
+      maxBytes: 8 * 1024,
+      allowedKeys: ['locationId', 'name', 'slug', 'phone', 'address', 'active'],
+    });
+    if (!bodyResult.ok) return bodyResult.response;
+    const body = bodyResult.value;
+    const locationId = typeof body.locationId === 'string' ? body.locationId : '';
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(locationId)) {
+      return NextResponse.json({ error: 'Invalid location identifier' }, { status: 400 });
+    }
+
+    const updates: Record<string, unknown> = {};
+    if (body.name !== undefined) {
+      if (typeof body.name !== 'string' || body.name.trim().length < 1 || body.name.trim().length > 120) {
+        return NextResponse.json({ error: 'Invalid location name' }, { status: 400 });
+      }
+      updates.name = body.name.trim();
+    }
+    if (body.slug !== undefined) {
+      if (typeof body.slug !== 'string' || !/^[a-z0-9-]{1,120}$/.test(body.slug.trim().toLowerCase())) {
+        return NextResponse.json({ error: 'Invalid location slug' }, { status: 400 });
+      }
+      updates.slug = body.slug.trim().toLowerCase();
+    }
+    if (body.phone !== undefined) {
+      if (body.phone !== null && (typeof body.phone !== 'string' || body.phone.length > 40)) {
+        return NextResponse.json({ error: 'Invalid location phone' }, { status: 400 });
+      }
+      updates.phone = typeof body.phone === 'string' ? body.phone.trim() || null : null;
+    }
+    if (body.address !== undefined) {
+      if (body.address !== null && (typeof body.address !== 'string' || body.address.length > 500)) {
+        return NextResponse.json({ error: 'Invalid location address' }, { status: 400 });
+      }
+      updates.address = typeof body.address === 'string' ? body.address.trim() || null : null;
+    }
+    if (body.active !== undefined) {
+      if (typeof body.active !== 'boolean') {
+        return NextResponse.json({ error: 'Invalid location status' }, { status: 400 });
+      }
+      updates.active = body.active;
+    }
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json({ error: 'No location changes provided' }, { status: 400 });
+    }
+
+    const { data, error } = await admin
+      .from('locations')
+      .update(updates)
+      .eq('id', locationId)
+      .eq('parent_barbershop_id', barbershopId)
+      .select('*')
+      .maybeSingle();
+    if (error?.code === '23505') {
+      return NextResponse.json({ error: 'Location slug already exists' }, { status: 409 });
+    }
+    if (error?.code === 'P0001' || /open pos cash session/i.test(error?.message ?? '')) {
+      return NextResponse.json({ error: 'Close the open cash register before deactivating this location', code: 'LOCATION_HAS_OPEN_CASH_SESSION' }, { status: 409 });
+    }
+    if (error) throw error;
+    if (!data) return NextResponse.json({ error: 'Location not found' }, { status: 404 });
+    return NextResponse.json({ location: data }, { headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
+  } catch (error) {
+    const response = moduleErrorResponse(error);
+    if (response) return response;
+    return NextResponse.json({ error: 'Unable to update location' }, { status: 500 });
+  }
+}
+
 export const GET = withApiObservability(
   '/api/enterprise/locations',
   GET__unobserved,
@@ -114,4 +192,9 @@ export const GET = withApiObservability(
 export const POST = withApiObservability(
   '/api/enterprise/locations',
   POST__unobserved,
+);
+
+export const PATCH = withApiObservability(
+  '/api/enterprise/locations',
+  PATCH__unobserved,
 );
