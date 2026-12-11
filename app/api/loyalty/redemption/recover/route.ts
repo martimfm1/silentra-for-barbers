@@ -1,7 +1,7 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { getLoyaltySession } from '@/lib/loyalty/session';
+import { loyaltyAuthFailure, resolveLoyaltyAuth } from '@/lib/loyalty/auth';
 import { getLoyaltyTenantBySlug } from '@/lib/loyalty/public-tenant';
 import { requireTenantAuthorization } from '@/lib/security/tenant-guard';
 import { decryptRedemptionSecret } from '@/lib/loyalty/redemption-secret';
@@ -33,15 +33,20 @@ async function GET__unobserved(request: Request) {
       allowPublicTenant: true,
     });
 
-    const session = await getLoyaltySession(tenant.barbershopId);
-    if (!session)
+    const identity = await resolveLoyaltyAuth(request, tenant.barbershopId);
+    if (
+      identity.status !== 'authenticated' &&
+      identity.status !== 'legacy_authenticated'
+    ) {
+      const failure = loyaltyAuthFailure(identity);
+      return response({ ...failure.body, requestId }, failure.status);
+    }
+    if (!identity.member || identity.member.status !== 'active') {
       return response(
-        {
-          error: 'Sessão expirada. Confirma novamente o teu email.',
-          requestId,
-        },
-        401,
+        { error: 'Não tens uma adesão ativa nesta barbearia.', requestId },
+        404,
       );
+    }
 
     const admin = createAdminClient();
     const { error: expiryError } = await admin.rpc('expire_loyalty_redemptions');
@@ -104,7 +109,7 @@ async function GET__unobserved(request: Request) {
       );
     }
 
-    if (!member || member.email.toLowerCase() !== session.email.toLowerCase()) {
+    if (!member || member.id !== identity.member.id) {
       console.warn('[LOYALTY_REDEMPTION_RECOVER_UNAUTHORIZED]', {
         requestId,
         redemptionId,
