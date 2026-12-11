@@ -26,7 +26,7 @@ export interface MarketplaceBookingLocation {
   timezone?: string | null;
 }
 
-export type BookingLocation = MarketplaceBookingLocation;
+export interface BookingLocation extends MarketplaceBookingLocation {}
 
 export interface BookingBlockedInterval {
   id: string;
