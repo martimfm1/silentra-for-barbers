@@ -75,7 +75,7 @@ const specializedGuards = [
 
 const routeSecurityChecks = [
   {
-    pattern: /\\/growth\\/attribution\\/route\\.ts$/,
+    pattern: /\/growth\/attribution\/route\.ts$/,
     markers: [
       'sameOrigin(request)',
       'consentAllowsMarketing(request)',
