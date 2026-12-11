@@ -37,4 +37,7 @@ assert.doesNotMatch(reversalRoute, /request\.json\(\)/);
 assert.match(reversalRoute, /Cache-Control': 'private, no-store'/);
 assert.match(reversalRoute, /canAccessHistoricalLocation\(scope, transaction\.location_id\)/);
 
+assert.match(route, /headerIdempotencyKey !== idempotencyKey/);
+assert.match(route, /const \{ data: result, error \} = await admin\.rpc/);
+
 console.log('POS sale API QA passed: bounded JSON, strict fields, UUIDs and item limits.');
