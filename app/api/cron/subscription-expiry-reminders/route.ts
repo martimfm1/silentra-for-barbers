@@ -58,7 +58,7 @@ function authorized(request: Request): boolean {
     request.headers.get('x-subscription-expiry-timestamp') ?? '';
   const signature =
     request.headers.get('x-subscription-expiry-signature') ?? '';
-  if (!/^\\d{10}$/.test(timestamp) || !/^[a-f0-9]{64}$/i.test(signature))
+  if (!/^\d{10}$/.test(timestamp) || !/^[a-f0-9]{64}$/i.test(signature))
     return false;
   const seconds = Number(timestamp);
   if (
