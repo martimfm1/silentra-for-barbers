@@ -343,6 +343,9 @@ begin
   return v_location;
 end;
 $function$;
+alter table public.appointments
+  add column if not exists location_id uuid;
+
 alter table public.schedule_blocks
   add column if not exists location_id uuid;
 
