@@ -150,7 +150,7 @@ export async function generateMetadata({
   };
 }
 
-function PublicBusinessJsonLd({
+async function PublicBusinessJsonLd({
   name,
   url,
   address,
@@ -165,6 +165,8 @@ function PublicBusinessJsonLd({
   phone: string | null;
   image: string | null;
 }) {
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get('x-nonce') ?? undefined;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Barbershop',
@@ -185,6 +187,7 @@ function PublicBusinessJsonLd({
   };
   return (
     <script
+      nonce={nonce}
       type="application/ld+json"
       dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
     />
