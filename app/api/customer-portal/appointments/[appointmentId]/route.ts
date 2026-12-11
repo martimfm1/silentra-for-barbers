@@ -523,6 +523,28 @@ async function PATCH__unobserved(
       return jsonError('O serviço selecionado já não está disponível.', 409);
     if (professionalResult.error || (nextProfessionalId && !nextProfessional) || (professionalChanged && nextProfessional?.active !== true))
       return jsonError('O barbeiro selecionado já não está disponível.', 409);
+    if (appointment.location_id) {
+      const [serviceAssignment, professionalAssignment] = await Promise.all([
+        admin.from('location_services').select('service_id')
+          .eq('barbershop_id', appointment.barbershop_id)
+          .eq('location_id', appointment.location_id)
+          .eq('service_id', nextServiceId)
+          .eq('active', true)
+          .maybeSingle(),
+        nextProfessionalId
+          ? admin.from('professional_locations').select('professional_id')
+              .eq('barbershop_id', appointment.barbershop_id)
+              .eq('location_id', appointment.location_id)
+              .eq('professional_id', nextProfessionalId)
+              .eq('active', true)
+              .maybeSingle()
+          : Promise.resolve({ data: null, error: null }),
+      ]);
+      if (serviceAssignment.error || professionalAssignment.error)
+        return jsonError('Não foi possível validar os serviços e profissionais desta localização.', 503);
+      if (!serviceAssignment.data || (nextProfessionalId && !professionalAssignment.data))
+        return jsonError('O serviço ou profissional não está disponível nesta localização.', 409);
+    }
     if (serviceChanged && ['awaiting_review', 'confirmed'].includes(String(appointment.payment_status ?? '')))
       return jsonError('Não é possível alterar o serviço enquanto existir um pagamento pendente ou confirmado associado. Contacta a barbearia para ajustar o pagamento.', 409);
 
