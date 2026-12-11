@@ -49,6 +49,9 @@ export type ProBookingPageProps = {
   requireBirthDate?: boolean;
   cancellationWindowHours?: number;
   minimumBookingNoticeMinutes?: number;
+  preselectedLocationId?: string | null;
+  /** Render only the booking flow for an external website iframe. */
+  embedMode?: boolean;
   /** Desktop split hero used by the dedicated Agenda do Victor page. */
   agendaHeroLayout?: boolean;
 };
@@ -79,6 +82,8 @@ export default function ProBookingPage({
   requireBirthDate = true,
   cancellationWindowHours = 24,
   minimumBookingNoticeMinutes = 0,
+  preselectedLocationId = null,
+  embedMode = false,
   hideClosedDays = false,
   agendaHeroLayout = false,
 }: ProBookingPageProps) {
@@ -87,7 +92,10 @@ export default function ProBookingPage({
   const [activeBookingProfessionalId, setActiveBookingProfessionalId] = useState<string | null>(
     bookingDefaults?.professionalId ?? null,
   );
-  const [bookingOpen, setBookingOpen] = useState(Boolean(bookingOffer || bookingDefaults));
+  const [bookingOpen, setBookingOpen] = useState(
+    Boolean(embedMode || bookingOffer || bookingDefaults || preselectedLocationId),
+  );
+  const [bookingCompleted, setBookingCompleted] = useState(false);
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(
     bookingOffer?.serviceId ?? bookingDefaults?.serviceId ?? null,
   );
@@ -132,6 +140,57 @@ export default function ProBookingPage({
     setSelectedServiceId(serviceId);
     setBookingOpen(true);
   };
+
+  if (embedMode) {
+    return (
+      <main className="min-h-dvh overflow-x-hidden bg-transparent text-foreground">
+        <BookingDrawer
+          shop={bookingShop}
+          isOpen={bookingOpen}
+          onClose={() => setBookingOpen(false)}
+          selectedServiceId={selectedServiceId}
+          selectedDate={activeBookingOffer?.date}
+          selectedTime={activeBookingOffer?.time}
+          selectedProfessionalId={activeBookingOffer?.professionalId ?? activeBookingProfessionalId}
+          preselectedLocationId={preselectedLocationId}
+          appearance="agenda"
+          hideClosedDays={hideClosedDays}
+          requireBirthDate={requireBirthDate}
+          cancellationWindowHours={cancellationWindowHours}
+          minimumBookingNoticeMinutes={minimumBookingNoticeMinutes}
+          onSuccess={() => {
+            setBookingOpen(false);
+            setBookingCompleted(true);
+            try {
+              const parentOrigin = document.referrer ? new URL(document.referrer).origin : '';
+              if (window.parent !== window && parentOrigin) {
+                window.parent.postMessage(
+                  { type: 'silentra:booking-completed', slug: profile.slug },
+                  parentOrigin,
+                );
+              }
+            } catch {
+              // A direct visit or invalid referrer must not break booking completion.
+            }
+          }}
+        />
+        {bookingCompleted ? (
+          <div className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center px-6 text-center" role="status" aria-live="polite">
+            <h1 className="text-2xl font-semibold">{locale === 'en' ? 'Booking confirmed' : 'Marcação concluída'}</h1>
+            <p className="mt-2 text-sm text-muted-foreground">{locale === 'en' ? 'You can safely close this window.' : 'Já podes fechar esta janela.'}</p>
+          </div>
+        ) : null}
+        {!bookingOpen && !bookingCompleted ? (
+          <div className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center px-6 text-center">
+            <p className="text-sm text-muted-foreground">{locale === 'en' ? 'The booking panel is closed.' : 'O painel de marcações está fechado.'}</p>
+            <button type="button" className="mt-4 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground" onClick={() => setBookingOpen(true)}>
+              {locale === 'en' ? 'Open booking' : 'Abrir marcação'}
+            </button>
+          </div>
+        ) : null}
+      </main>
+    );
+  }
 
   return (
     <main
@@ -490,6 +549,7 @@ export default function ProBookingPage({
         selectedDate={activeBookingOffer?.date}
         selectedTime={activeBookingOffer?.time}
         selectedProfessionalId={activeBookingOffer?.professionalId ?? activeBookingProfessionalId}
+        preselectedLocationId={preselectedLocationId}
         appearance="agenda"
         hideClosedDays={hideClosedDays}
         requireBirthDate={requireBirthDate}

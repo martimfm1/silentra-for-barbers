@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 import Link from 'next/link';
 import { cache, type CSSProperties } from 'react';
 import SilentraDemoBarbershop from '@/app/silentra/silentra-demo-barbershop';
@@ -33,6 +32,13 @@ interface LandingReview {
   created_at: string;
 }
 
+interface LandingLocation {
+  id: string;
+  name: string;
+  slug: string;
+  address: string | null;
+}
+
 interface LandingProfessional {
   id: string;
   name: string;
@@ -42,6 +48,7 @@ interface LandingPageData {
   profile: PublicProfileRecord;
   services: LandingService[];
   professionals: LandingProfessional[];
+  locations: LandingLocation[];
   reviews: LandingReview[];
   rating: number;
   reviewsCount: number;
@@ -106,6 +113,7 @@ const getLandingPageData = cache(
       { data: shop, error: shopError },
       { data: reviews, error: reviewsError },
       { data: professionals, error: professionalsError },
+      { data: locations, error: locationsError },
       { data: bannerFiles, error: bannerFilesError },
     ] = await Promise.all([
       database
@@ -146,6 +154,16 @@ const getLandingPageData = cache(
         .eq('active', true)
         .order('name', { ascending: true })
         .limit(20),
+      (database as any)
+        .from('locations')
+        .select('id, name, slug, address')
+        .eq('parent_barbershop_id', barbershopId)
+        .eq('active', true)
+        .eq('public_visibility', true)
+        .eq('booking_enabled', true)
+        .not('slug', 'is', null)
+        .order('name', { ascending: true })
+        .limit(20),
       database.storage
         .from('banner')
         .list(barbershopId, { limit: 100, search: 'banner.webp' }),
@@ -165,7 +183,8 @@ const getLandingPageData = cache(
       hoursError ||
       shopError ||
       reviewsError ||
-      professionalsError
+      professionalsError ||
+      locationsError
     ) {
       console.error('[ENTERPRISE_LANDING_PAGE_LOOKUP_FAILED]', {
         operation: 'public_content',
@@ -174,6 +193,7 @@ const getLandingPageData = cache(
         shop: shopError?.code ?? null,
         reviews: reviewsError?.code ?? null,
         professionals: professionalsError?.code ?? null,
+        locations: locationsError?.code ?? null,
       });
       return null;
     }
@@ -207,6 +227,7 @@ const getLandingPageData = cache(
       profile,
       services: (services ?? []) as LandingService[],
       professionals: (professionals ?? []) as LandingProfessional[],
+      locations: (locations ?? []) as LandingLocation[],
       reviews: reviewItems,
       rating,
       reviewsCount:
@@ -559,14 +580,13 @@ const LANDING_COPY = {
   },
 } as const;
 
-async function EnterpriseLandingStructuredData({
+function EnterpriseLandingStructuredData({
   data,
   canonicalUrl,
 }: {
   data: LandingPageData;
   canonicalUrl: string;
 }) {
-  const nonce = (await headers()).get('x-nonce') ?? undefined;
   const profile = data.profile;
   const config = profile.theme_config;
   const dayNames: Record<WeekdayKey, string> = {
@@ -662,7 +682,6 @@ async function EnterpriseLandingStructuredData({
   return (
     <script
       type="application/ld+json"
-      nonce={nonce}
       dangerouslySetInnerHTML={{
         __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
       }}
@@ -875,6 +894,11 @@ export default async function EnterpriseBarbershopLandingPage({
             {showReviews && (
               <a href="#avaliacoes" className="transition-opacity hover:opacity-70">
                 {copy.reviews}
+              </a>
+            )}
+            {data.locations.length > 1 && (
+              <a href="#locais" className="transition-opacity hover:opacity-70">
+                {data.language === 'en' ? 'Locations' : 'Localizações'}
               </a>
             )}
             <a href="#contactos" className="transition-opacity hover:opacity-70">
@@ -1173,6 +1197,48 @@ export default async function EnterpriseBarbershopLandingPage({
             </div>
           </section>
         )}
+
+        {data.locations.length > 1 ? (
+          <section
+            id="locais"
+            className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 lg:py-16"
+          >
+            <div className="mb-7 max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[.2em]" style={accentStyle}>
+                {data.language === 'en' ? 'Choose your branch' : 'Escolhe a tua barbearia'}
+              </p>
+              <h2 className="mt-3 text-2xl font-semibold sm:text-3xl">
+                {data.language === 'en' ? 'Our locations' : 'As nossas localizações'}
+              </h2>
+              <p className="mt-2 text-sm leading-6" style={mutedStyle}>
+                {data.language === 'en'
+                  ? 'Choose the branch where you want to book your appointment.'
+                  : 'Seleciona a localização onde queres fazer a tua marcação.'}
+              </p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {data.locations.map((location) => (
+                <article
+                  key={location.id}
+                  className="flex flex-col rounded-3xl border p-5 sm:p-6"
+                  style={cardStyle}
+                >
+                  <h3 className="text-lg font-semibold">{location.name}</h3>
+                  <p className="mt-2 min-h-10 text-sm leading-5" style={mutedStyle}>
+                    {location.address || (data.language === 'en' ? 'Address on request' : 'Morada sob consulta')}
+                  </p>
+                  <Link
+                    href={'/barbershops/' + encodeURIComponent(profile.slug) + '?location=' + encodeURIComponent(location.slug)}
+                    className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold transition-opacity hover:opacity-85"
+                    style={primaryButtonStyle}
+                  >
+                    {data.language === 'en' ? 'Book this location' : 'Marcar nesta localização'}
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         <section
           id="contactos"
