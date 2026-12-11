@@ -17,13 +17,16 @@ export interface MarketplaceProfessional {
   weekly_schedule?: WeeklySchedule;
 }
 
-export interface BookingLocation {
+export interface MarketplaceBookingLocation {
   id: string;
   name: string;
+  slug: string;
   address?: string | null;
-  slug?: string | null;
+  phone?: string | null;
   timezone?: string | null;
 }
+
+export type BookingLocation = MarketplaceBookingLocation;
 
 export interface BookingBlockedInterval {
   id: string;
@@ -67,7 +70,7 @@ export interface BookingSuccessData {
 
 export interface MarketplaceBookingResponse {
   plan?: 'free' | 'pro' | 'enterprise';
-  locations?: BookingLocation[];
+  locations?: MarketplaceBookingLocation[];
   selectedLocationId?: string | null;
   requiresLocationSelection?: boolean;
   services: MarketplaceService[];
