@@ -6,7 +6,7 @@ import { readJsonObject } from '@/lib/security/request-validation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isBeforeMinimumBookingNotice } from '@/lib/bookings/minimum-notice';
 import { getReservedAppointmentMinutes } from '@/lib/bookings/appointment-capacity';
-import { getZonedDateTimeParts, getZonedDayRange, getZonedNow, getZonedWeekday, toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
+import { getZonedDayRange, getZonedNow, getZonedWeekday, toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
 import {
   appointmentsShareProfessionalCapacity,
   getDailySchedule,
@@ -60,16 +60,6 @@ async function getAuthorizedAppointment(
     .eq('id', appointmentId)
     .maybeSingle();
   if (error || !appointment) return { session, appointment: null, admin };
-  const { data: location, error: locationError } = appointment.location_id
-    ? await admin
-        .from('locations')
-        .select('id,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,minimum_booking_notice_minutes,active')
-        .eq('id', appointment.location_id)
-        .eq('parent_barbershop_id', appointment.barbershop_id)
-        .maybeSingle()
-    : { data: null, error: null };
-  if (locationError || (appointment.location_id && !location))
-    throw new Error('CUSTOMER_LOCATION_LOOKUP_FAILED');
   let ownsAppointment =
     Boolean(appointment.manual_email) &&
     session.emails.includes(appointment.manual_email.trim().toLowerCase());
@@ -92,6 +82,16 @@ async function getAuthorizedAppointment(
     }
   }
   if (!ownsAppointment) return { session, appointment: null, admin };
+  const { data: location, error: locationError } = appointment.location_id
+    ? await admin
+        .from('locations')
+        .select('id,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,minimum_booking_notice_minutes,active')
+        .eq('id', appointment.location_id)
+        .eq('parent_barbershop_id', appointment.barbershop_id)
+        .maybeSingle()
+    : { data: null, error: null };
+  if (locationError || (appointment.location_id && !location))
+    throw new Error('CUSTOMER_LOCATION_LOOKUP_FAILED');
   return {
     session,
     appointment: { ...appointment, location, client_name: clientName },
