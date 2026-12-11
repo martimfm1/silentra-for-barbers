@@ -164,7 +164,7 @@ assert.match(embedSettingsUI, /allowedOrigins/);
 assert.match(proxy, /BOOKING_EMBED_CSP/);
 assert.match(proxy, /frame-ancestors \$\{frameAncestors\}/);
 assert.match(proxy, /allowedOrigins\.includes\(refererOrigin\)/);
-assert.match(proxy, /request\.nextUrl\.searchParams\.get\('embed'\) === '1'/);
+assert.match(proxy, /request\.nextUrl\.searchParams\.get\('embed'\) !== '1'/);
 assert.match(settingsPage, /dashboard\/settings\/booking-embed/);
 
 // All location mutation routes use atomic RPCs; rescheduling remains
