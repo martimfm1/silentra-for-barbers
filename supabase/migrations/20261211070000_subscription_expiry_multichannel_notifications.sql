@@ -201,6 +201,67 @@ revoke all on function public.expire_manual_subscriptions()
 grant execute on function public.expire_manual_subscriptions()
   to service_role;
 
+-- Supabase Cron dispatches the expiry worker every five minutes. Vercel Hobby
+-- cron remains a daily fallback; pg_cron provides the near-real-time path.
+create extension if not exists pg_net;
+
+do $schedule$
+declare
+  v_job_id bigint;
+begin
+  for v_job_id in
+    select jobid
+    from cron.job
+    where jobname = 'silentra-subscription-expiry-notifications'
+  loop
+    perform cron.unschedule(v_job_id);
+  end loop;
+
+  perform cron.schedule(
+    'silentra-subscription-expiry-notifications',
+    '*/5 * * * *',
+    $job$
+      with signing as (
+        select
+          floor(extract(epoch from clock_timestamp()))::bigint::text as ts,
+          (
+            select decrypted_secret
+            from vault.decrypted_secrets
+            where name = 'silentra_subscription_expiry_cron_secret'
+            limit 1
+          ) as secret,
+          (
+            select decrypted_secret
+            from vault.decrypted_secrets
+            where name = 'silentra_subscription_expiry_url'
+            limit 1
+          ) as endpoint
+      )
+      select net.http_post(
+        url := signing.endpoint,
+        headers := jsonb_build_object(
+          'Content-Type', 'application/json',
+          'x-subscription-expiry-timestamp', signing.ts,
+          'x-subscription-expiry-signature', encode(
+            extensions.hmac(
+              signing.ts || ':subscription-expiry',
+              signing.secret,
+              'sha256'
+            ),
+            'hex'
+          )
+        ),
+        body := jsonb_build_object('source', 'supabase-cron'),
+        timeout_milliseconds := 15000
+      )
+      from signing
+      where signing.secret is not null
+        and signing.endpoint is not null;
+    $job$
+  );
+end;
+$schedule$;
+
 notify pgrst, 'reload schema';
 
 commit;
