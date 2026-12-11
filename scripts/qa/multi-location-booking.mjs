@@ -94,6 +94,8 @@ assert.match(singleLocationMembershipMigration, /create or replace function priv
 assert.match(singleLocationMembershipMigration, /create trigger users_seed_location_memberships[\s\S]*after insert or update of barbershop_id, role/i);
 assert.match(singleLocationMembershipMigration, /v_active_location_count = 1 and location\.is_default = true/i);
 assert.match(singleLocationMembershipMigration, /create or replace function private\.seed_location_owner_memberships/i);
+assert.match(singleLocationMembershipMigration, /revoke all on function private\.seed_user_location_memberships\(\)[\s\S]*?from public, anon, authenticated/i);
+assert.match(singleLocationMembershipMigration, /revoke all on function private\.seed_location_owner_memberships\(\)[\s\S]*?from public, anon, authenticated/i);
 assert.match(migration, /revoke all on function public\.create_booking_for_location_atomic[\s\S]*?from public, anon, authenticated/i);
 assert.match(migration, /grant execute on function public\.create_booking_for_location_atomic[\s\S]*?to service_role/i);
 
