@@ -78,7 +78,14 @@ assert.match(assignmentReadMigration, /revoke insert, update, delete, truncate, 
 assert.match(agendaCatalogMigration, /create policy professionals_location_read/i);
 assert.match(agendaCatalogMigration, /array\[[\s\S]*?'agenda'[\s\S]*?'appointments'[\s\S]*?\]::text\[\]/i);
 assert.match(agendaCatalogMigration, /create policy services_location_read/i);
-assert.match(agendaCatalogMigration, /has_barbershop_permission\([\s\S]*?array\['services','agenda','appointments'\]::text\[\]/i);
+assert.match(agendaCatalogMigration, /create policy services_location_read[\s\S]*?has_barbershop_permission\([\s\S]*?array\['services'\]::text\[\]/i);
+assert.match(agendaCatalogMigration, /create policy services_location_read[\s\S]*?has_location_permission\([\s\S]*?array\['services','agenda','appointments'\]::text\[\]/i);
+assert.doesNotMatch(agendaCatalogMigration, /has_barbershop_permission\(\s*barbershop_id,\s*array\['services','agenda','appointments'\]/i);
+assert.match(agendaCatalogMigration, /create or replace function private\.appointment_service_scope_valid/i);
+assert.match(agendaCatalogMigration, /create or replace function private\.appointment_professional_scope_valid/i);
+assert.match(agendaCatalogMigration, /appointments_location_insert[\s\S]*?appointment_service_scope_valid[\s\S]*?appointment_professional_scope_valid/i);
+assert.match(agendaCatalogMigration, /revoke all on function private\.appointment_service_scope_valid\(uuid, uuid, uuid\)[\s\S]*?from public, anon/i);
+assert.match(agendaCatalogMigration, /grant execute on function private\.appointment_service_scope_valid\(uuid, uuid, uuid\)[\s\S]*?to authenticated, service_role/i);
 assert.match(locationRpcPrivilegesMigration, /revoke all on function public\.create_location_atomic\(uuid, jsonb\)[\s\S]*?from public, anon, authenticated/i);
 assert.match(locationRpcPrivilegesMigration, /grant execute on function public\.create_location_atomic\(uuid, jsonb\)[\s\S]*?to service_role/i);
 assert.match(locationRpcPrivilegesMigration, /revoke all on function public\.update_location_atomic\(uuid, uuid, jsonb\)[\s\S]*?from public, anon, authenticated/i);
