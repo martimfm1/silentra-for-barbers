@@ -5,6 +5,8 @@ const root = path.resolve('app/api');
 const publicRoutePatterns = [
   /\/health\/route\.ts$/,
   /\/public\/status\/route\.ts$/,
+  // Deliberately public, read-only global maintenance notice for the platform banner.
+  /\/maintenance-notice\/route\.ts$/,
   /\/shops\/route\.ts$/,
   /\/shops\/\[id\]\/.*route\.ts$/,
   /\/bookings\/route\.ts$/,
@@ -70,6 +72,18 @@ const specializedGuards = [
   {
     pattern: /\/webhooks\/brevo(?:\/email|\/sms)?\/route\.ts$/,
     markers: ['handleBrevoWebhook'],
+  },
+  {
+    pattern: /\/check-in\/\[token\]\/route\.ts$/,
+    markers: [
+      'TOKEN_PATTERN',
+      'barbershop_checkin_qr',
+      'consumePublicRateLimit',
+      "'walk-in-checkin'",
+      ".eq('barbershop_id', resolved.barbershop.id)",
+      "status: 'waiting'",
+      'Cache-Control',
+    ],
   },
 ];
 
