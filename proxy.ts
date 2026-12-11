@@ -238,18 +238,6 @@ export async function proxy(request: NextRequest) {
     return await proxySupabase(request);
   }
 
-  if (pathname.startsWith('/booking-embed/')) {
-    // This Route Handler proxies an already rendered public App Page so it can
-    // attach Vary: Referer after Next.js has finished rendering. The inner
-    // /barbershops request applies the full nonce + tenant-specific CSP. Do not
-    // add a second, incompatible nonce/CSP policy to the outer iframe response.
-    const headers = new Headers(request.headers);
-    const response = NextResponse.next({ request: { headers } });
-    response.headers.set('Cache-Control', 'private, no-store');
-    response.headers.set('X-Content-Type-Options', 'nosniff');
-    return response;
-  }
-
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const frameAncestors = await resolveBookingEmbedFrameAncestors(request, pathname);
   const contentSecurityPolicy = buildContentSecurityPolicy(
