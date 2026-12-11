@@ -170,19 +170,6 @@ export function BookingDrawerCanonical({
   );
   const [requiresLocationSelection, setRequiresLocationSelection] = useState(false);
   const previousPreselectedLocationIdRef = useRef(preselectedLocationId);
-  useEffect(() => {
-    if (previousPreselectedLocationIdRef.current === preselectedLocationId) return;
-    previousPreselectedLocationIdRef.current = preselectedLocationId;
-    setSelectedLocationId(preselectedLocationId);
-    setServiceId(selectedServiceId);
-    setProfessional(null);
-    setSelectedSlot(null);
-    setSlots([]);
-    setDayAvailability({});
-    setVerifiedDayAvailabilityKey(null);
-    cacheRef.current.clear();
-  }, [preselectedLocationId, selectedServiceId]);
-
   const [shopPlan, setShopPlan] = useState<
     'free' | 'pro' | 'enterprise' | null
   >(shop?.plan ?? null);
@@ -198,6 +185,20 @@ export function BookingDrawerCanonical({
   const [verifiedDayAvailabilityKey, setVerifiedDayAvailabilityKey] =
     useState<string | null>(null);
   const [dayAvailabilityError, setDayAvailabilityError] = useState(false);
+  useEffect(() => {
+    if (previousPreselectedLocationIdRef.current === preselectedLocationId) return;
+    previousPreselectedLocationIdRef.current = preselectedLocationId;
+    setSelectedLocationId(preselectedLocationId);
+    setServiceId(selectedServiceId);
+    setProfessional(null);
+    setSelectedSlot(null);
+    setSlots([]);
+    setDayAvailability({});
+    setVerifiedDayAvailabilityKey(null);
+    cacheRef.current.clear();
+  }, [preselectedLocationId, selectedServiceId]);
+
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [retryKey, setRetryKey] = useState(0);
