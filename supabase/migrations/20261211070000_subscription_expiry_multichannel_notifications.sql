@@ -125,7 +125,7 @@ begin
       s.plan as plan_snapshot
     from public.subscriptions as s
     where s.payment_method = 'MANUAL'
-      and s.status = 'active'
+      and s.status in ('active', 'trialing')
       and s.plan in ('pro', 'enterprise')
       and s.plan_override is null
       and s.current_period_end is not null
