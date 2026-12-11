@@ -63,7 +63,7 @@ assert.doesNotMatch(settings, /settingsPage\.cancellationWindow/);
 assert.match(service, /minimum_booking_notice_minutes/);
 assert.ok(settings.includes('settingsPage.requireBirthDate'));
 assert.match(service, /require_birth_date/);
-assert.ok(booking.includes('shopRelation?.require_birth_date !== false'));
+assert.ok(booking.includes('bookingRelation?.require_birth_date !== false'));
 assert.match(
   birthDateMigration,
   /add column if not exists require_birth_date boolean not null default true/i,
@@ -78,10 +78,10 @@ assert.match(
   migration,
   /minimum_booking_notice_minutes = case[\s\S]*?v_booking_notice_minutes/,
 );
-assert.match(helper, /timeZone: 'Europe\/Lisbon'/);
+assert.match(helper, /timeZone = 'Europe\/Lisbon'/);
 assert.match(
   booking,
-  /isBeforeMinimumBookingNotice\(\s*bookingDate,\s*bookingTime,\s*minimumNoticeMinutes,?\s*\)/,
+  /isBeforeMinimumBookingNotice\(\s*bookingDate,\s*bookingTime,\s*minimumNoticeMinutes,\s*new Date\(\),\s*bookingTimeZone,?\s*\)/,
 );
 assert.match(availability, /isBeforeMinimumBookingNotice\(/);
 assert.match(legacySlots, /isBeforeMinimumBookingNotice\(/);

@@ -11,7 +11,7 @@ import { sendBrevoEmail } from '@/lib/email/brevo';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
 import { findPublicBookingCustomer } from '@/lib/bookings/public-customer-profile';
-import { toLisbonDateTimeUtc } from '@/lib/bookings/lisbon-time';
+import { getZonedWeekday, toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
 import { isBeforeMinimumBookingNotice } from '@/lib/bookings/minimum-notice';
 import {
   getDailySchedule,
@@ -176,7 +176,10 @@ async function POST__unobserved(request: Request) {
       !EMAIL_PATTERN.test(email) ||
       !isSafePublicBookingDate(bookingDate) ||
       !isValidTime(bookingTime) ||
-      (normalizedProfessionalId && !UUID_PATTERN.test(normalizedProfessionalId))
+      (normalizedProfessionalId && !UUID_PATTERN.test(normalizedProfessionalId)) ||
+      (locationId !== undefined && locationId !== null && (
+        typeof locationId !== 'string' || !UUID_PATTERN.test(locationId)
+      ))
     )
       return NextResponse.json(
         {
@@ -187,15 +190,6 @@ async function POST__unobserved(request: Request) {
         { status: 400 },
       );
 
-    const bookingDateTime = toLisbonDateTimeUtc(bookingDate, bookingTime);
-    if (!bookingDateTime)
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'Este horário não existe devido à mudança da hora. Escolhe outro horário.',
-        },
-        { status: 400 },
-      );
     if (!(await enforcePublicBookingRateLimit(request, shopId)))
       return NextResponse.json(
         {
@@ -263,9 +257,126 @@ async function POST__unobserved(request: Request) {
     const shopRelation = Array.isArray(shop.barbershops)
       ? shop.barbershops[0]
       : shop.barbershops;
+
+    const { data: activeLocations, error: locationsError } = await (admin as any)
+      .from('locations')
+      .select('id,name,address,phone,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,minimum_booking_notice_minutes,auto_confirm_bookings,auto_confirm_manual_bookings,mbway_enabled,mbway_phone,is_default,public_visibility,booking_enabled,active')
+      .eq('parent_barbershop_id', barbershopId)
+      .eq('active', true)
+      .order('name', { ascending: true });
+    if (locationsError) {
+      console.error('[API_BOOKING_LOCATIONS_ERROR]', locationsError.code ?? 'UNKNOWN');
+      return NextResponse.json(
+        { success: false, error: 'Não foi possível carregar as localizações.' },
+        { status: 503 },
+      );
+    }
+
+    const publicLocations = (activeLocations ?? []).filter(
+      (location: any) => location.public_visibility !== false && location.booking_enabled !== false,
+    );
+    let bookingLocation: any = null;
+    const requestedLocationId =
+      typeof locationId === 'string' && locationId.trim() ? locationId.trim() : null;
+
+    if (requestedLocationId) {
+      bookingLocation = (activeLocations ?? []).find(
+        (location: any) => location.id === requestedLocationId,
+      ) ?? null;
+      if (!bookingLocation || bookingLocation.booking_enabled === false) {
+        return NextResponse.json(
+          { success: false, error: 'A localização selecionada não está disponível para marcações.' },
+          { status: 404 },
+        );
+      }
+    } else if (
+      (activeLocations ?? []).length === 1 &&
+      activeLocations![0].booking_enabled !== false
+    ) {
+      // Preserve current single-location URLs without requiring a new query parameter.
+      bookingLocation = activeLocations![0];
+    } else if (publicLocations.length === 1) {
+      bookingLocation = publicLocations[0];
+    } else if (publicLocations.length > 1) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'BOOKING_LOCATION_REQUIRED',
+          error: 'Escolhe a localização onde pretendes fazer a marcação.',
+        },
+        { status: 409 },
+      );
+    } else if ((activeLocations ?? []).length > 0) {
+      return NextResponse.json(
+        { success: false, error: 'Não existem localizações disponíveis para marcações.' },
+        { status: 404 },
+      );
+    }
+
+    const bookingTimeZone = bookingLocation?.timezone || 'Europe/Lisbon';
+    const bookingDateTime = toZonedDateTimeUtc(bookingDate, bookingTime, bookingTimeZone);
+    if (!bookingDateTime)
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Este horário não existe neste fuso horário devido à mudança da hora. Escolhe outro horário.',
+        },
+        { status: 400 },
+      );
+
+    if (bookingLocation) {
+      const { data: serviceAssignment, error: serviceAssignmentError } = await (admin as any)
+        .from('location_services')
+        .select('id')
+        .eq('barbershop_id', barbershopId)
+        .eq('location_id', bookingLocation.id)
+        .eq('service_id', service)
+        .eq('active', true)
+        .maybeSingle();
+      if (serviceAssignmentError || !serviceAssignment) {
+        return NextResponse.json(
+          { success: false, error: 'O serviço selecionado não está disponível nesta localização.' },
+          { status: 409 },
+        );
+      }
+      if (normalizedProfessionalId) {
+        const { data: professionalAssignment, error: professionalAssignmentError } = await (admin as any)
+          .from('professional_locations')
+          .select('id')
+          .eq('barbershop_id', barbershopId)
+          .eq('location_id', bookingLocation.id)
+          .eq('professional_id', normalizedProfessionalId)
+          .eq('active', true)
+          .maybeSingle();
+        if (professionalAssignmentError || !professionalAssignment) {
+          return NextResponse.json(
+            { success: false, error: 'O profissional selecionado não trabalha nesta localização.' },
+            { status: 409 },
+          );
+        }
+      }
+    }
+
+    const bookingRelation = bookingLocation
+      ? {
+          ...shopRelation,
+          address: bookingLocation.address ?? shopRelation?.address,
+          phone: bookingLocation.phone ?? shopRelation?.phone,
+          weekly_schedule: bookingLocation.weekly_schedule ?? shopRelation?.weekly_schedule,
+          opening_time: bookingLocation.opening_time ?? shopRelation?.opening_time,
+          closing_time: bookingLocation.closing_time ?? shopRelation?.closing_time,
+          lunch_start: bookingLocation.lunch_start ?? shopRelation?.lunch_start,
+          lunch_end: bookingLocation.lunch_end ?? shopRelation?.lunch_end,
+          closed_days: bookingLocation.closed_days ?? shopRelation?.closed_days,
+          minimum_booking_notice_minutes:
+            bookingLocation.minimum_booking_notice_minutes ?? shopRelation?.minimum_booking_notice_minutes,
+          mbway_enabled: bookingLocation.mbway_enabled ?? shopRelation?.mbway_enabled,
+          mbway_phone: bookingLocation.mbway_phone ?? shopRelation?.mbway_phone,
+        }
+      : shopRelation;
     const requiresBirthDate =
       barbershopId !== AGENDA_DO_VICTOR_BARBERSHOP_ID &&
-      shopRelation?.require_birth_date !== false;
+      bookingRelation?.require_birth_date !== false;
     let prepaymentSettings: {
       mbwayPhone: string;
       whatsappPhone: string;
@@ -331,12 +442,12 @@ async function POST__unobserved(request: Request) {
     }
 
     const barbershopName = shopRelation?.name || 'Barbearia';
-    const barbershopAddress = shopRelation?.address || 'Endereço sob consulta';
+    const barbershopAddress = bookingLocation?.address || shopRelation?.address || 'Endereço sob consulta';
     const minimumNoticeMinutes = Math.max(
       0,
       Math.min(
         43200,
-        Number(shopRelation?.minimum_booking_notice_minutes ?? 0),
+        Number(bookingRelation?.minimum_booking_notice_minutes ?? 0),
       ),
     );
     if (
@@ -344,6 +455,8 @@ async function POST__unobserved(request: Request) {
         bookingDate,
         bookingTime,
         minimumNoticeMinutes,
+        new Date(),
+        bookingTimeZone,
       )
     )
       return NextResponse.json(
@@ -354,7 +467,12 @@ async function POST__unobserved(request: Request) {
         },
         { status: 409 },
       );
-    const selectedWeekday = new Date(`${bookingDate}T12:00:00`).getDay();
+    const selectedWeekday = getZonedWeekday(bookingDate, bookingTimeZone);
+    if (selectedWeekday === null)
+      return NextResponse.json(
+        { success: false, error: 'Data inválida para a localização selecionada.' },
+        { status: 400 },
+      );
     const { data: selectedProfessional, error: selectedProfessionalError } =
       normalizedProfessionalId
         ? await admin
@@ -370,8 +488,8 @@ async function POST__unobserved(request: Request) {
         { status: 400 },
       );
     const shopSchedule = normalizeWeeklySchedule(
-      shopRelation?.weekly_schedule,
-      shopRelation,
+      bookingRelation?.weekly_schedule,
+      bookingRelation,
     );
     const effectiveSchedule = selectedProfessional?.weekly_schedule
       ? normalizeWeeklySchedule(selectedProfessional.weekly_schedule)
@@ -559,7 +677,7 @@ async function POST__unobserved(request: Request) {
       );
     const { data: blocks, error: blocksError } = await admin
       .from('schedule_blocks')
-      .select('professional_id,start_time,end_time,reason')
+      .select('location_id,professional_id,start_time,end_time,reason')
       .eq('barbershop_id', barbershopId)
       .eq('date', bookingDate);
     if (blocksError && blocksError.code !== '42P01') {
@@ -576,6 +694,13 @@ async function POST__unobserved(request: Request) {
       );
     }
     const matchingBlock = (blocks ?? []).find((block: any) => {
+      if (
+        bookingLocation &&
+        block.location_id &&
+        block.location_id !== bookingLocation.id &&
+        (!normalizedProfessionalId || block.professional_id !== normalizedProfessionalId)
+      )
+        return false;
       if (
         normalizedProfessionalId &&
         block.professional_id &&
@@ -603,22 +728,33 @@ async function POST__unobserved(request: Request) {
         { status: 409 },
       );
     }
-    const { data: appointment, error: createError } = await admin.rpc(
-      'create_booking_atomic_for_location',
-      {
-        p_barbershop_id: barbershopId,
-        p_service_id: service,
-        p_professional_id: normalizedProfessionalId,
-        p_date_hour: bookingDateTime.toISOString(),
-        p_duration_minutes: durationMinutes,
-        p_manual_name: name,
-        p_manual_phone: phone,
-        p_manual_email: email,
-        p_manual_birth_date: birthDate,
-        p_status: isPrepayment ? 'prepayment_pending' : 'pending',
-        p_location_id: resolvedLocationId,
-      },
-    );
+    const bookingRpcResult = bookingLocation
+      ? await (admin as any).rpc('create_booking_for_location_atomic', {
+          p_barbershop_id: barbershopId,
+          p_location_id: bookingLocation.id,
+          p_service_id: service,
+          p_professional_id: normalizedProfessionalId,
+          p_date_hour: bookingDateTime.toISOString(),
+          p_duration_minutes: durationMinutes,
+          p_manual_name: name,
+          p_manual_phone: phone,
+          p_manual_email: email,
+          p_manual_birth_date: birthDate,
+          p_status: isPrepayment ? 'prepayment_pending' : 'pending',
+        })
+      : await admin.rpc('create_booking_atomic', {
+          p_barbershop_id: barbershopId,
+          p_service_id: service,
+          p_professional_id: normalizedProfessionalId,
+          p_date_hour: bookingDateTime.toISOString(),
+          p_duration_minutes: durationMinutes,
+          p_manual_name: name,
+          p_manual_phone: phone,
+          p_manual_email: email,
+          p_manual_birth_date: birthDate,
+          p_status: isPrepayment ? 'prepayment_pending' : 'pending',
+        });
+    const { data: appointment, error: createError } = bookingRpcResult;
     if (createError || !appointment) {
       if (
         createError?.code === '23P01' ||
@@ -656,19 +792,17 @@ async function POST__unobserved(request: Request) {
           { status: 409 },
         );
       if (
-        createError?.message === 'BOOKING_LOCATION_NOT_AVAILABLE' ||
-        createError?.message === 'BOOKING_SERVICE_NOT_AVAILABLE_AT_LOCATION' ||
-        createError?.message === 'BOOKING_PROFESSIONAL_NOT_AVAILABLE_AT_LOCATION' ||
-        createError?.message === 'BOOKING_NO_PROFESSIONALS_AT_LOCATION'
+        createError?.message === 'BOOKING_LOCATION_REQUIRED' ||
+        createError?.message === 'BOOKING_LOCATION_NOT_AVAILABLE'
       )
         return NextResponse.json(
-          {
-            success: false,
-            error: 'O serviço ou profissional selecionado não está disponível nesta localização.',
-          },
+          { success: false, error: 'Escolhe uma localização válida para esta marcação.' },
           { status: 409 },
         );
-      if (createError?.message === 'BOOKING_SERVICE_NOT_AVAILABLE')
+      if (
+        createError?.message === 'BOOKING_SERVICE_NOT_AVAILABLE' ||
+        createError?.message === 'BOOKING_SERVICE_NOT_AVAILABLE_AT_LOCATION'
+      )
         return NextResponse.json(
           {
             success: false,
@@ -676,7 +810,10 @@ async function POST__unobserved(request: Request) {
           },
           { status: 409 },
         );
-      if (createError?.message === 'BOOKING_PROFESSIONAL_NOT_AVAILABLE')
+      if (
+        createError?.message === 'BOOKING_PROFESSIONAL_NOT_AVAILABLE' ||
+        createError?.message === 'BOOKING_PROFESSIONAL_NOT_AVAILABLE_AT_LOCATION'
+      )
         return NextResponse.json(
           {
             success: false,
@@ -1012,6 +1149,7 @@ async function POST__unobserved(request: Request) {
           serviceId: appointment.service_id,
           dateHour: appointment.date_hour,
           status: appointment.status,
+          locationId: appointment.location_id ?? bookingLocation?.id ?? null,
         },
       },
       { status: 201, headers: { 'Cache-Control': 'no-store' } },

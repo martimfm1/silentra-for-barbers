@@ -13,6 +13,7 @@ import {
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import { classifyEmailDelivery, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
 import { getReservedAppointmentMinutes } from '@/lib/bookings/appointment-capacity';
+import { getZonedDayRange, getZonedNow, getZonedWeekday, toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
 import {
   appointmentsShareProfessionalCapacity,
   getDailySchedule,
@@ -38,68 +39,6 @@ function hasAgendaGrant(value: unknown): boolean {
 function minutes(value: string): number {
   const [hour, minute] = value.slice(0, 5).split(':').map(Number);
   return hour * 60 + minute;
-}
-
-function getLisbonOffsetMinutes(instant: Date): number {
-  const value = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Lisbon',
-    timeZoneName: 'shortOffset',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  })
-    .formatToParts(instant)
-    .find((part) => part.type === 'timeZoneName')?.value;
-  const match = /^GMT(?:([+-])(\d{1,2})(?::(\d{2}))?)?$/.exec(value ?? 'GMT');
-  if (!match) return 0;
-  const sign = match[1] === '-' ? -1 : 1;
-  return sign * (Number(match[2] ?? 0) * 60 + Number(match[3] ?? 0));
-}
-
-function getLisbonDayBounds(date: string): {
-  start: string;
-  endExclusive: string;
-} {
-  const [year, month, day] = date.split('-').map(Number);
-  const startUtc = Date.UTC(year, month - 1, day);
-  const nextDayUtc = Date.UTC(year, month - 1, day + 1);
-  const startOffset = getLisbonOffsetMinutes(new Date(startUtc));
-  const nextOffset = getLisbonOffsetMinutes(new Date(nextDayUtc));
-  return {
-    start: new Date(startUtc - startOffset * 60_000).toISOString(),
-    endExclusive: new Date(nextDayUtc - nextOffset * 60_000).toISOString(),
-  };
-}
-
-function getLisbonParts(value: string | Date): { date: string; time: string } {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Lisbon',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date(value instanceof Date ? value.getTime() : value));
-  const field = (type: string) =>
-    parts.find((part) => part.type === type)?.value ?? '';
-  return {
-    date: field('year') + '-' + field('month') + '-' + field('day'),
-    time: field('hour') + ':' + field('minute'),
-  };
-}
-
-function toLisbonISOString(date: string, time: string): string | null {
-  const [year, month, day] = date.split('-').map(Number);
-  const [hour, minute] = time.split(':').map(Number);
-  const wallClockAsUtc = Date.UTC(year, month - 1, day, hour, minute);
-  const firstOffset = getLisbonOffsetMinutes(new Date(wallClockAsUtc));
-  const firstInstant = new Date(wallClockAsUtc - firstOffset * 60_000);
-  const actualOffset = getLisbonOffsetMinutes(firstInstant);
-  const instant = new Date(wallClockAsUtc - actualOffset * 60_000);
-  const local = getLisbonParts(instant);
-  if (local.date !== date || local.time !== time) return null;
-  return instant.toISOString();
 }
 
 async function PATCH__unobserved(
@@ -211,7 +150,7 @@ async function PATCH__unobserved(
     const { data: appointment, error: appointmentError } = await admin
       .from('appointments')
       .select(
-        'id,status,date_hour,duration_minutes,buffer_minutes,professional_id,service_id,service_price,manual_email,manual_name,client_id,payment_status,payment_amount,services(id,name,price,duration,buffer_minutes),professionals(id,name,active,weekly_schedule,buffer_minutes)',
+        'id,status,date_hour,duration_minutes,buffer_minutes,location_id,professional_id,service_id,service_price,manual_email,manual_name,client_id,payment_status,payment_amount,services(id,name,price,duration,buffer_minutes),professionals(id,name,active,weekly_schedule,buffer_minutes)',
       )
       .eq('id', appointmentId)
       .eq('barbershop_id', barbershopId)
@@ -227,11 +166,26 @@ async function PATCH__unobserved(
         { status: 404 },
       );
 
+    const { data: location, error: locationError } = appointment.location_id
+      ? await admin
+          .from('locations')
+          .select('id,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,active')
+          .eq('id', appointment.location_id)
+          .eq('parent_barbershop_id', barbershopId)
+          .maybeSingle()
+      : { data: null, error: null };
+    if (locationError || (appointment.location_id && !location))
+      return NextResponse.json(
+        { success: false, error: 'Não foi possível validar a localização da marcação.' },
+        { status: 503 },
+      );
+    const timeZone = location?.timezone || 'Europe/Lisbon';
+
     // Completed appointments are historical records. Correct their actual
     // service details without applying future-slot availability rules or
     // sending customer/barber reschedule notifications.
     if (appointment.status === 'completed') {
-      const correctedDateHour = toLisbonISOString(date, time);
+      const correctedDateHour = toZonedDateTimeUtc(date, time, timeZone)?.toISOString() ?? null;
       if (!correctedDateHour) {
         return NextResponse.json(
           {
@@ -415,6 +369,11 @@ async function PATCH__unobserved(
       );
     }
 
+    if (location && location.active !== true)
+      return NextResponse.json(
+        { success: false, error: 'Esta localização está arquivada e já não aceita reagendamentos.' },
+        { status: 409 },
+      );
     if (!['pending', 'scheduled'].includes(appointment.status))
       return NextResponse.json(
         {
@@ -424,7 +383,7 @@ async function PATCH__unobserved(
         { status: 409 },
       );
 
-    const todayParts = getLisbonParts(new Date());
+    const todayParts = getZonedNow(timeZone);
     if (
       date < todayParts.date ||
       (date === todayParts.date && time <= todayParts.time)
@@ -434,7 +393,7 @@ async function PATCH__unobserved(
         { status: 400 },
       );
     }
-    const newDateHour = toLisbonISOString(date, time);
+    const newDateHour = toZonedDateTimeUtc(date, time, timeZone)?.toISOString() ?? null;
     if (!newDateHour) {
       return NextResponse.json(
         {
@@ -489,6 +448,39 @@ async function PATCH__unobserved(
         { status: 409 },
       );
     }
+    if (appointment.location_id) {
+      const [serviceAssignment, professionalAssignment] = await Promise.all([
+        admin
+          .from('location_services')
+          .select('service_id')
+          .eq('barbershop_id', barbershopId)
+          .eq('location_id', appointment.location_id)
+          .eq('service_id', nextServiceId)
+          .eq('active', true)
+          .maybeSingle(),
+        nextProfessionalId
+          ? admin
+              .from('professional_locations')
+              .select('professional_id')
+              .eq('barbershop_id', barbershopId)
+              .eq('location_id', appointment.location_id)
+              .eq('professional_id', nextProfessionalId)
+              .eq('active', true)
+              .maybeSingle()
+          : Promise.resolve({ data: null, error: null }),
+      ]);
+      if (serviceAssignment.error || professionalAssignment.error)
+        return NextResponse.json(
+          { success: false, error: 'Não foi possível validar os serviços e profissionais desta localização.' },
+          { status: 503 },
+        );
+      if (!serviceAssignment.data || (nextProfessionalId && !professionalAssignment.data))
+        return NextResponse.json(
+          { success: false, error: 'O serviço ou profissional não está disponível nesta localização.' },
+          { status: 409 },
+        );
+    }
+
     if (
       serviceChanged &&
       ['awaiting_review', 'confirmed'].includes(String(appointment.payment_status ?? ''))
@@ -531,17 +523,20 @@ async function PATCH__unobserved(
         .maybeSingle(),
       admin
         .from('schedule_blocks')
-        .select('professional_id,start_time,end_time,reason')
+        .select('location_id,professional_id,start_time,end_time,reason')
         .eq('barbershop_id', barbershopId)
         .eq('date', date),
       (() => {
-        const bounds = getLisbonDayBounds(date);
+        const bounds = getZonedDayRange(date, timeZone);
+        const startWithOverlap = new Date(
+          new Date(bounds.start).getTime() - 26 * 60 * 60_000,
+        ).toISOString();
         return admin
           .from('appointments')
-          .select('id,date_hour,duration_minutes,buffer_minutes,professional_id,services(duration,buffer_minutes)')
+          .select('id,date_hour,duration_minutes,buffer_minutes,professional_id,location_id,services(duration,buffer_minutes)')
           .eq('barbershop_id', barbershopId)
-          .gte('date_hour', bounds.start)
-          .lt('date_hour', bounds.endExclusive)
+          .gte('date_hour', startWithOverlap)
+          .lt('date_hour', bounds.end)
           .in('status', ['pending', 'scheduled'])
           .neq('id', appointmentId);
       })(),
@@ -570,13 +565,13 @@ async function PATCH__unobserved(
       );
 
     const shopSchedule = normalizeWeeklySchedule(
-      shop?.weekly_schedule,
-      shop ?? undefined,
+      location?.weekly_schedule ?? shop?.weekly_schedule,
+      location ?? shop ?? undefined,
     );
     const effectiveSchedule = professionalSchedule?.weekly_schedule
       ? normalizeWeeklySchedule(professionalSchedule.weekly_schedule)
       : shopSchedule;
-    const weekday = new Date(`${date}T12:00:00`).getDay();
+    const weekday = getZonedWeekday(date, timeZone) ?? new Date(`${date}T12:00:00`).getDay();
     const daySchedule = getDailySchedule(effectiveSchedule, weekday);
     if (daySchedule.day_off)
       return NextResponse.json(
@@ -594,6 +589,7 @@ async function PATCH__unobserved(
 
     const block = (blocks ?? []).find(
       (item) =>
+        (!item.location_id || item.location_id === appointment.location_id) &&
         (!nextProfessionalId ||
           !item.professional_id ||
           item.professional_id === nextProfessionalId) &&
@@ -610,6 +606,8 @@ async function PATCH__unobserved(
         },
         { status: 409 },
       );
+    const candidateStartMs = new Date(newDateHour).getTime();
+    const candidateEndMs = candidateStartMs + reservedMinutes * 60_000;
     const conflict = (others ?? []).some((item) => {
       if (
         !appointmentsShareProfessionalCapacity(
@@ -618,11 +616,10 @@ async function PATCH__unobserved(
         )
       )
         return false;
-      const local = getLisbonParts(String(item.date_hour ?? ''));
-      if (local.date !== date) return false;
-      const otherStart = minutes(local.time);
-      const otherEnd = otherStart + getReservedAppointmentMinutes(item);
-      return startMinutes < otherEnd && endMinutes > otherStart;
+      const otherStartMs = new Date(item.date_hour).getTime();
+      if (!Number.isFinite(otherStartMs)) return false;
+      const otherEndMs = otherStartMs + getReservedAppointmentMinutes(item) * 60_000;
+      return candidateStartMs < otherEndMs && candidateEndMs > otherStartMs;
     });
     if (conflict)
       return NextResponse.json(
@@ -728,6 +725,7 @@ async function PATCH__unobserved(
           appointmentId: appointment.id,
           status: updated.status === 'scheduled' ? 'scheduled' : 'pending',
           language: shop?.default_language === 'en' ? 'en' : 'pt',
+          timeZone,
         });
         notificationSent = emailResult.success;
         emailDeliveryStatus = classifyEmailDelivery(emailResult);
@@ -746,7 +744,7 @@ async function PATCH__unobserved(
         const pushResult = await sendWebPushToCustomerEmail(recipientEmail, {
           title: shop?.default_language === 'en' ? 'Your appointment was changed' : 'A tua marcação foi alterada',
           body: String(selectedService.name || 'Serviço') + ' · ' + String(selectedProfessional?.name || 'Sem preferência') + ' · ' + new Intl.DateTimeFormat(shop?.default_language === 'en' ? 'en-GB' : 'pt-PT', {
-            timeZone: 'Europe/Lisbon',
+            timeZone,
             dateStyle: 'medium',
             timeStyle: 'short',
           }).format(new Date(updated.date_hour)),
@@ -774,6 +772,7 @@ async function PATCH__unobserved(
       professionalName: String(selectedProfessional?.name || 'Sem preferência').trim(),
       previousDateHour: appointment.date_hour,
       newDateHour: updated.date_hour,
+      timeZone,
     });
 
     await recordAppointmentActivity(admin, {

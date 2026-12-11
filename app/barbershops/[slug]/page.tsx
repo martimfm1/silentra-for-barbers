@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 import { notFound, permanentRedirect } from 'next/navigation';
+import { headers } from 'next/headers';
 import { isValidDate, isValidTime, UUID_PATTERN } from '@/lib/validation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
@@ -22,7 +22,9 @@ type BarbershopSearchParams = {
   date?: string;
   time?: string;
   professional?: string;
+  location?: string;
   rebook?: string;
+  embed?: string;
 };
 
 interface BarbershopPageProps {
@@ -38,6 +40,41 @@ const PUBLIC_ORIGIN = (
 
 function absoluteUrl(path: string): string {
   return `${PUBLIC_ORIGIN}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+async function isAllowedBookingEmbedOrigin(
+  barbershopId: string,
+  referer: string | null,
+): Promise<boolean> {
+  if (!referer) return false;
+  let origin: string;
+  try {
+    const parsed = new URL(referer);
+    const isLocalDevelopment =
+      process.env.NODE_ENV !== 'production' &&
+      (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1');
+    if (parsed.protocol !== 'https:' && !isLocalDevelopment) return false;
+    origin = parsed.origin;
+  } catch {
+    return false;
+  }
+
+  const database = createAdminClient();
+  const { data, error } = await (database as any)
+    .from('barbershop_booking_embed_settings')
+    .select('enabled,allowed_origins')
+    .eq('barbershop_id', barbershopId)
+    .maybeSingle();
+  if (error) {
+    console.error('[PUBLIC_BOOKING_EMBED]', {
+      event: 'origin_settings_lookup_failed',
+      code: error.code ?? 'UNKNOWN',
+    });
+    return false;
+  }
+  return data?.enabled === true &&
+    Array.isArray(data.allowed_origins) &&
+    data.allowed_origins.includes(origin);
 }
 
 function logPublicProfile(
@@ -128,7 +165,8 @@ async function PublicBusinessJsonLd({
   phone: string | null;
   image: string | null;
 }) {
-  const nonce = (await headers()).get('x-nonce') ?? undefined;
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get('x-nonce') ?? undefined;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Barbershop',
@@ -149,8 +187,8 @@ async function PublicBusinessJsonLd({
   };
   return (
     <script
-      type="application/ld+json"
       nonce={nonce}
+      type="application/ld+json"
       dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
     />
   );
@@ -285,7 +323,8 @@ export default async function BarbershopPage({
     params,
     searchParams ?? Promise.resolve({} as BarbershopSearchParams),
   ]);
-  const bookingMode = query.booking === '1';
+  const embedMode = query.embed === '1';
+  const bookingMode = query.booking === '1' || embedMode || Boolean(query.location);
   const bookingOffer =
     query.service &&
     UUID_PATTERN.test(query.service) &&
@@ -366,7 +405,41 @@ export default async function BarbershopPage({
     permanentRedirect('/agendadovictor');
   }
 
+  if (embedMode) {
+    const requestHeaders = await headers();
+    const allowed = await isAllowedBookingEmbedOrigin(
+      profile.barbershop_id ?? profile.id,
+      requestHeaders.get('referer'),
+    );
+    if (!allowed) notFound();
+  }
+
   const initialData = await getInitialPublicDetails(profile);
+  let preselectedLocationId: string | null = null;
+  if (query.location) {
+    if (!/^[a-z0-9-]{1,120}$/.test(query.location)) notFound();
+    const database = createAdminClient();
+    const { data: location, error: locationError } = await (database as any)
+      .from('locations')
+      .select('id')
+      .eq('parent_barbershop_id', profile.barbershop_id)
+      .eq('slug', query.location)
+      .eq('active', true)
+      .eq('booking_enabled', true)
+      .eq('public_visibility', true)
+      .maybeSingle();
+    if (locationError) {
+      console.error('[PUBLIC_BARBERSHOP]', {
+        event: 'public_location_lookup_failed',
+        slug: profile.slug,
+        code: locationError.code ?? 'UNKNOWN',
+      });
+      notFound();
+    }
+    if (!location) notFound();
+    preselectedLocationId = location.id;
+  }
+
   if (
     profile.plan === 'enterprise' &&
     !initialData.landing_page_url &&
@@ -420,6 +493,8 @@ export default async function BarbershopPage({
           requireBirthDate={initialData.require_birth_date !== false}
           cancellationWindowHours={initialData.time_limit_cancellation_hours ?? 24}
           minimumBookingNoticeMinutes={initialData.minimum_booking_notice_minutes ?? 0}
+          preselectedLocationId={preselectedLocationId}
+          embedMode={embedMode}
         />
       </>
     );

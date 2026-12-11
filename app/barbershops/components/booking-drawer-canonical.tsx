@@ -20,7 +20,6 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
-import { useAnimePulse } from '@/hooks/use-anime-pulse';
 import { subscribeToBarbershopAvailabilityChanges } from '@/lib/realtime/availability';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import {
@@ -36,53 +35,17 @@ import {
   trackBookingCompleted,
   trackWaitlistJoined,
 } from '@/lib/observability/booking-events';
-import { useAnimeEnter } from '@/hooks/use-anime-enter';
-
 import { getDailySchedule } from '@/lib/scheduling/weekly-schedule';
 import type {
   BookingDayOption,
   BookingDrawerProps,
   MarketplaceBookingResponse,
-  MarketplaceBookingLocation,
+  BookingLocation,
   MarketplaceProfessional,
 } from '@/types/marketplace/booking';
 import type { MarketplaceService } from '@/types/marketplace/shops';
 
 type Step = 1 | 2 | 3 | 4;
-
-type BookingTimeSlotProps = {
-  slot: string;
-  selected: boolean;
-  onSelect: () => void;
-};
-
-function BookingTimeSlot({
-  slot,
-  selected,
-  onSelect,
-}: BookingTimeSlotProps) {
-  const [pulseKey, setPulseKey] = useState(0);
-  const enterRef = useAnimeEnter<HTMLButtonElement>();
-  const pulseRef = useAnimePulse<HTMLSpanElement>(pulseKey);
-
-  return (
-    <button
-      ref={enterRef}
-      type="button"
-      aria-pressed={selected}
-      onClick={() => {
-        setPulseKey((current) => current + 1);
-        onSelect();
-      }}
-      className={`min-h-12 rounded-xl border text-sm font-medium transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected ? 'border-emerald-300 bg-emerald-300 text-zinc-950' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-white/20 hover:bg-white/[0.05]'}`}
-    >
-      <span ref={pulseRef} className="inline-block">
-        {slot}
-      </span>
-    </button>
-  );
-}
-
 type CustomerState = 'idle' | 'checking' | 'suggestion' | 'matched' | 'new' | 'error';
 type CustomerLookupField = 'email' | 'phone';
 type CustomerSuggestion = {
@@ -184,6 +147,7 @@ export function BookingDrawerCanonical({
   selectedDate = null,
   selectedTime = null,
   selectedProfessionalId = null,
+  preselectedLocationId = null,
   appearance = 'default',
   requireBirthDate = true,
   cancellationWindowHours = 24,
@@ -192,7 +156,6 @@ export function BookingDrawerCanonical({
   const { t, locale } = useLanguage();
   const days = useMemo(() => buildDays(locale), [locale]);
   const [step, setStep] = useState<Step>(1);
-  const stepProgressRef = useAnimePulse<HTMLSpanElement>(step);
   const [dayIndex, setDayIndex] = useState(0);
   const [calendarExpanded, setCalendarExpanded] = useState(false);
   const [serviceId, setServiceId] = useState<string | null>(selectedServiceId);
@@ -202,8 +165,12 @@ export function BookingDrawerCanonical({
   const [professionals, setProfessionals] = useState<MarketplaceProfessional[]>(
     [],
   );
-  const [locations, setLocations] = useState<MarketplaceBookingLocation[]>([]);
-  const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
+  const [locations, setLocations] = useState<BookingLocation[]>([]);
+  const [selectedLocationId, setSelectedLocationId] = useState<string | null>(
+    preselectedLocationId,
+  );
+  const [requiresLocationSelection, setRequiresLocationSelection] = useState(false);
+  const previousPreselectedLocationIdRef = useRef(preselectedLocationId);
   const [shopPlan, setShopPlan] = useState<
     'free' | 'pro' | 'enterprise' | null
   >(shop?.plan ?? null);
@@ -219,6 +186,20 @@ export function BookingDrawerCanonical({
   const [verifiedDayAvailabilityKey, setVerifiedDayAvailabilityKey] =
     useState<string | null>(null);
   const [dayAvailabilityError, setDayAvailabilityError] = useState(false);
+  useEffect(() => {
+    if (previousPreselectedLocationIdRef.current === preselectedLocationId) return;
+    previousPreselectedLocationIdRef.current = preselectedLocationId;
+    setSelectedLocationId(preselectedLocationId);
+    setServiceId(selectedServiceId);
+    setProfessional(null);
+    setSelectedSlot(null);
+    setSlots([]);
+    setDayAvailability({});
+    setVerifiedDayAvailabilityKey(null);
+    cacheRef.current.clear();
+  }, [preselectedLocationId, selectedServiceId]);
+
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [retryKey, setRetryKey] = useState(0);
@@ -370,7 +351,7 @@ export function BookingDrawerCanonical({
   const currentDay = availableDays[dayIndex] ?? null;
   const dayAvailabilityRequestKey = [
     shop?.id ?? '',
-    selectedLocationId ?? '',
+    selectedLocationId ?? 'default-location',
     serviceId ?? '',
     professional?.id ?? 'all-professionals',
     days[0]?.dateStr ?? '',
@@ -592,12 +573,14 @@ export function BookingDrawerCanonical({
   useEffect(() => {
     if (!isOpen || !shop || !days[0]) return;
     const controller = new AbortController();
+    const query = new URLSearchParams({ date: days[0].dateStr });
+    if (selectedLocationId) query.set('locationId', selectedLocationId);
     setLoadingBookingData(true);
     setError('');
     const bookingQuery = new URLSearchParams({ date: days[0].dateStr });
     if (selectedLocationId) bookingQuery.set('locationId', selectedLocationId);
     void fetch(
-      `/api/shops/${shop.id}/booking-data?${bookingQuery.toString()}`,
+      `/api/shops/${shop.id}/booking-data?${query.toString()}`,
       { signal: controller.signal, cache: 'no-store' },
     )
       .then(async (response) => {
@@ -630,6 +613,14 @@ export function BookingDrawerCanonical({
 
         const loadedServices = responseData.services ?? [];
         const loadedProfessionals = responseData.professionals ?? [];
+        setLocations(responseData.locations ?? []);
+        setRequiresLocationSelection(responseData.requiresLocationSelection === true);
+        if (
+          responseData.selectedLocationId &&
+          responseData.selectedLocationId !== selectedLocationId
+        ) {
+          setSelectedLocationId(responseData.selectedLocationId);
+        }
         setShopPlan(responseData.plan ?? shop?.plan ?? 'free');
         setServices(loadedServices);
         setServiceId((current) =>
@@ -681,6 +672,7 @@ export function BookingDrawerCanonical({
     retryKey,
     selectedLocationId,
     selectedProfessionalId,
+    selectedLocationId,
     shop,
   ]);
 
@@ -708,6 +700,7 @@ export function BookingDrawerCanonical({
     });
     if (selectedLocationId) query.set('locationId', selectedLocationId);
     if (professional?.id) query.set('professionalId', professional.id);
+    if (selectedLocationId) query.set('locationId', selectedLocationId);
 
     setDayAvailability({});
     setVerifiedDayAvailabilityKey(null);
@@ -774,6 +767,7 @@ export function BookingDrawerCanonical({
     professionals.length,
     retryKey,
     serviceId,
+    selectedLocationId,
     shop?.id,
     step,
   ]);
@@ -794,7 +788,7 @@ export function BookingDrawerCanonical({
     controllerRef.current?.abort();
     const controller = new AbortController();
     controllerRef.current = controller;
-    const key = `${shop.id}|${selectedLocationId ?? ''}|${professional.id}|${service.id}|${currentDay.dateStr}`;
+    const key = `${shop.id}|${selectedLocationId ?? 'default-location'}|${professional.id}|${service.id}|${currentDay.dateStr}`;
     const cached = cacheRef.current.get(key);
     if (cached && Date.now() - cached.timestamp < 8000) {
       const cachedSlots = cached.data.availableSlots ?? [];
@@ -820,7 +814,7 @@ export function BookingDrawerCanonical({
     });
     if (selectedLocationId) slotQuery.set('locationId', selectedLocationId);
     void fetch(
-      `/api/shops/${shop.id}/booking-data?${slotQuery.toString()}`,
+      `/api/shops/${shop.id}/booking-data?date=${encodeURIComponent(currentDay.dateStr)}&professionalId=${encodeURIComponent(professional.id)}&serviceId=${encodeURIComponent(service.id)}${selectedLocationId ? `&locationId=${encodeURIComponent(selectedLocationId)}` : ''}`,
       { signal: controller.signal, cache: 'no-store' },
     )
       .then(async (response) => {
@@ -864,6 +858,7 @@ export function BookingDrawerCanonical({
     selectedLocationId,
     selectedTime,
     service,
+    selectedLocationId,
     shop,
     step,
   ]);
@@ -1117,6 +1112,7 @@ export function BookingDrawerCanonical({
 
   const canContinueOne = Boolean(
     currentDay &&
+      (!requiresLocationSelection || Boolean(selectedLocationId)) &&
       professional &&
       service &&
       (locations.length === 0 || Boolean(selectedLocationId)) &&
@@ -1129,11 +1125,9 @@ export function BookingDrawerCanonical({
   const canContinueTwo = Boolean(selectedSlot);
 
   function continueOne() {
-    if (locations.length > 0 && !selectedLocationId)
+    if (requiresLocationSelection && !selectedLocationId)
       return toast.error(
-        locale === 'pt'
-          ? 'Escolhe primeiro a localização da marcação.'
-          : 'Choose the booking location first.',
+        locale === 'pt' ? 'Escolhe primeiro a localização.' : 'Choose a location first.',
       );
     if (!professional) return toast.error(t('bookingDrawer.chooseBarber'));
     if (!service) return toast.error(t('bookingDrawer.chooseService'));
@@ -1175,6 +1169,15 @@ export function BookingDrawerCanonical({
       (!waitlistOnly && !selectedSlot)
     )
       return;
+    if (waitlistOnly && locations.length > 1) {
+      const message =
+        locale === 'pt'
+          ? 'A lista de espera ainda não está disponível por localização.'
+          : 'Location-specific waitlists are not available yet.';
+      setError(message);
+      toast.error(message);
+      return;
+    }
     if (!name.trim() || !phone.trim() || !email.trim())
       return toast.error(t('bookingDrawer.requiredFields'));
     if (!waitlistOnly && prepaymentPolicyPending)
@@ -1220,7 +1223,7 @@ export function BookingDrawerCanonical({
                 }
               : {
                   shopId: shop.id,
-                  locationId: selectedLocationId,
+                  ...(selectedLocationId ? { locationId: selectedLocationId } : {}),
                   service: service.id,
                   date: currentDay.dateStr,
                   slot: selectedSlot,
@@ -1442,7 +1445,6 @@ export function BookingDrawerCanonical({
               {[1, 2, 3].map((item) => (
                 <span
                   key={item}
-                  ref={item === step ? stepProgressRef : undefined}
                   className={`h-1 rounded-full ${step >= item ? 'bg-emerald-300' : 'bg-white/10'}`}
                 />
               ))}
@@ -1479,6 +1481,59 @@ export function BookingDrawerCanonical({
             </div>
           ) : step === 1 ? (
             <section className="space-y-6" aria-labelledby="booking-step-one">
+
+              {(locations.length > 1 || requiresLocationSelection) ? (
+                <div className={`rounded-2xl border p-4 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-[#fafaf8]' : 'border-white/10 bg-white/[0.025]'}`}>
+                  <div className="mb-2 flex items-center gap-2">
+                    <span className="text-sm font-semibold">
+                      {locale === 'pt' ? 'Localização' : 'Location'}
+                    </span>
+                    <span className="text-xs text-zinc-500">
+                      {locale === 'pt' ? 'Escolhe a barbearia' : 'Choose a branch'}
+                    </span>
+                  </div>
+                  <select
+                    value={selectedLocationId ?? ''}
+                    onChange={(event) => {
+                      const nextLocationId = event.target.value || null;
+                      setSelectedLocationId(nextLocationId);
+                      setServiceId(null);
+                      setProfessional(null);
+                      setSelectedSlot(null);
+                      setSlots([]);
+                      setWaitlistOnly(false);
+                      setDayAvailability({});
+                      setVerifiedDayAvailabilityKey(null);
+                      cacheRef.current.clear();
+                    }}
+                    aria-label={locale === 'pt' ? 'Escolher localização' : 'Choose location'}
+                    className={`min-h-11 w-full rounded-xl border px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#171717]' : 'border-white/10 bg-zinc-950 text-zinc-100'}`}
+                  >
+                    <option value="">
+                      {locale === 'pt' ? 'Seleciona uma localização' : 'Select a location'}
+                    </option>
+                    {locations.map((location) => (
+                      <option key={location.id} value={location.id}>
+                        {location.name}{location.address ? ` · ${location.address}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                  {requiresLocationSelection && !selectedLocationId ? (
+                    <p className="mt-2 text-xs text-amber-500">
+                      {locale === 'pt'
+                        ? 'É necessário escolher uma localização para ver serviços e horários.'
+                        : 'Choose a location to see its services and availability.'}
+                    </p>
+                  ) : null}
+                </div>
+              ) : locations.length === 1 ? (
+                <div className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-sm ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white' : 'border-white/10 bg-white/[0.025]'}`}>
+                  <span className="text-xs text-zinc-500">
+                    {locale === 'pt' ? 'Localização' : 'Location'}
+                  </span>
+                  <span className="font-medium">{locations[0].name}</span>
+                </div>
+              ) : null}
               {loadingBookingData ? (
                 <div
                   className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-3 text-xs text-zinc-400"
@@ -1889,12 +1944,15 @@ export function BookingDrawerCanonical({
               ) : slots.length ? (
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                   {slots.map((slot) => (
-                    <BookingTimeSlot
+                    <button
                       key={slot}
-                      slot={slot}
-                      selected={selectedSlot === slot}
-                      onSelect={() => setSelectedSlot(slot)}
-                    />
+                      type="button"
+                      aria-pressed={selectedSlot === slot}
+                      onClick={() => setSelectedSlot(slot)}
+                      className={`min-h-12 rounded-xl border text-sm font-medium transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selectedSlot === slot ? 'border-emerald-300 bg-emerald-300 text-zinc-950' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-white/20 hover:bg-white/[0.05]'}`}
+                    >
+                      {slot}
+                    </button>
                   ))}
                 </div>
               ) : (
@@ -1913,7 +1971,7 @@ export function BookingDrawerCanonical({
                         : 'Choose another day to see available times.'
                       : t('bookingDrawer.tryOtherDayBarber')}
                   </p>
-                  {shopPlan === 'enterprise' ? (
+                  {shopPlan === 'enterprise' && locations.length <= 1 ? (
                     <Button
                       type="button"
                       variant="outline"
@@ -1929,6 +1987,12 @@ export function BookingDrawerCanonical({
                         ? 'Join the waitlist'
                         : 'Entrar na lista de espera'}
                     </Button>
+                  ) : shopPlan === 'enterprise' && locations.length > 1 ? (
+                    <p className="mt-4 text-xs text-zinc-500">
+                      {locale === 'pt'
+                        ? 'A lista de espera por localização estará disponível numa atualização seguinte.'
+                        : 'Location-specific waitlists will be available in a later update.'}
+                    </p>
                   ) : null}
                 </div>
               )}
