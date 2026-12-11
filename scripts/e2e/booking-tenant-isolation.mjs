@@ -958,6 +958,34 @@ async function main() {
     const newYorkLocation = await createLocationFixture(
       shopA, 'e2e-' + runId + '-new-york', 'E2E New York ' + runId, 'America/New_York', false,
     );
+
+    // SECURITY DEFINER location lifecycle functions are server-only. Even an
+    // authenticated tenant owner must use the authorized application route.
+    const ownerRpcClient = createClient(supabaseUrl, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const ownerRpcLogin = await ownerRpcClient.auth.signInWithPassword({
+      email: ownerA.email,
+      password: ownerA.password,
+    });
+    assert.ifError(ownerRpcLogin.error);
+    const directLocationCreate = await ownerRpcClient.rpc('create_location_atomic', {
+      p_parent_barbershop_id: shopA.id,
+      p_payload: {
+        name: 'Unauthorized E2E Location',
+        slug: 'e2e-' + runId + '-unauthorized',
+        timezone: 'Europe/Lisbon',
+      },
+    });
+    assert.equal(directLocationCreate.error?.code, '42501', 'Authenticated clients must not execute the SECURITY DEFINER create RPC.');
+    const directLocationUpdate = await ownerRpcClient.rpc('update_location_atomic', {
+      p_parent_barbershop_id: shopA.id,
+      p_location_id: lisbonLocation.id,
+      p_payload: { name: 'Unauthorized Rename' },
+    });
+    assert.equal(directLocationUpdate.error?.code, '42501', 'Authenticated clients must not execute the SECURITY DEFINER update RPC.');
+    await ownerRpcClient.auth.signOut();
+
     const locationBookingDate = nextWorkingDate();
     const lisbonLocationBooking = await createPublicBooking(
       pageA, shopA, locationBookingDate, '09:00', 'Location Lisbon', false, lisbonLocation.id,
