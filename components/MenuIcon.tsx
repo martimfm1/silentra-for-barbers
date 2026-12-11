@@ -16,11 +16,11 @@ export function MenuIcon({ open, className = 'size-6' }: MenuIconProps) {
       className={`relative inline-block ${className}`}
       aria-hidden="true"
     >
-      <span className={`${line} ${open ? 'rotate-45' : '-translate-y-[6px]'}`} />
+      <span className={`${line} menu-icon__line--top ${open ? 'rotate-45' : '-translate-y-[6px]'}`} />
       <span
-        className={`${line} transition-opacity duration-100 ease-out motion-reduce:transition-none ${open ? 'opacity-0' : 'opacity-100'}`}
+        className={`${line} menu-icon__line--middle transition-opacity duration-100 ease-out motion-reduce:transition-none ${open ? 'opacity-0' : 'opacity-100'}`}
       />
-      <span className={`${line} ${open ? '-rotate-45' : 'translate-y-[6px]'}`} />
+      <span className={`${line} menu-icon__line--bottom ${open ? '-rotate-45' : 'translate-y-[6px]'}`} />
     </span>
   );
 }
