@@ -8,6 +8,7 @@ const [
   assignmentReadMigration,
   securityMigration,
   singleLocationMembershipMigration,
+  bookingMembershipHardeningMigration,
   timeZone,
   minimumNotice,
   createBooking,
@@ -32,6 +33,7 @@ const [
   read('../../supabase/migrations/20261211143000_scope_location_assignment_reads.sql'),
   read('../../supabase/migrations/20261211150000_allow_agenda_scoped_catalog_reads.sql'),
   read('../../supabase/migrations/20261211160000_seed_single_location_staff_memberships.sql'),
+  read('../../supabase/migrations/20261211173000_harden_location_booking_membership_atomicity.sql'),
   read('../../lib/bookings/time-zone.ts'),
   read('../../lib/bookings/minimum-notice.ts'),
   read('../../app/api/bookings/route.ts'),
@@ -108,6 +110,19 @@ assert.match(singleLocationMembershipMigration, /v_active_location_count = 1 and
 assert.match(singleLocationMembershipMigration, /create or replace function private\.seed_location_owner_memberships/i);
 assert.match(singleLocationMembershipMigration, /revoke all on function private\.seed_user_location_memberships\(\)[\s\S]*?from public, anon, authenticated/i);
 assert.match(singleLocationMembershipMigration, /revoke all on function private\.seed_location_owner_memberships\(\)[\s\S]*?from public, anon, authenticated/i);
+
+// Location booking must take the same tenant lock before reading timezone or
+// schedule state. Tenant transfers clear memberships and permission grants
+// left behind in the previous organization.
+const earlyLocationLock = bookingMembershipHardeningMigration.indexOf('perform pg_catalog.pg_advisory_xact_lock');
+const locationTimezoneRead = bookingMembershipHardeningMigration.indexOf('select location.timezone');
+assert.ok(earlyLocationLock >= 0 && locationTimezoneRead > earlyLocationLock,
+  'Location booking must acquire the tenant transaction lock before reading location timezone');
+assert.match(bookingMembershipHardeningMigration, /membership\.barbershop_id is distinct from new\.barbershop_id/i);
+assert.match(bookingMembershipHardeningMigration, /local_permissions\.barbershop_id is distinct from new\.barbershop_id/i);
+assert.match(bookingMembershipHardeningMigration, /delete from public\.location_members/i);
+assert.match(bookingMembershipHardeningMigration, /delete from public\.location_member_permissions/i);
+assert.match(bookingMembershipHardeningMigration, /revoke all on function private\.seed_user_location_memberships\(\)[\s\S]*?from public, anon, authenticated/i);
 
 // IANA timezone and DST-safe conversion contract.
 assert.match(timeZone, /export function isValidTimeZone/);
