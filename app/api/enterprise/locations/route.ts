@@ -8,7 +8,7 @@ import {
 import { assertWithinLimit } from '@/lib/billing/entitlements';
 import { isValidTimeZone } from '@/lib/bookings/time-zone';
 import {
-  canAccessHistoricalLocation,
+  canAccessLocation,
   resolveLocationAccessScope,
 } from '@/services/modules/location-authorization';
 
@@ -209,7 +209,7 @@ async function PATCH__unobserved(request: Request) {
       return NextResponse.json({ error: 'Invalid location identifier' }, { status: 400 });
     }
     const scope = await resolveLocationAccessScope(admin, barbershopId, userId, role);
-    if (!canAccessHistoricalLocation(scope, locationId)) {
+    if (role !== 'owner' && !canAccessLocation(scope, locationId)) {
       return NextResponse.json({ error: 'Location access denied' }, { status: 403 });
     }
 
