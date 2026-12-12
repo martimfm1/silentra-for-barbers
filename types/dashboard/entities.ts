@@ -48,6 +48,8 @@ export interface LocationOption {
   lunch_start?: string | null;
   lunch_end?: string | null;
   closed_days?: string | null;
+  professional_ids?: string[];
+  service_ids?: string[];
 }
 
 export interface AppointmentProductSale {
