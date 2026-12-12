@@ -74,6 +74,7 @@ async function GET__unobserved(
     const serviceId = searchParams.get('serviceId');
     const requestedProfessionalId = searchParams.get('professionalId');
     const requestedLocationId = searchParams.get('locationId');
+    const integrationKey = searchParams.get('integrationKey');
     if (
       requestedLocationId !== null &&
       requestedLocationId !== '' &&
@@ -125,6 +126,16 @@ async function GET__unobserved(
         { status: 503 },
       );
 
+    let integrationLocationIds: string[] | null = null;
+    if (integrationKey !== null) {
+      if (!UUID_PATTERN.test(integrationKey)) return NextResponse.json({ error: 'Integração inválida.' }, { status: 400 });
+      const { data: integration, error: integrationError } = await admin.from('booking_integrations')
+        .select('location_ids').eq('public_key', integrationKey).eq('shop_id', shopId)
+        .eq('barbershop_id', barbershopId).eq('active', true).maybeSingle();
+      if (integrationError || !integration) return NextResponse.json({ error: 'Integração indisponível.' }, { status: 404 });
+      integrationLocationIds = Array.isArray(integration.location_ids) ? integration.location_ids : [];
+    }
+
     const { data: activeLocations, error: locationsError } = await admin
       .from('locations')
       .select('id,name,slug,address,phone')
@@ -140,7 +151,9 @@ async function GET__unobserved(
       );
     }
 
-    const locations = activeLocations ?? [];
+    const locations = (activeLocations ?? []).filter((location) =>
+      integrationLocationIds === null || integrationLocationIds.length === 0 || integrationLocationIds.includes(location.id),
+    );
     const effectiveLocationId =
       requestedLocationId ||
       (locations.length === 1 ? locations[0].id : null);
