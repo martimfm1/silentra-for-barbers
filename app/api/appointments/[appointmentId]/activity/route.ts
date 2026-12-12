@@ -169,6 +169,8 @@ async function GET__unobserved(
         'locationId',
         'previousLocationName',
         'locationName',
+        'previousTimeZone',
+        'timeZone',
         'reason',
         'previousServiceId',
         'serviceId',
