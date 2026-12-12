@@ -6,7 +6,6 @@ import { getReservedAppointmentMinutes } from '@/lib/bookings/appointment-capaci
 import {
   getZonedDateTimeParts,
   getZonedDayRange,
-  getZonedNow,
   getZonedWeekday,
   isValidTimeZone,
   toZonedDateTimeUtc,
@@ -254,7 +253,7 @@ async function GET__unobserved(
         return NextResponse.json({ error: 'A localização não tem um fuso horário válido.' }, { status: 409 });
       }
       location = locationResult.data;
-      timeZone = location.timezone;
+      timeZone = locationResult.data.timezone;
     }
 
     const dates = Array.from({ length: 42 }, (_, index) =>
