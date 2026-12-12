@@ -1168,7 +1168,7 @@ async function main() {
     });
     assert.equal(allowedEmbedA.status, 200, 'A registered HTTPS origin must receive its embed page.');
     const embedPolicyA = allowedEmbedA.headers.get('content-security-policy') ?? '';
-    assert.ok(embedPolicyA.includes('frame-ancestors ' + allowedOriginA), 'Tenant A embed CSP must allow its configured origin.');
+    assert.ok(embedPolicyA.includes('frame-ancestors ' + allowedOriginA), 'Tenant A embed CSP must allow its configured origin. Received CSP: ' + embedPolicyA);
     assert.ok(!(embedPolicyA.includes(allowedOriginB)), 'Tenant A embed CSP must not allow tenant B origin.');
     assert.ok(
       (allowedEmbedA.headers.get('vary') ?? '').toLowerCase().split(',').map((value) => value.trim()).includes('referer'),
