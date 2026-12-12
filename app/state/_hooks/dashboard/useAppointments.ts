@@ -5,7 +5,7 @@ import {
   createScheduleBlock,
   deleteScheduleBlock,
 } from '@/app/dashboard/_services/schedule-blocks.service';
-import { combineDatetime } from '@/app/dashboard/_lib/date-utils';
+import { toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
 import { getErrorMessage } from '@/app/dashboard/_lib/error-utils';
 import type { BookingRecurrence, BlockFormData } from '@/types';
 import { useLanguage } from '@/context/LanguageContext';
@@ -119,6 +119,7 @@ export function useAppointments(
     serviceId: '',
     professionalId: '',
     locationId: '',
+    timeZone: 'Europe/Lisbon',
     date: '',
     time: '',
     manualName: '',
@@ -228,10 +229,21 @@ export function useAppointments(
         }
         const recurrenceSeriesId =
           recurrence === 'none' ? null : crypto.randomUUID();
-        const createPayloads = generatedDates.dates.map((bookingDate) => ({
+        const zonedInstants = generatedDates.dates.map((bookingDate) =>
+          toZonedDateTimeUtc(bookingDate, time, timeZone),
+        );
+        if (zonedInstants.some((instant) => !instant)) {
+          toast.error(
+            locale === 'en'
+              ? 'This local time does not exist because of the daylight-saving clock change.'
+              : 'Esta hora local não existe devido à mudança da hora. Escolhe outra hora.',
+          );
+          return false;
+        }
+        const createPayloads = generatedDates.dates.map((bookingDate, index) => ({
           barbershop_id: barbershopId,
           recurrence_series_id: recurrenceSeriesId,
-          date_hour: combineDatetime(bookingDate, time),
+          date_hour: zonedInstants[index]!.toISOString(),
           status: 'pending' as const,
           client_id: clientId || null,
           service_id: serviceId,
@@ -342,6 +354,7 @@ export function useAppointments(
           serviceId: '',
           professionalId: '',
           locationId: '',
+          timeZone: 'Europe/Lisbon',
           date: '',
           time: '',
           manualName: '',
