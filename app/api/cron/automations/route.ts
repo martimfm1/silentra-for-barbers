@@ -2,6 +2,10 @@ import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendBrevoEmail } from '@/lib/email/brevo';
+import {
+  getConsentedMarketingEmails,
+  getMarketingUnsubscribeUrl,
+} from '@/lib/marketing/consent';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -66,6 +70,13 @@ async function GET__unobserved(request: Request) {
         .maybeSingle();
       const clientIds = (clients ?? []).map((client) => client.id);
       if (!clientIds.length) continue;
+      // Inactive-client follow-ups are promotional. Resolve active consent in
+      // bounded batches and fail closed if the preference lookup fails.
+      const consentedEmails = await getConsentedMarketingEmails(
+        admin,
+        rule.barbershop_id,
+        (clients ?? []).map((client) => String(client.email ?? '')),
+      );
       const { data: recentAppointments } = await admin
         .from('appointments')
         .select('client_id')
@@ -86,7 +97,8 @@ async function GET__unobserved(request: Request) {
         continue;
       }
       for (const client of clients ?? []) {
-        if (recent.has(client.id) || !client.email) {
+        const recipientEmail = String(client.email ?? '').trim().toLowerCase();
+        if (recent.has(client.id) || !recipientEmail || !consentedEmails.has(recipientEmail)) {
           skipped += 1;
           continue;
         }
@@ -118,8 +130,9 @@ async function GET__unobserved(request: Request) {
           failed += 1;
           continue;
         }
+        const unsubscribeUrl = getMarketingUnsubscribeUrl(rule.barbershop_id, recipientEmail);
         const result = await sendBrevoEmail({
-          to: client.email,
+          to: recipientEmail,
           toName: client.name_complete ?? undefined,
           subject:
             typeof action.subject === 'string'
@@ -128,7 +141,7 @@ async function GET__unobserved(request: Request) {
                   barbearia: shop?.name ?? 'A tua barbearia',
                 })
               : `Sentimos a tua falta — ${shop?.name ?? 'A tua barbearia'}`,
-          htmlContent: `<div style="font-family:Arial,sans-serif;line-height:1.6;white-space:pre-wrap">${replaceTokens(action.body, { nome: client.name_complete ?? 'Cliente', barbearia: shop?.name ?? 'A tua barbearia' }).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] ?? c)}</div>`,
+          htmlContent: `<div style="font-family:Arial,sans-serif;line-height:1.6;white-space:pre-wrap">${replaceTokens(action.body, { nome: client.name_complete ?? 'Cliente', barbearia: shop?.name ?? 'A tua barbearia' }).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] ?? c)}</div><p style="font-size:12px;color:#71717a">Se não quiseres receber estas comunicações, podes <a href="${unsubscribeUrl}">cancelar a subscrição</a>.</p>`,
         });
         await admin
           .from('automation_runs')
