@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(path, 'utf8');
-const [migration, integrationChangelog, publicFeed, publicDetail, publicApi, adminApi, adminItemApi, githubImport, cron, notifier, adminConsole, editor, sitemap, vercel, journal, loading, error] = await Promise.all([
+const [migration, integrationChangelog, publicFeed, publicDetail, publicApi, adminApi, adminItemApi, githubImport, cron, notifier, adminConsole, editor, sitemap, vercel, journal, loading, error, articleContent, articleShare, articleLoading, articleError] = await Promise.all([
   read('supabase/migrations/20261212090000_public_platform_changelog.sql'),
   read('supabase/migrations/20261212120000_enterprise_booking_integrations_changelog.sql'),
   read('app/changelog/page.tsx'),
@@ -20,6 +20,10 @@ const [migration, integrationChangelog, publicFeed, publicDetail, publicApi, adm
   read('app/changelog/changelog-journal.tsx'),
   read('app/changelog/loading.tsx'),
   read('app/changelog/error.tsx'),
+  read('app/changelog/[slug]/article-content.tsx'),
+  read('app/changelog/[slug]/article-share.tsx'),
+  read('app/changelog/[slug]/loading.tsx'),
+  read('app/changelog/[slug]/error.tsx'),
 ]);
 
 assert.match(migration, /create table if not exists public\.platform_changelog_entries/);
@@ -38,6 +42,32 @@ assert.match(publicFeed, /excerpt_en/);
 assert.match(publicDetail, /content_en/);
 assert.match(publicFeed, /cookies\(\)/);
 assert.match(publicDetail, /cookies\(\)/);
+
+assert.match(publicDetail, /generateMetadata/);
+assert.match(publicDetail, /SiteNavbar/);
+assert.match(publicDetail, /type: 'article'/);
+assert.match(publicDetail, /twitter:/);
+assert.match(publicDetail, /'@type': 'Article'/);
+assert.match(publicDetail, /BreadcrumbList/);
+assert.match(publicDetail, /ChangelogArticleShare/);
+assert.match(publicDetail, /ChangelogArticleContent/);
+assert.match(publicDetail, /previousResult/);
+assert.match(publicDetail, /nextResult/);
+assert.match(publicDetail, /notFound\(\)/);
+assert.match(publicDetail, /slug\.gt\./);
+assert.match(publicDetail, /slug\.lt\./);
+assert.match(articleContent, /KNOWN_HEADINGS/);
+assert.match(articleContent, /type: 'callout'/);
+assert.match(articleContent, /type: 'list'/);
+assert.match(articleContent, /type: 'quote'/);
+assert.doesNotMatch(articleContent, /dangerouslySetInnerHTML/);
+assert.match(articleShare, /navigator\.share/);
+assert.match(articleShare, /navigator\.clipboard/);
+assert.match(articleShare, /execCommand\('copy'\)/);
+assert.match(articleShare, /aria-live="polite"/);
+assert.match(articleLoading, /animate-pulse/);
+assert.match(articleError, /onClick=\{reset\}/);
+
 
 assert.match(publicApi, /\.range\(offset, offset \+ limit - 1\)/);
 assert.match(publicApi, /\.or\(/);
@@ -82,9 +112,16 @@ assert.match(editor, /Agendar/);
 assert.match(editor, /Arquivar/);
 assert.match(editor, /Nenhum commit é publicado automaticamente/);
 assert.match(sitemap, /\/changelog/);
+
+assert.match(sitemap, /\.from\('platform_changelog_entries'\)/);
+assert.match(sitemap, /\.eq\('status', 'published'\)/);
+assert.match(sitemap, /changelog\/\$\{encodeURIComponent\(slug\)\}/);
+assert.match(articleLoading, /cookies\(\)/);
+assert.match(articleError, /document\.cookie/);
+
 assert.match(vercel, /\/api\/cron\/publish-changelog/);
 assert.match(integrationChangelog, /'feature',\s*'published'/);
 assert.match(integrationChangelog, /booking-integrations-on-existing-websites/);
 assert.match(integrationChangelog, /Integrações de marcações em websites existentes/);
 
-console.log('[CHANGELOG_QA] public feed, editorial admin, journal UX, progressive loading, search, filters, RLS and publishing verified.');
+console.log('[CHANGELOG_QA] public feed, article SEO and structured data, sharing, editorial content blocks, adjacent navigation, loading/error states, journal UX, RLS and publishing verified.');
