@@ -334,7 +334,7 @@ export default function EnterpriseDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [filtersReady, setFiltersReady] = useState(false);
-  const [allLocationsVisible, setAllLocationsVisible] = useState(false);
+  const [locationPage, setLocationPage] = useState(0);
   const requestRef = useRef<AbortController | null>(null);
 
   const text = useCallback((pt: string, en: string) => isEnglish ? en : pt, [isEnglish]);
@@ -413,6 +413,10 @@ export default function EnterpriseDashboardPage() {
     if (!filtersReady) return;
     router.replace(pathname + (queryString ? '?' + queryString : ''), { scroll: false });
   }, [filtersReady, pathname, queryString, router]);
+
+  useEffect(() => {
+    setLocationPage(0);
+  }, [queryString]);
 
   const updateFilters = (patch: Partial<Filters>) => {
     setFilters((current) => ({ ...current, ...patch }));
@@ -777,25 +781,42 @@ export default function EnterpriseDashboardPage() {
               title={text('Comparação entre localizações', 'Location comparison')}
               description={text('Desempenho consolidado com capacidade e receita por localização.', 'Consolidated performance, capacity and revenue by location.')}
               action={(
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2">
                   <span className="text-[11px] text-zinc-500">{locationScopeLabel}</span>
                   {data.locations.length > 12 ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setAllLocationsVisible((current) => !current)}
-                      className="h-8 px-2 text-[11px] text-emerald-200 hover:bg-emerald-300/10 hover:text-emerald-100"
-                    >
-                      {allLocationsVisible ? text('Mostrar menos', 'Show less') : text('Ver todas (' + data.locations.length + ')', 'Show all (' + data.locations.length + ')')}
-                    </Button>
+                    <div className="flex items-center gap-1">
+                      <span className="mr-1 text-[10px] tabular-nums text-zinc-500">
+                        {locationPage * 12 + 1}–{Math.min((locationPage + 1) * 12, data.locations.length)} / {data.locations.length}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={locationPage === 0}
+                        onClick={() => setLocationPage((current) => Math.max(0, current - 1))}
+                        className="h-8 px-2 text-[11px] text-zinc-300 hover:bg-white/10 hover:text-white"
+                      >
+                        {text('Anterior', 'Previous')}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={locationPage >= Math.ceil(data.locations.length / 12) - 1}
+                        onClick={() => setLocationPage((current) => Math.min(Math.ceil(data.locations.length / 12) - 1, current + 1))}
+                        className="h-8 px-2 text-[11px] text-emerald-200 hover:bg-emerald-300/10 hover:text-emerald-100"
+                      >
+                        {text('Seguinte', 'Next')}
+                      </Button>
+                    </div>
                   ) : null}
                 </div>
               )}
             />
+
             {data.locations.length ? (
               <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
-                {(allLocationsVisible ? data.locations : data.locations.slice(0, 12)).map((location) => {
+                {data.locations.slice(locationPage * 12, (locationPage + 1) * 12).map((location) => {
                   const locationServices = data.locationBreakdowns.services
                     .filter((item) => item.locationId === location.locationId)
                     .slice(0, 3);
