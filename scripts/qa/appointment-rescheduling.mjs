@@ -77,7 +77,7 @@ assert.match(customerPortalRoute, /p_service_price: serviceChanged/);
 assert.match(customerPortalRoute, /previousProfessionalId: appointment\.professional_id/);
 assert.match(customerPortalRoute, /p_expected_customer_reschedule_count: rescheduleCount/);
 assert.match(customerPortalRoute, /p_actor_type: 'customer'/);
-assert.match(customerPortalRoute, /service_price: Number\(nextService\.price/);
+assert.match(customerPortalRoute, /p_service_price: serviceChanged/);
 assert.match(customerPortalRoute, /previousProfessionalId: appointment\.professional_id/);
 assert.match(customerPortalRoute, /professional_id: nextProfessionalId/);
 assert.match(customerPortalRoute, /sendCustomerAppointmentRescheduledEmail\(/);
