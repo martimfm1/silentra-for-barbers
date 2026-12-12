@@ -327,6 +327,9 @@ export const appointmentService = {
       manual_birth_date: string | null;
       manual_email?: string | null;
       recurrence_series_id?: string | null;
+      local_date?: string;
+      local_time?: string;
+      time_zone?: string;
     }>,
   ) {
     if (payloads.length === 0) {
