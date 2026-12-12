@@ -8,6 +8,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const NO_STORE_REFERER_HEADERS = { 'Cache-Control': 'no-store', Vary: 'Referer' };
 
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (character) => ({
@@ -21,7 +22,7 @@ export async function GET(
 ) {
   const { publicKey } = await params;
   if (!UUID_PATTERN.test(publicKey)) {
-    return new NextResponse('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+    return new NextResponse('Not found', { status: 404, headers: NO_STORE_REFERER_HEADERS });
   }
 
   const admin = createAdminClient();
@@ -34,12 +35,12 @@ export async function GET(
   if (error || !integration || !integration.active ||
     !Array.isArray(integration.allowed_origins) ||
     integration.allowed_origins.length === 0) {
-    return new NextResponse('Integration unavailable', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+    return new NextResponse('Integration unavailable', { status: 404, headers: NO_STORE_REFERER_HEADERS });
   }
 
   const secret = process.env.RATE_LIMIT_SECRET;
   if (!secret || secret.length < 32) {
-    return new NextResponse('Temporarily unavailable', { status: 503, headers: { 'Cache-Control': 'no-store' } });
+    return new NextResponse('Temporarily unavailable', { status: 503, headers: NO_STORE_REFERER_HEADERS });
   }
   const rateKey = createHmac('sha256', secret)
     .update(`booking-embed:${integration.id}:${getClientIp(request)}`)
@@ -52,13 +53,13 @@ export async function GET(
   if (rateError || allowed !== true) {
     return new NextResponse('Too many requests', {
       status: rateError ? 503 : 429,
-      headers: { 'Cache-Control': 'no-store', 'Retry-After': '600' },
+      headers: { ...NO_STORE_REFERER_HEADERS, 'Retry-After': '600' },
     });
   }
 
   const profile = await getPublicProfileById(integration.barbershop_id);
   if (!profile || profile.id !== integration.shop_id || profile.plan !== 'enterprise') {
-    return new NextResponse('Booking profile unavailable', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+    return new NextResponse('Booking profile unavailable', { status: 404, headers: NO_STORE_REFERER_HEADERS });
   }
 
   const allowedOrigins = integration.allowed_origins
@@ -74,7 +75,29 @@ export async function GET(
     });
   const frameAncestors = allowedOrigins.join(' ');
   if (!frameAncestors) {
-    return new NextResponse('Integration unavailable', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+    return new NextResponse('Integration unavailable', { status: 404, headers: NO_STORE_REFERER_HEADERS });
+  }
+
+  // The iframe navigation must originate from one of the exact HTTPS origins
+  // registered for this integration. The browser sends the origin (and may
+  // include a path) in Referer under strict-origin-when-cross-origin.
+  const referer = request.headers.get('referer');
+  let refererOrigin: string | null = null;
+  if (referer) {
+    try {
+      const parsedReferer = new URL(referer);
+      if (parsedReferer.protocol === 'https:' && !parsedReferer.username && !parsedReferer.password) {
+        refererOrigin = parsedReferer.origin;
+      }
+    } catch {
+      refererOrigin = null;
+    }
+  }
+  if (!refererOrigin || !allowedOrigins.includes(refererOrigin)) {
+    return new NextResponse('Integration origin not allowed', {
+      status: 404,
+      headers: NO_STORE_REFERER_HEADERS,
+    });
   }
 
   const nonce = randomBytes(18).toString('base64');
@@ -120,6 +143,7 @@ iframe{display:block;width:100%;height:100vh;min-height:680px;border:0;backgroun
       'Content-Type': 'text/html; charset=utf-8',
       'Content-Security-Policy': `default-src 'none'; script-src 'nonce-${nonce}'; frame-src 'self'; style-src 'unsafe-inline'; frame-ancestors ${frameAncestors}; base-uri 'none'; form-action 'none'; object-src 'none'`,
       'Cache-Control': 'private, no-store, max-age=0',
+      Vary: 'Referer',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'X-Robots-Tag': 'noindex, nofollow, noarchive, nosnippet',
