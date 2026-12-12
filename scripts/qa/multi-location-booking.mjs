@@ -335,7 +335,7 @@ assert.match(manualAppointmentApi, /p_recurrence_series_id: recurrenceSeriesId/)
 assert.match(manualAppointmentApi, /from\('locations'\)[\s\S]*?\.eq\('active', true\)/);
 assert.match(manualAvailabilityApi, /getZonedWeekday/);
 assert.match(manualAvailabilityApi, /toZonedDateTimeUtc/);
-assert.match(manualAvailabilityApi, /location\.timezone/);
+assert.match(manualAvailabilityApi, /locationResult\.data\.timezone/);
 assert.match(manualAvailabilityApi, /from\('locations'\)[\s\S]*?\.eq\('active', true\)/);
 
 assert.match(agendaPageForManualBooking, /location_id: locations\.find/);
