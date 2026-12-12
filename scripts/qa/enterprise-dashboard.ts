@@ -41,18 +41,18 @@ const locationSettings = readFileSync(
 );
 
 // Database aggregation must be the only source of appointment analytics data.
-assert.match(migration, /create or replace function public\.get_enterprise_dashboard_aggregates/i);
-assert.match(migration, /appointment\.barbershop_id = p_barbershop_id/i);
-assert.match(migration, /location\.parent_barbershop_id = p_barbershop_id/i);
-assert.match(migration, /location\.id = any\(coalesce\(p_location_ids/i);
-assert.match(migration, /appointment\.location_id = location\.id/i);
+assert.match(aggregates, /create or replace function public\.get_enterprise_dashboard_aggregates/i);
+assert.match(aggregates, /appointment\.barbershop_id = p_barbershop_id/i);
+assert.match(aggregates, /location\.parent_barbershop_id = p_barbershop_id/i);
+assert.match(aggregates, /location\.id = any\(coalesce\(p_location_ids/i);
+assert.match(aggregates, /appointment\.location_id = location\.id/i);
 assert.match(aggregates, /at time zone location\.timezone/i);
 assert.match(aggregates, /p_to - p_from > 365/i);
 assert.match(aggregates, /p_previous_to - p_previous_from <> p_to - p_from/i);
-assert.match(migration, /appointment\.status = 'completed'/i);
-assert.match(migration, /transaction\.appointment_id is null/i);
-assert.match(migration, /transaction\.status = 'completed'/i);
-assert.match(migration, /coalesce\(pos\.transaction_count, 0\) > 0/i);
+assert.match(aggregates, /appointment\.status = 'completed'/i);
+assert.match(aggregates, /transaction\.appointment_id is null/i);
+assert.match(aggregates, /transaction\.status = 'completed'/i);
+assert.match(aggregates, /coalesce\(pos\.transaction_count, 0\) > 0/i);
 assert.match(aggregates, /appointment_attendance_records/i);
 assert.match(aggregates, /revoke all on function public\.get_enterprise_dashboard_aggregates/i);
 assert.match(aggregates, /to service_role/i);
@@ -61,7 +61,7 @@ assert.match(indexes, /pos_transactions_enterprise_dashboard_appointment_idx/i);
 assert.match(occupancyHelper, /range_agg/i);
 assert.match(occupancyHelper, /int4multirange/i);
 assert.match(occupancyHelper, /block\.location_id is null or block\.location_id = p_location_id/i);
-assert.match(aggregates, /private\.enterprise_dashboard_unavailable_ranges/g);
+assert.match(aggregates, /private\\.enterprise_dashboard_unavailable_ranges/);
 assert.match(aggregates, /work\.work_end - work\.work_start - unavailable\.minutes/i);
 assert.match(aggregates, /clipped\.end_minute - clipped\.start_minute - unavailable\.minutes/i);
 assert.match(aggregates, /transaction\.appointment_id in/i);
