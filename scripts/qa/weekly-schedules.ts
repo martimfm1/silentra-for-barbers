@@ -714,6 +714,7 @@ assert.match(professionalServiceMigration, /foreign key \(barbershop_id, profess
 assert.match(professionalServiceMigration, /foreign key \(barbershop_id, service_id\)[\s\S]*references public\.services\(barbershop_id, id\)/i);
 assert.match(professionalServiceMigration, /empty assignment sets preserve legacy behaviour/i);
 assert.match(professionalServiceMigration, /pg_advisory_xact_lock/i);
+assert.equal((professionalServiceMigration.match(/set search_path = ''/g) ?? []).length, 2, 'Both SECURITY DEFINER capability functions must pin an empty search_path.');
 assert.match(professionalServiceMigration, /PROFESSIONAL_SERVICE_NOT_ASSIGNED/);
 assert.match(professionalServiceMigration, /before insert or update of barbershop_id, professional_id, service_id, status/i);
 assert.match(professionalServiceMigration, /grant execute on function public\.replace_professional_service_assignments\(uuid, uuid, uuid\[\]\)[\s\S]*to service_role/i);
