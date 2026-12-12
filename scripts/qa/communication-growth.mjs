@@ -31,6 +31,10 @@ const manualCampaignRetirement = read(
 const productionOperations = read('docs/PRODUCTION_OPERATIONS.md');
 const appointmentAutomationDispatcher = read('lib/automations/dispatch-appointment.ts');
 const inactiveAutomationCron = read('app/api/cron/automations/route.ts');
+const appointmentReminderWorker = read('app/api/cron/appointment-reminders/route.ts');
+const appointmentReminderMigration = read('supabase/migrations/20261103012145_automatic_appointment_reminders.sql');
+const customerAppointmentActions = read('app/api/customer-portal/appointments/[appointmentId]/route.ts');
+const appointmentDeliveryActivity = read('lib/appointments/activity.ts');
 
 
 for (const source of [communication, messages, marketingPage]) {
@@ -205,6 +209,24 @@ assert.ok(inactiveAutomationCron.includes(".eq('barbershop_id', rule.barbershop_
 assert.ok(inactiveAutomationCron.includes('followUpCandidates.map'), 'Consent lookups should only include inactive clients with contact emails.');
 assert.ok(inactiveAutomationCron.includes('cancelar a subscrição'));
 assert.ok(inactiveAutomationCron.indexOf('getConsentedMarketingEmails') < inactiveAutomationCron.indexOf('sendBrevoEmail'));
+
+// Retention lifecycle contracts: retries, idempotency, stale leases and state changes.
+assert.ok(appointmentReminderMigration.includes('appointment_reminder_outbox_idempotency_idx'));
+assert.ok(appointmentReminderMigration.toLowerCase().includes('for update skip locked'));
+assert.ok(appointmentReminderMigration.includes('recover_stale_appointment_reminders'));
+assert.ok(appointmentReminderMigration.includes("set status = 'cancelled'"));
+assert.ok(appointmentReminderWorker.includes('MAX_ATTEMPTS = 8'));
+assert.ok(appointmentReminderWorker.includes("appointment.status !== 'scheduled'"));
+assert.ok(appointmentReminderWorker.includes('idempotencyKey: event.id'));
+assert.ok(appointmentReminderWorker.includes("status: exhausted ? 'failed' : 'pending'"));
+assert.ok(appointmentReminderWorker.includes('delayMinutes * 60_000'));
+assert.ok(customerAppointmentActions.includes("event: 'cancelled'"));
+assert.ok(customerAppointmentActions.includes("event: 'rescheduled'"));
+assert.ok(customerAppointmentActions.includes('sendCustomerAppointmentRescheduledEmail'));
+assert.ok(customerAppointmentActions.includes('notifyBarberOfAppointmentChange'));
+assert.ok(appointmentDeliveryActivity.includes('classifyEmailDelivery'));
+assert.ok(appointmentDeliveryActivity.includes('summarizeCustomerWebPushDelivery'));
+assert.ok(appointmentDeliveryActivity.includes("status === 'partial'"));
 assert.ok(appointmentAutomationDispatcher.indexOf('getConsentedMarketingEmails') < appointmentAutomationDispatcher.indexOf('for (const rule of rules ?? [])'));
 
 console.log(
