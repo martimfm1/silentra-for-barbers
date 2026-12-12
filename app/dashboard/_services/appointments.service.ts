@@ -125,6 +125,7 @@ export const appointmentService = {
     client_id: string | null;
     service_id: string;
     professional_id: string;
+    location_id?: string | null;
     manual_name: string | null;
     manual_phone: string | null;
     manual_birth_date: string | null;
@@ -302,7 +303,7 @@ export const appointmentService = {
       primaryResult.error.code === '42703' ||
       primaryResult.error.code === 'PGRST204';
 
-    const finalError = isSchemaCompatibilityError
+    const finalError = isSchemaCompatibilityError && !payloads.some((payload) => payload.location_id)
       ? await supabase
           .from('appointments')
           .insert(legacyVariant as never[])
