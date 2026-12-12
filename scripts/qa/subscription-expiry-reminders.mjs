@@ -67,16 +67,16 @@ assert.match(lifecycleMigration, /grant execute on function public\.expire_manua
 assert.match(stripeService, /days_before: 0/);
 assert.match(stripeService, /dispatchSubscriptionExpiryReminder/);
 
-assert.match(banner, /timeZone: 'Europe\\/Lisbon'/);
-assert.match(banner, /getLisbonDateKey\\(periodEnd\\) !== getLisbonDateKey\\(now\\)/);
-assert.match(banner, /!isBillingOwner/);
-assert.match(banner, /planSource !== 'manual' && planSource !== 'stripe'/);
-assert.match(banner, /your own barbershop page/);
-assert.match(banner, /your barbershop website/);
-assert.match(banner, /a página própria da tua barbearia/);
-assert.match(banner, /o website da tua barbearia/);
-assert.match(banner, /href="\\/dashboard\\/billing"/);
-assert.match(dashboardLayout, /<SubscriptionExpiryBanner \\/>/);
+assert.ok(banner.includes("timeZone: 'Europe/Lisbon'"));
+assert.ok(banner.includes('getLisbonDateKey(periodEnd) !== getLisbonDateKey(now)'));
+assert.ok(banner.includes('!isBillingOwner'));
+assert.ok(banner.includes("planSource !== 'manual' && planSource !== 'stripe'"));
+assert.ok(banner.includes('your own barbershop page'));
+assert.ok(banner.includes('your barbershop website'));
+assert.ok(banner.includes('a página própria da tua barbearia'));
+assert.ok(banner.includes('o website da tua barbearia'));
+assert.ok(banner.includes('href="/dashboard/billing"'));
+assert.ok(dashboardLayout.includes('<SubscriptionExpiryBanner />'));
 
 const manualCron = vercel.crons.find(
   (cron) => cron.path === '/api/cron/manual-subscriptions',
