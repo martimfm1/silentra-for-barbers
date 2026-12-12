@@ -159,13 +159,13 @@ function UpdateNavigation({
       href={'/changelog/' + encodeURIComponent(entry.slug)}
       className="group flex min-h-36 flex-col justify-between rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 transition-colors duration-100 hover:border-emerald-300/20 hover:bg-emerald-300/[0.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b] sm:p-6"
     >
-      <div className={'flex items-center justify-between gap-3 text-xs text-zinc-500'}>
+      <div className={'flex items-center justify-between gap-3 text-xs text-zinc-400'}>
         <span className="inline-flex items-center gap-2">
           {isPrevious ? <ArrowLeft aria-hidden="true" size={14} /> : null}
           {label}
           {!isPrevious ? <ArrowRight aria-hidden="true" size={14} /> : null}
         </span>
-        <span className="text-[10px] text-zinc-600">{dateLabel(entry.published_at, isEnglish)}</span>
+        <span className="text-[10px] text-zinc-400">{dateLabel(entry.published_at, isEnglish)}</span>
       </div>
 
       <div className="mt-5">
@@ -175,7 +175,7 @@ function UpdateNavigation({
         <h3 className="mt-3 line-clamp-2 text-base font-semibold leading-snug text-zinc-100 transition-colors group-hover:text-emerald-100">
           {localizedTitle(entry, isEnglish)}
         </h3>
-        <p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-500">
+        <p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-400">
           {localizedExcerpt(entry, isEnglish)}
         </p>
       </div>
@@ -296,7 +296,7 @@ export default async function ChangelogEntryPage({
         </nav>
 
         <nav aria-label={isEnglish ? 'Breadcrumb' : 'Navegação estrutural'} className="mt-7 border-t border-white/[0.06] pt-5">
-          <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-5 text-zinc-600">
+          <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-5 text-zinc-400">
             <li>
               <Link href="/changelog" className="transition-colors hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">
                 Changelog
@@ -305,7 +305,7 @@ export default async function ChangelogEntryPage({
             <li aria-hidden="true">/</li>
             <li className="text-zinc-400">{category}</li>
             <li aria-hidden="true">/</li>
-            <li aria-current="page" className="max-w-full truncate text-zinc-500">{title}</li>
+            <li aria-current="page" className="max-w-full truncate text-zinc-400">{title}</li>
           </ol>
         </nav>
 
@@ -321,7 +321,7 @@ export default async function ChangelogEntryPage({
               ) : null}
             </div>
 
-            <div className="mt-5 flex items-center justify-center gap-2 text-xs text-zinc-500">
+            <div className="mt-5 flex items-center justify-center gap-2 text-xs text-zinc-400">
               <CalendarDays aria-hidden="true" size={14} className="text-emerald-300/75" />
               <time dateTime={entry.published_at}>{dateLabel(entry.published_at, isEnglish)}</time>
             </div>
@@ -395,7 +395,7 @@ export default async function ChangelogEntryPage({
               ) : null}
             </div>
           ) : (
-            <p className="rounded-2xl border border-dashed border-white/10 px-5 py-7 text-sm leading-6 text-zinc-500">
+            <p className="rounded-2xl border border-dashed border-white/10 px-5 py-7 text-sm leading-6 text-zinc-400">
               {isEnglish ? 'This is the first published chapter. More updates will appear here as Silentra evolves.' : 'Este é o primeiro capítulo publicado. As próximas novidades serão acrescentadas à medida que a Silentra evolui.'}
             </p>
           )}
@@ -409,7 +409,7 @@ export default async function ChangelogEntryPage({
             <ArrowLeft aria-hidden="true" size={14} />
             {isEnglish ? 'Back to all updates' : 'Voltar a todas as atualizações'}
           </Link>
-          <p className="mt-5 text-[10px] font-medium uppercase tracking-[0.18em] text-zinc-700">
+          <p className="mt-5 text-[10px] font-medium uppercase tracking-[0.18em] text-zinc-400">
             SILENTRA JOURNAL · {isEnglish ? 'A clearer view of what is changing.' : 'Uma visão clara do que está a mudar.'}
           </p>
         </footer>
