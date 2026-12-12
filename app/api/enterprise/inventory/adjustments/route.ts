@@ -123,6 +123,21 @@ async function POST__unobserved(request: Request) {
       return json({ error: 'You do not have access to this location' }, 403);
     }
 
+    const { data: product, error: productError } = await admin
+      .from('inventory_products')
+      .select('id,location_id')
+      .eq('id', productId)
+      .eq('barbershop_id', barbershopId)
+      .maybeSingle();
+    if (productError) throw productError;
+    if (!product) return json({ error: 'Product not found' }, 404);
+    if (product.location_id === null && !scope.isOwner) {
+      return json({ error: 'Only an organization administrator can assign an unassigned product to a location' }, 403);
+    }
+    if (product.location_id !== null && product.location_id !== locationId) {
+      return json({ error: 'Product belongs to a different location' }, 409);
+    }
+
     const { data, error } = await admin.rpc('adjust_inventory_stock_atomic', {
       p_barbershop_id: barbershopId,
       p_user_id: userId,
