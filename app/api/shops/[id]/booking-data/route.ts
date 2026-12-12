@@ -338,9 +338,9 @@ async function GET__unobserved(
       assignedServices.add(assignment.service_id);
       assignmentsByProfessional.set(assignment.professional_id, assignedServices);
     }
-    const canProfessionalPerformService = (professionalId: string, serviceIdToCheck: string) => {
+    const canProfessionalPerformService = (professionalId: string, serviceId: string) => {
       const assignedServices = assignmentsByProfessional.get(professionalId);
-      return !assignedServices || assignedServices.size === 0 || assignedServices.has(serviceIdToCheck);
+      return !assignedServices || assignedServices.size === 0 || assignedServices.has(serviceId);
     };
 
     const [locationServiceIds, locationProfessionalIds, bookingSettings, bookingServices, bookingProfessionals] = selectedLocation
