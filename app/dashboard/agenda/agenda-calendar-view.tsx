@@ -396,9 +396,12 @@ export function AgendaCalendarView({
       ? normalizeWeeklySchedule(customSchedule)
       : shopSchedule;
   };
-  const isTeamDayOff = (date: Date) =>
-    selectedScopeProfessionals.length > 0
-      ? selectedScopeProfessionals.every((professional) =>
+  const isTeamDayOff = (
+    date: Date,
+    scope: Professional[] = professionals,
+  ) =>
+    scope.length > 0
+      ? scope.every((professional) =>
           getDailySchedule(
             getProfessionalSchedule(professional),
             date.getDay(),
@@ -433,7 +436,7 @@ export function AgendaCalendarView({
     ? selectedScopeBlocks.filter((block) => block.date === dayKey(selectedDate))
     : [];
   const selectedClosed =
-    calendarFilters.daysOff && isTeamDayOff(selectedDate);
+    calendarFilters.daysOff && isTeamDayOff(selectedDate, selectedScopeProfessionals);
   const selectedActive = selectedAppointments.filter(
     (item) => item.status !== 'cancelled',
   );
