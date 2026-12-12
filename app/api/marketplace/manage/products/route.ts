@@ -60,10 +60,10 @@ function validate(product: ReturnType<typeof parsePayload>) {
     product.unit_price >= 0 &&
     Number.isFinite(product.stock_quantity) &&
     product.stock_quantity >= 0 &&
-    Number.isInteger(product.stock_quantity) &&
+    Math.abs(product.stock_quantity * 1000 - Math.round(product.stock_quantity * 1000)) < 0.000001 &&
     Number.isFinite(product.low_stock_threshold) &&
     product.low_stock_threshold >= 0 &&
-    Number.isInteger(product.low_stock_threshold) &&
+    Math.abs(product.low_stock_threshold * 1000 - Math.round(product.low_stock_threshold * 1000)) < 0.000001 &&
     (product.compare_at_price == null ||
       (Number.isFinite(product.compare_at_price) &&
         product.compare_at_price >= product.unit_price))
