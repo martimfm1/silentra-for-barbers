@@ -9,6 +9,7 @@ import { useProfessionals } from '@/app/state/_hooks/dashboard/useProfessionals'
 import { ProfessionalsListCard } from '@/app/dashboard/_components/cards/ProfessionalsListCard';
 import { InviteCodeCard } from '@/app/dashboard/_components/team/InviteCodeCard';
 import { TeamMembersManager } from '@/app/dashboard/_components/team/TeamMembersManager';
+import { ProfessionalServicesManager } from '@/app/dashboard/_components/team/ProfessionalServicesManager';
 import { ManagementPageHeader } from '@/app/dashboard/_components/shared/ManagementPageHeader';
 import { AnimatedTabList } from '@/components/dashboard/animated-tabs';
 import { Spinner } from '@/components/ui/spinner';
@@ -507,6 +508,9 @@ export default function EquipaPage() {
                 isFreePlan={isFreePlan}
                 freeLimitReached={!canCreateProfile}
               />
+            ) : null}
+            {hasCurrentProfessionals ? (
+              <ProfessionalServicesManager professionals={professionals} />
             ) : null}
             <Dialog
               open={!!editingProfessional && hasCurrentProfessionals}

@@ -230,6 +230,7 @@ async function GET__unobserved(
       planResult,
       servicesResult,
       professionalsResult,
+      professionalServiceAssignmentsResult,
       blocksResult,
       appointmentsResult,
     ] = await Promise.all([
@@ -247,6 +248,10 @@ async function GET__unobserved(
         .eq('barbershop_id', barbershopId)
         .eq('active', true)
         .order('name', { ascending: true }),
+      admin
+        .from('professional_service_assignments')
+        .select('professional_id, service_id')
+        .eq('barbershop_id', barbershopId),
       availabilityOverview
         ? admin
             .from('schedule_blocks')
@@ -358,11 +363,41 @@ async function GET__unobserved(
         { status: 503 },
       );
     }
+    if (professionalServiceAssignmentsResult.error) {
+      console.error('[BOOKING_PROFESSIONAL_SERVICE_ASSIGNMENTS_ERROR]', professionalServiceAssignmentsResult.error.code ?? 'UNKNOWN');
+      return NextResponse.json(
+        { error: 'Não foi possível validar os serviços disponíveis por profissional.' },
+        { status: 503 },
+      );
+    }
     let professionalsData: any[] = professionalsResult.data ?? [];
     if (locationSettings?.restrict_professionals) {
       const allowedProfessionalIds = new Set(locationProfessionalIds);
       professionalsData = professionalsData.filter((professional: any) =>
         allowedProfessionalIds.has(professional.id),
+      );
+    }
+    const allEligibleLocationProfessionals = [...professionalsData];
+    const assignmentsByProfessional = new Map<string, Set<string>>();
+    for (const assignment of professionalServiceAssignmentsResult.data ?? []) {
+      const assigned = assignmentsByProfessional.get(assignment.professional_id) ?? new Set<string>();
+      assigned.add(assignment.service_id);
+      assignmentsByProfessional.set(assignment.professional_id, assigned);
+    }
+    if (serviceId && servicesData.some((service: any) => service.id === serviceId)) {
+      professionalsData = professionalsData.filter((professional: any) => {
+        const assignedServices = assignmentsByProfessional.get(professional.id);
+        return !assignedServices || assignedServices.has(serviceId);
+      });
+    }
+    if (
+      requestedProfessionalId &&
+      allEligibleLocationProfessionals.some((professional: any) => professional.id === requestedProfessionalId) &&
+      !professionalsData.some((professional: any) => professional.id === requestedProfessionalId)
+    ) {
+      return NextResponse.json(
+        { error: 'Este barbeiro não executa o serviço selecionado. Escolhe outro profissional.' },
+        { status: 409 },
       );
     }
     const selectedProfessionalBuffer = requestedProfessionalId

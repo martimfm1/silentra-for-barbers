@@ -1622,3 +1622,16 @@ Required remediation:
 A implementação de localização evoluiu desde as observações iniciais deste documento. A migration `20261208240000_location_booking_availability.sql` e as rotas atuais já acrescentam `appointments.location_id`, catálogo e profissionais filtrados por localização e criação através de `create_booking_atomic_for_location`. A página pública também passa `locationId` no fluxo de reserva. As notas históricas das secções A–C acima devem ser lidas como diagnóstico anterior, não como estado atual.
 
 A nova auditoria está em `docs/architecture/enterprise-website-booking-integration-audit.md`. A decisão mantém-se: loader + iframe cross-origin, API pública de escrita adiada. A branch acrescenta o registo Enterprise `booking_integrations` e endpoints de gestão autenticados; não publica ainda loader, iframe runtime, CORS/Origin handshake ou CSP dinâmica. O snippet documentado não deve ser instalado até esses gates estarem concluídos.
+## Professional service capabilities
+
+The Advanced Team Scheduling implementation introduces an optional organization-level mapping between a professional and the active services they can perform.
+
+- `professional_service_assignments` uses tenant-scoped composite foreign keys to prevent cross-barbershop links.
+- An empty mapping preserves legacy behaviour: the professional can receive every active service.
+- Once one or more services are assigned, only those services are accepted for that professional.
+- A database trigger enforces the rule for inserts and changes to active appointments, including public booking, manual booking and rescheduling paths that write to `appointments`.
+- Assignment replacement and appointment validation share a per-professional transaction advisory lock, preventing a booking from racing a capability change.
+- The management API is owner/admin-only and writes through a service-role RPC. Direct client table access is revoked.
+- The existing location-level service and professional restrictions remain independent and continue to apply.
+
+The first delivery intentionally does not infer a barber's capabilities from historical appointments, and does not migrate or rewrite existing appointment records. Existing professionals remain unrestricted until an owner/admin explicitly configures their service set.
