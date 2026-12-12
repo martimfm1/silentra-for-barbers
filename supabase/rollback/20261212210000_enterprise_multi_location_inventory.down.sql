@@ -86,6 +86,7 @@ drop policy if exists inventory_movements_staff_read on public.inventory_movemen
 create policy inventory_movements_staff_read on public.inventory_movements for select to authenticated
 using (private.has_barbershop_permission(barbershop_id, array['inventory']::text[]));
 
+
 -- Restore original RPC bodies only when the guard above confirms no new data would be lost.
 create or replace function public.create_pos_transaction_atomic(
   p_barbershop_id uuid,
@@ -101,7 +102,7 @@ returns public.pos_transactions
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   v_transaction public.pos_transactions;
   v_item jsonb;
@@ -254,7 +255,7 @@ begin
 
   return v_transaction;
 end;
-$;
+$$;
 revoke all on function public.create_pos_transaction_atomic(uuid,uuid,uuid,uuid,text,numeric,uuid,jsonb) from public, anon, authenticated;
 grant execute on function public.create_pos_transaction_atomic(uuid,uuid,uuid,uuid,text,numeric,uuid,jsonb) to service_role;
 create or replace function public.transfer_inventory_stock_atomic(
@@ -272,7 +273,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   v_source_location public.locations;
   v_destination_location public.locations;
@@ -456,7 +457,7 @@ begin
     'idempotentReplay', false
   );
 end;
-$;
+$$;
 revoke all on function public.transfer_inventory_stock_atomic(uuid,uuid,uuid,uuid,uuid,uuid,numeric,uuid,text) from public, anon, authenticated;
 grant execute on function public.transfer_inventory_stock_atomic(uuid,uuid,uuid,uuid,uuid,uuid,numeric,uuid,text) to service_role;
 create or replace function public.create_marketplace_order_atomic(
@@ -475,7 +476,7 @@ create or replace function public.create_marketplace_order_atomic(
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   v_order public.marketplace_orders;
   v_item jsonb;
@@ -594,7 +595,7 @@ begin
 
   return v_order;
 end;
-$;
+$$;
 revoke all on function public.create_marketplace_order_atomic(uuid,text,text,text,text,jsonb,text,text,text,text,text) from public, anon, authenticated;
 grant execute on function public.create_marketplace_order_atomic(uuid,text,text,text,text,jsonb,text,text,text,text,text) to service_role;
 create or replace function public.cancel_marketplace_order_atomic(
@@ -604,7 +605,7 @@ create or replace function public.cancel_marketplace_order_atomic(
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   v_order public.marketplace_orders;
   v_item record;
@@ -645,7 +646,7 @@ begin
 
   return v_order;
 end;
-$;
+$$;
 revoke all on function public.cancel_marketplace_order_atomic(uuid,uuid) from public, anon, authenticated;
 grant execute on function public.cancel_marketplace_order_atomic(uuid,uuid) to service_role;
 create or replace function public.refund_pos_transaction_atomic(
@@ -658,7 +659,7 @@ returns public.pos_transactions
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   v_transaction public.pos_transactions;
   v_item record;
@@ -736,7 +737,7 @@ begin
 
   return v_transaction;
 end;
-$;
+$$;
 revoke all on function public.refund_pos_transaction_atomic(uuid,uuid,uuid,text) from public, anon, authenticated, service_role;
 create or replace function public.refund_pos_transaction_items_atomic(
   p_transaction_id uuid,
@@ -752,7 +753,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   v_transaction public.pos_transactions;
   v_session public.pos_cash_sessions;
@@ -825,8 +826,7 @@ begin
     ) then
       raise exception using errcode = '22023', message = 'Refund item contains unsupported fields';
     end if;
-    if coalesce(v_submission->>'transactionItemId', '') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
- then
+    if coalesce(v_submission->>'transactionItemId', '') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
       raise exception using errcode = '22023', message = 'Refund item identifier must be a UUID';
     end if;
     if (v_submission->>'quantity')::numeric <= 0
@@ -1216,7 +1216,7 @@ begin
     'payments', coalesce(v_canonical_payments, '[]'::jsonb)
   );
 end;
-$;
+$$;
 revoke all on function public.refund_pos_transaction_items_atomic(uuid,uuid,uuid,uuid,uuid,text,jsonb,jsonb) from public, anon, authenticated, service_role;
 grant execute on function public.refund_pos_transaction_items_atomic(uuid,uuid,uuid,uuid,uuid,text,jsonb,jsonb) to service_role;
 
