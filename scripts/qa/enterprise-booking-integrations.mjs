@@ -34,6 +34,7 @@ assert.match(bookingCreate, /integrationLocationIds/);
 assert.match(waitlist, /integrationLocationIds/);
 assert.match(waitlist, /integrationKey/);
 assert.ok(proxy.includes('/embed/booking/'));
+assert.ok(proxy.includes("frame-ancestors 'self'"));
 assert.ok(settingsUi.includes('/api/enterprise/booking-integrations'));
 assert.match(settingsUi, /data-integration/);
 assert.ok(settingsPage.includes('/dashboard/settings/booking-integrations'));
