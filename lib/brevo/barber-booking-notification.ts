@@ -1,11 +1,16 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendBrevoEmail } from '@/lib/email/brevo';
 import { sendWebPushToUsers } from '@/lib/notifications/providers/push';
+import { recordAppointmentNotificationDelivery } from '@/lib/appointments/activity';
 
 type BookingNotification = {
   appointmentId: string;
   barbershopId: string;
   professionalId: string | null;
+  locationId?: string | null;
+  locationName?: string | null;
+  locationAddress?: string | null;
+  timeZone?: string;
   customerName: string;
   customerPhone: string;
   customerEmail: string;
@@ -33,10 +38,10 @@ function escapeHtml(value: string): string {
   );
 }
 
-function formatBookingDate(value: string, language: 'pt' | 'en'): string {
+function formatBookingDate(value: string, language: 'pt' | 'en', timeZone = 'Europe/Lisbon'): string {
   return new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'pt-PT', {
     dateStyle: 'long',
-    timeZone: 'Europe/Lisbon',
+    timeZone,
   }).format(new Date(`${value}T12:00:00`));
 }
 
@@ -134,18 +139,36 @@ export async function notifyBarbersOfNewBooking(
     }));
   }
 
-  const uniqueRecipients = [
+  let uniqueRecipients = [
     ...new Map(
       recipients.map((recipient) => [recipient.userId, recipient]),
     ).values(),
   ];
+  if (input.locationId) {
+    const { data: locationMembers, error: locationMembersError } = await admin
+      .from('location_members')
+      .select('user_id')
+      .eq('barbershop_id', input.barbershopId)
+      .eq('location_id', input.locationId)
+      .eq('active', true);
+    if (locationMembersError) {
+      console.error('[BARBER_BOOKING_NOTIFICATION_LOCATION_SCOPE_FAILED]', locationMembersError.code ?? 'UNKNOWN');
+      uniqueRecipients = [];
+    } else {
+      const localMemberIds = new Set((locationMembers ?? []).map((member) => member.user_id));
+      uniqueRecipients = uniqueRecipients.filter((recipient) =>
+        localMemberIds.has(recipient.userId) || recipient.userId === recipients[0]?.userId,
+      );
+    }
+  }
   if (!uniqueRecipients.length) {
     console.warn('[BARBER_BOOKING_NOTIFICATION_NO_RECIPIENT]');
     return;
   }
 
   const isEnglish = language === 'en';
-  const date = formatBookingDate(input.date, language);
+  const timeZone = input.timeZone || 'Europe/Lisbon';
+  const date = formatBookingDate(input.date, language, timeZone);
   const statusLabel = input.prepaymentReview
     ? isEnglish
       ? 'MB WAY payment awaiting review'
@@ -169,6 +192,12 @@ export async function notifyBarbersOfNewBooking(
     [isEnglish ? 'Phone' : 'Telefone', input.customerPhone],
     [isEnglish ? 'Email' : 'Email', input.customerEmail],
     [isEnglish ? 'Service' : 'Serviço', input.serviceName],
+    ...(input.locationName
+      ? [[isEnglish ? 'Location' : 'Localização', input.locationName] as [string, string]]
+      : []),
+    ...(input.locationAddress
+      ? [[isEnglish ? 'Address' : 'Morada', input.locationAddress] as [string, string]]
+      : []),
     [isEnglish ? 'Date' : 'Data', date],
     [isEnglish ? 'Time' : 'Hora', input.time],
     [isEnglish ? 'Duration' : 'Duração', `${input.durationMinutes} min`],
@@ -184,7 +213,7 @@ export async function notifyBarbersOfNewBooking(
             isEnglish ? 'Review before' : 'Validar até',
             new Date(input.prepaymentReview.expiresAt).toLocaleTimeString(
               isEnglish ? 'en-GB' : 'pt-PT',
-              { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit' },
+              { timeZone, hour: '2-digit', minute: '2-digit' },
             ),
           ] as [string, string],
         ]
@@ -219,16 +248,28 @@ export async function notifyBarbersOfNewBooking(
         return result.success;
       }),
     );
-    if (results.some((success) => !success)) {
-      console.error('[BARBER_BOOKING_NOTIFICATION_PARTIAL_FAILURE]', {
-        attempted: results.length,
-        failed: results.filter((success) => !success).length,
-      });
-    }
+    const emailSent = results.filter(Boolean).length;
+    await recordAppointmentNotificationDelivery(admin, {
+      barbershopId: input.barbershopId,
+      appointmentId: input.appointmentId,
+      channel: 'email',
+      type: input.status === 'confirmed' ? 'booking_confirmation' : 'booking_request',
+      provider: 'brevo',
+      status: emailRecipients.length === 0
+        ? 'no_recipient'
+        : emailSent === emailRecipients.length
+          ? 'accepted'
+          : emailSent > 0
+            ? 'partial'
+            : 'failed',
+      attemptedCount: emailRecipients.length,
+      sentCount: emailSent,
+      failedCount: emailRecipients.length - emailSent,
+    });
   }
 
   try {
-    await sendWebPushToUsers(
+    const pushResult = await sendWebPushToUsers(
       uniqueRecipients.map((recipient) => recipient.userId),
       {
         title: input.prepaymentReview
@@ -238,14 +279,48 @@ export async function notifyBarbersOfNewBooking(
           : isEnglish
             ? 'New booking'
             : 'Nova marcação',
-        body: [input.serviceName, `${date} · ${input.time}`]
-          .filter(Boolean)
-          .join(' · '),
+        body: [
+          input.serviceName,
+          input.locationName,
+          input.locationAddress,
+          `${date} · ${input.time}`,
+        ].filter(Boolean).join(' · '),
         url: '/dashboard/agenda',
         tag: `booking-${input.appointmentId}`,
       },
     );
+    const pushAttempted = pushResult.sent + pushResult.failed;
+    await recordAppointmentNotificationDelivery(admin, {
+      barbershopId: input.barbershopId,
+      appointmentId: input.appointmentId,
+      channel: 'push',
+      type: input.status === 'confirmed' ? 'booking_confirmation' : 'booking_request',
+      provider: 'web_push',
+      status: pushAttempted === 0
+        ? 'no_subscriptions'
+        : pushResult.failed === 0
+          ? 'accepted'
+          : pushResult.sent > 0
+            ? 'partial'
+            : 'failed',
+      attemptedCount: pushAttempted,
+      sentCount: pushResult.sent,
+      failedCount: pushResult.failed,
+      subscriptionCount: pushAttempted,
+    });
   } catch (pushError) {
+    await recordAppointmentNotificationDelivery(admin, {
+      barbershopId: input.barbershopId,
+      appointmentId: input.appointmentId,
+      channel: 'push',
+      type: input.status === 'confirmed' ? 'booking_confirmation' : 'booking_request',
+      provider: 'web_push',
+      status: 'failed',
+      attemptedCount: uniqueRecipients.length,
+      sentCount: 0,
+      failedCount: uniqueRecipients.length,
+      errorCode: 'PUSH_DELIVERY_FAILED',
+    });
     console.error(
       '[BARBER_BOOKING_PUSH_NOTIFICATION_ERROR]',
       pushError instanceof Error ? pushError.name : 'UNKNOWN',
