@@ -712,9 +712,11 @@ const manualBookingAvailability = readFileSync(
   'utf8',
 );
 assert.ok(
-  manualBookingAvailability.includes(".gte('date_hour', getLisbonDayRange(fromDate).start)") &&
-    manualBookingAvailability.includes(".lt('date_hour', getLisbonDayRange(lastDate).end)"),
-  'Manual availability must query appointment timestamps using Lisbon day boundaries, including DST.',
+  manualBookingAvailability.includes('getZonedDayRange(fromDate, timeZone)') &&
+    manualBookingAvailability.includes('getZonedDayRange(lastDate, timeZone)') &&
+    manualBookingAvailability.includes(".gte('date_hour', appointmentQueryStart)") &&
+    manualBookingAvailability.includes(".lt('date_hour', lastRange.end)"),
+  'Manual availability must query appointment timestamps using the selected location IANA day boundaries, including DST.',
 );
 const completedAppointmentApi = readFileSync('app/api/appointments/register-completed/route.ts', 'utf8');
 const customerBookingData = readFileSync('app/api/shops/[id]/booking-data/route.ts', 'utf8');
