@@ -126,6 +126,7 @@ async function GET__unobserved(request: Request) {
     )
     .eq('active', true)
     .eq('marketplace_visible', true)
+    .is('location_id', null)
     // Keep tenant visibility restrictions inside the database query, before
     // service-role results are materialized in the application.
     .eq('barbershops.is_public_in_directory', true)
@@ -164,6 +165,7 @@ async function GET__unobserved(request: Request) {
             )
             .eq('active', true)
             .eq('marketplace_visible', true)
+            .is('location_id', null)
             .eq('marketplace_featured', true)
             .gt('marketplace_featured_until', new Date().toISOString())
             .gt('stock_quantity', 0)
