@@ -23,7 +23,7 @@ begin
     for share;
     if not found then raise exception using errcode = '22023', message = 'BOOKING_LOCATION_NOT_AVAILABLE'; end if;
   end if;
-  v_duration := greatest(1, least(coalesce(new.duration_minutes, 30), 1440));
+  v_duration := greatest(1, least(coalesce(new.duration_minutes, 30), 1440)) + greatest(0, coalesce(new.buffer_minutes, 0));
   v_end := v_start + pg_catalog.make_interval(mins => v_duration);
   v_local_start := (v_start at time zone v_timezone)::date;
   v_local_end := (v_end at time zone v_timezone)::date;
@@ -52,7 +52,7 @@ $function$;
 
 drop trigger if exists b_enforce_appointment_schedule_block_capacity on public.appointments;
 create trigger b_enforce_appointment_schedule_block_capacity
-before insert or update of barbershop_id, location_id, professional_id, date_hour, duration_minutes, status
+before insert or update of barbershop_id, location_id, professional_id, service_id, date_hour, duration_minutes, buffer_minutes, status
 on public.appointments for each row execute function public.enforce_appointment_schedule_block_capacity();
 
 create or replace function public.enforce_schedule_block_no_appointment_overlap()
@@ -71,6 +71,15 @@ begin
     where location.id = new.location_id and location.parent_barbershop_id = new.barbershop_id and location.active = true
     for share;
     if not found then raise exception using errcode = '22023', message = 'SCHEDULE_BLOCK_LOCATION_NOT_AVAILABLE'; end if;
+    if new.professional_id is not null and not exists (
+      select 1 from public.professional_locations as assignment
+      where assignment.barbershop_id = new.barbershop_id
+        and assignment.location_id = new.location_id
+        and assignment.professional_id = new.professional_id
+        and assignment.active = true
+    ) then
+      raise exception using errcode = '22023', message = 'SCHEDULE_BLOCK_PROFESSIONAL_NOT_ASSIGNED';
+    end if;
   end if;
   if new.start_time is null or new.end_time is null then
     v_block_start := (new.date::timestamp at time zone v_timezone);
@@ -89,7 +98,9 @@ begin
       and (new.location_id is null or appointment.location_id = new.location_id)
       and (new.professional_id is null or appointment.professional_id is null or appointment.professional_id = new.professional_id)
       and appointment.date_hour < v_block_end
-      and appointment.date_hour + pg_catalog.make_interval(mins => greatest(1, least(coalesce(appointment.duration_minutes, 30), 1440))) > v_block_start
+      and appointment.date_hour + pg_catalog.make_interval(
+        mins => greatest(1, least(coalesce(appointment.duration_minutes, 30), 1440)) + greatest(0, coalesce(appointment.buffer_minutes, 0))
+      ) > v_block_start
   ) then
     raise exception using errcode = '23P01', message = 'SCHEDULE_BLOCK_OVERLAPS_APPOINTMENT';
   end if;
@@ -118,6 +129,8 @@ declare
   v_location_name text;
   v_service_name text;
   v_professional_name text;
+  v_previous_timezone text := 'Europe/Lisbon';
+  v_target_timezone text := 'Europe/Lisbon';
 begin
   if p_appointment_id is null or p_barbershop_id is null or p_expected_date_hour is null
     or p_date_hour is null or p_service_id is null
@@ -149,7 +162,8 @@ begin
   ) then raise exception using errcode = '22023', message = 'BOOKING_PROFESSIONAL_NOT_AVAILABLE'; end if;
 
   if p_location_id is not null then
-    select location.name into v_location_name
+    select location.name, location.timezone
+      into v_location_name, v_target_timezone
     from public.locations as location
     where location.id = p_location_id and location.parent_barbershop_id = p_barbershop_id
       and location.active = true and coalesce(location.booking_enabled, true) = true
@@ -168,7 +182,8 @@ begin
   end if;
 
   if v_current.location_id is not null then
-    select location.name into v_previous_location_name
+    select location.name, location.timezone
+      into v_previous_location_name, v_previous_timezone
     from public.locations as location
     where location.id = v_current.location_id and location.parent_barbershop_id = p_barbershop_id;
   end if;
@@ -195,6 +210,7 @@ begin
       'from', v_current.date_hour, 'to', p_date_hour,
       'previousLocationId', v_current.location_id, 'locationId', p_location_id,
       'previousLocationName', v_previous_location_name, 'locationName', v_location_name,
+      'previousTimeZone', v_previous_timezone, 'timeZone', v_target_timezone,
       'previousServiceId', v_current.service_id, 'serviceId', p_service_id,
       'serviceName', v_service_name, 'previousProfessionalId', v_current.professional_id,
       'professionalId', p_professional_id, 'professionalName', v_professional_name,
