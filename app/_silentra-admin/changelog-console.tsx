@@ -136,7 +136,7 @@ export default function ChangelogConsole() {
           <div className="grid size-10 shrink-0 place-items-center rounded-xl border border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-300"><Sparkles className="size-5" /></div>
           <div className="min-w-0 flex-1">
             <h2 className="text-lg font-semibold text-white">Silentra Updates</h2>
-            <p className="mt-1 max-w-3xl text-xs leading-5 text-zinc-400">Importa commits da main e prepara rascunhos bilingues com IA quando configurada. Revê sempre o impacto para os barbeiros antes de publicar.</p>
+            <p className="mt-1 max-w-3xl text-xs leading-5 text-zinc-400">Importa commits da main e cria rascunhos para revisão editorial. Completa sempre o impacto para os barbeiros antes de publicar.</p>
           </div>
           <button type="button" onClick={() => void importGithub()} disabled={importing} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-xs font-semibold text-zinc-200 hover:bg-white/[0.09] disabled:opacity-50"><GitBranch className="size-4" />{importing ? 'A importar…' : 'Importar do GitHub'}</button>
         </div>
