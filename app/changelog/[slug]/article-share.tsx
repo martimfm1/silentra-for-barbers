@@ -12,8 +12,12 @@ type Props = {
 
 async function copyToClipboard(value: string) {
   if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(value);
-    return;
+    try {
+      await navigator.clipboard.writeText(value);
+      return;
+    } catch {
+      // Continue with the selection-based fallback when clipboard permission is unavailable.
+    }
   }
 
   const field = document.createElement('textarea');
