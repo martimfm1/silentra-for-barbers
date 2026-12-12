@@ -187,8 +187,12 @@ assert.doesNotMatch(sidebar, /const toolsItems: SidebarItem\[\]|Ferramentas e cr
 assert.match(sidebar, /const secondaryItems: SidebarItem\[\]/);
 assert.match(
   sidebar,
-  /fixed left-1\/2 bottom-\[calc\(0\.75rem\+env\(safe-area-inset-bottom\)\)\]/,
+  /fixed bottom-\[calc\(0\.75rem\+env\(safe-area-inset-bottom\)\)\]/,
 );
+assert.match(sidebar, /left-3 right-3 w-auto translate-x-0/);
+assert.match(sidebar, /left-1\/2 w-\[min\(28rem,calc\(100vw-1\.5rem\)\)\] -translate-x-1\/2/);
+assert.match(sidebar, /AnimatePresence mode="sync"/);
+assert.doesNotMatch(sidebar, /animate=\{\{\s*width:/);
 assert.match(sidebar, /w-\[min\(28rem,calc\(100vw-1\.5rem\)\)\]/);
 assert.match(sidebar, /rounded-\[1\.35rem\] border border-white\/10/);
 assert.match(sidebar, /active:scale-\[0\.96\]/);
