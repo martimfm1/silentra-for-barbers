@@ -1,0 +1,101 @@
+import { createHmac } from 'node:crypto';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { getClientIp } from '@/lib/security/public-rate-limit';
+import { getPublicProfileById } from '@/lib/barbershops/public-profile';
+import { NextResponse } from 'next/server';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[character] ?? character);
+}
+
+export async function GET(
+  request: Request,
+  { params }: { params: Promise<{ publicKey: string }> },
+) {
+  const { publicKey } = await params;
+  if (!UUID_PATTERN.test(publicKey)) {
+    return new NextResponse('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  }
+
+  const admin = createAdminClient();
+  const { data: integration, error } = await admin
+    .from('booking_integrations')
+    .select('id,barbershop_id,shop_id,allowed_origins,active')
+    .eq('public_key', publicKey)
+    .maybeSingle();
+
+  if (error || !integration || !integration.active ||
+    !Array.isArray(integration.allowed_origins) ||
+    integration.allowed_origins.length === 0) {
+    return new NextResponse('Integration unavailable', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  }
+
+  const secret = process.env.RATE_LIMIT_SECRET;
+  if (!secret || secret.length < 32) {
+    return new NextResponse('Temporarily unavailable', { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  }
+  const rateKey = createHmac('sha256', secret)
+    .update(`booking-embed:${integration.id}:${getClientIp(request)}`)
+    .digest('hex');
+  const { data: allowed, error: rateError } = await admin.rpc('consume_public_rate_limit', {
+    p_key: rateKey,
+    p_limit: 60,
+    p_window_seconds: 600,
+  });
+  if (rateError || allowed !== true) {
+    return new NextResponse('Too many requests', {
+      status: rateError ? 503 : 429,
+      headers: { 'Cache-Control': 'no-store', 'Retry-After': '600' },
+    });
+  }
+
+  const profile = await getPublicProfileById(integration.barbershop_id);
+  if (!profile || profile.id !== integration.shop_id) {
+    return new NextResponse('Booking profile unavailable', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  }
+
+  const frameAncestors = integration.allowed_origins
+    .filter((origin: unknown) => typeof origin === 'string' && /^https:\/\//.test(origin))
+    .join(' ');
+  if (!frameAncestors) {
+    return new NextResponse('Integration unavailable', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  }
+
+  const bookingUrl = `/barbershops/${encodeURIComponent(profile.slug)}?booking=1&integration=${encodeURIComponent(publicKey)}`;
+  const html = `<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Marcação online — ${escapeHtml(profile.name)}</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:#09090b}
+iframe{display:block;width:100%;height:100vh;min-height:680px;border:0;background:#09090b}
+@media(max-width:600px){iframe{height:100dvh;min-height:620px}}
+</style>
+</head>
+<body>
+<iframe title="Marcação online — ${escapeHtml(profile.name)}" src="${bookingUrl}" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</body>
+</html>`;
+
+  return new NextResponse(html, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Content-Security-Policy': `default-src 'none'; frame-src 'self'; style-src 'unsafe-inline'; frame-ancestors ${frameAncestors}; base-uri 'none'; form-action 'none'; object-src 'none'`,
+      'Cache-Control': 'private, no-store, max-age=0',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'X-Robots-Tag': 'noindex, nofollow, noarchive, nosnippet',
+    },
+  });
+}
