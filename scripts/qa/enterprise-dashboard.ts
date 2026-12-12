@@ -36,8 +36,7 @@ const locationBreakdownsMigration = readFileSync(
   'supabase/migrations/20261212194003_enterprise_dashboard_location_breakdowns.sql',
   'utf8',
 );
-  'utf8',
-);
+
 const api = readFileSync('app/api/enterprise/dashboard/route.ts', 'utf8');
 const page = readFileSync('app/dashboard/enterprise/page.tsx', 'utf8');
 const sidebar = readFileSync('app/dashboard/_components/DashboardSidebar.tsx', 'utf8');
