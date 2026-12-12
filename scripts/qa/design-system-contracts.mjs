@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(path, 'utf8');
 const design = read('app/silentra-design-system.css');
+const globalCss = read('app/globals.css');
 const card = read('components/ui/card.tsx');
 const button = read('components/ui/button.tsx');
 const dialog = read('components/ui/dialog.tsx');
@@ -68,5 +69,13 @@ assert.ok(drawer.includes('100dvh'));
 // 10: multiply blending is only enabled inside an explicitly light surface.
 assert.ok(design.includes(':where(.silentra-light-surface, [data-silentra-surface=\'light\'])'));
 assert.ok(!/^\.silentra-blend-multiply,|^\[data-blend-mode='multiply'\]/m.test(design));
+
+// Explicit duration utilities must not be globally collapsed into the 100ms micro-motion token.
+assert.ok(globalCss.includes('--motion-duration-small: 100ms;'));
+assert.doesNotMatch(
+  globalCss,
+  /\[class~='duration-150'\],\s*\[class~='duration-200'\]\s*\{[^}]*transition-duration:\s*var\(--motion-duration-small\)/,
+  'Explicit 150ms and 200ms transitions must retain their declared timing.',
+);
 
 console.log('Silentra 10-point design-system contracts passed.');

@@ -160,12 +160,7 @@
   color: #f8fafc;
 }
 
-/* Tailwind duration utilities should not bypass the global micro-motion scale. */
-[class~='duration-150'],
-[class~='duration-200'] {
-  transition-duration: var(--motion-duration-small) !important;
-  transition-timing-function: var(--motion-ease-out) !important;
-}
+/* Explicit Tailwind duration utilities remain authoritative; shared defaults use the motion tokens below. */
 
 .silentra-motion-small {
   transition-duration: var(--motion-duration-small) !important;
