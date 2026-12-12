@@ -43,7 +43,7 @@ import { useAnimeEnter } from '@/hooks/use-anime-enter';
 import { AgendaCalendarSkeleton } from './agenda-view-skeletons';
 import { getDailySchedule, normalizeWeeklySchedule } from '@/lib/scheduling/weekly-schedule';
 import { useCalendarDetailMode } from '@/app/dashboard/settings/agenda-view-settings';
-import { formatLisbonAppointmentTime, getDayOccupancy, getLisbonDayKey } from '@/lib/agenda/occupancy';
+import { getDayOccupancy, getLisbonDayKey } from '@/lib/agenda/occupancy';
 import { formatAgendaMinute, getAgendaCapacityDiagnostics } from '@/lib/agenda/capacity-diagnostics';
 
 type ScheduleConfig = {
@@ -58,6 +58,7 @@ type ScheduleConfig = {
 type CalendarBlock = {
   id: string;
   professional_id?: string | null;
+  location_id?: string | null;
   date?: string | null;
   start_time?: string | null;
   end_time?: string | null;
@@ -138,6 +139,37 @@ const statusTone: Record<Appointment['status'], string> = {
 
 function dayKey(date: Date) {
   return format(date, 'yyyy-MM-dd');
+}
+
+function appointmentDayKey(appointment: Appointment, fallbackTimeZone: string) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: appointment.locations?.timezone || fallbackTimeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date(appointment.date_hour));
+    const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    return `${values.year}-${values.month}-${values.day}`;
+  } catch {
+    return getLisbonDayKey(appointment.date_hour);
+  }
+}
+
+function formatAppointmentTime(appointment: Appointment, locale: string, fallbackTimeZone: string) {
+  try {
+    return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pt-PT', {
+      timeZone: appointment.locations?.timezone || fallbackTimeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(appointment.date_hour));
+  } catch {
+    return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pt-PT', {
+      timeZone: 'Europe/Lisbon',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(appointment.date_hour));
+  }
 }
 
 function getLisbonCalendarDate() {
@@ -239,11 +271,15 @@ export function AgendaCalendarView({
   onAppointmentClick,
   onDeleteBlock,
   calendarSyncSlot,
+  locationFilterId = 'all',
+  locationTimeZone = 'Europe/Lisbon',
 }: {
   appointments: Appointment[];
   appointmentsLoading: boolean;
   blocksRefreshKey: number;
   professionals: Professional[];
+  locationFilterId?: string;
+  locationTimeZone?: string;
   onAppointmentClick?: (appointment: Appointment) => void;
   onDeleteBlock?: (blockId: string) => Promise<boolean>;
   calendarSyncSlot?: ReactNode;
@@ -369,7 +405,7 @@ export function AgendaCalendarView({
   const appointmentsByDay = useMemo(() => {
     const map = new Map<string, Appointment[]>();
     for (const appointment of appointments) {
-      const key = getLisbonDayKey(appointment.date_hour);
+      const key = appointmentDayKey(appointment, locationTimeZone);
       if (!key) continue;
       const current = map.get(key) ?? [];
       current.push(appointment);
@@ -380,18 +416,27 @@ export function AgendaCalendarView({
       map.set(key, current);
     }
     return map;
-  }, [appointments]);
+  }, [appointments, locationTimeZone]);
+
+  const scopedBlocks = useMemo(
+    () => blocks.filter((block) =>
+      locationFilterId === 'all' ||
+      !block.location_id ||
+      block.location_id === locationFilterId
+    ),
+    [blocks, locationFilterId],
+  );
 
   const blocksByDay = useMemo(() => {
     const map = new Map<string, CalendarBlock[]>();
-    for (const block of blocks) {
+    for (const block of scopedBlocks) {
       if (!block.date) continue;
       const current = map.get(block.date) ?? [];
       current.push(block);
       map.set(block.date, current);
     }
     return map;
-  }, [blocks]);
+  }, [scopedBlocks]);
 
   const shopSchedule = useMemo(
     () => normalizeWeeklySchedule(config.weekly_schedule, config),
@@ -420,9 +465,9 @@ export function AgendaCalendarView({
   const occupancyByDay = useMemo(
     () => new Map(calendarDays.map((date) => {
       const key = dayKey(date);
-      return [key, getDayOccupancy({ date: key, appointments, professionals, shopSchedule, blocks })] as const;
+      return [key, getDayOccupancy({ date: key, appointments, professionals, shopSchedule, blocks: scopedBlocks })] as const;
     })),
-    [appointments, blocks, calendarDays, professionals, shopSchedule],
+    [appointments, scopedBlocks, calendarDays, professionals, shopSchedule],
   );
   const selectedShopDay = getDailySchedule(shopSchedule, selectedDate.getDay());
   const selectedProfessional = professionals.find((item) => item.id === selectedProfessionalId) ?? null;
@@ -431,10 +476,10 @@ export function AgendaCalendarView({
     ? appointments.filter((appointment) => appointment.professional_id === selectedProfessional.id || appointment.professional_id == null)
     : appointments;
   const selectedScopeBlocks = selectedProfessional
-    ? blocks.filter((block) => block.professional_id === selectedProfessional.id || block.professional_id == null)
-    : blocks;
+    ? scopedBlocks.filter((block) => block.professional_id === selectedProfessional.id || block.professional_id == null)
+    : scopedBlocks;
   const selectedAppointments = (
-    selectedScopeAppointments.filter((appointment) => getLisbonDayKey(appointment.date_hour) === dayKey(selectedDate))
+    selectedScopeAppointments.filter((appointment) => appointmentDayKey(appointment, locationTimeZone) === dayKey(selectedDate))
   ).filter((appointment) => calendarFilters[appointment.status]);
   const selectedUpcomingAppointments = selectedAppointments.filter(
     (appointment) =>
@@ -827,7 +872,7 @@ export function AgendaCalendarView({
                         }}
                         aria-label={t('agendaCalendar.appointmentAriaLabel', {
                           client: appointmentName(appointment, t),
-                          time: formatLisbonAppointmentTime(appointment.date_hour),
+                          time: formatAppointmentTime(appointment, locale, locationTimeZone),
                           status: appointment.status === 'cancelled' ? t('agendaCalendar.cancelledStatus') : '',
                         })}
                         className={cn(
