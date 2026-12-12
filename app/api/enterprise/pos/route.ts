@@ -75,7 +75,7 @@ async function GET__unobserved(request: Request) {
 
     let transactionsQuery = admin
       .from('pos_transactions')
-      .select('*,pos_transaction_items(*),pos_transaction_payments(*),pos_transaction_refunds(id,refund_total,reason,created_at,pos_transaction_refund_items(transaction_item_id,quantity,amount),pos_transaction_refund_payments(payment_method,amount))')
+      .select('*,appointments(professional_id,professionals(name)),pos_transaction_items(*),pos_transaction_payments(*),pos_transaction_refunds(id,refund_total,reason,created_at,pos_transaction_refund_items(transaction_item_id,quantity,amount),pos_transaction_refund_payments(payment_method,amount))')
       .eq('barbershop_id', barbershopId);
 
     if (requestedLocationId !== null) {
@@ -260,6 +260,12 @@ async function POST__unobserved(request: Request) {
       });
     }
 
+    if (locationScope.hasLocations && locationId === null) {
+      return NextResponse.json(
+        { error: 'A location is required for a sale in this organization' },
+        { status: 400 },
+      );
+    }
     if (!canAccessLocation(locationScope, locationId)) {
       return NextResponse.json(
         { error: 'You do not have access to this location' },

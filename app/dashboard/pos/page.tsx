@@ -237,6 +237,10 @@ export default function POSPage() {
   const [cashHistoryLoadingMore, setCashHistoryLoadingMore] = useState(false);
   const [cashSessionLoading, setCashSessionLoading] = useState(false);
   const locationIdRef = useRef(locationId);
+  const cashSessionRequestRef = useRef(0);
+  const catalogRequestRef = useRef(0);
+  const transactionRequestRef = useRef(0);
+  const transactionsLocationRef = useRef<string | null>(null);
   const [cashActionLoading, setCashActionLoading] = useState(false);
   const [openingFloat, setOpeningFloat] = useState('0');
   const [countedCash, setCountedCash] = useState('');
@@ -276,10 +280,51 @@ export default function POSPage() {
   ]);
   const [discount, setDiscount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [historyLoading, setHistoryLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [reversing, setReversing] = useState<string | null>(null);
 
+  async function changeLocation(nextLocationId: string) {
+    if (nextLocationId === locationId) return;
+    if (loading || cashActionLoading || cashHistoryLoadingMore || submitting) return;
+
+    if (cart.length > 0) {
+      const confirmed = await confirm({
+        title: locale === 'pt' ? 'Mudar de localização?' : 'Change location?',
+        description:
+          locale === 'pt'
+            ? 'A venda em curso será limpa para evitar registar artigos na localização errada.'
+            : 'The current sale will be cleared to prevent items being recorded at the wrong location.',
+        confirmLabel: locale === 'pt' ? 'Mudar localização' : 'Switch location',
+        destructive: true,
+      });
+      if (!confirmed) return;
+    }
+
+    checkoutIdempotencyRef.current = null;
+    cashSessionAuditRequestRef.current = null;
+    cashSessionRequestRef.current += 1;
+    catalogRequestRef.current += 1;
+    transactionRequestRef.current += 1;
+    transactionsLocationRef.current = null;
+    setTransactions([]);
+    setHistoryLoading(true);
+    setCart([]);
+    setDiscount(0);
+    setClientId('');
+    setClientSearch('');
+    setExpandedCashSessionId(null);
+    setCashSessionAudit(null);
+    setCashSessionAuditLoadingId(null);
+    setCashSession(null);
+    setCashMovements([]);
+    setCashSessionHistory([]);
+    setCashHistoryHasMore(false);
+    setLocationId(nextLocationId);
+  }
+
   async function loadData() {
+    transactionRequestRef.current += 1;
     setLoading(true);
     try {
       const headers = await authHeaders(t);
@@ -316,7 +361,10 @@ export default function POSPage() {
       setLocations(availableLocations);
       setLocationId(resolvedLocationId);
       setCatalogReady(true);
+      transactionRequestRef.current += 1;
+      transactionsLocationRef.current = resolvedLocationId;
       setTransactions(json.transactions ?? []);
+      setHistoryLoading(false);
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : t('posPage.posGenericError'),
@@ -326,11 +374,41 @@ export default function POSPage() {
     }
   }
 
-  async function loadCatalogForLocation() {
+  async function loadTransactionsForLocation(requestedLocationId: string) {
+    const requestId = ++transactionRequestRef.current;
+    setHistoryLoading(true);
     try {
       const headers = await authHeaders(t);
-      const query = locationId
-        ? `?locationId=${encodeURIComponent(locationId)}`
+      const response = await fetch(
+        `/api/enterprise/pos?locationId=${encodeURIComponent(requestedLocationId)}`,
+        { headers, cache: 'no-store' },
+      );
+      const json = await response.json();
+      if (!response.ok || !Array.isArray(json.transactions)) {
+        throw new Error(json.error ?? t('posPage.loadHistoryError'));
+      }
+      if (transactionRequestRef.current !== requestId) return;
+      transactionsLocationRef.current = requestedLocationId;
+      setTransactions(json.transactions);
+    } catch (error) {
+      if (transactionRequestRef.current !== requestId) return;
+      transactionsLocationRef.current = null;
+      setTransactions([]);
+      toast.error(
+        error instanceof Error ? error.message : t('posPage.loadHistoryError'),
+      );
+    } finally {
+      if (transactionRequestRef.current === requestId) setHistoryLoading(false);
+    }
+  }
+
+  async function loadCatalogForLocation() {
+    const requestId = ++catalogRequestRef.current;
+    const requestedLocationId = locationId;
+    try {
+      const headers = await authHeaders(t);
+      const query = requestedLocationId
+        ? `?locationId=${encodeURIComponent(requestedLocationId)}`
         : '';
       const response = await fetch(
         `/api/enterprise/pos/catalog${query}`,
@@ -339,10 +417,12 @@ export default function POSPage() {
       const json = await response.json();
       if (!response.ok)
         throw new Error(json.error ?? t('posPage.loadCatalogError'));
+      if (catalogRequestRef.current !== requestId) return;
       setProducts(json.products ?? []);
       setServices(json.services ?? []);
       setClients(json.clients ?? []);
     } catch (error) {
+      if (catalogRequestRef.current !== requestId) return;
       toast.error(
         error instanceof Error ? error.message : t('posPage.loadCatalogError'),
       );
@@ -350,11 +430,13 @@ export default function POSPage() {
   }
 
   async function loadCashSession() {
+    const requestId = ++cashSessionRequestRef.current;
+    const requestedLocationId = locationId;
     setCashSessionLoading(true);
     try {
       const headers = await authHeaders(t);
-      const query = locationId
-        ? `?locationId=${encodeURIComponent(locationId)}`
+      const query = requestedLocationId
+        ? `?locationId=${encodeURIComponent(requestedLocationId)}`
         : '';
       const response = await fetch(
         `/api/enterprise/pos/cash-sessions${query}`,
@@ -363,16 +445,20 @@ export default function POSPage() {
       const json = await response.json();
       if (!response.ok)
         throw new Error(json.error ?? 'Não foi possível carregar o caixa.');
+      if (cashSessionRequestRef.current !== requestId) return;
       setCashSession(json.session ?? null);
       setCashMovements(json.movements ?? []);
       setCashSessionHistory(json.history ?? []);
       setCashHistoryHasMore(Boolean(json.historyHasMore));
     } catch (error) {
+      if (cashSessionRequestRef.current !== requestId) return;
       toast.error(
         error instanceof Error ? error.message : 'Erro ao carregar o caixa.',
       );
     } finally {
-      setCashSessionLoading(false);
+      if (cashSessionRequestRef.current === requestId) {
+        setCashSessionLoading(false);
+      }
     }
   }
 
@@ -649,6 +735,18 @@ export default function POSPage() {
   useEffect(() => {
     if (!billingLoading && allowed && catalogReady) {
       void loadCatalogForLocation();
+    }
+  }, [billingLoading, allowed, catalogReady, locationId]);
+
+  useEffect(() => {
+    if (
+      !billingLoading &&
+      allowed &&
+      catalogReady &&
+      locationId &&
+      transactionsLocationRef.current !== locationId
+    ) {
+      void loadTransactionsForLocation(locationId);
     }
   }, [billingLoading, allowed, catalogReady, locationId]);
 
@@ -1978,7 +2076,30 @@ export default function POSPage() {
               {t('posPage.subtitle')}
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-end gap-2">
+            {locations.length > 0 ? (
+              <div className="min-w-[220px]">
+                <label
+                  htmlFor="pos-active-location"
+                  className="mb-1 block text-xs text-muted-foreground"
+                >
+                  {locale === 'pt' ? 'Localização ativa' : 'Active location'}
+                </label>
+                <select
+                  id="pos-active-location"
+                  className="h-10 w-full rounded-md border border-white/10 bg-background px-3 text-sm"
+                  value={locationId}
+                  onChange={(event) => void changeLocation(event.target.value)}
+                  disabled={loading || cashActionLoading || cashHistoryLoadingMore || submitting}
+                >
+                  {locations.map((location) => (
+                    <option key={location.id} value={location.id}>
+                      {location.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
             <Button
               variant="outline"
               onClick={() => void loadData()}
@@ -2077,39 +2198,6 @@ export default function POSPage() {
                   : 'Open a session before recording sales. Closing reconciles all drawer movements.'}
               </p>
             </div>
-            {locations.length > 0 ? (
-              <div className="w-full sm:max-w-xs">
-                <label
-                  htmlFor="pos-location"
-                  className="mb-1 block text-xs text-muted-foreground"
-                >
-                  {locale === 'pt' ? 'Localização' : 'Location'}
-                </label>
-                <select
-                  id="pos-location"
-                  className="h-10 w-full rounded-md border border-white/10 bg-background px-3 text-sm"
-                  value={locationId}
-                  onChange={(event) => {
-                    cashSessionAuditRequestRef.current = null;
-                    setExpandedCashSessionId(null);
-                    setCashSessionAudit(null);
-                    setCashSessionAuditLoadingId(null);
-                    setLocationId(event.target.value);
-                    setCashSession(null);
-                    setCashMovements([]);
-                    setCashSessionHistory([]);
-                    setCashHistoryHasMore(false);
-                  }}
-                  disabled={cashActionLoading || cashHistoryLoadingMore || submitting}
-                >
-                  {locations.map((location) => (
-                    <option key={location.id} value={location.id}>
-                      {location.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ) : null}
           </CardHeader>
           <CardContent>
             {cashSessionLoading ? (
@@ -3040,7 +3128,11 @@ export default function POSPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {visibleTransactions.length === 0 ? (
+            {historyLoading ? (
+              <p className="py-10 text-center text-muted-foreground" role="status" aria-live="polite">
+                {locale === 'pt' ? 'A carregar histórico…' : 'Loading transaction history…'}
+              </p>
+            ) : visibleTransactions.length === 0 ? (
               <p className="py-10 text-center text-muted-foreground">
                 {t('posPage.noTransactions')}
               </p>

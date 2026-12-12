@@ -244,6 +244,9 @@ async function POST__unobserved(request: Request) {
         return json({ error: 'Invalid cash session opening details' }, 400);
       }
 
+      if (scope.hasLocations && locationId === null) {
+        return json({ error: 'A location is required to open a cash session' }, 400);
+      }
       if (!canAccessLocation(scope, locationId)) {
         return json({ error: 'You do not have access to this location' }, 403);
       }

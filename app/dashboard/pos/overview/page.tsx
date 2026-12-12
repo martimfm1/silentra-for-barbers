@@ -2,7 +2,7 @@
 
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -24,20 +24,46 @@ import { useLanguage } from '@/context/LanguageContext';
 
 type TransactionItem = {
   id: string;
+  product_id?: string | null;
+  service_id?: string | null;
   description: string;
   quantity: number;
   total: number;
 };
 
+type TransactionPayment = {
+  payment_method: string;
+  amount: number;
+};
+
+type TransactionRefund = {
+  refund_total: number;
+  pos_transaction_refund_payments?: TransactionPayment[];
+  pos_transaction_refund_items?: {
+    transaction_item_id: string;
+    quantity: number;
+    amount: number;
+  }[];
+};
+
 type Transaction = {
   id: string;
+  location_id: string | null;
   status: string;
   payment_method: string;
   total: number;
   discount: number;
   created_at: string;
+  appointments?: {
+    professional_id: string | null;
+    professionals?: { name: string | null } | null;
+  } | null;
   pos_transaction_items?: TransactionItem[];
+  pos_transaction_payments?: TransactionPayment[];
+  pos_transaction_refunds?: TransactionRefund[];
 };
+
+type Location = { id: string; name: string; slug: string };
 
 const money = (value: number, locale: 'pt' | 'en') =>
   new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', {
@@ -46,11 +72,74 @@ const money = (value: number, locale: 'pt' | 'en') =>
     maximumFractionDigits: 2,
   }).format(Number(value) || 0);
 
+function transactionRefundTotal(transaction: Transaction) {
+  return (transaction.pos_transaction_refunds ?? []).reduce(
+    (sum, refund) => sum + Number(refund.refund_total || 0),
+    0,
+  );
+}
+
+function netTransactionTotal(transaction: Transaction) {
+  return Math.max(
+    Number(transaction.total || 0) - transactionRefundTotal(transaction),
+    0,
+  );
+}
+
+function aggregateItemSales(
+  transactions: Transaction[],
+  kind: 'product' | 'service',
+) {
+  const map = new Map<string, { name: string; quantity: number; revenue: number }>();
+  for (const transaction of transactions) {
+    const refundedByItem = new Map<string, { quantity: number; amount: number }>();
+    for (const refund of transaction.pos_transaction_refunds ?? []) {
+      for (const refundedItem of refund.pos_transaction_refund_items ?? []) {
+        const current = refundedByItem.get(refundedItem.transaction_item_id) ?? {
+          quantity: 0,
+          amount: 0,
+        };
+        refundedByItem.set(refundedItem.transaction_item_id, {
+          quantity: current.quantity + Number(refundedItem.quantity || 0),
+          amount: current.amount + Number(refundedItem.amount || 0),
+        });
+      }
+    }
+    for (const item of transaction.pos_transaction_items ?? []) {
+      const referenceId = kind === 'product' ? item.product_id : item.service_id;
+      if (!referenceId) continue;
+      const refunded = refundedByItem.get(item.id);
+      const netQuantity = Math.max(
+        Number(item.quantity || 0) - (refunded?.quantity ?? 0),
+        0,
+      );
+      const netAmount = Math.max(
+        Number(item.total || 0) - (refunded?.amount ?? 0),
+        0,
+      );
+      const current = map.get(referenceId) ?? {
+        name: item.description,
+        quantity: 0,
+        revenue: 0,
+      };
+      map.set(referenceId, {
+        ...current,
+        quantity: current.quantity + netQuantity,
+        revenue: current.revenue + netAmount,
+      });
+    }
+  }
+  return [...map.values()]
+    .sort((a, b) => b.revenue - a.revenue)
+    .slice(0, 8);
+}
+
 function paymentLabel(value: string, locale: 'pt' | 'en') {
   return (
     (
       {
         cash: locale === 'pt' ? 'Dinheiro' : 'Cash',
+        split: locale === 'pt' ? 'Pagamento dividido' : 'Split payment',
         card: locale === 'pt' ? 'Cartão' : 'Card',
         transfer: locale === 'pt' ? 'Transferência' : 'Bank transfer',
         other: locale === 'pt' ? 'Outro' : 'Other',
@@ -183,6 +272,9 @@ export default function SalesOverviewPage() {
   const { hasFeature, loading: accessLoading } = useFeatureAccess();
   const allowed = hasFeature('pos');
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [locations, setLocations] = useState<Location[]>([]);
+  const [locationId, setLocationId] = useState('');
+  const loadRequestRef = useRef(0);
   const [loading, setLoading] = useState(true);
   const [hasLoadedTransactions, setHasLoadedTransactions] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -190,46 +282,62 @@ export default function SalesOverviewPage() {
   const [period, setPeriod] = useState<'today' | '7d' | '30d'>('30d');
 
   async function load() {
+    const requestId = ++loadRequestRef.current;
     const isInitialLoad = !hasLoadedTransactions;
     if (isInitialLoad) setLoading(true);
     else setRefreshing(true);
     setLoadError(null);
 
     try {
-      const response = await fetch('/api/enterprise/pos', {
-        headers: await authHeaders(locale),
+      const headers = await authHeaders(locale);
+      const locationsResponse = await fetch(
+        '/api/enterprise/pos/catalog?locationsOnly=true',
+        { headers, cache: 'no-store' },
+      );
+      const locationsBody = await locationsResponse.json();
+      if (!locationsResponse.ok || !Array.isArray(locationsBody.locations)) {
+        throw new Error(locationsBody.error || t('posOverviewPage.loadError'));
+      }
+      if (loadRequestRef.current !== requestId) return;
+      setLocations(locationsBody.locations as Location[]);
+
+      const query = locationId
+        ? `?locationId=${encodeURIComponent(locationId)}`
+        : '';
+      const response = await fetch(`/api/enterprise/pos${query}`, {
+        headers,
         cache: 'no-store',
       });
       const body = await response.json();
       if (!response.ok || !Array.isArray(body.transactions)) {
         throw new Error(body.error || t('posOverviewPage.loadError'));
       }
+      if (loadRequestRef.current !== requestId) return;
       setTransactions(body.transactions as Transaction[]);
       setHasLoadedTransactions(true);
     } catch (error) {
+      if (loadRequestRef.current !== requestId) return;
       const message =
         error instanceof Error ? error.message : t('posOverviewPage.loadError');
       setLoadError(message);
     } finally {
-      if (isInitialLoad) setLoading(false);
-      else setRefreshing(false);
+      if (loadRequestRef.current === requestId) {
+        if (isInitialLoad) setLoading(false);
+        else setRefreshing(false);
+      }
     }
   }
 
   useEffect(() => {
     if (!accessLoading && allowed) void load();
-  }, [accessLoading, allowed]);
+  }, [accessLoading, allowed, locationId]);
 
   const filtered = useMemo(() => {
-    const now = Date.now();
-    const ms =
-      period === 'today'
-        ? 24 * 60 * 60 * 1000
-        : period === '7d'
-          ? 7 * 24 * 60 * 60 * 1000
-          : 30 * 24 * 60 * 60 * 1000;
+    const today = new Date();
+    const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    start.setDate(start.getDate() - (period === 'today' ? 0 : period === '7d' ? 6 : 29));
     return transactions.filter(
-      (item) => now - new Date(item.created_at).getTime() <= ms,
+      (item) => new Date(item.created_at).getTime() >= start.getTime(),
     );
   }, [transactions, period]);
 
@@ -240,58 +348,142 @@ export default function SalesOverviewPage() {
   const reversed = useMemo(
     () =>
       filtered.filter(
-        (item) => item.status === 'refunded' || item.status === 'void',
+        (item) =>
+          item.status === 'refunded' ||
+          item.status === 'void' ||
+          transactionRefundTotal(item) > 0,
       ),
     [filtered],
   );
   const revenue = useMemo(
-    () => completed.reduce((sum, item) => sum + Number(item.total || 0), 0),
+    () => completed.reduce((sum, item) => sum + netTransactionTotal(item), 0),
     [completed],
   );
   const reversedValue = useMemo(
-    () => reversed.reduce((sum, item) => sum + Number(item.total || 0), 0),
+    () =>
+      reversed.reduce(
+        (sum, item) =>
+          sum +
+          (item.status === 'refunded' || item.status === 'void'
+            ? Number(item.total || 0)
+            : transactionRefundTotal(item)),
+        0,
+      ),
     [reversed],
   );
   const average = completed.length ? revenue / completed.length : 0;
+  const locationBreakdown = useMemo(() => {
+    const names = new Map(locations.map((location) => [location.id, location.name]));
+    const values = new Map<string, { name: string; count: number; revenue: number; discounts: number }>();
+    for (const transaction of completed) {
+      const key = transaction.location_id || 'unassigned';
+      const name = transaction.location_id
+        ? names.get(transaction.location_id) || (locale === 'pt' ? 'Localização desconhecida' : 'Unknown location')
+        : (locale === 'pt' ? 'Sem localização' : 'Unassigned location');
+      const current = values.get(key) ?? { name, count: 0, revenue: 0, discounts: 0 };
+      values.set(key, {
+        ...current,
+        count: current.count + 1,
+        revenue: current.revenue + netTransactionTotal(transaction),
+        discounts: current.discounts + Number(transaction.discount || 0),
+      });
+    }
+    return [...values.entries()]
+      .sort((left, right) => right[1].revenue - left[1].revenue)
+      .map(([id, stats]) => ({ id, ...stats }));
+  }, [completed, locations, locale]);
   const discounts = useMemo(
     () => completed.reduce((sum, item) => sum + Number(item.discount || 0), 0),
     [completed],
   );
 
-  const topItems = useMemo(() => {
-    const map = new Map<string, { quantity: number; revenue: number }>();
-    for (const transaction of completed) {
-      for (const item of transaction.pos_transaction_items ?? []) {
-        const current = map.get(item.description) ?? {
-          quantity: 0,
-          revenue: 0,
-        };
-        map.set(item.description, {
-          quantity: current.quantity + Number(item.quantity || 0),
-          revenue: current.revenue + Number(item.total || 0),
-        });
-      }
-    }
-    return [...map.entries()]
-      .map(([name, stats]) => ({ name, ...stats }))
-      .sort((a, b) => b.revenue - a.revenue)
-      .slice(0, 8);
-  }, [completed]);
+  const topProducts = useMemo(
+    () => aggregateItemSales(completed, 'product'),
+    [completed],
+  );
+  const topServices = useMemo(
+    () => aggregateItemSales(completed, 'service'),
+    [completed],
+  );
 
   const paymentBreakdown = useMemo(() => {
     const map = new Map<string, { count: number; revenue: number }>();
     for (const transaction of completed) {
-      const current = map.get(transaction.payment_method) ?? {
-        count: 0,
-        revenue: 0,
-      };
-      map.set(transaction.payment_method, {
-        count: current.count + 1,
-        revenue: current.revenue + Number(transaction.total || 0),
-      });
+      const allocations = transaction.pos_transaction_payments?.length
+        ? transaction.pos_transaction_payments
+        : [{ payment_method: transaction.payment_method, amount: transaction.total }];
+      const netMethods = new Map<string, number>();
+      for (const allocation of allocations) {
+        netMethods.set(
+          allocation.payment_method,
+          (netMethods.get(allocation.payment_method) ?? 0) +
+            Number(allocation.amount || 0),
+        );
+      }
+      const refundedMethods = new Map<string, number>();
+      for (const refund of transaction.pos_transaction_refunds ?? []) {
+        for (const allocation of refund.pos_transaction_refund_payments ?? []) {
+          refundedMethods.set(
+            allocation.payment_method,
+            (refundedMethods.get(allocation.payment_method) ?? 0) +
+              Number(allocation.amount || 0),
+          );
+        }
+      }
+      for (const [method, grossAmount] of netMethods) {
+        const netAmount = Math.max(
+          grossAmount - (refundedMethods.get(method) ?? 0),
+          0,
+        );
+        if (netAmount <= 0) continue;
+        const current = map.get(method) ?? { count: 0, revenue: 0 };
+        map.set(method, {
+          count: current.count + 1,
+          revenue: current.revenue + netAmount,
+        });
+      }
     }
     return [...map.entries()].sort((a, b) => b[1].revenue - a[1].revenue);
   }, [completed]);
+
+  const professionalBreakdown = useMemo(() => {
+    const map = new Map<string, { count: number; revenue: number }>();
+    for (const transaction of completed) {
+      const professionalName = transaction.appointments?.professionals?.name?.trim();
+      const key = professionalName || (locale === 'pt' ? 'Sem atribuição' : 'Unassigned');
+      const current = map.get(key) ?? { count: 0, revenue: 0 };
+      map.set(key, {
+        count: current.count + 1,
+        revenue: current.revenue + netTransactionTotal(transaction),
+      });
+    }
+    return [...map.entries()].sort((a, b) => b[1].revenue - a[1].revenue);
+  }, [completed, locale]);
+
+  const dailyRevenue = useMemo(() => {
+    const dayCount = period === 'today' ? 1 : period === '7d' ? 7 : 30;
+    const today = new Date();
+    const totals = new Map<string, number>();
+    for (const transaction of completed) {
+      const date = new Date(transaction.created_at);
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      totals.set(key, (totals.get(key) ?? 0) + netTransactionTotal(transaction));
+    }
+    return Array.from({ length: dayCount }, (_, index) => {
+      const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (dayCount - index - 1));
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      return {
+        key,
+        label: date.toLocaleDateString(locale === 'pt' ? 'pt-PT' : 'en-GB', {
+          day: '2-digit',
+          month: 'short',
+        }),
+        revenue: totals.get(key) ?? 0,
+      };
+    });
+  }, [completed, period, locale]);
+
+  const maxDailyRevenue = Math.max(...dailyRevenue.map((day) => day.revenue), 0);
 
   if (accessLoading) {
     return <SilentraLoading variant="dashboard" />;
@@ -396,7 +588,26 @@ export default function SalesOverviewPage() {
               {t('posOverviewPage.description')}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-end gap-2">
+            {locations.length > 0 ? (
+              <div className="min-w-[220px]">
+                <label htmlFor="pos-report-location" className="mb-1 block text-xs text-muted-foreground">
+                  {locale === 'pt' ? 'Localização' : 'Location'}
+                </label>
+                <select
+                  id="pos-report-location"
+                  value={locationId}
+                  onChange={(event) => setLocationId(event.target.value)}
+                  className="h-10 w-full rounded-md border border-white/10 bg-background px-3 text-sm"
+                  disabled={refreshing}
+                >
+                  <option value="">{locale === 'pt' ? 'Todas as localizações' : 'All locations'}</option>
+                  {locations.map((location) => (
+                    <option key={location.id} value={location.id}>{location.name}</option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
             <div className="flex rounded-xl border border-white/10 bg-white/[0.02] p-1">
               {(['today', '7d', '30d'] as const).map((value) => (
                 <button
@@ -460,6 +671,44 @@ export default function SalesOverviewPage() {
           />
         </section>
 
+        {!locationId && locations.length > 1 ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <TrendingUp className="size-5" />
+                {locale === 'pt' ? 'Receita por localização' : 'Revenue by location'}
+              </CardTitle>
+              <p className="text-xs text-muted-foreground">
+                {locale === 'pt' ? 'Comparação das vendas concluídas no período selecionado.' : 'Comparison of completed sales in the selected period.'}
+              </p>
+            </CardHeader>
+            <CardContent>
+              {locationBreakdown.length === 0 ? (
+                <p className="py-5 text-sm text-muted-foreground">
+                  {locale === 'pt' ? 'Ainda não existem vendas por localização neste período.' : 'There are no location sales in this period yet.'}
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {locationBreakdown.map((location) => (
+                    <div key={location.id} className="grid gap-2 rounded-xl border border-white/10 p-3 sm:grid-cols-[minmax(0,1.3fr)_auto_auto] sm:items-center">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">{location.name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {location.count} {t('posOverviewPage.salesCount')} · {locale === 'pt' ? 'Descontos' : 'Discounts'} {money(location.discounts, locale)}
+                        </p>
+                      </div>
+                      <p className="text-sm font-semibold tabular-nums sm:text-right">{money(location.revenue, locale)}</p>
+                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground sm:text-right">
+                        {locale === 'pt' ? 'Receita líquida' : 'Net revenue'}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ) : null}
+
         <section className="grid gap-6 lg:grid-cols-[1.35fr_.65fr]">
           <Card>
             <CardHeader>
@@ -468,48 +717,64 @@ export default function SalesOverviewPage() {
                 {t('posOverviewPage.topItems')}
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              {topItems.length === 0 ? (
-                <div className="flex flex-col items-center gap-2 py-8 text-center">
-                  <p className="text-sm font-medium text-foreground">{t('posOverviewPage.noCompletedInPeriod')}</p>
-                  <p className="max-w-sm text-xs leading-5 text-muted-foreground">{locale === 'pt' ? 'Quando registares vendas concluídas neste período, os artigos com melhor desempenho aparecem aqui.' : 'Once you record completed sales in this period, your best-performing items will appear here.'}</p>
-                  <Button asChild size="sm" variant="outline" className="mt-1">
-                    <Link href="/dashboard/pos">{locale === 'pt' ? 'Abrir ponto de venda' : 'Open point of sale'}</Link>
-                  </Button>
+            <CardContent className="space-y-6">
+              <div role="group" aria-label={locale === 'en' ? 'Products and services by share of sales' : 'Produtos e serviços por percentagem da faturação'} className="space-y-1.5">
+                <div className="flex items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <span>{locale === 'en' ? 'Y axis · Item' : 'Eixo Y · Artigo'}</span>
+                  <span>{locale === 'en' ? 'X axis · Revenue share' : 'Eixo X · Percentagem da faturação'}</span>
                 </div>
-              ) : (
-                <div className="space-y-3">
-                  <div role="group" aria-label={locale === 'en' ? 'Items by revenue share' : 'Artigos por percentagem da faturação'} className="mb-3 space-y-1.5">
-                    <div className="flex items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                      <span>{locale === 'en' ? 'Y axis · Item' : 'Eixo Y · Artigo'}</span>
-                      <span>{locale === 'en' ? 'X axis · Revenue share' : 'Eixo X · Percentagem da faturação'}</span>
-                    </div>
-                    <div className="grid grid-cols-5 border-t border-border/60 pt-1 text-[10px] tabular-nums text-muted-foreground">
-                      {['0%', '25%', '50%', '75%', '100%'].map((tick, index) => (
-                        <span key={tick} className={index === 0 ? 'text-left' : index === 4 ? 'text-right' : 'text-center'}>{tick}</span>
-                      ))}
-                    </div>
-                  </div>
-                  {topItems.map((item, index) => {
-                    const share =
-                      revenue > 0
-                        ? Math.round((item.revenue / revenue) * 100)
-                        : 0;
-                    return (
+                <div className="grid grid-cols-5 border-t border-border/60 pt-1 text-[10px] tabular-nums text-muted-foreground">
+                  {['0%', '25%', '50%', '75%', '100%'].map((tick, index) => (
+                    <span key={tick} className={index === 0 ? 'text-left' : index === 4 ? 'text-right' : 'text-center'}>{tick}</span>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <h3 className="mb-3 text-sm font-semibold">
+                  {locale === 'pt' ? 'Produtos mais vendidos' : 'Top products'}
+                </h3>
+                {topProducts.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">{locale === 'pt' ? 'Ainda sem vendas de produtos neste período.' : 'No product sales in this period yet.'}</p>
+                ) : (
+                  <div className="space-y-3">
+                    {topProducts.map((item, index) => (
                       <POSOverviewTopItemRow
-                        key={item.name}
+                        key={item.name + index}
                         name={item.name}
                         index={index}
                         quantity={item.quantity}
-                        share={share}
+                        share={revenue > 0 ? Math.round((item.revenue / revenue) * 100) : 0}
                         revenueLabel={money(item.revenue, locale)}
                         unitsLabel={t('posOverviewPage.units')}
                         shareLabel={t('posOverviewPage.ofRevenue')}
                       />
-                    );
-                  })}
-                </div>
-              )}
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className="border-t border-white/10 pt-5">
+                <h3 className="mb-3 text-sm font-semibold">
+                  {locale === 'pt' ? 'Serviços mais vendidos' : 'Top services'}
+                </h3>
+                {topServices.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">{locale === 'pt' ? 'Ainda sem vendas de serviços neste período.' : 'No service sales in this period yet.'}</p>
+                ) : (
+                  <div className="space-y-3">
+                    {topServices.map((item, index) => (
+                      <POSOverviewTopItemRow
+                        key={item.name + index}
+                        name={item.name}
+                        index={index}
+                        quantity={item.quantity}
+                        share={revenue > 0 ? Math.round((item.revenue / revenue) * 100) : 0}
+                        revenueLabel={money(item.revenue, locale)}
+                        unitsLabel={t('posOverviewPage.units')}
+                        shareLabel={t('posOverviewPage.ofRevenue')}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
             </CardContent>
           </Card>
 
@@ -539,6 +804,70 @@ export default function SalesOverviewPage() {
                   />
                 ))
               )}
+            </CardContent>
+          </Card>
+        </section>
+
+        <section className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <TrendingUp className="size-5" />
+                {locale === 'pt' ? 'Vendas por profissional' : 'Sales by professional'}
+              </CardTitle>
+              <p className="text-xs leading-5 text-muted-foreground">
+                {locale === 'pt'
+                  ? 'A atribuição usa o profissional da marcação associada. Vendas avulsas ou sem marcação ficam em “Sem atribuição”.'
+                  : 'Attribution uses the professional on the linked appointment. Walk-in sales or sales without an appointment appear as “Unassigned”.'}
+              </p>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {professionalBreakdown.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{locale === 'pt' ? 'Ainda sem vendas neste período.' : 'No sales in this period yet.'}</p>
+              ) : (
+                professionalBreakdown.map(([name, stats]) => (
+                  <POSOverviewPaymentRow
+                    key={name}
+                    methodLabel={name}
+                    salesLabel={`${stats.count} ${t('posOverviewPage.salesCount')}`}
+                    revenueLabel={money(stats.revenue, locale)}
+                  />
+                ))
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart3 className="size-5" />
+                {locale === 'pt' ? 'Evolução da receita' : 'Revenue over time'}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div
+                role="img"
+                aria-label={locale === 'pt' ? 'Receita diária no período selecionado' : 'Daily revenue for the selected period'}
+                className="grid items-end gap-1"
+                style={{ gridTemplateColumns: `repeat(${dailyRevenue.length}, minmax(0, 1fr))` }}
+              >
+                {dailyRevenue.map((day, index) => (
+                  <div key={day.key} className="min-w-0 text-center" title={`${day.label}: ${money(day.revenue, locale)}`}>
+                    <div className="flex h-28 items-end justify-center rounded-md bg-white/[0.025] px-0.5">
+                      <div
+                        className="w-full max-w-5 rounded-t-sm bg-primary/80"
+                        style={{ height: `${maxDailyRevenue > 0 ? Math.max((day.revenue / maxDailyRevenue) * 100, day.revenue > 0 ? 2 : 0) : 0}%` }}
+                      />
+                    </div>
+                    <span className="mt-2 block truncate text-[9px] tabular-nums text-muted-foreground">
+                      {period === 'today' || index === 0 || index === dailyRevenue.length - 1 || index % 5 === 0 ? day.label : '·'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 text-xs text-muted-foreground">
+                {locale === 'pt' ? 'Valores agrupados por dia no fuso horário do navegador.' : 'Values grouped by day in the browser time zone.'}
+              </p>
             </CardContent>
           </Card>
         </section>
@@ -594,7 +923,7 @@ export default function SalesOverviewPage() {
                           {paymentLabel(transaction.payment_method, locale)}
                         </td>
                         <td className="px-3 py-4 text-right font-semibold">
-                          {money(transaction.total, locale)}
+                          {money(netTransactionTotal(transaction), locale)}
                         </td>
                       </tr>
                     ))}

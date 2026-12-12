@@ -10,14 +10,19 @@ const page = readFileSync('app/dashboard/pos/page.tsx', 'utf8');
 assert.match(route, /requireModuleContext\(\s*'pos',\s*'pos',\s*request/);
 assert.equal(
   (route.match(/\.eq\('barbershop_id', barbershopId\)/g) ?? []).length,
-  3,
-  'products, services and clients must all be scoped to the authorized tenant',
+  6,
+  'products, clients, location service assignments, and booking restrictions must all be tenant-scoped',
 );
 assert.match(route, /\.eq\('parent_barbershop_id', barbershopId\)/);
 assert.match(route, /resolveLocationAccessScope/);
 assert.match(route, /canAccessLocation/);
-assert.match(route, /location_id\.is\.null,location_id\.eq/);
+assert.match(route, /productsQuery\.eq\('location_id', locationId\)/);
+assert.doesNotMatch(route, /location_id\.is\.null,location_id\.eq/);
 assert.match(route, /locations: locations/);
+assert.match(route, /from\('location_services'\)/);
+assert.match(route, /\.eq\('location_id', locationId\)/);
+assert.match(route, /assignedServiceIds/);
+assert.match(route, /servicesQuery\.in\('id', assignedServiceIds\)/);
 assert.match(route, /\.eq\('active', true\)/);
 assert.match(route, /\.eq\('is_active', true\)/);
 assert.match(route, /\.eq\('role', 'client'\)/);
@@ -40,3 +45,8 @@ assert.match(page, /filteredClients/);
 assert.match(page, /Search by name or phone/);
 
 console.log('POS catalog API QA passed: authenticated tenant-scoped catalog and browser isolation.');
+
+assert.match(route, /from\('location_booking_settings'\)/);
+assert.match(route, /from\('location_booking_services'\)/);
+assert.match(route, /bookingSettings\?\.restrict_services/);
+assert.match(route, /restrictedServiceIds/);

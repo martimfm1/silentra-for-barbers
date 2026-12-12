@@ -5,22 +5,38 @@ import {
   moduleErrorResponse,
   requireModuleContext,
 } from '@/services/modules/authorization';
+import {
+  canAccessLocation,
+  resolveLocationAccessScope,
+} from '@/services/modules/location-authorization';
 
 export const runtime = 'nodejs';
 
-async function GET__unobserved() {
+async function GET__unobserved(request: Request) {
   try {
-    const { admin, barbershopId } = await requireModuleContext(
+    const { admin, barbershopId, userId, role } = await requireModuleContext(
       'inventory',
       'inventory',
+      request,
     );
-    const { data, error } = await admin
+    const scope = await resolveLocationAccessScope(admin, barbershopId, userId, role);
+    const requestedLocationId = new URL(request.url).searchParams.get('locationId');
+    if (requestedLocationId && !canAccessLocation(scope, requestedLocationId)) {
+      return NextResponse.json({ error: 'You do not have access to this location' }, { status: 403 });
+    }
+    if (scope.hasLocations && !scope.isOwner && scope.locationIds.length === 0) {
+      return NextResponse.json({ products: [] }, { headers: { 'Cache-Control': 'private, no-store' } });
+    }
+    let query = admin
       .from('inventory_products')
       .select('*')
       .eq('barbershop_id', barbershopId)
       .order('name');
+    if (requestedLocationId) query = query.eq('location_id', requestedLocationId);
+    else if (scope.hasLocations && !scope.isOwner) query = query.in('location_id', scope.locationIds);
+    const { data, error } = await query;
     if (error) throw error;
-    return NextResponse.json({ products: data ?? [] });
+    return NextResponse.json({ products: data ?? [] }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     const response = moduleErrorResponse(error);
     if (response) return response;
@@ -33,10 +49,12 @@ async function GET__unobserved() {
 
 async function POST__unobserved(request: Request) {
   try {
-    const { admin, barbershopId } = await requireModuleContext(
+    const { admin, barbershopId, userId, role } = await requireModuleContext(
       'inventory',
       'inventory',
+      request,
     );
+    const scope = await resolveLocationAccessScope(admin, barbershopId, userId, role);
     const bodyResult = await readJsonObject(request, {
       maxBytes: 8 * 1024,
       allowedKeys: [
@@ -80,6 +98,9 @@ async function POST__unobserved(request: Request) {
     const unitPrice = numeric(body.unitPrice);
     const stockQuantity = numeric(body.stockQuantity);
     const lowStockThreshold = numeric(body.lowStockThreshold);
+    if (scope.hasLocations && stockQuantity !== 0) {
+      return NextResponse.json({ error: 'Create the product with zero stock and register opening stock through an audited adjustment.' }, { status: 400 });
+    }
     if (
       !Number.isFinite(unitPrice) ||
       !Number.isFinite(stockQuantity) ||
@@ -89,8 +110,17 @@ async function POST__unobserved(request: Request) {
         { error: 'Invalid inventory quantities or price' },
         { status: 400 },
       );
-    const locationId =
-      typeof body.locationId === 'string' ? body.locationId : null;
+    const requestedLocationId =
+      typeof body.locationId === 'string' && body.locationId.trim()
+        ? body.locationId.trim()
+        : null;
+    const locationId = requestedLocationId ?? (scope.locationIds.length === 1 ? scope.locationIds[0] : null);
+    if (scope.hasLocations && (!locationId || !canAccessLocation(scope, locationId))) {
+      return NextResponse.json({ error: 'Select a location you are authorized to manage' }, { status: 403 });
+    }
+    if (!scope.hasLocations && requestedLocationId) {
+      return NextResponse.json({ error: 'This organization has no active locations' }, { status: 400 });
+    }
     if (locationId) {
       const { data: location, error: locationError } = await admin
         .from('locations')
