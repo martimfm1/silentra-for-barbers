@@ -1,0 +1,84 @@
+# Integração de marcações Silentra — Enterprise
+
+Estado: fundação de registo de integrações (MVP backend). O loader/iframe público e a gestão visual no dashboard ainda não estão ativos.
+
+## Decisão de arquitetura
+
+A integração recomendada é um **iframe cross-origin carregado por um pequeno loader JavaScript**. O website da barbearia mantém o seu domínio, conteúdo, SEO e frontend. A Silentra controla a experiência de marcação, disponibilidade, validação e persistência.
+
+| Opção | Decisão | Motivo |
+| --- | --- | --- |
+| Widget JavaScript que reimplementa o formulário | Não | Duplica lógica e cria divergência de disponibilidade. |
+| Loader + iframe isolado | **Escolhida para v1** | Isola CSS/JS e permite atualizar a experiência sem alterações ao website. |
+| API pública de reservas | Adiada | Ainda não existe contrato público versionado estável; as rotas atuais são internas. |
+
+## Registo Enterprise
+
+Endpoints: `GET/POST/PATCH /api/enterprise/booking-integrations`.
+
+- Requer sessão de membro, permissão `team` e plano `enterprise`.
+- `barbershop_id` é sempre derivado da sessão no servidor.
+- O perfil `shops` é resolvido no servidor; nunca aceitar `shop_id` ou `organization_id` do browser.
+- Origens são HTTPS exatas (scheme + host + port). Não são aceites wildcards, paths, query strings, credenciais ou HTTP.
+- Até 20 origens e 100 localizações por integração.
+- IDs de localização são validados contra `parent_barbershop_id` e estado ativo.
+- `public_key` é um identificador público, não um segredo nem uma autorização.
+- `active=false` desativa a integração sem apagar a configuração.
+
+### Exemplo de criação
+
+```http
+POST /api/enterprise/booking-integrations
+Content-Type: application/json
+```
+
+```json
+{
+  "name": "Website principal",
+  "origins": ["https://barbearia.example"],
+  "locationIds": [],
+  "appearance": { "mode": "auto", "accentColor": "#10b981", "borderRadius": "16px" }
+}
+```
+
+Uma lista vazia de localizações permite selecionar as localizações públicas ativas. Uma lista preenchida restringe a integração às localizações selecionadas.
+
+## Segurança do runtime do embed — gates obrigatórios
+
+1. Resolver `public_key` para integração ativa e validar o header `Origin` por igualdade exata.
+2. Emitir `Access-Control-Allow-Origin` apenas para a origem validada; nunca `*` com credenciais.
+3. O documento iframe usa CSP `frame-ancestors` com as origens registadas. Páginas autenticadas continuam bloqueadas.
+4. `postMessage` valida `event.origin` e `event.source`, com protocolo versionado. Só resize, ready, close e resultado não sensível; nunca PII, tokens ou dados de staff.
+5. O iframe não aceita `organization_id` como autoridade. Organização e shop vêm do registo ativo.
+6. Rate limits por IP, organização e integração, com falha fechada se o limitador estiver indisponível.
+7. Validar localização, serviço, profissional, horário e origem no servidor. A RPC atómica é a última barreira contra concorrência.
+8. Não colocar tokens de cliente, chaves Supabase ou service role em snippets.
+9. Relaxar `frame-ancestors` apenas na rota pública do embed.
+10. Iframe responsivo, teclado acessível, reduced motion e independente do CSS hospedeiro.
+
+## Snippet futuro
+
+```html
+<div id="silentra-booking"></div>
+<script async src="https://barbers.silentra.me/embed/v1.js"
+  data-integration="PUBLIC_KEY"
+  data-target="#silentra-booking"></script>
+```
+
+**Não instalar ainda:** o loader e a rota iframe não estão publicados.
+
+## Testes antes do lançamento
+
+- Origem permitida aceite; origem desconhecida, HTTP, wildcard, subdomínio parecido e porta diferente rejeitados.
+- Integração desativada não carrega.
+- Localização de outra organização rejeitada no registo e na marcação.
+- Serviço/profissional fora das atribuições rejeitado.
+- Tentativas de enumerar IDs de outras organizações não devolvem dados.
+- Rate limit por IP/organização/integração, payload limitado e respostas sem PII.
+- Concorrência no mesmo slot não cria dupla marcação.
+- Teclado, leitor de ecrã, zoom, mobile e reduced motion.
+- Regressão dos fluxos Free/Pro e da página pública atual.
+
+## API pública futura
+
+A versão pública deverá ser `/api/public/booking/v1/...`, com schemas explícitos e apenas catálogo/disponibilidade necessários. Escritas de reservas só depois de centralizar o Booking Engine. Não expor PostgREST nem reutilizar rotas privadas.
