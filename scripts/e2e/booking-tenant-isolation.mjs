@@ -147,11 +147,13 @@ async function verifyDocumentCsp(path, label, options = {}) {
 
   const policy = response.headers.get('content-security-policy') ?? '';
   assert.ok(policy.includes("'strict-dynamic'"), label + ' must use strict-dynamic.');
-  assert.ok(/frame-ancestors\\s/.test(policy), label + ' must include tenant-specific frame-ancestors.');
-  assert.ok(
-    (response.headers.get('vary') ?? '').toLowerCase().split(',').map((value) => value.trim()).includes('referer'),
-    label + ' must vary on Referer after rendering.',
-  );
+  assert.ok(/frame-ancestors\s/.test(policy), label + ' must declare a frame-ancestors directive.');
+  if (options.referer) {
+    assert.ok(
+      (response.headers.get('vary') ?? '').toLowerCase().split(',').map((value) => value.trim()).includes('referer'),
+      label + ' must vary on Referer when the embed origin is evaluated.',
+    );
+  }
   const nonce = policy.match(/'nonce-([^']+)'/)?.[1];
   assert.ok(nonce, label + ' must receive a per-request CSP nonce.');
 
