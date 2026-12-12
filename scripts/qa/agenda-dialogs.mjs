@@ -384,6 +384,19 @@ assert.ok(hook.includes("frequency === 'biweekly' ? 14 : 21"));
 assert.ok(hook.includes("frequency === 'monthly'"));
 assert.ok(hook.includes('appointmentService.createMany(createPayloads)'));
 assert.ok(appointmentsService.includes('async createMany('));
+assert.ok(
+  appointmentsService.includes('normalizedPayload as Partial<Appointment>'),
+  'Manual bookings must use the current appointments schema payload.',
+);
+assert.doesNotMatch(
+  appointmentsService,
+  /barber_id:\s*payload\.professional_id/,
+  'Manual and recurring bookings must never retry with the removed barber_id column.',
+);
+assert.ok(
+  appointmentsService.includes('Keep recurring inserts aligned with the live schema (professional_id).'),
+  'Recurring bookings must retain the current professional_id schema contract.',
+);
 assert.ok(appointmentsService.includes('.insert(primaryVariant as never[])'));
 assert.ok(
   appointmentsService.includes(
