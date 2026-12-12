@@ -91,7 +91,7 @@ async function POST__unobserved(request: Request) {
       allowedKeys: [
         'locationId',
         'productId',
-        'quantityDelta',
+        'targetStock',
         'reason',
         'idempotencyKey',
       ],
@@ -102,18 +102,18 @@ async function POST__unobserved(request: Request) {
     const productId = typeof body.productId === 'string' ? body.productId : '';
     const idempotencyKey =
       typeof body.idempotencyKey === 'string' ? body.idempotencyKey : '';
-    const quantityDelta = body.quantityDelta;
+    const targetStock = body.targetStock;
     const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
 
     if (
       !UUID_PATTERN.test(locationId) ||
       !UUID_PATTERN.test(productId) ||
       !UUID_PATTERN.test(idempotencyKey) ||
-      typeof quantityDelta !== 'number' ||
-      !Number.isFinite(quantityDelta) ||
-      quantityDelta === 0 ||
-      Math.abs(quantityDelta) > 100_000 ||
-      Math.round(quantityDelta * 1000) !== quantityDelta * 1000 ||
+      typeof targetStock !== 'number' ||
+      !Number.isFinite(targetStock) ||
+      targetStock < 0 ||
+      targetStock > 100_000 ||
+      Math.round(targetStock * 1000) !== targetStock * 1000 ||
       reason.length < 3 ||
       reason.length > 300
     ) {
@@ -128,14 +128,14 @@ async function POST__unobserved(request: Request) {
       p_user_id: userId,
       p_location_id: locationId,
       p_product_id: productId,
-      p_quantity_delta: quantityDelta,
+      p_target_stock: targetStock,
       p_idempotency_key: idempotencyKey,
       p_reason: reason,
     });
 
     if (error || !data) {
       const message = error?.message ?? 'Unable to adjust inventory stock';
-      if (/insufficient stock/i.test(message)) {
+      if (/target stock/i.test(message)) {
         return json({ error: message, code: 'INSUFFICIENT_STOCK' }, 409);
       }
       if (/does not belong|not active|does not have access/i.test(message)) {
@@ -144,7 +144,7 @@ async function POST__unobserved(request: Request) {
       if (/idempotency key was already used/i.test(message)) {
         return json({ error: message, code: 'IDEMPOTENCY_CONFLICT' }, 409);
       }
-      if (/invalid|quantity/i.test(message)) {
+      if (/invalid|quantity|target stock/i.test(message)) {
         return json({ error: message }, 400);
       }
       throw error ?? new Error(message);
