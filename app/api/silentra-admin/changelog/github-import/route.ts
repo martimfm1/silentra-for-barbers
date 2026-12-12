@@ -184,8 +184,10 @@ async function POST__unobserved(request: Request) {
       imported,
       inspected: rows.length,
       message: imported
-        ? `${imported} rascunho(s) criado(s) a partir do GitHub. Todos aguardam revisão humana.`
+        ? `${imported} rascunho(s) criado(s) a partir do GitHub${aiDrafts ? ' com apoio de IA' : ' sem IA configurada'}. Todos aguardam revisão humana.`
         : 'Os commits recentes já tinham sido importados. Não foram criados duplicados.',
+      aiGenerated: Boolean(aiDrafts),
+      aiConfigured: Boolean(process.env.OPENAI_API_KEY?.trim() && process.env.SILENTRA_CHANGELOG_AI_MODEL?.trim()),
     }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     if (error instanceof Error && error.name === 'PlatformAdminError') return NextResponse.json({ error: 'Not found' }, { status: 404 });
