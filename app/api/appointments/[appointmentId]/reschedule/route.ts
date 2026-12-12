@@ -725,7 +725,9 @@ async function PATCH__unobserved(
         p_professional_id: nextProfessionalId,
         p_duration_minutes: durationMinutes,
         p_buffer_minutes: bufferMinutes,
-        p_service_price: Number(selectedService.price ?? appointment.service_price ?? 0),
+        p_service_price: serviceChanged
+          ? Number(selectedService.price ?? 0)
+          : Number(appointment.service_price ?? selectedService.price ?? 0),
         p_actor_id: tenant.userId,
         p_reason: reason || (nextLocationId !== appointment.location_id ? 'Transferência entre localizações solicitada pela equipa.' : null),
       },
@@ -797,6 +799,7 @@ async function PATCH__unobserved(
           barbershopName: String(shop?.name || 'A tua barbearia').trim(),
           locationName: targetLocation?.name ?? undefined,
           locationAddress: targetLocation?.address ?? undefined,
+          previousLocationName: sourceLocation?.name ?? undefined,
           previousTimeZone: sourceLocation?.timezone || 'Europe/Lisbon',
           serviceName: String(selectedService.name || 'Serviço').trim(),
           previousServiceName: String(previousService?.name || 'Serviço').trim(),
@@ -854,6 +857,7 @@ async function PATCH__unobserved(
       professionalName: String(selectedProfessional?.name || 'Sem preferência').trim(),
       locationName: targetLocation?.name ?? undefined,
       locationAddress: targetLocation?.address ?? undefined,
+          previousLocationName: sourceLocation?.name ?? undefined,
       previousTimeZone: sourceLocation?.timezone || 'Europe/Lisbon',
       previousDateHour: appointment.date_hour,
       newDateHour: updated.date_hour,
