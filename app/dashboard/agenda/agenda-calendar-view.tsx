@@ -453,9 +453,8 @@ export function AgendaCalendarView({
 
   const scopedBlocks = useMemo(
     () => blocks.filter((block) =>
-      locationFilterId === 'all' ||
       !block.location_id ||
-      block.location_id === locationFilterId
+      (locationFilterId !== 'all' && block.location_id === locationFilterId)
     ),
     [blocks, locationFilterId],
   );
@@ -471,7 +470,17 @@ export function AgendaCalendarView({
     return map;
   }, [scopedBlocks]);
 
-  const activeLocationConfig = locationConfig ?? config;
+  const activeLocationConfig = locationConfig
+    ? {
+        ...config,
+        weekly_schedule: locationConfig.weekly_schedule ?? config.weekly_schedule,
+        opening_time: locationConfig.opening_time ?? config.opening_time,
+        closing_time: locationConfig.closing_time ?? config.closing_time,
+        lunch_start: locationConfig.lunch_start ?? config.lunch_start,
+        lunch_end: locationConfig.lunch_end ?? config.lunch_end,
+        closed_days: locationConfig.closed_days ?? config.closed_days,
+      }
+    : config;
   const shopSchedule = useMemo(
     () => normalizeWeeklySchedule(activeLocationConfig.weekly_schedule, activeLocationConfig),
     [activeLocationConfig],
