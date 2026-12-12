@@ -28,6 +28,7 @@ import {
 type BookingRequestBody = {
   shopId?: unknown;
   locationId?: unknown;
+  integrationKey?: unknown;
   service?: unknown;
   date?: unknown;
   slot?: unknown;
@@ -101,6 +102,7 @@ async function POST__unobserved(request: Request) {
       allowedKeys: [
         'shopId',
         'locationId',
+        'integrationKey',
         'service',
         'date',
         'slot',
@@ -118,6 +120,7 @@ async function POST__unobserved(request: Request) {
     const {
       shopId,
       locationId,
+      integrationKey,
       service,
       date,
       slot,
@@ -168,6 +171,8 @@ async function POST__unobserved(request: Request) {
         locationId !== null &&
         locationId !== '' &&
         (typeof locationId !== 'string' || !UUID_PATTERN.test(locationId))) ||
+      (integrationKey !== undefined && integrationKey !== null && integrationKey !== '' &&
+        (typeof integrationKey !== 'string' || !UUID_PATTERN.test(integrationKey))) ||
       typeof service !== 'string' ||
       !UUID_PATTERN.test(service) ||
       !name ||
@@ -226,6 +231,16 @@ async function POST__unobserved(request: Request) {
       );
     }
     const barbershopId = shop.barbershop_id;
+    let integrationLocationIds: string[] | null = null;
+    if (typeof integrationKey === 'string' && integrationKey) {
+      const { data: integration, error: integrationError } = await admin.from('booking_integrations')
+        .select('location_ids').eq('public_key', integrationKey).eq('shop_id', shopId)
+        .eq('barbershop_id', barbershopId).eq('active', true).maybeSingle();
+      if (integrationError || !integration) {
+        return NextResponse.json({ success: false, error: 'Esta integração de marcação já não está disponível.' }, { status: 404 });
+      }
+      integrationLocationIds = Array.isArray(integration.location_ids) ? integration.location_ids : [];
+    }
     const requestedLocationId =
       typeof locationId === 'string' && locationId.trim()
         ? locationId.trim()
@@ -244,7 +259,9 @@ async function POST__unobserved(request: Request) {
         { status: 503 },
       );
     }
-    const availableLocationIds = (activeLocations ?? []).map((item) => item.id);
+    const availableLocationIds = (activeLocations ?? [])
+      .map((item) => item.id)
+      .filter((id) => integrationLocationIds === null || integrationLocationIds.length === 0 || integrationLocationIds.includes(id));
     let resolvedLocationId = requestedLocationId;
     if (resolvedLocationId && !availableLocationIds.includes(resolvedLocationId)) {
       return NextResponse.json(
