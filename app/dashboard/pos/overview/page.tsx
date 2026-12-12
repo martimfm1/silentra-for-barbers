@@ -61,6 +61,32 @@ const money = (value: number, locale: 'pt' | 'en') =>
     maximumFractionDigits: 2,
   }).format(Number(value) || 0);
 
+function aggregateItemSales(
+  transactions: Transaction[],
+  kind: 'product' | 'service',
+) {
+  const map = new Map<string, { name: string; quantity: number; revenue: number }>();
+  for (const transaction of transactions) {
+    for (const item of transaction.pos_transaction_items ?? []) {
+      const referenceId = kind === 'product' ? item.product_id : item.service_id;
+      if (!referenceId) continue;
+      const current = map.get(referenceId) ?? {
+        name: item.description,
+        quantity: 0,
+        revenue: 0,
+      };
+      map.set(referenceId, {
+        ...current,
+        quantity: current.quantity + Number(item.quantity || 0),
+        revenue: current.revenue + Number(item.total || 0),
+      });
+    }
+  }
+  return [...map.values()]
+    .sort((a, b) => b.revenue - a.revenue)
+    .slice(0, 8);
+}
+
 function paymentLabel(value: string, locale: 'pt' | 'en') {
   return (
     (
@@ -293,31 +319,14 @@ export default function SalesOverviewPage() {
     [completed],
   );
 
-  function aggregateItems(kind: 'product' | 'service') {
-    const map = new Map<string, { name: string; quantity: number; revenue: number }>();
-    for (const transaction of completed) {
-      for (const item of transaction.pos_transaction_items ?? []) {
-        const referenceId = kind === 'product' ? item.product_id : item.service_id;
-        if (!referenceId) continue;
-        const current = map.get(referenceId) ?? {
-          name: item.description,
-          quantity: 0,
-          revenue: 0,
-        };
-        map.set(referenceId, {
-          ...current,
-          quantity: current.quantity + Number(item.quantity || 0),
-          revenue: current.revenue + Number(item.total || 0),
-        });
-      }
-    }
-    return [...map.values()]
-      .sort((a, b) => b.revenue - a.revenue)
-      .slice(0, 8);
-  }
-
-  const topProducts = useMemo(() => aggregateItems('product'), [completed]);
-  const topServices = useMemo(() => aggregateItems('service'), [completed]);
+  const topProducts = useMemo(
+    () => aggregateItemSales(completed, 'product'),
+    [completed],
+  );
+  const topServices = useMemo(
+    () => aggregateItemSales(completed, 'service'),
+    [completed],
+  );
 
   const paymentBreakdown = useMemo(() => {
     const map = new Map<string, { count: number; revenue: number }>();
