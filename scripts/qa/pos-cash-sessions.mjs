@@ -326,7 +326,7 @@ assert.match(stockAdjustmentMigration, /p_target_stock/);
 assert.match(stockAdjustmentMigration, /v_stock_delta := v_stock_after - v_product\.stock_quantity/);
 assert.match(stockAdjustmentMigration, /Inventory stock adjustment records are immutable/);
 assert.match(productManagementPage, /Histórico de ajustes de stock|Stock adjustment history/);
-assert.match(productManagementPage, /stockAdjustments\.map/);
+assert.match(productManagementPage, /stockAdjustments\.slice\(0, 12\)\.map/);
 assert.match(productManagementMutation, /stock_quantity: existing\.stock_quantity/);
 assert.match(productManagementMutation, /Math\.abs\(product\.stock_quantity \* 1000/);
 assert.match(inventoryRoute, /Create the product with zero stock/);
