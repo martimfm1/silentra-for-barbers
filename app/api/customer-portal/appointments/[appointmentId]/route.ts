@@ -614,38 +614,40 @@ async function PATCH__unobserved(
     const serviceBuffer = availability.bufferMinutes;
     if (new Date(appointment.date_hour).getTime() === new Date(newDateHour).getTime() && nextServiceId === appointment.service_id && nextProfessionalId === appointment.professional_id)
       return jsonError('A marcação já tem estes dados.', 409);
-    let appointmentUpdate = admin
-      .from('appointments')
-      .update({
-        date_hour: newDateHour,
-        customer_reschedule_count: rescheduleCount + 1,
-        professional_id: nextProfessionalId,
-        duration_minutes: serviceDuration,
-        buffer_minutes: serviceBuffer,
-        ...(serviceChanged ? {
-          service_id: nextServiceId,
-          service_price: Number(nextService.price ?? 0),
-        } : {}),
-      })
-      .eq('id', appointment.id)
-      .eq('date_hour', appointment.date_hour)
-      .eq('customer_reschedule_count', rescheduleCount)
-      .in('status', ['pending', 'scheduled']);
-    appointmentUpdate = appointment.service_id
-      ? appointmentUpdate.eq('service_id', appointment.service_id)
-      : appointmentUpdate.is('service_id', null);
-    appointmentUpdate = appointment.professional_id
-      ? appointmentUpdate.eq('professional_id', appointment.professional_id)
-      : appointmentUpdate.is('professional_id', null);
-    const { data: updated, error: updateError } = await appointmentUpdate
-      .select('id,date_hour,status,service_price')
-      .maybeSingle();
+    const { data: updated, error: updateError } = await (admin as any).rpc(
+      'reschedule_appointment_for_location_atomic',
+      {
+        p_appointment_id: appointment.id,
+        p_barbershop_id: appointment.barbershop_id,
+        p_expected_date_hour: appointment.date_hour,
+        p_expected_location_id: appointment.location_id,
+        p_location_id: appointment.location_id,
+        p_date_hour: newDateHour,
+        p_service_id: nextServiceId,
+        p_professional_id: nextProfessionalId,
+        p_duration_minutes: serviceDuration,
+        p_buffer_minutes: serviceBuffer,
+        p_service_price: serviceChanged
+          ? Number(nextService.price ?? 0)
+          : Number(appointment.service_price ?? nextService.price ?? 0),
+        p_actor_id: appointment.client_id ?? null,
+        p_reason: null,
+        p_actor_type: 'customer',
+        p_actor_name: appointment.manual_name?.trim() || appointment.client_name || session.email,
+        p_expected_customer_reschedule_count: rescheduleCount,
+      },
+    );
     if (updateError) {
-      if (updateError.code === '23505' || updateError.code === '23P01')
+      if (
+        updateError.code === '23505' ||
+        updateError.code === '23P01' ||
+        updateError.code === '40001'
+      ) {
         return jsonError(
-          'Este horário acabou de ser ocupado. Escolhe outro.',
+          'Este horário acabou de ser ocupado ou a marcação já foi alterada. Atualiza a página e tenta novamente.',
           409,
         );
+      }
       console.error('[CUSTOMER_PORTAL_RESCHEDULE_ERROR]', updateError);
       return jsonError('Não foi possível reagendar a marcação.', 503);
     }
@@ -674,25 +676,20 @@ async function PATCH__unobserved(
       previousDateHour: appointment.date_hour,
       newDateHour: updated.date_hour,
       timeZone,
+      locationName: appointment.location?.name ?? undefined,
+      locationAddress: appointment.location?.address ?? undefined,
+      previousTimeZone: timeZone,
     });
+    // The appointment change and actor metadata were committed by the RPC.
+    // Keep delivery outcomes as a separate audit event, not a duplicate reschedule event.
     await recordAppointmentActivity(admin, {
       barbershopId: appointment.barbershop_id,
       appointmentId: appointment.id,
-      event: 'rescheduled',
+      event: 'notification_delivery',
       actorType: 'customer',
       actorId: appointment.client_id,
       actorName: appointment.manual_name?.trim() || appointment.client_name || 'Cliente',
       metadata: {
-        from: appointment.date_hour,
-        to: newDateHour,
-        previousServiceId: appointment.service_id,
-        serviceId: nextServiceId,
-        previousServiceName: String(service?.name || 'Serviço').trim(),
-        serviceName: String(nextService.name || 'Serviço').trim(),
-        previousProfessionalId: appointment.professional_id,
-        professionalId: nextProfessionalId,
-        previousProfessionalName: String(currentProfessional?.name || 'Sem preferência').trim(),
-        professionalName: String(nextProfessional?.name || 'Sem preferência').trim(),
         barberEmailsSent: barberNotification.emailsSent,
         barberEmailsFailed: barberNotification.emailsFailed,
         barberEmailsUnknown: barberNotification.emailsUnknown,
@@ -727,6 +724,8 @@ async function PATCH__unobserved(
           status: updated.status === 'scheduled' ? 'scheduled' : 'pending',
           language: shop?.default_language === 'en' ? 'en' : 'pt',
           timeZone,
+          locationName: appointment.location?.name ?? undefined,
+          locationAddress: appointment.location?.address ?? undefined,
         });
         customerNotificationSent = customerEmailResult.success;
       } catch (emailError) {
