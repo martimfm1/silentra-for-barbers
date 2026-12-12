@@ -709,22 +709,22 @@ const professionalServiceMigration = readFileSync(
   'supabase/migrations/20261212120000_professional_service_assignments.sql',
   'utf8',
 );
-assert.match(professionalServiceMigration, /create table if not exists public\\.professional_service_assignments/i);
-assert.match(professionalServiceMigration, /foreign key \\(barbershop_id, professional_id\\)[\\s\\S]*references public\\.professionals\\(barbershop_id, id\\)/i);
-assert.match(professionalServiceMigration, /foreign key \\(barbershop_id, service_id\\)[\\s\\S]*references public\\.services\\(barbershop_id, id\\)/i);
+assert.match(professionalServiceMigration, /create table if not exists public\.professional_service_assignments/i);
+assert.match(professionalServiceMigration, /foreign key \(barbershop_id, professional_id\)[\s\S]*references public\.professionals\(barbershop_id, id\)/i);
+assert.match(professionalServiceMigration, /foreign key \(barbershop_id, service_id\)[\s\S]*references public\.services\(barbershop_id, id\)/i);
 assert.match(professionalServiceMigration, /empty assignment sets preserve legacy behaviour/i);
 assert.match(professionalServiceMigration, /pg_advisory_xact_lock/i);
 assert.match(professionalServiceMigration, /PROFESSIONAL_SERVICE_NOT_ASSIGNED/);
 assert.match(professionalServiceMigration, /before insert or update of barbershop_id, professional_id, service_id, status/i);
-assert.match(professionalServiceMigration, /grant execute on function public\\.replace_professional_service_assignments\\(uuid, uuid, uuid\\[\\]\\)[\\s\\S]*to service_role/i);
+assert.match(professionalServiceMigration, /grant execute on function public\.replace_professional_service_assignments\(uuid, uuid, uuid\[\]\)[\s\S]*to service_role/i);
 
 const professionalServicesApi = readFileSync(
   'app/api/professionals/[professionalId]/services/route.ts',
   'utf8',
 );
-assert.match(professionalServicesApi, /requireTenantAuthorization\\(request, ROLES\\)/);
-assert.match(professionalServicesApi, /const ROLES = \\['owner', 'admin'\\]/);
-assert.match(professionalServicesApi, /eq\\('barbershop_id', tenant\\.barbershopId\\)/);
+assert.match(professionalServicesApi, /requireTenantAuthorization\(request, ROLES\)/);
+assert.match(professionalServicesApi, /const ROLES = \['owner', 'admin'\]/);
+assert.match(professionalServicesApi, /eq\('barbershop_id', tenant\.barbershopId\)/);
 assert.match(professionalServicesApi, /replace_professional_service_assignments/);
 assert.match(professionalServicesApi, /Cache-Control.*private, no-store/);
 
@@ -734,7 +734,7 @@ const professionalServicesUi = readFileSync(
 );
 assert.match(professionalServicesUi, /Todos os serviços/);
 assert.match(professionalServicesUi, /Limitar este profissional aos serviços selecionados/);
-assert.match(professionalServicesUi, /serviceIds: restricted \\? selectedIds : \\[\\]/);
+assert.match(professionalServicesUi, /serviceIds: restricted \? selectedIds : \[\]/);
 assert.match(professionalServicesUi, /Select at least one service|Seleciona pelo menos um serviço/);
 
 const manualAvailability = readFileSync(
@@ -744,14 +744,14 @@ const manualAvailability = readFileSync(
 assert.match(manualAvailability, /professional_service_assignments/);
 assert.match(manualAvailability, /Este barbeiro não executa o serviço selecionado/);
 
-const publicBookingApi = readFileSync('app/api/bookings/route.ts', 'utf8');
-assert.match(publicBookingApi, /PROFESSIONAL_SERVICE_NOT_ASSIGNED/);
+const professionalCapabilityBookingApi = readFileSync('app/api/bookings/route.ts', 'utf8');
+assert.match(professionalCapabilityBookingApi, /PROFESSIONAL_SERVICE_NOT_ASSIGNED/);
 
-const publicBookingData = readFileSync('app/api/shops/[id]/booking-data/route.ts', 'utf8');
-assert.match(publicBookingData, /professional_service_assignments/);
-assert.match(publicBookingData, /assignmentsByProfessional/);
-assert.match(publicBookingData, /assignedServices\\.has\\(serviceId\\)/);
-assert.match(publicBookingData, /Este barbeiro não executa o serviço selecionado/);
+const professionalCapabilityBookingData = readFileSync('app/api/shops/[id]/booking-data/route.ts', 'utf8');
+assert.match(professionalCapabilityBookingData, /professional_service_assignments/);
+assert.match(professionalCapabilityBookingData, /assignmentsByProfessional/);
+assert.match(professionalCapabilityBookingData, /assignedServices\.has\(serviceId\)/);
+assert.match(professionalCapabilityBookingData, /Este barbeiro não executa o serviço selecionado/);
 
 const changelogDraftMigration = readFileSync(
   'supabase/migrations/20261212130000_seed_professional_services_changelog_draft.sql',
@@ -759,4 +759,4 @@ const changelogDraftMigration = readFileSync(
 );
 assert.match(changelogDraftMigration, /gestao-de-servicos-por-profissional/);
 assert.match(changelogDraftMigration, /'draft'/);
-assert.match(changelogDraftMigration, /on conflict \\(slug\\) do update/i);
+assert.match(changelogDraftMigration, /on conflict \(slug\) do update/i);
