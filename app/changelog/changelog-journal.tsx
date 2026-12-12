@@ -181,7 +181,7 @@ export function ChangelogJournal({
         setEntries(Array.isArray(payload.entries) ? payload.entries : []);
         setTotalCount(typeof payload.count === 'number' ? payload.count : 0);
       } catch (error) {
-        if (error instanceof Error && error.name === 'AbortError') return;
+        if (controller.signal.aborted || (error instanceof Error && error.name === 'AbortError')) return;
         setRequestError(true);
       } finally {
         if (!controller.signal.aborted) setIsLoading(false);
@@ -284,7 +284,7 @@ export function ChangelogJournal({
   const canLoadMore = entries.length < totalCount;
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#09090b] text-zinc-100">
+    <main className="relative isolate min-h-screen overflow-hidden bg-[#09090b] text-zinc-100">
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[34rem] bg-[radial-gradient(ellipse_at_50%_0%,rgba(16,185,129,0.10),transparent_65%)]" />
 
       <div className="relative mx-auto w-full max-w-5xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
