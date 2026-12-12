@@ -20,6 +20,7 @@ async function copyToClipboard(value: string) {
     }
   }
 
+  const activeElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const field = document.createElement('textarea');
   field.value = value;
   field.setAttribute('readonly', '');
@@ -30,6 +31,7 @@ async function copyToClipboard(value: string) {
   field.select();
   const copied = document.execCommand('copy');
   field.remove();
+  activeElement?.focus({ preventScroll: true });
 
   if (!copied) throw new Error('CLIPBOARD_UNAVAILABLE');
 }
