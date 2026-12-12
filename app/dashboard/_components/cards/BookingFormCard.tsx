@@ -5,6 +5,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useBarbershop } from '@/context/BarbershopContext';
 import { cn } from '@/lib/utils';
 import { type BookingFormProps } from '@/types';
+import { getZonedNow, getZonedWeekday, toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import {
@@ -65,27 +66,35 @@ type ManualBookingCalendarDay = {
   isToday: boolean;
 };
 
-function buildManualBookingDays(locale: 'pt' | 'en', count = 42): ManualBookingCalendarDay[] {
+function buildManualBookingDays(locale: 'pt' | 'en', timeZone: string, count = 42): ManualBookingCalendarDay[] {
   const dateLocale = locale === 'pt' ? 'pt-PT' : 'en-GB';
-  const today = new Date();
-  today.setHours(12, 0, 0, 0);
+  const todayValue = getZonedNow(timeZone).date;
+  const [year, month, day] = todayValue.split('-').map(Number);
+  const today = new Date(Date.UTC(year, month - 1, day, 12));
 
   return Array.from({ length: count }, (_, index) => {
     const date = new Date(today);
-    date.setDate(today.getDate() + index);
-    const dateStr = localDateValue(date);
-    const fullDate = date.toLocaleDateString(dateLocale, {
+    date.setUTCDate(today.getUTCDate() + index);
+    const dateStr = [
+      date.getUTCFullYear(),
+      String(date.getUTCMonth() + 1).padStart(2, '0'),
+      String(date.getUTCDate()).padStart(2, '0'),
+    ].join('-');
+    const localNoon = toZonedDateTimeUtc(dateStr, '12:00', timeZone) ?? date;
+    const fullDate = new Intl.DateTimeFormat(dateLocale, {
+      timeZone,
       weekday: 'long',
       day: 'numeric',
       month: 'long',
-    });
+    }).format(localNoon);
+    const weekday = getZonedWeekday(dateStr, timeZone) ?? date.getUTCDay();
 
     return {
       dateStr,
       weekdayShort: locale === 'pt'
-        ? ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][date.getDay()]
-        : date.toLocaleDateString(dateLocale, { weekday: 'short' }).replace('.', '').toUpperCase(),
-      dayNumeric: date.getDate(),
+        ? ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][weekday]
+        : new Intl.DateTimeFormat(dateLocale, { timeZone, weekday: 'short' }).format(localNoon).replace('.', '').toUpperCase(),
+      dayNumeric: Number(dateStr.slice(8, 10)),
       fullDateFormatted: (fullDate.charAt(0).toUpperCase() + fullDate.slice(1)).replace(/\s+de\s+/gi, ' '),
       isToday: index === 0,
     };
@@ -103,6 +112,7 @@ export function BookingForm({
   clients,
   services,
   professionals,
+  locations,
   loading,
   formData,
   setFormData,
@@ -120,8 +130,10 @@ export function BookingForm({
 }: BookingFormProps) {
   const { t, locale } = useLanguage();
   const { barbershopId } = useBarbershop();
-  const calendarDays = useMemo(() => buildManualBookingDays(locale), [locale]);
-  const today = localDateValue(new Date());
+  const selectedLocation = locations.find((location) => location.id === formData.location_id) ?? null;
+  const timeZone = selectedLocation?.timezone || 'Europe/Lisbon';
+  const calendarDays = useMemo(() => buildManualBookingDays(locale, timeZone), [locale, timeZone]);
+  const today = getZonedNow(timeZone).date;
   const [availability, setAvailability] =
     useState<ManualBookingAvailabilityResponse | null>(null);
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
@@ -129,12 +141,18 @@ export function BookingForm({
   const [availabilityRetryKey, setAvailabilityRetryKey] = useState(0);
   const [calendarExpanded, setCalendarExpanded] = useState(false);
   const selectableServices = useMemo(
-    () => services.filter((service) => service.is_active === true),
-    [services],
+    () => services.filter((service) =>
+      service.is_active === true &&
+      (!selectedLocation || selectedLocation.service_ids?.includes(service.id) === true)
+    ),
+    [services, selectedLocation],
   );
   const selectableProfessionals = useMemo(
-    () => professionals.filter((professional) => professional.active === true),
-    [professionals],
+    () => professionals.filter((professional) =>
+      professional.active === true &&
+      (!selectedLocation || selectedLocation.professional_ids?.includes(professional.id) === true)
+    ),
+    [professionals, selectedLocation],
   );
   const selectedClient = clients.find(
     (client) => client.id === formData.clientId,
@@ -178,6 +196,7 @@ export function BookingForm({
       selectedDate,
       serviceId: formData.service_id,
       professionalId: selectedProfessionalId,
+      ...(formData.location_id ? { locationId: formData.location_id } : {}),
     });
 
     setAvailability(null);
@@ -219,6 +238,7 @@ export function BookingForm({
   }, [
     barbershopId,
     formData.service_id,
+    formData.location_id,
     locale,
     selectedDate,
     selectedProfessionalId,
@@ -910,8 +930,8 @@ export function BookingForm({
                 className="mt-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] px-3 py-2.5 text-xs leading-5 text-amber-200/80"
               >
                 {locale === 'en'
-                  ? 'Add at least one active service and one barber before creating a booking.'
-                  : 'Adiciona pelo menos um serviço ativo e um barbeiro antes de criares uma marcação.'}
+                  ? 'This location needs at least one active service and one assigned barber before creating a booking.'
+                  : 'Esta localização precisa de pelo menos um serviço ativo e um barbeiro associado antes de criares uma marcação.'}
               </p>
             ) : null}
           </section>
