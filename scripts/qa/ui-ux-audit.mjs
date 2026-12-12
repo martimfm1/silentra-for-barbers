@@ -384,7 +384,8 @@ assert.ok(appearanceAccordion.includes('Agenda layout') && appearanceAccordion.i
 assert.ok(appearanceAccordion.includes('rounded-2xl border border-white/[.08] bg-white/[.018]'), 'Appearance sections must share the refreshed surface treatment.');
 assert.ok(appearanceAccordion.includes('lg:grid-cols-[minmax(0,1.4fr)_minmax(15rem,.75fr)]'), 'Brand preview and image controls must align on wider screens.');
 assert.ok(appearanceAccordion.includes('Perfil público') && appearanceAccordion.includes('Public profile'), 'Brand preview must remain localised.');
-assert.ok(settingsPage.includes('<AgendaViewSettings view={agendaView} onChange={setAgendaView} />'));
+assert.ok(settingsPage.includes('<AgendaViewSettings view={agendaView} onChange={setAgendaView} detailMode={calendarDetailMode} onDetailModeChange={setCalendarDetailMode} />'));
+assert.ok(settingsPage.includes('calendarDetailModeDirty'));
 assert.match(settingsPage, /settings-accordion-content/);
 assert.match(
   dashboardShell,

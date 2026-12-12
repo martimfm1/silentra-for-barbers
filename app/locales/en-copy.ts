@@ -542,6 +542,8 @@ export const enCopy = {
     dayOffShort: 'Off',
     tapDayHint: 'Select a day to view its full details.',
     selectedDay: 'Selected day',
+    upcomingAppointments: 'Upcoming bookings',
+    noUpcomingAppointments: 'There are no upcoming bookings for this day.',
     appointments: 'Bookings',
     closedWeekday: 'The barbershop is marked as closed on this weekday.',
     noEvents: 'No events are recorded for this day.',
