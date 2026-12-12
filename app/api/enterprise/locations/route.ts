@@ -37,7 +37,49 @@ async function GET__unobserved(request: Request) {
     }
     const { data, error } = await query.order('name');
     if (error) throw error;
-    return NextResponse.json({ locations: data ?? [] }, { headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
+    const visibleLocations = data ?? [];
+    const locationIds = visibleLocations.map((location) => location.id);
+    if (locationIds.length === 0) {
+      return NextResponse.json(
+        { locations: [] },
+        { headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } },
+      );
+    }
+    const [professionalAssignments, serviceAssignments] = await Promise.all([
+      admin
+        .from('professional_locations')
+        .select('location_id,professional_id')
+        .eq('barbershop_id', barbershopId)
+        .eq('active', true)
+        .in('location_id', locationIds),
+      admin
+        .from('location_services')
+        .select('location_id,service_id')
+        .eq('barbershop_id', barbershopId)
+        .eq('active', true)
+        .in('location_id', locationIds),
+    ]);
+    if (professionalAssignments.error || serviceAssignments.error) {
+      throw professionalAssignments.error ?? serviceAssignments.error;
+    }
+    const professionalsByLocation = new Map<string, string[]>();
+    const servicesByLocation = new Map<string, string[]>();
+    for (const assignment of professionalAssignments.data ?? []) {
+      const current = professionalsByLocation.get(assignment.location_id) ?? [];
+      current.push(assignment.professional_id);
+      professionalsByLocation.set(assignment.location_id, current);
+    }
+    for (const assignment of serviceAssignments.data ?? []) {
+      const current = servicesByLocation.get(assignment.location_id) ?? [];
+      current.push(assignment.service_id);
+      servicesByLocation.set(assignment.location_id, current);
+    }
+    const locations = visibleLocations.map((location) => ({
+      ...location,
+      professional_ids: professionalsByLocation.get(location.id) ?? [],
+      service_ids: servicesByLocation.get(location.id) ?? [],
+    }));
+    return NextResponse.json({ locations }, { headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
   } catch (error) {
     const response = moduleErrorResponse(error);
     if (response) return response;
