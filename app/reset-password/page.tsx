@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LockKeyhole, Eye, EyeOff, ArrowRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { StarfieldBackground } from '@/components/ui/starfield';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';

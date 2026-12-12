@@ -2,18 +2,20 @@
 
 import { animate, createScope } from 'animejs';
 import { useEffect, useRef } from 'react';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { SILENTRA_MOTION } from '@/lib/motion/tokens';
-import { prefersReducedMotion } from '@/lib/motion/reduced-motion';
+
 
 export function useAnimeWidth<T extends HTMLElement>(widthPercent: number) {
   const elementRef = useRef<T | null>(null);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const element = elementRef.current;
     if (!element) return;
 
     const targetWidth = `${Math.max(0, Math.min(100, widthPercent))}%`;
-    if (prefersReducedMotion()) {
+    if (reducedMotion) {
       element.style.width = targetWidth;
       return;
     }
@@ -27,7 +29,7 @@ export function useAnimeWidth<T extends HTMLElement>(widthPercent: number) {
     });
 
     return () => scope.revert();
-  }, [widthPercent]);
+  }, [widthPercent, reducedMotion]);
 
   return elementRef;
 }

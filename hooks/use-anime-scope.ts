@@ -2,7 +2,8 @@
 
 import { createScope } from 'animejs';
 import { useEffect, useRef } from 'react';
-import { prefersReducedMotion } from '@/lib/motion/reduced-motion';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
+
 
 /**
  * Creates an Anime.js scope for a component subtree.
@@ -12,17 +13,18 @@ export function useAnimeScope<T extends HTMLElement>(
   setup: (root: T) => void,
 ) {
   const root = useRef<T | null>(null);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const element = root.current;
-    if (!element || prefersReducedMotion()) return;
+    if (!element || reducedMotion) return;
 
     const scope = createScope({ root }).add(() => {
       setup(element);
     });
 
     return () => scope.revert();
-  }, [setup]);
+  }, [setup, reducedMotion]);
 
   return root;
 }

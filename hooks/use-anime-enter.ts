@@ -2,17 +2,19 @@
 
 import { animate, createScope } from 'animejs';
 import { useEffect, useRef } from 'react';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { SILENTRA_MOTION } from '@/lib/motion/tokens';
-import { prefersReducedMotion } from '@/lib/motion/reduced-motion';
+
 
 export function useAnimeEnter<T extends HTMLElement>(enabled = true) {
   const elementRef = useRef<T | null>(null);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     if (!enabled) return;
 
     const element = elementRef.current;
-    if (!element || prefersReducedMotion()) return;
+    if (!element || reducedMotion) return;
 
     const scope = createScope({ root: elementRef }).add(() => {
       animate(element, {
@@ -24,7 +26,7 @@ export function useAnimeEnter<T extends HTMLElement>(enabled = true) {
     });
 
     return () => scope.revert();
-  }, [enabled]);
+  }, [enabled, reducedMotion]);
 
   return elementRef;
 }

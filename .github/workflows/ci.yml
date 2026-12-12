@@ -59,6 +59,8 @@ jobs:
 
       - name: Silentra visual design-system contracts
         run: pnpm qa:design-system
+      - name: Motion system contracts
+        run: pnpm qa:motion-system
 
       - name: API audit
         run: pnpm qa:api
