@@ -69,9 +69,13 @@ assert.match(cookieManager, /restoreFocusRef: configureButtonRef/);
 
 assert.match(siteNavbar, /keepFocusInside/);
 assert.match(siteNavbar, /event\.key === 'Escape'/);
-assert.match(dashboardSidebar, /handleDialogKeys/);
+assert.match(dashboardSidebar, /const handleKeyDown = \(event: KeyboardEvent\)/);
 assert.match(dashboardSidebar, /event\.key === 'Escape'/);
+assert.match(dashboardSidebar, /moreTriggerRef\.current\?\.focus\(\)/);
+assert.match(dashboardSidebar, /handlePointerDown/);
+assert.match(dashboardSidebar, /aria-expanded=\{moreOpen\}/);
+assert.doesNotMatch(dashboardSidebar, /aria-modal="true"/);
 
 console.log(
-  '[DIALOG_ACCESSIBILITY_QA] Custom modal dialogs provide accessible names, initial focus, Escape close, contained Tab navigation, focus restoration and background scroll lock.',
+  '[DIALOG_ACCESSIBILITY_QA] Custom modal dialogs retain contained keyboard focus and scroll locking; the floating dashboard navigation remains non-modal, supports Escape and outside dismissal, and exposes expanded state.',
 );
