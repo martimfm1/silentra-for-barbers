@@ -649,6 +649,15 @@ async function POST__unobserved(request: Request) {
           },
           { status: 409 },
         );
+      if (createError?.message?.includes('PROFESSIONAL_SERVICE_NOT_ASSIGNED')) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'Este barbeiro não executa o serviço selecionado. Escolhe outro profissional.',
+          },
+          { status: 409 },
+        );
+      }
       if (
         createError?.message === 'PROFESSIONAL_DAY_OFF' ||
         createError?.message === 'BOOKING_OUTSIDE_WORKING_HOURS' ||

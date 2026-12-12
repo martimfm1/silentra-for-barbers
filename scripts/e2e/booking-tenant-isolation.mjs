@@ -850,6 +850,120 @@ async function main() {
     report('Nonce CSP covers the homepage and login while preserving embeddable public booking and local Supabase connectivity.');
     report('Two isolated owners completed persisted onboarding.');
 
+    // Professional service capabilities must filter public choices and remain
+    // enforced by the database when a client bypasses the availability UI.
+    const { data: specialistService, error: specialistServiceError } = await admin
+      .from('services')
+      .insert({
+        barbershop_id: shopA.id,
+        name: 'Serviço especialista E2E ' + runId,
+        price: 21,
+        duration: 45,
+        is_active: true,
+      })
+      .select('id')
+      .single();
+    assert.ifError(specialistServiceError);
+    assert.ok(specialistService?.id);
+    const capabilityAssignment = await admin.rpc('replace_professional_service_assignments', {
+      p_barbershop_id: shopA.id,
+      p_professional_id: shopA.professionalId,
+      p_service_ids: [specialistService.id],
+    });
+    assert.ifError(capabilityAssignment.error);
+
+    const capabilityDate = nextWorkingDate();
+    const publicUnsupportedService = assertStatus(
+      await api(pageA, 'GET', '/api/shops/' + shopA.shopId + '/booking-data?date=' +
+        encodeURIComponent(capabilityDate) + '&serviceId=' + encodeURIComponent(shopA.serviceId)),
+      200,
+      'Public availability with a service the barber cannot perform',
+    );
+    assert.equal(
+      publicUnsupportedService.professionals.some((item) => item.id === shopA.professionalId),
+      false,
+      'The public booking flow must hide professionals that cannot perform the selected service.',
+    );
+    const publicSupportedService = assertStatus(
+      await api(pageA, 'GET', '/api/shops/' + shopA.shopId + '/booking-data?date=' +
+        encodeURIComponent(capabilityDate) + '&serviceId=' + encodeURIComponent(specialistService.id)),
+      200,
+      'Public availability with an assigned service',
+    );
+    assert.equal(
+      publicSupportedService.professionals.some((item) => item.id === shopA.professionalId),
+      true,
+      'The public booking flow must retain professionals assigned to the selected service.',
+    );
+
+    const bypassedCapabilityBooking = await api(pageA, 'POST', '/api/bookings', {
+      shopId: shopA.shopId,
+      service: shopA.serviceId,
+      date: capabilityDate,
+      slot: '12:00',
+      professionalId: shopA.professionalId,
+      customerName: 'Cliente E2E serviço incompatível',
+      customerPhone: '912345678',
+      customerEmail: 'customer-capability-' + runId + '@e2e.invalid',
+      customerBirthDate: '1990-02-03',
+    });
+    assertStatus(bypassedCapabilityBooking, 409, 'Database rejects a public booking for an unsupported service');
+
+    const concurrentDate = nextWorkingDate();
+    const concurrentStart = new Date(concurrentDate + 'T12:00:00.000Z').toISOString();
+    const concurrentBookingPayload = (email) => ({
+      p_barbershop_id: shopA.id,
+      p_service_id: specialistService.id,
+      p_professional_id: shopA.professionalId,
+      p_date_hour: concurrentStart,
+      p_duration_minutes: 45,
+      p_manual_name: 'Cliente E2E concorrência',
+      p_manual_phone: '9' + String(Number.parseInt(runId.slice(0, 7), 16) % 100_000_000).padStart(8, '0'),
+      p_manual_email: email,
+      p_manual_birth_date: '1990-02-03',
+      p_status: 'pending',
+      p_location_id: null,
+    });
+    const concurrentBookings = await Promise.all([
+      admin.rpc('create_booking_atomic_for_location', concurrentBookingPayload('race-a-' + runId + '@e2e.invalid')),
+      admin.rpc('create_booking_atomic_for_location', concurrentBookingPayload('race-b-' + runId + '@e2e.invalid')),
+    ]);
+    const concurrentSuccesses = concurrentBookings.filter((result) => !result.error);
+    const concurrentConflicts = concurrentBookings.filter((result) =>
+      result.error?.code === '23P01' ||
+      result.error?.code === '23505' ||
+      result.error?.message?.includes('BOOKING_CONFLICT'),
+    );
+    assert.equal(concurrentSuccesses.length, 1, 'Exactly one simultaneous booking may reserve a professional/time slot.');
+    assert.equal(concurrentConflicts.length, 1, 'The competing simultaneous booking must be rejected as a conflict.');
+
+    // A service capability change and a booking for the service being removed
+    // must serialize on the same professional lock.
+    const capabilityRaceDate = nextWorkingDate();
+    const capabilityRaceStart = new Date(capabilityRaceDate + 'T13:00:00.000Z').toISOString();
+    const capabilityRaceBooking = admin.rpc('create_booking_atomic_for_location', {
+      ...concurrentBookingPayload('capability-race-' + runId + '@e2e.invalid'),
+      p_date_hour: capabilityRaceStart,
+    });
+    const capabilityRaceUpdate = admin.rpc('replace_professional_service_assignments', {
+      p_barbershop_id: shopA.id,
+      p_professional_id: shopA.professionalId,
+      p_service_ids: [shopA.serviceId],
+    });
+    const [capabilityBookingResult, capabilityUpdateResult] = await Promise.all([
+      capabilityRaceBooking,
+      capabilityRaceUpdate,
+    ]);
+    assert.ifError(capabilityUpdateResult.error);
+    if (capabilityBookingResult.error) {
+      assert.equal(
+        capabilityBookingResult.error.code,
+        '23514',
+        'A booking that loses the capability-change race must fail with the explicit capability constraint.',
+      );
+    }
+    report('Professional service capabilities filter public availability, reject bypassed bookings and serialize simultaneous booking/capability changes.');
+
     // Public Marketplace responses expose only coarse availability. Actual
     // stock remains private and is checked atomically by the checkout RPC.
     const { error: marketplaceSettingsError } = await admin
@@ -1548,7 +1662,7 @@ async function main() {
     const appointmentB = bookingB.booking.id;
 
     const portalCustomer = await createIdentity('client', 'customer-portal');
-    const portalBooking = await createPublicBooking(pageA, shopA, date, '12:00', 'portal', false);
+    const portalBooking = await createPublicBooking(pageA, shopA, date, '14:00', 'portal', false);
     const portalEmail = portalCustomer.email;
     createdPortalEmails.add(portalEmail);
 
