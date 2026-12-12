@@ -119,7 +119,7 @@ async function PATCH__unobserved(
     const { data: existing, error: existingError } = await admin
       .from('inventory_products')
       .select(
-        'id, location_id, marketplace_published_at, marketplace_visible, marketplace_featured_until',
+        'id, location_id, stock_quantity, marketplace_published_at, marketplace_visible, marketplace_featured_until',
       )
       .eq('id', productId)
       .eq('barbershop_id', barbershopId)
@@ -144,6 +144,12 @@ async function PATCH__unobserved(
     }
     if (scope.hasLocations && (!targetLocationId || !canAccessLocation(scope, targetLocationId))) {
       return NextResponse.json({ error: 'Seleciona uma localização autorizada para este produto.' }, { status: 403 });
+    }
+    if (
+      scope.hasLocations &&
+      Math.abs(Number(product.stock_quantity) - Number(existing.stock_quantity)) > 0.0005
+    ) {
+      return NextResponse.json({ error: 'O stock deve ser alterado através de um ajuste de inventário auditável.' }, { status: 409 });
     }
     if (!scope.hasLocations && requestedLocationId) {
       return NextResponse.json({ error: 'Esta organização não tem localizações ativas.' }, { status: 400 });
