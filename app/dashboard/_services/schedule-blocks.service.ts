@@ -24,6 +24,7 @@ export const createScheduleBlock = async (payload: {
   start_time: string | null;
   end_time: string | null;
   reason?: string;
+  location_id?: string | null;
 }) => {
   return await supabase
     .from('schedule_blocks')
@@ -35,6 +36,7 @@ export const createScheduleBlock = async (payload: {
         start_time: payload.start_time ?? null,
         end_time: payload.end_time ?? null,
         reason: payload.reason ?? null,
+        location_id: payload.location_id ?? null,
       },
     ])
     .select();
