@@ -916,9 +916,13 @@ export function AppointmentDetailDialog({
   const handleScheduleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canEditSchedule || !editDate || !editTime) return;
-    if (appointment.status !== 'completed' &&
-      editLocationId !== (appointment.location_id ?? '') &&
-      editReason.trim().length < 3) return;
+    const scheduleChanged =
+      editDate !== originalDate ||
+      editTime !== originalTime ||
+      editServiceId !== (appointment.service_id ?? '') ||
+      editProfessionalId !== (appointment.professional_id ?? '') ||
+      editLocationId !== (appointment.location_id ?? '');
+    if (appointment.status !== 'completed' && scheduleChanged && editReason.trim().length < 3) return;
     setIsSavingSchedule(true);
     try {
       const completed = await onReschedule(
@@ -1409,17 +1413,17 @@ export function AppointmentDetailDialog({
                             />
                           </div>
                         </div>
-                        {appointment.status !== 'completed' && editLocationId !== (appointment.location_id ?? '') ? (
+                        {appointment.status !== 'completed' ? (
                           <div className="space-y-1.5">
                             <label htmlFor={`reschedule-reason-${appointment.id}`} className="text-xs font-medium text-zinc-300">
-                              {isEnglish ? 'Transfer reason' : 'Motivo da transferência'}
+                              {isEnglish ? 'Reason for change' : 'Motivo da alteração'}
                             </label>
                             <input
                               id={`reschedule-reason-${appointment.id}`}
                               required minLength={3} maxLength={500}
                               value={editReason}
                               onChange={(event) => setEditReason(event.target.value)}
-                              placeholder={isEnglish ? 'Why is this booking moving?' : 'Indica o motivo da transferência'}
+                              placeholder={isEnglish ? 'Why is this booking changing?' : 'Indica o motivo da alteração'}
                               className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10"
                             />
                           </div>
@@ -1453,7 +1457,12 @@ export function AppointmentDetailDialog({
                                 editServiceId === (appointment.service_id ?? '') &&
                                 editProfessionalId === (appointment.professional_id ?? '') &&
                                  editLocationId === (appointment.location_id ?? '')) ||
-                               (editLocationId !== (appointment.location_id ?? '') && editReason.trim().length < 3)
+                               ((editDate !== originalDate ||
+                                 editTime !== originalTime ||
+                                 editServiceId !== (appointment.service_id ?? '') ||
+                                 editProfessionalId !== (appointment.professional_id ?? '') ||
+                                 editLocationId !== (appointment.location_id ?? '')) &&
+                                 editReason.trim().length < 3)
                             }
                             className="min-h-11 bg-emerald-300 text-zinc-950 hover:bg-emerald-200 disabled:opacity-50"
                           >
