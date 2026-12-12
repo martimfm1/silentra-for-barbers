@@ -902,10 +902,14 @@ export function AppointmentDetailDialog({
         : isEnglish
           ? 'The booking stays pending. The customer receives the updated details without an automatic confirmation.'
           : 'A marcação mantém-se pendente. O cliente recebe os detalhes atualizados, sem confirmação automática.';
-  const dateLabel = date.toLocaleDateString('pt-PT', { dateStyle: 'full' });
-  const timeLabel = date.toLocaleTimeString('pt-PT', {
+  const dateLabel = date.toLocaleDateString(isEnglish ? 'en-GB' : 'pt-PT', {
+    dateStyle: 'full',
+    timeZone: appointmentTimeZone,
+  });
+  const timeLabel = date.toLocaleTimeString(isEnglish ? 'en-GB' : 'pt-PT', {
     hour: '2-digit',
     minute: '2-digit',
+    timeZone: appointmentTimeZone,
   });
 
   const handleScheduleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -1028,6 +1032,11 @@ export function AppointmentDetailDialog({
               <span className="max-w-full truncate rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] text-emerald-300">
                 {serviceName}
               </span>
+              {appointment.locations?.name ? (
+                <span className="max-w-full truncate rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[11px] text-zinc-300" title={appointment.locations.address ?? undefined}>
+                  {appointment.locations.name}{appointment.locations.address ? ` · ${appointment.locations.address}` : ''}
+                </span>
+              ) : null}
             </div>
           </div>
         </DialogHeader>
@@ -1061,6 +1070,17 @@ export function AppointmentDetailDialog({
                   >
                     {serviceName}
                   </DetailItem>
+                  {appointment.locations?.name ? (
+                    <DetailItem
+                      icon={<MapPin className="size-3.5" />}
+                      label={isEnglish ? 'Location' : 'Localização'}
+                    >
+                      <span>{appointment.locations.name}</span>
+                      {appointment.locations.address ? (
+                        <span className="mt-1 block text-[11px] text-zinc-500">{appointment.locations.address}</span>
+                      ) : null}
+                    </DetailItem>
+                  ) : null}
                 </div>
               </Section>
               {canConfirmBooking ? (
