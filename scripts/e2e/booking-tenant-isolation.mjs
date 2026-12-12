@@ -1662,7 +1662,7 @@ async function main() {
     const appointmentB = bookingB.booking.id;
 
     const portalCustomer = await createIdentity('client', 'customer-portal');
-    const portalBooking = await createPublicBooking(pageA, shopA, date, '12:00', 'portal', false);
+    const portalBooking = await createPublicBooking(pageA, shopA, date, '14:00', 'portal', false);
     const portalEmail = portalCustomer.email;
     createdPortalEmails.add(portalEmail);
 
