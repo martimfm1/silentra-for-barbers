@@ -55,12 +55,14 @@ revoke all on function public.prevent_inventory_stock_adjustment_mutation()
 grant execute on function public.prevent_inventory_stock_adjustment_mutation()
   to service_role;
 
-create or replace function public.adjust_inventory_stock_atomic(
+drop function if exists public.adjust_inventory_stock_atomic(uuid, uuid, uuid, uuid, numeric, uuid, text);
+
+create function public.adjust_inventory_stock_atomic(
   p_barbershop_id uuid,
   p_user_id uuid,
   p_location_id uuid,
   p_product_id uuid,
-  p_quantity_delta numeric,
+  p_target_stock numeric,
   p_idempotency_key uuid,
   p_reason text
 )
@@ -75,26 +77,27 @@ declare
   v_existing public.inventory_stock_adjustments;
   v_adjustment_id uuid := gen_random_uuid();
   v_fingerprint text;
+  v_stock_delta numeric(12,3);
   v_stock_after numeric(12,3);
 begin
   if p_barbershop_id is null or p_user_id is null
     or p_location_id is null or p_product_id is null
-    or p_idempotency_key is null or p_quantity_delta is null
+    or p_idempotency_key is null or p_target_stock is null
     or p_reason is null or char_length(btrim(p_reason)) < 3
     or char_length(btrim(p_reason)) > 300 then
     raise exception using errcode = '22023', message = 'Invalid inventory adjustment details';
   end if;
 
-  if p_quantity_delta = 0 or abs(p_quantity_delta) > 100000
-    or p_quantity_delta <> round(p_quantity_delta, 3) then
+  if p_target_stock < 0 or p_target_stock > 100000
+    or p_target_stock <> round(p_target_stock, 3) then
     raise exception using errcode = '22023',
-      message = 'Adjustment quantity must be non-zero, within limits and have at most three decimal places';
+      message = 'Target stock must be within limits and have at most three decimal places';
   end if;
 
   v_fingerprint := md5(jsonb_build_object(
     'location_id', p_location_id,
     'product_id', p_product_id,
-    'quantity_delta', p_quantity_delta,
+    'target_stock', p_target_stock,
     'reason', btrim(p_reason)
   )::text);
 
@@ -124,7 +127,8 @@ begin
       'stockAfter', v_existing.stock_after,
       'reason', v_existing.reason,
       'createdAt', v_existing.created_at,
-      'idempotentReplay', true
+      'idempotentReplay', true,
+      'unchanged', false
     );
   end if;
 
@@ -154,9 +158,21 @@ begin
     raise exception using errcode = '55000', message = 'Inactive products cannot be adjusted';
   end if;
 
-  v_stock_after := v_product.stock_quantity + p_quantity_delta;
-  if v_stock_after < 0 then
-    raise exception using errcode = '22023', message = 'Insufficient stock for this adjustment';
+  v_stock_after := p_target_stock;
+  v_stock_delta := v_stock_after - v_product.stock_quantity;
+  if v_stock_delta = 0 then
+    return jsonb_build_object(
+      'adjustmentId', null,
+      'locationId', p_location_id,
+      'productId', p_product_id,
+      'previousStock', v_product.stock_quantity,
+      'quantityDelta', 0,
+      'stockAfter', v_stock_after,
+      'reason', btrim(p_reason),
+      'createdAt', now(),
+      'idempotentReplay', false,
+      'unchanged', true
+    );
   end if;
 
   insert into public.inventory_stock_adjustments (
@@ -165,7 +181,7 @@ begin
     reason, idempotency_key, request_fingerprint, created_by
   ) values (
     v_adjustment_id, p_barbershop_id, p_location_id, p_product_id,
-    v_product.stock_quantity, p_quantity_delta, v_stock_after,
+    v_product.stock_quantity, v_stock_delta, v_stock_after,
     btrim(p_reason), p_idempotency_key, v_fingerprint, p_user_id
   );
 
@@ -179,7 +195,7 @@ begin
   insert into public.inventory_movements (
     product_id, barbershop_id, quantity, reason, reference_id, created_by
   ) values (
-    p_product_id, p_barbershop_id, p_quantity_delta,
+    p_product_id, p_barbershop_id, v_stock_delta,
     'adjustment', v_adjustment_id, p_user_id
   );
 
@@ -188,11 +204,12 @@ begin
     'locationId', p_location_id,
     'productId', p_product_id,
     'previousStock', v_product.stock_quantity,
-    'quantityDelta', p_quantity_delta,
+    'quantityDelta', v_stock_delta,
     'stockAfter', v_stock_after,
     'reason', btrim(p_reason),
     'createdAt', now(),
-    'idempotentReplay', false
+    'idempotentReplay', false,
+    'unchanged', false
   );
 end;
 $$;
