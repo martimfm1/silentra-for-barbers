@@ -42,6 +42,12 @@ export interface LocationOption {
   timezone?: string | null;
   active?: boolean;
   is_default?: boolean;
+  weekly_schedule?: unknown;
+  opening_time?: string | null;
+  closing_time?: string | null;
+  lunch_start?: string | null;
+  lunch_end?: string | null;
+  closed_days?: string | null;
 }
 
 export interface AppointmentProductSale {
