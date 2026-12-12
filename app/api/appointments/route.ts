@@ -350,6 +350,7 @@ async function POST__unobserved(request: Request) {
         'professionalId',
         'locationId',
         'date_hours',
+        'recurrenceSeriesId',
       ],
     });
     if (!bodyResult.ok) return bodyResult.response;
@@ -373,6 +374,9 @@ async function POST__unobserved(request: Request) {
         ? body.professionalId
         : null;
     const locationId = typeof body.locationId === 'string' ? body.locationId : '';
+    const recurrenceSeriesId = typeof body.recurrenceSeriesId === 'string'
+      ? body.recurrenceSeriesId
+      : null;
     const requestedDateHours = Array.isArray(body.date_hours)
       ? body.date_hours
       : [];
@@ -383,6 +387,8 @@ async function POST__unobserved(request: Request) {
     if (
       (!locationId && !UUID_PATTERN.test(shopId)) ||
       (locationId && !UUID_PATTERN.test(locationId)) ||
+      (recurrenceSeriesId !== null && !UUID_PATTERN.test(recurrenceSeriesId)) ||
+      (requestedDateHours.length > 1 && !recurrenceSeriesId) ||
       !UUID_PATTERN.test(serviceId) ||
       !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
       !/^\d{2}:\d{2}(:\d{2})?$/.test(dateHour) ||
@@ -559,6 +565,7 @@ async function POST__unobserved(request: Request) {
           p_manual_email: clientEmail || null,
           p_manual_birth_date: null,
           p_status: 'manual',
+          p_recurrence_series_id: recurrenceSeriesId,
         })
       : await admin.rpc('create_booking_atomic', {
           p_barbershop_id: barbershopId,
@@ -627,35 +634,34 @@ async function POST__unobserved(request: Request) {
       }),
     ));
 
-    void Promise.all(createdAppointments.map((created) => {
-      const localDateTime = locationTimeZone
-        ? getZonedDateTimeParts(created.date_hour, locationTimeZone)
-        : null;
-      const notificationDate = localDateTime?.date ?? date;
-      const notificationTime = localDateTime
-        ? `${String(Math.floor(localDateTime.minutes / 60)).padStart(2, '0')}:${String(localDateTime.minutes % 60).padStart(2, '0')}`
-        : dateHour.slice(0, 5);
-      return notifyBarbersOfNewBooking(
-        {
-          appointmentId: created.id,
-          barbershopId,
-          professionalId,
-          locationId: locationId || null,
-          customerName: clientName || 'Cliente',
-          customerPhone: clientPhone,
-          customerEmail: clientEmail,
-          serviceName: service.name || 'Serviço',
-          date: notificationDate,
-          time: notificationTime,
-          durationMinutes,
-          status: created.status === 'scheduled' ? 'confirmed' : 'pending',
-          locationName: locationName ?? undefined,
-          locationAddress: locationAddress ?? undefined,
-          timeZone: locationTimeZone ?? 'Europe/Lisbon',
-        },
-        { sendEmail: true },
-      );
-    })).catch((notificationError) =>
+    const notificationDateTime = locationTimeZone
+      ? getZonedDateTimeParts(appointment.date_hour, locationTimeZone)
+      : null;
+    const notificationDate = notificationDateTime?.date ?? date;
+    const notificationTime = notificationDateTime
+      ? `${String(Math.floor(notificationDateTime.minutes / 60)).padStart(2, '0')}:${String(notificationDateTime.minutes % 60).padStart(2, '0')}`
+      : dateHour.slice(0, 5);
+    void notifyBarbersOfNewBooking(
+      {
+        appointmentId: appointment.id,
+        barbershopId,
+        professionalId,
+        locationId: locationId || null,
+        customerName: clientName || 'Cliente',
+        customerPhone: clientPhone,
+        customerEmail: clientEmail,
+        serviceName: service.name || 'Serviço',
+        date: notificationDate,
+        time: notificationTime,
+        durationMinutes,
+        status: appointment.status === 'scheduled' ? 'confirmed' : 'pending',
+        locationName: locationName ?? undefined,
+        locationAddress: locationAddress ?? undefined,
+        timeZone: locationTimeZone ?? 'Europe/Lisbon',
+        seriesCount: createdAppointments.length,
+      },
+      { sendEmail: true },
+    ).catch((notificationError) =>
       console.error(
         '[APPOINTMENT_NOTIFICATION_ERROR]',
         notificationError instanceof Error ? notificationError.name : 'UNKNOWN',
