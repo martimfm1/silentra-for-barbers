@@ -461,15 +461,15 @@ export default function EnterpriseDashboardPage() {
 
   if (featureLoading || (!filtersReady && allowed)) {
     return (
-      <main className="dashboard-page dashboard-enterprise-page min-w-0 space-y-5 px-3 py-4 sm:px-5 lg:px-7">
+      <div className="dashboard-page dashboard-enterprise-page min-w-0 space-y-5 px-3 py-4 sm:px-5 lg:px-7">
         <DashboardSkeleton />
-      </main>
+      </div>
     );
   }
 
   if (!allowed) {
     return (
-      <main className="dashboard-page dashboard-enterprise-page mx-auto flex min-h-[50vh] max-w-3xl items-center px-4 py-8">
+      <div className="dashboard-page dashboard-enterprise-page mx-auto flex min-h-[50vh] max-w-3xl items-center px-4 py-8">
         <Card className={cn(SURFACE, 'w-full rounded-2xl')}>
           <CardContent className="space-y-3 p-6">
             <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-300/10 text-emerald-200">
@@ -484,12 +484,12 @@ export default function EnterpriseDashboardPage() {
             </Link>
           </CardContent>
         </Card>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="dashboard-page dashboard-enterprise-page min-w-0 space-y-5 px-3 py-4 sm:space-y-6 sm:px-5 lg:px-7">
+    <div className="dashboard-page dashboard-enterprise-page min-w-0 space-y-5 px-3 py-4 sm:space-y-6 sm:px-5 lg:px-7">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="mb-2 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
@@ -959,6 +959,6 @@ export default function EnterpriseDashboardPage() {
           </section>
         </>
       ) : null}
-    </main>
+    </div>
   );
 }
