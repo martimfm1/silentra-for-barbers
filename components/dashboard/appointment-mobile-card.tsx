@@ -132,6 +132,13 @@ export function AppointmentMobileCard({
         </div>
       </div>
 
+      {appointment.locations?.name ? (
+        <p className="mt-3 flex items-center gap-1.5 text-[11px] text-emerald-200/80">
+          <span aria-hidden="true">⌖</span>
+          <span className="truncate">{appointment.locations.name}{appointment.locations.address ? ` · ${appointment.locations.address}` : ''}</span>
+        </p>
+      ) : null}
+
       <div className="mt-3 border-t border-white/[0.055] pt-3">
         <AppointmentActions
           appointment={appointment}
