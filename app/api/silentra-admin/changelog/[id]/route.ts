@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
 import { assertSameOrigin } from '@/services/billing/http';
 import { withApiObservability } from '@/lib/observability/api';
+import { notifyPublishedChangelog } from '@/services/changelog/publish-notifications';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -34,7 +35,7 @@ async function PATCH__unobserved(request: Request, context: { params: Promise<{ 
     const scheduledAt = typeof body?.scheduled_at === 'string' && Number.isFinite(new Date(body.scheduled_at).getTime()) ? new Date(body.scheduled_at).toISOString() : null;
     if (!titlePt || !excerptPt || !contentPt || !CATEGORIES.includes(category) || !STATUSES.includes(status)) return NextResponse.json({ error: 'Os campos obrigatórios ou o estado não são válidos.' }, { status: 400 });
     if (status === 'scheduled' && !scheduledAt) return NextResponse.json({ error: 'Indica uma data válida para a publicação agendada.' }, { status: 400 });
-    const { data: current, error: readError } = await adminContext.admin.from('platform_changelog_entries').select('published_at').eq('id', id).maybeSingle();
+    const { data: current, error: readError } = await adminContext.admin.from('platform_changelog_entries').select('published_at,status').eq('id', id).maybeSingle();
     if (readError) throw readError;
     if (!current) return NextResponse.json({ error: 'Atualização não encontrada.' }, { status: 404 });
     const now = new Date().toISOString();
@@ -59,7 +60,15 @@ async function PATCH__unobserved(request: Request, context: { params: Promise<{ 
       if (error.code === '23505') return NextResponse.json({ error: 'Já existe uma atualização com este endereço.' }, { status: 409 });
       throw error;
     }
-    return NextResponse.json({ ok: true, entry: data }, { headers: { 'Cache-Control': 'no-store' } });
+    let notificationsSent = 0;
+    if (status === 'published' && current.status !== 'published') {
+      try {
+        notificationsSent = await notifyPublishedChangelog(adminContext.admin, data);
+      } catch (notificationError) {
+        console.error('[CHANGELOG_ANNOUNCEMENT_FAILED]', { error: notificationError instanceof Error ? notificationError.name : 'UNKNOWN' });
+      }
+    }
+    return NextResponse.json({ ok: true, entry: data, notificationsSent }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     if (error instanceof Error && error.name === 'PlatformAdminError') return NextResponse.json({ error: 'Not found' }, { status: 404 });
     console.error('[ADMIN_CHANGELOG_PATCH]', { error: error instanceof Error ? error.name : 'UNKNOWN' });
