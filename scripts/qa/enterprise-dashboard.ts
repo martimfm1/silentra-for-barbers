@@ -63,6 +63,9 @@ assert.match(aggregates, /revoke all on function public\.get_enterprise_dashboar
 assert.match(aggregates, /to service_role/i);
 assert.match(aggregates, /appointment\.status = 'completed'/i);
 assert.match(aggregates, /count\(distinct appointment\.client_id\) filter/i);
+assert.equal((aggregates.match(/from location_windows as prior_location/g) ?? []).length, 2);
+assert.match(aggregates, /prior_visit\.location_id = prior_location\.id/i);
+assert.match(aggregates, /previous_visit\.location_id = prior_location\.id/i);
 assert.match(aggregates, /limit 20/i);
 assert.match(indexes, /appointments_enterprise_dashboard_service_idx/i);
 assert.match(indexes, /pos_transactions_enterprise_dashboard_appointment_idx/i);
