@@ -226,7 +226,7 @@ assert.ok(customerAppointmentActions.includes('sendCustomerAppointmentReschedule
 assert.ok(customerAppointmentActions.includes('notifyBarberOfAppointmentChange'));
 assert.ok(appointmentDeliveryActivity.includes('classifyEmailDelivery'));
 assert.ok(appointmentDeliveryActivity.includes('summarizeCustomerWebPushDelivery'));
-assert.ok(appointmentDeliveryActivity.includes("status === 'partial'"));
+assert.ok(appointmentDeliveryActivity.includes("status = 'partial'"));
 assert.ok(appointmentAutomationDispatcher.indexOf('getConsentedMarketingEmails') < appointmentAutomationDispatcher.indexOf('for (const rule of rules ?? [])'));
 
 console.log(
