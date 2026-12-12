@@ -261,7 +261,7 @@ export function DashboardSidebar() {
 
   const closeMore = () => {
     setMoreOpen(false);
-    if (scrollDirectionRef.current === 'down' && window.scrollY > 24) {
+    if (scrollDirectionRef.current === 'down' && lastScrollPositionRef.current > 24) {
       setIsCompact(true);
     }
   };
@@ -373,12 +373,18 @@ export function DashboardSidebar() {
       const target = event.target;
       if (!(target instanceof Node)) return;
       if (dockRef.current?.contains(target) || moreDialogRef.current?.contains(target)) return;
-      closeMore();
+      setMoreOpen(false);
+      if (scrollDirectionRef.current === 'down' && lastScrollPositionRef.current > 24) {
+        setIsCompact(true);
+      }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        closeMore();
+        setMoreOpen(false);
+        if (scrollDirectionRef.current === 'down' && lastScrollPositionRef.current > 24) {
+          setIsCompact(true);
+        }
         moreTriggerRef.current?.focus();
       }
     };
