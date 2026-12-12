@@ -26,6 +26,7 @@ import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { useLanguage } from '@/context/LanguageContext';
 import {
   addDateOnlyDays,
+  getInclusiveDateRangeDays,
   getTodayInTimeZone,
   isValidDateOnly,
 } from '@/lib/enterprise/dashboard-date';
