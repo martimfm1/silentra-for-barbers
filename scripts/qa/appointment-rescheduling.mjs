@@ -23,10 +23,13 @@ assert.match(detailDialog, /type="date"/);
 assert.match(detailDialog, /type="time"/);
 assert.match(
   detailDialog,
-  /onReschedule\(\s*appointment\.id,\s*editDate,\s*editTime,\s*editServiceId,\s*editProfessionalId,?\s*\)/,
+  /onReschedule\(\s*appointment\.id,\s*editDate,\s*editTime,\s*editServiceId,\s*editProfessionalId,\s*editLocationId,\s*editReason\.trim\(\)\s*\)/,
 );
 assert.match(detailDialog, /editServiceId/);
 assert.match(detailDialog, /editProfessionalId/);
+assert.match(detailDialog, /editLocationId/);
+assert.match(detailDialog, /editReason\.trim\(\)\.length < 3/);
+assert.match(detailDialog, /reschedule-reason-/);
 assert.match(detailDialog, /reschedule-service-/);
 assert.match(detailDialog, /reschedule-professional-/);
 assert.match(detailDialog, /appointment\.service_price/);
@@ -40,10 +43,13 @@ assert.match(
 assert.match(agendaPage, /method: 'PATCH'/);
 assert.match(agendaPage, /payload\.notificationSent/);
 assert.match(agendaPage, /onReschedule={handleRescheduleAppointment}/);
-assert.match(agendaPage, /JSON\.stringify\(\{ date, time, serviceId, professionalId \}\)/);
+assert.match(agendaPage, /locationId: locationId \|\| null/);
+assert.match(agendaPage, /reason,/);
 
 assert.match(rescheduleRoute, /\.in\('status', \['pending', 'scheduled'\]\)/);
-assert.match(rescheduleRoute, /allowedKeys: \['date', 'time', 'serviceId', 'professionalId'\]/);
+assert.match(rescheduleRoute, /allowedKeys: \['date', 'time', 'serviceId', 'professionalId', 'locationId', 'reason'\]/);
+assert.match(rescheduleRoute, /reason\.length < 3/);
+assert.match(rescheduleRoute, /reschedule_appointment_for_location_atomic/);
 assert.match(rescheduleRoute, /\.update\(updatePayload\)/);
 assert.match(rescheduleRoute, /service_id: nextServiceId/);
 assert.match(rescheduleRoute, /service_price: Number\(selectedService\.price/);
