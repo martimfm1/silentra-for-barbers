@@ -38,6 +38,7 @@ type TransactionPayment = {
 
 type TransactionRefund = {
   refund_total: number;
+  pos_transaction_refund_payments?: TransactionPayment[];
   pos_transaction_refund_items?: {
     transaction_item_id: string;
     quantity: number;
@@ -392,18 +393,34 @@ export default function SalesOverviewPage() {
       const allocations = transaction.pos_transaction_payments?.length
         ? transaction.pos_transaction_payments
         : [{ payment_method: transaction.payment_method, amount: transaction.total }];
-      const transactionMethods = new Map<string, number>();
+      const netMethods = new Map<string, number>();
       for (const allocation of allocations) {
-        transactionMethods.set(
+        netMethods.set(
           allocation.payment_method,
-          (transactionMethods.get(allocation.payment_method) ?? 0) + Number(allocation.amount || 0),
+          (netMethods.get(allocation.payment_method) ?? 0) +
+            Number(allocation.amount || 0),
         );
       }
-      for (const [method, amount] of transactionMethods) {
+      const refundedMethods = new Map<string, number>();
+      for (const refund of transaction.pos_transaction_refunds ?? []) {
+        for (const allocation of refund.pos_transaction_refund_payments ?? []) {
+          refundedMethods.set(
+            allocation.payment_method,
+            (refundedMethods.get(allocation.payment_method) ?? 0) +
+              Number(allocation.amount || 0),
+          );
+        }
+      }
+      for (const [method, grossAmount] of netMethods) {
+        const netAmount = Math.max(
+          grossAmount - (refundedMethods.get(method) ?? 0),
+          0,
+        );
+        if (netAmount <= 0) continue;
         const current = map.get(method) ?? { count: 0, revenue: 0 };
         map.set(method, {
           count: current.count + 1,
-          revenue: current.revenue + amount,
+          revenue: current.revenue + netAmount,
         });
       }
     }
