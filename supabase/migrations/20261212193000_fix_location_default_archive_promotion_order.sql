@@ -161,6 +161,6 @@ begin
 
   return v_location;
 end;
-$function$
+$function$;
 
 commit;
