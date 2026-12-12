@@ -282,7 +282,7 @@ export function ChangelogJournal({
     <main className="relative isolate min-h-screen overflow-hidden bg-[#09090b] text-zinc-100">
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[34rem] bg-[radial-gradient(ellipse_at_50%_0%,rgba(16,185,129,0.10),transparent_65%)]" />
 
-      <div className="relative mx-auto w-full max-w-5xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
+      <div className="relative z-10 mx-auto w-full max-w-5xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
         <nav className="flex items-center justify-between" aria-label={isEnglish ? 'Main navigation' : 'Navegação principal'}>
           <Link
             href="/"
