@@ -157,7 +157,7 @@ export async function proxy(request: NextRequest) {
 
   // The embed route emits a per-integration frame-ancestors policy itself.
   // Do not replace it with the generic document CSP in this proxy.
-  if (/^\\/embed\\/booking\\/[0-9a-f-]+$/i.test(pathname)) {
+  if (/^\/embed\/booking\/[0-9a-f-]+$/i.test(pathname)) {
     return NextResponse.next();
   }
 
