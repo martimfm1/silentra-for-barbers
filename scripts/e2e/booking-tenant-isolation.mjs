@@ -918,7 +918,7 @@ async function main() {
       p_date_hour: concurrentStart,
       p_duration_minutes: 45,
       p_manual_name: 'Cliente E2E concorrência',
-      p_manual_phone: '912345678',
+      p_manual_phone: '9' + String(Number.parseInt(runId.slice(0, 7), 16) % 100_000_000).padStart(8, '0'),
       p_manual_email: email,
       p_manual_birth_date: '1990-02-03',
       p_status: 'pending',
