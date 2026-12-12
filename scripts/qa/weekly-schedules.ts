@@ -736,7 +736,10 @@ const professionalServicesUi = readFileSync(
 );
 assert.match(professionalServicesUi, /Todos os serviços/);
 assert.match(professionalServicesUi, /Limitar este profissional aos serviços selecionados/);
-assert.match(professionalServicesUi, /serviceIds: restricted \? selectedIds : \[\]/);
+assert.match(professionalServicesUi, /serviceIds: restricted \? activeSelectedIds : \[\]/);
+assert.match(professionalServicesUi, /!service\.is_active/);
+assert.match(professionalServicesUi, /Inactive|Inativo/);
+assert.match(professionalServicesUi, /activeSelectedIds\.length === 0/);
 assert.match(professionalServicesUi, /Select at least one active service|Seleciona pelo menos um serviço ativo/);
 
 const manualAvailability = readFileSync(
