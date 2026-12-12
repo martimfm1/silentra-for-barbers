@@ -192,6 +192,9 @@ jobs:
       - name: Enterprise location booking availability contracts
         run: pnpm qa:enterprise-location-booking
 
+      - name: Enterprise booking integration security contracts
+        run: pnpm qa:enterprise-booking-integrations
+
       - name: Button accessible-name audit
         run: pnpm qa:buttons
 
