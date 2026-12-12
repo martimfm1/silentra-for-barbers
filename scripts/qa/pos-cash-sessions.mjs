@@ -334,3 +334,8 @@ assert.match(inventoryRoute, /Create the product with zero stock/);
 assert.match(productManagementMutation, /existing\.location_id === null && targetLocationId !== null/);
 assert.match(productManagementPage, /editing\?\.location_id/);
 assert.match(storePage, /editing\?\.location_id/);
+
+assert.match(overviewPage, /locationBreakdown/);
+assert.match(overviewPage, /Receita por localização|Revenue by location/);
+assert.match(overviewPage, /location\.discounts/);
+assert.match(overviewPage, /location\.revenue/);
