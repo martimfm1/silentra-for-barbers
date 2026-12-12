@@ -682,10 +682,10 @@ export function DashboardSidebar() {
           }
           initial={false}
           className={cn(
-            'fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 rounded-[1.35rem] border border-white/10 bg-zinc-950/95 p-2 shadow-[0_10px_34px_rgba(0,0,0,0.38)] transform-gpu lg:hidden',
+            'fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 transform-gpu lg:hidden',
             isCompact
-              ? 'left-3 right-3 w-auto translate-x-0'
-              : 'left-1/2 w-[min(28rem,calc(100vw-1.5rem))] -translate-x-1/2',
+              ? 'inset-x-0 w-auto translate-x-0 rounded-none border-0 bg-transparent p-0 shadow-none'
+              : 'left-1/2 w-[min(28rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-[1.35rem] border border-white/10 bg-zinc-950/95 p-2 shadow-[0_10px_34px_rgba(0,0,0,0.38)]',
           )}
         >
           <AnimatePresence mode="sync" initial={false}>
@@ -696,7 +696,7 @@ export function DashboardSidebar() {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={motionEnabled ? { opacity: 0, scale: 0.98, y: 3 } : undefined}
                 transition={motionEnabled ? { duration: 0.16, ease: [0.22, 1, 0.36, 1] } : { duration: 0 }}
-                className="flex w-full items-center justify-between gap-5 px-0.5"
+                className="flex w-full items-center justify-between px-3"
               >
                 <button
                   type="button"
