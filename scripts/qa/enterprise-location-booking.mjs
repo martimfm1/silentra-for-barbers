@@ -5,6 +5,10 @@ const migration = readFileSync(
   'supabase/migrations/20261208240000_location_booking_availability.sql',
   'utf8',
 );
+const primaryLocationMigration = readFileSync(
+  'supabase/migrations/20261212192000_sync_professional_primary_location.sql',
+  'utf8',
+);
 const bookingData = readFileSync(
   'app/api/shops/[id]/booking-data/route.ts',
   'utf8',
@@ -31,6 +35,13 @@ const drawer = readFileSync(
   'utf8',
 );
 const bookingTypes = readFileSync('types/marketplace/booking.ts', 'utf8');
+
+// The active default location and professional primary assignments stay in sync.
+assert.match(primaryLocationMigration, /create or replace function private\.sync_professional_primary_location_assignments/i);
+assert.match(primaryLocationMigration, /after insert or update of is_default, active/i);
+assert.match(primaryLocationMigration, /set is_primary = false/i);
+assert.match(primaryLocationMigration, /set is_primary = true/i);
+assert.match(primaryLocationMigration, /pg_advisory_xact_lock/i);
 
 // Tenant-bound location assignments and historical booking location.
 assert.match(migration, /alter table public\.appointments[\s\S]*?add column if not exists location_id uuid/i);
