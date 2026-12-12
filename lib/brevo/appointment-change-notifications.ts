@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 
 type AppointmentChangeBase = {
   timeZone?: string;
+  previousTimeZone?: string;
   appointmentId: string;
   barbershopId: string;
   professionalId: string | null;
@@ -162,7 +163,7 @@ function buildBarberEmail(input: BarberAppointmentChange, shopName: string, lang
     ? appointmentDateTime(input.dateHour, language, input.timeZone)
     : appointmentDateTime(input.newDateHour, language, input.timeZone);
   const previousDate = input.event === 'rescheduled'
-    ? appointmentDateTime(input.previousDateHour, language, input.timeZone)
+    ? appointmentDateTime(input.previousDateHour, language, input.previousTimeZone || input.timeZone)
     : null;
   const subject = cancelled
     ? isEnglish
@@ -371,10 +372,11 @@ export async function sendCustomerAppointmentRescheduledEmail(input: {
   locationAddress?: string;
   language?: Language;
   timeZone?: string;
+  previousTimeZone?: string;
 }) {
   const language = input.language ?? 'pt';
   const isEnglish = language === 'en';
-  const previousDate = appointmentDateTime(input.previousDateHour, language, input.timeZone);
+  const previousDate = appointmentDateTime(input.previousDateHour, language, input.previousTimeZone || input.timeZone);
   const newDate = appointmentDateTime(input.newDateHour, language, input.timeZone);
   const shopName = String(input.barbershopName || 'Silentra for Barbers').trim();
   const customerName = input.customerName || (isEnglish ? 'Customer' : 'Cliente');
