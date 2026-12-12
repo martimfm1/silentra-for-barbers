@@ -779,6 +779,7 @@ export default function AgendaPage() {
               appointments={locationScopedAppointments}
               locationFilterId={locationFilterId}
               locationTimeZone={locations.find((location) => location.id === locationFilterId)?.timezone || 'Europe/Lisbon'}
+              locationConfig={locations.find((location) => location.id === locationFilterId) ?? undefined}
               appointmentsLoading={loadingInitial}
               blocksRefreshKey={calendarBlocksRefreshKey}
               professionals={professionals}
