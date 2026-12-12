@@ -44,6 +44,7 @@ assert.match(publicFeed, /cookies\(\)/);
 assert.match(publicDetail, /cookies\(\)/);
 
 assert.match(publicDetail, /generateMetadata/);
+assert.match(publicDetail, /SiteNavbar/);
 assert.match(publicDetail, /type: 'article'/);
 assert.match(publicDetail, /twitter:/);
 assert.match(publicDetail, /'@type': 'Article'/);
