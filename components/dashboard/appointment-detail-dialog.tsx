@@ -9,6 +9,7 @@ import {
   Clock3,
   Loader2,
   Mail,
+  MapPin,
   Phone,
   UserRound,
   Wallet,
