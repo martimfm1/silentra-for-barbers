@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Sparkles } from 'lucide-react';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { SiteNavbar } from '@/components/site-navbar';
 import { ChangelogArticleContent } from './article-content';
 import { ChangelogArticleShare } from './article-share';
 
@@ -267,34 +268,14 @@ export default async function ChangelogEntryPage({
 
   return (
     <main className="relative isolate min-h-screen overflow-hidden bg-[#09090b] text-zinc-100">
+      <SiteNavbar />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[34rem] bg-[radial-gradient(ellipse_at_50%_0%,rgba(16,185,129,0.095),transparent_65%)]" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializedStructuredData }}
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-5xl px-4 pb-20 pt-6 sm:px-6 sm:pt-10">
-        <nav aria-label={isEnglish ? 'Main navigation' : 'Navegação principal'} className="flex min-h-12 items-center justify-between gap-4">
-          <Link
-            href="/"
-            aria-label={isEnglish ? 'Silentra home' : 'Página inicial da Silentra'}
-            className="group inline-flex min-h-11 items-center gap-2.5 rounded-full pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
-          >
-            <span aria-hidden="true" className="grid size-8 place-items-center rounded-xl border border-emerald-300/20 bg-emerald-300/[0.08] text-xs font-bold text-emerald-200 transition-colors group-hover:bg-emerald-300/[0.14]">
-              S
-            </span>
-            <span className="text-[15px] font-semibold tracking-[-0.04em] text-white">silentra</span>
-          </Link>
-
-          <Link
-            href="/changelog"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium text-zinc-400 transition-colors duration-100 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
-          >
-            <ArrowLeft aria-hidden="true" size={14} />
-            {isEnglish ? 'Changelog' : 'Changelog'}
-          </Link>
-        </nav>
-
+      <div className="relative z-10 mx-auto w-full max-w-5xl px-4 pb-20 pt-28 sm:px-6 sm:pt-32">
         <nav aria-label={isEnglish ? 'Breadcrumb' : 'Navegação estrutural'} className="mt-7 border-t border-white/[0.06] pt-5">
           <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-5 text-zinc-400">
             <li>
