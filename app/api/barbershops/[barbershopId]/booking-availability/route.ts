@@ -3,7 +3,18 @@ import { NextResponse } from 'next/server';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { isValidDate, UUID_PATTERN } from '@/lib/validation';
 import { getReservedAppointmentMinutes } from '@/lib/bookings/appointment-capacity';
-import { getLisbonDayRange } from '@/lib/bookings/lisbon-time';
+import {
+  getZonedDateTimeParts,
+  getZonedDayRange,
+  getZonedNow,
+  getZonedWeekday,
+  isValidTimeZone,
+  toZonedDateTimeUtc,
+} from '@/lib/bookings/time-zone';
+import {
+  canAccessLocation,
+  resolveLocationAccessScope,
+} from '@/services/modules/location-authorization';
 import {
   appointmentsShareProfessionalCapacity,
   getDailySchedule,
@@ -42,6 +53,7 @@ type ScheduleBlockRow = {
   start_time: string | null;
   end_time: string | null;
   reason: string | null;
+  location_id?: string | null;
 };
 
 type SlotStatus = 'available' | 'booked' | 'blocked' | 'break' | 'past';
@@ -63,17 +75,6 @@ function addDaysToDate(dateValue: string, days: number) {
   ].join('-');
 }
 
-function parseDateHour(value: string | null) {
-  if (!value) return null;
-  const [date, timePart] = value.includes('T')
-    ? value.split('T')
-    : value.split(' ');
-  if (!date || !timePart) return null;
-  const time = timePart.slice(0, 5);
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return null;
-  return { date, minutes: timeToMinutes(time) };
-}
-
 function minutesToTime(totalMinutes: number) {
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
@@ -82,30 +83,6 @@ function minutesToTime(totalMinutes: number) {
 
 function overlaps(start: number, end: number, otherStart: number, otherEnd: number) {
   return start < otherEnd && end > otherStart;
-}
-
-function getLisbonClock() {
-  const now = new Date();
-  const dateParts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Lisbon',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(now);
-  const timeParts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Lisbon',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(now);
-  const getPart = (parts: Intl.DateTimeFormatPart[], type: string) =>
-    parts.find((part) => part.type === type)?.value ?? '00';
-
-  return {
-    date: `${getPart(dateParts, 'year')}-${getPart(dateParts, 'month')}-${getPart(dateParts, 'day')}`,
-    minutes: Number(getPart(timeParts, 'hour')) * 60 + Number(getPart(timeParts, 'minute')),
-    timestamp: now.getTime(),
-  };
 }
 
 const AVAILABILITY_ROLES = [
@@ -165,7 +142,12 @@ async function authorizeAgenda(request: Request, barbershopId: string) {
     if (!allowed) return { ok: false as const, status: 403 };
   }
 
-  return { ok: true as const, admin: tenant.admin };
+  return {
+    ok: true as const,
+    admin: tenant.admin,
+    userId: tenant.userId,
+    role: tenant.role,
+  };
 }
 
 function getAppointmentDescription(appointment: AppointmentRow, start: number) {
