@@ -32,6 +32,8 @@ Isto contornava o controlo de consentimento já aplicado ao dispatcher de campan
 - Ambos os caminhos consultam agora `getConsentedMarketingEmails`, com âmbito da barbearia e email normalizado.
 - A ausência de consentimento, ou a falha ao consultar preferências, bloqueia o envio (fail closed).
 - Os emails incluem uma ligação de cancelamento de subscrição assinada e associada à barbearia/email.
+- Follow-ups de inatividade ficam limitados a uma execução por cliente/barbearia em qualquer regra durante 30 dias, evitando que várias regras ou execuções frequentes repitam a mesma mensagem.
+- A consulta de consentimento é limitada aos clientes realmente inativos com email, reduzindo leituras desnecessárias.
 - As comunicações transacionais de confirmação, alteração, cancelamento e lembrete não foram ligadas ao consentimento promocional; mantêm o fluxo operacional existente.
 - O pedido dedicado de avaliação pós-atendimento continua no fluxo próprio, separado das regras promocionais genéricas.
 
