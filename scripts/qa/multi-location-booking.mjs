@@ -229,6 +229,67 @@ assert.match(customerPortalReschedule, /toZonedDateTimeUtc/);
 assert.match(customerPortalReschedule, /location_services/);
 assert.match(customerPortalReschedule, /professional_locations/);
 
+// Multi-location staff transfers: the new database RPC shares the tenant lock,
+// locks the source row, revalidates target assignments and writes audit metadata
+// in the same transaction. The API must authorize both locations before calling it.
+const [
+  atomicRescheduleMigration,
+  appointmentActivityApi,
+  appointmentDetailDialog,
+  appointmentNotifications,
+  appointmentsDashboardService,
+  scheduleBlocksService,
+  scheduleBlockForm,
+  agendaPage,
+  agendaCalendar,
+] = await Promise.all([
+  read('../../supabase/migrations/20261212185000_atomic_location_appointment_rescheduling.sql'),
+  read('../../app/api/appointments/[appointmentId]/activity/route.ts'),
+  read('../../components/dashboard/appointment-detail-dialog.tsx'),
+  read('../../lib/brevo/appointment-change-notifications.ts'),
+  read('../../app/dashboard/_services/appointments.service.ts'),
+  read('../../app/dashboard/_services/schedule-blocks.service.ts'),
+  read('../../app/dashboard/_components/cards/BlockFormCard.tsx'),
+  read('../../app/dashboard/agenda/page.tsx'),
+  read('../../app/dashboard/agenda/agenda-calendar-view.tsx'),
+]);
+
+assert.match(atomicRescheduleMigration, /pg_advisory_xact_lock/);
+assert.match(atomicRescheduleMigration, /for update/i);
+assert.match(atomicRescheduleMigration, /professional_locations/);
+assert.match(atomicRescheduleMigration, /location_services/);
+assert.match(atomicRescheduleMigration, /buffer_minutes/);
+assert.match(atomicRescheduleMigration, /insert into public\.audit_logs/);
+assert.match(atomicRescheduleMigration, /previousTimeZone/);
+assert.match(atomicRescheduleMigration, /grant execute on function public\.reschedule_appointment_for_location_atomic[\s\S]*?to service_role/i);
+assert.match(atomicRescheduleMigration, /revoke all on function public\.reschedule_appointment_for_location_atomic[\s\S]*?from public, anon, authenticated/i);
+assert.match(atomicRescheduleMigration, /block\.location_id is null or block\.location_id = new\.location_id/);
+assert.match(atomicRescheduleMigration, /new\.location_id is null or appointment\.location_id = new\.location_id/);
+assert.match(atomicRescheduleMigration, /SCHEDULE_BLOCK_PROFESSIONAL_NOT_ASSIGNED/);
+
+assert.match(staffReschedule, /reschedule_appointment_for_location_atomic/);
+assert.match(staffReschedule, /resolveLocationAccessScope/);
+assert.match(staffReschedule, /canAccessLocation\(locationScope, nextLocationId/);
+assert.match(staffReschedule, /location_services/);
+assert.match(staffReschedule, /professional_locations/);
+assert.match(staffReschedule, /reason\.length < 3/);
+assert.match(staffReschedule, /targetLocation\?\.timezone/);
+assert.match(staffReschedule, /recordAppointmentNotificationDelivery/);
+assert.match(appointmentActivityApi, /canAccessLocation\(locationScope, appointment\.location_id/);
+
+assert.match(appointmentsDashboardService, /locations\(id,name,address,timezone\)/);
+assert.match(scheduleBlocksService, /location_id: payload\.location_id/);
+assert.match(scheduleBlockForm, /blockFormData\.location_id/);
+assert.match(agendaPage, /locationFilterId/);
+assert.match(agendaPage, /locationConfig=/);
+assert.match(agendaCalendar, /block\.location_id === locationFilterId/);
+assert.match(agendaCalendar, /appointment\.locations\?\.timezone/);
+assert.match(appointmentDetailDialog, /editLocationId/);
+assert.match(appointmentDetailDialog, /toZonedDateTimeUtc/);
+assert.match(appointmentDetailDialog, /editReason/);
+assert.match(appointmentNotifications, /locationAddress/);
+assert.match(appointmentNotifications, /previousTimeZone/);
+
 // Inspect the complete atomic RPC bodies, not just their declarations.
 const createLocationStart = migration.indexOf('create or replace function public.create_location_atomic');
 const createLocationRpc = migration.slice(
