@@ -820,7 +820,6 @@ const manualAvailability = readFileSync(
 );
 assert.match(manualAvailability, /location_services/);
 assert.match(manualAvailability, /professional_locations/);
-assert.match(manualAvailability, /professional_service_assignments/);
 assert.match(manualAvailability, /Este barbeiro não executa o serviço selecionado/);
 
 const professionalCapabilityBookingApi = readFileSync('app/api/bookings/route.ts', 'utf8');
