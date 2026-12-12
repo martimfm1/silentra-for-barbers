@@ -306,11 +306,7 @@ export function AgendaCalendarView({
     const interval = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => window.clearInterval(interval);
   }, [calendarDetailMode]);
-  useEffect(() => {
-    const today = getCalendarDateInTimeZone(locationTimeZone);
-    setMonth(today);
-    setSelectedDate(today);
-  }, [locationFilterId, locationTimeZone]);
+
 
   const weekdayLabels =
     locale === 'pt'
