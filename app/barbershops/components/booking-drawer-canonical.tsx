@@ -1216,6 +1216,7 @@ export function BookingDrawerCanonical({
               ? {
                   serviceId: service.id,
                   professionalId: professional.id,
+                  integrationKey,
                   locationId: selectedLocationId,
                   date: currentDay.dateStr,
                   customerName: name.trim(),
