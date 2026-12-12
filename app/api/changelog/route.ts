@@ -36,7 +36,8 @@ async function GET__unobserved(request: Request) {
       .eq('status', 'published')
       .lte('published_at', new Date().toISOString())
       .order('published_at', { ascending: false })
-      .order('slug', { ascending: true });
+      .order('slug', { ascending: true })
+      .limit(60);
 
     if (CATEGORIES.includes(category as (typeof CATEGORIES)[number])) {
       query = query.eq('category', category);
