@@ -294,3 +294,26 @@ assert.match(posPage, /loadTransactionsForLocation/);
 assert.match(posPage, /transactionsLocationRef/);
 assert.match(posPage, /transactionRequestRef/);
 assert.match(posPage, /Loading transaction history/);
+
+
+const stockAdjustmentRoute = readFileSync('app/api/enterprise/inventory/adjustments/route.ts', 'utf8');
+const stockAdjustmentMigration = readFileSync(
+  'supabase/migrations/20261212200000_enterprise_inventory_stock_adjustments.sql',
+  'utf8',
+);
+const productManagementMutation = readFileSync('app/api/marketplace/manage/products/[productId]/route.ts', 'utf8');
+const productManagementCreate = readFileSync('app/api/marketplace/manage/products/route.ts', 'utf8');
+assert.match(stockAdjustmentRoute, /resolveLocationAccessScope/);
+assert.match(stockAdjustmentRoute, /canAccessLocation\(scope, locationId\)/);
+assert.match(stockAdjustmentRoute, /p_target_stock: targetStock/);
+assert.match(stockAdjustmentMigration, /create function public\.adjust_inventory_stock_atomic/);
+assert.match(stockAdjustmentMigration, /pg_advisory_xact_lock/);
+assert.match(stockAdjustmentMigration, /inventory_movements/);
+assert.match(stockAdjustmentMigration, /inventory_stock_adjustments_append_only/);
+assert.match(stockAdjustmentMigration, /inventory_stock_adjustments_idempotency_uidx/);
+assert.match(stockAdjustmentMigration, /foreign key \(barbershop_id, product_id, location_id\)/);
+assert.match(productManagementMutation, /stock_quantity: existing\.stock_quantity/);
+assert.match(productManagementCreate, /regista o stock inicial através de um ajuste auditável/);
+assert.match(productManagementPage, /api\/enterprise\/inventory\/adjustments/);
+assert.match(productManagementPage, /Stock adjustment reason|Motivo do ajuste de stock/);
+assert.match(storePage, /api\/enterprise\/inventory\/adjustments/);
