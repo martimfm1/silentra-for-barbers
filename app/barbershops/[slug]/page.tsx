@@ -23,6 +23,7 @@ type BarbershopSearchParams = {
   time?: string;
   professional?: string;
   rebook?: string;
+  integration?: string;
 };
 
 interface BarbershopPageProps {
@@ -412,6 +413,7 @@ export default async function BarbershopPage({
         <ProBookingPage
           bookingOffer={bookingOffer}
           bookingDefaults={bookingDefaults}
+          integrationKey={query.integration && UUID_PATTERN.test(query.integration) ? query.integration : null}
           profile={initialData}
           services={initialData.services}
           openingTime={initialData.opening_time ?? null}
