@@ -546,13 +546,13 @@ export default function POSStockTransfersPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium text-white">{transfer.product_name}</span>
                       <span className="rounded-md border border-white/10 px-1.5 py-0.5 text-[11px] text-zinc-400">{transfer.sku}</span>
-                      <span className={\`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] \${
+                      <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] ${
                         transfer.status === 'received' || transfer.status === 'completed'
                           ? 'border-emerald-400/20 text-emerald-300'
                           : transfer.status === 'cancelled'
                             ? 'border-white/10 text-zinc-500'
                             : 'border-amber-400/20 text-amber-300'
-                      }\`}>
+                      }`}>
                         {(transfer.status === 'received' || transfer.status === 'completed') && <CheckCircle2 className="size-3" />}
                         {transferStatusLabel(transfer.status)}
                       </span>
