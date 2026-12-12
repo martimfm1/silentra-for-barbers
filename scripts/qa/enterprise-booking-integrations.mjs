@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const migration = readFileSync('supabase/migrations/20261212100000_enterprise_booking_integrations.sql', 'utf8');
+const route = readFileSync('app/api/enterprise/booking-integrations/route.ts', 'utf8');
+assert.match(migration, /create table if not exists public\.booking_integrations/i);
+assert.match(migration, /enable row level security/i);
+assert.match(migration, /revoke all on table public\.booking_integrations from public, anon, authenticated, service_role/i);
+assert.match(route, /requireModuleContext\('multi_location', 'team', request\)/);
+assert.match(route, /plan !== 'enterprise'/);
+assert.match(route, /normalizeOrigin/);
+assert.match(route, /url\.protocol !== 'https:'/);
+assert.match(route, /allowedKeys:/);
+assert.match(route, /parent_barbershop_id/);
+assert.doesNotMatch(route, /NEXT_PUBLIC_SUPABASE|SERVICE_ROLE_KEY/);
+console.log('Enterprise booking integration registry security contracts passed.');
