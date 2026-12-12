@@ -15,7 +15,8 @@ create or replace function public.create_booking_series_for_location_atomic(
   p_manual_phone text,
   p_manual_email text,
   p_manual_birth_date date,
-  p_status text default 'scheduled'
+  p_status text default 'scheduled',
+  p_recurrence_series_id uuid default null
 )
 returns setof public.appointments
 language plpgsql
@@ -71,6 +72,13 @@ begin
       p_manual_birth_date,
       p_status
     );
+    if p_recurrence_series_id is not null then
+      update public.appointments
+      set recurrence_series_id = p_recurrence_series_id
+      where id = v_appointment.id
+        and barbershop_id = p_barbershop_id
+      returning * into v_appointment;
+    end if;
     return next v_appointment;
   end loop;
 
@@ -79,14 +87,14 @@ end;
 $function$;
 
 revoke all on function public.create_booking_series_for_location_atomic(
-  uuid, uuid, uuid, uuid, timestamptz[], integer, text, text, text, date, text
+  uuid, uuid, uuid, uuid, timestamptz[], integer, text, text, text, date, text, uuid
 ) from public, anon, authenticated;
 grant execute on function public.create_booking_series_for_location_atomic(
-  uuid, uuid, uuid, uuid, timestamptz[], integer, text, text, text, date, text
+  uuid, uuid, uuid, uuid, timestamptz[], integer, text, text, text, date, text, uuid
 ) to service_role;
 
 comment on function public.create_booking_series_for_location_atomic(
-  uuid, uuid, uuid, uuid, timestamptz[], integer, text, text, text, date, text
+  uuid, uuid, uuid, uuid, timestamptz[], integer, text, text, text, date, text, uuid
 ) is 'Creates a recurring appointment series for one location atomically, reusing the location-aware appointment creation contract for every occurrence.';
 
 notify pgrst, 'reload schema';
