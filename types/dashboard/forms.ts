@@ -44,9 +44,11 @@ export interface BlockFormData {
   start_time: string;
   end_time: string;
   reason: string;
+  location_id: string;
 }
 export interface BlockScheduleFormProps {
   professionals: Professional[];
+  locations: Array<{ id: string; name: string }>;
   loading: boolean;
   blockFormData: BlockFormData;
   setBlockFormData: (data: BlockFormData) => void;
