@@ -30,6 +30,7 @@ import { useLanguage } from '@/context/LanguageContext';
 
 type Product = {
   id: string;
+  location_id?: string | null;
   name: string;
   description: string | null;
   category: string | null;
@@ -46,6 +47,8 @@ type Product = {
   marketplace_featured_until?: string | null;
   updated_at?: string;
 };
+
+type Location = { id: string; name: string; slug: string };
 
 type OrderItem = {
   id: string;
@@ -143,6 +146,7 @@ function nextStatus(status: string) {
 }
 
 const emptyProduct = {
+  locationId: '',
   name: '',
   description: '',
   category: '',
@@ -164,6 +168,8 @@ export default function POSStorePage() {
   const allowed = hasFeature('pos');
   const [tab, setTab] = useState<'products' | 'orders'>('products');
   const [products, setProducts] = useState<Product[]>([]);
+  const [locations, setLocations] = useState<Location[]>([]);
+  const [selectedLocationId, setSelectedLocationId] = useState('');
   const [plan, setPlan] = useState('free');
   const [orders, setOrders] = useState<Order[]>([]);
   const [query, setQuery] = useState('');
@@ -176,7 +182,10 @@ export default function POSStorePage() {
   const [orderBusy, setOrderBusy] = useState<string | null>(null);
 
   async function loadProducts() {
-    const response = await fetch('/api/marketplace/manage/products', {
+    const query = selectedLocationId
+      ? `?locationId=${encodeURIComponent(selectedLocationId)}`
+      : '';
+    const response = await fetch(`/api/marketplace/manage/products${query}`, {
       cache: 'no-store',
     });
     const json = await response.json();
@@ -189,6 +198,7 @@ export default function POSStorePage() {
         ),
       );
     setProducts(json.products ?? []);
+    setLocations(Array.isArray(json.locations) ? json.locations : []);
     setPlan(typeof json.plan === 'string' ? json.plan : 'free');
   }
 
@@ -227,7 +237,7 @@ export default function POSStorePage() {
 
   useEffect(() => {
     if (!accessLoading && allowed) void loadAll();
-  }, [accessLoading, allowed, locale]);
+  }, [accessLoading, allowed, locale, selectedLocationId]);
 
   const filteredProducts = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -260,13 +270,17 @@ export default function POSStorePage() {
 
   function openCreate() {
     setEditing(null);
-    setProduct(emptyProduct);
+    setProduct({
+      ...emptyProduct,
+      locationId: selectedLocationId || (locations.length === 1 ? locations[0].id : ''),
+    });
     setProductOpen(true);
   }
 
   function openEdit(item: Product) {
     setEditing(item);
     setProduct({
+      locationId: item.location_id ?? '',
       name: item.name,
       description: item.description ?? '',
       category: item.category ?? '',
@@ -286,6 +300,10 @@ export default function POSStorePage() {
   async function saveProduct(event: React.FormEvent) {
     event.preventDefault();
     if (saving) return;
+    if (locations.length > 0 && !product.locationId) {
+      toast.error(localizedText(activeLocale, 'Seleciona a localização do produto.', 'Select the product location.'));
+      return;
+    }
     setSaving(true);
     try {
       const endpoint = editing
@@ -548,7 +566,20 @@ export default function POSStorePage() {
               )}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-end gap-2">
+            {locations.length > 0 ? (
+              <label className="grid min-w-[210px] gap-1 text-xs text-zinc-400">
+                {localizedText(activeLocale, 'Localização', 'Location')}
+                <select
+                  value={selectedLocationId}
+                  onChange={(event) => setSelectedLocationId(event.target.value)}
+                  className="min-h-11 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white"
+                >
+                  <option value="">{localizedText(activeLocale, 'Todas as localizações', 'All locations')}</option>
+                  {locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}
+                </select>
+              </label>
+            ) : null}
             <Button variant="outline" onClick={() => void loadAll()}>
               <RefreshCcw className="mr-2 size-4" />
               {localizedText(activeLocale, 'Atualizar', 'Refresh')}
@@ -1046,6 +1077,22 @@ export default function POSStorePage() {
                 </button>
               </div>
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                {locations.length > 0 ? (
+                  <label className="grid gap-1.5 sm:col-span-2">
+                    <span className="text-xs font-medium text-zinc-300">{localizedText(activeLocale, 'Localização do stock *', 'Stock location *')}</span>
+                    <select
+                      required
+                      value={product.locationId}
+                      onChange={(event) => setProduct({ ...product, locationId: event.target.value })}
+                      disabled={Boolean(editing)}
+                      className="min-h-11 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white disabled:opacity-70"
+                    >
+                      <option value="">{localizedText(activeLocale, 'Seleciona uma localização', 'Select a location')}</option>
+                      {locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}
+                    </select>
+                    {editing ? <span className="text-xs text-zinc-500">{localizedText(activeLocale, 'A localização não pode ser alterada numa edição. Transfere o stock entre localizações.', 'Location cannot be changed while editing. Use a stock transfer instead.')}</span> : null}
+                  </label>
+                ) : null}
                 <label className="grid gap-1.5 sm:col-span-2">
                   <span className="text-xs font-medium text-zinc-300">
                     {localizedText(activeLocale, 'Nome *', 'Name *')}
