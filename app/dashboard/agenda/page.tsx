@@ -21,6 +21,7 @@ import type {
   BookingFormData,
   BookingRecurrence,
   Client,
+  LocationOption,
   Professional,
   Service,
 } from '@/types';
@@ -128,6 +129,8 @@ export default function AgendaPage() {
     useState<Appointment | null>(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [locations, setLocations] = useState<LocationOption[]>([]);
+  const [locationFilterId, setLocationFilterId] = useState('all');
   const [todayOnly, setTodayOnly] = useState(false);
   const requestSequenceRef = useRef(0);
 
@@ -196,6 +199,42 @@ export default function AgendaPage() {
     handleDeleteBlock: deleteBlockAction,
     handleCancelBooking,
   } = useAppointments(barbershopId, fetchInitialData);
+
+  useEffect(() => {
+    if (!barbershopId) {
+      setLocations([]);
+      setLocationFilterId('all');
+      return;
+    }
+    let active = true;
+    void fetch('/api/enterprise/locations', {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+    })
+      .then(async (response) => response.ok ? response.json() : null)
+      .then((payload) => {
+        if (!active) return;
+        const nextLocations = Array.isArray(payload?.locations)
+          ? payload.locations.filter((location: unknown): location is LocationOption =>
+              Boolean(location && typeof location === 'object' &&
+                typeof (location as LocationOption).id === 'string' &&
+                typeof (location as LocationOption).name === 'string'))
+          : [];
+        setLocations(nextLocations);
+        const defaultLocation = nextLocations.find((location) => location.is_default) ?? nextLocations[0];
+        if (defaultLocation && !blockFormData.location_id) {
+          setBlockFormData({
+            ...blockFormData,
+            location_id: defaultLocation.id,
+          });
+        }
+      })
+      .catch(() => {
+        if (active) setLocations([]);
+      });
+    return () => { active = false; };
+  }, [barbershopId]);
 
   const [formData, setFormData] = useState<BookingFormData>({
     clientId: undefined as string | undefined,
@@ -346,10 +385,24 @@ export default function AgendaPage() {
     };
   }, [appointments, todayAppointments]);
 
+  const locationScopedAppointments = useMemo(
+    () => appointments.filter((appointment) =>
+      locationFilterId === 'all' ||
+      !appointment.location_id ||
+      appointment.location_id === locationFilterId
+    ),
+    [appointments, locationFilterId],
+  );
+
   const orderedAppointments = useMemo(
     () =>
       [...appointments]
         .filter((appointment) => {
+          if (
+            locationFilterId !== 'all' &&
+            appointment.location_id &&
+            appointment.location_id !== locationFilterId
+          ) return false;
           if (todayOnly && !sameLocalDay(appointment.date_hour, now))
             return false;
           if (statusFilter !== 'all' && appointment.status !== statusFilter)
@@ -367,6 +420,8 @@ export default function AgendaPage() {
             appointment.users?.email,
             appointment.services?.name,
             appointment.professionals?.name,
+            appointment.locations?.name,
+            appointment.locations?.address,
           ];
           return values.some((value) => value?.toLowerCase().includes(term));
         })
@@ -374,7 +429,7 @@ export default function AgendaPage() {
           (a, b) =>
             new Date(a.date_hour).getTime() - new Date(b.date_hour).getTime(),
         ),
-    [appointments, locale, now, search, statusFilter, todayOnly],
+    [appointments, locale, locationFilterId, now, search, statusFilter, todayOnly],
   );
 
   const handleRescheduleAppointment = useCallback(
@@ -384,6 +439,8 @@ export default function AgendaPage() {
       time: string,
       serviceId: string,
       professionalId: string,
+      locationId: string,
+      reason: string,
     ) => {
       try {
         const response = await fetch(
@@ -392,7 +449,11 @@ export default function AgendaPage() {
             method: 'PATCH',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ date, time, serviceId, professionalId }),
+            body: JSON.stringify({
+              date, time, serviceId, professionalId,
+              locationId: locationId || null,
+              reason,
+            }),
           },
         );
         const payload = (await response.json().catch(() => ({}))) as {
@@ -711,7 +772,8 @@ export default function AgendaPage() {
             aria-label={locale === 'en' ? 'Calendar' : 'Calendário'}
           >
             <AgendaCalendarView
-              appointments={appointments}
+              appointments={locationScopedAppointments}
+              locationFilterId={locationFilterId}
               appointmentsLoading={loadingInitial}
               blocksRefreshKey={calendarBlocksRefreshKey}
               professionals={professionals}
@@ -791,6 +853,22 @@ export default function AgendaPage() {
               })}
             </section>
             <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-white/[0.075] bg-black/20 p-3 backdrop-blur-xl lg:flex-row lg:items-center">
+              {locations.length > 1 ? (
+                <label className="flex min-w-0 flex-col gap-1 text-[10px] font-medium text-zinc-500 lg:w-56">
+                  {locale === 'en' ? 'Location' : 'Localização'}
+                  <select
+                    value={locationFilterId}
+                    onChange={(event) => setLocationFilterId(event.target.value)}
+                    className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-950 px-3 text-xs font-medium text-zinc-100 outline-none transition focus:border-emerald-300/50"
+                    aria-label={locale === 'en' ? 'Filter bookings by location' : 'Filtrar marcações por localização'}
+                  >
+                    <option value="all">{locale === 'en' ? 'All locations' : 'Todas as localizações'}</option>
+                    {locations.filter((location) => location.active !== false).map((location) => (
+                      <option key={location.id} value={location.id}>{location.name}</option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
               <div className="relative min-w-0 flex-1">
                 <Search
                   className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600"
@@ -1021,6 +1099,7 @@ export default function AgendaPage() {
           </DialogDescription>
           <BlockScheduleForm
             professionals={professionals}
+            locations={locations.filter((location) => location.active !== false).map(({ id, name }) => ({ id, name }))}
             loading={loadingAppointments}
             blockFormData={blockFormData}
             setBlockFormData={setBlockFormData}
@@ -1046,6 +1125,7 @@ export default function AgendaPage() {
         locale={locale}
         services={services}
         professionals={professionals}
+        locations={locations}
         onReschedule={handleRescheduleAppointment}
         onRefreshData={fetchInitialData}
         onCancel={handleCancelSelectedAppointment}
