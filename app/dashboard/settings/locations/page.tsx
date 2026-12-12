@@ -41,6 +41,7 @@ export default function LocationBookingAvailabilityPage() {
   const { barbershopId } = useBarbershop();
   const [requestedLocationId, setRequestedLocationId] = useState<string | null>(null);
   const [returnTo, setReturnTo] = useState<string | null>(null);
+  const [navigationParamsReady, setNavigationParamsReady] = useState(false);
   const { locale } = useLanguage();
   const { hasFeature, loading: featureLoading } = useFeatureAccess();
   const allowed = hasFeature('multi_location');
@@ -60,6 +61,7 @@ export default function LocationBookingAvailabilityPage() {
     const params = new URLSearchParams(window.location.search);
     setRequestedLocationId(params.get('locationId'));
     setReturnTo(params.get('returnTo'));
+    setNavigationParamsReady(true);
   }, []);
 
   const authHeaders = useCallback(async () => {
@@ -129,8 +131,8 @@ export default function LocationBookingAvailabilityPage() {
   }, [authHeaders]);
 
   useEffect(() => {
-    if (!featureLoading && allowed && barbershopId) void loadLocations();
-  }, [allowed, barbershopId, featureLoading, loadLocations]);
+    if (!featureLoading && allowed && barbershopId && navigationParamsReady) void loadLocations();
+  }, [allowed, barbershopId, featureLoading, loadLocations, navigationParamsReady]);
 
   useEffect(() => {
     if (locationId) void loadAvailability(locationId);
