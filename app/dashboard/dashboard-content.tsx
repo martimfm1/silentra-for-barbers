@@ -8,6 +8,7 @@ import { DashboardTopBar } from '@/app/dashboard/_components/DashboardTopBar';
 import { DashboardNotificationsProvider } from '@/app/dashboard/_components/DashboardNotificationsProvider';
 import { DashboardSidebar } from '@/app/dashboard/_components/DashboardSidebar';
 import { DashboardCreateBookingDialog } from '@/app/dashboard/_components/DashboardCreateBookingDialog';
+import { SubscriptionExpiryBanner } from '@/components/billing/subscription-expiry-banner';
 import { Spotlight } from '@/components/aceternity/spotlight';
 import { DashboardTabMotionEnhancer } from '@/components/dashboard/dashboard-tab-motion-enhancer';
 import { DashboardConfirmProvider } from '@/components/dashboard/dashboard-confirm-provider';
@@ -554,6 +555,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
             isSettingsPage ? 'pt-0' : 'pt-16'
           } ${isAgendaPage ? 'dashboard-agenda-content' : ''}`}
         >
+          <SubscriptionExpiryBanner />
           <DashboardPageTransition>
             <main
               id="dashboard-main-content"

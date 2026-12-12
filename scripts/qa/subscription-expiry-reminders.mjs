@@ -9,6 +9,8 @@ const [
   lifecycleMigration,
   stripeService,
   vercel,
+  banner,
+  dashboardLayout,
 ] = await Promise.all([
   readFile('app/api/cron/subscription-expiry-reminders/route.ts', 'utf8'),
   readFile('services/billing/subscription-expiry-notification.service.ts', 'utf8'),
@@ -17,6 +19,8 @@ const [
   readFile('supabase/migrations/20261211070000_subscription_expiry_multichannel_notifications.sql', 'utf8'),
   readFile('services/billing/barbershop-stripe.service.ts', 'utf8'),
   readFile('vercel.json', 'utf8').then(JSON.parse),
+  readFile('components/billing/subscription-expiry-banner.tsx', 'utf8'),
+  readFile('app/dashboard/dashboard-content.tsx', 'utf8'),
 ]);
 
 assert.match(route, /process\.env\.SUBSCRIPTION_EXPIRY_CRON_SECRET/);
@@ -62,6 +66,17 @@ assert.match(lifecycleMigration, /s\.status in \('active', 'trialing'\)/);
 assert.match(lifecycleMigration, /grant execute on function public\.expire_manual_subscriptions\(\)[\s\S]*?to service_role/i);
 assert.match(stripeService, /days_before: 0/);
 assert.match(stripeService, /dispatchSubscriptionExpiryReminder/);
+
+assert.ok(banner.includes("timeZone: 'Europe/Lisbon'"));
+assert.ok(banner.includes('getLisbonDateKey(periodEnd) !== getLisbonDateKey(now)'));
+assert.ok(banner.includes('!isBillingOwner'));
+assert.ok(banner.includes("planSource !== 'manual' && planSource !== 'stripe'"));
+assert.ok(banner.includes('your own barbershop page'));
+assert.ok(banner.includes('your barbershop website'));
+assert.ok(banner.includes('a página própria da tua barbearia'));
+assert.ok(banner.includes('o website da tua barbearia'));
+assert.ok(banner.includes('href="/dashboard/billing"'));
+assert.ok(dashboardLayout.includes('<SubscriptionExpiryBanner />'));
 
 const manualCron = vercel.crons.find(
   (cron) => cron.path === '/api/cron/manual-subscriptions',
