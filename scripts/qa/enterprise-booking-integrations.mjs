@@ -4,9 +4,11 @@ const migration = readFileSync('supabase/migrations/20261212100000_enterprise_bo
 const route = readFileSync('app/api/enterprise/booking-integrations/route.ts', 'utf8');
 assert.match(migration, /create table if not exists public\.booking_integrations/i);
 assert.match(migration, /enable row level security/i);
+assert.match(migration, /foreign key \(barbershop_id, shop_id\) references public\.shops\(barbershop_id, id\)/i);
 assert.match(migration, /revoke all on table public\.booking_integrations from public, anon, authenticated, service_role/i);
 assert.match(route, /requireModuleContext\('multi_location', 'team', request\)/);
 assert.match(route, /plan !== 'enterprise'/);
+assert.equal((route.match(/Organization owner or admin required/g) ?? []).length, 3);
 assert.match(route, /normalizeOrigin/);
 assert.match(route, /url\.protocol !== 'https:'/);
 assert.match(route, /allowedKeys:/);
