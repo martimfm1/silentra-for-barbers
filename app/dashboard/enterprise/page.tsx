@@ -10,7 +10,6 @@ import {
   BarChart3,
   CalendarDays,
   Check,
-  ChevronDown,
   Clock3,
   MapPin,
   RefreshCw,
@@ -189,6 +188,7 @@ function MetricCard({
   icon: Icon,
   trend,
   positiveWhenUp = true,
+  locale,
 }: {
   title: string;
   value: string;
@@ -196,6 +196,7 @@ function MetricCard({
   icon: typeof Wallet;
   trend?: number | null;
   positiveWhenUp?: boolean;
+  locale: string;
 }) {
   const improving = trend !== null && trend !== undefined
     ? (trend >= 0) === positiveWhenUp
@@ -225,7 +226,7 @@ function MetricCard({
                   ? <ArrowUpRight className="size-3" />
                   : <ArrowDownRight className="size-3" />
                 : null}
-              {percentChange(trend ?? null, 'pt')}
+              {percentChange(trend ?? null, locale)}
             </span>
           ) : null}
           <span className="text-[11px] text-zinc-500">{description}</span>
@@ -395,6 +396,7 @@ export default function EnterpriseDashboardPage() {
       const next = checked
         ? [...new Set([...selected, locationId])]
         : selected.filter((id) => id !== locationId);
+      if (next.length === 0) return current;
       return {
         ...current,
         locationIds: next.length === locations.length ? null : next,
@@ -601,9 +603,6 @@ export default function EnterpriseDashboardPage() {
               </select>
             </label>
           </div>
-          {filters.locationIds && filters.locationIds.length === 0 ? (
-            <p className="text-xs text-amber-200">{text('Seleciona pelo menos uma localização ou escolhe “Todas”.', 'Select at least one location or choose “All”.')}</p>
-          ) : null}
         </CardContent>
       </Card>
 
@@ -627,6 +626,7 @@ export default function EnterpriseDashboardPage() {
               value={money(data.overview.revenue, locale)}
               description={text('Face ao período anterior', 'vs previous period')}
               icon={Wallet}
+              locale={locale}
               trend={data.overview.revenueChangePercent}
             />
             <MetricCard
@@ -634,6 +634,7 @@ export default function EnterpriseDashboardPage() {
               value={count(data.overview.appointments, locale)}
               description={text('Face ao período anterior', 'vs previous period')}
               icon={CalendarDays}
+              locale={locale}
               trend={data.overview.appointmentChangePercent}
             />
             <MetricCard
@@ -641,20 +642,20 @@ export default function EnterpriseDashboardPage() {
               value={count(data.overview.clients, locale)}
               description={count(data.overview.newClients, locale) + text(' novos no período', ' new in period')}
               icon={Users}
+              locale={locale}
             />
             <MetricCard
               title={text('Ocupação', 'Occupancy')}
               value={percent(data.overview.occupancyRate, locale)}
               description={count(data.overview.bookedMinutes, locale) + text(' min ocupados', ' min booked')}
               icon={Activity}
+              locale={locale}
             />
             <MetricCard
               title={text('Cancelamentos', 'Cancellations')}
               value={percent(data.overview.cancellationRate, locale)}
               description={count(data.overview.cancelledAppointments, locale) + text(' marcações canceladas', ' cancelled appointments')}
               icon={XCircle}
-              trend={null}
-              positiveWhenUp={false}
             />
           </section>
 
