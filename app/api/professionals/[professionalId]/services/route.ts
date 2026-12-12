@@ -45,7 +45,6 @@ export async function GET(
     access.admin.from('services')
       .select('id,name,duration,is_active')
       .eq('barbershop_id', access.barbershopId)
-      .eq('is_active', true)
       .order('name'),
   ]);
   if (assignmentError || serviceError) {
