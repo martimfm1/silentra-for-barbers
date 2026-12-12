@@ -364,3 +364,19 @@ assert.match(posItemLocationGuard, /assignment\.active = true/);
 assert.match(posItemLocationGuard, /POS service is not assigned to the sale location/);
 assert.match(posItemLocationGuard, /service\.barbershop_id = v_transaction_barbershop_id/);
 assert.match(posItemLocationGuard, /for share/);
+
+const marketplacePublicCatalog = readFileSync('app/api/marketplace/products/route.ts', 'utf8');
+const marketplaceProductCreate = readFileSync('app/api/marketplace/manage/products/route.ts', 'utf8');
+const marketplaceProductPatch = readFileSync('app/api/marketplace/manage/products/[productId]/route.ts', 'utf8');
+const marketplaceLocationGuard = readFileSync(
+  'supabase/migrations/20261212230000_marketplace_location_stock_guard.sql',
+  'utf8',
+);
+assert.equal((marketplacePublicCatalog.match(/\.is\('location_id', null\)/g) ?? []).length, 2);
+assert.match(marketplaceProductCreate, /Marketplace online ainda não permite escolher a localização de expedição/);
+assert.match(marketplaceProductPatch, /Marketplace online ainda não permite escolher a localização de expedição/);
+assert.match(marketplaceLocationGuard, /create or replace function public\.enforce_marketplace_order_item_global_stock/);
+assert.match(marketplaceLocationGuard, /v_product_location_id is not null/);
+assert.match(marketplaceLocationGuard, /Location-assigned stock requires a branch-specific fulfilment flow/);
+assert.match(marketplaceLocationGuard, /v_product_barbershop_id is distinct from v_order_barbershop_id/);
+assert.match(marketplaceLocationGuard, /before insert or update of order_id, product_id/);
