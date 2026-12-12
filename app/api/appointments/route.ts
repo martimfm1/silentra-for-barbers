@@ -7,6 +7,15 @@ import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { notifyBarbersOfNewBooking } from '@/lib/brevo/barber-booking-notification';
+import {
+  canAccessLocation,
+  resolveLocationAccessScope,
+} from '@/services/modules/location-authorization';
+import {
+  getZonedDateTimeParts,
+  isValidTimeZone,
+  toZonedDateTimeUtc,
+} from '@/lib/bookings/time-zone';
 
 const APPOINTMENT_WRITE_ROLES = [
   'owner',
@@ -339,6 +348,8 @@ async function POST__unobserved(request: Request) {
         'clientPhone',
         'clientEmail',
         'professionalId',
+        'locationId',
+        'date_hours',
       ],
     });
     if (!bodyResult.ok) return bodyResult.response;
@@ -361,12 +372,27 @@ async function POST__unobserved(request: Request) {
       typeof body.professionalId === 'string' && body.professionalId
         ? body.professionalId
         : null;
+    const locationId = typeof body.locationId === 'string' ? body.locationId : '';
+    const requestedDateHours = Array.isArray(body.date_hours)
+      ? body.date_hours
+      : [];
+    const dateHours = requestedDateHours.filter(
+      (value): value is string => typeof value === 'string',
+    );
 
     if (
-      !UUID_PATTERN.test(shopId) ||
+      (!locationId && !UUID_PATTERN.test(shopId)) ||
+      (locationId && !UUID_PATTERN.test(locationId)) ||
       !UUID_PATTERN.test(serviceId) ||
       !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-      !/^\d{2}:\d{2}(:\d{2})?$/.test(dateHour)
+      !/^\d{2}:\d{2}(:\d{2})?$/.test(dateHour) ||
+      (requestedDateHours.length > 0 &&
+        (dateHours.length !== requestedDateHours.length ||
+          dateHours.length > 52 ||
+          dateHours.some((value) =>
+            !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value) ||
+            !Number.isFinite(new Date(value).getTime())
+          )))
     ) {
       return NextResponse.json(
         { error: 'Dados da marcação inválidos.' },
@@ -381,17 +407,98 @@ async function POST__unobserved(request: Request) {
     }
 
     const { admin, barbershopId } = tenant;
-    const { data: shop } = await admin
-      .from('shops')
-      .select('barbershop_id')
-      .eq('id', shopId)
-      .eq('barbershop_id', barbershopId)
-      .maybeSingle();
-    if (!shop)
-      return NextResponse.json(
-        { error: 'Barbearia não encontrada.' },
-        { status: 404 },
+    if (!locationId) {
+      const { data: shop } = await admin
+        .from('shops')
+        .select('barbershop_id')
+        .eq('id', shopId)
+        .eq('barbershop_id', barbershopId)
+        .maybeSingle();
+      if (!shop)
+        return NextResponse.json(
+          { error: 'Barbearia não encontrada.' },
+          { status: 404 },
+        );
+    }
+
+    let locationTimeZone: string | null = null;
+    let locationName: string | null = null;
+    let locationAddress: string | null = null;
+    let resolvedDateHours: string[] = [];
+    if (locationId) {
+      const locationScope = await resolveLocationAccessScope(
+        admin,
+        barbershopId,
+        tenant.userId,
+        tenant.role,
       );
+      if (!canAccessLocation(locationScope, locationId)) {
+        return NextResponse.json(
+          { error: 'Não tens permissões para criar marcações nesta localização.' },
+          { status: 403 },
+        );
+      }
+      const { data: location, error: locationError } = await admin
+        .from('locations')
+        .select('id,name,address,timezone,active,booking_enabled')
+        .eq('id', locationId)
+        .eq('parent_barbershop_id', barbershopId)
+        .eq('active', true)
+        .maybeSingle();
+      if (locationError) throw locationError;
+      if (!location || location.booking_enabled === false) {
+        return NextResponse.json(
+          { error: 'A localização não existe, está arquivada ou não aceita marcações.' },
+          { status: 409 },
+        );
+      }
+      if (!location.timezone || !isValidTimeZone(location.timezone)) {
+        return NextResponse.json(
+          { error: 'A localização não tem um fuso horário válido.' },
+          { status: 409 },
+        );
+      }
+      locationTimeZone = location.timezone;
+      locationName = location.name;
+      locationAddress = location.address;
+
+      const expectedFirst = toZonedDateTimeUtc(date, dateHour.slice(0, 5), locationTimeZone);
+      if (!expectedFirst) {
+        return NextResponse.json(
+          { error: 'A hora escolhida não existe devido à mudança da hora.' },
+          { status: 400 },
+        );
+      }
+      resolvedDateHours = dateHours.length > 0 ? dateHours : [expectedFirst.toISOString()];
+      if (new Date(resolvedDateHours[0]).getTime() !== expectedFirst.getTime()) {
+        return NextResponse.json(
+          { error: 'A data e a hora não correspondem à localização selecionada.' },
+          { status: 400 },
+        );
+      }
+      const requestedTimes = resolvedDateHours.map((value) => {
+        const parts = getZonedDateTimeParts(value, locationTimeZone!);
+        if (!parts || parts.minutes !== Number(dateHour.slice(0, 2)) * 60 + Number(dateHour.slice(3, 5))) {
+          return null;
+        }
+        const roundTrip = toZonedDateTimeUtc(parts.date, dateHour.slice(0, 5), locationTimeZone!);
+        return roundTrip && roundTrip.getTime() === new Date(value).getTime()
+          ? value
+          : null;
+      });
+      if (
+        requestedTimes.some((value) => value === null) ||
+        new Set(resolvedDateHours).size !== resolvedDateHours.length ||
+        resolvedDateHours.some((value, index) =>
+          index > 0 && new Date(value).getTime() <= new Date(resolvedDateHours[index - 1]).getTime()
+        )
+      ) {
+        return NextResponse.json(
+          { error: 'A série contém horários duplicados, inválidos ou fora do fuso da localização.' },
+          { status: 400 },
+        );
+      }
+    }
 
     const { data: bookingSettings, error: bookingSettingsError } = await admin
       .from('barbershops')
