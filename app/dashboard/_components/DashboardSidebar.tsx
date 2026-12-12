@@ -797,7 +797,6 @@ export function DashboardSidebar() {
                   </p>
                 </div>
                 <button
-                  ref={moreTriggerRef}
                   type="button"
                   onClick={closeMore}
                   className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-zinc-400 transition-colors hover:bg-white/[0.07] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
