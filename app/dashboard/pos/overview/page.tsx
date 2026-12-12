@@ -2,7 +2,7 @@
 
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -31,6 +31,7 @@ type TransactionItem = {
 
 type Transaction = {
   id: string;
+  location_id: string | null;
   status: string;
   payment_method: string;
   total: number;
@@ -38,6 +39,8 @@ type Transaction = {
   created_at: string;
   pos_transaction_items?: TransactionItem[];
 };
+
+type Location = { id: string; name: string; slug: string };
 
 const money = (value: number, locale: 'pt' | 'en') =>
   new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', {
@@ -183,6 +186,9 @@ export default function SalesOverviewPage() {
   const { hasFeature, loading: accessLoading } = useFeatureAccess();
   const allowed = hasFeature('pos');
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [locations, setLocations] = useState<Location[]>([]);
+  const [locationId, setLocationId] = useState('');
+  const loadRequestRef = useRef(0);
   const [loading, setLoading] = useState(true);
   const [hasLoadedTransactions, setHasLoadedTransactions] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -190,35 +196,55 @@ export default function SalesOverviewPage() {
   const [period, setPeriod] = useState<'today' | '7d' | '30d'>('30d');
 
   async function load() {
+    const requestId = ++loadRequestRef.current;
     const isInitialLoad = !hasLoadedTransactions;
     if (isInitialLoad) setLoading(true);
     else setRefreshing(true);
     setLoadError(null);
 
     try {
-      const response = await fetch('/api/enterprise/pos', {
-        headers: await authHeaders(locale),
+      const headers = await authHeaders(locale);
+      const locationsResponse = await fetch(
+        '/api/enterprise/pos/catalog?locationsOnly=true',
+        { headers, cache: 'no-store' },
+      );
+      const locationsBody = await locationsResponse.json();
+      if (!locationsResponse.ok || !Array.isArray(locationsBody.locations)) {
+        throw new Error(locationsBody.error || t('posOverviewPage.loadError'));
+      }
+      if (loadRequestRef.current !== requestId) return;
+      setLocations(locationsBody.locations as Location[]);
+
+      const query = locationId
+        ? `?locationId=${encodeURIComponent(locationId)}`
+        : '';
+      const response = await fetch(`/api/enterprise/pos${query}`, {
+        headers,
         cache: 'no-store',
       });
       const body = await response.json();
       if (!response.ok || !Array.isArray(body.transactions)) {
         throw new Error(body.error || t('posOverviewPage.loadError'));
       }
+      if (loadRequestRef.current !== requestId) return;
       setTransactions(body.transactions as Transaction[]);
       setHasLoadedTransactions(true);
     } catch (error) {
+      if (loadRequestRef.current !== requestId) return;
       const message =
         error instanceof Error ? error.message : t('posOverviewPage.loadError');
       setLoadError(message);
     } finally {
-      if (isInitialLoad) setLoading(false);
-      else setRefreshing(false);
+      if (loadRequestRef.current === requestId) {
+        if (isInitialLoad) setLoading(false);
+        else setRefreshing(false);
+      }
     }
   }
 
   useEffect(() => {
     if (!accessLoading && allowed) void load();
-  }, [accessLoading, allowed]);
+  }, [accessLoading, allowed, locationId]);
 
   const filtered = useMemo(() => {
     const now = Date.now();
@@ -396,7 +422,26 @@ export default function SalesOverviewPage() {
               {t('posOverviewPage.description')}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-end gap-2">
+            {locations.length > 0 ? (
+              <div className="min-w-[220px]">
+                <label htmlFor="pos-report-location" className="mb-1 block text-xs text-muted-foreground">
+                  {locale === 'pt' ? 'Localização' : 'Location'}
+                </label>
+                <select
+                  id="pos-report-location"
+                  value={locationId}
+                  onChange={(event) => setLocationId(event.target.value)}
+                  className="h-10 w-full rounded-md border border-white/10 bg-background px-3 text-sm"
+                  disabled={refreshing}
+                >
+                  <option value="">{locale === 'pt' ? 'Todas as localizações' : 'All locations'}</option>
+                  {locations.map((location) => (
+                    <option key={location.id} value={location.id}>{location.name}</option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
             <div className="flex rounded-xl border border-white/10 bg-white/[0.02] p-1">
               {(['today', '7d', '30d'] as const).map((value) => (
                 <button
