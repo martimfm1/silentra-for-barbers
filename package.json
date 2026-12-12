@@ -118,6 +118,7 @@
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
     "@zxing/browser": "^0.2.1",
+    "animejs": "5.0.0",
     "browser-image-compression": "^2.0.2",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
@@ -143,8 +144,7 @@
     "stripe": "^22.4.0",
     "tailwind-merge": "^3.6.0",
     "tw-animate-css": "^1.4.0",
-    "vaul": "^1.1.2",
-    "animejs": "5.0.0"
+    "vaul": "^1.1.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -161,5 +161,5 @@
     "tsx": "^4.19.2",
     "typescript": "^5"
   },
-  "packageManager": "pnpm@12.10.1"
+  "packageManager": "pnpm@12.29.0"
 }
