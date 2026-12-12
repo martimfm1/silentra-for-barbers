@@ -145,12 +145,6 @@ async function PATCH__unobserved(
     if (scope.hasLocations && (!targetLocationId || !canAccessLocation(scope, targetLocationId))) {
       return NextResponse.json({ error: 'Seleciona uma localização autorizada para este produto.' }, { status: 403 });
     }
-    if (
-      scope.hasLocations &&
-      Math.abs(Number(product.stock_quantity) - Number(existing.stock_quantity)) > 0.0005
-    ) {
-      return NextResponse.json({ error: 'O stock deve ser alterado através de um ajuste de inventário auditável.' }, { status: 409 });
-    }
     if (!scope.hasLocations && requestedLocationId) {
       return NextResponse.json({ error: 'Esta organização não tem localizações ativas.' }, { status: 400 });
     }
@@ -208,6 +202,7 @@ async function PATCH__unobserved(
       .from('inventory_products')
       .update({
         ...product,
+        ...(scope.hasLocations ? { stock_quantity: existing.stock_quantity } : {}),
         ...(existing.location_id === null ? { location_id: targetLocationId } : {}),
         marketplace_published_at: publishedAt,
         marketplace_featured_until: featuredUntil,
