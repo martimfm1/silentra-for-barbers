@@ -78,6 +78,12 @@ assert.match(legacyLocationsApi, /Apenas o proprietário pode criar localizaçõ
 assert.match(legacyLocationsApi, /Apenas o proprietário pode arquivar localizações ou alterar a unidade predefinida/);
 assert.match(legacyLocationsApi, /Apenas o proprietário pode arquivar localizações/);
 
+// Staff appointment mutations must not use organization-wide agenda grants
+// as a substitute for access to the appointment's assigned location.
+assert.match(staffReschedule, /resolveLocationAccessScope/);
+assert.match(staffReschedule, /canAccessLocation\(locationScope, appointment\.location_id \?\? null\)/);
+assert.match(staffReschedule, /Não tens acesso à localização desta marcação/);
+
 assert.match(locationDirectoryRls, /create policy locations_staff_read[\\s\\S]*?private\\.has_location_permission/);
 assert.match(locationDirectoryRls, /create policy location_members_staff_read[\\s\\S]*?private\\.has_location_permission/);
 assert.doesNotMatch(locationDirectoryRls, /private\\.has_barbershop_permission/);
