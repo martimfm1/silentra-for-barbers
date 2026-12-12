@@ -7,6 +7,10 @@ import { hasPlanFeature } from '@/lib/billing/plan-features';
 import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import {
+  canAccessLocation,
+  resolveLocationAccessScope,
+} from '@/services/modules/location-authorization';
+import {
   notifyBarberOfAppointmentChange,
   sendCustomerAppointmentRescheduledEmail,
 } from '@/lib/brevo/appointment-change-notifications';
@@ -179,6 +183,21 @@ async function PATCH__unobserved(
         { success: false, error: 'Não foi possível validar a localização da marcação.' },
         { status: 503 },
       );
+    const locationScope = await resolveLocationAccessScope(
+      admin,
+      barbershopId,
+      tenant.userId,
+      tenant.role,
+    );
+    if (
+      tenant.role !== 'owner' &&
+      !canAccessLocation(locationScope, appointment.location_id ?? null)
+    ) {
+      return NextResponse.json(
+        { success: false, error: 'Não tens acesso à localização desta marcação.' },
+        { status: 403 },
+      );
+    }
     const timeZone = location?.timezone || 'Europe/Lisbon';
 
     // Completed appointments are historical records. Correct their actual
