@@ -10,8 +10,8 @@ const page = readFileSync('app/dashboard/pos/page.tsx', 'utf8');
 assert.match(route, /requireModuleContext\(\s*'pos',\s*'pos',\s*request/);
 assert.equal(
   (route.match(/\.eq\('barbershop_id', barbershopId\)/g) ?? []).length,
-  3,
-  'products, services and clients must all be scoped to the authorized tenant',
+  4,
+  'products, clients and location-service assignments must all be tenant-scoped',
 );
 assert.match(route, /\.eq\('parent_barbershop_id', barbershopId\)/);
 assert.match(route, /resolveLocationAccessScope/);
