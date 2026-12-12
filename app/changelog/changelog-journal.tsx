@@ -216,7 +216,7 @@ export function ChangelogJournal({
       });
       setTotalCount(typeof payload.count === 'number' ? payload.count : totalCount);
     } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') return;
+      if (controller.signal.aborted || (error instanceof Error && error.name === 'AbortError')) return;
       setRequestError(true);
     } finally {
       if (!controller.signal.aborted) setIsLoading(false);
