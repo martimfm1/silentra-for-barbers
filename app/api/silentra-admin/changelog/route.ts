@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
 import { assertSameOrigin } from '@/services/billing/http';
 import { withApiObservability } from '@/lib/observability/api';
+import { notifyPublishedChangelog } from '@/services/changelog/publish-notifications';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -80,7 +81,15 @@ async function POST__unobserved(request: Request) {
       if (error.code === '23505') return NextResponse.json({ error: 'Já existe uma atualização com este endereço ou commit.' }, { status: 409 });
       throw error;
     }
-    return NextResponse.json({ ok: true, entry: data }, { status: 201, headers: { 'Cache-Control': 'no-store' } });
+    let notificationsSent = 0;
+    if (status === 'published') {
+      try {
+        notificationsSent = await notifyPublishedChangelog(database, data);
+      } catch (notificationError) {
+        console.error('[CHANGELOG_ANNOUNCEMENT_FAILED]', { error: notificationError instanceof Error ? notificationError.name : 'UNKNOWN' });
+      }
+    }
+    return NextResponse.json({ ok: true, entry: data, notificationsSent }, { status: 201, headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     if (error instanceof Error && error.name === 'PlatformAdminError') return NextResponse.json({ error: 'Not found' }, { status: 404 });
     console.error('[ADMIN_CHANGELOG_POST]', { error: error instanceof Error ? error.name : 'UNKNOWN' });
