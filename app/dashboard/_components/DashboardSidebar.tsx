@@ -164,8 +164,8 @@ const allNavigationItems: SidebarItem[] = [
   ...navigationGroups.flatMap((group) => group.items),
   ...secondaryItems,
 ];
-const navigationItemByHref = new Map(
-  allNavigationItems.map((item) => [item.href, item]),
+const navigationItemByHref = new Map<string, SidebarItem>(
+  allNavigationItems.map((item) => [item.href, item] as const),
 );
 
 const englishLabels: Record<string, string> = {
