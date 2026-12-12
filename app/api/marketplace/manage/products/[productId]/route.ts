@@ -202,7 +202,14 @@ async function PATCH__unobserved(
       .from('inventory_products')
       .update({
         ...product,
-        ...(scope.hasLocations ? { stock_quantity: existing.stock_quantity } : {}),
+        ...(scope.hasLocations
+          ? {
+              stock_quantity:
+                existing.location_id === null && targetLocationId !== null
+                  ? 0
+                  : existing.stock_quantity,
+            }
+          : {}),
         ...(existing.location_id === null ? { location_id: targetLocationId } : {}),
         marketplace_published_at: publishedAt,
         marketplace_featured_until: featuredUntil,
