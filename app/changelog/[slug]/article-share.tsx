@@ -87,7 +87,7 @@ export function ChangelogArticleShare({ title, text, url, isEnglish }: Props) {
           ? (isEnglish ? 'Copied' : 'Copiado')
           : (isEnglish ? 'Copy link' : 'Copiar ligação')}
       </button>
-      <span role="status" aria-live="polite" aria-atomic="true" className="basis-full text-xs text-zinc-500">
+      <span role="status" aria-live="polite" aria-atomic="true" className="basis-full text-xs text-zinc-400">
         {feedbackText}
       </span>
     </div>
