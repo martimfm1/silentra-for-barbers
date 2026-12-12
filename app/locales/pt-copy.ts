@@ -547,6 +547,8 @@ export const ptCopy = {
     dayOffShort: 'Folga',
     tapDayHint: 'Toca num dia para veres os detalhes completos.',
     selectedDay: 'Dia selecionado',
+    upcomingAppointments: 'Próximas marcações',
+    noUpcomingAppointments: 'Não existem próximas marcações para este dia.',
     appointments: 'Marcações',
     closedWeekday:
       'A barbearia está marcada como encerrada neste dia da semana.',
