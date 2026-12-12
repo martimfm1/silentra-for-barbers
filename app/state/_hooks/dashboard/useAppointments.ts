@@ -236,6 +236,7 @@ export function useAppointments(
           client_id: clientId || null,
           service_id: serviceId,
           professional_id: professionalId,
+          location_id: locationId || null,
           manual_name: manualName || null,
           manual_phone: manualPhone || null,
           manual_email: manualEmail.trim().toLowerCase() || null,
