@@ -65,7 +65,7 @@ assert.match(editor, /Arquivar/);
 assert.match(editor, /Nenhum commit é publicado automaticamente/);
 assert.match(sitemap, /\/changelog/);
 assert.match(vercel, /\/api\/cron\/publish-changelog/);
-assert.match(integrationChangelog, /status\s*\n?\s*'published'/);
+assert.match(integrationChangelog, /'feature',\\s*'published'/);
 assert.match(integrationChangelog, /booking-integrations-on-existing-websites/);
 assert.match(integrationChangelog, /Integrações de marcações em websites existentes/);
 
