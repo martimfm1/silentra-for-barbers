@@ -323,6 +323,77 @@ async function GET__unobserved(request: Request) {
     if (professionalId && !professionalResult.data) return json({ error: 'Profissional não encontrado.' }, 404);
     if (serviceId && !serviceResult.data) return json({ error: 'Serviço não encontrado.' }, 404);
 
+    const [professionalAssignmentsResult, serviceAssignmentsResult] = selectedLocationIds.length > 0
+      ? await Promise.all([
+          context.admin
+            .from('professional_locations')
+            .select('professional_id')
+            .eq('barbershop_id', context.barbershopId)
+            .eq('active', true)
+            .in('location_id', selectedLocationIds)
+            .limit(5000),
+          context.admin
+            .from('location_services')
+            .select('service_id')
+            .eq('barbershop_id', context.barbershopId)
+            .eq('active', true)
+            .in('location_id', selectedLocationIds)
+            .limit(5000),
+        ])
+      : [
+          { data: [] as Array<{ professional_id: string }>, error: null },
+          { data: [] as Array<{ service_id: string }>, error: null },
+        ];
+
+    if (professionalAssignmentsResult.error || serviceAssignmentsResult.error) {
+      throw professionalAssignmentsResult.error ?? serviceAssignmentsResult.error;
+    }
+
+    const assignedProfessionalIds = [...new Set(
+      (professionalAssignmentsResult.data ?? []).map((assignment) => assignment.professional_id),
+    )];
+    const assignedServiceIds = [...new Set(
+      (serviceAssignmentsResult.data ?? []).map((assignment) => assignment.service_id),
+    )];
+
+    const professionalsQuery = selectedLocationIds.length === 0
+      ? context.admin
+          .from('professionals')
+          .select('id,name')
+          .eq('barbershop_id', context.barbershopId)
+          .eq('active', true)
+          .order('name')
+          .limit(200)
+      : assignedProfessionalIds.length > 0
+        ? context.admin
+            .from('professionals')
+            .select('id,name')
+            .eq('barbershop_id', context.barbershopId)
+            .eq('active', true)
+            .in('id', assignedProfessionalIds)
+            .order('name')
+            .limit(200)
+        : Promise.resolve({ data: [] as Array<{ id: string; name: string }>, error: null });
+
+    const servicesQuery = selectedLocationIds.length === 0
+      ? context.admin
+          .from('services')
+          .select('id,name')
+          .eq('barbershop_id', context.barbershopId)
+          .eq('is_active', true)
+          .order('name')
+          .limit(200)
+      : assignedServiceIds.length > 0
+        ? context.admin
+            .from('services')
+            .select('id,name')
+            .eq('barbershop_id', context.barbershopId)
+            .eq('is_active', true)
+            .in('id', assignedServiceIds)
+            .order('name')
+            .limit(200)
+        : Promise.resolve({ data: [] as Array<{ id: string; name: string }>, error: null });
+
     const [aggregateResult, breakdownsResult, professionalsResult, servicesResult] = await Promise.all([
       context.admin.rpc('get_enterprise_dashboard_aggregates', {
         p_barbershop_id: context.barbershopId,
@@ -342,20 +413,8 @@ async function GET__unobserved(request: Request) {
         p_professional_id: professionalId || null,
         p_service_id: serviceId || null,
       }),
-      context.admin
-        .from('professionals')
-        .select('id,name')
-        .eq('barbershop_id', context.barbershopId)
-        .eq('active', true)
-        .order('name')
-        .limit(200),
-      context.admin
-        .from('services')
-        .select('id,name')
-        .eq('barbershop_id', context.barbershopId)
-        .eq('is_active', true)
-        .order('name')
-        .limit(200),
+      professionalsQuery,
+      servicesQuery,
     ]);
 
     if (aggregateResult.error || breakdownsResult.error) {
