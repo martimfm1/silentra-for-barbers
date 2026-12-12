@@ -289,6 +289,15 @@ export function AgendaCalendarView({
     [allProfessionals],
   );
 
+  useEffect(() => {
+    if (
+      selectedProfessionalId !== 'all' &&
+      !professionals.some((professional) => professional.id === selectedProfessionalId)
+    ) {
+      setSelectedProfessionalId('all');
+    }
+  }, [professionals, selectedProfessionalId]);
+
   const load = useCallback(async () => {
     if (!barbershopId) return;
     setLoading(true);
