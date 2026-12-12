@@ -27,6 +27,7 @@ type LocationBookingPayload = {
   manual_phone: string | null;
   manual_email?: string | null;
   manual_birth_date: string | null;
+  recurrence_series_id?: string | null;
 };
 
 async function createLocationBookings(payloads: LocationBookingPayload[]) {
@@ -43,7 +44,8 @@ async function createLocationBookings(payloads: LocationBookingPayload[]) {
     payload.manual_name === first.manual_name &&
     payload.manual_phone === first.manual_phone &&
     payload.manual_email === first.manual_email &&
-    payload.manual_birth_date === first.manual_birth_date
+    payload.manual_birth_date === first.manual_birth_date &&
+    payload.recurrence_series_id === first.recurrence_series_id
   );
   if (!sameSeries || !first.local_date || !first.local_time || !first.time_zone) {
     return {
@@ -70,6 +72,7 @@ async function createLocationBookings(payloads: LocationBookingPayload[]) {
         professionalId: first.professional_id,
         locationId: first.location_id,
         date_hours: payloads.map((payload) => payload.date_hour),
+        recurrenceSeriesId: first.recurrence_series_id ?? null,
       }),
     });
     const body = await response.json().catch(() => ({}));
