@@ -11,6 +11,7 @@ type BookingNotification = {
   locationName?: string | null;
   locationAddress?: string | null;
   timeZone?: string;
+  seriesCount?: number;
   customerName: string;
   customerPhone: string;
   customerEmail: string;
@@ -193,6 +194,9 @@ export async function notifyBarbersOfNewBooking(
     [isEnglish ? 'Phone' : 'Telefone', input.customerPhone],
     [isEnglish ? 'Email' : 'Email', input.customerEmail],
     [isEnglish ? 'Service' : 'Serviço', input.serviceName],
+    ...(input.seriesCount && input.seriesCount > 1
+      ? [[isEnglish ? 'Recurring series' : 'Série recorrente', String(input.seriesCount)] as [string, string]]
+      : []),
     ...(input.locationName
       ? [[isEnglish ? 'Location' : 'Localização', input.locationName] as [string, string]]
       : []),
@@ -284,6 +288,9 @@ export async function notifyBarbersOfNewBooking(
           input.serviceName,
           input.locationName,
           input.locationAddress,
+          input.seriesCount && input.seriesCount > 1
+            ? (isEnglish ? `Series of ${input.seriesCount} bookings` : `Série de ${input.seriesCount} marcações`)
+            : null,
           `${date} · ${input.time}`,
         ].filter(Boolean).join(' · '),
         url: '/dashboard/agenda',
