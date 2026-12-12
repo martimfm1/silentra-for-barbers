@@ -263,3 +263,20 @@ assert.match(overviewPage, /transactionMethods/);
 assert.match(overviewPage, /transactionRefundTotal/);
 assert.match(overviewPage, /netTransactionTotal/);
 assert.match(overviewPage, /pos_transaction_refund_items/);
+
+
+const productManagementRoute = readFileSync('app/api/marketplace/manage/products/route.ts', 'utf8');
+const productMutationRoute = readFileSync('app/api/marketplace/manage/products/[productId]/route.ts', 'utf8');
+const inventoryRoute = readFileSync('app/api/enterprise/inventory/route.ts', 'utf8');
+const productManagementPage = readFileSync('app/dashboard/pos/produtos/page.tsx', 'utf8');
+const storePage = readFileSync('app/dashboard/pos/loja/page.tsx', 'utf8');
+assert.match(productManagementRoute, /resolveLocationAccessScope/);
+assert.match(productManagementRoute, /canAccessLocation\(scope, requestedLocationId\)/);
+assert.match(productManagementRoute, /location_id: locationId/);
+assert.match(productMutationRoute, /canAccessLocation\(scope, existing\.location_id\)/);
+assert.match(inventoryRoute, /resolveLocationAccessScope/);
+assert.match(inventoryRoute, /canAccessLocation\(scope, locationId\)/);
+assert.match(productManagementPage, /selectedLocationId/);
+assert.match(productManagementPage, /Stock location|Localização do stock/);
+assert.match(storePage, /selectedLocationId/);
+assert.match(storePage, /Stock location|Localização do stock/);
