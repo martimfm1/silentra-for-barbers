@@ -37,8 +37,8 @@ type Entry = {
   published_at: string;
 };
 
-function dateLabel(value: string) {
-  return new Intl.DateTimeFormat('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(value));
+function dateLabel(value: string, isEnglish: boolean) {
+  return new Intl.DateTimeFormat(isEnglish ? 'en-GB' : 'pt-PT', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(value));
 }
 
 export default async function ChangelogPage({
@@ -75,7 +75,7 @@ export default async function ChangelogPage({
         </header>
 
         <nav aria-label="Filtrar atualizações" className="mt-10 flex gap-2 overflow-x-auto pb-2">
-          <Link href="/changelog" aria-current={!selectedCategory ? 'page' : undefined} className={`shrink-0 rounded-full border px-4 py-2 text-xs font-medium ${!selectedCategory ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200' : 'border-white/10 text-zinc-500 hover:text-white'}`}{isEnglish ? 'All' : 'Todas'}</Link>
+          <Link href="/changelog" aria-current={!selectedCategory ? 'page' : undefined} className={`shrink-0 rounded-full border px-4 py-2 text-xs font-medium ${!selectedCategory ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200' : 'border-white/10 text-zinc-500 hover:text-white'}`}>{isEnglish ? 'All' : 'Todas'}</Link>
           {Object.entries(categories).map(([key, category]) => (
             <Link key={key} href={`/changelog?category=${key}`} aria-current={selectedCategory === key ? 'page' : undefined} className={`shrink-0 rounded-full border px-4 py-2 text-xs font-medium ${selectedCategory === key ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200' : 'border-white/10 text-zinc-500 hover:text-white'}`}>{isEnglish ? category.en : category.pt}</Link>
           ))}
@@ -88,12 +88,12 @@ export default async function ChangelogPage({
               <article key={entry.id} className={`rounded-3xl border p-5 transition sm:p-7 ${entry.featured ? 'border-emerald-400/20 bg-gradient-to-br from-emerald-400/[0.07] to-white/[0.015]' : 'border-white/[0.08] bg-white/[0.025]'}`}>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${category.tone}`}>{isEnglish ? category.en : category.pt}</span>
-                  {entry.featured ? <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] text-zinc-400"{isEnglish ? 'Featured' : 'Em destaque'}</span> : null}
-                  <time dateTime={entry.published_at} className="text-[11px] text-zinc-600">{dateLabel(entry.published_at)}</time>
+                  {entry.featured ? <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] text-zinc-400">{isEnglish ? 'Featured' : 'Em destaque'}</span> : null}
+                  <time dateTime={entry.published_at} className="text-[11px] text-zinc-600">{dateLabel(entry.published_at, isEnglish)}</time>
                 </div>
                 <h2 className="mt-4 text-xl font-semibold tracking-tight text-white sm:text-2xl">{isEnglish ? entry.title_en || entry.title_pt : entry.title_pt}</h2>
                 <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-400">{isEnglish ? entry.excerpt_en || entry.excerpt_pt : entry.excerpt_pt}</p>
-                <Link href={`/changelog/${encodeURIComponent(entry.slug)}`} className="mt-5 inline-flex min-h-10 items-center text-xs font-semibold text-emerald-300 transition hover:text-emerald-200"{isEnglish ? 'Read update' : 'Ler atualização'} <span aria-hidden="true" className="ml-2">↗</span></Link>
+                <Link href={`/changelog/${encodeURIComponent(entry.slug)}`} className="mt-5 inline-flex min-h-10 items-center text-xs font-semibold text-emerald-300 transition hover:text-emerald-200">{isEnglish ? 'Read update' : 'Ler atualização'} <span aria-hidden="true" className="ml-2">↗</span></Link>
               </article>
             );
           })}
