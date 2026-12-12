@@ -45,6 +45,32 @@ async function GET__unobserved(request: Request) {
         { status: 403 },
       );
     }
+    const buildLocationsQuery = () => {
+      let locationsQuery = admin
+        .from('locations')
+        .select('id,name,slug')
+        .eq('parent_barbershop_id', barbershopId)
+        .eq('active', true);
+      if (!scope.isOwner) {
+        locationsQuery = locationsQuery.in('id', scope.locationIds);
+      }
+      return locationsQuery.order('name').limit(100);
+    };
+
+    if (new URL(request.url).searchParams.get('locationsOnly') === 'true') {
+      const { data: locations, error } = await buildLocationsQuery();
+      if (error) throw error;
+      return NextResponse.json(
+        { locations: locations ?? [], selectedLocationId: locationId },
+        {
+          headers: {
+            'Cache-Control': 'private, no-store',
+            'X-Content-Type-Options': 'nosniff',
+          },
+        },
+      );
+    }
+
     const [
       { data: products, error: productsError },
       { data: services, error: servicesError },
@@ -76,17 +102,7 @@ async function GET__unobserved(request: Request) {
         .eq('role', 'client')
         .order('name_complete')
         .limit(500),
-      (() => {
-        let locationsQuery = admin
-          .from('locations')
-          .select('id,name,slug')
-          .eq('parent_barbershop_id', barbershopId)
-          .eq('active', true);
-        if (!scope.isOwner) {
-          locationsQuery = locationsQuery.in('id', scope.locationIds);
-        }
-        return locationsQuery.order('name').limit(100);
-      })(),
+      buildLocationsQuery(),
     ]);
 
     if (productsError || servicesError || clientsError || locationsError) {
