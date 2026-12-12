@@ -111,6 +111,13 @@ assert.match(editor, /Agendar/);
 assert.match(editor, /Arquivar/);
 assert.match(editor, /Nenhum commit é publicado automaticamente/);
 assert.match(sitemap, /\/changelog/);
+
+assert.match(sitemap, /\.from\('platform_changelog_entries'\)/);
+assert.match(sitemap, /\.eq\('status', 'published'\)/);
+assert.match(sitemap, /changelog\/\$\{encodeURIComponent\(slug\)\}/);
+assert.match(articleLoading, /cookies\(\)/);
+assert.match(articleError, /document\.cookie/);
+
 assert.match(vercel, /\/api\/cron\/publish-changelog/);
 assert.match(integrationChangelog, /'feature',\s*'published'/);
 assert.match(integrationChangelog, /booking-integrations-on-existing-websites/);
