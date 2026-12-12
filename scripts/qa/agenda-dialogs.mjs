@@ -113,6 +113,17 @@ assert.doesNotMatch(
 assert.ok(agenda.includes('appointments={appointments}'));
 assert.ok(agenda.includes('appointmentsLoading={loadingInitial}'));
 assert.ok(agendaCalendar.includes('appointmentsLoading: boolean'));
+assert.ok(agendaCalendar.includes('useCalendarDetailMode'));
+assert.ok(agendaCalendar.includes("calendarDetailMode === 'simple'"));
+assert.ok(agendaCalendar.includes('selectedUpcomingAppointments'));
+assert.ok(agendaCalendar.includes("appointment.status === 'pending' || appointment.status === 'scheduled'"));
+assert.ok(agendaCalendar.includes('new Date(appointment.date_hour).getTime() >= Date.now()'));
+assert.ok(agendaCalendar.includes("t('agendaCalendar.noUpcomingAppointments')"));
+assert.ok(settings.includes('calendarDetailModeDirty'));
+assert.ok(settings.includes('saveCalendarDetailMode(calendarDetailMode)'));
+assert.ok(settings.includes('detailMode={calendarDetailMode}'));
+assert.ok(ptCopy.includes("upcomingAppointments: 'Próximas marcações'"));
+assert.ok(enCopy.includes("upcomingAppointments: 'Upcoming bookings'"));
 assert.ok(agenda.includes('professionals={professionals}'));
 assert.ok(agendaCalendar.includes('appointments: Appointment[]'));
 assert.ok(!agendaCalendar.includes('appointmentService.getAll'));
