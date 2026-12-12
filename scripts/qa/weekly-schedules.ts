@@ -819,7 +819,10 @@ assert.match(manualAvailability, /professional_service_assignments/);
 assert.match(manualAvailability, /Este barbeiro não executa o serviço selecionado/);
 
 const professionalCapabilityBookingApi = readFileSync('app/api/bookings/route.ts', 'utf8');
-assert.match(professionalCapabilityBookingApi, /PROFESSIONAL_SERVICE_NOT_ASSIGNED/);
+assert.match(professionalCapabilityBookingApi, /BOOKING_SERVICE_NOT_AVAILABLE_AT_LOCATION/);
+assert.match(professionalCapabilityBookingApi, /BOOKING_PROFESSIONAL_NOT_AVAILABLE_AT_LOCATION/);
+assert.match(professionalCapabilityBookingApi, /location_services/);
+assert.match(professionalCapabilityBookingApi, /professional_locations/);
 
 const professionalCapabilityBookingData = readFileSync('app/api/shops/[id]/booking-data/route.ts', 'utf8');
 assert.match(professionalCapabilityBookingData, /professional_service_assignments/);
