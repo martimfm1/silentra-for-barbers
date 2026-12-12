@@ -179,6 +179,7 @@ export default function POSStorePage() {
   const [editing, setEditing] = useState<Product | null>(null);
   const [productOpen, setProductOpen] = useState(false);
   const [product, setProduct] = useState(emptyProduct);
+  const [stockAdjustmentReason, setStockAdjustmentReason] = useState('Ajuste manual de stock');
   const [orderBusy, setOrderBusy] = useState<string | null>(null);
 
   async function loadProducts() {
@@ -274,6 +275,7 @@ export default function POSStorePage() {
       ...emptyProduct,
       locationId: selectedLocationId || (locations.length === 1 ? locations[0].id : ''),
     });
+    setStockAdjustmentReason('Stock inicial');
     setProductOpen(true);
   }
 
@@ -294,6 +296,7 @@ export default function POSStorePage() {
       marketplaceVisible: item.marketplace_visible,
       marketplaceFeatured: item.marketplace_featured,
     });
+    setStockAdjustmentReason('Ajuste manual de stock');
     setProductOpen(true);
   }
 
@@ -304,43 +307,144 @@ export default function POSStorePage() {
       toast.error(localizedText(activeLocale, 'Seleciona a localização do produto.', 'Select the product location.'));
       return;
     }
+
+    const hasLocationContext = locations.length > 0;
+    const targetStock = Number(product.stockQuantity || 0);
+    const previousStock = hasLocationContext
+      ? Number(editing?.stock_quantity ?? 0)
+      : targetStock;
+    const stockNeedsAdjustment =
+      hasLocationContext && Math.abs(targetStock - previousStock) > 0.0005;
+    if (
+      !Number.isFinite(targetStock) ||
+      targetStock < 0 ||
+      targetStock > 100_000 ||
+      Math.round(targetStock * 1000) !== targetStock * 1000
+    ) {
+      toast.error(localizedText(activeLocale, 'Quantidade de stock inválida.', 'Invalid stock quantity.'));
+      return;
+    }
+    if (stockNeedsAdjustment && stockAdjustmentReason.trim().length < 3) {
+      toast.error(localizedText(activeLocale, 'Indica o motivo do ajuste de stock.', 'Enter a reason for the stock adjustment.'));
+      return;
+    }
+
     setSaving(true);
+    let productSaved = false;
     try {
+      const productPayload = {
+        ...product,
+        stockQuantity: hasLocationContext ? String(previousStock) : product.stockQuantity,
+        marketplaceFeatured:
+          stockNeedsAdjustment && targetStock > 0 && product.marketplaceFeatured
+            ? false
+            : product.marketplaceFeatured,
+      };
+      if (!editing && hasLocationContext) {
+        productPayload.stockQuantity = '0';
+        productPayload.marketplaceFeatured = false;
+      }
+
       const endpoint = editing
         ? `/api/marketplace/manage/products/${editing.id}`
         : '/api/marketplace/manage/products';
       const response = await fetch(endpoint, {
         method: editing ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(product),
+        body: JSON.stringify(productPayload),
       });
       const json = await response.json();
-      if (!response.ok)
+      if (!response.ok || !json.product?.id) {
         throw new Error(
-          localizedText(
-            activeLocale,
-            'Não foi possível guardar o produto.',
-            'Could not save the product.',
-          ),
+          json.error ||
+            localizedText(
+              activeLocale,
+              'Não foi possível guardar o produto.',
+              'Could not save the product.',
+            ),
         );
+      }
+
+      const savedProduct = json.product as Product;
+      productSaved = true;
+      if (hasLocationContext) setEditing(savedProduct);
+
+      if (stockNeedsAdjustment) {
+        const adjustmentResponse = await fetch('/api/enterprise/inventory/adjustments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            locationId: product.locationId,
+            productId: savedProduct.id,
+            targetStock,
+            reason: stockAdjustmentReason.trim(),
+            idempotencyKey: crypto.randomUUID(),
+          }),
+        });
+        const adjustmentBody = await adjustmentResponse.json();
+        if (!adjustmentResponse.ok) {
+          throw new Error(
+            adjustmentBody.error ||
+              localizedText(
+                activeLocale,
+                'Os dados foram guardados, mas o ajuste de stock falhou.',
+                'Product details were saved, but the stock adjustment failed.',
+              ),
+          );
+        }
+      }
+
+      if (stockNeedsAdjustment && targetStock > 0 && product.marketplaceFeatured) {
+        const featureResponse = await fetch(
+          `/api/marketplace/manage/products/${savedProduct.id}`,
+          {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ...product,
+              stockQuantity: String(targetStock),
+              marketplaceFeatured: true,
+            }),
+          },
+        );
+        const featureBody = await featureResponse.json();
+        if (!featureResponse.ok) {
+          throw new Error(
+            featureBody.error ||
+              localizedText(
+                activeLocale,
+                'O stock foi atualizado, mas não foi possível ativar o destaque.',
+                'Stock was updated, but featured placement could not be enabled.',
+              ),
+          );
+        }
+      }
+
       toast.success(
         editing
-          ? localizedText(
-              activeLocale,
-              'Produto atualizado.',
-              'Product updated.',
-            )
+          ? localizedText(activeLocale, 'Produto atualizado.', 'Product updated.')
           : localizedText(activeLocale, 'Produto criado.', 'Product created.'),
       );
+      setEditing(null);
+      setProduct(emptyProduct);
+      setStockAdjustmentReason('Ajuste manual de stock');
       setProductOpen(false);
       await loadProducts();
-    } catch {
+    } catch (error) {
       toast.error(
-        localizedText(
-          activeLocale,
-          'Não foi possível guardar o produto.',
-          'Could not save the product.',
-        ),
+        productSaved
+          ? localizedText(
+              activeLocale,
+              'O produto foi guardado. Confirma o ajuste de stock e volta a tentar; o stock só muda através do registo auditável.',
+              'Product details were saved. Review the stock adjustment and retry; stock only changes through the audited flow.',
+            )
+          : error instanceof Error
+            ? error.message
+            : localizedText(
+                activeLocale,
+                'Não foi possível guardar o produto.',
+                'Could not save the product.',
+              ),
       );
     } finally {
       setSaving(false);
@@ -1180,7 +1284,7 @@ export default function POSStorePage() {
                     required
                     type="number"
                     min="0"
-                    step="1"
+                    step="0.001"
                     value={product.stockQuantity}
                     onChange={(e) =>
                       setProduct({
@@ -1193,6 +1297,17 @@ export default function POSStorePage() {
                     }
                   />
                 </label>
+                {locations.length > 0 ? (
+                  <label className="grid gap-1.5 sm:col-span-2">
+                    <span className="text-xs font-medium text-zinc-300">{localizedText(activeLocale, 'Motivo do ajuste de stock', 'Stock adjustment reason')}</span>
+                    <Input
+                      value={stockAdjustmentReason}
+                      maxLength={300}
+                      onChange={(e) => setStockAdjustmentReason(e.target.value)}
+                      placeholder={localizedText(activeLocale, 'Reposição, quebra, correção de inventário…', 'Restock, damage, inventory correction…')}
+                    />
+                  </label>
+                ) : null}
                 <label className="grid gap-1.5">
                   <span className="text-xs font-medium text-zinc-300">
                     {localizedText(
