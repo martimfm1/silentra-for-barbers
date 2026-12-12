@@ -23,7 +23,7 @@ assert.match(detailDialog, /type="date"/);
 assert.match(detailDialog, /type="time"/);
 assert.match(
   detailDialog,
-  /onReschedule\(\s*appointment\.id,\s*editDate,\s*editTime,\s*editServiceId,\s*editProfessionalId,\s*editLocationId,\s*editReason\.trim\(\)\s*\)/,
+  /onReschedule\(\s*appointment\.id,\s*editDate,\s*editTime,\s*editServiceId,\s*editProfessionalId,\s*editLocationId,\s*editReason\.trim\(\),?\s*\)/,
 );
 assert.match(detailDialog, /editServiceId/);
 assert.match(detailDialog, /editProfessionalId/);
@@ -50,11 +50,15 @@ assert.match(rescheduleRoute, /\.in\('status', \['pending', 'scheduled'\]\)/);
 assert.match(rescheduleRoute, /allowedKeys: \['date', 'time', 'serviceId', 'professionalId', 'locationId', 'reason'\]/);
 assert.match(rescheduleRoute, /reason\.length < 3/);
 assert.match(rescheduleRoute, /reschedule_appointment_for_location_atomic/);
-assert.match(rescheduleRoute, /\.update\(updatePayload\)/);
+assert.match(rescheduleRoute, /reschedule_appointment_for_location_atomic/);
+assert.match(rescheduleRoute, /p_expected_date_hour: appointment\.date_hour/);
+assert.match(rescheduleRoute, /p_expected_location_id: appointment\.location_id/);
+assert.match(rescheduleRoute, /p_location_id: nextLocationId/);
+assert.match(rescheduleRoute, /p_reason: reason/);
 assert.match(rescheduleRoute, /service_id: nextServiceId/);
 assert.match(rescheduleRoute, /service_price: Number\(selectedService\.price/);
 assert.match(rescheduleRoute, /previousProfessionalId: appointment\.professional_id/);
-assert.match(rescheduleRoute, /appointmentUpdate\.is\('professional_id', null\)/);
+assert.match(rescheduleRoute, /p_professional_id: nextProfessionalId/);
 assert.match(rescheduleRoute, /service_price: Number\(selectedService\.price/);
 assert.match(rescheduleRoute, /serviceChanged \?/);
 assert.match(rescheduleRoute, /previousProfessionalId: appointment\.professional_id/);
@@ -69,9 +73,10 @@ assert.match(customerPortalRoute, /event: 'rescheduled'/);
 assert.match(customerPortalRoute, /previousDateHour: appointment\.date_hour/);
 assert.match(customerPortalRoute, /getAvailability\(admin, appointment, date, nextServiceId, nextProfessionalId\)/);
 assert.match(customerPortalRoute, /service_id: nextServiceId/);
-assert.match(customerPortalRoute, /service_price: Number\(nextService\.price/);
+assert.match(customerPortalRoute, /p_service_price: serviceChanged/);
 assert.match(customerPortalRoute, /previousProfessionalId: appointment\.professional_id/);
-assert.match(customerPortalRoute, /appointmentUpdate\.is\('professional_id', null\)/);
+assert.match(customerPortalRoute, /p_expected_customer_reschedule_count: rescheduleCount/);
+assert.match(customerPortalRoute, /p_actor_type: 'customer'/);
 assert.match(customerPortalRoute, /service_price: Number\(nextService\.price/);
 assert.match(customerPortalRoute, /previousProfessionalId: appointment\.professional_id/);
 assert.match(customerPortalRoute, /professional_id: nextProfessionalId/);
