@@ -44,7 +44,6 @@ type TransactionRefund = {
     quantity: number;
     amount: number;
   }[];
-  pos_transaction_refund_payments?: TransactionPayment[];
 };
 
 type Transaction = {
