@@ -320,6 +320,11 @@ export function AgendaCalendarView({
   const { barbershopId } = useBarbershop();
   const [month, setMonth] = useState(() => getCalendarDateInTimeZone(locationTimeZone));
   const [selectedDate, setSelectedDate] = useState(() => getCalendarDateInTimeZone(locationTimeZone));
+  useEffect(() => {
+    const today = getCalendarDateInTimeZone(locationTimeZone);
+    setMonth(today);
+    setSelectedDate(today);
+  }, [locationFilterId, locationTimeZone]);
   const monthTitleRef = useAnimePulse<HTMLSpanElement>(
     format(month, 'yyyy-MM'),
   );
@@ -498,9 +503,9 @@ export function AgendaCalendarView({
   const occupancyByDay = useMemo(
     () => new Map(calendarDays.map((date) => {
       const key = dayKey(date);
-      return [key, getDayOccupancy({ date: key, appointments, professionals, shopSchedule, blocks: scopedBlocks })] as const;
+      return [key, getDayOccupancy({ date: key, appointments, professionals, shopSchedule, blocks: scopedBlocks, timeZone: locationTimeZone })] as const;
     })),
-    [appointments, scopedBlocks, calendarDays, professionals, shopSchedule],
+    [appointments, scopedBlocks, calendarDays, locationTimeZone, professionals, shopSchedule],
   );
   const selectedShopDay = getDailySchedule(shopSchedule, selectedDate.getDay());
   const selectedProfessional = professionals.find((item) => item.id === selectedProfessionalId) ?? null;
@@ -534,8 +539,9 @@ export function AgendaCalendarView({
       professionals: selectedScopeProfessionals,
       shopSchedule,
       blocks: selectedScopeBlocks,
+      timeZone: locationTimeZone,
     }),
-    [selectedScopeAppointments, selectedScopeBlocks, selectedScopeProfessionals, selectedDate, shopSchedule],
+    [selectedScopeAppointments, selectedScopeBlocks, selectedScopeProfessionals, selectedDate, shopSchedule, locationTimeZone],
   );
   const selectedDiagnostics = useMemo(
     () => getAgendaCapacityDiagnostics({
@@ -545,8 +551,9 @@ export function AgendaCalendarView({
       shopSchedule,
       blocks: selectedScopeBlocks,
       minimumFreeMinutes: 60,
+      timeZone: locationTimeZone,
     }),
-    [selectedScopeAppointments, selectedScopeBlocks, selectedScopeProfessionals, selectedDate, shopSchedule],
+    [selectedScopeAppointments, selectedScopeBlocks, selectedScopeProfessionals, selectedDate, shopSchedule, locationTimeZone],
   );
   const selectedLevel = selectedOccupancy.level;
   const selectedLoad = selectedOccupancy.percentage;
