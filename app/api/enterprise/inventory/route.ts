@@ -98,6 +98,9 @@ async function POST__unobserved(request: Request) {
     const unitPrice = numeric(body.unitPrice);
     const stockQuantity = numeric(body.stockQuantity);
     const lowStockThreshold = numeric(body.lowStockThreshold);
+    if (scope.hasLocations && stockQuantity !== 0) {
+      return NextResponse.json({ error: 'Create the product with zero stock and register opening stock through an audited adjustment.' }, { status: 400 });
+    }
     if (
       !Number.isFinite(unitPrice) ||
       !Number.isFinite(stockQuantity) ||
