@@ -85,7 +85,7 @@ async function getAuthorizedAppointment(
   const { data: location, error: locationError } = appointment.location_id
     ? await admin
         .from('locations')
-        .select('id,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,minimum_booking_notice_minutes,active')
+        .select('id,name,address,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,minimum_booking_notice_minutes,active')
         .eq('id', appointment.location_id)
         .eq('parent_barbershop_id', appointment.barbershop_id)
         .maybeSingle()
@@ -682,6 +682,36 @@ async function PATCH__unobserved(
     });
     // The appointment change and actor metadata were committed by the RPC.
     // Keep delivery outcomes as a separate audit event, not a duplicate reschedule event.
+    let customerNotificationSent = false;
+    let customerNotificationStatus: 'no_recipient' | 'accepted' | 'failed' = session.email
+      ? 'failed'
+      : 'no_recipient';
+    if (session.email) {
+      try {
+        const customerEmailResult = await sendCustomerAppointmentRescheduledEmail({
+          to: session.email,
+          customerName: appointment.manual_name?.trim() || appointment.client_name || 'Cliente',
+          barbershopName: String(shop?.name || 'A tua barbearia').trim(),
+          serviceName: String(nextService.name || 'Serviço').trim(),
+          previousServiceName: String(service?.name || 'Serviço').trim(),
+          previousProfessionalName: String(currentProfessional?.name || 'Sem preferência').trim(),
+          professionalName: String(nextProfessional?.name || 'Sem preferência').trim(),
+          previousDateHour: appointment.date_hour,
+          newDateHour: updated.date_hour,
+          appointmentId: appointment.id,
+          status: updated.status === 'scheduled' ? 'scheduled' : 'pending',
+          language: shop?.default_language === 'en' ? 'en' : 'pt',
+          timeZone,
+          locationName: appointment.location?.name ?? undefined,
+          locationAddress: appointment.location?.address ?? undefined,
+        });
+        customerNotificationSent = customerEmailResult.success;
+        customerNotificationStatus = customerEmailResult.success ? 'accepted' : 'failed';
+      } catch (emailError) {
+        customerNotificationStatus = 'failed';
+        console.error('[CUSTOMER_PORTAL_RESCHEDULE_EMAIL_ERROR]', emailError instanceof Error ? emailError.name : 'UNKNOWN');
+      }
+    }
     await recordAppointmentActivity(admin, {
       barbershopId: appointment.barbershop_id,
       appointmentId: appointment.id,
@@ -705,33 +735,9 @@ async function PATCH__unobserved(
         barberPushStatus: barberNotification.pushSent > 0
           ? barberNotification.pushFailed > 0 ? 'partial' : 'sent'
           : barberNotification.pushFailed > 0 ? 'failed' : 'no_delivery',
+        customerEmailStatus: customerNotificationStatus,
       },
     });
-    let customerNotificationSent = false;
-    if (session.email) {
-      try {
-        const customerEmailResult = await sendCustomerAppointmentRescheduledEmail({
-          to: session.email,
-          customerName: appointment.manual_name?.trim() || appointment.client_name || 'Cliente',
-          barbershopName: String(shop?.name || 'A tua barbearia').trim(),
-          serviceName: String(nextService.name || 'Serviço').trim(),
-          previousServiceName: String(service?.name || 'Serviço').trim(),
-          previousProfessionalName: String(currentProfessional?.name || 'Sem preferência').trim(),
-          professionalName: String(nextProfessional?.name || 'Sem preferência').trim(),
-          previousDateHour: appointment.date_hour,
-          newDateHour: updated.date_hour,
-          appointmentId: appointment.id,
-          status: updated.status === 'scheduled' ? 'scheduled' : 'pending',
-          language: shop?.default_language === 'en' ? 'en' : 'pt',
-          timeZone,
-          locationName: appointment.location?.name ?? undefined,
-          locationAddress: appointment.location?.address ?? undefined,
-        });
-        customerNotificationSent = customerEmailResult.success;
-      } catch (emailError) {
-        console.error('[CUSTOMER_PORTAL_RESCHEDULE_EMAIL_ERROR]', emailError instanceof Error ? emailError.name : 'UNKNOWN');
-      }
-    }
     return NextResponse.json({
       success: true,
       dateHour: updated.date_hour,
@@ -740,6 +746,9 @@ async function PATCH__unobserved(
       serviceName: nextService.name,
       servicePrice: Number(updated.service_price ?? (serviceChanged ? nextService.price ?? 0 : appointment.service_price ?? nextService.price ?? 0)),
       professionalName: nextProfessional?.name ?? null,
+      locationId: appointment.location_id ?? null,
+      locationName: appointment.location?.name ?? null,
+      locationAddress: appointment.location?.address ?? null,
       durationMinutes: serviceDuration,
       barberNotificationSent:
         barberNotification.emailsSent > 0 || barberNotification.pushSent > 0,
