@@ -130,11 +130,6 @@ function buildFeedUrl(
   return '/api/changelog?' + params.toString();
 }
 
-function countText(count: number, isEnglish: boolean) {
-  if (isEnglish) return count === 1 ? '1 update' : count + ' updates';
-  return count === 1 ? '1 atualização' : count + ' atualizações';
-}
-
 export function ChangelogJournal({
   initialEntries,
   initialCount,
@@ -405,7 +400,7 @@ export function ChangelogJournal({
               </h2>
             </div>
             <p className="text-xs text-zinc-500" aria-live="polite" aria-atomic="true">
-              {countText(totalCount, isEnglish)}
+              {isEnglish ? 'Showing ' + Math.min(entries.length, totalCount) + ' of ' + totalCount + ' updates' : 'A mostrar ' + Math.min(entries.length, totalCount) + ' de ' + totalCount + ' atualizações'}
             </p>
           </div>
 
