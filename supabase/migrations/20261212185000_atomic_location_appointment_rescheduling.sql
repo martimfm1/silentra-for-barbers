@@ -128,7 +128,9 @@ declare
   v_previous_location_name text;
   v_location_name text;
   v_service_name text;
+  v_previous_service_name text;
   v_professional_name text;
+  v_previous_professional_name text;
   v_previous_timezone text := 'Europe/Lisbon';
   v_target_timezone text := 'Europe/Lisbon';
 begin
@@ -189,6 +191,16 @@ begin
   end if;
   select service.name into v_service_name from public.services as service
   where service.id = p_service_id and service.barbershop_id = p_barbershop_id;
+  if v_current.service_id is not null then
+    select service.name into v_previous_service_name
+    from public.services as service
+    where service.id = v_current.service_id and service.barbershop_id = p_barbershop_id;
+  end if;
+  if v_current.professional_id is not null then
+    select professional.name into v_previous_professional_name
+    from public.professionals as professional
+    where professional.id = v_current.professional_id and professional.barbershop_id = p_barbershop_id;
+  end if;
   if p_professional_id is not null then
     select professional.name into v_professional_name from public.professionals as professional
     where professional.id = p_professional_id and professional.barbershop_id = p_barbershop_id;
@@ -211,8 +223,10 @@ begin
       'previousLocationId', v_current.location_id, 'locationId', p_location_id,
       'previousLocationName', v_previous_location_name, 'locationName', v_location_name,
       'previousTimeZone', v_previous_timezone, 'timeZone', v_target_timezone,
-      'previousServiceId', v_current.service_id, 'serviceId', p_service_id,
-      'serviceName', v_service_name, 'previousProfessionalId', v_current.professional_id,
+      'previousServiceId', v_current.service_id, 'previousServiceName', v_previous_service_name,
+      'serviceId', p_service_id, 'serviceName', v_service_name,
+      'previousProfessionalId', v_current.professional_id,
+      'previousProfessionalName', v_previous_professional_name,
       'professionalId', p_professional_id, 'professionalName', v_professional_name,
       'reason', nullif(pg_catalog.left(pg_catalog.btrim(coalesce(p_reason, '')), 500), '')
     )
