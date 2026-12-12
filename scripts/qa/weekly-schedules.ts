@@ -728,6 +728,7 @@ assert.match(professionalServicesApi, /const ROLES = \['owner', 'admin'\]/);
 assert.match(professionalServicesApi, /eq\('barbershop_id', tenant\.barbershopId\)/);
 assert.match(professionalServicesApi, /replace_professional_service_assignments/);
 assert.match(professionalServicesApi, /Cache-Control.*private, no-store/);
+assert.match(professionalServicesApi, /\.order\('name'\)/, 'Service assignments must include inactive rows so owners can clean them up.');
 
 const professionalServicesUi = readFileSync(
   'app/dashboard/_components/team/ProfessionalServicesManager.tsx',
@@ -736,7 +737,7 @@ const professionalServicesUi = readFileSync(
 assert.match(professionalServicesUi, /Todos os serviços/);
 assert.match(professionalServicesUi, /Limitar este profissional aos serviços selecionados/);
 assert.match(professionalServicesUi, /serviceIds: restricted \? selectedIds : \[\]/);
-assert.match(professionalServicesUi, /Select at least one service|Seleciona pelo menos um serviço/);
+assert.match(professionalServicesUi, /Select at least one active service|Seleciona pelo menos um serviço ativo/);
 
 const manualAvailability = readFileSync(
   'app/api/barbershops/[barbershopId]/booking-availability/route.ts',
