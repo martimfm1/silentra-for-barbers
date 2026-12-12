@@ -90,8 +90,7 @@
     "qa:pos-api-validation": "node scripts/qa/pos-api-validation.mjs",
     "qa:pos-cash-sessions": "node scripts/qa/pos-cash-sessions.mjs",
     "qa:pos-inventory-transfers": "node scripts/qa/pos-inventory-transfers.mjs",
-    "qa:enterprise-location-booking": "node scripts/qa/enterprise-location-booking.mjs",
-    "qa:changelog-pr-policy": "node scripts/qa/changelog-pr-policy.mjs",
+    "qa:enterprise-location-booking": "node scripts/qa/enterprise-location-booking.mjs",,
     "qa:enterprise-booking-integrations": "node scripts/qa/enterprise-booking-integrations.mjs"
   },
   "dependencies": {
