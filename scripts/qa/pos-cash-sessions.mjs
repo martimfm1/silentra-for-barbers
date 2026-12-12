@@ -251,11 +251,11 @@ assert.match(overviewPage, /All locations|Todas as localizações/);
 assert.match(overviewPage, /\?locationId=\$\{encodeURIComponent\(locationId\)\}/);
 
 assert.match(overviewPage, /pos_transaction_payments/);
-assert.match(overviewPage, /aggregateItems\('product'\)/);
-assert.match(overviewPage, /aggregateItems\('service'\)/);
+assert.match(overviewPage, /aggregateItemSales\(completed, 'product'\)/);
+assert.match(overviewPage, /aggregateItemSales\(completed, 'service'\)/);
 assert.match(overviewPage, /Vendas por profissional|Sales by professional/);
 assert.match(overviewPage, /appointments\?\.professionals\?\.name/);
 assert.match(overviewPage, /Sem atribuição|Unassigned/);
 assert.match(overviewPage, /Evolução da receita|Revenue over time/);
-assert.match(route, /appointments\(professional_id,professionals\(name\)\)/);
+assert.match(saleRoute, /appointments\(professional_id,professionals\(name\)\)/);
 assert.match(overviewPage, /transactionMethods/);
