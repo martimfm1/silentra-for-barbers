@@ -150,9 +150,7 @@ export async function notifyBarbersOfNewBooking(
     const { data: locationMembers, error: locationMembersError } = await admin
       .from('location_members')
       .select('user_id')
-      .eq('barbershop_id', input.barbershopId)
-      .eq('location_id', input.locationId)
-      .eq('active', true);
+      .eq('location_id', input.locationId);
     if (locationMembersError) {
       console.error('[BARBER_BOOKING_NOTIFICATION_LOCATION_SCOPE_FAILED]', locationMembersError.code ?? 'UNKNOWN');
       uniqueRecipients = [];
