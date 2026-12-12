@@ -18,13 +18,23 @@ async function collectPages(directory) {
   return nested.flat();
 }
 
-const [rootLayout, responsiveCss, globalsCss, packageJson, workflow] =
+const [
+  rootLayout,
+  responsiveCss,
+  globalsCss,
+  packageJson,
+  workflow,
+  resetPasswordPage,
+  onboardingPage,
+] =
   await Promise.all([
     read('app/layout.tsx'),
     read('app/silentra-responsive.css'),
     read('app/globals.css'),
     read('package.json').then((contents) => JSON.parse(contents)),
     read('.github/workflows/ci.yml'),
+    read('app/reset-password/page.tsx'),
+    read('app/onboarding/page.tsx'),
   ]);
 
 // The responsive guard must be imported by the root App Router layout so it
@@ -73,7 +83,20 @@ assert.match(
   responsiveCss,
   /\.dashboard-transition-panel[\s\S]*?transform:\s*none !important/,
 );
+assert.match(
+  responsiveCss,
+  /\.dashboard-transition-panel[\s\S]*?filter:\s*none !important/,
+  'Large page-wide blur filters must be disabled on mobile route transitions.',
+);
 assert.match(globalsCss, /\.dashboard-page/);
+
+// Full-screen auth/onboarding layouts must track the visible mobile viewport.
+assert.ok(resetPasswordPage.includes('min-h-dvh'));
+assert.ok(!resetPasswordPage.includes('min-h-screen'));
+assert.ok(resetPasswordPage.includes('flex min-h-dvh w-full flex-col'));
+assert.ok(resetPasswordPage.includes('max-w-lg flex-1 items-center justify-center'));
+assert.ok(onboardingPage.includes('min-h-dvh'));
+assert.ok(!onboardingPage.includes('min-h-screen'));
 
 // Guard cannot silently fall out of the standard quality command or CI.
 assert.equal(
