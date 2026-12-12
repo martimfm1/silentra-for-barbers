@@ -1355,7 +1355,8 @@ async function main() {
       p_payload: { name: 'Unauthorized Rename' },
     });
     assert.equal(directLocationUpdate.error?.code, '42501', 'Authenticated clients must not execute the SECURITY DEFINER update RPC.');
-    await ownerRpcClient.auth.signOut();
+    // Do not revoke the owner's server session: pageA uses the same identity for subsequent requests.
+    await ownerRpcClient.auth.signOut({ scope: 'local' });
 
     const locationBookingDate = nextWorkingDate();
     const lisbonLocationBooking = await createPublicBooking(
