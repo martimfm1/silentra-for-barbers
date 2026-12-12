@@ -61,7 +61,7 @@ assert.match(indexes, /pos_transactions_enterprise_dashboard_appointment_idx/i);
 assert.match(occupancyHelper, /range_agg/i);
 assert.match(occupancyHelper, /int4multirange/i);
 assert.match(occupancyHelper, /block\.location_id is null or block\.location_id = p_location_id/i);
-assert.match(aggregates, /private\\.enterprise_dashboard_unavailable_ranges/);
+assert.match(aggregates, /private\.enterprise_dashboard_unavailable_ranges/);
 assert.match(aggregates, /work\.work_end - work\.work_start - unavailable\.minutes/i);
 assert.match(aggregates, /clipped\.end_minute - clipped\.start_minute - unavailable\.minutes/i);
 assert.match(aggregates, /transaction\.appointment_id in/i);
@@ -90,7 +90,7 @@ assert.match(page, /data\.overview\.revenue/);
 assert.match(page, /data\.overview\.occupancyRate/);
 assert.match(sidebar, /href: '\/dashboard\/enterprise'/);
 assert.match(sidebar, /feature: 'enterprise_reports'/);
-assert.match(locationSettings, /searchParams\.get\('locationId'\)/);
+assert.match(locationSettings, /params\.get\('locationId'\)/);
 assert.match(locationSettings, /returnTo\?\.startsWith\('\/dashboard\/enterprise'\)/);
 
 console.log('[ENTERPRISE_DASHBOARD_QA] Date ranges, comparison boundaries, tenant/location scoping, aggregation, filters and navigation contracts passed.');
