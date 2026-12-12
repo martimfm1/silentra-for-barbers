@@ -594,7 +594,7 @@ const checks = [
       source.includes(': null,') &&
       source.includes('product.name.length >= 1') &&
       source.includes('product.unit_price >= 0') &&
-      source.includes('Number.isInteger(product.stock_quantity)'),
+      source.includes('Math.abs(product.stock_quantity * 1000 - Math.round(product.stock_quantity * 1000)) < 0.000001'),
   },
   {
     name: 'Marketplace product update enforces the original three-day publication window',
