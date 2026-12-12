@@ -257,8 +257,7 @@ export default async function ChangelogEntryPage({
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Silentra', item: SITE_URL + '/' },
           { '@type': 'ListItem', position: 2, name: 'Changelog', item: SITE_URL + '/changelog' },
-          { '@type': 'ListItem', position: 3, name: category },
-          { '@type': 'ListItem', position: 4, name: title, item: canonical },
+          { '@type': 'ListItem', position: 3, name: title, item: canonical },
         ],
       },
     ],
