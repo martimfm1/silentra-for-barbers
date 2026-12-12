@@ -408,7 +408,8 @@ for (const key of [
 assert.ok(
   bookingForm.includes("'HOJE'") || bookingForm.includes("'TODAY'"),
 );
-assert.ok(bookingForm.includes('buildManualBookingDays(locale)'));
+assert.ok(bookingForm.includes('buildManualBookingDays(locale, timeZone)'));
+assert.ok(bookingForm.includes('getZonedNow(timeZone).date'));
 assert.ok(bookingForm.includes('count = 42'));
 assert.ok(agenda.includes('birth_date: client.birth_date ??'));
 assert.ok(agenda.includes('birthDate: formData.birth_date ??'));
