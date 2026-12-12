@@ -296,7 +296,9 @@ export default function POSStorePage() {
       marketplaceVisible: item.marketplace_visible,
       marketplaceFeatured: item.marketplace_featured,
     });
-    setStockAdjustmentReason('Ajuste manual de stock');
+    setStockAdjustmentReason(
+      item.location_id ? 'Ajuste manual de stock' : 'Atribuição inicial de localização',
+    );
     setProductOpen(true);
   }
 
@@ -311,12 +313,12 @@ export default function POSStorePage() {
     const hasLocationContext = locations.length > 0;
     const targetStock = Number(product.stockQuantity || 0);
     const previousStock = hasLocationContext
-      ? editing?.location_id
-        ? Number(editing.stock_quantity)
-        : 0
+      ? Number(editing?.stock_quantity ?? 0)
       : targetStock;
     const stockNeedsAdjustment =
-      hasLocationContext && Math.abs(targetStock - previousStock) > 0.0005;
+      hasLocationContext &&
+      (Boolean(editing && !editing.location_id) ||
+        Math.abs(targetStock - previousStock) > 0.0005);
     if (
       !Number.isFinite(targetStock) ||
       targetStock < 0 ||
