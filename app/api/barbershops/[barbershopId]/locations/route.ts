@@ -7,6 +7,10 @@ import {
   moduleErrorResponse,
   requireModuleContext,
 } from '@/services/modules/authorization';
+import {
+  canAccessHistoricalLocation,
+  resolveLocationAccessScope,
+} from '@/services/modules/location-authorization';
 
 export const runtime = 'nodejs';
 
@@ -45,11 +49,22 @@ async function GET__unobserved(
   const { barbershopId } = await params;
   const context = await contextFor(barbershopId);
   if ('response' in context) return context.response;
-  const { data, error } = await context.admin
+  const scope = await resolveLocationAccessScope(
+    context.admin,
+    barbershopId,
+    context.userId,
+    context.role,
+  );
+  let query = context.admin
     .from('locations')
     .select('*')
-    .eq('parent_barbershop_id', barbershopId)
-    .order('created_at', { ascending: true });
+    .eq('parent_barbershop_id', barbershopId);
+  if (context.role !== 'owner') {
+    if (scope.historicalLocationIds.length === 0)
+      return NextResponse.json({ data: [] });
+    query = query.in('id', scope.historicalLocationIds);
+  }
+  const { data, error } = await query.order('created_at', { ascending: true });
   if (error)
     return NextResponse.json(
       { error: 'Não foi possível carregar as localizações.' },
@@ -65,6 +80,8 @@ async function POST__unobserved(
   const { barbershopId } = await params;
   const context = await contextFor(barbershopId);
   if ('response' in context) return context.response;
+  if (context.role !== 'owner')
+    return NextResponse.json({ error: 'Apenas o proprietário pode criar localizações.' }, { status: 403 });
   const parsed = await readJsonObject(request, {
     maxBytes: 8 * 1024,
     allowedKeys: [
@@ -166,6 +183,14 @@ async function PATCH__unobserved(
   const id = typeof body.id === 'string' ? body.id : '';
   if (!UUID_PATTERN.test(id))
     return NextResponse.json({ error: 'Localização inválida.' }, { status: 400 });
+  const scope = await resolveLocationAccessScope(
+    context.admin,
+    barbershopId,
+    context.userId,
+    context.role,
+  );
+  if (!canAccessHistoricalLocation(scope, id))
+    return NextResponse.json({ error: 'Sem acesso a esta localização.' }, { status: 403 });
   const updates: Record<string, unknown> = {};
   for (const key of [
     'name','slug','phone','address','timezone','weekly_schedule',
@@ -176,6 +201,8 @@ async function PATCH__unobserved(
   ] as const) {
     if (body[key] !== undefined) updates[key] = body[key];
   }
+  if (context.role !== 'owner' && ('active' in updates || 'is_default' in updates))
+    return NextResponse.json({ error: 'Apenas o proprietário pode arquivar localizações ou alterar a unidade predefinida.' }, { status: 403 });
   if (Object.keys(updates).length === 0)
     return NextResponse.json({ error: 'Não foram indicadas alterações.' }, { status: 400 });
   if (typeof updates.timezone === 'string' && !isValidTimeZone(updates.timezone))
@@ -228,6 +255,8 @@ async function DELETE__unobserved(
   const id = new URL(request.url).searchParams.get('id') ?? '';
   if (!UUID_PATTERN.test(id))
     return NextResponse.json({ error: 'Localização inválida.' }, { status: 400 });
+  if (context.role !== 'owner')
+    return NextResponse.json({ error: 'Apenas o proprietário pode arquivar localizações.' }, { status: 403 });
   const { data, error } = await context.admin.rpc('update_location_atomic', {
     p_parent_barbershop_id: barbershopId,
     p_location_id: id,
