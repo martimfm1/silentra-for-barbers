@@ -123,7 +123,9 @@ export function BookingForm({
 }: BookingFormProps) {
   const { t, locale } = useLanguage();
   const { barbershopId } = useBarbershop();
-  const selectedLocation = locations.find((location) => location.id === formData.location_id) ?? null;
+  const selectedLocation = locations.find((location) => location.id === formData.location_id) ??
+    (locations.length === 1 ? locations[0] : null);
+  const requiresLocation = locations.length > 0;
   const timeZone = selectedLocation?.timezone || 'Europe/Lisbon';
   const calendarDays = useMemo(() => buildManualBookingDays(locale, timeZone), [locale, timeZone]);
   const today = getZonedNow(timeZone).date;
@@ -136,16 +138,16 @@ export function BookingForm({
   const selectableServices = useMemo(
     () => services.filter((service) =>
       service.is_active === true &&
-      (!selectedLocation || selectedLocation.service_ids?.includes(service.id) === true)
+      (!requiresLocation || Boolean(selectedLocation?.service_ids?.includes(service.id)))
     ),
-    [services, selectedLocation],
+    [requiresLocation, services, selectedLocation],
   );
   const selectableProfessionals = useMemo(
     () => professionals.filter((professional) =>
       professional.active === true &&
-      (!selectedLocation || selectedLocation.professional_ids?.includes(professional.id) === true)
+      (!requiresLocation || Boolean(selectedLocation?.professional_ids?.includes(professional.id)))
     ),
-    [professionals, selectedLocation],
+    [professionals, requiresLocation, selectedLocation],
   );
   const selectedClient = clients.find(
     (client) => client.id === formData.clientId,
@@ -171,13 +173,23 @@ export function BookingForm({
     : '';
 
   useEffect(() => {
+    if (locations.length === 1 && !formData.location_id) {
+      setFormData((previous) => previous.location_id
+        ? previous
+        : { ...previous, location_id: locations[0].id },
+      );
+    }
+  }, [formData.location_id, locations, setFormData]);
+
+  useEffect(() => {
     setSelectedTime('');
-  }, [formData.service_id, selectedProfessionalId, setSelectedTime]);
+  }, [formData.service_id, formData.location_id, selectedProfessionalId, setSelectedTime]);
 
   useEffect(() => {
     if (
       !barbershopId ||
       !formData.service_id ||
+      (requiresLocation && !selectedLocation) ||
       !selectedProfessionalId ||
       !selectedDate
     ) {
@@ -193,7 +205,9 @@ export function BookingForm({
       selectedDate,
       serviceId: formData.service_id,
       professionalId: selectedProfessionalId,
-      ...(formData.location_id ? { locationId: formData.location_id } : {}),
+      ...((selectedLocation?.id || formData.location_id)
+        ? { locationId: selectedLocation?.id || formData.location_id }
+        : {}),
     });
 
     setAvailability(null);
@@ -236,6 +250,7 @@ export function BookingForm({
     barbershopId,
     formData.service_id,
     formData.location_id,
+    selectedLocation?.id,
     locale,
     selectedDate,
     selectedProfessionalId,
@@ -254,7 +269,12 @@ export function BookingForm({
     availability?.selectedDate === selectedDate && !availabilityLoading;
 
   const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
-    if (!selectedSlotIsAvailable || availabilityLoading || availabilityError) {
+    if (
+      (requiresLocation && !selectedLocation) ||
+      !selectedSlotIsAvailable ||
+      availabilityLoading ||
+      availabilityError
+    ) {
       event.preventDefault();
       return;
     }
@@ -815,6 +835,8 @@ export function BookingForm({
                       location_id: value,
                       service_id: '',
                     }));
+                    const nextLocation = locations.find((location) => location.id === value);
+                    setSelectedDate(getZonedNow(nextLocation?.timezone || 'Europe/Lisbon').date);
                     setSelectedProfessionalId('');
                     setSelectedTime('');
                   }}
@@ -850,6 +872,7 @@ export function BookingForm({
                   {t('bookingForm.service')}
                 </label>
                 <Select
+                  disabled={requiresLocation && !selectedLocation}
                   value={formData.service_id}
                   onValueChange={(value) =>
                     setFormData((previous) => ({
@@ -928,6 +951,7 @@ export function BookingForm({
                     {t('bookingForm.barber')}
                   </label>
                   <Select
+                    disabled={requiresLocation && !selectedLocation}
                     value={selectedProfessionalId}
                     onValueChange={setSelectedProfessionalId}
                   >
@@ -960,7 +984,11 @@ export function BookingForm({
                 </div>
               )}
             </div>
-            {selectableServices.length === 0 || selectableProfessionals.length === 0 ? (
+            {requiresLocation && !selectedLocation ? (
+              <p role="status" className="mt-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] px-3 py-2.5 text-xs leading-5 text-amber-200/80">
+                {locale === 'en' ? 'Choose a location before selecting a service and barber.' : 'Escolhe uma localização antes de selecionar o serviço e o barbeiro.'}
+              </p>
+            ) : selectableServices.length === 0 || selectableProfessionals.length === 0 ? (
               <p
                 role="status"
                 className="mt-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] px-3 py-2.5 text-xs leading-5 text-amber-200/80"
@@ -1391,6 +1419,7 @@ export function BookingForm({
             type="submit"
             disabled={
               loading ||
+              (requiresLocation && !selectedLocation) ||
               selectableServices.length === 0 ||
               selectableProfessionals.length === 0 ||
               !selectedSlotIsAvailable ||

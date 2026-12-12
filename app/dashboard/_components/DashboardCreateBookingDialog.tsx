@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { getZonedNow } from '@/lib/bookings/time-zone';
 import { toast } from 'sonner';
 import { useBarbershop } from '@/context/BarbershopContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -8,6 +9,7 @@ import type {
   BookingFormData,
   BookingRecurrence,
   Client,
+  LocationOption,
   Professional,
   Service,
 } from '@/types';
@@ -54,6 +56,7 @@ const EMPTY_FORM: BookingFormData = {
   num_phone: '',
   email: '',
   service_id: '',
+  location_id: '',
   birth_date: '',
 };
 
@@ -65,6 +68,7 @@ export function DashboardCreateBookingDialog() {
   const [services, setServices] = useState<Service[]>([]);
   const [professionals, setProfessionals] = useState<Professional[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
+  const [locations, setLocations] = useState<LocationOption[]>([]);
   const [formData, setFormData] = useState<BookingFormData>(EMPTY_FORM);
   const [selectedProfessionalId, setSelectedProfessionalId] = useState('');
   const [selectedDate, setSelectedDate] = useState(getLocalDateInputValue);
@@ -76,18 +80,43 @@ export function DashboardCreateBookingDialog() {
     if (!barbershopId) return;
     setLoadingData(true);
     try {
-      const [servicesResult, professionalsResult, clientsResult] =
+      const [servicesResult, professionalsResult, clientsResult, locationPayload] =
         await Promise.all([
           servicesService.getAll(barbershopId),
           professionalService.getAll(barbershopId),
           appointmentService.getClients(barbershopId),
+          fetch('/api/enterprise/locations', {
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: { Accept: 'application/json' },
+          }).then(async (response) => response.ok ? response.json() : null).catch(() => null),
         ]);
       if (servicesResult.error) throw servicesResult.error;
       if (professionalsResult.error) throw professionalsResult.error;
       if (clientsResult.error) throw clientsResult.error;
+      const nextLocations = Array.isArray(locationPayload?.locations)
+        ? locationPayload.locations.filter((location: unknown): location is LocationOption =>
+            Boolean(
+              location &&
+              typeof location === 'object' &&
+              typeof (location as LocationOption).id === 'string' &&
+              typeof (location as LocationOption).name === 'string' &&
+              (location as LocationOption).active !== false,
+            ),
+          )
+        : [];
       setServices(servicesResult.data ?? []);
       setProfessionals(professionalsResult.data ?? []);
       setClients(clientsResult.data ?? []);
+      setLocations(nextLocations);
+      const defaultLocation = nextLocations.find((location) => location.is_default) ??
+        (nextLocations.length === 1 ? nextLocations[0] : null);
+      if (defaultLocation) {
+        setFormData((previous) => previous.location_id
+          ? previous
+          : { ...previous, location_id: defaultLocation.id },
+        );
+      }
     } catch (error) {
       console.error('[Dashboard Create Booking Data Error]', error);
       toast.error(
@@ -99,6 +128,8 @@ export function DashboardCreateBookingDialog() {
       setLoadingData(false);
     }
   }, [barbershopId, locale]);
+
+  const selectedLocationTimeZone = locations.find((location) => location.id === formData.location_id)?.timezone || 'Europe/Lisbon';
 
   const {
     loadingAppointments,
@@ -120,11 +151,18 @@ export function DashboardCreateBookingDialog() {
   }, [open, barbershopId, barbershopLoading, refreshBookingData]);
 
   useEffect(() => {
+    if (!formData.location_id) return;
+    setSelectedDate(getZonedNow(selectedLocationTimeZone).date);
+  }, [formData.location_id, selectedLocationTimeZone]);
+
+  useEffect(() => {
     setBookingFormData((previous) => {
       const next = {
         ...previous,
         clientId: formData.clientId || '',
         serviceId: formData.service_id,
+        locationId: formData.location_id,
+        timeZone: selectedLocationTimeZone,
         professionalId: selectedProfessionalId,
         date: selectedDate,
         time: selectedTime,
@@ -142,6 +180,8 @@ export function DashboardCreateBookingDialog() {
     });
   }, [
     formData,
+    locations,
+    selectedLocationTimeZone,
     selectedProfessionalId,
     selectedDate,
     selectedTime,
@@ -172,6 +212,8 @@ export function DashboardCreateBookingDialog() {
       clientId: '',
       serviceId: '',
       professionalId: '',
+      locationId: '',
+      timeZone: 'Europe/Lisbon',
       date: '',
       time: '',
       manualName: '',
@@ -214,6 +256,7 @@ export function DashboardCreateBookingDialog() {
         </DialogDescription>
         <BookingForm
           clients={clients}
+          locations={locations}
           services={services}
           professionals={professionals}
           loading={loadingData || loadingAppointments}

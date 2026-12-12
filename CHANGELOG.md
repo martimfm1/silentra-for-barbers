@@ -2,6 +2,14 @@
 
 ## Unreleased — 2026-12-12
 
+### Marcações manuais por localização
+
+- O diálogo global e a Agenda passam a transportar a unidade selecionada até à criação da marcação; organizações com localizações não podem concluir uma marcação sem unidade.
+- Serviços, profissionais, disponibilidade e bloqueios respeitam as associações da unidade selecionada.
+- Datas e horas são interpretadas no fuso IANA da unidade, com rejeição de horas locais inexistentes na mudança da hora.
+- A criação de marcações e séries recorrentes por unidade usa a via atómica server-side e preserva os metadados de localização e fuso horário.
+
+
 ### Retenção e comunicação pós-marcação
 
 - Reforçado o consentimento promocional nas automações legadas de marcação e nos follow-ups de clientes inativos: sem consentimento ativo por email e barbearia, o envio é bloqueado.

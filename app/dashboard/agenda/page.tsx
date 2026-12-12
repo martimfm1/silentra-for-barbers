@@ -328,6 +328,8 @@ export default function AgendaPage() {
       num_phone: client.num_phone ?? '',
       email: client.email ?? '',
       service_id: '',
+      location_id: locations.find((location) => location.is_default)?.id ??
+        (locations.length === 1 ? locations[0].id : ''),
       birth_date: client.birth_date ?? '',
     });
     setBookingDialogOpen(true);

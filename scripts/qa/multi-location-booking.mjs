@@ -27,6 +27,13 @@ const [
   publicIntegrationEmbed,
   publicIntegrationLoader,
   proxy,
+  manualBookingForm,
+  manualBookingDialog,
+  manualBookingHook,
+  manualBookingService,
+  manualAvailabilityApi,
+  manualAppointmentApi,
+  agendaPageForManualBooking,
 ] = await Promise.all([
   read('../../supabase/migrations/20261206203000_enterprise_location_booking_foundation.sql'),
   read('../../services/modules/location-authorization.ts'),
@@ -51,6 +58,13 @@ const [
   read('../../app/embed/booking/[publicKey]/route.ts'),
   read('../../public/embed/v1.js'),
   read('../../proxy.ts'),
+  read('../../app/dashboard/_components/cards/BookingFormCard.tsx'),
+  read('../../app/dashboard/_components/DashboardCreateBookingDialog.tsx'),
+  read('../../app/state/_hooks/dashboard/useAppointments.ts'),
+  read('../../app/dashboard/_services/appointments.service.ts'),
+  read('../../app/api/barbershops/[barbershopId]/booking-availability/route.ts'),
+  read('../../app/api/appointments/route.ts'),
+  read('../../app/dashboard/agenda/page.tsx'),
 ]);
 
 // Server authorization must ignore revoked location memberships and scope all
@@ -289,6 +303,32 @@ assert.match(appointmentDetailDialog, /toZonedDateTimeUtc/);
 assert.match(appointmentDetailDialog, /editReason/);
 assert.match(appointmentNotifications, /locationAddress/);
 assert.match(appointmentNotifications, /previousTimeZone/);
+
+// Manual staff bookings carry the selected branch from both dashboard entry
+// points through local-time availability, timezone-aware conversion and the
+// server-side atomic location RPC. A missing branch cannot fall back to a
+// tenant-wide catalogue when the organization has locations.
+assert.match(manualBookingForm, /requiresLocation/);
+assert.match(manualBookingForm, /formData\.location_id/);
+assert.match(manualBookingForm, /locationId: selectedLocation\?\.id/);
+assert.match(manualBookingForm, /getZonedNow\(nextLocation\?\.timezone/);
+assert.match(manualBookingForm, /Choose a location before selecting a service and barber/);
+assert.match(manualBookingDialog, /fetch\('\/api\/enterprise\/locations'/);
+assert.match(manualBookingDialog, /locations=\{locations\}/);
+assert.match(manualBookingDialog, /locationId: formData\.location_id/);
+assert.match(manualBookingHook, /const \{[\s\S]*?locationId,[\s\S]*?timeZone,[\s\S]*?\} = bookingFormData/);
+assert.match(manualBookingHook, /toZonedDateTimeUtc\(bookingDate, time, timeZone\)/);
+assert.match(manualBookingHook, /local_date: bookingDate/);
+assert.match(manualBookingHook, /time_zone: timeZone/);
+assert.match(manualBookingService, /createLocationBookings/);
+assert.match(manualBookingService, /Uma série recorrente não pode misturar marcações com e sem localização/);
+assert.match(manualAvailabilityApi, /getZonedDayRange/);
+assert.match(manualAvailabilityApi, /professional_locations/);
+assert.match(manualAvailabilityApi, /location_services/);
+assert.match(manualAppointmentApi, /create_booking_atomic_for_location/);
+assert.match(manualAppointmentApi, /validatedLocationTimeZone/);
+assert.match(agendaPageForManualBooking, /location_id: locations\.find/);
+
 
 // Inspect the complete atomic RPC bodies, not just their declarations.
 const createLocationStart = migration.indexOf('create or replace function public.create_location_atomic');

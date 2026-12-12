@@ -180,6 +180,7 @@ export function useAppointments(
           serviceId,
           professionalId,
           locationId,
+          timeZone,
           date,
           time,
           manualName,

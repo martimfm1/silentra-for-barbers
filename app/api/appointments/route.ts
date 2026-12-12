@@ -458,11 +458,12 @@ async function POST__unobserved(request: Request) {
           { status: 409 },
         );
       }
-      locationTimeZone = location.timezone;
+      const validatedLocationTimeZone = location.timezone;
+      locationTimeZone = validatedLocationTimeZone;
       locationName = location.name;
       locationAddress = location.address;
 
-      const expectedFirst = toZonedDateTimeUtc(date, dateHour.slice(0, 5), locationTimeZone);
+      const expectedFirst = toZonedDateTimeUtc(date, dateHour.slice(0, 5), validatedLocationTimeZone);
       if (!expectedFirst) {
         return NextResponse.json(
           { error: 'A hora escolhida não existe devido à mudança da hora.' },
@@ -477,11 +478,11 @@ async function POST__unobserved(request: Request) {
         );
       }
       const requestedTimes = resolvedDateHours.map((value) => {
-        const parts = getZonedDateTimeParts(value, locationTimeZone!);
+        const parts = getZonedDateTimeParts(value, validatedLocationTimeZone);
         if (!parts || parts.minutes !== Number(dateHour.slice(0, 2)) * 60 + Number(dateHour.slice(3, 5))) {
           return null;
         }
-        const roundTrip = toZonedDateTimeUtc(parts.date, dateHour.slice(0, 5), locationTimeZone!);
+        const roundTrip = toZonedDateTimeUtc(parts.date, dateHour.slice(0, 5), validatedLocationTimeZone);
         return roundTrip && roundTrip.getTime() === new Date(value).getTime()
           ? value
           : null;
