@@ -639,6 +639,7 @@ async function POST__unobserved(request: Request) {
           appointmentId: created.id,
           barbershopId,
           professionalId,
+          locationId: locationId || null,
           customerName: clientName || 'Cliente',
           customerPhone: clientPhone,
           customerEmail: clientEmail,
