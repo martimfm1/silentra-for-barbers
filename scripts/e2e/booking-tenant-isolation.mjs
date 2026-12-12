@@ -2391,6 +2391,7 @@ async function main() {
     const rescheduled = await api(pageA, 'PATCH', '/api/appointments/' + appointmentA + '/reschedule', {
       date,
       time: '11:30',
+      reason: 'E2E owner reschedule lifecycle validation',
     });
     const rescheduleResult = assertStatus(rescheduled, 200, 'Owner reschedules pending booking');
     assert.equal(rescheduleResult.success, true);
