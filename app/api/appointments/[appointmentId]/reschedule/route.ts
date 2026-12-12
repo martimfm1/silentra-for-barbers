@@ -201,6 +201,12 @@ async function PATCH__unobserved(
     const nextLocationId = requestedLocationId === undefined
       ? appointment.location_id
       : requestedLocationId;
+    if (nextLocationId !== appointment.location_id && reason.length < 3) {
+      return NextResponse.json(
+        { success: false, error: 'Indica o motivo da transferência entre localizações.' },
+        { status: 400 },
+      );
+    }
     if (nextLocationId === null && appointment.location_id !== null) {
       return NextResponse.json(
         { success: false, error: 'Uma marcação associada a uma unidade não pode ser transferida para o âmbito global.' },
@@ -791,6 +797,7 @@ async function PATCH__unobserved(
           barbershopName: String(shop?.name || 'A tua barbearia').trim(),
           locationName: targetLocation?.name ?? undefined,
           locationAddress: targetLocation?.address ?? undefined,
+          previousTimeZone: sourceLocation?.timezone || 'Europe/Lisbon',
           serviceName: String(selectedService.name || 'Serviço').trim(),
           previousServiceName: String(previousService?.name || 'Serviço').trim(),
           previousProfessionalName: String(previousProfessional?.name || 'Sem preferência').trim(),
@@ -847,6 +854,7 @@ async function PATCH__unobserved(
       professionalName: String(selectedProfessional?.name || 'Sem preferência').trim(),
       locationName: targetLocation?.name ?? undefined,
       locationAddress: targetLocation?.address ?? undefined,
+      previousTimeZone: sourceLocation?.timezone || 'Europe/Lisbon',
       previousDateHour: appointment.date_hour,
       newDateHour: updated.date_hour,
       timeZone,
