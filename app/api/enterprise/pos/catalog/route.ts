@@ -73,7 +73,7 @@ async function GET__unobserved(request: Request) {
 
     const [
       { data: products, error: productsError },
-      { data: services, error: servicesError },
+      { data: serviceAssignments, error: serviceAssignmentsError },
       { data: clients, error: clientsError },
       { data: locations, error: locationsError },
     ] = await Promise.all([
@@ -88,13 +88,15 @@ async function GET__unobserved(request: Request) {
           : productsQuery.is('location_id', null);
         return productsQuery.order('name').limit(1_000);
       })(),
-      admin
-        .from('services')
-        .select('id,name,price,duration')
-        .eq('barbershop_id', barbershopId)
-        .eq('is_active', true)
-        .order('name')
-        .limit(500),
+      locationId
+        ? admin
+            .from('location_services')
+            .select('service_id')
+            .eq('barbershop_id', barbershopId)
+            .eq('location_id', locationId)
+            .eq('active', true)
+            .limit(500)
+        : Promise.resolve({ data: [] as Array<{ service_id: string }>, error: null }),
       admin
         .from('users')
         .select('id,name_complete,num_phone')
@@ -105,9 +107,21 @@ async function GET__unobserved(request: Request) {
       buildLocationsQuery(),
     ]);
 
-    if (productsError || servicesError || clientsError || locationsError) {
-      throw productsError ?? servicesError ?? clientsError ?? locationsError;
+    if (productsError || serviceAssignmentsError || clientsError || locationsError) {
+      throw productsError ?? serviceAssignmentsError ?? clientsError ?? locationsError;
     }
+    const assignedServiceIds = [...new Set((serviceAssignments ?? []).map((item) => item.service_id))];
+    const servicesQuery = admin
+      .from('services')
+      .select('id,name,price,duration')
+      .eq('barbershop_id', barbershopId)
+      .eq('is_active', true)
+      .order('name')
+      .limit(500);
+    const { data: services, error: servicesError } = locationId && assignedServiceIds.length === 0
+      ? { data: [] as Array<{ id: string; name: string; price: number; duration: number }>, error: null }
+      : await (locationId ? servicesQuery.in('id', assignedServiceIds) : servicesQuery);
+    if (servicesError) throw servicesError;
 
     return NextResponse.json(
       {
