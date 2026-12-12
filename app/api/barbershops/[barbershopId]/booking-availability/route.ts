@@ -346,6 +346,38 @@ async function GET__unobserved(
       .select('service_id')
       .eq('barbershop_id', barbershopId)
       .eq('professional_id', professionalId);
+    if (locationId) {
+      const [serviceLocationAssignment, professionalLocationAssignment] = await Promise.all([
+        admin
+          .from('location_services')
+          .select('service_id')
+          .eq('barbershop_id', barbershopId)
+          .eq('location_id', locationId)
+          .eq('service_id', serviceId)
+          .eq('active', true)
+          .maybeSingle(),
+        admin
+          .from('professional_locations')
+          .select('professional_id')
+          .eq('barbershop_id', barbershopId)
+          .eq('location_id', locationId)
+          .eq('professional_id', professionalId)
+          .eq('active', true)
+          .maybeSingle(),
+      ]);
+      if (serviceLocationAssignment.error || professionalLocationAssignment.error) {
+        return NextResponse.json(
+          { error: 'Não foi possível validar a equipa e os serviços desta localização.' },
+          { status: 503 },
+        );
+      }
+      if (!serviceLocationAssignment.data || !professionalLocationAssignment.data) {
+        return NextResponse.json(
+          { error: 'O profissional ou o serviço não está associado a esta localização.' },
+          { status: 409 },
+        );
+      }
+    }
     if (serviceAssignmentsError) {
       console.error('[MANUAL_BOOKING_PROFESSIONAL_SERVICES_ERROR]', serviceAssignmentsError.code ?? 'UNKNOWN');
       return NextResponse.json(
@@ -377,9 +409,19 @@ async function GET__unobserved(
       );
     }
 
+    const branchScheduleSource = location
+      ? {
+          weekly_schedule: location.weekly_schedule,
+          opening_time: location.opening_time,
+          closing_time: location.closing_time,
+          lunch_start: location.lunch_start,
+          lunch_end: location.lunch_end,
+          closed_days: location.closed_days,
+        }
+      : barbershopResult.data;
     const barbershopSchedule = normalizeWeeklySchedule(
-      barbershopResult.data.weekly_schedule,
-      barbershopResult.data as LegacyScheduleInput,
+      branchScheduleSource?.weekly_schedule,
+      branchScheduleSource as LegacyScheduleInput,
     );
     const professional = professionalResult.data;
     const professionalSchedule: WeeklySchedule = professional.weekly_schedule
@@ -397,7 +439,7 @@ async function GET__unobserved(
       ? serviceBuffer
       : Math.min(Math.max(Math.round(Number(professional.buffer_minutes) || 0), 0), 120);
     const reservedDuration = serviceDuration + effectiveBuffer;
-    const clock = getLisbonClock();
+    const clock = getZonedNow(timeZone);
     const blocks = (blocksResult.data ?? []) as ScheduleBlockRow[];
     const activeAppointments = ((appointmentsResult.data ?? []) as AppointmentRow[])
       .filter(
