@@ -7,10 +7,10 @@ type WebpackConfig = {
 };
 
 /**
- * Public pages are intentionally embeddable by default.
- *
- * Sensitive/authenticated areas explicitly opt out of framing below with
- * both CSP frame-ancestors and X-Frame-Options for legacy browser coverage.
+ * Public booking pages are framed only by the same-origin Enterprise embed wrapper.
+ * External websites must use the integration route, which applies a per-origin CSP.
+ * Sensitive/authenticated areas explicitly opt out of framing with both CSP and
+ * X-Frame-Options for legacy browser coverage.
  */
 const noFrameHeaders = [
   {
@@ -260,7 +260,7 @@ const nextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           {
             key: 'Content-Security-Policy',
-            // Deliberately omit frame-ancestors here: public booking pages are embeddable.
+            // The request proxy adds the route-specific frame-ancestors policy.
             // Sensitive routes override framing with frame-ancestors 'none'.
             value: "object-src 'none'; base-uri 'self'",
           },

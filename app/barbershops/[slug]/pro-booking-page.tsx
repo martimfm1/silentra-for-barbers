@@ -41,6 +41,7 @@ export type ProBookingPageProps = {
     serviceId: string;
     professionalId: string | null;
   } | null;
+  integrationKey?: string | null;
   services: ProBookingService[];
   openingTime: string | null;
   closingTime: string | null;
@@ -72,6 +73,7 @@ export default function ProBookingPage({
   profile,
   bookingOffer = null,
   bookingDefaults = null,
+  integrationKey = null,
   services,
   openingTime,
   closingTime,
@@ -490,6 +492,7 @@ export default function ProBookingPage({
         selectedDate={activeBookingOffer?.date}
         selectedTime={activeBookingOffer?.time}
         selectedProfessionalId={activeBookingOffer?.professionalId ?? activeBookingProfessionalId}
+        integrationKey={integrationKey}
         appearance="agenda"
         hideClosedDays={hideClosedDays}
         requireBirthDate={requireBirthDate}

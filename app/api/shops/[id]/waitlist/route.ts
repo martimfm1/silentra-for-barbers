@@ -31,6 +31,7 @@ type WaitlistBody = {
   serviceId?: unknown;
   professionalId?: unknown;
   locationId?: unknown;
+  integrationKey?: unknown;
   date?: unknown;
   preferredTimeStart?: unknown;
   preferredTimeEnd?: unknown;
@@ -58,6 +59,7 @@ async function POST__unobserved(
         'serviceId',
         'professionalId',
         'locationId',
+        'integrationKey',
         'date',
         'preferredTimeStart',
         'preferredTimeEnd',
@@ -95,6 +97,8 @@ async function POST__unobserved(
     if (
       !UUID_PATTERN.test(serviceId) ||
       (professionalId && !UUID_PATTERN.test(professionalId)) ||
+      (body.integrationKey !== undefined && body.integrationKey !== null && body.integrationKey !== '' &&
+        (typeof body.integrationKey !== 'string' || !UUID_PATTERN.test(body.integrationKey))) ||
       (body.locationId !== undefined &&
         body.locationId !== null &&
         body.locationId !== '' &&
@@ -155,6 +159,17 @@ async function POST__unobserved(
         { status: 404 },
       );
 
+    let integrationLocationIds: string[] | null = null;
+    if (typeof body.integrationKey === 'string' && body.integrationKey) {
+      const { data: integration, error: integrationError } = await admin.from('booking_integrations')
+        .select('location_ids').eq('public_key', body.integrationKey).eq('shop_id', shopId)
+        .eq('barbershop_id', shop.barbershop_id).eq('active', true).maybeSingle();
+      if (integrationError || !integration) return NextResponse.json(
+        { success: false, error: 'Esta integração de marcação já não está disponível.' }, { status: 404 },
+      );
+      integrationLocationIds = Array.isArray(integration.location_ids) ? integration.location_ids : [];
+    }
+
     const { data: activeLocations, error: locationsError } = await admin
       .from('locations')
       .select('id')
@@ -163,7 +178,8 @@ async function POST__unobserved(
       .order('name')
       .limit(100);
     if (locationsError) throw new Error('WAITLIST_LOCATION_LOOKUP_FAILED');
-    const availableLocationIds = (activeLocations ?? []).map((item) => item.id);
+    const availableLocationIds = (activeLocations ?? []).map((item) => item.id)
+      .filter((id) => integrationLocationIds === null || integrationLocationIds.length === 0 || integrationLocationIds.includes(id));
     let resolvedLocationId = requestedLocationId;
     if (resolvedLocationId && !availableLocationIds.includes(resolvedLocationId)) {
       return NextResponse.json(

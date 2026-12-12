@@ -82,13 +82,6 @@ function isLocalSupabaseOrigin() {
   }
 }
 
-function isEmbeddableBookingPage(pathname: string) {
-  return (
-    /^\/barbershops\/[^/]+(?:\/.*)?$/.test(pathname) &&
-    !/^\/barbershops\/[^/]+\/review\/claim(?:\/|$)/.test(pathname)
-  );
-}
-
 function requiresNoFraming(pathname: string) {
   const protectedPrefixes = [
     '/login',
@@ -141,7 +134,9 @@ function buildContentSecurityPolicy(nonce: string, pathname: string) {
 
   if (requiresNoFraming(pathname)) {
     directives.push("frame-ancestors 'none'");
-  } else if (!isEmbeddableBookingPage(pathname)) {
+  } else {
+    // Public booking pages may be framed only by the same-origin embed wrapper.
+    // External websites must use /embed/booking/{publicKey}, which has a per-integration allowlist.
     directives.push("frame-ancestors 'self'");
   }
 
@@ -154,6 +149,12 @@ function buildContentSecurityPolicy(nonce: string, pathname: string) {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // The embed route emits a per-integration frame-ancestors policy itself.
+  // Do not replace it with the generic document CSP in this proxy.
+  if (/^\/embed\/booking\/[0-9a-f-]+$/i.test(pathname)) {
+    return NextResponse.next();
+  }
 
   // Keep the existing onboarding client contract while routing the legacy
   // endpoint through the server-side, hashed and expiring invite flow.
