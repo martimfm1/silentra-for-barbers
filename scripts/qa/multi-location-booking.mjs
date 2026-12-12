@@ -5,6 +5,8 @@ const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 
 const [
   migration,
+  locationAuthorization,
+  locationsApi,
   assignmentReadMigration,
   securityMigration,
   singleLocationMembershipMigration,
@@ -30,6 +32,8 @@ const [
   embedPageRoute,
 ] = await Promise.all([
   read('../../supabase/migrations/20261206203000_enterprise_location_booking_foundation.sql'),
+  read('../../services/modules/location-authorization.ts'),
+  read('../../app/api/enterprise/locations/route.ts'),
   read('../../supabase/migrations/20261211143000_scope_location_assignment_reads.sql'),
   read('../../supabase/migrations/20261211150000_allow_agenda_scoped_catalog_reads.sql'),
   read('../../supabase/migrations/20261211160000_seed_single_location_staff_memberships.sql'),
@@ -54,6 +58,15 @@ const [
   read('../../proxy.ts'),
   read('../../app/booking-embed/[slug]/route.ts'),
 ]);
+
+// Server authorization must ignore revoked location memberships and scope all
+// location administration to the caller's assigned locations.
+assert.match(locationAuthorization, /\.eq\('barbershop_id', barbershopId\)[\s\S]*?\.eq\('user_id', userId\)[\s\S]*?\.eq\('active', true\)/);
+assert.match(locationsApi, /resolveLocationAccessScope/);
+assert.match(locationsApi, /scope\.historicalLocationIds/);
+assert.match(locationsApi, /canAccessHistoricalLocation\(scope, locationId\)/);
+assert.match(locationsApi, /Only the organization owner can create locations/);
+assert.match(locationsApi, /Only the organization owner can archive locations or change the default location/);
 
 // Schema, constraints, RPCs, triggers and tenant-scoped database invariants.
 assert.match(migration, /add column if not exists location_id uuid/i);
