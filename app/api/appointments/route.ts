@@ -545,23 +545,38 @@ async function POST__unobserved(request: Request) {
       Math.max(Number(service.duration ?? 30), 1),
       1440,
     );
-    const { data: appointment, error } = await admin.rpc(
-      'create_booking_atomic',
-      {
-        p_barbershop_id: barbershopId,
-        p_service_id: serviceId,
-        p_professional_id: professionalId,
-        p_date_hour: `${date}T${dateHour.slice(0, 5)}:00`,
-        p_duration_minutes: durationMinutes,
-        p_manual_name: clientName,
-        p_manual_phone: clientPhone,
-        p_manual_email: clientEmail || null,
-        p_manual_birth_date: null,
-        p_status: 'manual',
-      },
-    );
+    const { data: createdRows, error } = locationId
+      ? await admin.rpc('create_booking_series_for_location_atomic', {
+          p_barbershop_id: barbershopId,
+          p_location_id: locationId,
+          p_service_id: serviceId,
+          p_professional_id: professionalId,
+          p_date_hours: resolvedDateHours,
+          p_duration_minutes: durationMinutes,
+          p_manual_name: clientName,
+          p_manual_phone: clientPhone,
+          p_manual_email: clientEmail || null,
+          p_manual_birth_date: null,
+          p_status: 'manual',
+        })
+      : await admin.rpc('create_booking_atomic', {
+          p_barbershop_id: barbershopId,
+          p_service_id: serviceId,
+          p_professional_id: professionalId,
+          p_date_hour: `${date}T${dateHour.slice(0, 5)}:00`,
+          p_duration_minutes: durationMinutes,
+          p_manual_name: clientName,
+          p_manual_phone: clientPhone,
+          p_manual_email: clientEmail || null,
+          p_manual_birth_date: null,
+          p_status: 'manual',
+        });
+    const createdAppointments = locationId
+      ? (Array.isArray(createdRows) ? createdRows : createdRows ? [createdRows] : [])
+      : (createdRows ? [createdRows] : []);
+    const appointment = createdAppointments[0] ?? null;
 
-    if (error || !appointment) {
+    if (error || !appointment || createdAppointments.length !== (locationId ? resolvedDateHours.length : 1)) {
       if (
         [
           'PROFESSIONAL_DAY_OFF',
@@ -595,38 +610,60 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    await recordAppointmentActivity(admin, {
-      barbershopId,
-      appointmentId: appointment.id,
-      event: 'created',
-      actorType: 'staff',
-      actorId: tenant.userId,
-      metadata: { newStatus: appointment.status ?? 'pending' },
-    });
-
-    void notifyBarbersOfNewBooking(
-      {
-        appointmentId: appointment.id,
+    await Promise.all(createdAppointments.map((created) =>
+      recordAppointmentActivity(admin, {
         barbershopId,
-        professionalId,
-        customerName: clientName || 'Cliente',
-        customerPhone: clientPhone,
-        customerEmail: clientEmail,
-        serviceName: service.name || 'Serviço',
-        date,
-        time: dateHour.slice(0, 5),
-        durationMinutes,
-        status: autoConfirmManual ? 'confirmed' : 'pending',
-      },
-      { sendEmail: false },
-    ).catch((notificationError) =>
+        appointmentId: created.id,
+        event: 'created',
+        actorType: 'staff',
+        actorId: tenant.userId,
+        metadata: {
+          newStatus: created.status ?? 'pending',
+          locationId: locationId || null,
+          locationName,
+          timeZone: locationTimeZone,
+        },
+      }),
+    ));
+
+    void Promise.all(createdAppointments.map((created) => {
+      const localDateTime = locationTimeZone
+        ? getZonedDateTimeParts(created.date_hour, locationTimeZone)
+        : null;
+      const notificationDate = localDateTime?.date ?? date;
+      const notificationTime = localDateTime
+        ? `${String(Math.floor(localDateTime.minutes / 60)).padStart(2, '0')}:${String(localDateTime.minutes % 60).padStart(2, '0')}`
+        : dateHour.slice(0, 5);
+      return notifyBarbersOfNewBooking(
+        {
+          appointmentId: created.id,
+          barbershopId,
+          professionalId,
+          customerName: clientName || 'Cliente',
+          customerPhone: clientPhone,
+          customerEmail: clientEmail,
+          serviceName: service.name || 'Serviço',
+          date: notificationDate,
+          time: notificationTime,
+          durationMinutes,
+          status: autoConfirmManual ? 'confirmed' : 'pending',
+          locationName: locationName ?? undefined,
+          locationAddress: locationAddress ?? undefined,
+          timeZone: locationTimeZone ?? 'Europe/Lisbon',
+        },
+        { sendEmail: true },
+      );
+    })).catch((notificationError) =>
       console.error(
-        '[APPOINTMENT_PUSH_NOTIFICATION_ERROR]',
+        '[APPOINTMENT_NOTIFICATION_ERROR]',
         notificationError instanceof Error ? notificationError.name : 'UNKNOWN',
       ),
     );
 
-    return NextResponse.json({ success: true, appointment }, { status: 201 });
+    return NextResponse.json(
+      { success: true, appointment, appointments: createdAppointments },
+      { status: 201 },
+    );
   } catch (error) {
     console.error('[APPOINTMENT_INTERNAL_ERROR]', error);
     return NextResponse.json(
