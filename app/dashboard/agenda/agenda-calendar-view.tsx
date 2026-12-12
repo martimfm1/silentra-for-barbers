@@ -624,7 +624,7 @@ export function AgendaCalendarView({
                 variant="outline"
                 className="min-h-11 rounded-xl px-4"
                 onClick={() => {
-                  const value = getLisbonCalendarDate();
+                  const value = getCalendarDateInTimeZone(locationTimeZone);
                   setMonth(value);
                   setSelectedDate(value);
                 }}
@@ -933,7 +933,7 @@ export function AgendaCalendarView({
                               : 'text-zinc-500',
                           )}
                         >
-                          {formatLisbonAppointmentTime(appointment.date_hour)} ·{' '}
+                          {formatAppointmentTime(appointment, locale, locationTimeZone)} ·{' '}
                           {appointmentName(appointment, t)}
                         </span>
                         <span
@@ -944,7 +944,7 @@ export function AgendaCalendarView({
                               : 'text-zinc-600',
                           )}
                         >
-                          {formatLisbonAppointmentTime(appointment.date_hour)}
+                          {formatAppointmentTime(appointment, locale, locationTimeZone)}
                         </span>
                       </button>
                     ))}
@@ -1088,7 +1088,7 @@ export function AgendaCalendarView({
                     <AgendaAppointmentCard
                       key={appointment.id}
                       appointment={appointment}
-                      timeLabel={formatLisbonAppointmentTime(appointment.date_hour)}
+                      timeLabel={formatAppointmentTime(appointment, locale, locationTimeZone)}
                       serviceLabel={appointment.services?.name ?? t('agendaCalendar.service')}
                       clientLabel={appointmentName(appointment, t)}
                       professionalLabel={appointment.professionals?.name ?? t('agendaCalendar.team')}
@@ -1182,7 +1182,7 @@ export function AgendaCalendarView({
                       <div className="mt-2 flex flex-wrap gap-2">
                         {[conflict.first, conflict.second].map((appointment) => (
                           <button key={appointment.id} type="button" onClick={() => onAppointmentClick(appointment)} className="min-h-8 rounded-lg border border-white/10 px-2 text-[10px] text-zinc-300 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60">
-                            {locale === 'en' ? 'Open' : 'Abrir'} · {formatLisbonAppointmentTime(appointment.date_hour)}
+                            {locale === 'en' ? 'Open' : 'Abrir'} · {formatAppointmentTime(appointment, locale, locationTimeZone)}
                           </button>
                         ))}
                       </div>
@@ -1289,7 +1289,7 @@ export function AgendaCalendarView({
                     <AgendaAppointmentCard
                       key={appointment.id}
                       appointment={appointment}
-                      timeLabel={formatLisbonAppointmentTime(appointment.date_hour)}
+                      timeLabel={formatAppointmentTime(appointment, locale, locationTimeZone)}
                       serviceLabel={appointment.services?.name ?? t('agendaCalendar.service')}
                       clientLabel={appointmentName(appointment, t)}
                       professionalLabel={appointment.professionals?.name ?? t('agendaCalendar.team')}
