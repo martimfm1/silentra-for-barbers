@@ -187,7 +187,8 @@ const requestValidationChecks = [
     file: 'app/api/appointments/[appointmentId]/reschedule/route.ts',
     markers: [
       'requireTenantAuthorization(request, ROLES)',
-      "allowedKeys: ['date', 'time', 'serviceId', 'professionalId']",
+      "allowedKeys: ['date', 'time', 'serviceId', 'professionalId', 'locationId', 'reason']",
+      'reason.length < 3',
       "hasPlanFeature(plan, 'appointments')",
       ".eq('barbershop_id', barbershopId)",
       "['pending', 'scheduled']",
