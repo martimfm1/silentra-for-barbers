@@ -131,8 +131,22 @@ async function PATCH__unobserved(
         { status: 404 },
       );
     }
-    if (!canAccessLocation(scope, existing.location_id)) {
-      return NextResponse.json({ error: 'Sem acesso à localização deste produto.' }, { status: 403 });
+    const requestedLocationId =
+      typeof body?.locationId === 'string' && body.locationId.trim()
+        ? body.locationId.trim()
+        : null;
+    const targetLocationId = existing.location_id ?? requestedLocationId;
+    if (existing.location_id === null && scope.hasLocations && !scope.isOwner) {
+      return NextResponse.json({ error: 'Só o administrador pode atribuir um produto legado a uma localização.' }, { status: 403 });
+    }
+    if (existing.location_id !== null && requestedLocationId && requestedLocationId !== existing.location_id) {
+      return NextResponse.json({ error: 'A localização de um produto existente não pode ser alterada. Usa uma transferência de stock.' }, { status: 409 });
+    }
+    if (scope.hasLocations && (!targetLocationId || !canAccessLocation(scope, targetLocationId))) {
+      return NextResponse.json({ error: 'Seleciona uma localização autorizada para este produto.' }, { status: 403 });
+    }
+    if (!scope.hasLocations && requestedLocationId) {
+      return NextResponse.json({ error: 'Esta organização não tem localizações ativas.' }, { status: 400 });
     }
 
     const now = new Date();
@@ -188,6 +202,7 @@ async function PATCH__unobserved(
       .from('inventory_products')
       .update({
         ...product,
+        ...(existing.location_id === null ? { location_id: targetLocationId } : {}),
         marketplace_published_at: publishedAt,
         marketplace_featured_until: featuredUntil,
         updated_at: now.toISOString(),
@@ -237,7 +252,7 @@ async function DELETE__unobserved(
       .maybeSingle();
     if (existingError) throw existingError;
     if (!existing) return NextResponse.json({ error: 'Produto não encontrado.' }, { status: 404 });
-    if (!canAccessLocation(scope, existing.location_id)) {
+    if (!canAccessLocation(scope, existing.location_id) && !(scope.isOwner && existing.location_id === null)) {
       return NextResponse.json({ error: 'Sem acesso à localização deste produto.' }, { status: 403 });
     }
     const { error } = await admin
