@@ -184,6 +184,9 @@ begin
       appointment.id,
       location.id as location_id,
       appointment.client_id,
+      appointment.service_id,
+      appointment.service_price,
+      appointment.value_products,
       appointment.status::text as status,
       appointment.date_hour
     from location_windows as location
