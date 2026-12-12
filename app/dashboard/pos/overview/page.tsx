@@ -36,6 +36,16 @@ type TransactionPayment = {
   amount: number;
 };
 
+type TransactionRefund = {
+  refund_total: number;
+  pos_transaction_refund_items?: {
+    transaction_item_id: string;
+    quantity: number;
+    amount: number;
+  }[];
+  pos_transaction_refund_payments?: TransactionPayment[];
+};
+
 type Transaction = {
   id: string;
   location_id: string | null;
@@ -50,6 +60,7 @@ type Transaction = {
   } | null;
   pos_transaction_items?: TransactionItem[];
   pos_transaction_payments?: TransactionPayment[];
+  pos_transaction_refunds?: TransactionRefund[];
 };
 
 type Location = { id: string; name: string; slug: string };
@@ -61,15 +72,51 @@ const money = (value: number, locale: 'pt' | 'en') =>
     maximumFractionDigits: 2,
   }).format(Number(value) || 0);
 
+function transactionRefundTotal(transaction: Transaction) {
+  return (transaction.pos_transaction_refunds ?? []).reduce(
+    (sum, refund) => sum + Number(refund.refund_total || 0),
+    0,
+  );
+}
+
+function netTransactionTotal(transaction: Transaction) {
+  return Math.max(
+    Number(transaction.total || 0) - transactionRefundTotal(transaction),
+    0,
+  );
+}
+
 function aggregateItemSales(
   transactions: Transaction[],
   kind: 'product' | 'service',
 ) {
   const map = new Map<string, { name: string; quantity: number; revenue: number }>();
   for (const transaction of transactions) {
+    const refundedByItem = new Map<string, { quantity: number; amount: number }>();
+    for (const refund of transaction.pos_transaction_refunds ?? []) {
+      for (const refundedItem of refund.pos_transaction_refund_items ?? []) {
+        const current = refundedByItem.get(refundedItem.transaction_item_id) ?? {
+          quantity: 0,
+          amount: 0,
+        };
+        refundedByItem.set(refundedItem.transaction_item_id, {
+          quantity: current.quantity + Number(refundedItem.quantity || 0),
+          amount: current.amount + Number(refundedItem.amount || 0),
+        });
+      }
+    }
     for (const item of transaction.pos_transaction_items ?? []) {
       const referenceId = kind === 'product' ? item.product_id : item.service_id;
       if (!referenceId) continue;
+      const refunded = refundedByItem.get(item.id);
+      const netQuantity = Math.max(
+        Number(item.quantity || 0) - (refunded?.quantity ?? 0),
+        0,
+      );
+      const netAmount = Math.max(
+        Number(item.total || 0) - (refunded?.amount ?? 0),
+        0,
+      );
       const current = map.get(referenceId) ?? {
         name: item.description,
         quantity: 0,
@@ -77,8 +124,8 @@ function aggregateItemSales(
       };
       map.set(referenceId, {
         ...current,
-        quantity: current.quantity + Number(item.quantity || 0),
-        revenue: current.revenue + Number(item.total || 0),
+        quantity: current.quantity + netQuantity,
+        revenue: current.revenue + netAmount,
       });
     }
   }
@@ -301,16 +348,27 @@ export default function SalesOverviewPage() {
   const reversed = useMemo(
     () =>
       filtered.filter(
-        (item) => item.status === 'refunded' || item.status === 'void',
+        (item) =>
+          item.status === 'refunded' ||
+          item.status === 'void' ||
+          transactionRefundTotal(item) > 0,
       ),
     [filtered],
   );
   const revenue = useMemo(
-    () => completed.reduce((sum, item) => sum + Number(item.total || 0), 0),
+    () => completed.reduce((sum, item) => sum + netTransactionTotal(item), 0),
     [completed],
   );
   const reversedValue = useMemo(
-    () => reversed.reduce((sum, item) => sum + Number(item.total || 0), 0),
+    () =>
+      reversed.reduce(
+        (sum, item) =>
+          sum +
+          (item.status === 'refunded' || item.status === 'void'
+            ? Number(item.total || 0)
+            : transactionRefundTotal(item)),
+        0,
+      ),
     [reversed],
   );
   const average = completed.length ? revenue / completed.length : 0;
@@ -360,7 +418,7 @@ export default function SalesOverviewPage() {
       const current = map.get(key) ?? { count: 0, revenue: 0 };
       map.set(key, {
         count: current.count + 1,
-        revenue: current.revenue + Number(transaction.total || 0),
+        revenue: current.revenue + netTransactionTotal(transaction),
       });
     }
     return [...map.entries()].sort((a, b) => b[1].revenue - a[1].revenue);
@@ -373,7 +431,7 @@ export default function SalesOverviewPage() {
     for (const transaction of completed) {
       const date = new Date(transaction.created_at);
       const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-      totals.set(key, (totals.get(key) ?? 0) + Number(transaction.total || 0));
+      totals.set(key, (totals.get(key) ?? 0) + netTransactionTotal(transaction));
     }
     return Array.from({ length: dayCount }, (_, index) => {
       const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (dayCount - index - 1));
@@ -791,7 +849,7 @@ export default function SalesOverviewPage() {
                           {paymentLabel(transaction.payment_method, locale)}
                         </td>
                         <td className="px-3 py-4 text-right font-semibold">
-                          {money(transaction.total, locale)}
+                          {money(netTransactionTotal(transaction), locale)}
                         </td>
                       </tr>
                     ))}
