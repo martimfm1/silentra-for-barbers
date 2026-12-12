@@ -280,3 +280,8 @@ assert.match(productManagementPage, /selectedLocationId/);
 assert.match(productManagementPage, /Stock location|Localização do stock/);
 assert.match(storePage, /selectedLocationId/);
 assert.match(storePage, /Stock location|Localização do stock/);
+
+assert.match(productMutationRoute, /Só o administrador pode atribuir um produto legado/);
+assert.match(productMutationRoute, /location_id: targetLocationId/);
+assert.match(productManagementPage, /disabled=\{Boolean\(editing\?\.location_id\)\}/);
+assert.match(storePage, /disabled=\{Boolean\(editing\?\.location_id\)\}/);
