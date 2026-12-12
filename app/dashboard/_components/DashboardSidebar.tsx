@@ -31,6 +31,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { SILENTRA_MOTION } from '@/lib/motion/tokens';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { useDashboardCustomization } from '@/app/dashboard/_components/DashboardCustomization';
 import type { FeatureKey } from '@/lib/billing/plan-features';
@@ -681,21 +682,40 @@ export function DashboardSidebar() {
               : 'Navegação da dashboard'
           }
           initial={false}
-          className={cn(
-            'fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 transform-gpu lg:hidden',
-            isCompact
-              ? 'inset-x-0 w-auto translate-x-0 rounded-none border-0 bg-transparent p-0 shadow-none'
-              : 'left-1/2 w-[min(28rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-[1.35rem] border border-white/10 bg-zinc-950/95 p-2 shadow-[0_10px_34px_rgba(0,0,0,0.38)]',
-          )}
+          layout
+          animate={{
+            width: isCompact ? '100vw' : 'min(28rem, calc(100vw - 1.5rem))',
+            backgroundColor: isCompact
+              ? 'rgba(9, 9, 11, 0)'
+              : 'rgba(9, 9, 11, 0.95)',
+            borderColor: isCompact
+              ? 'rgba(255, 255, 255, 0)'
+              : 'rgba(255, 255, 255, 0.1)',
+            borderRadius: isCompact ? '0px' : '21.6px',
+            padding: isCompact ? '0px' : '8px',
+            boxShadow: isCompact
+              ? '0 0 0 rgba(0, 0, 0, 0)'
+              : '0 10px 34px rgba(0, 0, 0, 0.38)',
+          }}
+          transition={
+            motionEnabled
+              ? {
+                  duration: SILENTRA_MOTION.duration.screen / 1000,
+                  ease: [0.16, 1, 0.3, 1],
+                  layout: { duration: SILENTRA_MOTION.duration.screen / 1000, ease: [0.16, 1, 0.3, 1] },
+                }
+              : { duration: 0, layout: { duration: 0 } }
+          }
+          className="fixed left-1/2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 -translate-x-1/2 transform-gpu border lg:hidden"
         >
-          <AnimatePresence mode="sync" initial={false}>
+          <AnimatePresence mode="popLayout" initial={false}>
             {isCompact ? (
               <motion.div
                 key="compact"
                 initial={motionEnabled ? { opacity: 0, scale: 0.97, y: 5 } : false}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={motionEnabled ? { opacity: 0, scale: 0.98, y: 3 } : undefined}
-                transition={motionEnabled ? { duration: 0.16, ease: [0.22, 1, 0.36, 1] } : { duration: 0 }}
+                transition={motionEnabled ? { duration: SILENTRA_MOTION.duration.screen / 1000, ease: [0.16, 1, 0.3, 1] } : { duration: 0 }}
                 className="flex w-full items-center justify-between px-3"
               >
                 <button
@@ -724,7 +744,7 @@ export function DashboardSidebar() {
                 initial={motionEnabled ? { opacity: 0, scale: 0.985, y: 4 } : false}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={motionEnabled ? { opacity: 0, scale: 0.985, y: 3 } : undefined}
-                transition={motionEnabled ? { duration: 0.16, ease: [0.22, 1, 0.36, 1] } : { duration: 0 }}
+                transition={motionEnabled ? { duration: SILENTRA_MOTION.duration.screen / 1000, ease: [0.16, 1, 0.3, 1] } : { duration: 0 }}
                 className="mx-auto grid max-w-xl grid-cols-5 gap-1 lg:flex lg:max-w-none lg:items-end lg:gap-1"
               >
                 {mobileNavigationSlots.map((item, index) =>

@@ -187,14 +187,15 @@ assert.doesNotMatch(sidebar, /const toolsItems: SidebarItem\[\]|Ferramentas e cr
 assert.match(sidebar, /const secondaryItems: SidebarItem\[\]/);
 assert.match(
   sidebar,
-  /fixed bottom-\[calc\(0\.75rem\+env\(safe-area-inset-bottom\)\)\]/,
+  /className="fixed[^\"]*bottom-\[calc\(0\.75rem\+env\(safe-area-inset-bottom\)\)\][^\"]*"/,
 );
-assert.match(sidebar, /inset-x-0 w-auto translate-x-0/);
-assert.match(sidebar, /left-1\/2 w-\[min\(28rem,calc\(100vw-1\.5rem\)\)\] -translate-x-1\/2/);
-assert.match(sidebar, /AnimatePresence mode="sync"/);
-assert.doesNotMatch(sidebar, /animate=\{\{\s*width:/);
-assert.match(sidebar, /w-\[min\(28rem,calc\(100vw-1\.5rem\)\)\]/);
-assert.match(sidebar, /rounded-\[1\.35rem\] border border-white\/10/);
+assert.ok(sidebar.includes("width: isCompact ? '100vw'"));
+assert.ok(sidebar.includes('backgroundColor: isCompact'));
+assert.ok(sidebar.includes('borderRadius: isCompact'));
+assert.ok(sidebar.includes('padding: isCompact'));
+assert.ok(sidebar.includes('SILENTRA_MOTION.duration.screen / 1000'));
+assert.ok(sidebar.includes('AnimatePresence mode="popLayout"'));
+assert.ok(sidebar.includes('flex w-full items-center justify-between px-3'));
 assert.match(sidebar, /active:scale-\[0\.96\]/);
 assert.match(sidebar, /aria-expanded=\{moreOpen\}/);
 assert.match(sidebar, /aria-controls="dashboard-more-panel"/);
