@@ -30,6 +30,10 @@ const occupancyHelper = readFileSync(
 );
 const aggregates = readFileSync(
   'supabase/migrations/20261212194002_enterprise_dashboard_aggregates.sql',
+const locationBreakdownsMigration = readFileSync(
+  'supabase/migrations/20261212194003_enterprise_dashboard_location_breakdowns.sql',
+  'utf8',
+);
   'utf8',
 );
 const api = readFileSync('app/api/enterprise/dashboard/route.ts', 'utf8');
@@ -65,12 +69,24 @@ assert.match(aggregates, /private\.enterprise_dashboard_unavailable_ranges/);
 assert.match(aggregates, /work\.work_end - work\.work_start - unavailable\.minutes/i);
 assert.match(aggregates, /clipped\.end_minute - clipped\.start_minute - unavailable\.minutes/i);
 assert.match(aggregates, /transaction\.appointment_id in/i);
+assert.match(locationBreakdownsMigration, /create or replace function public\.get_enterprise_dashboard_location_breakdowns/i);
+assert.match(locationBreakdownsMigration, /location\.parent_barbershop_id = p_barbershop_id/i);
+assert.match(locationBreakdownsMigration, /appointment\.barbershop_id = p_barbershop_id/i);
+assert.match(locationBreakdownsMigration, /at time zone location\.timezone/i);
+assert.match(locationBreakdownsMigration, /rank <= 5/i);
+assert.match(locationBreakdownsMigration, /date_trunc\('week'/i);
+assert.match(locationBreakdownsMigration, /transaction\.appointment_id in/i);
+assert.match(locationBreakdownsMigration, /revoke all on function public\.get_enterprise_dashboard_location_breakdowns/i);
+assert.match(locationBreakdownsMigration, /to service_role/i);
 
 // Session-derived tenant and location membership must gate every aggregate call.
 assert.match(api, /requireModuleContext\(\s*'enterprise_reports',\s*'analytics'/);
 assert.match(api, /resolveLocationAccessScope/);
 assert.match(api, /permittedLocationIds\.includes/);
 assert.match(api, /get_enterprise_dashboard_aggregates/);
+assert.match(api, /get_enterprise_dashboard_location_breakdowns/);
+assert.match(api, /locationBreakdowns,/);
+assert.match(api, /requested\.length > 200/);
 assert.match(api, /p_barbershop_id:\s*context\.barbershopId/);
 assert.match(api, /Cache-Control':\s*'private, no-store'/);
 assert.doesNotMatch(api, /\.from\(['"]appointments['"]\)/);
@@ -88,6 +104,9 @@ assert.match(page, /Ver apenas esta localização|View this location only/);
 assert.match(page, /openLocationSettings/);
 assert.match(page, /data\.overview\.revenue/);
 assert.match(page, /data\.overview\.occupancyRate/);
+assert.match(page, /data\.locationBreakdowns\.services/);
+assert.match(page, /data\.locationBreakdowns\.professionals/);
+assert.match(page, /data\.locationBreakdowns\.trend/);
 assert.match(sidebar, /href: '\/dashboard\/enterprise'/);
 assert.match(sidebar, /feature: 'enterprise_reports'/);
 assert.match(locationSettings, /params\.get\('locationId'\)/);
