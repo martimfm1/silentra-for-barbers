@@ -1615,3 +1615,10 @@ Required remediation:
 - Move the checkout's catalogue/client reads behind an authorized server loader or add narrowly scoped RLS read policies that explicitly enforce action and location access.
 - Define whether a cashier may read product identity/prices but not stock/cost, or whether the same permission protects all stock quantities. Avoid returning cost/margin fields to checkout roles unless required.
 - Add an RLS/Data API test for an authenticated tenant member without POS/inventory access attempting to select product rows, alongside a positive allowed-cashier test.
+
+
+## Estado atualizado — auditoria de integração externa (2026-12-12)
+
+A implementação de localização evoluiu desde as observações iniciais deste documento. A migration `20261208240000_location_booking_availability.sql` e as rotas atuais já acrescentam `appointments.location_id`, catálogo e profissionais filtrados por localização e criação através de `create_booking_atomic_for_location`. A página pública também passa `locationId` no fluxo de reserva. As notas históricas das secções A–C acima devem ser lidas como diagnóstico anterior, não como estado atual.
+
+A nova auditoria está em `docs/architecture/enterprise-website-booking-integration-audit.md`. A decisão mantém-se: loader + iframe cross-origin, API pública de escrita adiada. A branch acrescenta o registo Enterprise `booking_integrations` e endpoints de gestão autenticados; não publica ainda loader, iframe runtime, CORS/Origin handshake ou CSP dinâmica. O snippet documentado não deve ser instalado até esses gates estarem concluídos.
