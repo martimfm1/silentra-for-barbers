@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Archive, CalendarClock, Check, ExternalLink, Github, Loader2, Plus, RefreshCw, Send, Sparkles } from 'lucide-react';
+import { Archive, CalendarClock, Check, ExternalLink, GitBranch, Loader2, Plus, RefreshCw, Send, Sparkles } from 'lucide-react';
 
 type Category = 'feature' | 'improvement' | 'fix' | 'security' | 'announcement';
 type Status = 'draft' | 'scheduled' | 'published' | 'archived';
@@ -138,7 +138,7 @@ export default function ChangelogConsole() {
             <h2 className="text-lg font-semibold text-white">Silentra Updates</h2>
             <p className="mt-1 max-w-3xl text-xs leading-5 text-zinc-400">Gere rascunhos a partir dos commits da main, transforma as alterações em informação útil para os barbeiros e publica apenas depois de revisão humana.</p>
           </div>
-          <button type="button" onClick={() => void importGithub()} disabled={importing} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-xs font-semibold text-zinc-200 hover:bg-white/[0.09] disabled:opacity-50"><Github className="size-4" />{importing ? 'A importar…' : 'Importar do GitHub'}</button>
+          <button type="button" onClick={() => void importGithub()} disabled={importing} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-xs font-semibold text-zinc-200 hover:bg-white/[0.09] disabled:opacity-50"><GitBranch className="size-4" />{importing ? 'A importar…' : 'Importar do GitHub'}</button>
         </div>
         <div className="mt-4 flex flex-wrap gap-2 text-[10px] text-zinc-500">
           <span className="rounded-full border border-white/10 px-2.5 py-1">{entries.filter((item) => item.status === 'draft').length} rascunhos</span>
