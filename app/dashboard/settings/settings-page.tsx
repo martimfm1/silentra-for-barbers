@@ -63,7 +63,10 @@ import {
   AgendaViewSettings,
   readAgendaViewPreference,
   saveAgendaViewPreference,
+  readCalendarDetailMode,
+  saveCalendarDetailMode,
   type AgendaViewPreference,
+  type CalendarDetailMode,
 } from '@/app/dashboard/settings/agenda-view-settings';
 import {
   PublicProfileSettingsCard,
@@ -175,6 +178,8 @@ export default function SettingsPageOrganized() {
   const [agendaView, setAgendaView] = useState<AgendaViewPreference>('lines');
   const [initialAgendaView, setInitialAgendaView] =
     useState<AgendaViewPreference>('lines');
+  const [calendarDetailMode, setCalendarDetailMode] = useState<CalendarDetailMode>('complete');
+  const [initialCalendarDetailMode, setInitialCalendarDetailMode] = useState<CalendarDetailMode>('complete');
   const [publicProfileDraft, setPublicProfileDraft] =
     useState<PublicProfileSettingsDraft | null>(null);
   const [publicProfileDirty, setPublicProfileDirty] = useState(false);
@@ -286,6 +291,9 @@ export default function SettingsPageOrganized() {
     const storedView = readAgendaViewPreference();
     setAgendaView(storedView);
     setInitialAgendaView(storedView);
+    const storedDetailMode = readCalendarDetailMode();
+    setCalendarDetailMode(storedDetailMode);
+    setInitialCalendarDetailMode(storedDetailMode);
   }, []);
   useEffect(() => {
     if (customization.loading || initialDashboardConfig !== null) return;
@@ -334,6 +342,7 @@ export default function SettingsPageOrganized() {
       selectedPresetId !== initialSelectedPresetId ||
       isNewDashboardPreset);
   const agendaViewDirty = agendaView !== initialAgendaView;
+  const calendarDetailModeDirty = calendarDetailMode !== initialCalendarDetailMode;
   const dirty = useMemo(
     () =>
       JSON.stringify(config) !== JSON.stringify(initial) ||
@@ -342,6 +351,7 @@ export default function SettingsPageOrganized() {
       enterpriseLandingDirty ||
       dashboardCustomizationDirty ||
       agendaViewDirty ||
+      calendarDetailModeDirty ||
       pendingAvatar !== null ||
       pendingBanner !== null,
     [
@@ -352,6 +362,7 @@ export default function SettingsPageOrganized() {
       enterpriseLandingDirty,
       dashboardCustomizationDirty,
       agendaViewDirty,
+      calendarDetailModeDirty,
       pendingAvatar,
       pendingBanner,
     ],
@@ -518,6 +529,7 @@ export default function SettingsPageOrganized() {
       }
 
       if (agendaViewDirty) saveAgendaViewPreference(agendaView);
+      if (calendarDetailModeDirty) saveCalendarDetailMode(calendarDetailMode);
 
       if (pendingAvatar) {
         const result = await processAndUploadImage({
@@ -559,6 +571,7 @@ export default function SettingsPageOrganized() {
       setLocale(savedConfig.default_language);
       setSuggestion(null);
       setInitialAgendaView(agendaView);
+      setInitialCalendarDetailMode(calendarDetailMode);
 
       if (savedCustomization) {
         setDashboardConfig(savedCustomization.config);
@@ -1199,7 +1212,7 @@ export default function SettingsPageOrganized() {
         </div>
       </div>
       <div className="mt-4 rounded-xl border border-white/[.06] bg-zinc-950/20 p-3 sm:p-4">
-        <AgendaViewSettings view={agendaView} onChange={setAgendaView} />
+        <AgendaViewSettings view={agendaView} onChange={setAgendaView} detailMode={calendarDetailMode} onDetailModeChange={setCalendarDetailMode} />
       </div>
     </section>
 
