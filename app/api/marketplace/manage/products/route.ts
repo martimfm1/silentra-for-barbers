@@ -94,6 +94,9 @@ async function GET__unobserved(request: Request) {
     if (requestedLocationId && !canAccessLocation(scope, requestedLocationId)) {
       return NextResponse.json({ error: 'Sem acesso a esta localização.' }, { status: 403 });
     }
+    if (scope.hasLocations && !scope.isOwner && scope.locationIds.length === 0) {
+      return NextResponse.json({ products: [], locations: [], plan: 'free' }, { headers: { 'Cache-Control': 'private, no-store' } });
+    }
     let locationsQuery = admin
       .from('locations')
       .select('id,name,slug')
@@ -110,9 +113,6 @@ async function GET__unobserved(request: Request) {
         }),
       ]);
     if (locationsError) throw locationsError;
-    if (scope.hasLocations && !scope.isOwner && scope.locationIds.length === 0) {
-      return NextResponse.json({ products: [], locations: [], plan: 'free' }, { headers: { 'Cache-Control': 'private, no-store' } });
-    }
     let productsQuery = admin
       .from('inventory_products')
       .select('*')
@@ -169,7 +169,7 @@ async function POST__unobserved(request: Request) {
       unknown
     > | null;
     const product = parsePayload(body);
-    const requestedLocationId = typeof body?.locationId === 'string' ? body.locationId : null;
+    const requestedLocationId = typeof body?.locationId === 'string' && body.locationId.trim() ? body.locationId.trim() : null;
     const locationId = requestedLocationId ?? (scope.locationIds.length === 1 ? scope.locationIds[0] : null);
     if (scope.hasLocations && (!locationId || !canAccessLocation(scope, locationId))) {
       return NextResponse.json({ error: 'Seleciona uma localização à qual tenhas acesso.' }, { status: 403 });
