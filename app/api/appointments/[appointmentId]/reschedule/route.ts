@@ -711,6 +711,12 @@ async function PATCH__unobserved(
         { headers: { 'Cache-Control': 'no-store' } },
       );
     }
+    if (reason.length < 3) {
+      return NextResponse.json(
+        { success: false, error: 'Indica o motivo da alteração da marcação.' },
+        { status: 400 },
+      );
+    }
 
     const { data: updated, error: updateError } = await (admin as any).rpc(
       'reschedule_appointment_for_location_atomic',
