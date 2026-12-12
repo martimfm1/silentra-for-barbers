@@ -250,6 +250,13 @@ export function AgendaCalendarView({
 }) {
   const { t, locale } = useLanguage();
   const { mode: calendarDetailMode } = useCalendarDetailMode();
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (calendarDetailMode !== 'simple') return;
+    const interval = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(interval);
+  }, [calendarDetailMode]);
   const weekdayLabels =
     locale === 'pt'
       ? ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
@@ -409,7 +416,7 @@ export function AgendaCalendarView({
   const selectedUpcomingAppointments = selectedAppointments.filter(
     (appointment) =>
       (appointment.status === 'pending' || appointment.status === 'scheduled') &&
-      new Date(appointment.date_hour).getTime() >= Date.now(),
+      new Date(appointment.date_hour).getTime() >= now,
   );
   const selectedBlocks = calendarFilters.blocks
     ? blocksByDay.get(dayKey(selectedDate)) ?? []
