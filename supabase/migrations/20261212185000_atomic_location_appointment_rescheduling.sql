@@ -145,7 +145,7 @@ begin
     or p_duration_minutes is null or p_duration_minutes not between 1 and 1440
     or p_buffer_minutes is null or p_buffer_minutes not between 0 and 120
     or p_service_price is null or p_service_price < 0
-    or p_actor_type not in ('staff', 'customer')
+    or coalesce(p_actor_type, '') not in ('staff', 'customer')
   then raise exception using errcode = '22023', message = 'INVALID_RESCHEDULE_INPUT'; end if;
 
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_barbershop_id::text, 0));
