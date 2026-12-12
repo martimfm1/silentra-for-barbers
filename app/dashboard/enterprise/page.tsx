@@ -333,6 +333,7 @@ export default function EnterpriseDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [filtersReady, setFiltersReady] = useState(false);
+  const [allLocationsVisible, setAllLocationsVisible] = useState(false);
   const requestRef = useRef<AbortController | null>(null);
 
   const text = useCallback((pt: string, en: string) => isEnglish ? en : pt, [isEnglish]);
@@ -762,11 +763,26 @@ export default function EnterpriseDashboardPage() {
             <SectionTitle
               title={text('Comparação entre localizações', 'Location comparison')}
               description={text('Desempenho consolidado com capacidade e receita por localização.', 'Consolidated performance, capacity and revenue by location.')}
-              action={<span className="text-[11px] text-zinc-500">{locationScopeLabel}</span>}
+              action={(
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] text-zinc-500">{locationScopeLabel}</span>
+                  {data.locations.length > 12 ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setAllLocationsVisible((current) => !current)}
+                      className="h-8 px-2 text-[11px] text-emerald-200 hover:bg-emerald-300/10 hover:text-emerald-100"
+                    >
+                      {allLocationsVisible ? text('Mostrar menos', 'Show less') : text('Ver todas (' + data.locations.length + ')', 'Show all (' + data.locations.length + ')')}
+                    </Button>
+                  ) : null}
+                </div>
+              )}
             />
             {data.locations.length ? (
               <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
-                {data.locations.map((location) => {
+                {(allLocationsVisible ? data.locations : data.locations.slice(0, 12)).map((location) => {
                   const locationServices = data.locationBreakdowns.services
                     .filter((item) => item.locationId === location.locationId)
                     .slice(0, 3);
