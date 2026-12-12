@@ -76,9 +76,10 @@ assert.match(staffReschedule, /resolveLocationAccessScope/);
 assert.match(staffReschedule, /canAccessLocation\(locationScope, appointment\.location_id \?\? null\)/);
 assert.match(staffReschedule, /Não tens acesso à localização desta marcação/);
 
-assert.match(locationDirectoryRls, /create policy locations_staff_read[\\s\\S]*?private\\.has_location_permission/);
-assert.match(locationDirectoryRls, /create policy location_members_staff_read[\\s\\S]*?private\\.has_location_permission/);
-assert.doesNotMatch(locationDirectoryRls, /private\\.has_barbershop_permission/);
+assert.ok(locationDirectoryRls.includes('create policy locations_staff_read'));
+assert.ok(locationDirectoryRls.includes('private.has_location_permission('));
+assert.ok(locationDirectoryRls.includes('create policy location_members_staff_read'));
+assert.ok(!locationDirectoryRls.includes('private.has_barbershop_permission'));
 
 // Schema, constraints, RPCs, triggers and tenant-scoped database invariants.
 assert.match(migration, /add column if not exists location_id uuid/i);
@@ -194,8 +195,8 @@ assert.match(publicProfile, /preselectedLocationId/);
 assert.match(hostedSite, /from\('locations'\)/);
 assert.match(publicProfile, /embedMode/);
 assert.match(publicProfile, /public_visibility/);
-assert.match(publicProfile, /query\\.integration/);
-assert.match(publicProfile, /const embedMode = Boolean\\(integrationKey\\)/);
+assert.ok(publicProfile.includes('query.integration'));
+assert.ok(publicProfile.includes('const embedMode = Boolean(integrationKey)'));
 assert.match(drawer, /integrationKey/);
 assert.match(publicIntegrationEmbed, /booking_integrations/);
 assert.match(publicIntegrationEmbed, /consume_public_rate_limit/);
