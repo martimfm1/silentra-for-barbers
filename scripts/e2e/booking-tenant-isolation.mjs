@@ -908,7 +908,61 @@ async function main() {
       customerBirthDate: '1990-02-03',
     });
     assertStatus(bypassedCapabilityBooking, 409, 'Database rejects a public booking for an unsupported service');
-    report('Professional service capabilities filter public availability and reject bypassed booking submissions.');
+
+    const concurrentDate = nextWorkingDate();
+    const concurrentStart = new Date(concurrentDate + 'T12:00:00.000Z').toISOString();
+    const concurrentBookingPayload = (email) => ({
+      p_barbershop_id: shopA.id,
+      p_service_id: specialistService.id,
+      p_professional_id: shopA.professionalId,
+      p_date_hour: concurrentStart,
+      p_duration_minutes: 45,
+      p_manual_name: 'Cliente E2E concorrência',
+      p_manual_phone: '912345678',
+      p_manual_email: email,
+      p_manual_birth_date: '1990-02-03',
+      p_status: 'pending',
+      p_location_id: null,
+    });
+    const concurrentBookings = await Promise.all([
+      admin.rpc('create_booking_atomic_for_location', concurrentBookingPayload('race-a-' + runId + '@e2e.invalid')),
+      admin.rpc('create_booking_atomic_for_location', concurrentBookingPayload('race-b-' + runId + '@e2e.invalid')),
+    ]);
+    const concurrentSuccesses = concurrentBookings.filter((result) => !result.error);
+    const concurrentConflicts = concurrentBookings.filter((result) =>
+      result.error?.code === '23P01' ||
+      result.error?.code === '23505' ||
+      result.error?.message?.includes('BOOKING_CONFLICT'),
+    );
+    assert.equal(concurrentSuccesses.length, 1, 'Exactly one simultaneous booking may reserve a professional/time slot.');
+    assert.equal(concurrentConflicts.length, 1, 'The competing simultaneous booking must be rejected as a conflict.');
+
+    // A service capability change and a booking for the service being removed
+    // must serialize on the same professional lock.
+    const capabilityRaceDate = nextWorkingDate();
+    const capabilityRaceStart = new Date(capabilityRaceDate + 'T13:00:00.000Z').toISOString();
+    const capabilityRaceBooking = admin.rpc('create_booking_atomic_for_location', {
+      ...concurrentBookingPayload('capability-race-' + runId + '@e2e.invalid'),
+      p_date_hour: capabilityRaceStart,
+    });
+    const capabilityRaceUpdate = admin.rpc('replace_professional_service_assignments', {
+      p_barbershop_id: shopA.id,
+      p_professional_id: shopA.professionalId,
+      p_service_ids: [shopA.serviceId],
+    });
+    const [capabilityBookingResult, capabilityUpdateResult] = await Promise.all([
+      capabilityRaceBooking,
+      capabilityRaceUpdate,
+    ]);
+    assert.ifError(capabilityUpdateResult.error);
+    if (capabilityBookingResult.error) {
+      assert.equal(
+        capabilityBookingResult.error.code,
+        '23514',
+        'A booking that loses the capability-change race must fail with the explicit capability constraint.',
+      );
+    }
+    report('Professional service capabilities filter public availability, reject bypassed bookings and serialize simultaneous booking/capability changes.');
 
     // Public Marketplace responses expose only coarse availability. Actual
     // stock remains private and is checked atomically by the checkout RPC.
