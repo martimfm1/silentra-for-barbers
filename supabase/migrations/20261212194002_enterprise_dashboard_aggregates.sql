@@ -301,19 +301,35 @@ begin
       appointment.client_id,
       not exists (
         select 1
-        from public.appointments as prior_visit
-        where prior_visit.barbershop_id = p_barbershop_id
-          and prior_visit.client_id = appointment.client_id
+        from location_windows as prior_location
+        join public.appointments as prior_visit
+          on prior_visit.barbershop_id = p_barbershop_id
+          and (
+            prior_visit.location_id = prior_location.id
+            or (
+              prior_visit.location_id is null
+              and (prior_location.id is null or prior_location.is_default = true)
+            )
+          )
+        where prior_visit.client_id = appointment.client_id
           and prior_visit.status = 'completed'
-          and prior_visit.date_hour < location.current_start
+          and prior_visit.date_hour < prior_location.current_start
       ) as is_new,
       exists (
         select 1
-        from public.appointments as previous_visit
-        where previous_visit.barbershop_id = p_barbershop_id
-          and previous_visit.client_id = appointment.client_id
+        from location_windows as prior_location
+        join public.appointments as previous_visit
+          on previous_visit.barbershop_id = p_barbershop_id
+          and (
+            previous_visit.location_id = prior_location.id
+            or (
+              previous_visit.location_id is null
+              and (prior_location.id is null or prior_location.is_default = true)
+            )
+          )
+        where previous_visit.client_id = appointment.client_id
           and previous_visit.status = 'completed'
-          and previous_visit.date_hour < location.current_start
+          and previous_visit.date_hour < prior_location.current_start
       ) as is_returning
     from current_appointments as appointment
     join location_windows as location
