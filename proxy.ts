@@ -155,6 +155,12 @@ function buildContentSecurityPolicy(nonce: string, pathname: string) {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // The embed route emits a per-integration frame-ancestors policy itself.
+  // Do not replace it with the generic document CSP in this proxy.
+  if (/^\\/embed\\/booking\\/[0-9a-f-]+$/i.test(pathname)) {
+    return NextResponse.next();
+  }
+
   // Keep the existing onboarding client contract while routing the legacy
   // endpoint through the server-side, hashed and expiring invite flow.
   if (pathname === '/api/onboarding/join') {
