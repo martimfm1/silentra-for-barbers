@@ -82,13 +82,6 @@ function isLocalSupabaseOrigin() {
   }
 }
 
-function isEmbeddableBookingPage(pathname: string) {
-  return (
-    /^\/barbershops\/[^/]+(?:\/.*)?$/.test(pathname) &&
-    !/^\/barbershops\/[^/]+\/review\/claim(?:\/|$)/.test(pathname)
-  );
-}
-
 function requiresNoFraming(pathname: string) {
   const protectedPrefixes = [
     '/login',
