@@ -798,6 +798,45 @@ export function BookingForm({
               </div>
             </div>
 
+            {locations.length > 1 ? (
+              <div className="mb-4 grid min-w-0 gap-1.5">
+                <label htmlFor="booking-location" className="text-xs font-medium text-zinc-400">
+                  {locale === 'en' ? 'Location' : 'Localização'}
+                </label>
+                <Select
+                  value={formData.location_id}
+                  onValueChange={(value) => {
+                    setFormData((previous) => ({
+                      ...previous,
+                      location_id: value,
+                      service_id: '',
+                    }));
+                    setSelectedProfessionalId('');
+                    setSelectedTime('');
+                  }}
+                >
+                  <SelectTrigger
+                    id="booking-location"
+                    className="box-border flex min-h-12 w-full min-w-0 max-w-full items-center rounded-xl border-white/10 bg-zinc-900 px-3.5 text-base text-white"
+                  >
+                    <SelectValue placeholder={locale === 'en' ? 'Choose a location' : 'Escolhe uma localização'} />
+                  </SelectTrigger>
+                  <SelectContent
+                    position="popper"
+                    align="start"
+                    className="w-[var(--radix-select-trigger-width)] max-h-72 min-w-0 max-w-[calc(100vw-2rem)] border-white/10 bg-zinc-900 text-white"
+                  >
+                    <SelectGroup>
+                      {locations.filter((location) => location.active !== false).map((location) => (
+                        <SelectItem key={location.id} value={location.id} className="min-h-11 rounded-lg py-2.5">
+                          {location.name}{location.address ? ` · ${location.address}` : ''}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
+            ) : null}
             <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="grid min-w-0 gap-1.5">
                 <label
