@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { headers } from 'next/headers';
 import { isValidDate, isValidTime, UUID_PATTERN } from '@/lib/validation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
@@ -25,7 +24,6 @@ type BarbershopSearchParams = {
   location?: string;
   rebook?: string;
   integration?: string;
-  embed?: string;
 };
 
 interface BarbershopPageProps {
@@ -41,41 +39,6 @@ const PUBLIC_ORIGIN = (
 
 function absoluteUrl(path: string): string {
   return `${PUBLIC_ORIGIN}${path.startsWith('/') ? path : `/${path}`}`;
-}
-
-async function isAllowedBookingEmbedOrigin(
-  barbershopId: string,
-  referer: string | null,
-): Promise<boolean> {
-  if (!referer) return false;
-  let origin: string;
-  try {
-    const parsed = new URL(referer);
-    const isLocalDevelopment =
-      process.env.NODE_ENV !== 'production' &&
-      (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1');
-    if (parsed.protocol !== 'https:' && !isLocalDevelopment) return false;
-    origin = parsed.origin;
-  } catch {
-    return false;
-  }
-
-  const database = createAdminClient();
-  const { data, error } = await (database as any)
-    .from('barbershop_booking_embed_settings')
-    .select('enabled,allowed_origins')
-    .eq('barbershop_id', barbershopId)
-    .maybeSingle();
-  if (error) {
-    console.error('[PUBLIC_BOOKING_EMBED]', {
-      event: 'origin_settings_lookup_failed',
-      code: error.code ?? 'UNKNOWN',
-    });
-    return false;
-  }
-  return data?.enabled === true &&
-    Array.isArray(data.allowed_origins) &&
-    data.allowed_origins.includes(origin);
 }
 
 function logPublicProfile(
@@ -324,7 +287,10 @@ export default async function BarbershopPage({
     params,
     searchParams ?? Promise.resolve({} as BarbershopSearchParams),
   ]);
-  const embedMode = query.embed === '1';
+  const integrationKey = query.integration && UUID_PATTERN.test(query.integration)
+    ? query.integration
+    : null;
+  const embedMode = Boolean(integrationKey);
   const bookingMode = query.booking === '1' || embedMode || Boolean(query.location);
   const bookingOffer =
     query.service &&
@@ -406,15 +372,6 @@ export default async function BarbershopPage({
     permanentRedirect('/agendadovictor');
   }
 
-  if (embedMode) {
-    const requestHeaders = await headers();
-    const allowed = await isAllowedBookingEmbedOrigin(
-      profile.barbershop_id ?? profile.id,
-      requestHeaders.get('referer'),
-    );
-    if (!allowed) notFound();
-  }
-
   const initialData = await getInitialPublicDetails(profile);
   let preselectedLocationId: string | null = null;
   if (query.location) {
@@ -486,7 +443,7 @@ export default async function BarbershopPage({
         <ProBookingPage
           bookingOffer={bookingOffer}
           bookingDefaults={bookingDefaults}
-          integrationKey={query.integration && UUID_PATTERN.test(query.integration) ? query.integration : null}
+          integrationKey={integrationKey}
           profile={initialData}
           services={initialData.services}
           openingTime={initialData.opening_time ?? null}

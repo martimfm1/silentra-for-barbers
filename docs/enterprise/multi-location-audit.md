@@ -53,11 +53,11 @@
 
 **Change:** before changing the appointment, the route now resolves the caller's active location scope and requires access to the appointment's assigned location. Owners retain organization-wide access; legacy tenants without locations retain the existing null-location behavior. Customer self-service rescheduling remains governed by ownership of the customer portal appointment session and is not restricted by staff membership.
 
-### 7. Embed CSP E2E assertions did not match conditional response headers
+### 7. Public website embeds use the current Enterprise integration registry
 
-**Finding:** the authenticated E2E helper required `Vary: Referer` on every HTML page, although the proxy adds it only when an embed request evaluates a Referer against the tenant allowlist. Its frame-ancestors regular expression was also double-escaped.
+**Finding:** the branch originally introduced a second slug-based embed configuration and proxy-level Referer policy. The current `main` already contains the newer public-key integration registry, isolated `/embed/booking/{publicKey}` wrapper and versioned loader. Maintaining both mechanisms would create duplicate allowlists and incompatible Content Security Policies.
 
-**Change:** the test now validates the directive on every document and requires `Vary: Referer` only for requests that actually supply an embed Referer. The tenant-origin allowlist assertion remains strict.
+**Change:** removed the duplicate slug-based settings/API/loader and its unused migration. The public booking page now receives the validated integration key from the wrapper and passes it into location-scoped availability and booking requests. The proxy uses the `main` policy: public booking pages are frameable only same-origin; external websites must embed the public-key wrapper, which emits the tenant-specific `frame-ancestors` allowlist. The wrapper validates the inner iframe message source and origin before forwarding booking completion to the registered host origins.
 
 ## Compatibility and migration safety
 

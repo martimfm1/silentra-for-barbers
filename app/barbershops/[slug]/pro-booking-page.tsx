@@ -51,7 +51,7 @@ export type ProBookingPageProps = {
   cancellationWindowHours?: number;
   minimumBookingNoticeMinutes?: number;
   preselectedLocationId?: string | null;
-  /** Render only the booking flow for an external website iframe. */
+  /** Render only the booking flow inside the same-origin Enterprise integration wrapper. */
   embedMode?: boolean;
   /** Desktop split hero used by the dedicated Agenda do Victor page. */
   agendaHeroLayout?: boolean;
@@ -155,6 +155,7 @@ export default function ProBookingPage({
           selectedTime={activeBookingOffer?.time}
           selectedProfessionalId={activeBookingOffer?.professionalId ?? activeBookingProfessionalId}
           preselectedLocationId={preselectedLocationId}
+          integrationKey={integrationKey}
           appearance="agenda"
           hideClosedDays={hideClosedDays}
           requireBirthDate={requireBirthDate}
@@ -164,11 +165,10 @@ export default function ProBookingPage({
             setBookingOpen(false);
             setBookingCompleted(true);
             try {
-              const parentOrigin = document.referrer ? new URL(document.referrer).origin : '';
-              if (window.parent !== window && parentOrigin) {
+              if (window.parent !== window) {
                 window.parent.postMessage(
                   { type: 'silentra:booking-completed', slug: profile.slug },
-                  parentOrigin,
+                  window.location.origin,
                 );
               }
             } catch {

@@ -1,7 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { proxySupabase } from '@/lib/supabase/proxy';
-import { createAdminClient } from '@/lib/supabase/admin';
-import { getPublicProfileBySlug } from '@/lib/barbershops/public-profile';
 
 const PROTECTED_API_EXACT = new Set([
   '/api/stripe/subscription',
@@ -84,21 +82,6 @@ function isLocalSupabaseOrigin() {
   }
 }
 
-function getEmbeddableBookingSlug(pathname: string): string | null {
-  const iframeRoute = /^\/booking-embed\/([a-z0-9-]{1,120})\/?$/.exec(pathname);
-  if (iframeRoute) return iframeRoute[1];
-
-  if (/^\/barbershops\/[^/]+\/review\/claim(?:\/|$)/.test(pathname)) {
-    return null;
-  }
-
-  return /^\/barbershops\/([^/]+)(?:\/.*)?$/.exec(pathname)?.[1] ?? null;
-}
-
-function isEmbeddableBookingPage(pathname: string) {
-  return getEmbeddableBookingSlug(pathname) !== null;
-}
-
 function requiresNoFraming(pathname: string) {
   const protectedPrefixes = [
     '/login',
@@ -125,64 +108,7 @@ function requiresNoFraming(pathname: string) {
   );
 }
 
-async function resolveBookingEmbedFrameAncestors(
-  request: NextRequest,
-  pathname: string,
-): Promise<string | null> {
-  if (
-    !isEmbeddableBookingPage(pathname) ||
-    request.nextUrl.searchParams.get('embed') !== '1'
-  ) {
-    return null;
-  }
-
-  let frameAncestors = "'none'";
-  const slug = getEmbeddableBookingSlug(pathname);
-  if (!slug) return "'none'";
-
-  try {
-    const profile = await getPublicProfileBySlug(decodeURIComponent(slug));
-    const barbershopId = profile?.barbershop_id ?? profile?.id;
-
-    if (barbershopId) {
-      const database = createAdminClient();
-      const { data, error } = await database
-        .from('barbershop_booking_embed_settings')
-        .select('enabled,allowed_origins')
-        .eq('barbershop_id', barbershopId)
-        .maybeSingle();
-
-      if (error) throw error;
-
-      const referer = request.headers.get('referer');
-      const refererOrigin = referer ? new URL(referer).origin : null;
-      const allowedOrigins = Array.isArray(data?.allowed_origins)
-        ? data.allowed_origins.filter(
-            (origin: unknown): origin is string =>
-              typeof origin === 'string' &&
-              /^https:\/\/[a-z0-9.-]+(?::[0-9]+)?$/i.test(origin),
-          )
-        : [];
-
-      if (
-        data?.enabled === true &&
-        refererOrigin &&
-        allowedOrigins.includes(refererOrigin)
-      ) {
-        frameAncestors = ["'self'", ...allowedOrigins].join(' ');
-      }
-    }
-  } catch (error) {
-    console.error('[BOOKING_EMBED_CSP]', {
-      event: 'frame_ancestors_lookup_failed',
-      message: error instanceof Error ? error.message : 'UNKNOWN',
-    });
-  }
-
-  return frameAncestors;
-}
-
-function buildContentSecurityPolicy(nonce: string, pathname: string, frameAncestors: string | null = null) {
+function buildContentSecurityPolicy(nonce: string, pathname: string) {
   const allowLocalSupabase = isLocalSupabaseOrigin();
   const directives = [
     "default-src 'self'",
@@ -206,11 +132,11 @@ function buildContentSecurityPolicy(nonce: string, pathname: string, frameAncest
     "form-action 'self' https:",
   ];
 
-  if (frameAncestors !== null) {
-    directives.push(`frame-ancestors ${frameAncestors}`);
-  } else if (requiresNoFraming(pathname)) {
+  if (requiresNoFraming(pathname)) {
     directives.push("frame-ancestors 'none'");
-  } else if (!isEmbeddableBookingPage(pathname)) {
+  } else {
+    // Public booking pages may be framed only by the same-origin embed wrapper.
+    // External websites must use /embed/booking/{publicKey}, which has a per-integration allowlist.
     directives.push("frame-ancestors 'self'");
   }
 
@@ -224,8 +150,8 @@ function buildContentSecurityPolicy(nonce: string, pathname: string, frameAncest
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // The Enterprise integration endpoint emits its own per-integration CSP.
-  // Do not replace that policy with the generic document policy.
+  // The embed route emits a per-integration frame-ancestors policy itself.
+  // Do not replace it with the generic document CSP in this proxy.
   if (/^\/embed\/booking\/[0-9a-f-]+$/i.test(pathname)) {
     return NextResponse.next();
   }
@@ -245,12 +171,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
-  const frameAncestors = await resolveBookingEmbedFrameAncestors(request, pathname);
-  const contentSecurityPolicy = buildContentSecurityPolicy(
-    nonce,
-    pathname,
-    frameAncestors,
-  );
+  const contentSecurityPolicy = buildContentSecurityPolicy(nonce, pathname);
   const securityRequestHeaders = new Headers();
   securityRequestHeaders.set('x-nonce', nonce);
   securityRequestHeaders.set('Content-Security-Policy', contentSecurityPolicy);
@@ -265,9 +186,6 @@ export async function proxy(request: NextRequest) {
   }
 
   response.headers.set('Content-Security-Policy', contentSecurityPolicy);
-  if (frameAncestors !== null) {
-    response.headers.set('Vary', 'Referer');
-  }
   // A nonce is unique per request and must never be stored in a shared cache.
   response.headers.set('Cache-Control', 'private, no-store');
   return response;

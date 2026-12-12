@@ -24,18 +24,14 @@ const [
   legacyLocationsApi,
   staffReschedule,
   customerPortalReschedule,
-  embedSdk,
-  embedMigration,
-  embedApi,
-  embedSettingsUI,
-  settingsPage,
+  publicIntegrationEmbed,
+  publicIntegrationLoader,
   proxy,
-  embedPageRoute,
 ] = await Promise.all([
   read('../../supabase/migrations/20261206203000_enterprise_location_booking_foundation.sql'),
   read('../../services/modules/location-authorization.ts'),
   read('../../app/api/enterprise/locations/route.ts'),
-  read('../../supabase/migrations/20261212120000_scope_location_directory_rls.sql'),
+  read('../../supabase/migrations/20261212150000_scope_location_directory_rls.sql'),
   read('../../supabase/migrations/20261211143000_scope_location_assignment_reads.sql'),
   read('../../supabase/migrations/20261211150000_allow_agenda_scoped_catalog_reads.sql'),
   read('../../supabase/migrations/20261211160000_seed_single_location_staff_memberships.sql'),
@@ -52,13 +48,9 @@ const [
   read('../../app/api/barbershops/[barbershopId]/locations/route.ts'),
   read('../../app/api/appointments/[appointmentId]/reschedule/route.ts'),
   read('../../app/api/customer-portal/appointments/[appointmentId]/route.ts'),
-  read('../../public/silentra-booking.js'),
-  read('../../supabase/migrations/20261209191000_enterprise_booking_embed_origins.sql'),
-  read('../../app/api/enterprise/booking-embed/route.ts'),
-  read('../../app/dashboard/settings/booking-embed/booking-embed-settings.tsx'),
-  read('../../app/dashboard/settings/settings-page.tsx'),
+  read('../../app/embed/booking/[publicKey]/route.ts'),
+  read('../../public/embed/v1.js'),
   read('../../proxy.ts'),
-  read('../../app/booking-embed/[slug]/route.ts'),
 ]);
 
 // Server authorization must ignore revoked location memberships and scope all
@@ -202,39 +194,23 @@ assert.match(publicProfile, /preselectedLocationId/);
 assert.match(hostedSite, /from\('locations'\)/);
 assert.match(publicProfile, /embedMode/);
 assert.match(publicProfile, /public_visibility/);
-assert.match(embedSdk, /data-silentra-slug/);
-assert.match(embedSdk, /data-silentra-location/);
-assert.match(embedSdk, /searchParams\.set\('embed', '1'\)/);
-assert.match(embedSdk, /event\.source !== iframe\.contentWindow/);
-assert.match(embedSdk, /event\.origin !== base\.origin/);
-assert.match(embedSdk, /silentra:booking-completed/);
-assert.match(embedMigration, /create table if not exists public\.barbershop_booking_embed_settings/i);
-assert.match(embedApi, /requireModuleContext\('multi_location', 'team'\)/);
-assert.match(embedApi, /normalizeAllowedOrigins/);
-assert.match(embedApi, /parsed\.protocol !== 'https:'/);
-assert.match(publicProfile, /requestHeaders\.get\('referer'\)/);
-assert.match(publicProfile, /allowed_origins\.includes\(origin\)/);
-assert.match(embedSettingsUI, /api\/enterprise\/booking-embed/);
-assert.match(embedSettingsUI, /data-silentra-slug/);
-assert.match(embedSettingsUI, /allowedOrigins/);
-assert.match(proxy, /BOOKING_EMBED_CSP/);
-assert.ok(proxy.includes('frame-ancestors ${frameAncestors}'));
-assert.ok(proxy.includes('allowedOrigins.includes(refererOrigin)'));
-assert.ok(proxy.includes("request.nextUrl.searchParams.get('embed') !== '1'"));
-assert.ok(proxy.includes('booking-embed'), 'The tenant CSP proxy must recognize the final iframe route.');
-assert.ok(embedPageRoute.includes("['accept', 'accept-language', 'referer', 'user-agent']"), 'The final route must explicitly forward the Referer header.');
-assert.ok(embedPageRoute.includes('request.headers.get(headerName)'), 'The final route must preserve the incoming header value when proxying the public page.');
-assert.ok(embedPageRoute.includes("headers.set('Vary', appendVary(headers.get('Vary'), 'Referer'))"), 'The final route must merge Referer into Vary after rendering.');
-assert.ok(embedPageRoute.includes("request.headers.get('x-nonce')"), 'The final route must receive the outer Proxy nonce.');
-assert.ok(embedPageRoute.includes("request.headers.get('Content-Security-Policy')"), 'The final route must receive the tenant-authorized outer CSP.');
-assert.ok(embedPageRoute.includes("headers.set('Content-Security-Policy', contentSecurityPolicy)"), 'The final HTML response must preserve the matching CSP.');
-assert.ok(embedPageRoute.includes("'<script' + safeAttributes + ' nonce=\"' + nonce + '\">'"), 'The rendered HTML scripts must use the final response nonce.');
-assert.ok(proxy.includes("securityRequestHeaders.set('x-nonce', nonce)"));
-assert.ok(proxy.includes("response.headers.set('Content-Security-Policy', contentSecurityPolicy)"));
-assert.ok(embedPageRoute.includes("headers.set('Cache-Control', 'private, no-store')"));
-assert.ok(embedPageRoute.includes("redirect: 'manual'"));
-assert.ok(embedSdk.includes("new URL('/booking-embed/' + encodeURIComponent(slug), base)"), 'The loader must use the final iframe response route.');
-assert.match(settingsPage, /dashboard\/settings\/booking-embed/);
+assert.match(publicProfile, /query\\.integration/);
+assert.match(publicProfile, /const embedMode = Boolean\\(integrationKey\\)/);
+assert.match(drawer, /integrationKey/);
+assert.match(publicIntegrationEmbed, /booking_integrations/);
+assert.match(publicIntegrationEmbed, /consume_public_rate_limit/);
+assert.ok(publicIntegrationEmbed.includes('frame-ancestors ${frameAncestors}'));
+assert.ok(publicIntegrationEmbed.includes('event.source !== bookingFrame.contentWindow'));
+assert.ok(publicIntegrationEmbed.includes('event.origin !== window.location.origin'));
+assert.ok(publicIntegrationEmbed.includes('allowedOrigins.forEach'));
+assert.match(publicIntegrationLoader, /data-integration/);
+assert.ok(publicIntegrationLoader.includes("'/embed/booking/'"));
+assert.ok(publicIntegrationLoader.includes('event.source !== frame.contentWindow'));
+assert.ok(publicIntegrationLoader.includes('silentra:booking-completed'));
+assert.doesNotMatch(proxy, /isEmbeddableBookingPage/);
+assert.match(proxy, /Public booking pages may be framed only by the same-origin embed wrapper/);
+assert.match(proxy, /External websites must use \/embed\/booking\/\{publicKey\}/);
+assert.ok(proxy.includes("frame-ancestors 'self'"));
 
 // All location mutation routes use atomic RPCs; rescheduling remains
 // location-aware and validates service/professional assignments server-side.
