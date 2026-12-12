@@ -948,7 +948,7 @@ async function main() {
       .order('name', { ascending: true });
     assert.ifError(shopALocationsError);
     let shopALocation = (shopALocations ?? []).find((location) => location.is_default) ??
-      ((shopALocations ?? []).length === 1 ? shopALocations![0] : null);
+      ((shopALocations ?? []).length === 1 ? shopALocations[0] : null);
     if ((shopALocations ?? []).length === 0) {
       shopALocation = await createLocationFixture(
         shopA,
