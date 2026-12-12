@@ -410,12 +410,12 @@ async function GET__unobserved(
 
     const branchScheduleSource = location
       ? {
-          weekly_schedule: location.weekly_schedule,
-          opening_time: location.opening_time,
-          closing_time: location.closing_time,
-          lunch_start: location.lunch_start,
-          lunch_end: location.lunch_end,
-          closed_days: location.closed_days,
+          weekly_schedule: location.weekly_schedule ?? barbershopResult.data?.weekly_schedule,
+          opening_time: location.opening_time ?? barbershopResult.data?.opening_time,
+          closing_time: location.closing_time ?? barbershopResult.data?.closing_time,
+          lunch_start: location.lunch_start ?? barbershopResult.data?.lunch_start,
+          lunch_end: location.lunch_end ?? barbershopResult.data?.lunch_end,
+          closed_days: location.closed_days ?? barbershopResult.data?.closed_days,
         }
       : barbershopResult.data;
     const barbershopSchedule = normalizeWeeklySchedule(
