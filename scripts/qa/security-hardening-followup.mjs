@@ -39,7 +39,6 @@ assert.doesNotMatch(
   'Generic Next.js headers must not overwrite the request-specific CSP from proxy.ts or the partner embed route.',
 );
 
-const documentProxy = read('proxy.ts');
 const supabaseProxy = read('lib/supabase/proxy.ts');
 const rootLayout = read('app/layout.tsx');
 const consentedAnalytics = read('components/marketing/consented-analytics.tsx');
