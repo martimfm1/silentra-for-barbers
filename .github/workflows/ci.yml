@@ -221,6 +221,8 @@ jobs:
 
       - name: Admin communications and email test contracts
         run: pnpm qa:admin-communications
+      - name: Public changelog and editorial workflow contracts
+        run: pnpm qa:changelog
 
       - name: Manual promotion contracts
         run: pnpm qa:manual-promotions
