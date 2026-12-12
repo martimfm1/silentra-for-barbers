@@ -41,3 +41,8 @@ assert.match(route, /headerIdempotencyKey !== idempotencyKey/);
 assert.match(route, /const \{ data: result, error \} = await admin\.rpc/);
 
 console.log('POS sale API QA passed: bounded JSON, strict fields, UUIDs and item limits.');
+
+assert.match(saleRoute, /locationScope\.hasLocations && locationId === null/);
+assert.match(saleRoute, /A location is required for a sale in this organization/);
+assert.match(cashSessionRoute, /scope\.hasLocations && locationId === null/);
+assert.match(cashSessionRoute, /A location is required to open a cash session/);
