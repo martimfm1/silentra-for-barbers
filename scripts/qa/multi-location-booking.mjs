@@ -88,7 +88,8 @@ assert.match(legacyLocationsApi, /Apenas o proprietário pode arquivar localiza�
 // as a substitute for access to the appointment's assigned location.
 assert.match(staffReschedule, /resolveLocationAccessScope/);
 assert.match(staffReschedule, /canAccessLocation\(locationScope, appointment\.location_id \?\? null\)/);
-assert.match(staffReschedule, /Não tens acesso à localização desta marcação/);
+assert.match(staffReschedule, /!canAccessLocation\(locationScope, appointment\.location_id \?\? null\)/);
+assert.match(staffReschedule, /!canAccessLocation\(locationScope, nextLocationId \?\? null\)/);
 
 assert.ok(locationDirectoryRls.includes('create policy locations_staff_read'));
 assert.ok(locationDirectoryRls.includes('private.has_location_permission('));
