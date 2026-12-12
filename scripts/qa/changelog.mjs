@@ -12,8 +12,6 @@ const [migration, integrationChangelog, publicFeed, publicDetail, publicApi, adm
   read('app/api/silentra-admin/changelog/[id]/route.ts'),
   read('app/api/silentra-admin/changelog/github-import/route.ts'),
   read('app/api/cron/publish-changelog/route.ts'),
-  read('services/changelog/github-import.ts'),
-  read('app/api/cron/import-changelog/route.ts'),
   read('services/changelog/publish-notifications.ts'),
   read('app/_silentra-admin/platform-admin-console.tsx'),
   read('app/_silentra-admin/changelog-console.tsx'),
@@ -26,6 +24,11 @@ const [migration, integrationChangelog, publicFeed, publicDetail, publicApi, adm
   read('app/changelog/[slug]/article-share.tsx'),
   read('app/changelog/[slug]/loading.tsx'),
   read('app/changelog/[slug]/error.tsx'),
+  read('services/changelog/github-import.ts'),
+  read('app/api/cron/import-changelog/route.ts'),
+  read('docs/CRON.md'),
+  read('AGENTS.md'),
+  read('.github/PULL_REQUEST_TEMPLATE.md'),
 ]);
 
 assert.match(migration, /create table if not exists public\.platform_changelog_entries/);
