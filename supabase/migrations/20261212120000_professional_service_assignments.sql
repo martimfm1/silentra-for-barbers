@@ -32,7 +32,7 @@ create or replace function public.replace_professional_service_assignments(
 ) returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   v_ids uuid[] := coalesce(p_service_ids, '{}'::uuid[]);
@@ -100,7 +100,7 @@ create or replace function public.enforce_professional_service_assignment()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 begin
   if new.status not in ('pending', 'scheduled') or new.professional_id is null
