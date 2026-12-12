@@ -730,6 +730,9 @@ async function PATCH__unobserved(
           : Number(appointment.service_price ?? selectedService.price ?? 0),
         p_actor_id: tenant.userId,
         p_reason: reason || (nextLocationId !== appointment.location_id ? 'Transferência entre localizações solicitada pela equipa.' : null),
+        p_actor_type: 'staff',
+        p_actor_name: null,
+        p_expected_customer_reschedule_count: null,
       },
     );
     if (updateError) {
