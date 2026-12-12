@@ -40,6 +40,7 @@ async function GET__unobserved(request: Request) {
     const { admin, barbershopId, plan, role } = await requireModuleContext('multi_location', 'team', request);
     if (plan !== 'enterprise') return NextResponse.json({ error: 'Enterprise plan required' }, { status: 403 });
     if (!['owner', 'admin'].includes(role)) return NextResponse.json({ error: 'Organization owner or admin required' }, { status: 403 });
+    if (!['owner', 'admin'].includes(role)) return NextResponse.json({ error: 'Organization owner or admin required' }, { status: 403 });
     const { data, error } = await admin.from('booking_integrations')
       .select('id,public_key,name,allowed_origins,location_ids,appearance,active,created_at,updated_at')
       .eq('barbershop_id', barbershopId).order('created_at', { ascending: false });
