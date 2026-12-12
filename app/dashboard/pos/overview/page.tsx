@@ -24,9 +24,16 @@ import { useLanguage } from '@/context/LanguageContext';
 
 type TransactionItem = {
   id: string;
+  product_id?: string | null;
+  service_id?: string | null;
   description: string;
   quantity: number;
   total: number;
+};
+
+type TransactionPayment = {
+  payment_method: string;
+  amount: number;
 };
 
 type Transaction = {
@@ -37,7 +44,12 @@ type Transaction = {
   total: number;
   discount: number;
   created_at: string;
+  appointments?: {
+    professional_id: string | null;
+    professionals?: { name: string | null } | null;
+  } | null;
   pos_transaction_items?: TransactionItem[];
+  pos_transaction_payments?: TransactionPayment[];
 };
 
 type Location = { id: string; name: string; slug: string };
@@ -54,6 +66,7 @@ function paymentLabel(value: string, locale: 'pt' | 'en') {
     (
       {
         cash: locale === 'pt' ? 'Dinheiro' : 'Cash',
+        split: locale === 'pt' ? 'Pagamento dividido' : 'Split payment',
         card: locale === 'pt' ? 'Cartão' : 'Card',
         transfer: locale === 'pt' ? 'Transferência' : 'Bank transfer',
         other: locale === 'pt' ? 'Outro' : 'Other',
@@ -247,15 +260,11 @@ export default function SalesOverviewPage() {
   }, [accessLoading, allowed, locationId]);
 
   const filtered = useMemo(() => {
-    const now = Date.now();
-    const ms =
-      period === 'today'
-        ? 24 * 60 * 60 * 1000
-        : period === '7d'
-          ? 7 * 24 * 60 * 60 * 1000
-          : 30 * 24 * 60 * 60 * 1000;
+    const today = new Date();
+    const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    start.setDate(start.getDate() - (period === 'today' ? 0 : period === '7d' ? 6 : 29));
     return transactions.filter(
-      (item) => now - new Date(item.created_at).getTime() <= ms,
+      (item) => new Date(item.created_at).getTime() >= start.getTime(),
     );
   }, [transactions, period]);
 
@@ -284,40 +293,94 @@ export default function SalesOverviewPage() {
     [completed],
   );
 
-  const topItems = useMemo(() => {
-    const map = new Map<string, { quantity: number; revenue: number }>();
+  function aggregateItems(kind: 'product' | 'service') {
+    const map = new Map<string, { name: string; quantity: number; revenue: number }>();
     for (const transaction of completed) {
       for (const item of transaction.pos_transaction_items ?? []) {
-        const current = map.get(item.description) ?? {
+        const referenceId = kind === 'product' ? item.product_id : item.service_id;
+        if (!referenceId) continue;
+        const current = map.get(referenceId) ?? {
+          name: item.description,
           quantity: 0,
           revenue: 0,
         };
-        map.set(item.description, {
+        map.set(referenceId, {
+          ...current,
           quantity: current.quantity + Number(item.quantity || 0),
           revenue: current.revenue + Number(item.total || 0),
         });
       }
     }
-    return [...map.entries()]
-      .map(([name, stats]) => ({ name, ...stats }))
+    return [...map.values()]
       .sort((a, b) => b.revenue - a.revenue)
       .slice(0, 8);
-  }, [completed]);
+  }
+
+  const topProducts = useMemo(() => aggregateItems('product'), [completed]);
+  const topServices = useMemo(() => aggregateItems('service'), [completed]);
 
   const paymentBreakdown = useMemo(() => {
     const map = new Map<string, { count: number; revenue: number }>();
     for (const transaction of completed) {
-      const current = map.get(transaction.payment_method) ?? {
-        count: 0,
-        revenue: 0,
-      };
-      map.set(transaction.payment_method, {
+      const allocations = transaction.pos_transaction_payments?.length
+        ? transaction.pos_transaction_payments
+        : [{ payment_method: transaction.payment_method, amount: transaction.total }];
+      const transactionMethods = new Map<string, number>();
+      for (const allocation of allocations) {
+        transactionMethods.set(
+          allocation.payment_method,
+          (transactionMethods.get(allocation.payment_method) ?? 0) + Number(allocation.amount || 0),
+        );
+      }
+      for (const [method, amount] of transactionMethods) {
+        const current = map.get(method) ?? { count: 0, revenue: 0 };
+        map.set(method, {
+          count: current.count + 1,
+          revenue: current.revenue + amount,
+        });
+      }
+    }
+    return [...map.entries()].sort((a, b) => b[1].revenue - a[1].revenue);
+  }, [completed]);
+
+  const professionalBreakdown = useMemo(() => {
+    const map = new Map<string, { count: number; revenue: number }>();
+    for (const transaction of completed) {
+      const professionalName = transaction.appointments?.professionals?.name?.trim();
+      const key = professionalName || (locale === 'pt' ? 'Sem atribuição' : 'Unassigned');
+      const current = map.get(key) ?? { count: 0, revenue: 0 };
+      map.set(key, {
         count: current.count + 1,
         revenue: current.revenue + Number(transaction.total || 0),
       });
     }
     return [...map.entries()].sort((a, b) => b[1].revenue - a[1].revenue);
-  }, [completed]);
+  }, [completed, locale]);
+
+  const dailyRevenue = useMemo(() => {
+    const dayCount = period === 'today' ? 1 : period === '7d' ? 7 : 30;
+    const today = new Date();
+    const totals = new Map<string, number>();
+    for (const transaction of completed) {
+      const date = new Date(transaction.created_at);
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      totals.set(key, (totals.get(key) ?? 0) + Number(transaction.total || 0));
+    }
+    return Array.from({ length: dayCount }, (_, index) => {
+      const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (dayCount - index - 1));
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      return {
+        key,
+        label: date.toLocaleDateString(locale === 'pt' ? 'pt-PT' : 'en-GB', {
+          day: '2-digit',
+          month: 'short',
+        }),
+        revenue: totals.get(key) ?? 0,
+      };
+    });
+  }, [completed, period, locale]);
+
+  const maxDailyRevenue = Math.max(...dailyRevenue.map((day) => day.revenue), 0);
 
   if (accessLoading) {
     return <SilentraLoading variant="dashboard" />;
@@ -513,48 +576,53 @@ export default function SalesOverviewPage() {
                 {t('posOverviewPage.topItems')}
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              {topItems.length === 0 ? (
-                <div className="flex flex-col items-center gap-2 py-8 text-center">
-                  <p className="text-sm font-medium text-foreground">{t('posOverviewPage.noCompletedInPeriod')}</p>
-                  <p className="max-w-sm text-xs leading-5 text-muted-foreground">{locale === 'pt' ? 'Quando registares vendas concluídas neste período, os artigos com melhor desempenho aparecem aqui.' : 'Once you record completed sales in this period, your best-performing items will appear here.'}</p>
-                  <Button asChild size="sm" variant="outline" className="mt-1">
-                    <Link href="/dashboard/pos">{locale === 'pt' ? 'Abrir ponto de venda' : 'Open point of sale'}</Link>
-                  </Button>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <div role="group" aria-label={locale === 'en' ? 'Items by revenue share' : 'Artigos por percentagem da faturação'} className="mb-3 space-y-1.5">
-                    <div className="flex items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                      <span>{locale === 'en' ? 'Y axis · Item' : 'Eixo Y · Artigo'}</span>
-                      <span>{locale === 'en' ? 'X axis · Revenue share' : 'Eixo X · Percentagem da faturação'}</span>
-                    </div>
-                    <div className="grid grid-cols-5 border-t border-border/60 pt-1 text-[10px] tabular-nums text-muted-foreground">
-                      {['0%', '25%', '50%', '75%', '100%'].map((tick, index) => (
-                        <span key={tick} className={index === 0 ? 'text-left' : index === 4 ? 'text-right' : 'text-center'}>{tick}</span>
-                      ))}
-                    </div>
-                  </div>
-                  {topItems.map((item, index) => {
-                    const share =
-                      revenue > 0
-                        ? Math.round((item.revenue / revenue) * 100)
-                        : 0;
-                    return (
+            <CardContent className="space-y-6">
+              <div>
+                <h3 className="mb-3 text-sm font-semibold">
+                  {locale === 'pt' ? 'Produtos mais vendidos' : 'Top products'}
+                </h3>
+                {topProducts.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">{locale === 'pt' ? 'Ainda sem vendas de produtos neste período.' : 'No product sales in this period yet.'}</p>
+                ) : (
+                  <div className="space-y-3">
+                    {topProducts.map((item, index) => (
                       <POSOverviewTopItemRow
-                        key={item.name}
+                        key={item.name + index}
                         name={item.name}
                         index={index}
                         quantity={item.quantity}
-                        share={share}
+                        share={revenue > 0 ? Math.round((item.revenue / revenue) * 100) : 0}
                         revenueLabel={money(item.revenue, locale)}
                         unitsLabel={t('posOverviewPage.units')}
                         shareLabel={t('posOverviewPage.ofRevenue')}
                       />
-                    );
-                  })}
-                </div>
-              )}
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className="border-t border-white/10 pt-5">
+                <h3 className="mb-3 text-sm font-semibold">
+                  {locale === 'pt' ? 'Serviços mais vendidos' : 'Top services'}
+                </h3>
+                {topServices.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">{locale === 'pt' ? 'Ainda sem vendas de serviços neste período.' : 'No service sales in this period yet.'}</p>
+                ) : (
+                  <div className="space-y-3">
+                    {topServices.map((item, index) => (
+                      <POSOverviewTopItemRow
+                        key={item.name + index}
+                        name={item.name}
+                        index={index}
+                        quantity={item.quantity}
+                        share={revenue > 0 ? Math.round((item.revenue / revenue) * 100) : 0}
+                        revenueLabel={money(item.revenue, locale)}
+                        unitsLabel={t('posOverviewPage.units')}
+                        shareLabel={t('posOverviewPage.ofRevenue')}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
             </CardContent>
           </Card>
 
@@ -584,6 +652,70 @@ export default function SalesOverviewPage() {
                   />
                 ))
               )}
+            </CardContent>
+          </Card>
+        </section>
+
+        <section className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <TrendingUp className="size-5" />
+                {locale === 'pt' ? 'Vendas por profissional' : 'Sales by professional'}
+              </CardTitle>
+              <p className="text-xs leading-5 text-muted-foreground">
+                {locale === 'pt'
+                  ? 'A atribuição usa o profissional da marcação associada. Vendas avulsas ou sem marcação ficam em “Sem atribuição”.'
+                  : 'Attribution uses the professional on the linked appointment. Walk-in sales or sales without an appointment appear as “Unassigned”.'}
+              </p>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {professionalBreakdown.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{locale === 'pt' ? 'Ainda sem vendas neste período.' : 'No sales in this period yet.'}</p>
+              ) : (
+                professionalBreakdown.map(([name, stats]) => (
+                  <POSOverviewPaymentRow
+                    key={name}
+                    methodLabel={name}
+                    salesLabel={`${stats.count} ${t('posOverviewPage.salesCount')}`}
+                    revenueLabel={money(stats.revenue, locale)}
+                  />
+                ))
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart3 className="size-5" />
+                {locale === 'pt' ? 'Evolução da receita' : 'Revenue over time'}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div
+                role="img"
+                aria-label={locale === 'pt' ? 'Receita diária no período selecionado' : 'Daily revenue for the selected period'}
+                className="grid items-end gap-1"
+                style={{ gridTemplateColumns: `repeat(${dailyRevenue.length}, minmax(0, 1fr))` }}
+              >
+                {dailyRevenue.map((day, index) => (
+                  <div key={day.key} className="min-w-0 text-center" title={`${day.label}: ${money(day.revenue, locale)}`}>
+                    <div className="flex h-28 items-end justify-center rounded-md bg-white/[0.025] px-0.5">
+                      <div
+                        className="w-full max-w-5 rounded-t-sm bg-primary/80"
+                        style={{ height: `${maxDailyRevenue > 0 ? Math.max((day.revenue / maxDailyRevenue) * 100, day.revenue > 0 ? 2 : 0) : 0}%` }}
+                      />
+                    </div>
+                    <span className="mt-2 block truncate text-[9px] tabular-nums text-muted-foreground">
+                      {period === 'today' || index === 0 || index === dailyRevenue.length - 1 || index % 5 === 0 ? day.label : '·'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 text-xs text-muted-foreground">
+                {locale === 'pt' ? 'Valores agrupados por dia no fuso horário do navegador.' : 'Values grouped by day in the browser time zone.'}
+              </p>
             </CardContent>
           </Card>
         </section>
