@@ -344,8 +344,9 @@ export function DashboardSidebar() {
     };
 
     const handleScroll = (event: Event) => {
-      if (scrollFrameRef.current !== null) return;
       const target = event.target;
+      if (target instanceof Node && moreDialogRef.current?.contains(target)) return;
+      if (scrollFrameRef.current !== null) return;
       scrollFrameRef.current = window.requestAnimationFrame(() => {
         scrollFrameRef.current = null;
         processScroll(target);
