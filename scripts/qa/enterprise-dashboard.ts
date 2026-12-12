@@ -20,8 +20,16 @@ assert.equal(isValidDateOnly('2026-02-29'), false);
 assert.equal(isValidDateOnly('2026-13-01'), false);
 assert.equal(getInclusiveDateRangeDays({ from: '2026-10-02', to: '2026-10-01' }), 0);
 
-const migration = readFileSync(
-  'supabase/migrations/20261212194000_enterprise_dashboard_aggregates.sql',
+const indexes = readFileSync(
+  'supabase/migrations/20261212194000_enterprise_dashboard_indexes.sql',
+  'utf8',
+);
+const occupancyHelper = readFileSync(
+  'supabase/migrations/20261212194001_enterprise_dashboard_occupancy_helpers.sql',
+  'utf8',
+);
+const aggregates = readFileSync(
+  'supabase/migrations/20261212194002_enterprise_dashboard_aggregates.sql',
   'utf8',
 );
 const api = readFileSync('app/api/enterprise/dashboard/route.ts', 'utf8');
@@ -38,16 +46,25 @@ assert.match(migration, /appointment\.barbershop_id = p_barbershop_id/i);
 assert.match(migration, /location\.parent_barbershop_id = p_barbershop_id/i);
 assert.match(migration, /location\.id = any\(coalesce\(p_location_ids/i);
 assert.match(migration, /appointment\.location_id = location\.id/i);
-assert.match(migration, /at time zone location\.timezone/i);
-assert.match(migration, /p_to - p_from > 365/i);
-assert.match(migration, /p_previous_to - p_previous_from <> p_to - p_from/i);
+assert.match(aggregates, /at time zone location\.timezone/i);
+assert.match(aggregates, /p_to - p_from > 365/i);
+assert.match(aggregates, /p_previous_to - p_previous_from <> p_to - p_from/i);
 assert.match(migration, /appointment\.status = 'completed'/i);
 assert.match(migration, /transaction\.appointment_id is null/i);
 assert.match(migration, /transaction\.status = 'completed'/i);
 assert.match(migration, /coalesce\(pos\.transaction_count, 0\) > 0/i);
-assert.match(migration, /appointment_attendance_records/i);
-assert.match(migration, /revoke all on function public\.get_enterprise_dashboard_aggregates/i);
-assert.match(migration, /to service_role/i);
+assert.match(aggregates, /appointment_attendance_records/i);
+assert.match(aggregates, /revoke all on function public\.get_enterprise_dashboard_aggregates/i);
+assert.match(aggregates, /to service_role/i);
+assert.match(indexes, /appointments_enterprise_dashboard_service_idx/i);
+assert.match(indexes, /pos_transactions_enterprise_dashboard_appointment_idx/i);
+assert.match(occupancyHelper, /range_agg/i);
+assert.match(occupancyHelper, /int4multirange/i);
+assert.match(occupancyHelper, /block\.location_id is null or block\.location_id = p_location_id/i);
+assert.match(aggregates, /private\.enterprise_dashboard_unavailable_ranges/g);
+assert.match(aggregates, /work\.work_end - work\.work_start - unavailable\.minutes/i);
+assert.match(aggregates, /clipped\.end_minute - clipped\.start_minute - unavailable\.minutes/i);
+assert.match(aggregates, /transaction\.appointment_id in/i);
 
 // Session-derived tenant and location membership must gate every aggregate call.
 assert.match(api, /requireModuleContext\(\s*'enterprise_reports',\s*'analytics'/);
