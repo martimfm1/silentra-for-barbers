@@ -48,7 +48,7 @@ async function authHeaders(locale: 'pt' | 'en') {
   const supabase = createClient();
   const { data: { session } } = await supabase.auth.getSession();
   if (!session?.access_token) throw new Error(locale === 'pt' ? 'A sessão expirou. Inicia sessão novamente.' : 'Your session has expired. Sign in again.');
-  return { Authorization: \`Bearer \${session.access_token}\` };
+  return { Authorization: `Bearer ${session.access_token}` };
 }
 
 async function readJson(response: Response, fallback: string) {
@@ -115,20 +115,20 @@ export default function POSInventoryPage() {
     setLoading(true);
     try {
       const headers = await authHeaders(language);
-      const inventoryQuery = requestedLocationId ? \`?locationId=\${encodeURIComponent(requestedLocationId)}\` : '';
-      const inventoryResponse = await fetch(\`/api/enterprise/inventory\${inventoryQuery}\`, { headers, cache: 'no-store' });
+      const inventoryQuery = requestedLocationId ? `?locationId=${encodeURIComponent(requestedLocationId)}` : '';
+      const inventoryResponse = await fetch(`/api/enterprise/inventory${inventoryQuery}`, { headers, cache: 'no-store' });
       const inventoryJson = await readJson(inventoryResponse, text(language, 'Não foi possível carregar o inventário.', 'Could not load inventory.'));
       const nextLocations = (inventoryJson.locations ?? []) as Location[];
       const selectedLocation = requestedLocationId || '';
       if (currentRequest !== requestId.current) return;
       setLocations(nextLocations);
       if (selectedLocation !== locationId) setLocationId(selectedLocation);
-      const query = selectedLocation ? \`?locationId=\${encodeURIComponent(selectedLocation)}\` : '';
+      const query = selectedLocation ? `?locationId=${encodeURIComponent(selectedLocation)}` : '';
       const [supplierResponse, reportResponse, movementResponse, purchaseResponse] = await Promise.all([
         fetch('/api/enterprise/inventory/suppliers', { headers, cache: 'no-store' }),
-        fetch(\`/api/enterprise/inventory/reports\${query}\`, { headers, cache: 'no-store' }),
-        fetch(\`/api/enterprise/inventory/movements\${query}\`, { headers, cache: 'no-store' }),
-        fetch(\`/api/enterprise/inventory/purchases\${query}\`, { headers, cache: 'no-store' }),
+        fetch(`/api/enterprise/inventory/reports${query}`, { headers, cache: 'no-store' }),
+        fetch(`/api/enterprise/inventory/movements${query}`, { headers, cache: 'no-store' }),
+        fetch(`/api/enterprise/inventory/purchases${query}`, { headers, cache: 'no-store' }),
       ]);
       const [supplierJson, reportJson, movementJson, purchaseJson] = await Promise.all([
         readJson(supplierResponse, text(language, 'Não foi possível carregar fornecedores.', 'Could not load suppliers.')),
@@ -393,7 +393,7 @@ export default function POSInventoryPage() {
               </label>
               <label className="block space-y-1 text-xs text-zinc-400"><span>{text(language, 'Produto / variante', 'Product / variant')}</span>
                 <select value={purchaseProductId} onChange={(event) => setPurchaseProductId(event.target.value)} required className="min-h-10 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white">
-                  <option value="">{text(language, 'Seleciona um produto', 'Choose product')}</option>{trackedProducts.map((product) => <option key={product.id} value={product.id}>{product.name}{product.variant_label ? \` · \${product.variant_label}\` : ''}</option>)}
+                  <option value="">{text(language, 'Seleciona um produto', 'Choose product')}</option>{trackedProducts.map((product) => <option key={product.id} value={product.id}>{product.name}{product.variant_label ? ` · ${product.variant_label}` : ''}</option>)}
                 </select>
               </label>
               <div className="grid gap-2 sm:grid-cols-3">
@@ -486,11 +486,11 @@ export default function POSInventoryPage() {
             const low = product.track_stock !== false && Number(product.low_stock_threshold) > 0 && available <= Number(product.low_stock_threshold);
             return (
               <div key={product.id} className="grid gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-3 sm:grid-cols-[minmax(0,1.3fr)_repeat(4,minmax(0,.7fr))] sm:items-center">
-                <div className="min-w-0"><p className="truncate text-sm font-medium text-white">{product.name}{product.variant_label ? \` · \${product.variant_label}\` : ''}</p><p className="truncate text-xs text-zinc-500">{product.location?.name ? `${product.location.name} · ` : ''}{product.sku || product.barcode || text(language, 'Sem referência', 'No reference')}</p></div>
+                <div className="min-w-0"><p className="truncate text-sm font-medium text-white">{product.name}{product.variant_label ? ` · ${product.variant_label}` : ''}</p><p className="truncate text-xs text-zinc-500">{product.location?.name ? `${product.location.name} · ` : ''}{product.sku || product.barcode || text(language, 'Sem referência', 'No reference')}</p></div>
                 <StockValue label={text(language, 'Físico', 'On hand')} value={product.track_stock === false ? '—' : quantity(onHand, language)} />
                 <StockValue label={text(language, 'Reservado', 'Reserved')} value={product.track_stock === false ? '—' : quantity(reserved, language)} />
                 <StockValue label={text(language, 'Disponível', 'Available')} value={product.track_stock === false ? text(language, 'Sem controlo', 'Untracked') : quantity(available, language)} />
-                <div className="text-left sm:text-right"><p className="text-[11px] text-zinc-500">{text(language, 'Mínimo', 'Minimum')}</p><p className={\`text-sm font-medium tabular-nums \${low ? 'text-amber-300' : 'text-white'}\`}>{product.track_stock === false ? '—' : quantity(Number(product.low_stock_threshold), language)}</p></div>
+                <div className="text-left sm:text-right"><p className="text-[11px] text-zinc-500">{text(language, 'Mínimo', 'Minimum')}</p><p className={`text-sm font-medium tabular-nums ${low ? 'text-amber-300' : 'text-white'}`}>{product.track_stock === false ? '—' : quantity(Number(product.low_stock_threshold), language)}</p></div>
               </div>
             );
           })}
@@ -516,7 +516,7 @@ export default function POSInventoryPage() {
         <Card className="border-white/10 bg-zinc-950/45">
           <CardHeader><CardTitle className="text-base text-white">{text(language, 'Movimentos recentes', 'Recent movements')}</CardTitle></CardHeader>
           <CardContent className="space-y-2">
-            {movements.length === 0 ? <Empty text={text(language, 'Ainda não existem movimentos de stock.', 'No stock movements yet.')} /> : movements.slice(0,12).map((movement) => <div key={movement.id} className="flex items-center justify-between gap-3 border-b border-white/[.06] py-2 last:border-0"><div className="min-w-0"><p className="truncate text-sm text-white">{movement.product?.name ?? text(language, 'Produto', 'Product')}</p><p className="text-xs text-zinc-500">{movement.location?.name ? `${movement.location.name} · ` : ''}{movement.reason} · {dateTime(movement.created_at,language)}</p></div><p className={\`shrink-0 text-sm font-semibold tabular-nums \${Number(movement.quantity) > 0 ? 'text-emerald-300' : 'text-zinc-300'}\`}>{Number(movement.quantity) > 0 ? '+' : ''}{quantity(Number(movement.quantity),language)}</p></div>)}
+            {movements.length === 0 ? <Empty text={text(language, 'Ainda não existem movimentos de stock.', 'No stock movements yet.')} /> : movements.slice(0,12).map((movement) => <div key={movement.id} className="flex items-center justify-between gap-3 border-b border-white/[.06] py-2 last:border-0"><div className="min-w-0"><p className="truncate text-sm text-white">{movement.product?.name ?? text(language, 'Produto', 'Product')}</p><p className="text-xs text-zinc-500">{movement.location?.name ? `${movement.location.name} · ` : ''}{movement.reason} · {dateTime(movement.created_at,language)}</p></div><p className={`shrink-0 text-sm font-semibold tabular-nums ${Number(movement.quantity) > 0 ? 'text-emerald-300' : 'text-zinc-300'}`}>{Number(movement.quantity) > 0 ? '+' : ''}{quantity(Number(movement.quantity),language)}</p></div>)}
           </CardContent>
         </Card>
         <Card className="border-white/10 bg-zinc-950/45">
