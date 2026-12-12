@@ -193,6 +193,10 @@ const agendaCalendarSource = readFileSync(
 assert.ok(agendaCalendarSource.includes('getLisbonDayKey(appointment.date_hour)'));
 assert.ok(agendaCalendarSource.includes('formatLisbonAppointmentTime(appointment.date_hour)'));
 assert.ok(agendaCalendarSource.includes('getDayOccupancy({'));
+assert.ok(agendaCalendarSource.includes("useState('all')"), 'The selected-day calendar must default to a consolidated team view');
+assert.ok(agendaCalendarSource.includes("appointment.professional_id === selectedProfessional.id || appointment.professional_id == null"), 'Individual professional views must include unassigned bookings because they reserve shared team capacity');
+assert.ok(agendaCalendarSource.includes("block.professional_id === selectedProfessional.id || block.professional_id == null"), 'Individual professional views must include team-wide and own schedule blocks');
+assert.ok(agendaCalendarSource.includes('Filter selected day by professional'), 'The calendar must expose an accessible individual/consolidated agenda selector');
 assert.ok(agendaCalendarSource.includes('getLisbonCalendarDate'));
 assert.ok(agendaCalendarSource.includes('const todayKey = getLisbonDayKey(new Date().toISOString())'));
 assert.doesNotMatch(agendaCalendarSource, /isToday\(date\)/);
@@ -699,3 +703,65 @@ const reservedInterval = (start: number, duration: number, buffer: number) => ({
 const bufferedAppointment = reservedInterval(9 * 60, 60, 30);
 assert.equal(intervalOverlaps(10 * 60, 10 * 60 + 30, bufferedAppointment.start, bufferedAppointment.end), true);
 assert.equal(intervalOverlaps(10 * 60 + 30, 11 * 60, bufferedAppointment.start, bufferedAppointment.end), false);
+
+
+const professionalServiceMigration = readFileSync(
+  'supabase/migrations/20261212120000_professional_service_assignments.sql',
+  'utf8',
+);
+assert.match(professionalServiceMigration, /create table if not exists public\.professional_service_assignments/i);
+assert.match(professionalServiceMigration, /foreign key \(barbershop_id, professional_id\)[\s\S]*references public\.professionals\(barbershop_id, id\)/i);
+assert.match(professionalServiceMigration, /foreign key \(barbershop_id, service_id\)[\s\S]*references public\.services\(barbershop_id, id\)/i);
+assert.match(professionalServiceMigration, /empty assignment sets preserve legacy behaviour/i);
+assert.match(professionalServiceMigration, /pg_advisory_xact_lock/i);
+assert.equal((professionalServiceMigration.match(/set search_path = ''/g) ?? []).length, 2, 'Both SECURITY DEFINER capability functions must pin an empty search_path.');
+assert.match(professionalServiceMigration, /PROFESSIONAL_SERVICE_NOT_ASSIGNED/);
+assert.match(professionalServiceMigration, /before insert or update of barbershop_id, professional_id, service_id, status/i);
+assert.match(professionalServiceMigration, /grant execute on function public\.replace_professional_service_assignments\(uuid, uuid, uuid\[\]\)[\s\S]*to service_role/i);
+
+const professionalServicesApi = readFileSync(
+  'app/api/professionals/[professionalId]/services/route.ts',
+  'utf8',
+);
+assert.match(professionalServicesApi, /requireTenantAuthorization\(request, ROLES\)/);
+assert.match(professionalServicesApi, /const ROLES = \['owner', 'admin'\]/);
+assert.match(professionalServicesApi, /eq\('barbershop_id', tenant\.barbershopId\)/);
+assert.match(professionalServicesApi, /replace_professional_service_assignments/);
+assert.match(professionalServicesApi, /Cache-Control.*private, no-store/);
+assert.match(professionalServicesApi, /\.order\('name'\)/, 'Service assignments must include inactive rows so owners can clean them up.');
+
+const professionalServicesUi = readFileSync(
+  'app/dashboard/_components/team/ProfessionalServicesManager.tsx',
+  'utf8',
+);
+assert.match(professionalServicesUi, /Todos os serviços/);
+assert.match(professionalServicesUi, /Limitar este profissional aos serviços selecionados/);
+assert.match(professionalServicesUi, /serviceIds: restricted \? activeSelectedIds : \[\]/);
+assert.match(professionalServicesUi, /!service\.is_active/);
+assert.match(professionalServicesUi, /Inactive|Inativo/);
+assert.match(professionalServicesUi, /activeSelectedIds\.length === 0/);
+assert.match(professionalServicesUi, /Select at least one active service|Seleciona pelo menos um serviço ativo/);
+
+const manualAvailability = readFileSync(
+  'app/api/barbershops/[barbershopId]/booking-availability/route.ts',
+  'utf8',
+);
+assert.match(manualAvailability, /professional_service_assignments/);
+assert.match(manualAvailability, /Este barbeiro não executa o serviço selecionado/);
+
+const professionalCapabilityBookingApi = readFileSync('app/api/bookings/route.ts', 'utf8');
+assert.match(professionalCapabilityBookingApi, /PROFESSIONAL_SERVICE_NOT_ASSIGNED/);
+
+const professionalCapabilityBookingData = readFileSync('app/api/shops/[id]/booking-data/route.ts', 'utf8');
+assert.match(professionalCapabilityBookingData, /professional_service_assignments/);
+assert.match(professionalCapabilityBookingData, /assignmentsByProfessional/);
+assert.match(professionalCapabilityBookingData, /assignedServices\.has\(serviceId\)/);
+assert.match(professionalCapabilityBookingData, /Este barbeiro não executa o serviço selecionado/);
+
+const changelogDraftMigration = readFileSync(
+  'supabase/migrations/20261212130000_seed_professional_services_changelog_draft.sql',
+  'utf8',
+);
+assert.match(changelogDraftMigration, /gestao-de-servicos-por-profissional/);
+assert.match(changelogDraftMigration, /'draft'/);
+assert.match(changelogDraftMigration, /on conflict \(slug\) do update/i);

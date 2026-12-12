@@ -281,10 +281,22 @@ export function AgendaCalendarView({
   });
   const [calendarFiltersLoadedForShop, setCalendarFiltersLoadedForShop] =
     useState<string | null>(null);
+  // The month grid remains consolidated; this selector scopes the selected-day
+  // detail panel to one professional without hiding shop-wide unassigned work.
+  const [selectedProfessionalId, setSelectedProfessionalId] = useState('all');
   const professionals = useMemo(
     () => allProfessionals.filter((item) => item.active !== false),
     [allProfessionals],
   );
+
+  useEffect(() => {
+    if (
+      selectedProfessionalId !== 'all' &&
+      !professionals.some((professional) => professional.id === selectedProfessionalId)
+    ) {
+      setSelectedProfessionalId('all');
+    }
+  }, [professionals, selectedProfessionalId]);
 
   const load = useCallback(async () => {
     if (!barbershopId) return;
@@ -393,9 +405,12 @@ export function AgendaCalendarView({
       ? normalizeWeeklySchedule(customSchedule)
       : shopSchedule;
   };
-  const isTeamDayOff = (date: Date) =>
-    professionals.length > 0
-      ? professionals.every((professional) =>
+  const isTeamDayOff = (
+    date: Date,
+    scope: Professional[] = professionals,
+  ) =>
+    scope.length > 0
+      ? scope.every((professional) =>
           getDailySchedule(
             getProfessionalSchedule(professional),
             date.getDay(),
@@ -410,8 +425,16 @@ export function AgendaCalendarView({
     [appointments, blocks, calendarDays, professionals, shopSchedule],
   );
   const selectedShopDay = getDailySchedule(shopSchedule, selectedDate.getDay());
+  const selectedProfessional = professionals.find((item) => item.id === selectedProfessionalId) ?? null;
+  const selectedScopeProfessionals = selectedProfessional ? [selectedProfessional] : professionals;
+  const selectedScopeAppointments = selectedProfessional
+    ? appointments.filter((appointment) => appointment.professional_id === selectedProfessional.id || appointment.professional_id == null)
+    : appointments;
+  const selectedScopeBlocks = selectedProfessional
+    ? blocks.filter((block) => block.professional_id === selectedProfessional.id || block.professional_id == null)
+    : blocks;
   const selectedAppointments = (
-    appointmentsByDay.get(dayKey(selectedDate)) ?? []
+    selectedScopeAppointments.filter((appointment) => getLisbonDayKey(appointment.date_hour) === dayKey(selectedDate))
   ).filter((appointment) => calendarFilters[appointment.status]);
   const selectedUpcomingAppointments = selectedAppointments.filter(
     (appointment) =>
@@ -419,33 +442,33 @@ export function AgendaCalendarView({
       new Date(appointment.date_hour).getTime() >= now,
   );
   const selectedBlocks = calendarFilters.blocks
-    ? blocksByDay.get(dayKey(selectedDate)) ?? []
+    ? selectedScopeBlocks.filter((block) => block.date === dayKey(selectedDate))
     : [];
   const selectedClosed =
-    calendarFilters.daysOff && isTeamDayOff(selectedDate);
+    calendarFilters.daysOff && isTeamDayOff(selectedDate, selectedScopeProfessionals);
   const selectedActive = selectedAppointments.filter(
     (item) => item.status !== 'cancelled',
   );
   const selectedOccupancy = useMemo(
     () => getDayOccupancy({
       date: dayKey(selectedDate),
-      appointments,
-      professionals,
+      appointments: selectedScopeAppointments,
+      professionals: selectedScopeProfessionals,
       shopSchedule,
-      blocks,
+      blocks: selectedScopeBlocks,
     }),
-    [appointments, blocks, professionals, selectedDate, shopSchedule],
+    [selectedScopeAppointments, selectedScopeBlocks, selectedScopeProfessionals, selectedDate, shopSchedule],
   );
   const selectedDiagnostics = useMemo(
     () => getAgendaCapacityDiagnostics({
       date: dayKey(selectedDate),
-      appointments,
-      professionals,
+      appointments: selectedScopeAppointments,
+      professionals: selectedScopeProfessionals,
       shopSchedule,
-      blocks,
+      blocks: selectedScopeBlocks,
       minimumFreeMinutes: 60,
     }),
-    [appointments, blocks, professionals, selectedDate, shopSchedule],
+    [selectedScopeAppointments, selectedScopeBlocks, selectedScopeProfessionals, selectedDate, shopSchedule],
   );
   const selectedLevel = selectedOccupancy.level;
   const selectedLoad = selectedOccupancy.percentage;
@@ -944,6 +967,22 @@ export function AgendaCalendarView({
               aria-hidden="true"
             />
           </div>
+          {professionals.length > 0 ? (
+            <label className="mt-3 flex min-w-0 flex-col gap-1.5 text-[10px] font-medium text-zinc-500">
+              {locale === 'en' ? 'Agenda view' : 'Vista da agenda'}
+              <select
+                value={selectedProfessionalId}
+                onChange={(event) => setSelectedProfessionalId(event.target.value)}
+                className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-950 px-3 text-xs font-medium text-zinc-100 outline-none transition focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/15"
+                aria-label={locale === 'en' ? 'Filter selected day by professional' : 'Filtrar o dia selecionado por profissional'}
+              >
+                <option value="all">{locale === 'en' ? 'Consolidated team' : 'Equipa consolidada'}</option>
+                {professionals.map((professional) => (
+                  <option key={professional.id} value={professional.id}>{professional.name}</option>
+                ))}
+              </select>
+            </label>
+          ) : null}
         </CardHeader>
         <CardContent className="space-y-5 p-4 sm:p-5">
           {calendarDetailMode === 'simple' ? (

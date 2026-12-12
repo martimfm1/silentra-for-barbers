@@ -1615,3 +1615,18 @@ Required remediation:
 - Move the checkout's catalogue/client reads behind an authorized server loader or add narrowly scoped RLS read policies that explicitly enforce action and location access.
 - Define whether a cashier may read product identity/prices but not stock/cost, or whether the same permission protects all stock quantities. Avoid returning cost/margin fields to checkout roles unless required.
 - Add an RLS/Data API test for an authenticated tenant member without POS/inventory access attempting to select product rows, alongside a positive allowed-cashier test.
+
+
+## Professional service capabilities
+
+The Advanced Team Scheduling implementation introduces an optional organization-level mapping between a professional and the active services they can perform.
+
+- `professional_service_assignments` uses tenant-scoped composite foreign keys to prevent cross-barbershop links.
+- An empty mapping preserves legacy behaviour: the professional can receive every active service.
+- Once one or more services are assigned, only those services are accepted for that professional.
+- A database trigger enforces the rule for inserts and changes to active appointments, including public booking, manual booking and rescheduling paths that write to `appointments`.
+- Assignment replacement and appointment validation share a per-professional transaction advisory lock, preventing a booking from racing a capability change.
+- The management API is owner/admin-only and writes through a service-role RPC. Direct client table access is revoked.
+- The existing location-level service and professional restrictions remain independent and continue to apply.
+
+The first delivery intentionally does not infer a barber's capabilities from historical appointments, and does not migrate or rewrite existing appointment records. Existing professionals remain unrestricted until an owner/admin explicitly configures their service set.
