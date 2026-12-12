@@ -331,7 +331,7 @@ assert.match(productManagementMutation, /stock_quantity: existing\.stock_quantit
 assert.match(productManagementMutation, /Math\.abs\(product\.stock_quantity \* 1000/);
 assert.match(inventoryRoute, /Create the product with zero stock/);
 
-assert.match(productManagementMutation, /existing\.location_id === null && targetLocationId !== null/);
+assert.match(productManagementMutation, /existing\.location_id === null && scope\.hasLocations && !scope\.isOwner/);
 assert.match(productManagementPage, /editing\?\.location_id/);
 assert.match(storePage, /editing\?\.location_id/);
 
