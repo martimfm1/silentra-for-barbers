@@ -348,3 +348,15 @@ assert.match(stockAdjustmentMigration, /if v_stock_delta <> 0 then/);
 assert.match(stockAdjustmentRoute, /Only an organization administrator can assign an unassigned product/);
 assert.match(productsPage, /Atribuição inicial de localização/);
 assert.match(storePage, /Atribuição inicial de localização/);
+
+const posItemLocationGuard = readFileSync(
+  'supabase/migrations/20261212220000_pos_item_location_guard.sql',
+  'utf8',
+);
+assert.match(posItemLocationGuard, /create or replace function public\.enforce_pos_transaction_item_location/);
+assert.match(posItemLocationGuard, /v_transaction_location_id is null/);
+assert.match(posItemLocationGuard, /v_product_location_id is not null/);
+assert.match(posItemLocationGuard, /v_product_location_id is distinct from v_transaction_location_id/);
+assert.match(posItemLocationGuard, /v_product_barbershop_id is distinct from v_transaction_barbershop_id/);
+assert.match(posItemLocationGuard, /before insert or update of transaction_id, product_id/);
+assert.match(posItemLocationGuard, /for share/);
