@@ -706,7 +706,7 @@ assert.equal(intervalOverlaps(10 * 60 + 30, 11 * 60, bufferedAppointment.start, 
 
 
 const professionalServiceMigration = readFileSync(
-  'supabase/migrations/20261212120000_professional_service_assignments.sql',
+  'supabase/migrations/20261212140000_professional_service_assignments.sql',
   'utf8',
 );
 assert.match(professionalServiceMigration, /create table if not exists public\.professional_service_assignments/i);
