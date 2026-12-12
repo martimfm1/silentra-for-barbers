@@ -20,7 +20,12 @@ async function GET__unobserved(request: Request) {
       .lte('scheduled_at', now)
       .select('id,slug,title_pt,excerpt_pt');
     if (error) throw error;
-    let notificationsSent = 0;\n    for (const entry of data ?? []) {\n      try { notificationsSent += await notifyPublishedChangelog(database, entry); }\n      catch (notificationError) { console.error('[CHANGELOG_ANNOUNCEMENT_FAILED]', { error: notificationError instanceof Error ? notificationError.name : 'UNKNOWN' }); }\n    }\n    return NextResponse.json({ ok: true, published: data?.length ?? 0, notificationsSent }, { headers: { 'Cache-Control': 'no-store' } });
+    let notificationsSent = 0;
+    for (const entry of data ?? []) {
+      try { notificationsSent += await notifyPublishedChangelog(database, entry); }
+      catch (notificationError) { console.error('[CHANGELOG_ANNOUNCEMENT_FAILED]', { error: notificationError instanceof Error ? notificationError.name : 'UNKNOWN' }); }
+    }
+    return NextResponse.json({ ok: true, published: data?.length ?? 0, notificationsSent }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     console.error('[CHANGELOG_PUBLISH_CRON]', { error: error instanceof Error ? error.name : 'UNKNOWN' });
     return NextResponse.json({ ok: false, error: 'Não foi possível publicar as atualizações agendadas.' }, { status: 500 });
