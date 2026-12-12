@@ -5,9 +5,11 @@
 ### Enterprise website booking integrations
 
 - Adicionada a fundação server-side para registar integrações de marcação em websites externos, exclusiva do plano Enterprise.
-- As origens aceites são HTTPS exatas; a organização é derivada da sessão e as localizações são validadas no tenant.
-- Adicionada documentação da decisão iframe-first, dos limites de segurança e dos gates necessários antes de ativar o embed público.
-- O loader, iframe runtime, CORS/origin handshake e interface de gestão ainda não estão publicados.
+- Adicionado runtime iframe com CSP `frame-ancestors` por allowlist HTTPS, rate limiting por integração/IP e loader JavaScript versionado.
+- O catálogo e a criação de reservas verificam a integração no servidor e respeitam a lista de localizações permitidas.
+- Gestão autenticada limitada a Owner/Admin; RLS e FK composta mantêm o isolamento entre organizações.
+- A configuração de tema é guardada, mas a aplicação visual completa e a interface de gestão continuam pendentes.
+- A integração continua em validação; não ativar em produção antes de CI, testes E2E e staging.
 
 
 ## Unreleased — 2026-08-15
