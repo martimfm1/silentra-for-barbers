@@ -807,6 +807,18 @@ async function createLocationFixture(shop, slug, name, timezone, isDefault) {
   ]);
   assert.ifError(serviceAssignment.error);
   assert.ifError(professionalAssignment.error);
+  if (isDefault) {
+    const { data: primaryAssignments, error: primaryAssignmentsError } = await admin
+      .from('professional_locations')
+      .select('location_id')
+      .eq('barbershop_id', shop.id)
+      .eq('professional_id', shop.professionalId)
+      .eq('active', true)
+      .eq('is_primary', true);
+    assert.ifError(primaryAssignmentsError);
+    assert.equal(primaryAssignments?.length, 1, 'Each professional must have exactly one active primary location.');
+    assert.equal(primaryAssignments?.[0]?.location_id, location.id, 'The default location must be the professional primary location.');
+  }
   return location;
 }
 
@@ -1228,6 +1240,43 @@ async function main() {
     const newYorkLocation = await createLocationFixture(
       shopA, 'e2e-' + runId + '-new-york', 'E2E New York ' + runId, 'America/New_York', false,
     );
+
+    const promoteNewYorkDefault = await admin.rpc('update_location_atomic', {
+      p_parent_barbershop_id: shopA.id,
+      p_location_id: newYorkLocation.id,
+      p_payload: { is_default: true },
+    });
+    assert.ifError(promoteNewYorkDefault.error);
+    assert.equal(promoteNewYorkDefault.data?.is_default, true);
+    const { data: newYorkPrimaryAssignments, error: newYorkPrimaryError } = await admin
+      .from('professional_locations')
+      .select('location_id')
+      .eq('barbershop_id', shopA.id)
+      .eq('professional_id', shopA.professionalId)
+      .eq('active', true)
+      .eq('is_primary', true);
+    assert.ifError(newYorkPrimaryError);
+    assert.equal(newYorkPrimaryAssignments?.length, 1, 'Default promotion must retain one primary assignment.');
+    assert.equal(newYorkPrimaryAssignments?.[0]?.location_id, newYorkLocation.id, 'Promoted location must become the professional primary location.');
+
+    const restoreLisbonDefault = await admin.rpc('update_location_atomic', {
+      p_parent_barbershop_id: shopA.id,
+      p_location_id: lisbonLocation.id,
+      p_payload: { is_default: true },
+    });
+    assert.ifError(restoreLisbonDefault.error);
+    assert.equal(restoreLisbonDefault.data?.is_default, true);
+    const { data: restoredPrimaryAssignments, error: restoredPrimaryError } = await admin
+      .from('professional_locations')
+      .select('location_id')
+      .eq('barbershop_id', shopA.id)
+      .eq('professional_id', shopA.professionalId)
+      .eq('active', true)
+      .eq('is_primary', true);
+    assert.ifError(restoredPrimaryError);
+    assert.equal(restoredPrimaryAssignments?.length, 1, 'Restoring the default must not leave duplicate primary assignments.');
+    assert.equal(restoredPrimaryAssignments?.[0]?.location_id, lisbonLocation.id);
+    report('Creating and promoting a default location keeps exactly one primary professional assignment.');
 
     // A tenant transfer must remove old location memberships and their local
     // permission rows before the composite users(id, barbershop_id) FK is checked.
