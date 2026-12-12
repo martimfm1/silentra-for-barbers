@@ -1173,7 +1173,7 @@ async function main() {
       .map((directive) => directive.trim())
       .find((directive) => directive.startsWith('frame-ancestors '));
     assert.deepEqual(
-      frameAncestorsA?.split(/\\s+/).slice(1) ?? [],
+      frameAncestorsA?.split(/\s+/).slice(1) ?? [],
       [allowedOriginA],
       'Tenant A embed CSP must contain only its registered origin. Received CSP: ' + embedPolicyA,
     );
@@ -1182,7 +1182,7 @@ async function main() {
       'Embed responses must vary on Referer.',
     );
     const embedHtmlA = await allowedEmbedA.text();
-    const iframeSrcA = embedHtmlA.match(/<iframe\\b[^>]*\\bsrc="([^"]+)"/i)?.[1];
+    const iframeSrcA = embedHtmlA.match(/<iframe\b[^>]*\bsrc="([^"]+)"/i)?.[1];
     assert.ok(iframeSrcA, 'Tenant A embed must render its booking iframe.');
     const bookingUrlA = new URL(iframeSrcA, baseUrl);
     assert.equal(bookingUrlA.origin, new URL(baseUrl).origin, 'Tenant A iframe must remain same-origin.');
@@ -1205,7 +1205,7 @@ async function main() {
     });
     assert.equal(allowedEmbedB.status, 200, 'Tenant B integration must accept only its own registered origin.');
     const embedHtmlB = await allowedEmbedB.text();
-    const iframeSrcB = embedHtmlB.match(/<iframe\\b[^>]*\\bsrc="([^"]+)"/i)?.[1];
+    const iframeSrcB = embedHtmlB.match(/<iframe\b[^>]*\bsrc="([^"]+)"/i)?.[1];
     assert.ok(iframeSrcB, 'Tenant B embed must render its booking iframe.');
     const bookingUrlB = new URL(iframeSrcB, baseUrl);
     assert.equal(bookingUrlB.origin, new URL(baseUrl).origin, 'Tenant B iframe must remain same-origin.');
