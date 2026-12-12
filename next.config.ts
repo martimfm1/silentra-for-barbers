@@ -258,12 +258,7 @@ const nextConfig = {
         source: '/:path*',
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
-          {
-            key: 'Content-Security-Policy',
-            // The request proxy adds the route-specific frame-ancestors policy.
-            // Sensitive routes override framing with frame-ancestors 'none'.
-            value: "object-src 'none'; base-uri 'self'",
-          },
+          // CSP is owned by proxy.ts for documents and by the embed route for partner iframes.
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           {
             key: 'Permissions-Policy',
