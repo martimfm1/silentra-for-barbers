@@ -102,6 +102,7 @@ function dateLabel(value: string, isEnglish: boolean) {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
+    timeZone: 'UTC',
   }).format(new Date(value));
 }
 
@@ -109,6 +110,7 @@ function monthLabel(value: string, isEnglish: boolean) {
   return new Intl.DateTimeFormat(isEnglish ? 'en-GB' : 'pt-PT', {
     month: 'long',
     year: 'numeric',
+    timeZone: 'UTC',
   }).format(new Date(value));
 }
 
@@ -405,7 +407,7 @@ export function ChangelogJournal({
           </div>
 
           <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-3 sm:p-4">
-            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_9rem_auto] sm:items-end">
+            <div className={'grid gap-3 sm:items-end ' + (availableYears.length > 1 ? 'sm:grid-cols-[minmax(0,1fr)_12rem_9rem_auto]' : 'sm:grid-cols-[minmax(0,1fr)_12rem_auto]')}>
               <div className="min-w-0">
                 <label htmlFor="changelog-search" className="mb-1.5 block text-xs font-medium text-zinc-400">
                   {isEnglish ? 'Search updates' : 'Pesquisar atualizações'}
