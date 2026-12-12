@@ -631,7 +631,7 @@ async function PATCH__unobserved(
           ? Number(nextService.price ?? 0)
           : Number(appointment.service_price ?? nextService.price ?? 0),
         p_actor_id: appointment.client_id ?? null,
-        p_reason: null,
+        p_reason: 'Reagendamento solicitado pelo cliente através do portal.',
         p_actor_type: 'customer',
         p_actor_name: appointment.manual_name?.trim() || appointment.client_name || session.email,
         p_expected_customer_reschedule_count: rescheduleCount,
