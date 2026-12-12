@@ -69,6 +69,15 @@ assert.match(locationsApi, /scope\.historicalLocationIds/);
 assert.match(locationsApi, /canAccessHistoricalLocation\(scope, locationId\)/);
 assert.match(locationsApi, /Only the organization owner can create locations/);
 assert.match(locationsApi, /Only the organization owner can archive locations or change the default location/);
+
+// The legacy barbershops location endpoint is still part of the public API
+// surface and must enforce the same assigned-location scope.
+assert.match(legacyLocationsApi, /resolveLocationAccessScope/);
+assert.match(legacyLocationsApi, /canAccessHistoricalLocation\(scope, id\)/);
+assert.match(legacyLocationsApi, /Apenas o proprietário pode criar localizações/);
+assert.match(legacyLocationsApi, /Apenas o proprietário pode arquivar localizações ou alterar a unidade predefinida/);
+assert.match(legacyLocationsApi, /Apenas o proprietário pode arquivar localizações/);
+
 assert.match(locationDirectoryRls, /create policy locations_staff_read[\\s\\S]*?private\\.has_location_permission/);
 assert.match(locationDirectoryRls, /create policy location_members_staff_read[\\s\\S]*?private\\.has_location_permission/);
 assert.doesNotMatch(locationDirectoryRls, /private\\.has_barbershop_permission/);
