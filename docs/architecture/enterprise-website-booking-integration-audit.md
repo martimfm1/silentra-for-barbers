@@ -52,18 +52,23 @@ A escolha de menor risco é **loader JavaScript + iframe cross-origin**. O formu
 - Documentação de developers e guia de segurança/decisão.
 - Entrada no changelog.
 
+## Progresso da segunda fase
+
+- Implementados `GET /embed/booking/{publicKey}` e loader `public/embed/v1.js`.
+- O endpoint resolve a integração ativa, aplica rate limit por IP/integração e define CSP `frame-ancestors` com origens HTTPS exatas.
+- O iframe usa a página pública existente em modo de marcação; a chave de integração é validada nos endpoints de catálogo e criação de reservas.
+- As localizações são filtradas no catálogo e revalidadas na escrita da reserva.
+- O proxy deixa a rota embed usar a CSP dinâmica própria.
+
 ## Ainda não pronto para produção
 
-O registo de integração é apenas a fundação de backend. **Não instalar o snippet** até existirem:
+1. UI de gestão em definições Enterprise.
+2. Aplicação integral de tema/cor configurados à experiência do booking drawer.
+3. Testes E2E reais de origem autorizada/rejeitada, integração desativada, localização cruzada, acessibilidade e mobile.
+4. Verificação da CSP efetiva em browsers reais.
+5. Execução da migration e QA contra staging com schema real.
 
-1. Endpoint público de bootstrap que valida `public_key` + Origin.
-2. Rota HTML dedicada ao iframe com CSP dinâmica por origem.
-3. Loader versionado e contrato `postMessage` validado.
-4. Ligação da integração às opções de localização, aparência e booking drawer.
-5. Rate limiting independente por IP, organização e integração.
-6. UI de gestão em definições Enterprise.
-7. Testes E2E reais de origem autorizada/rejeitada, isolamento cross-tenant, acessibilidade e mobile.
-8. Execução de migrations e QA contra staging com schema real.
+Não ativar em produção antes destes gates. A API pública de terceiros continua adiada.
 
 ## Testes
 
