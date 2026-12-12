@@ -2681,7 +2681,15 @@ async function main() {
       event.metadata?.reason === 'Cliente cancelou pouco antes da hora marcada.',
     ));
 
-    const noShow = await createPublicBooking(pageA, shopA, date, '15:00', 'a-no-show', false);
+    const noShowDateValue = new Date(date + 'T12:00:00');
+    noShowDateValue.setDate(noShowDateValue.getDate() + 7);
+    while (noShowDateValue.getDay() === 0) noShowDateValue.setDate(noShowDateValue.getDate() + 1);
+    const noShowDate = [
+      noShowDateValue.getFullYear(),
+      String(noShowDateValue.getMonth() + 1).padStart(2, '0'),
+      String(noShowDateValue.getDate()).padStart(2, '0'),
+    ].join('-');
+    const noShow = await createPublicBooking(pageA, shopA, noShowDate, '15:00', 'a-no-show', false);
     const noShowConfirmed = assertStatus(
       await api(pageA, 'POST', '/api/appointments/' + noShow.booking.id + '/confirm'),
       200,
