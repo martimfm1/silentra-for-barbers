@@ -30,6 +30,8 @@ const occupancyHelper = readFileSync(
 );
 const aggregates = readFileSync(
   'supabase/migrations/20261212194002_enterprise_dashboard_aggregates.sql',
+  'utf8',
+);
 const locationBreakdownsMigration = readFileSync(
   'supabase/migrations/20261212194003_enterprise_dashboard_location_breakdowns.sql',
   'utf8',
