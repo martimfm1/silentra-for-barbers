@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { hasValidCronSecret } from '@/lib/security/secret-comparison';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { withApiObservability } from '@/lib/observability/api';
+import { notifyPublishedChangelog } from '@/services/changelog/publish-notifications';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -17,9 +18,9 @@ async function GET__unobserved(request: Request) {
       .update({ status: 'published', published_at: now, updated_at: now })
       .eq('status', 'scheduled')
       .lte('scheduled_at', now)
-      .select('id');
+      .select('id,slug,title_pt,excerpt_pt');
     if (error) throw error;
-    return NextResponse.json({ ok: true, published: data?.length ?? 0 }, { headers: { 'Cache-Control': 'no-store' } });
+    let notificationsSent = 0;\n    for (const entry of data ?? []) {\n      try { notificationsSent += await notifyPublishedChangelog(database, entry); }\n      catch (notificationError) { console.error('[CHANGELOG_ANNOUNCEMENT_FAILED]', { error: notificationError instanceof Error ? notificationError.name : 'UNKNOWN' }); }\n    }\n    return NextResponse.json({ ok: true, published: data?.length ?? 0, notificationsSent }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     console.error('[CHANGELOG_PUBLISH_CRON]', { error: error instanceof Error ? error.name : 'UNKNOWN' });
     return NextResponse.json({ ok: false, error: 'Não foi possível publicar as atualizações agendadas.' }, { status: 500 });
