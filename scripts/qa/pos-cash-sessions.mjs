@@ -229,3 +229,104 @@ assert.ok(page.includes("const csv = `\\uFEFF${lines.join('\\r\\n')}`;"));
 assert.ok(page.includes('pos_transaction_id?: string | null;'));
 
 console.log('POS cash sessions QA passed: lifecycle, immutable ledger, tender reconciliation, refund audit and CSV export.');
+
+
+// Enterprise POS location context: the active location is always visible, stale
+// location responses cannot overwrite the current workspace, and reports can
+// request an authorized lightweight location list and filter their ledger.
+const posPage = readFileSync('app/dashboard/pos/page.tsx', 'utf8');
+const catalogRoute = readFileSync('app/api/enterprise/pos/catalog/route.ts', 'utf8');
+const overviewPage = readFileSync('app/dashboard/pos/overview/page.tsx', 'utf8');
+assert.match(posPage, /id="pos-active-location"/);
+assert.match(posPage, /changeLocation\(event\.target\.value\)/);
+assert.match(posPage, /cashSessionRequestRef/);
+assert.match(posPage, /catalogRequestRef/);
+assert.match(posPage, /The current sale will be cleared/);
+assert.doesNotMatch(posPage, /id="pos-location"/);
+assert.match(catalogRoute, /locationsOnly/);
+assert.match(catalogRoute, /buildLocationsQuery/);
+assert.match(overviewPage, /locationsOnly=true/);
+assert.match(overviewPage, /id="pos-report-location"/);
+assert.match(overviewPage, /All locations|Todas as localizações/);
+assert.match(overviewPage, /\?locationId=\$\{encodeURIComponent\(locationId\)\}/);
+
+assert.match(overviewPage, /pos_transaction_payments/);
+assert.match(overviewPage, /aggregateItemSales\(completed, 'product'\)/);
+assert.match(overviewPage, /aggregateItemSales\(completed, 'service'\)/);
+assert.match(overviewPage, /Vendas por profissional|Sales by professional/);
+assert.match(overviewPage, /appointments\?\.professionals\?\.name/);
+assert.match(overviewPage, /Sem atribuição|Unassigned/);
+assert.match(overviewPage, /Evolução da receita|Revenue over time/);
+assert.match(saleRoute, /appointments\(professional_id,professionals\(name\)\)/);
+assert.match(overviewPage, /netMethods/);
+
+assert.match(overviewPage, /transactionRefundTotal/);
+assert.match(overviewPage, /netTransactionTotal/);
+assert.match(overviewPage, /pos_transaction_refund_items/);
+
+
+const productManagementRoute = readFileSync('app/api/marketplace/manage/products/route.ts', 'utf8');
+const productMutationRoute = readFileSync('app/api/marketplace/manage/products/[productId]/route.ts', 'utf8');
+const inventoryRoute = readFileSync('app/api/enterprise/inventory/route.ts', 'utf8');
+const productManagementPage = readFileSync('app/dashboard/pos/produtos/page.tsx', 'utf8');
+const storePage = readFileSync('app/dashboard/pos/loja/page.tsx', 'utf8');
+assert.match(productManagementRoute, /resolveLocationAccessScope/);
+assert.match(productManagementRoute, /canAccessLocation\(scope, requestedLocationId\)/);
+assert.match(productManagementRoute, /location_id: locationId/);
+assert.match(productMutationRoute, /canAccessLocation\(scope, existing\.location_id\)/);
+assert.match(inventoryRoute, /resolveLocationAccessScope/);
+assert.match(inventoryRoute, /canAccessLocation\(scope, locationId\)/);
+assert.match(productManagementPage, /selectedLocationId/);
+assert.match(productManagementPage, /Stock location|Localização do stock/);
+assert.match(storePage, /selectedLocationId/);
+assert.match(storePage, /Stock location|Localização do stock/);
+
+assert.match(productMutationRoute, /Só o administrador pode atribuir um produto legado/);
+assert.match(productMutationRoute, /location_id: targetLocationId/);
+assert.match(productManagementPage, /disabled=\{Boolean\(editing\?\.location_id\)\}/);
+assert.match(storePage, /disabled=\{Boolean\(editing\?\.location_id\)\}/);
+
+assert.match(overviewPage, /pos_transaction_refund_payments/);
+assert.match(overviewPage, /refundedMethods/);
+assert.match(overviewPage, /grossAmount - \(refundedMethods\.get\(method\)/);
+
+assert.match(posPage, /loadTransactionsForLocation/);
+assert.match(posPage, /transactionsLocationRef/);
+assert.match(posPage, /transactionRequestRef/);
+assert.match(posPage, /Loading transaction history/);
+
+
+const stockAdjustmentRoute = readFileSync('app/api/enterprise/inventory/adjustments/route.ts', 'utf8');
+const stockAdjustmentMigration = readFileSync(
+  'supabase/migrations/20261212200000_enterprise_inventory_stock_adjustments.sql',
+  'utf8',
+);
+const productManagementMutation = readFileSync('app/api/marketplace/manage/products/[productId]/route.ts', 'utf8');
+const productManagementCreate = readFileSync('app/api/marketplace/manage/products/route.ts', 'utf8');
+assert.match(stockAdjustmentRoute, /resolveLocationAccessScope/);
+assert.match(stockAdjustmentRoute, /canAccessLocation\(scope, locationId\)/);
+assert.match(stockAdjustmentRoute, /p_target_stock: targetStock/);
+assert.match(stockAdjustmentMigration, /create function public\.adjust_inventory_stock_atomic/);
+assert.match(stockAdjustmentMigration, /pg_advisory_xact_lock/);
+assert.match(stockAdjustmentMigration, /inventory_movements/);
+assert.match(stockAdjustmentMigration, /inventory_stock_adjustments_append_only/);
+assert.match(stockAdjustmentMigration, /inventory_stock_adjustments_idempotency_uidx/);
+assert.match(stockAdjustmentMigration, /foreign key \(barbershop_id, product_id, location_id\)/);
+assert.match(productManagementMutation, /stock_quantity: existing\.stock_quantity/);
+assert.match(productManagementCreate, /regista o stock inicial através de um ajuste auditável/);
+assert.match(productManagementPage, /api\/enterprise\/inventory\/adjustments/);
+assert.match(productManagementPage, /Stock adjustment reason|Motivo do ajuste de stock/);
+assert.match(storePage, /api\/enterprise\/inventory\/adjustments/);
+
+assert.match(stockAdjustmentRoute, /inventory_stock_adjustments_product_fkey/);
+assert.match(stockAdjustmentRoute, /location_id/);
+assert.match(stockAdjustmentRoute, /\.in\('location_id', scope\.locationIds\)/);
+assert.match(stockAdjustmentRoute, /idempotencyKey/);
+assert.match(stockAdjustmentMigration, /p_target_stock/);
+assert.match(stockAdjustmentMigration, /v_stock_delta := v_stock_after - v_product\.stock_quantity/);
+assert.match(stockAdjustmentMigration, /Inventory stock adjustment records are immutable/);
+assert.match(productManagementPage, /Histórico de ajustes de stock|Stock adjustment history/);
+assert.match(productManagementPage, /stockAdjustments\.map/);
+assert.match(productManagementMutation, /stock_quantity: existing\.stock_quantity/);
+assert.match(productManagementMutation, /Math\.abs\(product\.stock_quantity \* 1000/);
+assert.match(inventoryRoute, /Create the product with zero stock/);
