@@ -288,7 +288,7 @@ type Props = {
     locationId: string,
     reason: string,
   ) => Promise<boolean>;
-  locations: LocationOption[];
+  locations?: LocationOption[];
   services: Service[];
   professionals: Professional[];
   onCancel: (appointmentId: string) => Promise<boolean>;
@@ -463,7 +463,10 @@ function getTimeZoneInputValues(value: string | Date, timeZone: string) {
       time: `${values.hour}:${values.minute}`,
     };
   } catch {
-    return getTimeZoneInputValues(date, 'Europe/Lisbon');
+    return {
+      date: toLocalDateInputValue(date),
+      time: toLocalTimeInputValue(date),
+    };
   }
 }
 
@@ -474,7 +477,7 @@ export function AppointmentDetailDialog({
   confirmBooking,
   onResendBookingEmail,
   onReschedule,
-  locations,
+  locations = [],
   services,
   professionals,
   onCancel,
@@ -882,9 +885,11 @@ export function AppointmentDetailDialog({
     Boolean(appointment.cancelled_at);
   const canCancelSeries =
     canCancel && Boolean(appointment.recurrence_series_id) && Boolean(onCancelSeries);
-  const originalDate = toLocalDateInputValue(appointment.date_hour);
-  const originalTime = toLocalTimeInputValue(appointment.date_hour);
-  const today = toLocalDateInputValue(new Date());
+  const appointmentTimeZone = appointment.locations?.timezone || 'Europe/Lisbon';
+  const originalZonedInput = getTimeZoneInputValues(appointment.date_hour, appointmentTimeZone);
+  const originalDate = originalZonedInput.date;
+  const originalTime = originalZonedInput.time;
+  const today = getTimeZoneInputValues(new Date(), appointmentTimeZone).date;
   const scheduleStatusHint =
     appointment.status === 'completed'
       ? isEnglish
@@ -1408,6 +1413,8 @@ export function AppointmentDetailDialog({
                               setEditTime(originalTime);
                               setEditServiceId(appointment.service_id ?? '');
                               setEditProfessionalId(appointment.professional_id ?? '');
+                              setEditLocationId(appointment.location_id ?? '');
+                              setEditReason('');
                               setIsEditingSchedule(false);
                             }}
                             className="min-h-11 border-white/10 bg-transparent text-zinc-300 hover:bg-white/[0.05]"
@@ -1423,7 +1430,9 @@ export function AppointmentDetailDialog({
                               (editDate === originalDate &&
                                 editTime === originalTime &&
                                 editServiceId === (appointment.service_id ?? '') &&
-                                editProfessionalId === (appointment.professional_id ?? ''))
+                                editProfessionalId === (appointment.professional_id ?? '') &&
+                                 editLocationId === (appointment.location_id ?? '')) ||
+                               (editLocationId !== (appointment.location_id ?? '') && editReason.trim().length < 3)
                             }
                             className="min-h-11 bg-emerald-300 text-zinc-950 hover:bg-emerald-200 disabled:opacity-50"
                           >
