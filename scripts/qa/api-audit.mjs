@@ -89,6 +89,16 @@ const specializedGuards = [
 
 const routeSecurityChecks = [
   {
+    pattern: /\\/changelog\\/route\\.ts$/,
+    markers: [
+      'createAdminClient',
+      ".eq('status', 'published')",
+      ".lte('published_at'",
+      '.limit(60)',
+      's-maxage=60',
+    ],
+  },
+  {
     pattern: /\/growth\/attribution\/route\.ts$/,
     markers: [
       'sameOrigin(request)',
