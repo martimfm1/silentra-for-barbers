@@ -1,6 +1,13 @@
 'use client';
 
 import {
+  DEFAULT_DASHBOARD_MOBILE_NAVIGATION,
+  isDashboardMobileNavigationHref,
+  MAX_DASHBOARD_MOBILE_NAVIGATION_ITEMS,
+  type DashboardNavigationHref,
+} from './dashboard-navigation';
+
+import {
   createContext,
   useCallback,
   useContext,
@@ -35,6 +42,7 @@ export type DashboardMetricKey =
 
 export type DashboardCustomizationConfig = {
   shortcuts: string[];
+  mobileNavigation: DashboardNavigationHref[];
   visibleMetrics: DashboardMetricKey[];
   sections: {
     quickActions: boolean;
@@ -57,6 +65,7 @@ export type DashboardCustomizationPreset = {
 
 const DEFAULT_CONFIG: DashboardCustomizationConfig = {
   shortcuts: ['new-booking', 'clients', 'services', 'team', 'analytics'],
+  mobileNavigation: [...DEFAULT_DASHBOARD_MOBILE_NAVIGATION],
   visibleMetrics: ['revenue', 'appointments', 'clients', 'services'],
   sections: {
     quickActions: true,
@@ -157,9 +166,20 @@ function normalizeConfig(
       )
     : DEFAULT_CONFIG.visibleMetrics;
 
+  const mobileNavigation = Array.isArray(input?.mobileNavigation)
+    ? [...new Set(input.mobileNavigation.filter(isDashboardMobileNavigationHref))].slice(
+        0,
+        MAX_DASHBOARD_MOBILE_NAVIGATION_ITEMS,
+      )
+    : [];
+
   return {
     ...DEFAULT_CONFIG,
     ...input,
+    mobileNavigation:
+      mobileNavigation.length > 0
+        ? mobileNavigation
+        : [...DEFAULT_DASHBOARD_MOBILE_NAVIGATION],
     shortcuts: Array.isArray(input?.shortcuts)
       ? input.shortcuts.filter((id): id is string =>
           SHORTCUTS.some((shortcut) => shortcut.id === id),

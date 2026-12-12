@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [dashboard, settingsPage, editor, api, migration, locationPanel] = await Promise.all([
+const [dashboard, settingsPage, editor, api, migration, locationPanel, mobileNavigationSettings, navigationCatalog, mobileSidebar] = await Promise.all([
   readFile('app/dashboard/page.tsx', 'utf8'),
   readFile('app/dashboard/settings/settings-page.tsx', 'utf8'),
   readFile('app/dashboard/_components/DashboardCustomization.tsx', 'utf8'),
@@ -11,6 +11,9 @@ const [dashboard, settingsPage, editor, api, migration, locationPanel] = await P
     'utf8',
   ),
   readFile('components/dashboard/settings-location-panel.tsx', 'utf8'),
+  readFile('app/dashboard/settings/mobile-navigation-settings.tsx', 'utf8'),
+  readFile('app/dashboard/_components/dashboard-navigation.ts', 'utf8'),
+  readFile('app/dashboard/_components/DashboardSidebar.tsx', 'utf8'),
 ]);
 
 // Dashboard renders only the selected shortcuts and independently toggleable sections.
@@ -82,6 +85,17 @@ assert.match(api, /SHORTCUT_IDS/);
 assert.match(api, /SECTION_IDS/);
 assert.match(api, /COLOR_PATTERN/);
 assert.match(api, /METRIC_IDS/);
+assert.match(api, /MOBILE_NAVIGATION_IDS/);
+assert.match(api, /MAX_DASHBOARD_MOBILE_NAVIGATION_ITEMS/);
+assert.match(editor, /mobileNavigation/);
+assert.match(navigationCatalog, /Painel Enterprise/);
+assert.match(navigationCatalog, /DEFAULT_DASHBOARD_MOBILE_NAVIGATION/);
+assert.match(mobileNavigationSettings, /MAX_DASHBOARD_MOBILE_NAVIGATION_ITEMS/);
+assert.match(mobileNavigationSettings, /mobileNavigationReset/);
+assert.match(settingsPage, /<MobileNavigationSettings/);
+assert.match(mobileSidebar, /useDashboardCustomization/);
+assert.match(mobileSidebar, /mobileNavigationSlots/);
+assert.match(mobileSidebar, /morePrimaryItems/);
 assert.match(api, /visibleMetrics/);
 assert.match(api, /\.eq\('barbershop_id', context\.barbershopId\)/);
 assert.match(api, /\.eq\('user_id', context\.user\.id\)/);

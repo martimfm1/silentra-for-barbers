@@ -155,7 +155,7 @@ assert.match(
   /const primaryItems:[\s\S]*?href: '\/dashboard'[\s\S]*?href: '\/dashboard\/agenda'[\s\S]*?href: '\/dashboard\/analytics'/,
   'Dock order must be Home, Agenda and Reports around the central create action.',
 );
-assert.match(sidebar, /primaryItems\.slice\(0, 2\)\.map\(renderDockItem\)/);
+assert.match(sidebar, /mobileNavigationSlots\.map\(/);
 assert.doesNotMatch(sidebar, /href="\/dashboard\/agenda\?create=1"/);
 assert.match(sidebar, /window\.dispatchEvent\(new Event\('silentra:open-create-booking'\)\)/);
 assert.match(dashboardShell, /DashboardCreateBookingDialog/);
@@ -164,7 +164,7 @@ assert.match(globalBookingDialog, /useAppointments\(barbershopId, refreshBooking
 assert.match(globalBookingDialog, /<Dialog open=\{open\} onOpenChange=\{handleOpenChange\}>/);
 assert.doesNotMatch(globalBookingDialog, /pathname\.startsWith\('\/dashboard\/agenda'\)/);
 assert.match(globalBookingDialog, /silentra:appointments-updated/);
-assert.match(sidebar, /primaryItems\.slice\(2\)\.map\(renderDockItem\)/);
+assert.match(sidebar, /mobileNavigationRightItem \?\s*\(/);
 assert.match(sidebar, /silentra:open-create-booking/);
 assert.match(sidebar, /const navigationGroups = \[/);
 assert.match(sidebar, /titlePt: 'Gestão',\s*titleEn: 'Management'/);
@@ -192,18 +192,15 @@ assert.match(
 assert.match(sidebar, /w-\[min\(28rem,calc\(100vw-1\.5rem\)\)\]/);
 assert.match(sidebar, /rounded-\[1\.35rem\] border border-white\/10/);
 assert.match(sidebar, /active:scale-\[0\.96\]/);
-assert.match(sidebar, /lg:bottom-5/);
 assert.match(sidebar, /aria-expanded=\{moreOpen\}/);
 assert.match(sidebar, /aria-controls="dashboard-more-panel"/);
-assert.match(sidebar, /aria-modal="true"/);
+assert.doesNotMatch(sidebar, /aria-modal="true"/);
 assert.match(sidebar, /AnimatePresence/);
-assert.match(sidebar, /motion\.aside/);
+assert.match(sidebar, /motion\.div/);
 assert.match(sidebar, /TooltipProvider/);
 assert.match(sidebar, /TooltipTrigger asChild/);
 assert.match(sidebar, /TooltipContent/);
 assert.match(sidebar, /side="top"/);
-assert.match(sidebar, /rotateX: -5/);
-assert.match(sidebar, /transformOrigin: 'bottom center'/);
 assert.doesNotMatch(
   sidebar,
   /lg:absolute lg:bottom-\[calc\(100%\+0\.85rem\)\]/,
@@ -221,7 +218,13 @@ assert.doesNotMatch(
   /contain:\s*(?:paint|layout|strict|content)/,
   'Mobile dashboard shell must not establish a containing block for the fixed dock',
 );
-assert.match(sidebar, /handleDialogKeys/);
+assert.match(sidebar, /handlePointerDown/);
+assert.match(sidebar, /event\.key === 'Escape'/);
+assert.match(sidebar, /scrollThreshold = 44/);
+assert.match(sidebar, /directionTolerance = 7/);
+assert.match(sidebar, /window\.requestAnimationFrame/);
+assert.match(sidebar, /document\.addEventListener\('scroll', handleScroll, \{ passive: true, capture: true \}\)/);
+assert.match(sidebar, /setIsCompact\(false\)/);
 assert.match(sidebar, /moreTriggerRef\.current\?\.focus\(\)/);
 assert.match(sidebar, /moreItems\.some\(isActive\)/);
 assert.match(sidebar, /localizeNavLabel\(item\.label, locale\)/);
@@ -231,7 +234,8 @@ assert.match(sidebar, /Navegação principal da dashboard/);
 assert.match(sidebar, /Criar marcação/);
 assert.match(sidebar, /primaryItems\.slice\(0, 2\)\.map\(renderItem\)/);
 assert.match(sidebar, /navigationGroups\.map\(\(group\) =>/);
-assert.equal((sidebar.match(/navigationGroups\.map\(\(group\) =>/g) ?? []).length, 2);
+assert.match(sidebar, /moreNavigationGroups\.map\(\(group\) =>/);
+assert.equal((sidebar.match(/navigationGroups\.map\(\(group\) =>/g) ?? []).length, 1);
 assert.match(sidebar, /'Visão geral': 'Overview'/);
 assert.match(sidebar, /secondaryItems\.map\(renderItem\)/);
 assert.match(sidebar, /lg:hidden/);
@@ -573,7 +577,7 @@ assert.match(
   navbar,
   /min-h-0 w-full max-w-7xl flex-1 flex-col overflow-y-auto overscroll-contain touch-pan-y/,
 );
-assert.match(sidebar, /lockBodyScroll\(\)/);
+assert.doesNotMatch(sidebar, /lockBodyScroll\(\)/);
 assert.match(bodyScrollLock, /body\.style\.position = 'fixed'/);
 assert.match(bodyScrollLock, /root\.style\.overscrollBehavior = 'none'/);
 assert.match(bodyScrollLock, /window\.scrollTo\(0, scrollY\)/);
