@@ -35,7 +35,8 @@ import { StatusBadge } from '@/app/state/_components/shared/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { AppointmentCompletionDialog } from './appointment-completion-dialog';
 import { CompletedAppointmentProducts } from './completed-appointment-products';
-import type { Appointment, Professional, Service } from '@/types';
+import type { Appointment, LocationOption, Professional, Service } from '@/types';
+import { toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
 
 type AppointmentActivity = {
   id: string;
@@ -257,7 +258,10 @@ type Props = {
     time: string,
     serviceId: string,
     professionalId: string,
+    locationId: string,
+    reason: string,
   ) => Promise<boolean>;
+  locations: LocationOption[];
   services: Service[];
   professionals: Professional[];
   onCancel: (appointmentId: string) => Promise<boolean>;
@@ -419,6 +423,23 @@ function toLocalTimeInputValue(value: string | Date): string {
   return `${hours}:${minutes}`;
 }
 
+function getTimeZoneInputValues(value: string | Date, timeZone: string) {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return { date: '', time: '' };
+  try {
+    const values = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+      timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).formatToParts(date).map((part) => [part.type, part.value]));
+    return {
+      date: `${values.year}-${values.month}-${values.day}`,
+      time: `${values.hour}:${values.minute}`,
+    };
+  } catch {
+    return getTimeZoneInputValues(date, 'Europe/Lisbon');
+  }
+}
+
 export function AppointmentDetailDialog({
   appointment,
   open,
@@ -426,6 +447,7 @@ export function AppointmentDetailDialog({
   confirmBooking,
   onResendBookingEmail,
   onReschedule,
+  locations,
   services,
   professionals,
   onCancel,
@@ -445,6 +467,8 @@ export function AppointmentDetailDialog({
   const [editTime, setEditTime] = useState('');
   const [editServiceId, setEditServiceId] = useState('');
   const [editProfessionalId, setEditProfessionalId] = useState('');
+  const [editLocationId, setEditLocationId] = useState('');
+  const [editReason, setEditReason] = useState('');
   const [isSavingSchedule, setIsSavingSchedule] = useState(false);
   const [isCancelConfirmationOpen, setIsCancelConfirmationOpen] =
     useState(false);
@@ -472,10 +496,14 @@ export function AppointmentDetailDialog({
 
   useEffect(() => {
     if (!appointment) return;
-    setEditDate(toLocalDateInputValue(appointment.date_hour));
-    setEditTime(toLocalTimeInputValue(appointment.date_hour));
+    const currentTimeZone = appointment.locations?.timezone || 'Europe/Lisbon';
+    const zonedInput = getTimeZoneInputValues(appointment.date_hour, currentTimeZone);
+    setEditDate(zonedInput.date);
+    setEditTime(zonedInput.time);
     setEditServiceId(appointment.service_id ?? '');
     setEditProfessionalId(appointment.professional_id ?? '');
+    setEditLocationId(appointment.location_id ?? '');
+    setEditReason('');
     setIsEditingSchedule(false);
     setIsCompletionOpen(false);
     setIsBookingConfirmationOpen(false);
@@ -851,6 +879,9 @@ export function AppointmentDetailDialog({
   const handleScheduleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canEditSchedule || !editDate || !editTime) return;
+    if (appointment.status !== 'completed' &&
+      editLocationId !== (appointment.location_id ?? '') &&
+      editReason.trim().length < 3) return;
     setIsSavingSchedule(true);
     try {
       const completed = await onReschedule(
@@ -859,6 +890,8 @@ export function AppointmentDetailDialog({
         editTime,
         editServiceId,
         editProfessionalId,
+        editLocationId,
+        editReason.trim(),
       );
       if (completed) setIsEditingSchedule(false);
     } finally {
@@ -1191,6 +1224,42 @@ export function AppointmentDetailDialog({
                               ? 'Change the service, barber or time. The new duration and availability are checked before saving.'
                               : 'Altera o serviço, barbeiro ou horário. A nova duração e disponibilidade são validadas antes de guardar.'}
                         </p>
+                        {appointment.status !== 'completed' && locations.length > 1 ? (
+                          <div className="mb-3 space-y-1.5">
+                            <label htmlFor={`reschedule-location-${appointment.id}`} className="text-xs font-medium text-zinc-300">
+                              {isEnglish ? 'Destination location' : 'Localização de destino'}
+                            </label>
+                            <select
+                              id={`reschedule-location-${appointment.id}`}
+                              value={editLocationId}
+                              onChange={(event) => {
+                                const nextLocationId = event.target.value;
+                                const currentZone = locations.find((location) => location.id === editLocationId)?.timezone ||
+                                  appointment.locations?.timezone || 'Europe/Lisbon';
+                                const nextZone = locations.find((location) => location.id === nextLocationId)?.timezone || 'Europe/Lisbon';
+                                const currentInstant = toZonedDateTimeUtc(editDate, editTime, currentZone);
+                                if (currentInstant) {
+                                  const converted = getTimeZoneInputValues(currentInstant, nextZone);
+                                  setEditDate(converted.date);
+                                  setEditTime(converted.time);
+                                }
+                                setEditLocationId(nextLocationId);
+                              }}
+                              className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none transition focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10"
+                            >
+                              {locations
+                                .filter((location) => location.active !== false || location.id === appointment.location_id)
+                                .map((location) => (
+                                  <option key={location.id} value={location.id}>
+                                    {location.name}{location.address ? ` · ${location.address}` : ''}
+                                  </option>
+                                ))}
+                            </select>
+                            <p className="text-[10px] leading-4 text-zinc-500">
+                              {isEnglish ? 'Date and time use the destination location time zone.' : 'A data e a hora usam o fuso horário da localização de destino.'}
+                            </p>
+                          </div>
+                        ) : null}
                         <div className="grid gap-3 sm:grid-cols-2">
                           <div className="min-w-0 space-y-1.5">
                             <label htmlFor={`reschedule-service-${appointment.id}`} className="text-xs font-medium text-zinc-300">
@@ -1287,6 +1356,21 @@ export function AppointmentDetailDialog({
                             />
                           </div>
                         </div>
+                        {appointment.status !== 'completed' && editLocationId !== (appointment.location_id ?? '') ? (
+                          <div className="space-y-1.5">
+                            <label htmlFor={`reschedule-reason-${appointment.id}`} className="text-xs font-medium text-zinc-300">
+                              {isEnglish ? 'Transfer reason' : 'Motivo da transferência'}
+                            </label>
+                            <input
+                              id={`reschedule-reason-${appointment.id}`}
+                              required minLength={3} maxLength={500}
+                              value={editReason}
+                              onChange={(event) => setEditReason(event.target.value)}
+                              placeholder={isEnglish ? 'Why is this booking moving?' : 'Indica o motivo da transferência'}
+                              className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10"
+                            />
+                          </div>
+                        ) : null}
                         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                           <Button
                             type="button"
