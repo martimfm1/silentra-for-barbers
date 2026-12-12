@@ -746,3 +746,17 @@ assert.match(manualAvailability, /Este barbeiro não executa o serviço selecion
 
 const publicBookingApi = readFileSync('app/api/bookings/route.ts', 'utf8');
 assert.match(publicBookingApi, /PROFESSIONAL_SERVICE_NOT_ASSIGNED/);
+
+const publicBookingData = readFileSync('app/api/shops/[id]/booking-data/route.ts', 'utf8');
+assert.match(publicBookingData, /professional_service_assignments/);
+assert.match(publicBookingData, /assignmentsByProfessional/);
+assert.match(publicBookingData, /assignedServices\\.has\\(serviceId\\)/);
+assert.match(publicBookingData, /Este barbeiro não executa o serviço selecionado/);
+
+const changelogDraftMigration = readFileSync(
+  'supabase/migrations/20261212130000_seed_professional_services_changelog_draft.sql',
+  'utf8',
+);
+assert.match(changelogDraftMigration, /gestao-de-servicos-por-profissional/);
+assert.match(changelogDraftMigration, /'draft'/);
+assert.match(changelogDraftMigration, /on conflict \\(slug\\) do update/i);
