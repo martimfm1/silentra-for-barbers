@@ -937,7 +937,7 @@ export default function MarketplaceProductsPage() {
                         </p>
                       </div>
                       <p className="text-xs tabular-nums text-zinc-500">
-                        {money(Number(adjustment.previous_stock), activeLocale)} → {money(Number(adjustment.stock_after), activeLocale)}
+                        {Number(adjustment.previous_stock).toLocaleString(activeLocale === 'pt' ? 'pt-PT' : 'en-GB', { maximumFractionDigits: 3 })} → {Number(adjustment.stock_after).toLocaleString(activeLocale === 'pt' ? 'pt-PT' : 'en-GB', { maximumFractionDigits: 3 })} {localizedText(activeLocale, 'unidades', 'units')}
                       </p>
                       <div className="text-left sm:text-right">
                         <p className={`text-sm font-semibold tabular-nums ${Number(adjustment.quantity_delta) >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
