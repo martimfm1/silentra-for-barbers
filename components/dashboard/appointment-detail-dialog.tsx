@@ -198,6 +198,24 @@ function activityDetail(event: AppointmentActivity, isEnglish: boolean): string 
   const to = event.metadata.to;
   const changes: string[] = [];
   if (
+    typeof event.metadata.previousLocationName === 'string' &&
+    typeof event.metadata.locationName === 'string' &&
+    event.metadata.previousLocationName !== event.metadata.locationName
+  ) {
+    changes.push(
+      isEnglish
+        ? `Location: ${event.metadata.previousLocationName} → ${event.metadata.locationName}`
+        : `Localização: ${event.metadata.previousLocationName} → ${event.metadata.locationName}`,
+    );
+  }
+  if (typeof event.metadata.reason === 'string' && event.metadata.reason.trim()) {
+    changes.push(
+      isEnglish
+        ? `Reason: ${event.metadata.reason}`
+        : `Motivo: ${event.metadata.reason}`,
+    );
+  }
+  if (
     typeof event.metadata.previousServiceName === 'string' &&
     typeof event.metadata.serviceName === 'string' &&
     event.metadata.previousServiceName !== event.metadata.serviceName
@@ -229,12 +247,21 @@ function activityDetail(event: AppointmentActivity, isEnglish: boolean): string 
     );
   }
   if (typeof from === 'string' && typeof to === 'string') {
-    const format = (value: string) =>
-      new Date(value).toLocaleString(isEnglish ? 'en-GB' : 'pt-PT', {
+    const format = (value: string, timeZone: string) =>
+      new Intl.DateTimeFormat(isEnglish ? 'en-GB' : 'pt-PT', {
         dateStyle: 'medium',
         timeStyle: 'short',
-      });
-    const timeChange = from !== to ? `${format(from)} → ${format(to)}` : null;
+        timeZone,
+      }).format(new Date(value));
+    const previousTimeZone = typeof event.metadata.previousTimeZone === 'string'
+      ? event.metadata.previousTimeZone
+      : 'Europe/Lisbon';
+    const timeZone = typeof event.metadata.timeZone === 'string'
+      ? event.metadata.timeZone
+      : previousTimeZone;
+    const timeChange = from !== to
+      ? `${format(from, previousTimeZone)} → ${format(to, timeZone)}`
+      : null;
     return [timeChange, ...changes].filter(Boolean).join(' · ') || null;
   }
   if (changes.length > 0) return changes.join(' · ');
