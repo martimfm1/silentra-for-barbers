@@ -97,8 +97,8 @@ assert.match(bookingData, /requestedProfessionalId &&[\s\S]*?professionals\.some
 // One location is inferred, and shops with no locations retain null/legacy behavior.
 assert.match(bookingRoute, /locationId\?: unknown/);
 assert.match(bookingRoute, /'locationId'/);
-assert.match(bookingRoute, /create_booking_atomic_for_location/);
-assert.match(bookingRoute, /p_location_id: resolvedLocationId/);
+assert.match(bookingRoute, /create_booking_for_location_atomic/);
+assert.match(bookingRoute, /p_location_id: bookingLocation\.id/);
 assert.match(bookingRoute, /availableLocationIds\.length === 1/);
 assert.match(bookingRoute, /availableLocationIds\.length > 1/);
 assert.match(bookingRoute, /BOOKING_SERVICE_NOT_AVAILABLE_AT_LOCATION/);
