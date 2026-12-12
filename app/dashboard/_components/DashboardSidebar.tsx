@@ -355,12 +355,12 @@ export function DashboardSidebar() {
 
     lastScrollPositionRef.current = window.scrollY || 0;
     document.addEventListener('scroll', handleScroll, { passive: true, capture: true });
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    // The capturing document listener also observes window and nested-container scrolls.
 
     return () => {
       disposed = true;
       document.removeEventListener('scroll', handleScroll, true);
-      window.removeEventListener('scroll', handleScroll);
+      // Listener is registered once on document to avoid duplicate scroll work.
       if (scrollFrameRef.current !== null) {
         window.cancelAnimationFrame(scrollFrameRef.current);
         scrollFrameRef.current = null;
@@ -681,25 +681,22 @@ export function DashboardSidebar() {
               : 'Navegação da dashboard'
           }
           initial={false}
-          animate={{
-            width: isCompact ? 'auto' : 'min(28rem, calc(100vw - 1.5rem))',
-            maxWidth: 'calc(100vw - 1.5rem)',
-          }}
-          transition={motionEnabled ? { duration: 0.3, ease: [0.22, 1, 0.36, 1] } : { duration: 0 }}
           className={cn(
-            'fixed left-1/2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 -translate-x-1/2 rounded-[1.35rem] border border-white/10 bg-zinc-950/90 p-2 shadow-[0_18px_60px_rgba(0,0,0,0.48)] backdrop-blur-xl lg:hidden',
-            isCompact ? 'min-w-[8.75rem]' : 'w-[min(28rem,calc(100vw-1.5rem))]',
+            'fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 transform-gpu lg:hidden',
+            isCompact
+              ? 'inset-x-0 w-auto translate-x-0 rounded-none border-0 bg-transparent p-0 shadow-none'
+              : 'left-1/2 w-[min(28rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-[1.35rem] border border-white/10 bg-zinc-950/95 p-2 shadow-[0_10px_34px_rgba(0,0,0,0.38)]',
           )}
         >
-          <AnimatePresence mode="wait" initial={false}>
+          <AnimatePresence mode="sync" initial={false}>
             {isCompact ? (
               <motion.div
                 key="compact"
                 initial={motionEnabled ? { opacity: 0, scale: 0.97, y: 5 } : false}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={motionEnabled ? { opacity: 0, scale: 0.98, y: 3 } : undefined}
-                transition={motionEnabled ? { duration: 0.2, ease: 'easeOut' } : { duration: 0 }}
-                className="flex items-center justify-between gap-5"
+                transition={motionEnabled ? { duration: 0.16, ease: [0.22, 1, 0.36, 1] } : { duration: 0 }}
+                className="flex w-full items-center justify-between px-3"
               >
                 <button
                   type="button"
@@ -727,7 +724,7 @@ export function DashboardSidebar() {
                 initial={motionEnabled ? { opacity: 0, scale: 0.985, y: 4 } : false}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={motionEnabled ? { opacity: 0, scale: 0.985, y: 3 } : undefined}
-                transition={motionEnabled ? { duration: 0.2, ease: 'easeOut' } : { duration: 0 }}
+                transition={motionEnabled ? { duration: 0.16, ease: [0.22, 1, 0.36, 1] } : { duration: 0 }}
                 className="mx-auto grid max-w-xl grid-cols-5 gap-1 lg:flex lg:max-w-none lg:items-end lg:gap-1"
               >
                 {mobileNavigationSlots.map((item, index) =>
