@@ -779,6 +779,11 @@ begin
   where id = p_parent_product_id and barbershop_id = p_barbershop_id
     and location_id = p_location_id and active = true for update;
   if not found then raise exception using errcode = '42501', message = 'Parent product does not belong to this location'; end if;
+  if v_parent.stock_quantity <> 0 or v_parent.reserved_stock_quantity <> 0 then
+    raise exception using errcode = '55000', message = 'Set the parent product stock to zero before adding variants';
+  end if;
+  update public.inventory_products set track_stock = false, updated_at = now()
+  where id = p_parent_product_id and barbershop_id = p_barbershop_id;
   insert into public.inventory_products (
     barbershop_id,location_id,name,sku,unit_price,stock_quantity,low_stock_threshold,
     active,track_stock,reserved_stock_quantity,cost_price,barcode,parent_product_id,variant_label
@@ -852,8 +857,12 @@ begin
       v_expected_price := v_product.unit_price;
       if round(v_unit_price,2) <> round(v_expected_price,2) then raise exception using errcode = '22023', message = 'Product price changed; refresh the POS'; end if;
       if v_product.track_stock then
+        select coalesce(sum((line->>'quantity')::numeric),0) into v_quantity
+        from jsonb_array_elements(p_items) as submitted(line)
+        where nullif(line->>'productId','')::uuid = v_product_id;
         v_available := v_product.stock_quantity-v_product.reserved_stock_quantity;
         if v_available < v_quantity then raise exception using errcode = 'P0001', message = format('Insufficient available stock for product %s',v_product.name); end if;
+        v_quantity := (v_item->>'quantity')::numeric;
       end if;
     else
       select s.* into v_service from public.services s where s.id = v_service_id and s.barbershop_id = p_barbershop_id;

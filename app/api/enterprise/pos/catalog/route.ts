@@ -82,7 +82,7 @@ async function GET__unobserved(request: Request) {
       (() => {
         let productsQuery = admin
           .from('inventory_products')
-          .select('id,name,sku,unit_price,stock_quantity')
+          .select('id,name,sku,unit_price,stock_quantity,reserved_stock_quantity,low_stock_threshold,track_stock,parent_product_id,variant_label,barcode')
           .eq('barbershop_id', barbershopId)
           .eq('active', true);
         productsQuery = locationId
@@ -158,9 +158,33 @@ async function GET__unobserved(request: Request) {
       : await (locationId ? servicesQuery.in('id', assignedServiceIds) : servicesQuery);
     if (servicesError) throw servicesError;
 
+    const productRows = (products ?? []) as Array<{
+      id: string;
+      name: string;
+      stock_quantity: number;
+      reserved_stock_quantity?: number;
+      track_stock?: boolean;
+      parent_product_id?: string | null;
+      variant_label?: string | null;
+    }>;
+    const variantParentIds = new Set(
+      productRows.map((product) => product.parent_product_id).filter((id): id is string => Boolean(id)),
+    );
+    const sellableProducts = productRows
+      .filter((product) => !variantParentIds.has(product.id))
+      .map((product) => ({
+        ...product,
+        name: product.variant_label
+          ? `${product.name} · ${product.variant_label}`
+          : product.name,
+        available_stock: product.track_stock === false
+          ? null
+          : Math.max(0, Number(product.stock_quantity) - Number(product.reserved_stock_quantity ?? 0)),
+      }));
+
     return NextResponse.json(
       {
-        products: products ?? [],
+        products: sellableProducts,
         services: services ?? [],
         clients: clients ?? [],
         locations: locations ?? [],

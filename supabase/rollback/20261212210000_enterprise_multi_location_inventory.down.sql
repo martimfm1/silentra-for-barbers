@@ -23,7 +23,6 @@ drop function if exists public.create_inventory_stock_transfer_atomic(uuid,uuid,
 drop trigger if exists inventory_movements_append_only on public.inventory_movements;
 drop trigger if exists inventory_movements_set_location on public.inventory_movements;
 drop trigger if exists inventory_stock_transfers_status_guard on public.inventory_stock_transfers;
-drop trigger if exists inventory_products_untracked_stock_guard on public.inventory_products;
 drop function if exists public.prevent_inventory_movement_mutation();
 drop function if exists public.set_inventory_movement_location();
 drop function if exists public.guard_inventory_stock_transfer_update();
@@ -68,4 +67,14 @@ drop index if exists public.inventory_products_low_stock_location_idx;
 drop index if exists public.inventory_movements_location_created_idx;
 drop index if exists public.inventory_movements_product_reason_idx;
 drop index if exists public.inventory_movements_idempotency_uidx;
+
+drop policy if exists inventory_suppliers_staff_read on public.inventory_suppliers;
+drop policy if exists inventory_purchases_staff_read on public.inventory_purchases;
+drop policy if exists inventory_purchase_items_staff_read on public.inventory_purchase_items;
+drop policy if exists inventory_products_staff_read on public.inventory_products;
+create policy inventory_products_staff_read on public.inventory_products for select to authenticated
+using (private.has_barbershop_permission(barbershop_id, array['pos','inventory']::text[]));
+drop policy if exists inventory_movements_staff_read on public.inventory_movements;
+create policy inventory_movements_staff_read on public.inventory_movements for select to authenticated
+using (private.has_barbershop_permission(barbershop_id, array['inventory']::text[]));
 commit;

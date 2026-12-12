@@ -24,6 +24,8 @@ type Product = {
   unit_price: number;
   stock_quantity: number;
   low_stock_threshold: number;
+  reserved_stock_quantity?: number;
+  track_stock?: boolean;
 };
 
 type Transfer = {
@@ -36,8 +38,11 @@ type Transfer = {
   product_name: string;
   quantity: number;
   reason: string;
-  status: string;
+  status: 'completed' | 'pending' | 'shipped' | 'received' | 'cancelled';
   created_at: string;
+  shipped_at?: string | null;
+  received_at?: string | null;
+  cancelled_at?: string | null;
   source_location?: { id: string; name: string } | null;
   destination_location?: { id: string; name: string } | null;
 };
@@ -205,8 +210,47 @@ export default function POSStockTransfersPage() {
   const validQuantity =
     Number.isFinite(parsedQuantity) &&
     parsedQuantity > 0 &&
-    parsedQuantity <= (selectedSourceProduct?.stock_quantity ?? 0) &&
+    parsedQuantity <= Math.max(0, Number(selectedSourceProduct?.stock_quantity ?? 0) - Number(selectedSourceProduct?.reserved_stock_quantity ?? 0)) &&
     Math.round(parsedQuantity * 1000) === parsedQuantity * 1000;
+
+
+  async function updateTransfer(transfer: Transfer, action: 'ship' | 'receive' | 'cancel') {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const headers = await authHeaders();
+      const response = await fetch('/api/enterprise/inventory/transfers', {
+        method: 'PATCH',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ transferId: transfer.id, action }),
+      });
+      const json = await response.json();
+      if (!response.ok) throw new Error(json.error ?? text(activeLocale, 'Não foi possível atualizar a transferência.', 'Could not update transfer.'));
+      toast.success(
+        action === 'ship'
+          ? text(activeLocale, 'Transferência enviada.', 'Transfer dispatched.')
+          : action === 'receive'
+            ? text(activeLocale, 'Receção confirmada e stock atualizado.', 'Receipt confirmed and stock updated.')
+            : text(activeLocale, 'Transferência cancelada.', 'Transfer cancelled.'),
+      );
+      await loadLocationPair(sourceLocationId, destinationLocationId);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : text(activeLocale, 'Erro ao atualizar transferência.', 'Unable to update transfer.'));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function transferStatusLabel(status: Transfer['status']) {
+    const labels: Record<Transfer['status'], [string, string]> = {
+      pending: ['Pendente', 'Pending'],
+      shipped: ['Enviada', 'Shipped'],
+      received: ['Recebida', 'Received'],
+      cancelled: ['Cancelada', 'Cancelled'],
+      completed: ['Concluída', 'Completed'],
+    };
+    return text(activeLocale, labels[status][0], labels[status][1]);
+  }
 
   async function submitTransfer(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -241,7 +285,7 @@ export default function POSStockTransfersPage() {
         throw new Error(json.error ?? text(activeLocale, 'Não foi possível transferir o stock.', 'Could not transfer stock.'));
       }
       toast.success(
-        text(activeLocale, 'Stock transferido com sucesso.', 'Stock transferred successfully.'),
+        text(activeLocale, 'Transferência criada e stock reservado na origem.', 'Transfer created and source stock reserved.'),
       );
       setQuantityValue('1');
       setReason('');
@@ -300,7 +344,7 @@ export default function POSStockTransfersPage() {
             {text(activeLocale, 'Transferências de stock', 'Stock transfers')}
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-zinc-400">
-            {text(activeLocale, 'Move produtos entre localizações com atualização imediata do stock e registo de auditoria.', 'Move products between locations with immediate stock updates and an audit record.')}
+            {text(activeLocale, 'Reserva stock na origem. Depois de enviado, a localização de destino confirma a receção para concluir a transferência.', 'Reserve stock at the source. After dispatch, the destination location confirms receipt to complete the transfer.')}
           </p>
         </div>
         <Button
@@ -416,7 +460,7 @@ export default function POSStockTransfersPage() {
                 />
                 {selectedSourceProduct && (
                   <span className="block text-xs text-zinc-500">
-                    {text(activeLocale, 'Disponível na origem:', 'Available at source:')} {quantity(Number(selectedSourceProduct.stock_quantity), activeLocale)}
+                    {text(activeLocale, 'Disponível na origem:', 'Available at source:')} {quantity(Math.max(0, Number(selectedSourceProduct.stock_quantity) - Number(selectedSourceProduct.reserved_stock_quantity ?? 0)), activeLocale)}
                   </span>
                 )}
               </label>
@@ -426,7 +470,7 @@ export default function POSStockTransfersPage() {
               <div className="grid gap-2 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.04] p-3 text-sm sm:grid-cols-[1fr_auto_1fr] sm:items-center">
                 <div>
                   <div className="text-xs text-zinc-500">{sourceLocation?.name}</div>
-                  <div className="font-medium text-white">{quantity(Number(selectedSourceProduct.stock_quantity), activeLocale)}</div>
+                  <div className="font-medium text-white">{quantity(Math.max(0, Number(selectedSourceProduct.stock_quantity) - Number(selectedSourceProduct.reserved_stock_quantity ?? 0)), activeLocale)}</div>
                 </div>
                 <ArrowLeftRight className="hidden size-4 text-emerald-300 sm:block" />
                 <div>
@@ -450,7 +494,7 @@ export default function POSStockTransfersPage() {
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
               <p className="max-w-xl text-xs text-zinc-500">
-                {text(activeLocale, 'A transferência é imediata. O SKU tem de existir nas duas localizações e o stock de origem não pode ficar negativo.', 'Transfers are immediate. The SKU must exist at both locations and source stock cannot become negative.')}
+                {text(activeLocale, 'O stock fica reservado enquanto a transferência estiver pendente. O SKU tem de existir nas duas localizações.', 'Stock remains reserved while the transfer is pending. The SKU must exist at both locations.')}
               </p>
               <Button
                 type="submit"
@@ -502,9 +546,15 @@ export default function POSStockTransfersPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium text-white">{transfer.product_name}</span>
                       <span className="rounded-md border border-white/10 px-1.5 py-0.5 text-[11px] text-zinc-400">{transfer.sku}</span>
-                      <span className="inline-flex items-center gap-1 text-[11px] text-emerald-300">
-                        <CheckCircle2 className="size-3" />
-                        {text(activeLocale, 'Concluída', 'Completed')}
+                      <span className={\`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] \${
+                        transfer.status === 'received' || transfer.status === 'completed'
+                          ? 'border-emerald-400/20 text-emerald-300'
+                          : transfer.status === 'cancelled'
+                            ? 'border-white/10 text-zinc-500'
+                            : 'border-amber-400/20 text-amber-300'
+                      }\`}>
+                        {(transfer.status === 'received' || transfer.status === 'completed') && <CheckCircle2 className="size-3" />}
+                        {transferStatusLabel(transfer.status)}
                       </span>
                     </div>
                     <div className="mt-1 flex flex-wrap gap-x-2 text-xs text-zinc-500">
@@ -515,8 +565,30 @@ export default function POSStockTransfersPage() {
                     </div>
                     <div className="mt-1 text-xs text-zinc-400">{transfer.reason}</div>
                   </div>
-                  <div className="text-left text-lg font-semibold tabular-nums text-white sm:text-right">
-                    {quantity(Number(transfer.quantity), activeLocale)}
+                  <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
+                    <div className="text-left text-lg font-semibold tabular-nums text-white sm:text-right">
+                      {quantity(Number(transfer.quantity), activeLocale)}
+                    </div>
+                    {transfer.status === 'pending' && (
+                      <div className="flex gap-2">
+                        <Button size="sm" disabled={saving} onClick={() => void updateTransfer(transfer, 'ship')}>
+                          {text(activeLocale, 'Enviar', 'Dispatch')}
+                        </Button>
+                        <Button size="sm" variant="outline" disabled={saving} onClick={() => void updateTransfer(transfer, 'cancel')}>
+                          {text(activeLocale, 'Cancelar', 'Cancel')}
+                        </Button>
+                      </div>
+                    )}
+                    {transfer.status === 'shipped' && (
+                      <div className="flex gap-2">
+                        <Button size="sm" disabled={saving} onClick={() => void updateTransfer(transfer, 'receive')}>
+                          {text(activeLocale, 'Confirmar receção', 'Confirm receipt')}
+                        </Button>
+                        <Button size="sm" variant="outline" disabled={saving} onClick={() => void updateTransfer(transfer, 'cancel')}>
+                          {text(activeLocale, 'Cancelar', 'Cancel')}
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
