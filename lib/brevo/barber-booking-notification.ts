@@ -69,6 +69,7 @@ export async function notifyBarbersOfNewBooking(
     ? 'en'
     : 'pt';
   let recipients: BookingRecipient[] = [];
+  let assignedProfessionalUserId: string | null = null;
 
   if (input.professionalId) {
     const { data: professional, error } = await admin
@@ -99,6 +100,7 @@ export async function notifyBarbersOfNewBooking(
         );
       }
       if (user?.id) {
+        assignedProfessionalUserId = user.id;
         recipients = [
           {
             userId: user.id,
@@ -157,7 +159,8 @@ export async function notifyBarbersOfNewBooking(
     } else {
       const localMemberIds = new Set((locationMembers ?? []).map((member) => member.user_id));
       uniqueRecipients = uniqueRecipients.filter((recipient) =>
-        localMemberIds.has(recipient.userId) || recipient.userId === recipients[0]?.userId,
+        localMemberIds.has(recipient.userId) ||
+        recipient.userId === assignedProfessionalUserId,
       );
     }
   }
