@@ -43,6 +43,7 @@ type Product = {
   track_stock?: boolean;
   parent_product_id?: string | null;
   variant_label?: string | null;
+  barcode?: string | null;
 };
 type Service = { id: string; name: string; price: number; duration: number };
 type Client = {
@@ -2785,9 +2786,11 @@ export default function POSPage() {
                         </p>
                       ) : null}
                       <p className="mt-1 text-sm text-muted-foreground">
-                        {t('posPage.productAndStock', {
-                          count: p.stock_quantity,
-                        })}
+                        {p.track_stock === false
+                          ? (locale === 'pt' ? 'Sem controlo de stock' : 'Stock not tracked')
+                          : t('posPage.productAndStock', {
+                              count: Number(p.available_stock ?? (Number(p.stock_quantity) - Number(p.reserved_stock_quantity ?? 0))),
+                            })}
                       </p>
                       <p className="mt-2 font-semibold">
                         {money(p.unit_price, locale)}

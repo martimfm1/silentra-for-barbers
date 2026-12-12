@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, ArrowDownToLine, ArrowUpFromLine, Boxes, Package, Plus, RefreshCw, Truck, Warehouse } from 'lucide-react';
+import { AlertTriangle, ArrowDownToLine, ArrowUpFromLine, Boxes, Package, Plus, RefreshCw, Truck } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { createClient } from '@/lib/supabase/client';
@@ -74,6 +74,14 @@ export default function POSInventoryPage() {
   const [savingMovement, setSavingMovement] = useState(false);
   const [savingPurchase, setSavingPurchase] = useState(false);
   const [savingVariant, setSavingVariant] = useState(false);
+  const [savingProduct, setSavingProduct] = useState(false);
+  const [newProductName, setNewProductName] = useState('');
+  const [newProductSku, setNewProductSku] = useState('');
+  const [newProductBarcode, setNewProductBarcode] = useState('');
+  const [newProductPrice, setNewProductPrice] = useState('');
+  const [newProductCost, setNewProductCost] = useState('');
+  const [newProductMinimum, setNewProductMinimum] = useState('0');
+  const [newProductTracksStock, setNewProductTracksStock] = useState(true);
 
   const [supplierName, setSupplierName] = useState('');
   const [supplierEmail, setSupplierEmail] = useState('');
@@ -148,6 +156,37 @@ export default function POSInventoryPage() {
     // Initial load only; location changes call loadData explicitly.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accessLoading, allowed]);
+
+  async function createProduct(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const unitPrice = Number(newProductPrice.replace(',', '.'));
+    const costPrice = newProductCost.trim() ? Number(newProductCost.replace(',', '.')) : null;
+    const lowStockThreshold = Number(newProductMinimum.replace(',', '.'));
+    if (savingProduct || !locationId || newProductName.trim().length < 1
+      || !Number.isFinite(unitPrice) || unitPrice < 0
+      || (costPrice !== null && (!Number.isFinite(costPrice) || costPrice < 0))
+      || !Number.isFinite(lowStockThreshold) || lowStockThreshold < 0) return;
+    setSavingProduct(true);
+    try {
+      const response = await fetch('/api/enterprise/inventory', {
+        method: 'POST',
+        headers: { ...(await authHeaders(language)), 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          locationId, name: newProductName.trim(), sku: newProductSku.trim() || null,
+          barcode: newProductBarcode.trim() || null, unitPrice, costPrice,
+          stockQuantity: 0, lowStockThreshold, trackStock: newProductTracksStock,
+        }),
+      });
+      await readJson(response, text(language, 'Não foi possível criar o produto.', 'Could not create product.'));
+      setNewProductName(''); setNewProductSku(''); setNewProductBarcode('');
+      setNewProductPrice(''); setNewProductCost(''); setNewProductMinimum('0');
+      setNewProductTracksStock(true);
+      toast.success(text(language, 'Produto criado nesta localização.', 'Product created at this location.'));
+      await loadData(locationId);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : text(language, 'Erro ao criar produto.', 'Unable to create product.'));
+    } finally { setSavingProduct(false); }
+  }
 
   async function createSupplier(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -292,6 +331,29 @@ export default function POSInventoryPage() {
       )}
 
       <div className="grid gap-4 xl:grid-cols-2">
+        <Card className="border-white/10 bg-zinc-950/45">
+          <CardHeader><CardTitle className="flex items-center gap-2 text-base text-white"><Plus className="size-4 text-emerald-300" />{text(language, 'Novo produto', 'New product')}</CardTitle></CardHeader>
+          <CardContent>
+            <form onSubmit={createProduct} className="space-y-3">
+              <Input value={newProductName} onChange={(event) => setNewProductName(event.target.value)} placeholder={text(language, 'Nome do produto', 'Product name')} maxLength={160} className="border-white/10 bg-zinc-900 text-white" required />
+              <div className="grid gap-2 sm:grid-cols-2">
+                <Input value={newProductSku} onChange={(event) => setNewProductSku(event.target.value)} placeholder="SKU / referência" maxLength={80} className="border-white/10 bg-zinc-900 text-white" />
+                <Input value={newProductBarcode} onChange={(event) => setNewProductBarcode(event.target.value)} placeholder={text(language, 'Código de barras', 'Barcode')} maxLength={80} className="border-white/10 bg-zinc-900 text-white" />
+                <Input value={newProductPrice} onChange={(event) => setNewProductPrice(event.target.value)} inputMode="decimal" placeholder={text(language, 'Preço de venda (€)', 'Retail price (€)')} className="border-white/10 bg-zinc-900 text-white" required />
+                <Input value={newProductCost} onChange={(event) => setNewProductCost(event.target.value)} inputMode="decimal" placeholder={text(language, 'Custo de aquisição (€)', 'Unit cost (€)')} className="border-white/10 bg-zinc-900 text-white" />
+                <Input value={newProductMinimum} onChange={(event) => setNewProductMinimum(event.target.value)} inputMode="decimal" placeholder={text(language, 'Stock mínimo', 'Minimum stock')} className="border-white/10 bg-zinc-900 text-white" />
+              </div>
+              <label className="flex items-center gap-2 text-xs text-zinc-400">
+                <input type="checkbox" checked={newProductTracksStock} onChange={(event) => setNewProductTracksStock(event.target.checked)} className="size-4 accent-emerald-500" />
+                {text(language, 'Controlar stock deste produto', 'Track stock for this product')}
+              </label>
+              <Button type="submit" disabled={savingProduct || !locationId || newProductName.trim().length < 1} className="w-full">
+                {savingProduct ? text(language, 'A criar…', 'Creating…') : text(language, 'Criar produto', 'Create product')}
+              </Button>
+              <p className="text-xs text-zinc-500">{text(language, 'O stock inicial começa a zero. Regista depois uma entrada auditável ou uma compra.', 'Opening stock starts at zero. Record an audited inbound movement or purchase afterwards.')}</p>
+            </form>
+          </CardContent>
+        </Card>
         <Card className="border-white/10 bg-zinc-950/45">
           <CardHeader><CardTitle className="flex items-center gap-2 text-base text-white"><Truck className="size-4 text-emerald-300" />{text(language, 'Fornecedores', 'Suppliers')}</CardTitle></CardHeader>
           <CardContent className="space-y-4">
