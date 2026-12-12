@@ -7,6 +7,7 @@ const [
   migration,
   locationAuthorization,
   locationsApi,
+  locationDirectoryRls,
   assignmentReadMigration,
   securityMigration,
   singleLocationMembershipMigration,
@@ -34,6 +35,7 @@ const [
   read('../../supabase/migrations/20261206203000_enterprise_location_booking_foundation.sql'),
   read('../../services/modules/location-authorization.ts'),
   read('../../app/api/enterprise/locations/route.ts'),
+  read('../../supabase/migrations/20261212120000_scope_location_directory_rls.sql'),
   read('../../supabase/migrations/20261211143000_scope_location_assignment_reads.sql'),
   read('../../supabase/migrations/20261211150000_allow_agenda_scoped_catalog_reads.sql'),
   read('../../supabase/migrations/20261211160000_seed_single_location_staff_memberships.sql'),
@@ -67,6 +69,9 @@ assert.match(locationsApi, /scope\.historicalLocationIds/);
 assert.match(locationsApi, /canAccessHistoricalLocation\(scope, locationId\)/);
 assert.match(locationsApi, /Only the organization owner can create locations/);
 assert.match(locationsApi, /Only the organization owner can archive locations or change the default location/);
+assert.match(locationDirectoryRls, /create policy locations_staff_read[\\s\\S]*?private\\.has_location_permission/);
+assert.match(locationDirectoryRls, /create policy location_members_staff_read[\\s\\S]*?private\\.has_location_permission/);
+assert.doesNotMatch(locationDirectoryRls, /private\\.has_barbershop_permission/);
 
 // Schema, constraints, RPCs, triggers and tenant-scoped database invariants.
 assert.match(migration, /add column if not exists location_id uuid/i);
