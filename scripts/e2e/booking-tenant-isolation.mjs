@@ -1313,6 +1313,12 @@ async function main() {
     });
     assert.ifError(restoreLisbonAfterArchive.error);
     assert.equal(restoreLisbonAfterArchive.data?.is_default, true);
+    const { error: enableLisbonMbwayError } = await admin
+      .from('locations')
+      .update({ mbway_enabled: true, mbway_phone: '351912345678' })
+      .eq('id', lisbonLocation.id)
+      .eq('parent_barbershop_id', shopA.id);
+    assert.ifError(enableLisbonMbwayError);
     report('Creating, promoting and archiving a default location preserves the unique default and professional primary assignments.');
 
     report('Creating and promoting a default location keeps exactly one primary professional assignment.');
