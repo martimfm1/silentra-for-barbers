@@ -141,7 +141,9 @@ function buildContentSecurityPolicy(nonce: string, pathname: string) {
 
   if (requiresNoFraming(pathname)) {
     directives.push("frame-ancestors 'none'");
-  } else if (!isEmbeddableBookingPage(pathname)) {
+  } else {
+    // Public booking pages may be framed only by the same-origin embed wrapper.
+    // External websites must use /embed/booking/{publicKey}, which has a per-integration allowlist.
     directives.push("frame-ancestors 'self'");
   }
 
