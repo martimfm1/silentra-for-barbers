@@ -70,13 +70,6 @@ async function GET__unobserved(request: Request) {
         .maybeSingle();
       const clientIds = (clients ?? []).map((client) => client.id);
       if (!clientIds.length) continue;
-      // Inactive-client follow-ups are promotional. Resolve active consent in
-      // bounded batches and fail closed if the preference lookup fails.
-      const consentedEmails = await getConsentedMarketingEmails(
-        admin,
-        rule.barbershop_id,
-        (clients ?? []).map((client) => String(client.email ?? '')),
-      );
       const { data: recentAppointments } = await admin
         .from('appointments')
         .select('client_id')
@@ -86,6 +79,16 @@ async function GET__unobserved(request: Request) {
         .in('status', ['scheduled', 'completed']);
       const recent = new Set(
         (recentAppointments ?? []).map((row) => row.client_id).filter(Boolean),
+      );
+      const followUpCandidates = (clients ?? []).filter(
+        (client) => !recent.has(client.id) && Boolean(client.email),
+      );
+      // Inactive-client follow-ups are promotional. Resolve consent only for
+      // eligible inactive clients, in bounded batches, and fail closed.
+      const consentedEmails = await getConsentedMarketingEmails(
+        admin,
+        rule.barbershop_id,
+        followUpCandidates.map((client) => String(client.email ?? '')),
       );
       const action = Array.isArray(rule.actions)
         ? (rule.actions as Array<Record<string, unknown>>).find(
@@ -102,13 +105,12 @@ async function GET__unobserved(request: Request) {
           skipped += 1;
           continue;
         }
-        const today = new Date().toISOString().slice(0, 10);
         const { data: existing } = await admin
           .from('automation_runs')
           .select('id,status')
-          .eq('rule_id', rule.id)
+          .eq('barbershop_id', rule.barbershop_id)
           .eq('entity_id', client.id)
-          .gte('created_at', `${today}T00:00:00.000Z`)
+          .gte('created_at', new Date(Date.now() - 30 * 86400000).toISOString())
           .limit(1)
           .maybeSingle();
         if (existing) {
