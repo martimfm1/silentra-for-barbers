@@ -345,20 +345,26 @@ export default function EnterpriseDashboardPage() {
     const locationIds = params.get('locationIds');
     const professionalId = params.get('professionalId') ?? '';
     const serviceId = params.get('serviceId') ?? '';
-    const validFrom = from && isValidDateOnly(from) ? from : DATE_START;
-    const validTo = to && isValidDateOnly(to) ? to : DATE_TODAY;
+    const fromCandidate = from && isValidDateOnly(from) ? from : DATE_START;
+    const toCandidate = to && isValidDateOnly(to) ? to : DATE_TODAY;
+    const candidateRangeIsValid =
+      fromCandidate <= toCandidate &&
+      toCandidate <= DATE_TODAY &&
+      getInclusiveDateRangeDays({ from: fromCandidate, to: toCandidate }) <= 366;
+    const validFrom = candidateRangeIsValid ? fromCandidate : DATE_START;
+    const validTo = candidateRangeIsValid ? toCandidate : DATE_TODAY;
     const validLocations = locationIds
       ? locationIds.split(',').filter(Boolean)
       : null;
     setFilters({
       from: validFrom,
-      to: validTo >= validFrom ? validTo : DATE_TODAY,
+      to: validTo,
       locationIds: validLocations,
       professionalId,
       serviceId,
     });
     setDraftFrom(validFrom);
-    setDraftTo(validTo >= validFrom ? validTo : DATE_TODAY);
+    setDraftTo(validTo);
     setFiltersReady(true);
   }, []);
 
