@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import {
   ArrowLeft,
   MapPin,
@@ -39,6 +40,9 @@ type AvailabilityData = {
 
 export default function LocationBookingAvailabilityPage() {
   const { barbershopId } = useBarbershop();
+  const searchParams = useSearchParams();
+  const requestedLocationId = searchParams.get('locationId');
+  const returnTo = searchParams.get('returnTo');
   const { locale } = useLanguage();
   const { hasFeature, loading: featureLoading } = useFeatureAccess();
   const allowed = hasFeature('multi_location');
@@ -79,16 +83,18 @@ export default function LocationBookingAvailabilityPage() {
       const active = ((json.locations ?? []) as Location[]).filter((item) => item.active);
       setLocations(active);
       setLocationId((current) =>
-        current && active.some((item) => item.id === current)
-          ? current
-          : active[0]?.id ?? '',
+        requestedLocationId && active.some((item) => item.id === requestedLocationId)
+          ? requestedLocationId
+          : current && active.some((item) => item.id === current)
+            ? current
+            : active[0]?.id ?? '',
       );
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Unable to load locations');
     } finally {
       setLoadingLocations(false);
     }
-  }, [authHeaders, barbershopId]);
+  }, [authHeaders, barbershopId, requestedLocationId]);
 
   const loadAvailability = useCallback(async (requestedLocationId: string) => {
     if (!requestedLocationId) {
@@ -213,6 +219,15 @@ export default function LocationBookingAvailabilityPage() {
     <div className="min-w-0 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
+          {returnTo?.startsWith('/dashboard/enterprise') ? (
+            <Link
+              href={returnTo}
+              className="mb-3 inline-flex min-h-9 items-center gap-2 text-xs text-emerald-300 transition hover:text-emerald-200"
+            >
+              <ArrowLeft className="size-3.5" />
+              {isEnglish ? 'Back to Enterprise dashboard' : 'Voltar ao dashboard Enterprise'}
+            </Link>
+          ) : null}
           <Link
             href="/dashboard/settings"
             className="mb-3 inline-flex min-h-9 items-center gap-2 text-xs text-zinc-400 transition hover:text-white"
