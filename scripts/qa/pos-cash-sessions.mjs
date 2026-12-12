@@ -259,3 +259,7 @@ assert.match(overviewPage, /Sem atribuição|Unassigned/);
 assert.match(overviewPage, /Evolução da receita|Revenue over time/);
 assert.match(saleRoute, /appointments\(professional_id,professionals\(name\)\)/);
 assert.match(overviewPage, /transactionMethods/);
+
+assert.match(overviewPage, /transactionRefundTotal/);
+assert.match(overviewPage, /netTransactionTotal/);
+assert.match(overviewPage, /pos_transaction_refund_items/);
