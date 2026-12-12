@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — 2026-12-12
+
+### Enterprise website booking integrations
+
+- Adicionada a fundação server-side para registar integrações de marcação em websites externos, exclusiva do plano Enterprise.
+- As origens aceites são HTTPS exatas; a organização é derivada da sessão e as localizações são validadas no tenant.
+- Adicionada documentação da decisão iframe-first, dos limites de segurança e dos gates necessários antes de ativar o embed público.
+- O loader, iframe runtime, CORS/origin handshake e interface de gestão ainda não estão publicados.
+
+
 ## Unreleased — 2026-08-15
 
 ### Billing trial notice
