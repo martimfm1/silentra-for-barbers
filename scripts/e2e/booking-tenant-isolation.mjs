@@ -1168,15 +1168,26 @@ async function main() {
     });
     assert.equal(allowedEmbedA.status, 200, 'A registered HTTPS origin must receive its embed page.');
     const embedPolicyA = allowedEmbedA.headers.get('content-security-policy') ?? '';
-    assert.ok(embedPolicyA.includes('frame-ancestors ' + allowedOriginA), 'Tenant A embed CSP must allow its configured origin. Received CSP: ' + embedPolicyA);
-    assert.ok(!(embedPolicyA.includes(allowedOriginB)), 'Tenant A embed CSP must not allow tenant B origin.');
+    const frameAncestorsA = embedPolicyA
+      .split(';')
+      .map((directive) => directive.trim())
+      .find((directive) => directive.startsWith('frame-ancestors '));
+    assert.deepEqual(
+      frameAncestorsA?.split(/\\s+/).slice(1) ?? [],
+      [allowedOriginA],
+      'Tenant A embed CSP must contain only its registered origin. Received CSP: ' + embedPolicyA,
+    );
     assert.ok(
       (allowedEmbedA.headers.get('vary') ?? '').toLowerCase().split(',').map((value) => value.trim()).includes('referer'),
       'Embed responses must vary on Referer.',
     );
     const embedHtmlA = await allowedEmbedA.text();
-    assert.ok(embedHtmlA.includes('/barbershops/' + encodeURIComponent(shopA.slug)), 'Tenant A embed must resolve its own public profile.');
-    assert.ok(!embedHtmlA.includes('/barbershops/' + encodeURIComponent(shopB.slug)), 'Tenant A embed must never resolve tenant B public profile.');
+    const iframeSrcA = embedHtmlA.match(/<iframe\\b[^>]*\\bsrc="([^"]+)"/i)?.[1];
+    assert.ok(iframeSrcA, 'Tenant A embed must render its booking iframe.');
+    const bookingUrlA = new URL(iframeSrcA, baseUrl);
+    assert.equal(bookingUrlA.origin, new URL(baseUrl).origin, 'Tenant A iframe must remain same-origin.');
+    assert.equal(bookingUrlA.pathname, '/barbershops/' + encodeURIComponent(shopA.slug), 'Tenant A embed must resolve its own public profile.');
+    assert.equal(bookingUrlA.searchParams.get('integration'), integrationA.public_key, 'Tenant A iframe must use its own integration key.');
 
     const rejectedEmbedOrigin = await fetch(new URL(embedPathA, baseUrl), {
       headers: { Referer: 'https://untrusted.partner.example/widget' },
@@ -1194,8 +1205,12 @@ async function main() {
     });
     assert.equal(allowedEmbedB.status, 200, 'Tenant B integration must accept only its own registered origin.');
     const embedHtmlB = await allowedEmbedB.text();
-    assert.ok(embedHtmlB.includes('/barbershops/' + encodeURIComponent(shopB.slug)), 'Tenant B embed must resolve its own public profile.');
-    assert.ok(!embedHtmlB.includes('/barbershops/' + encodeURIComponent(shopA.slug)), 'Tenant B embed must never resolve tenant A public profile.');
+    const iframeSrcB = embedHtmlB.match(/<iframe\\b[^>]*\\bsrc="([^"]+)"/i)?.[1];
+    assert.ok(iframeSrcB, 'Tenant B embed must render its booking iframe.');
+    const bookingUrlB = new URL(iframeSrcB, baseUrl);
+    assert.equal(bookingUrlB.origin, new URL(baseUrl).origin, 'Tenant B iframe must remain same-origin.');
+    assert.equal(bookingUrlB.pathname, '/barbershops/' + encodeURIComponent(shopB.slug), 'Tenant B embed must resolve its own public profile.');
+    assert.equal(bookingUrlB.searchParams.get('integration'), integrationB.public_key, 'Tenant B iframe must use its own integration key.');
     report('External embed enforces exact HTTPS Referer allowlists, dynamic frame-ancestors CSP, Vary: Referer and cross-tenant isolation.');
 
     // Exercise atomic location lifecycle and real bookings at two different
