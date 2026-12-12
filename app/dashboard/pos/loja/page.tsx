@@ -1084,13 +1084,13 @@ export default function POSStorePage() {
                       required
                       value={product.locationId}
                       onChange={(event) => setProduct({ ...product, locationId: event.target.value })}
-                      disabled={Boolean(editing)}
+                      disabled={Boolean(editing?.location_id)}
                       className="min-h-11 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white disabled:opacity-70"
                     >
                       <option value="">{localizedText(activeLocale, 'Seleciona uma localização', 'Select a location')}</option>
                       {locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}
                     </select>
-                    {editing ? <span className="text-xs text-zinc-500">{localizedText(activeLocale, 'A localização não pode ser alterada numa edição. Transfere o stock entre localizações.', 'Location cannot be changed while editing. Use a stock transfer instead.')}</span> : null}
+                    {editing?.location_id ? <span className="text-xs text-zinc-500">{localizedText(activeLocale, 'A localização não pode ser alterada numa edição. Transfere o stock entre localizações.', 'Location cannot be changed while editing. Use a stock transfer instead.')}</span> : null}
                   </label>
                 ) : null}
                 <label className="grid gap-1.5 sm:col-span-2">
