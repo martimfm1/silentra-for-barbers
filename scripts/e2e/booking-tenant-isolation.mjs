@@ -1033,7 +1033,20 @@ async function main() {
       result.error?.code === '23505' ||
       result.error?.message?.includes('BOOKING_CONFLICT'),
     );
-    assert.equal(concurrentSuccesses.length, 1, 'Exactly one simultaneous booking may reserve a professional/time slot.');
+    assert.equal(
+      concurrentSuccesses.length,
+      1,
+      'Exactly one simultaneous booking may reserve a professional/time slot. Results: ' +
+        JSON.stringify(concurrentBookings.map((result) => ({
+          data: result.data?.id ?? null,
+          error: result.error ? {
+            code: result.error.code,
+            message: result.error.message,
+            details: result.error.details,
+            hint: result.error.hint,
+          } : null,
+        }))),
+    );
     assert.equal(concurrentConflicts.length, 1, 'The competing simultaneous booking must be rejected as a conflict.');
 
     // A service capability change and a booking for the service being removed
