@@ -222,19 +222,23 @@ export default function AgendaPage() {
                 typeof (location as LocationOption).name === 'string'))
           : [];
         setLocations(nextLocations);
-        const defaultLocation = nextLocations.find((location) => location.is_default) ?? nextLocations[0];
-        if (defaultLocation && !blockFormData.location_id) {
-          setBlockFormData({
-            ...blockFormData,
-            location_id: defaultLocation.id,
-          });
-        }
       })
       .catch(() => {
         if (active) setLocations([]);
       });
     return () => { active = false; };
   }, [barbershopId]);
+
+  useEffect(() => {
+    if (blockFormData.location_id || locations.length === 0) return;
+    const defaultLocation = locations.find((location) => location.is_default) ?? locations[0];
+    if (defaultLocation) {
+      setBlockFormData({
+        ...blockFormData,
+        location_id: defaultLocation.id,
+      });
+    }
+  }, [blockFormData, locations, setBlockFormData]);
 
   const [formData, setFormData] = useState<BookingFormData>({
     clientId: undefined as string | undefined,
@@ -774,6 +778,7 @@ export default function AgendaPage() {
             <AgendaCalendarView
               appointments={locationScopedAppointments}
               locationFilterId={locationFilterId}
+              locationTimeZone={locations.find((location) => location.id === locationFilterId)?.timezone || 'Europe/Lisbon'}
               appointmentsLoading={loadingInitial}
               blocksRefreshKey={calendarBlocksRefreshKey}
               professionals={professionals}
