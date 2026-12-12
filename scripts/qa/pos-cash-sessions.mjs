@@ -289,3 +289,8 @@ assert.match(storePage, /disabled=\{Boolean\(editing\?\.location_id\)\}/);
 assert.match(overviewPage, /pos_transaction_refund_payments/);
 assert.match(overviewPage, /refundedMethods/);
 assert.match(overviewPage, /grossAmount - \(refundedMethods\.get\(method\)/);
+
+assert.match(posPage, /loadTransactionsForLocation/);
+assert.match(posPage, /transactionsLocationRef/);
+assert.match(posPage, /transactionRequestRef/);
+assert.match(posPage, /Loading transaction history/);
