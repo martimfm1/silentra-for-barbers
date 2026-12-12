@@ -86,7 +86,7 @@ async function GET__unobserved(request: Request) {
           .eq('barbershop_id', barbershopId)
           .eq('active', true);
         productsQuery = locationId
-          ? productsQuery.or(`location_id.is.null,location_id.eq.${locationId}`)
+          ? productsQuery.eq('location_id', locationId)
           : productsQuery.is('location_id', null);
         return productsQuery.order('name').limit(1_000);
       })(),
