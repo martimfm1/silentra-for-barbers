@@ -310,8 +310,9 @@ assert.match(appointmentNotifications, /previousTimeZone/);
 // tenant-wide catalogue when the organization has locations.
 assert.match(manualBookingForm, /requiresLocation/);
 assert.match(manualBookingForm, /formData\.location_id/);
-assert.match(manualBookingForm, /locationId: selectedLocation\?\.id/);
-assert.match(manualBookingForm, /getZonedNow\(nextLocation\?\.timezone/);
+assert.match(manualBookingForm, /const requiresLocation = locations\.length > 0/);
+assert.match(manualBookingForm, /locationId: selectedLocation\?\.id \|\| formData\.location_id/);
+assert.match(manualBookingForm, /getZonedNow\(nextLocation\?\.timezone \|\| 'Europe\/Lisbon'\)/);
 assert.match(manualBookingForm, /Choose a location before selecting a service and barber/);
 assert.match(manualBookingDialog, /fetch\('\/api\/enterprise\/locations'/);
 assert.match(manualBookingDialog, /locations=\{locations\}/);
@@ -325,11 +326,15 @@ assert.match(manualBookingService, /Uma série recorrente não pode misturar mar
 assert.match(manualAvailabilityApi, /getZonedDayRange/);
 assert.match(manualAvailabilityApi, /professional_locations/);
 assert.match(manualAvailabilityApi, /location_services/);
-assert.match(manualAppointmentApi, /create_booking_atomic_for_location/);
-assert.match(manualAppointmentApi, /validatedLocationTimeZone/);
-assert.match(manualAppointmentApi, /BOOKING_LOCATION_REQUIRED/);
-assert.match(manualAvailabilityApi, /BOOKING_LOCATION_REQUIRED/);
+assert.match(manualAppointmentApi, /create_booking_series_for_location_atomic/);
+assert.match(manualAppointmentApi, /canAccessLocation\(locationScope, locationId\)/);
+assert.match(manualAppointmentApi, /isValidTimeZone\(location\.timezone\)/);
+assert.match(manualAppointmentApi, /p_location_id: locationId/);
+assert.match(manualAppointmentApi, /p_recurrence_series_id: recurrenceSeriesId/);
 assert.match(manualAppointmentApi, /from\('locations'\)[\s\S]*?\.eq\('active', true\)/);
+assert.match(manualAvailabilityApi, /getZonedWeekday/);
+assert.match(manualAvailabilityApi, /toZonedDateTimeUtc/);
+assert.match(manualAvailabilityApi, /location\.timezone/);
 assert.match(manualAvailabilityApi, /from\('locations'\)[\s\S]*?\.eq\('active', true\)/);
 
 assert.match(agendaPageForManualBooking, /location_id: locations\.find/);
