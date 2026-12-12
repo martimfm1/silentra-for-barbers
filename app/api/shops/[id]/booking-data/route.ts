@@ -318,6 +318,31 @@ async function GET__unobserved(
     const { data: blockRows, error: blocksError } = blocksResult;
     const { data: appointments, error: appointmentsError } = appointmentsResult;
 
+    const { data: professionalServiceAssignments, error: professionalServiceAssignmentsError } = await admin
+      .from('professional_service_assignments')
+      .select('professional_id, service_id')
+      .eq('barbershop_id', barbershopId);
+    if (professionalServiceAssignmentsError) {
+      console.error(
+        '[BOOKING_PROFESSIONAL_SERVICE_ASSIGNMENTS_ERROR]',
+        professionalServiceAssignmentsError.code ?? 'UNKNOWN',
+      );
+      return NextResponse.json(
+        { error: 'Não foi possível validar os serviços de cada profissional.' },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+    const assignmentsByProfessional = new Map<string, Set<string>>();
+    for (const assignment of professionalServiceAssignments ?? []) {
+      const assignedServices = assignmentsByProfessional.get(assignment.professional_id) ?? new Set<string>();
+      assignedServices.add(assignment.service_id);
+      assignmentsByProfessional.set(assignment.professional_id, assignedServices);
+    }
+    const canProfessionalPerformService = (professionalId: string, serviceIdToCheck: string) => {
+      const assignedServices = assignmentsByProfessional.get(professionalId);
+      return !assignedServices || assignedServices.size === 0 || assignedServices.has(serviceIdToCheck);
+    };
+
     const [locationServiceIds, locationProfessionalIds, bookingSettings, bookingServices, bookingProfessionals] = selectedLocation
       ? await Promise.all([
           admin
@@ -458,6 +483,21 @@ async function GET__unobserved(
     if (assignedServiceIds) {
       servicesData = servicesData.filter((service: any) => assignedServiceIds.has(service.id));
     }
+    if (requestedProfessionalId) {
+      servicesData = servicesData.filter((service: any) =>
+        canProfessionalPerformService(requestedProfessionalId, service.id),
+      );
+    }
+    if (
+      requestedProfessionalId &&
+      serviceId &&
+      !canProfessionalPerformService(requestedProfessionalId, serviceId)
+    ) {
+      return NextResponse.json(
+        { error: 'Este barbeiro não executa o serviço selecionado.' },
+        { status: 409, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
     if (professionalsResult.error) {
       console.error(
         '[BOOKING_PROFESSIONALS_ERROR]',
@@ -469,7 +509,9 @@ async function GET__unobserved(
       );
     }
     const professionalsData: any[] = (professionalsResult.data ?? []).filter(
-      (professional: any) => !assignedProfessionalIds || assignedProfessionalIds.has(professional.id),
+      (professional: any) =>
+        (!assignedProfessionalIds || assignedProfessionalIds.has(professional.id)) &&
+        (!serviceId || canProfessionalPerformService(professional.id, serviceId)),
     );
     const selectedProfessionalBuffer = requestedProfessionalId
       ? professionalsData.find((professional: any) => professional.id === requestedProfessionalId)?.buffer_minutes
