@@ -285,3 +285,7 @@ assert.match(productMutationRoute, /Só o administrador pode atribuir um produto
 assert.match(productMutationRoute, /location_id: targetLocationId/);
 assert.match(productManagementPage, /disabled=\{Boolean\(editing\?\.location_id\)\}/);
 assert.match(storePage, /disabled=\{Boolean\(editing\?\.location_id\)\}/);
+
+assert.match(overviewPage, /pos_transaction_refund_payments/);
+assert.match(overviewPage, /refundedMethods/);
+assert.match(overviewPage, /grossAmount - \(refundedMethods\.get\(method\)/);
