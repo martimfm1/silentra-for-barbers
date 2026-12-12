@@ -3,12 +3,18 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertSameOrigin } from '@/services/billing/http';
+import {
+  DEFAULT_DASHBOARD_MOBILE_NAVIGATION,
+  DASHBOARD_MOBILE_NAVIGATION_OPTIONS,
+  MAX_DASHBOARD_MOBILE_NAVIGATION_ITEMS,
+} from '@/app/dashboard/_components/dashboard-navigation';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const DEFAULT_CONFIG = {
   shortcuts: ['new-booking', 'clients', 'services', 'team', 'analytics'],
+  mobileNavigation: [...DEFAULT_DASHBOARD_MOBILE_NAVIGATION],
   visibleMetrics: ['revenue', 'appointments', 'clients', 'services'],
   sections: {
     quickActions: true,
@@ -33,6 +39,9 @@ const SHORTCUT_IDS = new Set([
   'website',
   'support',
 ]);
+const MOBILE_NAVIGATION_IDS = new Set<string>(
+  DASHBOARD_MOBILE_NAVIGATION_OPTIONS.map((item) => item.href),
+);
 const SECTION_IDS = new Set([
   'quickActions',
   'metrics',
@@ -45,6 +54,7 @@ const METRIC_IDS = new Set(['revenue', 'appointments', 'clients', 'services']);
 
 type DashboardConfig = {
   shortcuts: string[];
+  mobileNavigation: string[];
   visibleMetrics: string[];
   sections: Record<string, boolean>;
   accentColor: string;
@@ -102,7 +112,7 @@ function parseConfig(value: unknown): DashboardConfig | null {
   if (
     Object.keys(input).some(
       (key) =>
-        !['shortcuts', 'visibleMetrics', 'sections', 'accentColor'].includes(
+        !['shortcuts', 'mobileNavigation', 'visibleMetrics', 'sections', 'accentColor'].includes(
           key,
         ),
     )
@@ -116,6 +126,24 @@ function parseConfig(value: unknown): DashboardConfig | null {
     return null;
   const shortcuts = [...new Set(input.shortcuts)];
   if (shortcuts.some((id) => typeof id !== 'string' || !SHORTCUT_IDS.has(id)))
+    return null;
+
+  const mobileNavigationInput =
+    input.mobileNavigation === undefined
+      ? DEFAULT_DASHBOARD_MOBILE_NAVIGATION
+      : input.mobileNavigation;
+  if (
+    !Array.isArray(mobileNavigationInput) ||
+    mobileNavigationInput.length < 1 ||
+    mobileNavigationInput.length > MAX_DASHBOARD_MOBILE_NAVIGATION_ITEMS
+  )
+    return null;
+  const mobileNavigation = [...new Set(mobileNavigationInput)];
+  if (
+    mobileNavigation.some(
+      (href) => typeof href !== 'string' || !MOBILE_NAVIGATION_IDS.has(href),
+    )
+  )
     return null;
 
   const visibleMetricsInput =
@@ -156,6 +184,7 @@ function parseConfig(value: unknown): DashboardConfig | null {
     return null;
   return {
     shortcuts: shortcuts as string[],
+    mobileNavigation: mobileNavigation as string[],
     visibleMetrics: visibleMetrics as string[],
     sections,
     accentColor: input.accentColor.toLowerCase(),

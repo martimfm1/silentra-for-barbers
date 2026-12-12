@@ -1280,6 +1280,12 @@ export const en = {
     section: 'Section',
     overview: 'Overview',
     navigation: 'Settings navigation',
+    mobileNavigationTitle: 'Mobile navigation',
+    mobileNavigationDescription:
+      'Choose up to 3 sections for quick access in the bottom bar. Create and More remain available at all times.',
+    mobileNavigationCount: '{count} of 3 selected',
+    mobileNavigationLimit: 'Shortcuts appear in the order you select them.',
+    mobileNavigationReset: 'Restore defaults',
     barbershopGroup: 'Barbershop',
     bookingGroup: 'Appointments',
     accountGroup: 'Account',

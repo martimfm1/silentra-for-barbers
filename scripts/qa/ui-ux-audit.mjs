@@ -155,7 +155,7 @@ assert.match(
   /const primaryItems:[\s\S]*?href: '\/dashboard'[\s\S]*?href: '\/dashboard\/agenda'[\s\S]*?href: '\/dashboard\/analytics'/,
   'Dock order must be Home, Agenda and Reports around the central create action.',
 );
-assert.match(sidebar, /primaryItems\.slice\(0, 2\)\.map\(renderDockItem\)/);
+assert.match(sidebar, /mobileNavigationSlots\.map\(/);
 assert.doesNotMatch(sidebar, /href="\/dashboard\/agenda\?create=1"/);
 assert.match(sidebar, /window\.dispatchEvent\(new Event\('silentra:open-create-booking'\)\)/);
 assert.match(dashboardShell, /DashboardCreateBookingDialog/);
@@ -164,7 +164,7 @@ assert.match(globalBookingDialog, /useAppointments\(barbershopId, refreshBooking
 assert.match(globalBookingDialog, /<Dialog open=\{open\} onOpenChange=\{handleOpenChange\}>/);
 assert.doesNotMatch(globalBookingDialog, /pathname\.startsWith\('\/dashboard\/agenda'\)/);
 assert.match(globalBookingDialog, /silentra:appointments-updated/);
-assert.match(sidebar, /primaryItems\.slice\(2\)\.map\(renderDockItem\)/);
+assert.match(sidebar, /mobileNavigationRightItem \?\s*\(/);
 assert.match(sidebar, /silentra:open-create-booking/);
 assert.match(sidebar, /const navigationGroups = \[/);
 assert.match(sidebar, /titlePt: 'Gestão',\s*titleEn: 'Management'/);

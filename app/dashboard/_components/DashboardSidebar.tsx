@@ -33,6 +33,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { lockBodyScroll } from '@/lib/ui/body-scroll-lock';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
+import { useDashboardCustomization } from '@/app/dashboard/_components/DashboardCustomization';
 import type { FeatureKey } from '@/lib/billing/plan-features';
 import { useBarbershop } from '@/context/BarbershopContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -158,6 +159,15 @@ const navigationGroups = [
   items: SidebarItem[];
 }>;
 
+const allNavigationItems: SidebarItem[] = [
+  ...primaryItems,
+  ...navigationGroups.flatMap((group) => group.items),
+  ...secondaryItems,
+];
+const navigationItemByHref = new Map(
+  allNavigationItems.map((item) => [item.href, item]),
+);
+
 const englishLabels: Record<string, string> = {
   'Visão geral': 'Overview',
   Agenda: 'Appointments',
@@ -212,6 +222,7 @@ export function DashboardSidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const { hasFeature } = useFeatureAccess();
+  const { config: dashboardCustomization } = useDashboardCustomization();
   const { barbershopAvatarUrl } = useBarbershop();
   const { locale } = useLanguage();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -295,9 +306,40 @@ export function DashboardSidebar() {
     (item.href !== '/dashboard' &&
       item.href !== '/dashboard/loyalty' &&
       pathname.startsWith(`${item.href}/`));
+  const mobileNavigationItems = dashboardCustomization.mobileNavigation
+    .map((href) => navigationItemByHref.get(href))
+    .filter((item): item is SidebarItem => Boolean(item))
+    .slice(0, 3);
+  const selectedMobileNavigationHrefs = new Set(
+    mobileNavigationItems.map((item) => item.href),
+  );
+  const mobileNavigationSlots: Array<SidebarItem | null> =
+    mobileNavigationItems.length >= 3
+      ? mobileNavigationItems.slice(0, 2)
+      : mobileNavigationItems.length === 2
+        ? [mobileNavigationItems[0], null]
+        : mobileNavigationItems.length === 1
+          ? [null, mobileNavigationItems[0]]
+          : [null, null];
+  const mobileNavigationRightItem = mobileNavigationItems[2] ?? null;
+  const morePrimaryItems = primaryItems.filter(
+    (item) => !selectedMobileNavigationHrefs.has(item.href),
+  );
+  const moreNavigationGroups = navigationGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) => !selectedMobileNavigationHrefs.has(item.href),
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
+  const moreSecondaryItems = secondaryItems.filter(
+    (item) => !selectedMobileNavigationHrefs.has(item.href),
+  );
   const moreItems = [
-    ...navigationGroups.flatMap((group) => group.items),
-    ...secondaryItems,
+    ...morePrimaryItems,
+    ...moreNavigationGroups.flatMap((group) => group.items),
+    ...moreSecondaryItems,
   ];
   const moreActive = moreItems.some(isActive);
 
@@ -540,7 +582,17 @@ export function DashboardSidebar() {
           className="fixed left-1/2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 w-[min(28rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-[1.35rem] border border-white/10 bg-zinc-950/85 px-2 py-2 shadow-[0_18px_60px_rgba(0,0,0,0.48)] backdrop-blur-2xl lg:inset-x-auto lg:bottom-5 lg:left-1/2 lg:w-auto lg:-translate-x-1/2 lg:px-2.5 lg:hidden"
         >
           <div className="mx-auto grid max-w-xl grid-cols-5 gap-1 lg:flex lg:max-w-none lg:items-end lg:gap-1">
-            {primaryItems.slice(0, 2).map(renderDockItem)}
+            {mobileNavigationSlots.map((item, index) =>
+              item ? (
+                renderDockItem(item)
+              ) : (
+                <span
+                  key={`mobile-navigation-spacer-${index}`}
+                  aria-hidden="true"
+                  className="min-h-12 min-w-0"
+                />
+              ),
+            )}
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
@@ -571,7 +623,11 @@ export function DashboardSidebar() {
                 {locale === 'en' ? 'Create appointment' : 'Criar marcação'}
               </TooltipContent>
             </Tooltip>
-            {primaryItems.slice(2).map(renderDockItem)}
+            {mobileNavigationRightItem ? (
+              renderDockItem(mobileNavigationRightItem)
+            ) : (
+              <span aria-hidden="true" className="min-h-12 min-w-0" />
+            )}
             <span
               aria-hidden="true"
               className="mx-1 hidden h-8 w-px self-center bg-white/10 lg:block"
@@ -706,7 +762,15 @@ export function DashboardSidebar() {
 
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5">
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                  {navigationGroups.map((group) => (
+                  {morePrimaryItems.length > 0 ? (
+                    <section className="min-w-0">
+                      {sectionTitle('Principal', 'Main')}
+                      <div className="grid gap-1.5">
+                        {morePrimaryItems.map(renderItem)}
+                      </div>
+                    </section>
+                  ) : null}
+                  {moreNavigationGroups.map((group) => (
                     <section key={group.id} className="min-w-0">
                       {sectionTitle(group.titlePt, group.titleEn)}
                       <div className="grid gap-1.5">
@@ -714,10 +778,12 @@ export function DashboardSidebar() {
                       </div>
                     </section>
                   ))}
-                  <section className="min-w-0">
-                    {sectionTitle('Conta e ajuda', 'Account & support')}
-                    <div className="grid gap-1.5">{secondaryItems.map(renderItem)}</div>
-                  </section>
+                  {moreSecondaryItems.length > 0 ? (
+                    <section className="min-w-0">
+                      {sectionTitle('Conta e ajuda', 'Account & support')}
+                      <div className="grid gap-1.5">{moreSecondaryItems.map(renderItem)}</div>
+                    </section>
+                  ) : null}
                 </div>
               </div>
               <div className="flex shrink-0 items-center justify-between gap-3 border-t border-white/8 px-4 py-2.5 text-xs text-zinc-500 sm:px-5">

@@ -58,6 +58,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { Switch } from '@/components/ui/switch';
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import { SettingsPushNotificationsPanel } from '@/components/dashboard/settings-push-notifications-panel';
+import { MobileNavigationSettings } from '@/app/dashboard/settings/mobile-navigation-settings';
 import { AccountSecuritySettings } from '@/components/account/account-security-settings';
 import {
   AgendaViewSettings,
@@ -1220,6 +1221,14 @@ export default function SettingsPageOrganized() {
         />
       </div>
     </section>
+
+    <MobileNavigationSettings
+      selectedItems={dashboardConfig.mobileNavigation}
+      onChange={(mobileNavigation) =>
+        setDashboardConfig((current) => ({ ...current, mobileNavigation }))
+      }
+      disabled={saving || customization.loading}
+    />
 
     <section className="rounded-2xl border border-white/[.08] bg-white/[.018] p-4 sm:p-5">
       <div className="flex items-start gap-3">

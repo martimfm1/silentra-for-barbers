@@ -1285,6 +1285,12 @@ export const pt = {
     section: 'Secção',
     overview: 'Visão geral',
     navigation: 'Navegação das definições',
+    mobileNavigationTitle: 'Navegação do telemóvel',
+    mobileNavigationDescription:
+      'Escolhe até 3 secções para acesso rápido na barra inferior. O botão Criar e o menu Mais continuam sempre disponíveis.',
+    mobileNavigationCount: '{count} de 3 selecionadas',
+    mobileNavigationLimit: 'A ordem dos atalhos segue a ordem em que os selecionas.',
+    mobileNavigationReset: 'Restaurar predefinição',
     barbershopGroup: 'Barbearia',
     bookingGroup: 'Marcações',
     accountGroup: 'Conta',
