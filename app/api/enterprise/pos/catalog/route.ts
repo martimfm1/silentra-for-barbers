@@ -74,6 +74,8 @@ async function GET__unobserved(request: Request) {
     const [
       { data: products, error: productsError },
       { data: serviceAssignments, error: serviceAssignmentsError },
+      { data: bookingSettings, error: bookingSettingsError },
+      { data: bookingServiceAssignments, error: bookingServiceAssignmentsError },
       { data: clients, error: clientsError },
       { data: locations, error: locationsError },
     ] = await Promise.all([
@@ -97,6 +99,21 @@ async function GET__unobserved(request: Request) {
             .eq('active', true)
             .limit(500)
         : Promise.resolve({ data: [] as Array<{ service_id: string }>, error: null }),
+      locationId
+        ? admin
+            .from('location_booking_settings')
+            .select('restrict_services')
+            .eq('barbershop_id', barbershopId)
+            .eq('location_id', locationId)
+            .maybeSingle()
+        : Promise.resolve({ data: null as { restrict_services: boolean } | null, error: null }),
+      locationId
+        ? admin
+            .from('location_booking_services')
+            .select('service_id')
+            .eq('barbershop_id', barbershopId)
+            .eq('location_id', locationId)
+        : Promise.resolve({ data: [] as Array<{ service_id: string }>, error: null }),
       admin
         .from('users')
         .select('id,name_complete,num_phone')
@@ -107,10 +124,28 @@ async function GET__unobserved(request: Request) {
       buildLocationsQuery(),
     ]);
 
-    if (productsError || serviceAssignmentsError || clientsError || locationsError) {
-      throw productsError ?? serviceAssignmentsError ?? clientsError ?? locationsError;
+    if (
+      productsError ||
+      serviceAssignmentsError ||
+      bookingSettingsError ||
+      bookingServiceAssignmentsError ||
+      clientsError ||
+      locationsError
+    ) {
+      throw (
+        productsError ??
+        serviceAssignmentsError ??
+        bookingSettingsError ??
+        bookingServiceAssignmentsError ??
+        clientsError ??
+        locationsError
+      );
     }
-    const assignedServiceIds = [...new Set((serviceAssignments ?? []).map((item) => item.service_id))];
+    let assignedServiceIds = [...new Set((serviceAssignments ?? []).map((item) => item.service_id))];
+    if (bookingSettings?.restrict_services) {
+      const restrictedServiceIds = new Set((bookingServiceAssignments ?? []).map((item) => item.service_id));
+      assignedServiceIds = assignedServiceIds.filter((id) => restrictedServiceIds.has(id));
+    }
     const servicesQuery = admin
       .from('services')
       .select('id,name,price,duration')
