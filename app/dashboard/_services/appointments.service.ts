@@ -204,7 +204,8 @@ export const appointmentService = {
     ] as const;
 
     let lastError: Error | null = null;
-    for (const variant of variants) {
+    for (const [index, variant] of variants.entries()) {
+      if (index > 0 && payload.location_id) break;
       const result = await insertRecord<Appointment>(
         supabase,
         'appointments',
@@ -224,6 +225,7 @@ export const appointmentService = {
       client_id: string | null;
       service_id: string;
       professional_id: string;
+      location_id?: string | null;
       manual_name: string | null;
       manual_phone: string | null;
       manual_birth_date: string | null;
