@@ -300,6 +300,8 @@ export default function POSPage() {
 
     checkoutIdempotencyRef.current = null;
     cashSessionAuditRequestRef.current = null;
+    cashSessionRequestRef.current += 1;
+    catalogRequestRef.current += 1;
     setCart([]);
     setDiscount(0);
     setClientId('');
