@@ -195,6 +195,9 @@ jobs:
       - name: Enterprise booking integration security contracts
         run: pnpm qa:enterprise-booking-integrations
 
+      - name: Enterprise global dashboard date, tenant isolation and navigation contracts
+        run: pnpm qa:enterprise-dashboard
+
       - name: Button accessible-name audit
         run: pnpm qa:buttons
 

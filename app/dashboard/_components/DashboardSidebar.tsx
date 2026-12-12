@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import {
   BarChart3,
+  Building2,
   Settings,
   Heart,
   CreditCard,
@@ -58,6 +59,12 @@ const primaryItems: SidebarItem[] = [
     label: 'Relatórios',
     icon: BarChart3,
     feature: 'advanced_analytics',
+  },
+  {
+    href: '/dashboard/enterprise',
+    label: 'Painel Enterprise',
+    icon: Building2,
+    feature: 'enterprise_reports',
   },
 ];
 
@@ -161,6 +168,7 @@ const englishLabels: Record<string, string> = {
   'QR Code': 'QR code',
   'Lista de espera': 'Waitlist',
   Relatórios: 'Reports',
+  'Painel Enterprise': 'Enterprise dashboard',
   Fidelização: 'Loyalty',
   'Regras de pontos': 'Points rules',
   'Validar recompensa': 'Validate reward',
