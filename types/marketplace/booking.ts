@@ -43,6 +43,8 @@ export interface BookingDrawerProps {
   selectedDate?: string | null;
   selectedTime?: string | null;
   selectedProfessionalId?: string | null;
+  /** Public identifier for an approved Enterprise website integration. */
+  integrationKey?: string | null;
   appearance?: 'default' | 'agenda';
   /** Hide configured weekly days off from the selectable calendar. */
   hideClosedDays?: boolean;
