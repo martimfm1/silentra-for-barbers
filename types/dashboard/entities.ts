@@ -35,6 +35,15 @@ export interface Professional {
   active?: boolean;
 }
 
+export interface LocationOption {
+  id: string;
+  name: string;
+  address?: string | null;
+  timezone?: string | null;
+  active?: boolean;
+  is_default?: boolean;
+}
+
 export interface AppointmentProductSale {
   name: string;
   quantity: number;
