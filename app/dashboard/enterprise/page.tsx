@@ -619,7 +619,7 @@ export default function EnterpriseDashboardPage() {
                 className="h-10 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
               >
                 <option value="">{text('Toda a equipa', 'All professionals')}</option>
-                {filters.professionalId && !data.options.professionals.some((person) => person.id === filters.professionalId) ? (
+                {data && filters.professionalId && !data.options.professionals.some((person) => person.id === filters.professionalId) ? (
                   <option value={filters.professionalId}>{text('Fora das localizações selecionadas', 'Outside selected locations')}</option>
                 ) : null}
                 {data?.options.professionals.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
@@ -633,7 +633,7 @@ export default function EnterpriseDashboardPage() {
                 className="h-10 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none ring-emerald-300/30 focus:ring-2"
               >
                 <option value="">{text('Todos os serviços', 'All services')}</option>
-                {filters.serviceId && !data.options.services.some((service) => service.id === filters.serviceId) ? (
+                {data && filters.serviceId && !data.options.services.some((service) => service.id === filters.serviceId) ? (
                   <option value={filters.serviceId}>{text('Fora das localizações selecionadas', 'Outside selected locations')}</option>
                 ) : null}
                 {data?.options.services.map((service) => <option key={service.id} value={service.id}>{service.name}</option>)}
