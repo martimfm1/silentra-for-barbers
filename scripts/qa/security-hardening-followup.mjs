@@ -24,7 +24,20 @@ const brevoWebhook = read('lib/marketing/brevo-webhook.ts');
 assert.match(brevoWebhook, /constantTimeSecretMatch\(authorization/);
 assert.match(brevoWebhook, /constantTimeSecretMatch\(headerSecret/);
 
-assert.match(read('next.config.ts'), /object-src 'none'; base-uri 'self'/);
+const documentProxy = read('proxy.ts');
+const embedDocument = read('app/embed/booking/[publicKey]/route.ts');
+const nextConfig = read('next.config.ts');
+assert.match(documentProxy, /"object-src 'none'"/);
+assert.match(documentProxy, /"base-uri 'self'"/);
+assert.match(embedDocument, /object-src 'none'; base-uri 'none'/);
+const genericHeaderStart = nextConfig.indexOf("source: '/:path*'");
+const genericHeaderEnd = nextConfig.indexOf("source: '/marketplace/track/:path*'", genericHeaderStart);
+assert.ok(genericHeaderStart >= 0 && genericHeaderEnd > genericHeaderStart);
+assert.doesNotMatch(
+  nextConfig.slice(genericHeaderStart, genericHeaderEnd),
+  /Content-Security-Policy/,
+  'Generic Next.js headers must not overwrite the request-specific CSP from proxy.ts or the partner embed route.',
+);
 
 const documentProxy = read('proxy.ts');
 const supabaseProxy = read('lib/supabase/proxy.ts');
