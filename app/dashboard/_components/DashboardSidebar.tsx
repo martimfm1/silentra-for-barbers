@@ -31,7 +31,6 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { lockBodyScroll } from '@/lib/ui/body-scroll-lock';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { useDashboardCustomization } from '@/app/dashboard/_components/DashboardCustomization';
 import type { FeatureKey } from '@/lib/billing/plan-features';
@@ -226,8 +225,15 @@ export function DashboardSidebar() {
   const { barbershopAvatarUrl } = useBarbershop();
   const { locale } = useLanguage();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [isCompact, setIsCompact] = useState(false);
   const moreTriggerRef = useRef<HTMLButtonElement>(null);
-  const moreDialogRef = useRef<HTMLElement>(null);
+  const dockRef = useRef<HTMLElement>(null);
+  const moreDialogRef = useRef<HTMLDivElement>(null);
+  const lastScrollPositionRef = useRef(0);
+  const lastScrollTargetRef = useRef<EventTarget | null>(null);
+  const scrollDirectionRef = useRef<'up' | 'down' | null>(null);
+  const accumulatedScrollRef = useRef(0);
+  const scrollFrameRef = useRef<number | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const motionEnabled = !prefersReducedMotion;
 
@@ -253,53 +259,124 @@ export function DashboardSidebar() {
     );
   };
 
-  const closeMore = () => setMoreOpen(false);
+  const closeMore = () => {
+    setMoreOpen(false);
+    if (scrollDirectionRef.current === 'down' && window.scrollY > 24) {
+      setIsCompact(true);
+    }
+  };
 
   useEffect(() => {
-    if (!moreOpen) return;
-    const dialog = moreDialogRef.current;
-    if (!dialog) return;
+    let disposed = false;
+    const scrollThreshold = 44;
+    const directionTolerance = 7;
+    const topThreshold = 18;
 
-    const releaseScrollLock = lockBodyScroll();
-    const selector =
-      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-    const getFocusable = () =>
-      Array.from(dialog.querySelectorAll<HTMLElement>(selector)).filter(
-        (element) => element.getAttribute('aria-hidden') !== 'true',
-      );
+    const getScrollPosition = (target: EventTarget | null) => {
+      if (
+        target === document ||
+        target === document.documentElement ||
+        target === document.body ||
+        target === window
+      ) {
+        return window.scrollY || document.documentElement.scrollTop || 0;
+      }
+      if (target instanceof HTMLElement) return target.scrollTop;
+      return window.scrollY || 0;
+    };
 
-    getFocusable()[0]?.focus();
-
-    const handleDialogKeys = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
+    const processScroll = (target: EventTarget | null) => {
+      if (disposed) return;
+      const position = getScrollPosition(target);
+      if (position <= topThreshold) {
+        lastScrollPositionRef.current = position;
+        lastScrollTargetRef.current = target;
+        accumulatedScrollRef.current = 0;
+        scrollDirectionRef.current = null;
+        setIsCompact(false);
         setMoreOpen(false);
         return;
       }
-      if (event.key !== 'Tab') return;
-      const elements = getFocusable();
-      if (!elements.length) {
-        event.preventDefault();
+
+      if (lastScrollTargetRef.current !== target) {
+        lastScrollTargetRef.current = target;
+        lastScrollPositionRef.current = position;
+        accumulatedScrollRef.current = 0;
         return;
       }
-      const first = elements[0];
-      const last = elements[elements.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
+
+      const delta = position - lastScrollPositionRef.current;
+      lastScrollPositionRef.current = position;
+      if (Math.abs(delta) < directionTolerance) return;
+
+      const direction = delta > 0 ? 'down' : 'up';
+      if (scrollDirectionRef.current !== direction) {
+        scrollDirectionRef.current = direction;
+        accumulatedScrollRef.current = 0;
+      }
+      accumulatedScrollRef.current += Math.abs(delta);
+      if (accumulatedScrollRef.current < scrollThreshold) return;
+
+      accumulatedScrollRef.current = 0;
+      if (direction === 'down') {
+        setIsCompact(true);
+        setMoreOpen(false);
+      } else {
+        setIsCompact(false);
+        setMoreOpen(false);
       }
     };
 
-    document.addEventListener('keydown', handleDialogKeys);
+    const handleScroll = (event: Event) => {
+      if (scrollFrameRef.current !== null) return;
+      const target = event.target;
+      scrollFrameRef.current = window.requestAnimationFrame(() => {
+        scrollFrameRef.current = null;
+        processScroll(target);
+      });
+    };
+
+    lastScrollPositionRef.current = window.scrollY || 0;
+    document.addEventListener('scroll', handleScroll, { passive: true, capture: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
     return () => {
-      releaseScrollLock();
-      document.removeEventListener('keydown', handleDialogKeys);
-      moreTriggerRef.current?.focus();
+      disposed = true;
+      document.removeEventListener('scroll', handleScroll, true);
+      window.removeEventListener('scroll', handleScroll);
+      if (scrollFrameRef.current !== null) {
+        window.cancelAnimationFrame(scrollFrameRef.current);
+        scrollFrameRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (dockRef.current?.contains(target) || moreDialogRef.current?.contains(target)) return;
+      closeMore();
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeMore();
+        moreTriggerRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown, true);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown, true);
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, [moreOpen]);
+
+  useEffect(() => {
+    setMoreOpen(false);
+  }, [pathname]);
 
   const isActive = (item: SidebarItem) =>
     pathname === item.href ||
@@ -573,184 +650,154 @@ export function DashboardSidebar() {
       </motion.aside>
 
       <TooltipProvider delayDuration={120}>
-        <nav
+        <motion.nav
+          ref={dockRef}
           aria-label={
             locale === 'en'
-              ? 'Dashboard quick navigation'
-              : 'Navegação rápida do painel'
+              ? 'Dashboard navigation'
+              : 'Navegação da dashboard'
           }
-          className="fixed left-1/2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 w-[min(28rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-[1.35rem] border border-white/10 bg-zinc-950/85 px-2 py-2 shadow-[0_18px_60px_rgba(0,0,0,0.48)] backdrop-blur-2xl lg:inset-x-auto lg:bottom-5 lg:left-1/2 lg:w-auto lg:-translate-x-1/2 lg:px-2.5 lg:hidden"
+          initial={false}
+          animate={{
+            width: isCompact ? 'auto' : 'min(28rem, calc(100vw - 1.5rem))',
+            maxWidth: 'calc(100vw - 1.5rem)',
+          }}
+          transition={motionEnabled ? { duration: 0.3, ease: [0.22, 1, 0.36, 1] } : { duration: 0 }}
+          className={cn(
+            'fixed left-1/2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 -translate-x-1/2 rounded-[1.35rem] border border-white/10 bg-zinc-950/90 p-2 shadow-[0_18px_60px_rgba(0,0,0,0.48)] backdrop-blur-xl lg:hidden',
+            isCompact ? 'min-w-[8.75rem]' : 'w-[min(28rem,calc(100vw-1.5rem))]',
+          )}
         >
-          <div className="mx-auto grid max-w-xl grid-cols-5 gap-1 lg:flex lg:max-w-none lg:items-end lg:gap-1">
-            {mobileNavigationSlots.map((item, index) =>
-              item ? (
-                renderDockItem(item)
-              ) : (
-                <span
-                  key={`mobile-navigation-spacer-${index}`}
-                  aria-hidden="true"
-                  className="min-h-12 min-w-0"
-                />
-              ),
-            )}
-            <Tooltip>
-              <TooltipTrigger asChild>
+          <AnimatePresence mode="wait" initial={false}>
+            {isCompact ? (
+              <motion.div
+                key="compact"
+                initial={motionEnabled ? { opacity: 0, scale: 0.97, y: 5 } : false}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={motionEnabled ? { opacity: 0, scale: 0.98, y: 3 } : undefined}
+                transition={motionEnabled ? { duration: 0.2, ease: 'easeOut' } : { duration: 0 }}
+                className="flex items-center justify-between gap-5"
+              >
                 <button
                   type="button"
-                  onClick={() =>
-                    window.dispatchEvent(new Event('silentra:open-create-booking'))
-                  }
-                  aria-label={
-                    locale === 'en' ? 'Create appointment' : 'Criar marcação'
-                  }
-                  className="group relative flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-xl border border-emerald-300/30 bg-emerald-400 px-2 text-[10px] font-semibold text-zinc-950 shadow-[0_8px_24px_rgba(52,211,153,0.2)] transition-[background-color,box-shadow,transform] duration-100 ease-out hover:-translate-y-0.5 hover:bg-emerald-300 hover:shadow-[0_12px_32px_rgba(52,211,153,0.28)] active:scale-[0.94] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 lg:size-[3.65rem] lg:min-h-0 lg:-translate-y-1 lg:gap-0"
+                  onClick={() => {
+                    if ('vibrate' in navigator) navigator.vibrate?.(8);
+                    window.dispatchEvent(new Event('silentra:open-create-booking'));
+                  }}
+                  aria-label={locale === 'en' ? 'Create appointment' : 'Criar marcação'}
+                  className="flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-xl border border-emerald-300/30 bg-emerald-400 text-zinc-950 shadow-[0_6px_18px_rgba(52,211,153,0.2)] transition-transform duration-100 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 motion-reduce:transition-none"
                 >
-                  <Plus
-                    className="size-5 shrink-0"
-                    strokeWidth={2.5}
-                    aria-hidden="true"
-                  />
-                  <span className="max-w-full truncate text-[9px] sm:text-[10px] lg:hidden">
-                    {locale === 'en' ? 'Create' : 'Criar'}
-                  </span>
+                  <Plus className="size-5" strokeWidth={2.5} aria-hidden="true" />
                 </button>
-              </TooltipTrigger>
-              <TooltipContent
-                side="top"
-                sideOffset={12}
-                className="hidden border border-white/10 bg-zinc-900/95 text-zinc-100 shadow-xl lg:inline-flex"
-              >
-                {locale === 'en' ? 'Create appointment' : 'Criar marcação'}
-              </TooltipContent>
-            </Tooltip>
-            {mobileNavigationRightItem ? (
-              renderDockItem(mobileNavigationRightItem)
-            ) : (
-              <span aria-hidden="true" className="min-h-12 min-w-0" />
-            )}
-            <span
-              aria-hidden="true"
-              className="mx-1 hidden h-8 w-px self-center bg-white/10 lg:block"
-            />
-            <Tooltip>
-              <TooltipTrigger asChild>
                 <button
                   ref={moreTriggerRef}
                   type="button"
-                  onClick={() => setMoreOpen(true)}
-                  aria-label={
-                    locale === 'en'
-                      ? 'Open more dashboard sections'
-                      : 'Abrir mais secções da dashboard'
-                  }
+                  onClick={() => setMoreOpen((open) => !open)}
+                  aria-label={locale === 'en' ? 'Open more dashboard sections' : 'Abrir mais secções da dashboard'}
+                  aria-expanded={moreOpen}
+                  aria-controls="dashboard-more-panel"
+                  className="flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-xl text-zinc-200 transition-[background-color,transform] duration-100 hover:bg-white/[0.07] active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 motion-reduce:transition-none"
+                >
+                  <MoreHorizontal className="size-5" aria-hidden="true" />
+                </button>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="expanded"
+                initial={motionEnabled ? { opacity: 0, scale: 0.985, y: 4 } : false}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={motionEnabled ? { opacity: 0, scale: 0.985, y: 3 } : undefined}
+                transition={motionEnabled ? { duration: 0.2, ease: 'easeOut' } : { duration: 0 }}
+                className="mx-auto grid max-w-xl grid-cols-5 gap-1 lg:flex lg:max-w-none lg:items-end lg:gap-1"
+              >
+                {mobileNavigationSlots.map((item, index) =>
+                  item ? (
+                    renderDockItem(item)
+                  ) : (
+                    <span
+                      key={`mobile-navigation-spacer-${index}`}
+                      aria-hidden="true"
+                      className="min-h-12 min-w-0"
+                    />
+                  ),
+                )}
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if ('vibrate' in navigator) navigator.vibrate?.(8);
+                        window.dispatchEvent(new Event('silentra:open-create-booking'));
+                      }}
+                      aria-label={locale === 'en' ? 'Create appointment' : 'Criar marcação'}
+                      className="group relative flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-xl border border-emerald-300/30 bg-emerald-400 px-2 text-[10px] font-semibold text-zinc-950 shadow-[0_8px_24px_rgba(52,211,153,0.2)] transition-[background-color,box-shadow,transform] duration-100 ease-out active:scale-[0.94] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                    >
+                      <Plus className="size-5 shrink-0" strokeWidth={2.5} aria-hidden="true" />
+                      <span className="max-w-full truncate text-[9px] sm:text-[10px]">
+                        {locale === 'en' ? 'Create' : 'Criar'}
+                      </span>
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" sideOffset={12} className="hidden border border-white/10 bg-zinc-900/95 text-zinc-100 shadow-xl lg:inline-flex">
+                    {locale === 'en' ? 'Create appointment' : 'Criar marcação'}
+                  </TooltipContent>
+                </Tooltip>
+                {mobileNavigationRightItem ? (
+                  renderDockItem(mobileNavigationRightItem)
+                ) : (
+                  <span aria-hidden="true" className="min-h-12 min-w-0" />
+                )}
+                <button
+                  ref={moreTriggerRef}
+                  type="button"
+                  onClick={() => setMoreOpen((open) => !open)}
+                  aria-label={locale === 'en' ? 'Open more dashboard sections' : 'Abrir mais secções da dashboard'}
                   aria-expanded={moreOpen}
                   aria-controls="dashboard-more-panel"
                   className={cn(
-                    'dashboard-dock-item group relative flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-medium transition-[background-color,color,transform] duration-100 ease-out active:scale-[0.96] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:text-xs lg:size-[3.35rem] lg:min-h-0 lg:flex-none lg:gap-0 lg:px-0',
-                    moreOpen || moreActive
-                      ? 'bg-white/[0.09] text-white'
-                      : 'text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-100',
+                    'dashboard-dock-item flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-medium transition-[background-color,color,transform] duration-100 active:scale-[0.96] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
+                    moreOpen || moreActive ? 'bg-white/[0.09] text-white' : 'text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-100',
                   )}
                 >
-                  <MoreHorizontal
-                    className="size-4 lg:size-5"
-                    aria-hidden="true"
-                  />
-                  <span className="max-w-full truncate text-[10px] sm:text-xs lg:hidden">
+                  <MoreHorizontal className="size-4" aria-hidden="true" />
+                  <span className="max-w-full truncate text-[10px] sm:text-xs">
                     {locale === 'en' ? 'More' : 'Mais'}
                   </span>
                 </button>
-              </TooltipTrigger>
-              <TooltipContent
-                side="top"
-                sideOffset={12}
-                className="hidden border border-white/10 bg-zinc-900/95 text-zinc-100 shadow-xl lg:inline-flex"
-              >
-                {locale === 'en' ? 'More' : 'Mais'}
-              </TooltipContent>
-            </Tooltip>
-          </div>
-        </nav>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.nav>
       </TooltipProvider>
 
       <AnimatePresence>
         {moreOpen ? (
           <motion.div
-            className="fixed inset-0 z-[60]"
+            className="fixed inset-0 z-[60] pointer-events-none"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] } }}
-            transition={motionEnabled ? { duration: 0.3, ease: [0.16, 1, 0.3, 1] } : { duration: 0 }}
+            exit={{ opacity: 0, transition: { duration: 0.15 } }}
           >
-            <button
-              type="button"
-              className="absolute inset-0 bg-black/65 backdrop-blur-[2px]"
-              onClick={closeMore}
-              aria-label={
-                locale === 'en' ? 'Close more menu' : 'Fechar menu Mais'
-              }
-            />
-            <motion.aside
+            <motion.div
               id="dashboard-more-panel"
               ref={moreDialogRef}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="dashboard-more-title"
-              initial={
-                motionEnabled
-                  ? {
-                      opacity: 0,
-                      y: 40,
-                      scale: 0.94,
-                      rotateX: -5,
-                      filter: 'blur(8px)',
-                    }
-                  : false
-              }
-              animate={{
-                opacity: 1,
-                y: 0,
-                scale: 1,
-                rotateX: 0,
-                filter: 'blur(0px)',
-              }}
-              exit={
-                motionEnabled
-                  ? {
-                      opacity: 0,
-                      y: 18,
-                      scale: 0.97,
-                      filter: 'blur(3px)',
-                      transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] },
-                    }
-                  : undefined
-              }
-              transition={
-                motionEnabled
-                  ? { duration: 0.3, ease: [0.16, 1, 0.3, 1] }
-                  : { duration: 0 }
-              }
-              className="absolute inset-x-2 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] mx-auto flex max-h-[min(72vh,42rem)] max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/98 shadow-2xl shadow-black/50 sm:inset-x-4 lg:bottom-[5.75rem]"
-              style={{ transformOrigin: 'bottom center', perspective: 1200 }}
+              initial={motionEnabled ? { opacity: 0, y: 18, scale: 0.98 } : false}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={motionEnabled ? { opacity: 0, y: 10, scale: 0.985 } : undefined}
+              transition={motionEnabled ? { duration: 0.3, ease: [0.16, 1, 0.3, 1] } : { duration: 0 }}
+              className="pointer-events-auto absolute inset-x-2 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] mx-auto flex max-h-[min(68vh,38rem)] max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/95 shadow-[0_18px_60px_rgba(0,0,0,0.52)] backdrop-blur-xl sm:inset-x-4"
             >
-              <div className="flex shrink-0 items-center justify-between border-b border-white/8 px-4 py-3 sm:px-5">
-                <div className="flex min-w-0 items-center gap-3">
-                  <BrandAvatar avatarUrl={barbershopAvatarUrl} />
-                  <div className="min-w-0">
-                    <h2
-                      id="dashboard-more-title"
-                      className="text-sm font-semibold text-white"
-                    >
-                      {locale === 'en' ? 'More sections' : 'Mais secções'}
-                    </h2>
-                    <p className="text-xs text-zinc-500">
-                      {locale === 'en'
-                        ? 'Everything else, organised by task'
-                        : 'O resto da plataforma, organizado por área'}
-                    </p>
-                  </div>
+              <div className="flex shrink-0 items-center justify-between border-b border-white/8 px-4 py-3">
+                <div className="min-w-0">
+                  <h2 className="text-sm font-semibold text-white">
+                    {locale === 'en' ? 'Dashboard sections' : 'Secções da dashboard'}
+                  </h2>
+                  <p className="text-xs text-zinc-500">
+                    {locale === 'en' ? 'Choose where to go next' : 'Escolhe para onde queres ir'}
+                  </p>
                 </div>
                 <button
+                  ref={moreTriggerRef}
                   type="button"
                   onClick={closeMore}
                   className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-zinc-400 transition-colors hover:bg-white/[0.07] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
@@ -759,23 +806,18 @@ export function DashboardSidebar() {
                   <X className="size-5" aria-hidden="true" />
                 </button>
               </div>
-
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5">
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4">
+                <div className="grid gap-3 sm:grid-cols-2">
                   {morePrimaryItems.length > 0 ? (
                     <section className="min-w-0">
                       {sectionTitle('Principal', 'Main')}
-                      <div className="grid gap-1.5">
-                        {morePrimaryItems.map(renderItem)}
-                      </div>
+                      <div className="grid gap-1.5">{morePrimaryItems.map(renderItem)}</div>
                     </section>
                   ) : null}
                   {moreNavigationGroups.map((group) => (
                     <section key={group.id} className="min-w-0">
                       {sectionTitle(group.titlePt, group.titleEn)}
-                      <div className="grid gap-1.5">
-                        {group.items.map(renderItem)}
-                      </div>
+                      <div className="grid gap-1.5">{group.items.map(renderItem)}</div>
                     </section>
                   ))}
                   {moreSecondaryItems.length > 0 ? (
@@ -786,19 +828,7 @@ export function DashboardSidebar() {
                   ) : null}
                 </div>
               </div>
-              <div className="flex shrink-0 items-center justify-between gap-3 border-t border-white/8 px-4 py-2.5 text-xs text-zinc-500 sm:px-5">
-                <span>
-                  {locale === 'en' ? 'Quick access' : 'Acesso rápido'}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span
-                    className="size-1.5 rounded-full bg-emerald-400"
-                    aria-hidden="true"
-                  />
-                  Silentra
-                </span>
-              </div>
-            </motion.aside>
+            </motion.div>
           </motion.div>
         ) : null}
       </AnimatePresence>
