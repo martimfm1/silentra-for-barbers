@@ -93,7 +93,7 @@ A versão pública deverá ser `/api/public/booking/v1/...`, com schemas explíc
   data-height="860"></script>
 ```
 
-A chave pública identifica a configuração; não concede permissões de leitura às tabelas. A allowlist CSP limita os websites que podem enquadrar o endpoint embed. A página pública de marcações continua também acessível pelo seu URL habitual, independentemente do embed.
+A chave pública identifica a configuração; não concede permissões de leitura às tabelas. A allowlist CSP limita os websites que podem enquadrar o endpoint embed. A página pública de marcações continua acessível pelo seu URL habitual. O seu CSP permite framing apenas same-origin; websites externos devem usar o endpoint embed, que aplica a allowlist por integração.
 
 
 ## Dashboard setup
