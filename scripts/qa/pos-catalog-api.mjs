@@ -16,7 +16,8 @@ assert.equal(
 assert.match(route, /\.eq\('parent_barbershop_id', barbershopId\)/);
 assert.match(route, /resolveLocationAccessScope/);
 assert.match(route, /canAccessLocation/);
-assert.match(route, /location_id\.is\.null,location_id\.eq/);
+assert.match(route, /productsQuery\.eq\('location_id', locationId\)/);
+assert.doesNotMatch(route, /location_id\.is\.null,location_id\.eq/);
 assert.match(route, /locations: locations/);
 assert.match(route, /from\('location_services'\)/);
 assert.match(route, /\.eq\('location_id', locationId\)/);
