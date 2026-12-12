@@ -29,6 +29,8 @@ const manualCampaignRetirement = read(
   'supabase/migrations/20261111130000_disable_manual_marketing_communications.sql',
 );
 const productionOperations = read('docs/PRODUCTION_OPERATIONS.md');
+const appointmentAutomationDispatcher = read('lib/automations/dispatch-appointment.ts');
+const inactiveAutomationCron = read('app/api/cron/automations/route.ts');
 
 
 for (const source of [communication, messages, marketingPage]) {
@@ -190,6 +192,17 @@ assert.ok(productionOperations.includes('20261123010746_manual_marketing_campaig
 assert.ok(productionOperations.includes('Não executar um down migration destrutivo'));
 assert.ok(productionOperations.includes('SECURITY INVOKER'));
 assert.ok(productionOperations.includes('A verificação foi read-only'));
+
+assert.ok(appointmentAutomationDispatcher.includes('getConsentedMarketingEmails'));
+assert.ok(appointmentAutomationDispatcher.includes('consentedEmails.has(email)'));
+assert.ok(appointmentAutomationDispatcher.includes('getMarketingUnsubscribeUrl'));
+assert.ok(appointmentAutomationDispatcher.includes('cancelar a subscrição'));
+assert.ok(inactiveAutomationCron.includes('getConsentedMarketingEmails'));
+assert.ok(inactiveAutomationCron.includes('consentedEmails.has(recipientEmail)'));
+assert.ok(inactiveAutomationCron.includes('getMarketingUnsubscribeUrl'));
+assert.ok(inactiveAutomationCron.includes('cancelar a subscrição'));
+assert.ok(inactiveAutomationCron.indexOf('getConsentedMarketingEmails') < inactiveAutomationCron.indexOf('sendBrevoEmail'));
+assert.ok(appointmentAutomationDispatcher.indexOf('getConsentedMarketingEmails') < appointmentAutomationDispatcher.indexOf('for (const rule of rules ?? [])'));
 
 console.log(
   '[COMMUNICATION_GROWTH_QA] Marketing consents are channel-specific, SMS delivery is consent-gated at queue and send time, and transactional booking notifications remain independent.',
