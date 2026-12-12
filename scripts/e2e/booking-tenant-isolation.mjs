@@ -1369,7 +1369,11 @@ async function main() {
       pageA,
       'PATCH',
       '/api/appointments/' + newYorkLocationBooking.booking.id + '/reschedule',
-      { date: locationBookingDate, time: '10:00' },
+      {
+        date: locationBookingDate,
+        time: '10:00',
+        reason: 'E2E timezone-aware reschedule validation',
+      },
     );
     assertStatus(staffLocationReschedule, 200, 'Reschedule New York booking in local time');
     const { data: locationAppointments, error: locationAppointmentsError } = await admin
