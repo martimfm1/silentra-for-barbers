@@ -7,21 +7,35 @@ import {
 } from '@/services/modules/authorization';
 import { assertWithinLimit } from '@/lib/billing/entitlements';
 import { isValidTimeZone } from '@/lib/bookings/time-zone';
+import {
+  canAccessHistoricalLocation,
+  resolveLocationAccessScope,
+} from '@/services/modules/location-authorization';
 
 export const runtime = 'nodejs';
 
 async function GET__unobserved(request: Request) {
   try {
-    const { admin, barbershopId } = await requireModuleContext(
+    const { admin, barbershopId, userId, role } = await requireModuleContext(
       'multi_location',
       'team',
       request,
     );
-    const { data, error } = await admin
+    const scope = await resolveLocationAccessScope(admin, barbershopId, userId, role);
+    let query = admin
       .from('locations')
       .select('*')
-      .eq('parent_barbershop_id', barbershopId)
-      .order('name');
+      .eq('parent_barbershop_id', barbershopId);
+    if (role !== 'owner') {
+      if (scope.historicalLocationIds.length === 0) {
+        return NextResponse.json(
+          { locations: [] },
+          { headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } },
+        );
+      }
+      query = query.in('id', scope.historicalLocationIds);
+    }
+    const { data, error } = await query.order('name');
     if (error) throw error;
     return NextResponse.json({ locations: data ?? [] }, { headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
   } catch (error) {
@@ -36,11 +50,17 @@ async function GET__unobserved(request: Request) {
 
 async function POST__unobserved(request: Request) {
   try {
-    const { admin, barbershopId, plan } = await requireModuleContext(
+    const { admin, barbershopId, plan, role } = await requireModuleContext(
       'multi_location',
       'team',
       request,
     );
+    if (role !== 'owner') {
+      return NextResponse.json(
+        { error: 'Only the organization owner can create locations' },
+        { status: 403 },
+      );
+    }
     const bodyResult = await readJsonObject(request, {
       maxBytes: 8 * 1024,
       allowedKeys: [
@@ -166,7 +186,7 @@ async function POST__unobserved(request: Request) {
 
 async function PATCH__unobserved(request: Request) {
   try {
-    const { admin, barbershopId } = await requireModuleContext(
+    const { admin, barbershopId, userId, role } = await requireModuleContext(
       'multi_location',
       'team',
       request,
@@ -187,6 +207,10 @@ async function PATCH__unobserved(request: Request) {
     const locationId = typeof body.locationId === 'string' ? body.locationId : '';
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(locationId)) {
       return NextResponse.json({ error: 'Invalid location identifier' }, { status: 400 });
+    }
+    const scope = await resolveLocationAccessScope(admin, barbershopId, userId, role);
+    if (!canAccessHistoricalLocation(scope, locationId)) {
+      return NextResponse.json({ error: 'Location access denied' }, { status: 403 });
     }
 
     const updates: Record<string, unknown> = {};
@@ -267,6 +291,12 @@ async function PATCH__unobserved(request: Request) {
         return NextResponse.json({ error: 'Invalid minimum booking notice' }, { status: 400 });
       }
       updates.minimum_booking_notice_minutes = body.minimum_booking_notice_minutes;
+    }
+    if (role !== 'owner' && ('active' in updates || 'is_default' in updates)) {
+      return NextResponse.json(
+        { error: 'Only the organization owner can archive locations or change the default location' },
+        { status: 403 },
+      );
     }
     if (Object.keys(updates).length === 0) {
       return NextResponse.json({ error: 'No location changes provided' }, { status: 400 });
