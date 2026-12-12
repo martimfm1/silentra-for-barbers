@@ -108,7 +108,9 @@ async function POST__unobserved(request: Request) {
         { status: 400 },
       );
     const requestedLocationId =
-      typeof body.locationId === 'string' ? body.locationId : null;
+      typeof body.locationId === 'string' && body.locationId.trim()
+        ? body.locationId.trim()
+        : null;
     const locationId = requestedLocationId ?? (scope.locationIds.length === 1 ? scope.locationIds[0] : null);
     if (scope.hasLocations && (!locationId || !canAccessLocation(scope, locationId))) {
       return NextResponse.json({ error: 'Select a location you are authorized to manage' }, { status: 403 });
