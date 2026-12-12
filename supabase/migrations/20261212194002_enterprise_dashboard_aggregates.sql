@@ -299,9 +299,13 @@ begin
     select distinct
       appointment.location_id,
       appointment.client_id,
-      (
-        user_record.created_at >= location.current_start
-        and user_record.created_at < location.current_end
+      not exists (
+        select 1
+        from public.appointments as prior_visit
+        where prior_visit.barbershop_id = p_barbershop_id
+          and prior_visit.client_id = appointment.client_id
+          and prior_visit.status = 'completed'
+          and prior_visit.date_hour < location.current_start
       ) as is_new,
       exists (
         select 1
