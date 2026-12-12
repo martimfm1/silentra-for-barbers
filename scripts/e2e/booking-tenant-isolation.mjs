@@ -850,6 +850,66 @@ async function main() {
     report('Nonce CSP covers the homepage and login while preserving embeddable public booking and local Supabase connectivity.');
     report('Two isolated owners completed persisted onboarding.');
 
+    // Professional service capabilities must filter public choices and remain
+    // enforced by the database when a client bypasses the availability UI.
+    const { data: specialistService, error: specialistServiceError } = await admin
+      .from('services')
+      .insert({
+        barbershop_id: shopA.id,
+        name: 'Serviço especialista E2E ' + runId,
+        price: 21,
+        duration: 45,
+        is_active: true,
+      })
+      .select('id')
+      .single();
+    assert.ifError(specialistServiceError);
+    assert.ok(specialistService?.id);
+    const capabilityAssignment = await admin.rpc('replace_professional_service_assignments', {
+      p_barbershop_id: shopA.id,
+      p_professional_id: shopA.professionalId,
+      p_service_ids: [specialistService.id],
+    });
+    assert.ifError(capabilityAssignment.error);
+
+    const capabilityDate = nextWorkingDate();
+    const publicUnsupportedService = assertStatus(
+      await api(pageA, 'GET', '/api/shops/' + shopA.shopId + '/booking-data?date=' +
+        encodeURIComponent(capabilityDate) + '&serviceId=' + encodeURIComponent(shopA.serviceId)),
+      200,
+      'Public availability with a service the barber cannot perform',
+    );
+    assert.equal(
+      publicUnsupportedService.professionals.some((item) => item.id === shopA.professionalId),
+      false,
+      'The public booking flow must hide professionals that cannot perform the selected service.',
+    );
+    const publicSupportedService = assertStatus(
+      await api(pageA, 'GET', '/api/shops/' + shopA.shopId + '/booking-data?date=' +
+        encodeURIComponent(capabilityDate) + '&serviceId=' + encodeURIComponent(specialistService.id)),
+      200,
+      'Public availability with an assigned service',
+    );
+    assert.equal(
+      publicSupportedService.professionals.some((item) => item.id === shopA.professionalId),
+      true,
+      'The public booking flow must retain professionals assigned to the selected service.',
+    );
+
+    const bypassedCapabilityBooking = await api(pageA, 'POST', '/api/bookings', {
+      shopId: shopA.shopId,
+      service: shopA.serviceId,
+      date: capabilityDate,
+      slot: '12:00',
+      professionalId: shopA.professionalId,
+      customerName: 'Cliente E2E serviço incompatível',
+      customerPhone: '912345678',
+      customerEmail: 'customer-capability-' + runId + '@e2e.invalid',
+      customerBirthDate: '1990-02-03',
+    });
+    assertStatus(bypassedCapabilityBooking, 409, 'Database rejects a public booking for an unsupported service');
+    report('Professional service capabilities filter public availability and reject bypassed booking submissions.');
+
     // Public Marketplace responses expose only coarse availability. Actual
     // stock remains private and is checked atomically by the checkout RPC.
     const { error: marketplaceSettingsError } = await admin
