@@ -311,7 +311,9 @@ export default function POSStorePage() {
     const hasLocationContext = locations.length > 0;
     const targetStock = Number(product.stockQuantity || 0);
     const previousStock = hasLocationContext
-      ? Number(editing?.stock_quantity ?? 0)
+      ? editing?.location_id
+        ? Number(editing.stock_quantity)
+        : 0
       : targetStock;
     const stockNeedsAdjustment =
       hasLocationContext && Math.abs(targetStock - previousStock) > 0.0005;
