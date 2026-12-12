@@ -177,6 +177,12 @@ async function POST__unobserved(request: Request) {
     if (!scope.hasLocations && requestedLocationId) {
       return NextResponse.json({ error: 'Esta organização não tem localizações ativas.' }, { status: 400 });
     }
+    if (scope.hasLocations && locationId && product.marketplace_visible) {
+      return NextResponse.json(
+        { error: 'O Marketplace online ainda não permite escolher a localização de expedição. Publica apenas produtos sem localização atribuída.' },
+        { status: 409 },
+      );
+    }
     if (scope.hasLocations && product.stock_quantity !== 0) {
       return NextResponse.json({ error: 'Cria o produto com stock zero e regista o stock inicial através de um ajuste auditável.' }, { status: 400 });
     }
