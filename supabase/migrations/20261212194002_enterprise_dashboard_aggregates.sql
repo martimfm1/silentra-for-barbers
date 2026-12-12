@@ -759,7 +759,12 @@ begin
           else null
         end
       ) order by revenue desc, appointments desc, name)
-      from professional_rows
+      from (
+        select *
+        from professional_rows
+        order by revenue desc, appointments desc, name
+        limit 20
+      ) as professional
     ), '[]'::jsonb),
     'trend', coalesce((
       select jsonb_agg(jsonb_build_object(
