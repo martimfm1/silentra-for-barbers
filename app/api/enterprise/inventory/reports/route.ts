@@ -50,7 +50,7 @@ async function GET__unobserved(request: Request) {
       const location = product.location_id ?? 'legacy';
       const current = byLocation.get(location) ?? {
         locationId: location,
-        locationName: product.location?.name ?? 'Sem localização atribuída',
+        locationName: product.location?.[0]?.name ?? 'Sem localização atribuída',
         onHand: 0, reserved: 0, available: 0, costValue: 0,
       };
       current.onHand += onHand;
