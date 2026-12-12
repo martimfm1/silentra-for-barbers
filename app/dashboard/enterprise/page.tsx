@@ -103,6 +103,29 @@ type DashboardData = {
     description: string;
     locationId?: string | null;
   }>;
+  locationBreakdowns: {
+    services: Array<{
+      locationId: string | null;
+      serviceId: string;
+      name: string;
+      bookings: number;
+      revenue: number;
+    }>;
+    professionals: Array<{
+      locationId: string | null;
+      professionalId: string;
+      name: string;
+      appointments: number;
+      completedAppointments: number;
+      revenue: number;
+    }>;
+    trend: Array<{
+      locationId: string | null;
+      weekStart: string;
+      revenue: number;
+      appointments: number;
+    }>;
+  };
   filters: {
     from: string;
     to: string;
@@ -743,7 +766,18 @@ export default function EnterpriseDashboardPage() {
             />
             {data.locations.length ? (
               <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
-                {data.locations.map((location) => (
+                {data.locations.map((location) => {
+                  const locationServices = data.locationBreakdowns.services
+                    .filter((item) => item.locationId === location.locationId)
+                    .slice(0, 3);
+                  const locationProfessionals = data.locationBreakdowns.professionals
+                    .filter((item) => item.locationId === location.locationId)
+                    .slice(0, 3);
+                  const locationTrend = data.locationBreakdowns.trend
+                    .filter((item) => item.locationId === location.locationId)
+                    .slice(-8);
+                  const maxLocationRevenue = Math.max(1, ...locationTrend.map((item) => item.revenue));
+                  return (
                   <Card key={location.locationId ?? 'legacy'} className={cn(SURFACE, 'min-w-0 rounded-2xl')}>
                     <CardContent className="space-y-4 p-4 sm:p-5">
                       <div className="flex min-w-0 items-start justify-between gap-2">
@@ -764,10 +798,14 @@ export default function EnterpriseDashboardPage() {
                         <p className="text-[11px] text-zinc-500">{text('Receita', 'Revenue')}</p>
                         <p className="mt-1 text-2xl font-semibold tracking-tight text-white tabular-nums">{money(location.revenue, locale)}</p>
                       </div>
-                      <div className="grid grid-cols-3 gap-2 border-t border-white/[0.07] pt-3">
+                      <div className="grid grid-cols-2 gap-3 border-t border-white/[0.07] pt-3 sm:grid-cols-4">
                         <div>
-                          <p className="text-[10px] text-zinc-500">{text('Clientes', 'Clients')}</p>
-                          <p className="mt-1 text-sm font-semibold text-zinc-200 tabular-nums">{count(location.clients, locale)}</p>
+                          <p className="text-[10px] text-zinc-500">{text('Clientes novos', 'New clients')}</p>
+                          <p className="mt-1 text-sm font-semibold text-zinc-200 tabular-nums">{count(location.newClients, locale)}</p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] text-zinc-500">{text('Recorrentes', 'Returning')}</p>
+                          <p className="mt-1 text-sm font-semibold text-zinc-200 tabular-nums">{count(location.returningClients, locale)}</p>
                         </div>
                         <div>
                           <p className="text-[10px] text-zinc-500">{text('Ocupação', 'Occupancy')}</p>
@@ -778,12 +816,51 @@ export default function EnterpriseDashboardPage() {
                           <p className="mt-1 text-sm font-semibold text-zinc-200 tabular-nums">{count(location.cancelledAppointments, locale)}</p>
                         </div>
                       </div>
+                      <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+                        <div className="min-w-0 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
+                          <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-zinc-500">{text('Serviços mais vendidos', 'Top services')}</p>
+                          {locationServices.length ? locationServices.map((service) => (
+                            <div key={service.serviceId} className="flex items-center justify-between gap-2 py-1">
+                              <span className="min-w-0 truncate text-[11px] text-zinc-300">{service.name}</span>
+                              <span className="shrink-0 text-[10px] tabular-nums text-zinc-500">{count(service.bookings, locale)}</span>
+                            </div>
+                          )) : <p className="text-[11px] text-zinc-600">{text('Sem serviços concluídos.', 'No completed services.')}</p>}
+                        </div>
+                        <div className="min-w-0 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
+                          <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-zinc-500">{text('Profissionais em destaque', 'Top professionals')}</p>
+                          {locationProfessionals.length ? locationProfessionals.map((person) => (
+                            <div key={person.professionalId} className="flex items-center justify-between gap-2 py-1">
+                              <span className="min-w-0 truncate text-[11px] text-zinc-300">{person.name}</span>
+                              <span className="shrink-0 text-[10px] tabular-nums text-zinc-500">{count(person.appointments, locale)} · {money(person.revenue, locale)}</span>
+                            </div>
+                          )) : <p className="text-[11px] text-zinc-600">{text('Sem atividade de equipa.', 'No team activity.')}</p>}
+                        </div>
+                      </div>
+                      <div className="rounded-xl border border-white/[0.06] bg-black/10 p-3">
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                          <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">{text('Evolução semanal', 'Weekly trend')}</p>
+                          <span className="text-[10px] text-zinc-600">{text('Receita', 'Revenue')}</span>
+                        </div>
+                        {locationTrend.length ? (
+                          <div className="flex h-12 items-end gap-1">
+                            {locationTrend.map((item) => (
+                              <div
+                                key={item.weekStart}
+                                title={dateLabel(item.weekStart, locale) + ' · ' + money(item.revenue, locale) + ' · ' + count(item.appointments, locale) + ' ' + text('marcações', 'appointments')}
+                                className="min-w-0 flex-1 rounded-t-sm bg-emerald-300/65 transition-colors hover:bg-emerald-200"
+                                style={{ height: Math.max(item.revenue > 0 ? 3 : 1, (item.revenue / maxLocationRevenue) * 100) + '%' }}
+                              />
+                            ))}
+                          </div>
+                        ) : <p className="text-[11px] text-zinc-600">{text('Sem histórico para este período.', 'No history for this period.')}</p>}
+                      </div>
                       <Link href={metricLink(filters, location.locationId)} className="inline-flex min-h-9 w-full items-center justify-center rounded-lg border border-white/10 text-xs font-medium text-zinc-300 transition hover:border-emerald-300/25 hover:bg-emerald-300/[0.06] hover:text-emerald-100">
                         {text('Ver apenas esta localização', 'View this location only')}
                       </Link>
                     </CardContent>
                   </Card>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <Card className={cn(SURFACE, 'rounded-2xl')}>
