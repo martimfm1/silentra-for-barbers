@@ -163,7 +163,11 @@ export function BookingForm({
   const selectedDateLabel = selectedDate
     ? new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pt-PT', {
         dateStyle: 'medium',
-      }).format(new Date(`${selectedDate}T00:00:00`))
+        timeZone,
+      }).format(
+        toZonedDateTimeUtc(selectedDate, '12:00', timeZone) ??
+          new Date(`${selectedDate}T12:00:00.000Z`),
+      )
     : '';
 
   useEffect(() => {
