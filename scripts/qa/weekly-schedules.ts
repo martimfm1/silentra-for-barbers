@@ -191,15 +191,16 @@ const agendaCalendarSource = readFileSync(
   'app/dashboard/agenda/agenda-calendar-view.tsx',
   'utf8',
 );
-assert.ok(agendaCalendarSource.includes('getLisbonDayKey(appointment.date_hour)'));
-assert.ok(agendaCalendarSource.includes('formatLisbonAppointmentTime(appointment.date_hour)'));
+assert.ok(agendaCalendarSource.includes('appointmentDayKey(appointment, locationTimeZone)'));
+assert.ok(agendaCalendarSource.includes('formatAppointmentTime(appointment, locale, locationTimeZone)'));
+assert.ok(agendaCalendarSource.includes('timeZone: locationTimeZone'));
 assert.ok(agendaCalendarSource.includes('getDayOccupancy({'));
 assert.ok(agendaCalendarSource.includes("useState('all')"), 'The selected-day calendar must default to a consolidated team view');
 assert.ok(agendaCalendarSource.includes("appointment.professional_id === selectedProfessional.id || appointment.professional_id == null"), 'Individual professional views must include unassigned bookings because they reserve shared team capacity');
 assert.ok(agendaCalendarSource.includes("block.professional_id === selectedProfessional.id || block.professional_id == null"), 'Individual professional views must include team-wide and own schedule blocks');
 assert.ok(agendaCalendarSource.includes('Filter selected day by professional'), 'The calendar must expose an accessible individual/consolidated agenda selector');
-assert.ok(agendaCalendarSource.includes('getLisbonCalendarDate'));
-assert.ok(agendaCalendarSource.includes('const todayKey = getLisbonDayKey(new Date().toISOString())'));
+assert.ok(agendaCalendarSource.includes('getCalendarDateInTimeZone(locationTimeZone)'));
+assert.ok(agendaCalendarSource.includes('timeZone: locationTimeZone'));
 assert.doesNotMatch(agendaCalendarSource, /isToday\(date\)/);
 assert.doesNotMatch(
   agendaCalendarSource,
