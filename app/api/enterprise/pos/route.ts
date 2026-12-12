@@ -260,6 +260,12 @@ async function POST__unobserved(request: Request) {
       });
     }
 
+    if (locationScope.hasLocations && locationId === null) {
+      return NextResponse.json(
+        { error: 'A location is required for a sale in this organization' },
+        { status: 400 },
+      );
+    }
     if (!canAccessLocation(locationScope, locationId)) {
       return NextResponse.json(
         { error: 'You do not have access to this location' },
