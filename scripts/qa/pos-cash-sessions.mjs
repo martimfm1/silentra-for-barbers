@@ -361,6 +361,6 @@ assert.match(posItemLocationGuard, /v_product_barbershop_id is distinct from v_t
 assert.match(posItemLocationGuard, /before insert or update of transaction_id, product_id, service_id/);
 assert.match(posItemLocationGuard, /location_services/);
 assert.match(posItemLocationGuard, /assignment\.active = true/);
-assert.match(posItemLocationGuard, /A POS service is not assigned to the sale location/);
+assert.match(posItemLocationGuard, /POS service is not assigned to the sale location/);
 assert.match(posItemLocationGuard, /service\.barbershop_id = v_transaction_barbershop_id/);
 assert.match(posItemLocationGuard, /for share/);
