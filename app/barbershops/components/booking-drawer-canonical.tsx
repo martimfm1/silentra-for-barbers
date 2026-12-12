@@ -184,6 +184,7 @@ export function BookingDrawerCanonical({
   selectedDate = null,
   selectedTime = null,
   selectedProfessionalId = null,
+  integrationKey = null,
   appearance = 'default',
   requireBirthDate = true,
   cancellationWindowHours = 24,
@@ -542,6 +543,7 @@ export function BookingDrawerCanonical({
     isOpen,
     shop?.id,
     shop?.plan,
+    integrationKey,
     selectedDate,
     selectedProfessionalId,
     selectedServiceId,
@@ -596,6 +598,7 @@ export function BookingDrawerCanonical({
     setError('');
     const bookingQuery = new URLSearchParams({ date: days[0].dateStr });
     if (selectedLocationId) bookingQuery.set('locationId', selectedLocationId);
+    if (integrationKey) bookingQuery.set('integrationKey', integrationKey);
     void fetch(
       `/api/shops/${shop.id}/booking-data?${bookingQuery.toString()}`,
       { signal: controller.signal, cache: 'no-store' },
@@ -707,6 +710,7 @@ export function BookingDrawerCanonical({
       availabilityOverview: '1',
     });
     if (selectedLocationId) query.set('locationId', selectedLocationId);
+    if (integrationKey) query.set('integrationKey', integrationKey);
     if (professional?.id) query.set('professionalId', professional.id);
 
     setDayAvailability({});
@@ -1220,6 +1224,7 @@ export function BookingDrawerCanonical({
                 }
               : {
                   shopId: shop.id,
+                  integrationKey,
                   locationId: selectedLocationId,
                   service: service.id,
                   date: currentDay.dateStr,
