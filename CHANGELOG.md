@@ -6,6 +6,7 @@
 
 - Reforçado o consentimento promocional nas automações legadas de marcação e nos follow-ups de clientes inativos: sem consentimento ativo por email e barbearia, o envio é bloqueado.
 - Adicionada uma ligação assinada de cancelamento de subscrição aos emails destas automações.
+- Limitados os follow-ups de inatividade a um envio por cliente/barbearia em 30 dias, mesmo quando existem várias regras ativas.
 - Documentada a auditoria do histórico, repetição de marcações, lembretes, push, fidelização, fiabilidade e custos em `docs/audits/customer-retention-communication.md`.
 - Reforçada a QA de comunicação para cobrir os dois caminhos de automação legados e as respetivas guardas de consentimento.
 
