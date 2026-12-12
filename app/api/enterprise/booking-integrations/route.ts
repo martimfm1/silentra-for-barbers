@@ -54,6 +54,7 @@ async function POST__unobserved(request: Request) {
   try {
     const { admin, barbershopId, userId, plan, role } = await requireModuleContext('multi_location', 'team', request);
     if (plan !== 'enterprise') return NextResponse.json({ error: 'Enterprise plan required' }, { status: 403 });
+    if (!['owner', 'admin'].includes(role)) return NextResponse.json({ error: 'Organization owner or admin required' }, { status: 403 });
     const parsed = await readJsonObject(request, { maxBytes: 8 * 1024, allowedKeys: ['name', 'origins', 'locationIds', 'appearance'] });
     if (!parsed.ok) return parsed.response;
     const body = parsed.value;
