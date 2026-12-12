@@ -439,7 +439,6 @@ async function GET__unobserved(
       ? serviceBuffer
       : Math.min(Math.max(Math.round(Number(professional.buffer_minutes) || 0), 0), 120);
     const reservedDuration = serviceDuration + effectiveBuffer;
-    const clock = getZonedNow(timeZone);
     const nowTimestamp = Date.now();
     const blocks = (blocksResult.data ?? []) as ScheduleBlockRow[];
     const activeAppointments = ((appointmentsResult.data ?? []) as AppointmentRow[])
