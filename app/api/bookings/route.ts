@@ -790,7 +790,8 @@ async function POST__unobserved(request: Request) {
         );
       if (
         createError?.message === 'BOOKING_SERVICE_NOT_AVAILABLE' ||
-        createError?.message === 'BOOKING_SERVICE_NOT_AVAILABLE_AT_LOCATION'
+        createError?.message === 'BOOKING_SERVICE_NOT_AVAILABLE_AT_LOCATION' ||
+        createError?.message === 'PROFESSIONAL_SERVICE_NOT_ASSIGNED'
       )
         return NextResponse.json(
           {

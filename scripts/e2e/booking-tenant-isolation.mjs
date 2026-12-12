@@ -807,6 +807,18 @@ async function createLocationFixture(shop, slug, name, timezone, isDefault) {
   ]);
   assert.ifError(serviceAssignment.error);
   assert.ifError(professionalAssignment.error);
+  if (isDefault) {
+    const { data: primaryAssignments, error: primaryAssignmentsError } = await admin
+      .from('professional_locations')
+      .select('location_id')
+      .eq('barbershop_id', shop.id)
+      .eq('professional_id', shop.professionalId)
+      .eq('active', true)
+      .eq('is_primary', true);
+    assert.ifError(primaryAssignmentsError);
+    assert.equal(primaryAssignments?.length, 1, 'Each professional must have exactly one active primary location.');
+    assert.equal(primaryAssignments?.[0]?.location_id, location.id, 'The default location must be the professional primary location.');
+  }
   return location;
 }
 
@@ -1129,41 +1141,94 @@ async function main() {
     }
     report('Professional service capabilities filter public availability, reject bypassed bookings and serialize simultaneous booking/capability changes.');
 
-    // The embed allowlist is tenant-owned, exact-origin-only, and reflected in
-    // both the page authorization and the dynamic nonce CSP.
-    const invalidEmbedOrigins = await api(pageA, 'PATCH', '/api/enterprise/booking-embed', {
-      enabled: true,
-      allowedOrigins: ['https://embed.partner.example/widget'],
+    // The integration registry accepts exact HTTPS origins only. The iframe
+    // runtime also validates Referer server-side and returns a CSP limited to
+    // the configured origin.
+    const embedAppearance = { mode: 'auto', accentColor: '#10b981', borderRadius: '16px' };
+    const allowedOriginA = 'https://embed.partner.example';
+    const allowedOriginB = 'https://tenant-b.partner.example';
+    const invalidEmbedOrigins = await api(pageA, 'POST', '/api/enterprise/booking-integrations', {
+      name: 'E2E invalid embed ' + runId,
+      origins: [allowedOriginA + '/widget'],
+      locationIds: [],
+      appearance: embedAppearance,
     });
     assert.equal(invalidEmbedOrigins.status, 400, 'Embed settings must reject origins containing paths.');
-    const savedEmbedSettings = await api(pageA, 'PATCH', '/api/enterprise/booking-embed', {
-      enabled: true,
-      allowedOrigins: ['https://embed.partner.example'],
+
+    const savedEmbedSettingsA = await api(pageA, 'POST', '/api/enterprise/booking-integrations', {
+      name: 'E2E tenant A embed ' + runId,
+      origins: [allowedOriginA],
+      locationIds: [],
+      appearance: embedAppearance,
     });
-    assertStatus(savedEmbedSettings, 200, 'Save exact HTTPS embed origin');
-    await verifyDocumentCsp(
-      '/booking-embed/' + encodeURIComponent(shopA.slug) + '?embed=1&booking=1',
-      'Allowed partner booking embed',
-      {
-        embeddable: true,
-        referer: 'https://embed.partner.example/widget',
-        allowedOrigin: 'https://embed.partner.example',
-      },
+    const integrationA = assertStatus(savedEmbedSettingsA, 201, 'Save exact HTTPS embed origin for tenant A').integration;
+    assert.ok(integrationA?.public_key, 'Tenant A integration must return a public embed key.');
+
+    const savedEmbedSettingsB = await api(pageB, 'POST', '/api/enterprise/booking-integrations', {
+      name: 'E2E tenant B embed ' + runId,
+      origins: [allowedOriginB],
+      locationIds: [],
+      appearance: embedAppearance,
+    });
+    const integrationB = assertStatus(savedEmbedSettingsB, 201, 'Save exact HTTPS embed origin for tenant B').integration;
+    assert.ok(integrationB?.public_key, 'Tenant B integration must return a public embed key.');
+
+    const embedPathA = '/embed/booking/' + encodeURIComponent(integrationA.public_key);
+    const embedPathB = '/embed/booking/' + encodeURIComponent(integrationB.public_key);
+    const allowedEmbedA = await fetch(new URL(embedPathA, baseUrl), {
+      headers: { Referer: allowedOriginA + '/widget' },
+    });
+    assert.equal(allowedEmbedA.status, 200, 'A registered HTTPS origin must receive its embed page.');
+    const embedPolicyA = allowedEmbedA.headers.get('content-security-policy') ?? '';
+    console.log('E2E_EMBED_RESPONSE_HEADERS ' + JSON.stringify({
+      status: allowedEmbedA.status,
+      contentSecurityPolicy: embedPolicyA,
+      vary: allowedEmbedA.headers.get('vary'),
+      cacheControl: allowedEmbedA.headers.get('cache-control'),
+    }));
+    const frameAncestorsA = embedPolicyA
+      .split(';')
+      .map((directive) => directive.trim())
+      .find((directive) => directive.startsWith('frame-ancestors '));
+    assert.deepEqual(
+      frameAncestorsA?.split(/\s+/).slice(1) ?? [],
+      [allowedOriginA],
+      'Tenant A embed CSP must contain only its registered origin. Received CSP: ' + embedPolicyA,
     );
-    const rejectedEmbedOrigin = await fetch(
-      new URL('/booking-embed/' + encodeURIComponent(shopA.slug) + '?embed=1&booking=1', baseUrl),
-      { headers: { Referer: 'https://untrusted.partner.example/widget' } },
+    assert.ok(
+      (allowedEmbedA.headers.get('vary') ?? '').toLowerCase().split(',').map((value) => value.trim()).includes('referer'),
+      'Embed responses must vary on Referer.',
     );
+    const embedHtmlA = await allowedEmbedA.text();
+    const iframeSrcA = embedHtmlA.match(/<iframe\b[^>]*\bsrc="([^"]+)"/i)?.[1];
+    assert.ok(iframeSrcA, 'Tenant A embed must render its booking iframe.');
+    const bookingUrlA = new URL(iframeSrcA, baseUrl);
+    assert.equal(bookingUrlA.origin, new URL(baseUrl).origin, 'Tenant A iframe must remain same-origin.');
+    assert.equal(bookingUrlA.pathname, '/barbershops/' + encodeURIComponent(shopA.slug), 'Tenant A embed must resolve its own public profile.');
+    assert.equal(bookingUrlA.searchParams.get('integration'), integrationA.public_key, 'Tenant A iframe must use its own integration key.');
+
+    const rejectedEmbedOrigin = await fetch(new URL(embedPathA, baseUrl), {
+      headers: { Referer: 'https://untrusted.partner.example/widget' },
+    });
     assert.equal(rejectedEmbedOrigin.status, 404, 'Unlisted partner origins must not receive the embed page.');
-    const missingEmbedReferer = await fetch(
-      new URL('/booking-embed/' + encodeURIComponent(shopA.slug) + '?embed=1&booking=1', baseUrl),
-    );
+    const missingEmbedReferer = await fetch(new URL(embedPathA, baseUrl));
     assert.equal(missingEmbedReferer.status, 404, 'Requests without Referer must not receive the embed page.');
-    const crossTenantEmbed = await fetch(
-      new URL('/booking-embed/' + encodeURIComponent(shopB.slug) + '?embed=1&booking=1', baseUrl),
-      { headers: { Referer: 'https://embed.partner.example/widget' } },
-    );
-    assert.equal(crossTenantEmbed.status, 404, 'Tenant A embed origins must not authorize tenant B.');
+
+    const crossTenantEmbed = await fetch(new URL(embedPathB, baseUrl), {
+      headers: { Referer: allowedOriginA + '/widget' },
+    });
+    assert.equal(crossTenantEmbed.status, 404, 'Tenant A origin must not authorize tenant B integration.');
+    const allowedEmbedB = await fetch(new URL(embedPathB, baseUrl), {
+      headers: { Referer: allowedOriginB + '/widget' },
+    });
+    assert.equal(allowedEmbedB.status, 200, 'Tenant B integration must accept only its own registered origin.');
+    const embedHtmlB = await allowedEmbedB.text();
+    const iframeSrcB = embedHtmlB.match(/<iframe\b[^>]*\bsrc="([^"]+)"/i)?.[1];
+    assert.ok(iframeSrcB, 'Tenant B embed must render its booking iframe.');
+    const bookingUrlB = new URL(iframeSrcB, baseUrl);
+    assert.equal(bookingUrlB.origin, new URL(baseUrl).origin, 'Tenant B iframe must remain same-origin.');
+    assert.equal(bookingUrlB.pathname, '/barbershops/' + encodeURIComponent(shopB.slug), 'Tenant B embed must resolve its own public profile.');
+    assert.equal(bookingUrlB.searchParams.get('integration'), integrationB.public_key, 'Tenant B iframe must use its own integration key.');
     report('External embed enforces exact HTTPS Referer allowlists, dynamic frame-ancestors CSP, Vary: Referer and cross-tenant isolation.');
 
     // Exercise atomic location lifecycle and real bookings at two different
@@ -1175,6 +1240,43 @@ async function main() {
     const newYorkLocation = await createLocationFixture(
       shopA, 'e2e-' + runId + '-new-york', 'E2E New York ' + runId, 'America/New_York', false,
     );
+
+    const promoteNewYorkDefault = await admin.rpc('update_location_atomic', {
+      p_parent_barbershop_id: shopA.id,
+      p_location_id: newYorkLocation.id,
+      p_payload: { is_default: true },
+    });
+    assert.ifError(promoteNewYorkDefault.error);
+    assert.equal(promoteNewYorkDefault.data?.is_default, true);
+    const { data: newYorkPrimaryAssignments, error: newYorkPrimaryError } = await admin
+      .from('professional_locations')
+      .select('location_id')
+      .eq('barbershop_id', shopA.id)
+      .eq('professional_id', shopA.professionalId)
+      .eq('active', true)
+      .eq('is_primary', true);
+    assert.ifError(newYorkPrimaryError);
+    assert.equal(newYorkPrimaryAssignments?.length, 1, 'Default promotion must retain one primary assignment.');
+    assert.equal(newYorkPrimaryAssignments?.[0]?.location_id, newYorkLocation.id, 'Promoted location must become the professional primary location.');
+
+    const restoreLisbonDefault = await admin.rpc('update_location_atomic', {
+      p_parent_barbershop_id: shopA.id,
+      p_location_id: lisbonLocation.id,
+      p_payload: { is_default: true },
+    });
+    assert.ifError(restoreLisbonDefault.error);
+    assert.equal(restoreLisbonDefault.data?.is_default, true);
+    const { data: restoredPrimaryAssignments, error: restoredPrimaryError } = await admin
+      .from('professional_locations')
+      .select('location_id')
+      .eq('barbershop_id', shopA.id)
+      .eq('professional_id', shopA.professionalId)
+      .eq('active', true)
+      .eq('is_primary', true);
+    assert.ifError(restoredPrimaryError);
+    assert.equal(restoredPrimaryAssignments?.length, 1, 'Restoring the default must not leave duplicate primary assignments.');
+    assert.equal(restoredPrimaryAssignments?.[0]?.location_id, lisbonLocation.id);
+    report('Creating and promoting a default location keeps exactly one primary professional assignment.');
 
     // A tenant transfer must remove old location memberships and their local
     // permission rows before the composite users(id, barbershop_id) FK is checked.
@@ -1253,7 +1355,8 @@ async function main() {
       p_payload: { name: 'Unauthorized Rename' },
     });
     assert.equal(directLocationUpdate.error?.code, '42501', 'Authenticated clients must not execute the SECURITY DEFINER update RPC.');
-    await ownerRpcClient.auth.signOut();
+    // Do not revoke the owner's server session: pageA uses the same identity for subsequent requests.
+    await ownerRpcClient.auth.signOut({ scope: 'local' });
 
     const locationBookingDate = nextWorkingDate();
     const lisbonLocationBooking = await createPublicBooking(
@@ -1266,7 +1369,11 @@ async function main() {
       pageA,
       'PATCH',
       '/api/appointments/' + newYorkLocationBooking.booking.id + '/reschedule',
-      { date: locationBookingDate, time: '10:00' },
+      {
+        date: locationBookingDate,
+        time: '10:00',
+        reason: 'E2E timezone-aware reschedule validation',
+      },
     );
     assertStatus(staffLocationReschedule, 200, 'Reschedule New York booking in local time');
     const { data: locationAppointments, error: locationAppointmentsError } = await admin
