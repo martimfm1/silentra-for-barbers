@@ -1,6 +1,8 @@
 -- Enterprise website booking integrations.
 -- Public identifiers are not credentials; allowed origins are enforced by the server.
 begin;
+create unique index if not exists shops_tenant_id_uidx on public.shops (barbershop_id, id);
+
 create table if not exists public.booking_integrations (
   id uuid primary key default gen_random_uuid(),
   barbershop_id uuid not null references public.barbershops(id) on delete cascade,
@@ -21,7 +23,6 @@ create table if not exists public.booking_integrations (
   constraint booking_integrations_locations_count check (cardinality(location_ids) <= 100),
   constraint booking_integrations_appearance_object check (jsonb_typeof(appearance) = 'object')
 );
-create unique index if not exists shops_tenant_id_uidx on public.shops (barbershop_id, id);
 create index if not exists booking_integrations_tenant_idx on public.booking_integrations (barbershop_id, created_at desc);
 alter table public.booking_integrations enable row level security;
 revoke all on table public.booking_integrations from public, anon, authenticated, service_role;
