@@ -1,6 +1,6 @@
 # Integração de marcações Silentra — Enterprise
 
-Estado: fundação de registo de integrações (MVP backend). O loader/iframe público e a gestão visual no dashboard ainda não estão ativos.
+Estado: runtime inicial de iframe e loader publicados nesta branch. A gestão visual no dashboard, configuração de tema aplicada à UI e validação E2E/staging continuam pendentes. Não ativar em produção antes de validar CI e staging.
 
 ## Decisão de arquitetura
 
@@ -82,3 +82,15 @@ Uma lista vazia de localizações permite selecionar as localizações públicas
 ## API pública futura
 
 A versão pública deverá ser `/api/public/booking/v1/...`, com schemas explícitos e apenas catálogo/disponibilidade necessários. Escritas de reservas só depois de centralizar o Booking Engine. Não expor PostgREST nem reutilizar rotas privadas.
+
+## Snippet e configuração
+
+```html
+<div id="silentra-booking"></div>
+<script async src="https://barbers.silentra.me/embed/v1.js"
+  data-integration="PUBLIC_KEY"
+  data-target="#silentra-booking"
+  data-height="860"></script>
+```
+
+A chave pública identifica a configuração; não concede permissões de leitura às tabelas. A allowlist CSP limita os websites que podem enquadrar o endpoint embed. A página pública de marcações continua também acessível pelo seu URL habitual, independentemente do embed.
