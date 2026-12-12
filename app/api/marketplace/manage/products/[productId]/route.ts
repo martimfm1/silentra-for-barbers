@@ -194,7 +194,6 @@ async function PATCH__unobserved(
       })
       .eq('id', productId)
       .eq('barbershop_id', barbershopId)
-      .eq('location_id', existing.location_id)
       .select('*')
       .maybeSingle();
     if (error) throw error;
@@ -251,8 +250,7 @@ async function DELETE__unobserved(
         updated_at: new Date().toISOString(),
       })
       .eq('id', productId)
-      .eq('barbershop_id', barbershopId)
-      .eq('location_id', existing.location_id);
+      .eq('barbershop_id', barbershopId);
     if (error) throw error;
     return NextResponse.json({ success: true });
   } catch (error) {
