@@ -36,6 +36,7 @@ import {
   trackWaitlistJoined,
 } from '@/lib/observability/booking-events';
 import { getDailySchedule } from '@/lib/scheduling/weekly-schedule';
+import { getZonedNow, getZonedWeekday, toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
 import type {
   BookingDayOption,
   BookingDrawerProps,
@@ -78,29 +79,30 @@ function normalizeWhatsAppNumber(value: string): string {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function buildDays(locale: 'pt' | 'en', count = 42): BookingDayOption[] {
+function buildDays(locale: 'pt' | 'en', timeZone = 'Europe/Lisbon', count = 42): BookingDayOption[] {
   const dateLocale = locale === 'pt' ? 'pt-PT' : 'en-GB';
-  const today = new Date();
-  today.setHours(12, 0, 0, 0);
+  const todayValue = getZonedNow(timeZone).date;
+  const [year, month, day] = todayValue.split('-').map(Number);
+  const today = new Date(Date.UTC(year, month - 1, day, 12));
   return Array.from({ length: count }, (_, index) => {
     const date = new Date(today);
-    date.setDate(today.getDate() + index);
-    const dateStr = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
-      .map((part, partIndex) =>
-        partIndex === 0 ? String(part) : String(part).padStart(2, '0'),
-      )
-      .join('-');
-    const full = date.toLocaleDateString(dateLocale, {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    });
+    date.setUTCDate(today.getUTCDate() + index);
+    const dateStr = [
+      date.getUTCFullYear(),
+      String(date.getUTCMonth() + 1).padStart(2, '0'),
+      String(date.getUTCDate()).padStart(2, '0'),
+    ].join('-');
+    const localNoon = toZonedDateTimeUtc(dateStr, '12:00', timeZone) ?? date;
+    const full = new Intl.DateTimeFormat(dateLocale, {
+      timeZone, weekday: 'long', day: 'numeric', month: 'long',
+    }).format(localNoon);
+    const weekday = getZonedWeekday(dateStr, timeZone) ?? date.getUTCDay();
     return {
       dateStr,
       weekdayShort: locale === 'pt'
-        ? ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][date.getDay()]
-        : date.toLocaleDateString(dateLocale, { weekday: 'short' }).replace('.', '').toUpperCase(),
-      dayNumeric: date.getDate(),
+        ? ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][weekday]
+        : new Intl.DateTimeFormat(dateLocale, { timeZone, weekday: 'short' }).format(localNoon).replace('.', '').toUpperCase(),
+      dayNumeric: Number(dateStr.slice(8, 10)),
       fullDateFormatted: (full.charAt(0).toUpperCase() + full.slice(1)).replace(/\s+de\s+/gi, ' '),
       isToday: index === 0,
     };
@@ -155,7 +157,6 @@ export function BookingDrawerCanonical({
   minimumBookingNoticeMinutes = 0,
 }: BookingDrawerProps) {
   const { t, locale } = useLanguage();
-  const days = useMemo(() => buildDays(locale), [locale]);
   const [step, setStep] = useState<Step>(1);
   const [dayIndex, setDayIndex] = useState(0);
   const [calendarExpanded, setCalendarExpanded] = useState(false);
@@ -169,6 +170,12 @@ export function BookingDrawerCanonical({
   const [locations, setLocations] = useState<BookingLocation[]>([]);
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(
     preselectedLocationId,
+  );
+  const selectedLocationTimeZone =
+    locations.find((location) => location.id === selectedLocationId)?.timezone || 'Europe/Lisbon';
+  const days = useMemo(
+    () => buildDays(locale, selectedLocationTimeZone),
+    [locale, selectedLocationTimeZone],
   );
   const [requiresLocationSelection, setRequiresLocationSelection] = useState(false);
   const previousPreselectedLocationIdRef = useRef(preselectedLocationId);
@@ -191,6 +198,7 @@ export function BookingDrawerCanonical({
     if (previousPreselectedLocationIdRef.current === preselectedLocationId) return;
     previousPreselectedLocationIdRef.current = preselectedLocationId;
     setSelectedLocationId(preselectedLocationId);
+    setDayIndex(0);
     setServiceId(selectedServiceId);
     setProfessional(null);
     setSelectedSlot(null);
@@ -2568,7 +2576,7 @@ export function BookingDrawerCanonical({
                       ).toLocaleTimeString(
                         locale === 'pt' ? 'pt-PT' : 'en-GB',
                         {
-                          timeZone: 'Europe/Lisbon',
+                          timeZone: selectedLocationTimeZone,
                           hour: '2-digit',
                           minute: '2-digit',
                         },
