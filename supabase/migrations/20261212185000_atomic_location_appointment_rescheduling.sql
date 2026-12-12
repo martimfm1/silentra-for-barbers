@@ -113,11 +113,17 @@ create trigger b_enforce_schedule_block_no_appointment_overlap
 before insert or update of barbershop_id, location_id, professional_id, date, start_time, end_time
 on public.schedule_blocks for each row execute function public.enforce_schedule_block_no_appointment_overlap();
 
+drop function if exists public.reschedule_appointment_for_location_atomic(
+  uuid, uuid, timestamptz, uuid, uuid, timestamptz, uuid, uuid, integer, integer, numeric, uuid, text
+);
+
 create or replace function public.reschedule_appointment_for_location_atomic(
   p_appointment_id uuid, p_barbershop_id uuid, p_expected_date_hour timestamptz,
   p_expected_location_id uuid, p_location_id uuid, p_date_hour timestamptz,
   p_service_id uuid, p_professional_id uuid, p_duration_minutes integer,
-  p_buffer_minutes integer, p_service_price numeric, p_actor_id uuid, p_reason text default null
+  p_buffer_minutes integer, p_service_price numeric, p_actor_id uuid,
+  p_reason text default null, p_actor_type text default 'staff',
+  p_actor_name text default null, p_expected_customer_reschedule_count integer default null
 )
 returns public.appointments
 language plpgsql volatile security definer set search_path = ''
@@ -139,6 +145,7 @@ begin
     or p_duration_minutes is null or p_duration_minutes not between 1 and 1440
     or p_buffer_minutes is null or p_buffer_minutes not between 0 and 120
     or p_service_price is null or p_service_price < 0
+    or p_actor_type not in ('staff', 'customer')
   then raise exception using errcode = '22023', message = 'INVALID_RESCHEDULE_INPUT'; end if;
 
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_barbershop_id::text, 0));
@@ -149,6 +156,11 @@ begin
   if not found then raise exception using errcode = 'P0002', message = 'APPOINTMENT_NOT_FOUND'; end if;
   if v_current.date_hour is distinct from p_expected_date_hour
     or v_current.location_id is distinct from p_expected_location_id
+    or (
+      p_actor_type = 'customer'
+      and coalesce(v_current.customer_reschedule_count, 0)
+        is distinct from p_expected_customer_reschedule_count
+    )
   then raise exception using errcode = '40001', message = 'APPOINTMENT_CHANGED'; end if;
   if v_current.status not in ('pending'::public.appointment_status, 'scheduled'::public.appointment_status)
   then raise exception using errcode = '22023', message = 'APPOINTMENT_NOT_RESCHEDULABLE'; end if;
@@ -209,7 +221,12 @@ begin
   update public.appointments set
     location_id = p_location_id, date_hour = p_date_hour, service_id = p_service_id,
     professional_id = p_professional_id, duration_minutes = p_duration_minutes,
-    buffer_minutes = p_buffer_minutes, service_price = p_service_price
+    buffer_minutes = p_buffer_minutes, service_price = p_service_price,
+    customer_reschedule_count = case
+      when p_actor_type = 'customer'
+        then coalesce(v_current.customer_reschedule_count, 0) + 1
+      else v_current.customer_reschedule_count
+    end
   where id = p_appointment_id and barbershop_id = p_barbershop_id
   returning * into v_updated;
 
@@ -217,7 +234,8 @@ begin
     action, entity_type, entity_id, barbershop_id, actor_id, actor_type, actor_name, metadata
   ) values (
     'appointment.rescheduled', 'appointment', p_appointment_id::text, p_barbershop_id,
-    p_actor_id, 'staff', null,
+    p_actor_id, p_actor_type,
+    nullif(pg_catalog.left(pg_catalog.btrim(coalesce(p_actor_name, '')), 120), ''),
     pg_catalog.jsonb_build_object(
       'from', v_current.date_hour, 'to', p_date_hour,
       'previousLocationId', v_current.location_id, 'locationId', p_location_id,
@@ -236,13 +254,13 @@ end;
 $function$;
 
 revoke all on function public.reschedule_appointment_for_location_atomic(
- uuid, uuid, timestamptz, uuid, uuid, timestamptz, uuid, uuid, integer, integer, numeric, uuid, text
+ uuid, uuid, timestamptz, uuid, uuid, timestamptz, uuid, uuid, integer, integer, numeric, uuid, text, text, text, integer
 ) from public, anon, authenticated;
 grant execute on function public.reschedule_appointment_for_location_atomic(
- uuid, uuid, timestamptz, uuid, uuid, timestamptz, uuid, uuid, integer, integer, numeric, uuid, text
+ uuid, uuid, timestamptz, uuid, uuid, timestamptz, uuid, uuid, integer, integer, numeric, uuid, text, text, text, integer
 ) to service_role;
 comment on function public.reschedule_appointment_for_location_atomic(
- uuid, uuid, timestamptz, uuid, uuid, timestamptz, uuid, uuid, integer, integer, numeric, uuid, text
+ uuid, uuid, timestamptz, uuid, uuid, timestamptz, uuid, uuid, integer, integer, numeric, uuid, text, text, text, integer
 ) is 'Serializes location-aware staff rescheduling with booking capacity and records its timeline event atomically.';
 notify pgrst, 'reload schema';
 commit;
