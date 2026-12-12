@@ -89,7 +89,7 @@ const specializedGuards = [
 
 const routeSecurityChecks = [
   {
-    pattern: /\\/changelog\\/route\\.ts$/,
+    pattern: /\/changelog\/route\.ts$/,
     markers: [
       'createAdminClient',
       ".eq('status', 'published')",
