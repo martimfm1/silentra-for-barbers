@@ -29,6 +29,12 @@ const manualCampaignRetirement = read(
   'supabase/migrations/20261111130000_disable_manual_marketing_communications.sql',
 );
 const productionOperations = read('docs/PRODUCTION_OPERATIONS.md');
+const appointmentAutomationDispatcher = read('lib/automations/dispatch-appointment.ts');
+const inactiveAutomationCron = read('app/api/cron/automations/route.ts');
+const appointmentReminderWorker = read('app/api/cron/appointment-reminders/route.ts');
+const appointmentReminderMigration = read('supabase/migrations/20261103012145_automatic_appointment_reminders.sql');
+const customerAppointmentActions = read('app/api/customer-portal/appointments/[appointmentId]/route.ts');
+const appointmentDeliveryActivity = read('lib/appointments/activity.ts');
 
 
 for (const source of [communication, messages, marketingPage]) {
@@ -190,6 +196,38 @@ assert.ok(productionOperations.includes('20261123010746_manual_marketing_campaig
 assert.ok(productionOperations.includes('Não executar um down migration destrutivo'));
 assert.ok(productionOperations.includes('SECURITY INVOKER'));
 assert.ok(productionOperations.includes('A verificação foi read-only'));
+
+assert.ok(appointmentAutomationDispatcher.includes('getConsentedMarketingEmails'));
+assert.ok(appointmentAutomationDispatcher.includes('consentedEmails.has(email)'));
+assert.ok(appointmentAutomationDispatcher.includes('getMarketingUnsubscribeUrl'));
+assert.ok(appointmentAutomationDispatcher.includes('cancelar a subscrição'));
+assert.ok(inactiveAutomationCron.includes('getConsentedMarketingEmails'));
+assert.ok(inactiveAutomationCron.includes('consentedEmails.has(recipientEmail)'));
+assert.ok(inactiveAutomationCron.includes('getMarketingUnsubscribeUrl'));
+assert.ok(inactiveAutomationCron.includes('30 * 86400000'), 'Inactive follow-ups must have a 30-day tenant/customer cooldown.');
+assert.ok(inactiveAutomationCron.includes(".eq('barbershop_id', rule.barbershop_id)"));
+assert.ok(inactiveAutomationCron.includes('followUpCandidates.map'), 'Consent lookups should only include inactive clients with contact emails.');
+assert.ok(inactiveAutomationCron.includes('cancelar a subscrição'));
+assert.ok(inactiveAutomationCron.includes('if (recent.has(client.id) || !recipientEmail || !consentedEmails.has(recipientEmail))'));
+
+// Retention lifecycle contracts: retries, idempotency, stale leases and state changes.
+assert.ok(appointmentReminderMigration.includes('appointment_reminder_outbox_idempotency_idx'));
+assert.ok(appointmentReminderMigration.toLowerCase().includes('for update skip locked'));
+assert.ok(appointmentReminderMigration.includes('recover_stale_appointment_reminders'));
+assert.ok(appointmentReminderMigration.includes("set status = 'cancelled'"));
+assert.ok(appointmentReminderWorker.includes('MAX_ATTEMPTS = 8'));
+assert.ok(appointmentReminderWorker.includes("appointment.status !== 'scheduled'"));
+assert.ok(appointmentReminderWorker.includes('idempotencyKey: event.id'));
+assert.ok(appointmentReminderWorker.includes("status: exhausted ? 'failed' : 'pending'"));
+assert.ok(appointmentReminderWorker.includes('delayMinutes * 60_000'));
+assert.ok(customerAppointmentActions.includes("event: 'cancelled'"));
+assert.ok(customerAppointmentActions.includes("event: 'rescheduled'"));
+assert.ok(customerAppointmentActions.includes('sendCustomerAppointmentRescheduledEmail'));
+assert.ok(customerAppointmentActions.includes('notifyBarberOfAppointmentChange'));
+assert.ok(appointmentDeliveryActivity.includes('classifyEmailDelivery'));
+assert.ok(appointmentDeliveryActivity.includes('summarizeCustomerWebPushDelivery'));
+assert.ok(appointmentDeliveryActivity.includes("status = 'partial'"));
+assert.ok(appointmentAutomationDispatcher.indexOf('getConsentedMarketingEmails') < appointmentAutomationDispatcher.indexOf('for (const rule of rules ?? [])'));
 
 console.log(
   '[COMMUNICATION_GROWTH_QA] Marketing consents are channel-specific, SMS delivery is consent-gated at queue and send time, and transactional booking notifications remain independent.',

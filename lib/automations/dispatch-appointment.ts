@@ -4,6 +4,10 @@ import { sendBookingReviewRequestEmail } from '@/lib/brevo/review-email';
 import { sendBrevoEmail } from '@/lib/email/brevo';
 import { dispatchMarketingEvent } from '@/lib/marketing/dispatcher';
 import { isReviewRequestContent } from '@/lib/reviews/is-review-request';
+import {
+  getConsentedMarketingEmails,
+  getMarketingUnsubscribeUrl,
+} from '@/lib/marketing/consent';
 
 type Trigger = 'booking_created' | 'booking_completed' | 'booking_cancelled';
 
@@ -97,6 +101,12 @@ export async function dispatchAppointmentAutomations(
     let hadFailure = false;
 
     name = name || 'Cliente';
+    // These configurable automation_rules belong to the marketing module, not
+    // the transactional booking lifecycle. Fail closed unless the booking's
+    // actual destination email has an active, tenant-scoped marketing consent.
+    const consentedEmails = email
+      ? await getConsentedMarketingEmails(admin, event.barbershopId, [email])
+      : new Set<string>();
 
     // Automatic completion must use the same single-use review invitation flow
     // as manual completion. Review campaigns/rules are intentionally skipped below.
@@ -182,6 +192,7 @@ export async function dispatchAppointmentAutomations(
           )
         : null;
       if (!action || typeof action.body !== 'string' || !email) continue;
+      if (!consentedEmails.has(email)) continue;
 
       const variables = {
         nome: name || 'Cliente',
@@ -247,11 +258,12 @@ export async function dispatchAppointmentAutomations(
         continue;
       }
 
+      const unsubscribeUrl = getMarketingUnsubscribeUrl(event.barbershopId, email);
       const result = await sendBrevoEmail({
         to: email,
         toName: name,
         subject,
-        htmlContent: `<div style="font-family:Arial,sans-serif;line-height:1.6">${html(body)}</div>`,
+        htmlContent: `<div style="font-family:Arial,sans-serif;line-height:1.6">${html(body)}</div><p style="font-size:12px;color:#71717a">Se não quiseres receber estas comunicações, podes <a href="${html(unsubscribeUrl)}">cancelar a subscrição</a>.</p>`,
       });
       const { error: runUpdateError } = await admin
         .from('automation_runs')

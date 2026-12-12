@@ -2,6 +2,10 @@ import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendBrevoEmail } from '@/lib/email/brevo';
+import {
+  getConsentedMarketingEmails,
+  getMarketingUnsubscribeUrl,
+} from '@/lib/marketing/consent';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -76,6 +80,16 @@ async function GET__unobserved(request: Request) {
       const recent = new Set(
         (recentAppointments ?? []).map((row) => row.client_id).filter(Boolean),
       );
+      const followUpCandidates = (clients ?? []).filter(
+        (client) => !recent.has(client.id) && Boolean(client.email),
+      );
+      // Inactive-client follow-ups are promotional. Resolve consent only for
+      // eligible inactive clients, in bounded batches, and fail closed.
+      const consentedEmails = await getConsentedMarketingEmails(
+        admin,
+        rule.barbershop_id,
+        followUpCandidates.map((client) => String(client.email ?? '')),
+      );
       const action = Array.isArray(rule.actions)
         ? (rule.actions as Array<Record<string, unknown>>).find(
             (item) => item.type === 'email',
@@ -86,17 +100,17 @@ async function GET__unobserved(request: Request) {
         continue;
       }
       for (const client of clients ?? []) {
-        if (recent.has(client.id) || !client.email) {
+        const recipientEmail = String(client.email ?? '').trim().toLowerCase();
+        if (recent.has(client.id) || !recipientEmail || !consentedEmails.has(recipientEmail)) {
           skipped += 1;
           continue;
         }
-        const today = new Date().toISOString().slice(0, 10);
         const { data: existing } = await admin
           .from('automation_runs')
           .select('id,status')
-          .eq('rule_id', rule.id)
+          .eq('barbershop_id', rule.barbershop_id)
           .eq('entity_id', client.id)
-          .gte('created_at', `${today}T00:00:00.000Z`)
+          .gte('created_at', new Date(Date.now() - 30 * 86400000).toISOString())
           .limit(1)
           .maybeSingle();
         if (existing) {
@@ -118,8 +132,9 @@ async function GET__unobserved(request: Request) {
           failed += 1;
           continue;
         }
+        const unsubscribeUrl = getMarketingUnsubscribeUrl(rule.barbershop_id, recipientEmail);
         const result = await sendBrevoEmail({
-          to: client.email,
+          to: recipientEmail,
           toName: client.name_complete ?? undefined,
           subject:
             typeof action.subject === 'string'
@@ -128,7 +143,7 @@ async function GET__unobserved(request: Request) {
                   barbearia: shop?.name ?? 'A tua barbearia',
                 })
               : `Sentimos a tua falta — ${shop?.name ?? 'A tua barbearia'}`,
-          htmlContent: `<div style="font-family:Arial,sans-serif;line-height:1.6;white-space:pre-wrap">${replaceTokens(action.body, { nome: client.name_complete ?? 'Cliente', barbearia: shop?.name ?? 'A tua barbearia' }).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] ?? c)}</div>`,
+          htmlContent: `<div style="font-family:Arial,sans-serif;line-height:1.6;white-space:pre-wrap">${replaceTokens(action.body, { nome: client.name_complete ?? 'Cliente', barbearia: shop?.name ?? 'A tua barbearia' }).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] ?? c)}</div><p style="font-size:12px;color:#71717a">Se não quiseres receber estas comunicações, podes <a href="${unsubscribeUrl}">cancelar a subscrição</a>.</p>`,
         });
         await admin
           .from('automation_runs')
