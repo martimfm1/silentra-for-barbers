@@ -301,6 +301,27 @@ async function GET__unobserved(
         { status: 404 },
       );
     }
+    const { data: serviceAssignments, error: serviceAssignmentsError } = await admin
+      .from('professional_service_assignments')
+      .select('service_id')
+      .eq('barbershop_id', barbershopId)
+      .eq('professional_id', professionalId);
+    if (serviceAssignmentsError) {
+      console.error('[MANUAL_BOOKING_PROFESSIONAL_SERVICES_ERROR]', serviceAssignmentsError.code ?? 'UNKNOWN');
+      return NextResponse.json(
+        { error: 'Não foi possível validar os serviços deste barbeiro.' },
+        { status: 503 },
+      );
+    }
+    if (
+      (serviceAssignments ?? []).length > 0 &&
+      !(serviceAssignments ?? []).some((assignment) => assignment.service_id === serviceId)
+    ) {
+      return NextResponse.json(
+        { error: 'Este barbeiro não executa o serviço selecionado. Escolhe outro profissional.' },
+        { status: 409 },
+      );
+    }
     if (blocksResult.error && blocksResult.error.code !== '42P01') {
       console.error('[MANUAL_BOOKING_AVAILABILITY_BLOCKS_ERROR]', blocksResult.error.code ?? 'UNKNOWN');
       return NextResponse.json(
