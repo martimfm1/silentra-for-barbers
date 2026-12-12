@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
+import { REDUCED_MOTION_QUERY } from '@/lib/motion/reduced-motion';
 
 export interface StarfieldBackgroundProps {
   className?: string;
@@ -49,7 +50,9 @@ export function StarfieldBackground({
     canvas.width = width;
     canvas.height = height;
 
-    let animationId: number;
+    const motionQuery = window.matchMedia(REDUCED_MOTION_QUERY);
+    let shouldAnimate = !motionQuery.matches && !document.hidden;
+    let animationId: number | null = null;
     let tick = 0;
 
     const maxDepth = 1500;
@@ -65,24 +68,11 @@ export function StarfieldBackground({
 
     const stars: Star[] = Array.from({ length: count }, () => createStar());
 
-    // Resize handler
-    const handleResize = () => {
-      if (!container) return;
-      const rect = container.getBoundingClientRect();
-      width = rect.width;
-      height = rect.height;
-      canvas.width = width;
-      canvas.height = height;
-    };
+    // Render a still frame for reduced-motion users; only advance depth/twinkle
+    // while the platform preference allows continuous decorative movement.
+    const renderFrame = (advanceMotion: boolean) => {
+      if (advanceMotion) tick++;
 
-    const ro = new ResizeObserver(handleResize);
-    ro.observe(container);
-
-    // Animation
-    const animate = () => {
-      tick++;
-
-      // Fade effect for trails
       ctx.fillStyle = 'rgba(10, 10, 15, 0.2)';
       ctx.fillRect(0, 0, width, height);
 
@@ -90,44 +80,34 @@ export function StarfieldBackground({
       const cy = height / 2;
 
       for (const star of stars) {
-        // Move star toward camera
-        star.z -= speed * 2;
+        if (advanceMotion) star.z -= speed * 2;
 
-        // Reset if passed camera
         if (star.z <= 0) {
           star.x = (Math.random() - 0.5) * width * 2;
           star.y = (Math.random() - 0.5) * height * 2;
           star.z = maxDepth;
         }
 
-        // Project to 2D
         const scale = 400 / star.z;
         const x = cx + star.x * scale;
         const y = cy + star.y * scale;
 
-        // Skip if off screen
         if (x < -10 || x > width + 10 || y < -10 || y > height + 10) continue;
 
-        // Size based on depth (closer = bigger)
         const size = Math.max(0.5, (1 - star.z / maxDepth) * 3);
-
-        // Opacity based on depth (closer = brighter)
         let opacity = (1 - star.z / maxDepth) * 0.9 + 0.1;
 
-        // Twinkle effect
-        if (twinkle && star.twinkleSpeed > 0.015) {
+        if (advanceMotion && twinkle && star.twinkleSpeed > 0.015) {
           opacity *=
             0.7 + 0.3 * Math.sin(tick * star.twinkleSpeed + star.twinkleOffset);
         }
 
-        // Draw star
         ctx.beginPath();
         ctx.arc(x, y, size, 0, Math.PI * 2);
         ctx.fillStyle = starColor;
         ctx.globalAlpha = opacity;
         ctx.fill();
 
-        // Draw subtle streak for fast/close stars
         if (star.z < maxDepth * 0.3 && speed > 0.3) {
           const streakLength = (1 - star.z / maxDepth) * speed * 8;
           const angle = Math.atan2(star.y, star.x);
@@ -145,17 +125,53 @@ export function StarfieldBackground({
       }
 
       ctx.globalAlpha = 1;
-      animationId = requestAnimationFrame(animate);
     };
 
-    // Initial clear
+    const handleResize = () => {
+      const rect = container.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      canvas.width = width;
+      canvas.height = height;
+      if (!shouldAnimate) renderFrame(false);
+    };
+
+    const ro = new ResizeObserver(handleResize);
+    ro.observe(container);
+
+    const animate = () => {
+      renderFrame(true);
+      if (shouldAnimate) animationId = requestAnimationFrame(animate);
+    };
+
+    const syncAnimationState = () => {
+      const nextShouldAnimate = !motionQuery.matches && !document.hidden;
+      if (nextShouldAnimate === shouldAnimate) return;
+
+      shouldAnimate = nextShouldAnimate;
+      if (animationId !== null) cancelAnimationFrame(animationId);
+
+      if (shouldAnimate) {
+        animationId = requestAnimationFrame(animate);
+      } else {
+        animationId = null;
+        renderFrame(false);
+      }
+    };
+
+    motionQuery.addEventListener('change', syncAnimationState);
+    document.addEventListener('visibilitychange', syncAnimationState);
+
+    // Draw immediately, then keep requesting frames only when motion is allowed.
     ctx.fillStyle = '#0a0a0f';
     ctx.fillRect(0, 0, width, height);
-
-    animationId = requestAnimationFrame(animate);
+    renderFrame(false);
+    if (shouldAnimate) animationId = requestAnimationFrame(animate);
 
     return () => {
-      cancelAnimationFrame(animationId);
+      if (animationId !== null) cancelAnimationFrame(animationId);
+      motionQuery.removeEventListener('change', syncAnimationState);
+      document.removeEventListener('visibilitychange', syncAnimationState);
       ro.disconnect();
     };
   }, [count, speed, starColor, twinkle]);
@@ -165,6 +181,7 @@ export function StarfieldBackground({
       {/* Camada fixa de fundo com as estrelas (não bloqueia cliques nem scroll) */}
       <div
         ref={containerRef}
+        aria-hidden="true"
         className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
       >
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />

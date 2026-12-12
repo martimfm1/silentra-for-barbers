@@ -3,7 +3,7 @@
 import { useState, useId } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Mail, Info, CheckCircle2 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { StarfieldBackground } from '@/components/ui/starfield';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';

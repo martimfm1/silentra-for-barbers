@@ -219,7 +219,7 @@ assert.match(page, /Movimentos da gaveta|Drawer movements/);
 assert.match(page, /useAnimeEnter<HTMLDivElement>\(\s*!billingLoading && allowed/);
 assert.match(
   readFileSync('hooks/use-anime-enter.ts', 'utf8'),
-  /useAnimeEnter<T extends HTMLElement>\(enabled = true\)[\s\S]*?\}, \[enabled\]\)/,
+  /useAnimeEnter<T extends HTMLElement>\(enabled = true\)[\s\S]*?\}, \[enabled, reducedMotion\]\)/,
 );
 assert.match(page, /function exportCashSessionAudit/);
 assert.match(page, /Exportar CSV|Export CSV/);

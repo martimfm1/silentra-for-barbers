@@ -2,11 +2,13 @@
 
 import { animate, createScope } from 'animejs';
 import { useEffect, useRef } from 'react';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { SILENTRA_MOTION } from '@/lib/motion/tokens';
-import { prefersReducedMotion } from '@/lib/motion/reduced-motion';
+
 
 export function useAnimePulse<T extends HTMLElement>(value: number | string) {
   const elementRef = useRef<T | null>(null);
+  const reducedMotion = useReducedMotion();
   const previousValue = useRef(value);
 
   useEffect(() => {
@@ -14,7 +16,7 @@ export function useAnimePulse<T extends HTMLElement>(value: number | string) {
     previousValue.current = value;
 
     const element = elementRef.current;
-    if (!element || prefersReducedMotion()) return;
+    if (!element || reducedMotion) return;
 
     const scope = createScope({ root: elementRef }).add(() => {
       animate(element, {
@@ -34,7 +36,7 @@ export function useAnimePulse<T extends HTMLElement>(value: number | string) {
     });
 
     return () => scope.revert();
-  }, [value]);
+  }, [value, reducedMotion]);
 
   return elementRef;
 }
