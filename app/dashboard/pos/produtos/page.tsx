@@ -234,7 +234,7 @@ export default function MarketplaceProductsPage() {
     };
     void loadAdjustments();
     return () => { cancelled = true; };
-  }, [accessLoading, allowed, locations.length, selectedLocationId, activeLocale]);
+  }, [accessLoading, allowed, locations.length, selectedLocationId, activeLocale, products]);
 
   const boostWindowOpen =
     !editing?.marketplace_published_at ||
