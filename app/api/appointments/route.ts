@@ -647,7 +647,7 @@ async function POST__unobserved(request: Request) {
           date: notificationDate,
           time: notificationTime,
           durationMinutes,
-          status: autoConfirmManual ? 'confirmed' : 'pending',
+          status: created.status === 'scheduled' ? 'confirmed' : 'pending',
           locationName: locationName ?? undefined,
           locationAddress: locationAddress ?? undefined,
           timeZone: locationTimeZone ?? 'Europe/Lisbon',
