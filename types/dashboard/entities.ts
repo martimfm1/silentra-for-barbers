@@ -70,6 +70,13 @@ export interface Appointment {
   client_id?: string | null;
   service_id?: string | null;
   professional_id?: string | null;
+  location_id?: string | null;
+  locations?: {
+    id?: string;
+    name: string;
+    address?: string | null;
+    timezone?: string | null;
+  } | null;
   users?: {
     name_complete: string;
     num_phone: string;
