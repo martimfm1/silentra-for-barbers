@@ -140,11 +140,20 @@ function report(label) {
 }
 
 async function verifyDocumentCsp(path, label, options = {}) {
-  const response = await fetch(new URL(path, baseUrl));
+  const response = await fetch(new URL(path, baseUrl), {
+    headers: options.referer ? { Referer: options.referer } : undefined,
+  });
   assert.equal(response.status, 200, label + ' must return HTTP 200.');
 
   const policy = response.headers.get('content-security-policy') ?? '';
   assert.ok(policy.includes("'strict-dynamic'"), label + ' must use strict-dynamic.');
+  assert.ok(/frame-ancestors\s/.test(policy), label + ' must declare a frame-ancestors directive.');
+  if (options.referer) {
+    assert.ok(
+      (response.headers.get('vary') ?? '').toLowerCase().split(',').map((value) => value.trim()).includes('referer'),
+      label + ' must vary on Referer when the embed origin is evaluated.',
+    );
+  }
   const nonce = policy.match(/'nonce-([^']+)'/)?.[1];
   assert.ok(nonce, label + ' must receive a per-request CSP nonce.');
 
@@ -168,6 +177,13 @@ async function verifyDocumentCsp(path, label, options = {}) {
   if (options.embeddable) {
     assert.ok(!policy.includes("frame-ancestors 'none'"), label + ' must remain embeddable.');
     assert.notEqual(frameOptions?.toLowerCase(), 'deny', label + ' must not block partner embeds.');
+  }
+  if (options.allowedOrigin) {
+    assert.ok(
+      policy.includes(`frame-ancestors 'self' ${options.allowedOrigin}`),
+      label + ' must allow only the configured partner origin in frame-ancestors.',
+    );
+    assert.match(response.headers.get('vary') ?? '', /referer/i);
   }
 
   const supabase = new URL(supabaseUrl);
@@ -738,6 +754,62 @@ async function createBarbershop(page, owner, suffix) {
   };
 }
 
+async function createLocationFixture(shop, slug, name, timezone, isDefault) {
+  const weeklySchedule = Object.fromEntries(
+    ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => [
+      day,
+      {
+        day_off: false,
+        work_intervals: [{ start: '09:00', end: '19:00' }],
+        break_intervals: [],
+      },
+    ]),
+  );
+  const { error: createError } = await admin.rpc('create_location_atomic', {
+    p_parent_barbershop_id: shop.id,
+    p_payload: {
+      name,
+      slug,
+      timezone,
+      weekly_schedule: weeklySchedule,
+      opening_time: '09:00',
+      closing_time: '19:00',
+      is_default: isDefault,
+      public_visibility: true,
+      booking_enabled: true,
+    },
+  });
+  assert.ifError(createError);
+
+  const { data: location, error: locationError } = await admin
+    .from('locations')
+    .select('id,name,slug,timezone,is_default,active')
+    .eq('parent_barbershop_id', shop.id)
+    .eq('slug', slug)
+    .single();
+  assert.ifError(locationError);
+  assert.ok(location?.id, 'Atomic location creation must persist a location row.');
+
+  const [serviceAssignment, professionalAssignment] = await Promise.all([
+    admin.from('location_services').upsert({
+      barbershop_id: shop.id,
+      location_id: location.id,
+      service_id: shop.serviceId,
+      active: true,
+    }, { onConflict: 'barbershop_id,service_id,location_id' }),
+    admin.from('professional_locations').upsert({
+      barbershop_id: shop.id,
+      location_id: location.id,
+      professional_id: shop.professionalId,
+      active: true,
+      is_primary: isDefault,
+    }, { onConflict: 'barbershop_id,professional_id,location_id' }),
+  ]);
+  assert.ifError(serviceAssignment.error);
+  assert.ifError(professionalAssignment.error);
+  return location;
+}
+
 async function joinWithInvite(browser, identity, inviteValue, label) {
   const page = await newPage(browser);
   const redirectPath = '/onboarding?invite=' + encodeURIComponent(inviteValue);
@@ -779,13 +851,14 @@ function nextWorkingDate() {
   ].join('-');
 }
 
-async function createPublicBooking(page, shop, date, slot, label, prepayment) {
+async function createPublicBooking(page, shop, date, slot, label, prepayment, locationId) {
   const response = await api(page, 'POST', '/api/bookings', {
     shopId: shop.shopId,
     service: shop.serviceId,
     date,
     slot,
     professionalId: shop.professionalId,
+    ...(locationId ? { locationId } : {}),
     customerName: 'Cliente E2E ' + label,
     customerPhone: '912345678',
     customerEmail: 'customer-' + label + '-' + runId + '@e2e.invalid',
@@ -822,6 +895,7 @@ async function main() {
   let staffLink;
   let staffQr;
   let staffTenantB;
+  let staffTransfer;
   let pageA;
   let pageB;
   let pageStaffLink;
@@ -833,6 +907,7 @@ async function main() {
     staffLink = await createIdentity('barber', 'staff-link');
     staffQr = await createIdentity('barber', 'staff-qr');
     staffTenantB = await createIdentity('barber', 'staff-tenant-b');
+    staffTransfer = await createIdentity('barber', 'staff-transfer');
 
     pageA = await newPage(browser);
     pageB = await newPage(browser);
@@ -840,6 +915,30 @@ async function main() {
     await login(pageB, ownerB);
     const shopA = await createBarbershop(pageA, ownerA, 'A');
     const shopB = await createBarbershop(pageB, ownerB, 'B');
+
+    const invalidLocationSchedule = await admin.rpc('create_location_atomic', {
+      p_parent_barbershop_id: shopA.id,
+      p_payload: {
+        name: 'Invalid E2E Weekly Schedule ' + runId,
+        slug: 'e2e-' + runId + '-invalid-weekly-schedule',
+        timezone: 'Pacific/Kiritimati',
+        weekly_schedule: {
+          monday: {
+            day_off: false,
+            work_intervals: [],
+            break_intervals: [],
+          },
+        },
+      },
+    });
+    assert.equal(
+      invalidLocationSchedule.error?.code,
+      '22023',
+      'Location creation must reject incomplete/invalid weekly schedule contracts.',
+    );
+    const singleLocationShopB = await createLocationFixture(
+      shopB, 'e2e-' + runId + '-single', 'E2E Single Location ' + runId, 'Europe/Lisbon', true,
+    );
     await verifyDocumentCsp('/', 'Homepage');
     await verifyDocumentCsp('/login', 'Login page', { noFraming: true });
     await verifyDocumentCsp(
@@ -963,6 +1062,228 @@ async function main() {
       );
     }
     report('Professional service capabilities filter public availability, reject bypassed bookings and serialize simultaneous booking/capability changes.');
+
+    // The embed allowlist is tenant-owned, exact-origin-only, and reflected in
+    // both the page authorization and the dynamic nonce CSP.
+    const invalidEmbedOrigins = await api(pageA, 'PATCH', '/api/enterprise/booking-embed', {
+      enabled: true,
+      allowedOrigins: ['https://embed.partner.example/widget'],
+    });
+    assert.equal(invalidEmbedOrigins.status, 400, 'Embed settings must reject origins containing paths.');
+    const savedEmbedSettings = await api(pageA, 'PATCH', '/api/enterprise/booking-embed', {
+      enabled: true,
+      allowedOrigins: ['https://embed.partner.example'],
+    });
+    assertStatus(savedEmbedSettings, 200, 'Save exact HTTPS embed origin');
+    await verifyDocumentCsp(
+      '/booking-embed/' + encodeURIComponent(shopA.slug) + '?embed=1&booking=1',
+      'Allowed partner booking embed',
+      {
+        embeddable: true,
+        referer: 'https://embed.partner.example/widget',
+        allowedOrigin: 'https://embed.partner.example',
+      },
+    );
+    const rejectedEmbedOrigin = await fetch(
+      new URL('/booking-embed/' + encodeURIComponent(shopA.slug) + '?embed=1&booking=1', baseUrl),
+      { headers: { Referer: 'https://untrusted.partner.example/widget' } },
+    );
+    assert.equal(rejectedEmbedOrigin.status, 404, 'Unlisted partner origins must not receive the embed page.');
+    const missingEmbedReferer = await fetch(
+      new URL('/booking-embed/' + encodeURIComponent(shopA.slug) + '?embed=1&booking=1', baseUrl),
+    );
+    assert.equal(missingEmbedReferer.status, 404, 'Requests without Referer must not receive the embed page.');
+    const crossTenantEmbed = await fetch(
+      new URL('/booking-embed/' + encodeURIComponent(shopB.slug) + '?embed=1&booking=1', baseUrl),
+      { headers: { Referer: 'https://embed.partner.example/widget' } },
+    );
+    assert.equal(crossTenantEmbed.status, 404, 'Tenant A embed origins must not authorize tenant B.');
+    report('External embed enforces exact HTTPS Referer allowlists, dynamic frame-ancestors CSP, Vary: Referer and cross-tenant isolation.');
+
+    // Exercise atomic location lifecycle and real bookings at two different
+    // IANA timezones. Both customers choose 09:00 local time; the stored
+    // instants must therefore differ while retaining the same local wall time.
+    const lisbonLocation = await createLocationFixture(
+      shopA, 'e2e-' + runId + '-lisbon', 'E2E Lisbon ' + runId, 'Europe/Lisbon', true,
+    );
+    const newYorkLocation = await createLocationFixture(
+      shopA, 'e2e-' + runId + '-new-york', 'E2E New York ' + runId, 'America/New_York', false,
+    );
+
+    // A tenant transfer must remove old location memberships and their local
+    // permission rows before the composite users(id, barbershop_id) FK is checked.
+    const { error: transferUserToAError } = await admin
+      .from('users')
+      .update({ barbershop_id: shopA.id })
+      .eq('id', staffTransfer.id);
+    assert.ifError(transferUserToAError);
+
+    const { error: transferMembershipError } = await admin
+      .from('location_members')
+      .insert({
+        location_id: lisbonLocation.id,
+        user_id: staffTransfer.id,
+        role: 'staff',
+        barbershop_id: shopA.id,
+        active: true,
+      });
+    assert.ifError(transferMembershipError);
+
+    const { error: transferPermissionsError } = await admin
+      .from('location_member_permissions')
+      .insert({
+        location_id: lisbonLocation.id,
+        user_id: staffTransfer.id,
+        barbershop_id: shopA.id,
+        permissions: { agenda: true },
+      });
+    assert.ifError(transferPermissionsError);
+
+    const { error: transferUserToBError } = await admin
+      .from('users')
+      .update({ barbershop_id: shopB.id })
+      .eq('id', staffTransfer.id);
+    assert.ifError(transferUserToBError);
+
+    const [{ data: oldTransferMembership, error: oldTransferMembershipError },
+      { data: oldTransferPermission, error: oldTransferPermissionError },
+      { data: newTransferMembership, error: newTransferMembershipError }] = await Promise.all([
+      admin.from('location_members').select('id').eq('user_id', staffTransfer.id).eq('barbershop_id', shopA.id).maybeSingle(),
+      admin.from('location_member_permissions').select('id').eq('user_id', staffTransfer.id).eq('barbershop_id', shopA.id).maybeSingle(),
+      admin.from('location_members').select('id,active,role').eq('user_id', staffTransfer.id).eq('barbershop_id', shopB.id).eq('location_id', singleLocationShopB.id).maybeSingle(),
+    ]);
+    assert.ifError(oldTransferMembershipError);
+    assert.ifError(oldTransferPermissionError);
+    assert.ifError(newTransferMembershipError);
+    assert.equal(oldTransferMembership, null, 'Tenant transfer must remove all memberships in the previous tenant.');
+    assert.equal(oldTransferPermission, null, 'Tenant transfer must remove all local permission grants in the previous tenant.');
+    assert.ok(newTransferMembership?.id, 'A transferred staff member must inherit the sole destination location.');
+    assert.equal(newTransferMembership.active, true);
+    assert.equal(newTransferMembership.role, 'staff');
+    report('Tenant transfer removed old location permissions before composite FK validation and seeded the destination single-location membership.');
+
+    // SECURITY DEFINER location lifecycle functions are server-only. Even an
+    // authenticated tenant owner must use the authorized application route.
+    const ownerRpcClient = createClient(supabaseUrl, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const ownerRpcLogin = await ownerRpcClient.auth.signInWithPassword({
+      email: ownerA.email,
+      password: ownerA.password,
+    });
+    assert.ifError(ownerRpcLogin.error);
+    const directLocationCreate = await ownerRpcClient.rpc('create_location_atomic', {
+      p_parent_barbershop_id: shopA.id,
+      p_payload: {
+        name: 'Unauthorized E2E Location',
+        slug: 'e2e-' + runId + '-unauthorized',
+        timezone: 'Europe/Lisbon',
+      },
+    });
+    assert.equal(directLocationCreate.error?.code, '42501', 'Authenticated clients must not execute the SECURITY DEFINER create RPC.');
+    const directLocationUpdate = await ownerRpcClient.rpc('update_location_atomic', {
+      p_parent_barbershop_id: shopA.id,
+      p_location_id: lisbonLocation.id,
+      p_payload: { name: 'Unauthorized Rename' },
+    });
+    assert.equal(directLocationUpdate.error?.code, '42501', 'Authenticated clients must not execute the SECURITY DEFINER update RPC.');
+    await ownerRpcClient.auth.signOut();
+
+    const locationBookingDate = nextWorkingDate();
+    const lisbonLocationBooking = await createPublicBooking(
+      pageA, shopA, locationBookingDate, '09:00', 'Location-Lisbon', false, lisbonLocation.id,
+    );
+    const newYorkLocationBooking = await createPublicBooking(
+      pageA, shopA, locationBookingDate, '09:00', 'Location-New-York', false, newYorkLocation.id,
+    );
+    const staffLocationReschedule = await api(
+      pageA,
+      'PATCH',
+      '/api/appointments/' + newYorkLocationBooking.booking.id + '/reschedule',
+      { date: locationBookingDate, time: '10:00' },
+    );
+    assertStatus(staffLocationReschedule, 200, 'Reschedule New York booking in local time');
+    const { data: locationAppointments, error: locationAppointmentsError } = await admin
+      .from('appointments')
+      .select('id,date_hour,location_id')
+      .in('id', [lisbonLocationBooking.booking.id, newYorkLocationBooking.booking.id]);
+    assert.ifError(locationAppointmentsError);
+    const lisbonAppointment = locationAppointments?.find((row) => row.id === lisbonLocationBooking.booking.id);
+    const newYorkAppointment = locationAppointments?.find((row) => row.id === newYorkLocationBooking.booking.id);
+    assert.ok(lisbonAppointment && newYorkAppointment, 'Both location bookings must persist.');
+    assert.equal(lisbonAppointment.location_id, lisbonLocation.id);
+    assert.equal(newYorkAppointment.location_id, newYorkLocation.id);
+    const localParts = (instant, timezone) => {
+      const values = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+        timeZone: timezone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      }).formatToParts(new Date(instant)).map((part) => [part.type, part.value]));
+      return {
+        date: values.year + '-' + values.month + '-' + values.day,
+        time: values.hour + ':' + values.minute,
+      };
+    };
+    assert.deepEqual(
+      localParts(lisbonAppointment.date_hour, 'Europe/Lisbon'),
+      { date: locationBookingDate, time: '09:00' },
+    );
+    assert.deepEqual(
+      localParts(newYorkAppointment.date_hour, 'America/New_York'),
+      { date: locationBookingDate, time: '10:00' },
+    );
+    assert.notEqual(
+      new Date(lisbonAppointment.date_hour).getTime(),
+      new Date(newYorkAppointment.date_hour).getTime(),
+      'Equal wall-clock times at different timezones must persist as different UTC instants.',
+    );
+
+    const { error: updateLocationError } = await admin.rpc('update_location_atomic', {
+      p_parent_barbershop_id: shopA.id,
+      p_location_id: newYorkLocation.id,
+      p_payload: { phone: '351912345678' },
+    });
+    assert.ifError(updateLocationError);
+    const { data: updatedLocation, error: updatedLocationError } = await admin
+      .from('locations')
+      .select('phone')
+      .eq('id', newYorkLocation.id)
+      .single();
+    assert.ifError(updatedLocationError);
+    assert.equal(updatedLocation.phone, '351912345678', 'Atomic location update must persist its fields.');
+    const { error: archiveLocationError } = await admin.rpc('update_location_atomic', {
+      p_parent_barbershop_id: shopA.id,
+      p_location_id: newYorkLocation.id,
+      p_payload: { active: false },
+    });
+    assert.ifError(archiveLocationError);
+    const { data: archivedLocation, error: archivedLocationError } = await admin
+      .from('locations')
+      .select('active')
+      .eq('id', newYorkLocation.id)
+      .single();
+    assert.ifError(archivedLocationError);
+    assert.equal(archivedLocation.active, false, 'Location archive must deactivate without deleting history.');
+    const { data: retainedAppointment, error: retainedAppointmentError } = await admin
+      .from('appointments')
+      .select('location_id')
+      .eq('id', newYorkLocationBooking.booking.id)
+      .single();
+    assert.ifError(retainedAppointmentError);
+    assert.equal(retainedAppointment.location_id, newYorkLocation.id, 'Archived location history must remain attached.');
+    const lastLocationArchive = await admin.rpc('update_location_atomic', {
+      p_parent_barbershop_id: shopA.id,
+      p_location_id: lisbonLocation.id,
+      p_payload: { active: false },
+    });
+    assert.equal(lastLocationArchive.error?.code, '22023', 'The last active location must not be archived.');
+    report('Atomic location create/update/archive safeguards passed; Lisbon and New York bookings preserved their local 09:00 time.');
+
+
 
     // Public Marketplace responses expose only coarse availability. Actual
     // stock remains private and is checked atomically by the checkout RPC.
@@ -1141,6 +1462,15 @@ async function main() {
     assert.ifError(membershipBError);
     assert.equal(membershipB && membershipB.barbershop_id, shopB.id);
     assert.equal(membershipB && membershipB.role, 'barber');
+    const { data: singleLocationMembership, error: singleLocationMembershipError } = await admin
+      .from('location_members')
+      .select('id,active,role')
+      .eq('location_id', singleLocationShopB.id)
+      .eq('user_id', staffTenantB.id)
+      .single();
+    assert.ifError(singleLocationMembershipError);
+    assert.equal(singleLocationMembership.active, true);
+    assert.equal(singleLocationMembership.role, 'staff');
 
     const inviteList = await api(pageA, 'GET', '/api/team/invite');
     const listed = assertStatus(inviteList, 200, 'List active invites');
@@ -1154,8 +1484,8 @@ async function main() {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
     const staffLogin = await staffDb.auth.signInWithPassword({
-      email: staffLink.email,
-      password: staffLink.password,
+      email: staffTenantB.email,
+      password: staffTenantB.password,
     });
     assert.ifError(staffLogin.error);
     assert.ok(staffLogin.data.session?.access_token, 'Synthetic staff must obtain an authenticated JWT.');
@@ -1164,12 +1494,12 @@ async function main() {
     const [insertYear, insertMonth, insertDate] = directInsertDay.split('-').map(Number);
     const safeManualDate = new Date(Date.UTC(insertYear, insertMonth - 1, insertDate + 7, 11, 0, 0));
     const manualAppointmentPayload = {
-      barbershop_id: shopA.id,
+      barbershop_id: shopB.id,
       date_hour: safeManualDate.toISOString(),
       status: 'pending',
       client_id: null,
-      service_id: shopA.serviceId,
-      professional_id: shopA.professionalId,
+      service_id: shopB.serviceId,
+      professional_id: shopB.professionalId,
       manual_name: 'E2E Manual Booking ' + runId,
       manual_phone: '912345678',
       manual_birth_date: null,
@@ -1205,18 +1535,23 @@ async function main() {
 
     const { data: crmLinkedBooking, error: crmLinkedBookingError } = await admin
       .from('appointments')
-      .select('client_id')
+      .select('client_id,location_id')
       .eq('id', manualInsert.data.id)
-      .eq('barbershop_id', shopA.id)
+      .eq('barbershop_id', shopB.id)
       .single();
     assert.ifError(crmLinkedBookingError);
     assert.ok(crmLinkedBooking.client_id, 'Manual booking must still create/link its CRM client.');
+    assert.equal(
+      crmLinkedBooking.location_id,
+      singleLocationShopB.id,
+      'A legacy-style manual insert must resolve to the sole default location.',
+    );
 
     const { data: crmClient, error: crmClientError } = await admin
       .from('users')
       .select('id,role,barbershop_id,name_complete,num_phone,email')
       .eq('id', crmLinkedBooking.client_id)
-      .eq('barbershop_id', shopA.id)
+      .eq('barbershop_id', shopB.id)
       .single();
     assert.ifError(crmClientError);
     assert.equal(crmClient.role, 'client');
@@ -1245,7 +1580,7 @@ async function main() {
       .from('appointments')
       .select('id,status,payment_method,payment_status,payment_amount')
       .eq('id', manualInsert.data.id)
-      .eq('barbershop_id', shopA.id)
+      .eq('barbershop_id', shopB.id)
       .maybeSingle();
     assert.ifError(preservedManualBookingError);
     assert.ok(preservedManualBooking, 'Denied direct mutations must preserve the manual appointment.');
@@ -2294,6 +2629,17 @@ async function main() {
     }
 
     for (const barbershopId of createdBarbershopIds) {
+      // The Enterprise fixture now creates location-scoped appointments and
+      // schedule blocks. Remove these tenant-owned records before deleting the
+      // parent so their location/barbershop foreign keys do not strand fixtures.
+      const [appointmentsCleanup, blocksCleanup] = await Promise.all([
+        admin.from('appointments').delete().eq('barbershop_id', barbershopId),
+        admin.from('schedule_blocks').delete().eq('barbershop_id', barbershopId),
+      ]);
+      if (appointmentsCleanup.error || blocksCleanup.error) {
+        console.error('E2E cleanup failed for synthetic booking records (' +
+          (appointmentsCleanup.error?.code || blocksCleanup.error?.code || 'unknown') + ').');
+      }
       const { error } = await admin.from('barbershops').delete().eq('id', barbershopId);
       if (error) console.error('E2E cleanup failed for synthetic barbershop (' + (error.code || 'unknown') + ').');
     }

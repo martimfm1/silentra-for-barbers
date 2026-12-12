@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { getLisbonDateTimeParts, getLisbonDayRange, toLisbonDateTimeUtc } from '../../lib/bookings/lisbon-time';
+import { getZonedDateTimeParts, getZonedWeekday, toZonedDateTimeUtc } from '../../lib/bookings/time-zone';
 import { readFileSync } from 'node:fs';
 import type { Appointment, Professional } from '../../types/dashboard/entities';
 import { formatLisbonAppointmentTime, getDayOccupancy, getLisbonDayKey } from '../../lib/agenda/occupancy';
@@ -244,6 +245,41 @@ assert.equal(isSlotWithinDailySchedule(monday, 14 * 60, 14 * 60 + 30), true);
 const dayOff = { ...saturday, day_off: true };
 assert.equal(isSlotWithinDailySchedule(dayOff, 14 * 60, 14 * 60 + 30), false);
 
+// Location schedules are evaluated against the location's IANA calendar, not UTC
+// or the server/device timezone. Kiritimati is UTC+14, so Tuesday 00:30 local
+// is still Monday in UTC; a UTC weekday lookup would select the wrong schedule.
+const locationTimezone = 'Pacific/Kiritimati';
+const locationSchedule = createDefaultWeeklySchedule();
+locationSchedule.monday = {
+  day_off: true,
+  work_intervals: [],
+  break_intervals: [],
+};
+locationSchedule.tuesday = {
+  day_off: false,
+  work_intervals: [{ start: '00:00', end: '03:00' }],
+  break_intervals: [],
+};
+assert.equal(validateWeeklySchedule(locationSchedule), null);
+const locationBookingInstant = toZonedDateTimeUtc('2026-07-14', '00:30', locationTimezone);
+assert.ok(locationBookingInstant, 'A valid local wall-clock slot must convert for the selected location timezone');
+assert.equal(locationBookingInstant.toISOString(), '2026-07-13T10:30:00.000Z');
+assert.equal(locationBookingInstant.getUTCDay(), 1, 'The same booking instant must be Monday in UTC');
+assert.equal(getZonedWeekday('2026-07-14', locationTimezone), 2, 'The location calendar must identify Tuesday');
+assert.deepEqual(
+  getZonedDateTimeParts(locationBookingInstant.toISOString(), locationTimezone),
+  { date: '2026-07-14', minutes: 30, hour: 0, minute: 30 },
+);
+assert.equal(
+  isSlotWithinDailySchedule(
+    getDailySchedule(locationSchedule, getZonedWeekday('2026-07-14', locationTimezone)!),
+    30,
+    60,
+  ),
+  true,
+  'Weekly schedule validation must use the location-local weekday when UTC falls on the previous day',
+);
+
 const legacy = createWeeklyScheduleFromLegacy({
   opening_time: '10:00:00',
   closing_time: '18:00:00',
@@ -265,6 +301,21 @@ const migration = readFileSync(
   'supabase/migrations/20261114002250_weekly_barber_schedules.sql',
   'utf8',
 );
+const locationBookingMigration = readFileSync(
+  'supabase/migrations/20261206203000_enterprise_location_booking_foundation.sql',
+  'utf8',
+);
+assert.match(
+  locationBookingMigration,
+  /extract\(dow from \(p_date_hour at time zone v_timezone\)\)/i,
+  'Atomic booking creation must select the weekly schedule day in the location timezone',
+);
+assert.match(
+  locationBookingMigration,
+  /v_day_key := case v_weekday/i,
+  'The location-local weekday must map to the corresponding persisted weekly schedule key',
+);
+
 assert.ok(migration.includes('set_barbershop_weekly_schedule'));
 assert.ok(migration.includes('set_professional_weekly_schedule'));
 assert.ok(migration.includes('is_valid_weekly_schedule'));
@@ -384,11 +435,29 @@ const publicBookingAvailability = readFileSync(
   'app/api/shops/[id]/booking-data/route.ts',
   'utf8',
 );
-assert.ok(publicBookingAvailability.includes('getLisbonDateTimeParts(value)'));
+assert.ok(
+  publicBookingAvailability.includes('getZonedDateTimeParts(new Date(startMs).toISOString(), timeZone)'),
+  'Availability must compare appointment instants using the selected location timezone',
+);
+assert.ok(
+  publicBookingAvailability.includes('getZonedDayRange(date, timeZone)'),
+  'Availability day boundaries must be resolved in the selected location timezone',
+);
+assert.ok(
+  publicBookingAvailability.includes("const timeZone = selectedLocation?.timezone || 'Europe/Lisbon'"),
+  'Legacy tenants must retain Europe/Lisbon while locations use their configured IANA timezone',
+);
 assert.ok(publicBookingAvailability.includes(".gte('date_hour', appointmentsStart)"));
 assert.ok(publicBookingAvailability.includes(".lt('date_hour', appointmentsEnd)"));
 const publicBookingCreation = readFileSync('app/api/bookings/route.ts', 'utf8');
-assert.ok(publicBookingCreation.includes('toLisbonDateTimeUtc(bookingDate, bookingTime)'));
+assert.ok(
+  publicBookingCreation.includes('toZonedDateTimeUtc(bookingDate, bookingTime, bookingTimeZone)'),
+  'Booking creation must convert local wall-clock time with the selected location timezone',
+);
+assert.ok(
+  publicBookingCreation.includes("const bookingTimeZone = bookingLocation?.timezone || 'Europe/Lisbon'"),
+  'Booking creation must preserve the Lisbon fallback for legacy tenants',
+);
 assert.ok(publicBookingCreation.includes('p_date_hour: bookingDateTime.toISOString()'));
 
 console.log('Weekly schedule QA passed: split shifts, breaks, duration, day off, shop-wide unassigned capacity and database-enforced schedule blocks.');
