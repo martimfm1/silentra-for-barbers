@@ -30,6 +30,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
+      url: `${SITE_URL}/changelog`,
+      lastModified: now,
+      changeFrequency: 'daily',
+      priority: 0.7,
+    },
+    {
       url: `${SITE_URL}/status`,
       lastModified: now,
       changeFrequency: 'hourly',
@@ -227,8 +233,37 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Custom website URLs are best-effort when the feature table is unavailable.
   }
 
+  const changelogRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const database = createAdminClient();
+    const { data: entries, error } = await database
+      .from('platform_changelog_entries')
+      .select('slug,published_at,updated_at')
+      .eq('status', 'published')
+      .lte('published_at', now.toISOString())
+      .order('published_at', { ascending: false })
+      .limit(1000);
+    if (!error && entries) {
+      for (const entry of entries) {
+        const slug = String(entry.slug ?? '').trim();
+        if (!slug) continue;
+        const changed = entry.published_at ?? entry.updated_at;
+        const parsed = changed ? new Date(String(changed)) : now;
+        changelogRoutes.push({
+          url: `${SITE_URL}/changelog/${encodeURIComponent(slug)}`,
+          lastModified: Number.isNaN(parsed.getTime()) ? now : parsed,
+          changeFrequency: 'monthly',
+          priority: 0.55,
+        });
+      }
+    }
+  } catch {
+    // The public changelog sitemap is best-effort until its migration is applied.
+  }
+
   return [
     ...staticRoutes,
+    ...changelogRoutes,
     ...dynamicShopRoutes,
     {
       url: `${SITE_URL}/agendadovictor`,

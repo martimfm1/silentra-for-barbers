@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import SupportInbox from './support-inbox';
 import MoneyFlowIntegrationPanel from './moneyflow-integration-panel';
 import CommunicationsConsole from './communications-console';
+import ChangelogConsole from './changelog-console';
 
 import {
   Activity,
@@ -29,6 +30,7 @@ import {
   RefreshCw,
   Search,
   ServerCog,
+  Sparkles,
   ShieldAlert,
   ShieldCheck,
   TimerReset,
@@ -160,6 +162,7 @@ const tabs = [
   { id: 'moneyflow', label: 'MoneyFlow', icon: WalletCards },
   { id: 'support', label: 'Suporte', icon: MessageCircle },
   { id: 'communications', label: 'Comunicações', icon: Megaphone },
+  { id: 'changelog', label: 'Changelog', icon: Sparkles },
   { id: 'api_health', label: 'Saúde da API', icon: Activity },
   { id: 'diagnostics', label: 'Diagnóstico', icon: Wrench },
 ] as const;
@@ -170,7 +173,7 @@ const navigationGroups: { label: string; items: Tab[] }[] = [
   { label: 'Visão geral', items: ['overview'] },
   { label: 'Negócio', items: ['shops', 'plans', 'subscriptions', 'renewals'] },
   { label: 'Financeiro', items: ['payments', 'payment_requests', 'moneyflow'] },
-  { label: 'Acompanhamento', items: ['support', 'communications'] },
+  { label: 'Acompanhamento', items: ['support', 'communications', 'changelog'] },
   { label: 'Sistema', items: ['api_health', 'diagnostics'] },
 ];
 
@@ -193,6 +196,8 @@ const tabDescriptions: Record<Tab, string> = {
     'Responde aos pedidos de ajuda e acompanha as conversas com clientes.',
   communications:
     'Envia comunicados para as dashboards das barbearias e testa os modelos de email da Silentra.',
+  changelog:
+    'Documenta novidades, melhorias e correções para os barbeiros e a comunidade.',
   api_health: 'Monitoriza disponibilidade, latência, erros e rotas da API.',
   diagnostics:
     'Executa verificações técnicas e consulta informação de segurança.',
@@ -327,7 +332,7 @@ export default function PlatformAdminConsole() {
 
   useEffect(() => {
     const requestedTab = new URLSearchParams(window.location.search).get('tab');
-    if (requestedTab === 'support' || requestedTab === 'moneyflow' || requestedTab === 'communications') {
+    if (requestedTab === 'support' || requestedTab === 'moneyflow' || requestedTab === 'communications' || requestedTab === 'changelog') {
       setTab(requestedTab);
     }
   }, []);
@@ -936,6 +941,7 @@ export default function PlatformAdminConsole() {
 
             {tab === 'support' ? <SupportInbox /> : null}
             {tab === 'communications' ? <CommunicationsConsole /> : null}
+            {tab === 'changelog' ? <ChangelogConsole /> : null}
 
             {tab === 'overview' && data ? (
               <section className="min-w-0 space-y-5">
