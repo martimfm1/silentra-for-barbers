@@ -346,7 +346,7 @@ assert.match(stockAdjustmentMigration, /set location_id = p_location_id/);
 assert.match(stockAdjustmentMigration, /if v_stock_delta = 0 and not v_assigning_location/);
 assert.match(stockAdjustmentMigration, /if v_stock_delta <> 0 then/);
 assert.match(stockAdjustmentRoute, /Only an organization administrator can assign an unassigned product/);
-assert.match(productsPage, /Atribuição inicial de localização/);
+assert.match(productManagementPage, /Atribuição inicial de localização/);
 assert.match(storePage, /Atribuição inicial de localização/);
 
 const posItemLocationGuard = readFileSync(
