@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [dashboard, settingsPage, editor, api, migration, locationPanel, mobileNavigationSettings, navigationCatalog, sidebar] = await Promise.all([
+const [dashboard, settingsPage, editor, api, migration, locationPanel, mobileNavigationSettings, navigationCatalog, mobileSidebar] = await Promise.all([
   readFile('app/dashboard/page.tsx', 'utf8'),
   readFile('app/dashboard/settings/settings-page.tsx', 'utf8'),
   readFile('app/dashboard/_components/DashboardCustomization.tsx', 'utf8'),
@@ -93,9 +93,9 @@ assert.match(navigationCatalog, /DEFAULT_DASHBOARD_MOBILE_NAVIGATION/);
 assert.match(mobileNavigationSettings, /MAX_DASHBOARD_MOBILE_NAVIGATION_ITEMS/);
 assert.match(mobileNavigationSettings, /mobileNavigationReset/);
 assert.match(settingsPage, /<MobileNavigationSettings/);
-assert.match(sidebar, /useDashboardCustomization/);
-assert.match(sidebar, /mobileNavigationSlots/);
-assert.match(sidebar, /morePrimaryItems/);
+assert.match(mobileSidebar, /useDashboardCustomization/);
+assert.match(mobileSidebar, /mobileNavigationSlots/);
+assert.match(mobileSidebar, /morePrimaryItems/);
 assert.match(api, /visibleMetrics/);
 assert.match(api, /\.eq\('barbershop_id', context\.barbershopId\)/);
 assert.match(api, /\.eq\('user_id', context\.user\.id\)/);
