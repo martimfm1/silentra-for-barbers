@@ -60,7 +60,9 @@ export async function resolveLocationAccessScope(
   const { data: memberships, error: membershipsError } = await admin
     .from('location_members')
     .select('location_id')
+    .eq('barbershop_id', barbershopId)
     .eq('user_id', userId)
+    .eq('active', true)
     .in(
       'location_id',
       (allLocations ?? []).map((location) => location.id),

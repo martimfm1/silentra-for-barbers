@@ -3,6 +3,7 @@ import { sendWebPushToUsers } from '@/lib/notifications/providers/push';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 type AppointmentChangeBase = {
+  timeZone?: string;
   appointmentId: string;
   barbershopId: string;
   professionalId: string | null;
@@ -58,29 +59,29 @@ function safeSubject(value: string): string {
   return value.replace(/[\r\n\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
 }
 
-function formatDate(value: string, language: Language): string {
+function formatDate(value: string, language: Language, timeZone = 'Europe/Lisbon'): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'pt-PT', {
     dateStyle: 'full',
-    timeZone: 'Europe/Lisbon',
+    timeZone,
   }).format(date);
 }
 
-function formatTime(value: string, language: Language): string {
+function formatTime(value: string, language: Language, timeZone = 'Europe/Lisbon'): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
   return new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'pt-PT', {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
-    timeZone: 'Europe/Lisbon',
+    timeZone,
   }).format(date);
 }
 
-function appointmentDateTime(value: string, language: Language): string {
-  const date = formatDate(value, language);
-  const time = formatTime(value, language);
+function appointmentDateTime(value: string, language: Language, timeZone = 'Europe/Lisbon'): string {
+  const date = formatDate(value, language, timeZone);
+  const time = formatTime(value, language, timeZone);
   return time ? `${date} · ${time}` : date;
 }
 
@@ -155,10 +156,10 @@ function buildBarberEmail(input: BarberAppointmentChange, shopName: string, lang
   const isEnglish = language === 'en';
   const cancelled = input.event === 'cancelled';
   const eventDate = cancelled
-    ? appointmentDateTime(input.dateHour, language)
-    : appointmentDateTime(input.newDateHour, language);
+    ? appointmentDateTime(input.dateHour, language, input.timeZone)
+    : appointmentDateTime(input.newDateHour, language, input.timeZone);
   const previousDate = input.event === 'rescheduled'
-    ? appointmentDateTime(input.previousDateHour, language)
+    ? appointmentDateTime(input.previousDateHour, language, input.timeZone)
     : null;
   const subject = cancelled
     ? isEnglish
@@ -355,11 +356,12 @@ export async function sendCustomerAppointmentRescheduledEmail(input: {
   previousProfessionalName?: string;
   professionalName?: string;
   language?: Language;
+  timeZone?: string;
 }) {
   const language = input.language ?? 'pt';
   const isEnglish = language === 'en';
-  const previousDate = appointmentDateTime(input.previousDateHour, language);
-  const newDate = appointmentDateTime(input.newDateHour, language);
+  const previousDate = appointmentDateTime(input.previousDateHour, language, input.timeZone);
+  const newDate = appointmentDateTime(input.newDateHour, language, input.timeZone);
   const shopName = String(input.barbershopName || 'Silentra for Barbers').trim();
   const customerName = input.customerName || (isEnglish ? 'Customer' : 'Cliente');
   const serviceName = input.serviceName || (isEnglish ? 'Service' : 'Serviço');

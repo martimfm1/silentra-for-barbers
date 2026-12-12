@@ -83,10 +83,12 @@ assert.match(mainSettingsPage, /\/dashboard\/settings\/locations/);
 assert.match(bookingData, /searchParams\.get\('locationId'\)/);
 assert.match(bookingData, /\.from\('locations'\)/);
 assert.match(bookingData, /\.eq\('parent_barbershop_id', barbershopId\)/);
-assert.match(bookingData, /const effectiveLocationId/);
-assert.match(bookingData, /locationSettings\?\.restrict_services/);
-assert.match(bookingData, /locationSettings\?\.restrict_professionals/);
-assert.match(bookingData, /selectedLocationId: effectiveLocationId/);
+assert.match(bookingData, /const timeZone = selectedLocation\?\.timezone/);
+assert.match(bookingData, /bookingSettings\?\.data\?\.restrict_services/);
+assert.match(bookingData, /bookingSettings\?\.data\?\.restrict_professionals/);
+assert.match(bookingData, /let assignedServiceIds/);
+assert.match(bookingData, /let assignedProfessionalIds/);
+assert.match(bookingData, /selectedLocationId: selectedLocation\?\.id \?\? null/);
 assert.match(bookingData, /locations,/);
 assert.match(bookingData, /requestedProfessionalId &&[\s\S]*?professionals\.some/);
 
