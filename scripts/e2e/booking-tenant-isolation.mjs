@@ -1129,41 +1129,73 @@ async function main() {
     }
     report('Professional service capabilities filter public availability, reject bypassed bookings and serialize simultaneous booking/capability changes.');
 
-    // The embed allowlist is tenant-owned, exact-origin-only, and reflected in
-    // both the page authorization and the dynamic nonce CSP.
-    const invalidEmbedOrigins = await api(pageA, 'PATCH', '/api/enterprise/booking-embed', {
-      enabled: true,
-      allowedOrigins: ['https://embed.partner.example/widget'],
+    // The integration registry accepts exact HTTPS origins only. The iframe
+    // runtime also validates Referer server-side and returns a CSP limited to
+    // the configured origin.
+    const embedAppearance = { mode: 'auto', accentColor: '#10b981', borderRadius: '16px' };
+    const allowedOriginA = 'https://embed.partner.example';
+    const allowedOriginB = 'https://tenant-b.partner.example';
+    const invalidEmbedOrigins = await api(pageA, 'POST', '/api/enterprise/booking-integrations', {
+      name: 'E2E invalid embed ' + runId,
+      origins: [allowedOriginA + '/widget'],
+      locationIds: [],
+      appearance: embedAppearance,
     });
     assert.equal(invalidEmbedOrigins.status, 400, 'Embed settings must reject origins containing paths.');
-    const savedEmbedSettings = await api(pageA, 'PATCH', '/api/enterprise/booking-embed', {
-      enabled: true,
-      allowedOrigins: ['https://embed.partner.example'],
+
+    const savedEmbedSettingsA = await api(pageA, 'POST', '/api/enterprise/booking-integrations', {
+      name: 'E2E tenant A embed ' + runId,
+      origins: [allowedOriginA],
+      locationIds: [],
+      appearance: embedAppearance,
     });
-    assertStatus(savedEmbedSettings, 200, 'Save exact HTTPS embed origin');
-    await verifyDocumentCsp(
-      '/booking-embed/' + encodeURIComponent(shopA.slug) + '?embed=1&booking=1',
-      'Allowed partner booking embed',
-      {
-        embeddable: true,
-        referer: 'https://embed.partner.example/widget',
-        allowedOrigin: 'https://embed.partner.example',
-      },
+    const integrationA = assertStatus(savedEmbedSettingsA, 201, 'Save exact HTTPS embed origin for tenant A').integration;
+    assert.ok(integrationA?.public_key, 'Tenant A integration must return a public embed key.');
+
+    const savedEmbedSettingsB = await api(pageB, 'POST', '/api/enterprise/booking-integrations', {
+      name: 'E2E tenant B embed ' + runId,
+      origins: [allowedOriginB],
+      locationIds: [],
+      appearance: embedAppearance,
+    });
+    const integrationB = assertStatus(savedEmbedSettingsB, 201, 'Save exact HTTPS embed origin for tenant B').integration;
+    assert.ok(integrationB?.public_key, 'Tenant B integration must return a public embed key.');
+
+    const embedPathA = '/embed/booking/' + encodeURIComponent(integrationA.public_key);
+    const embedPathB = '/embed/booking/' + encodeURIComponent(integrationB.public_key);
+    const allowedEmbedA = await fetch(new URL(embedPathA, baseUrl), {
+      headers: { Referer: allowedOriginA + '/widget' },
+    });
+    assert.equal(allowedEmbedA.status, 200, 'A registered HTTPS origin must receive its embed page.');
+    const embedPolicyA = allowedEmbedA.headers.get('content-security-policy') ?? '';
+    assert.ok(embedPolicyA.includes('frame-ancestors ' + allowedOriginA), 'Tenant A embed CSP must allow its configured origin.');
+    assert.ok(!(embedPolicyA.includes(allowedOriginB)), 'Tenant A embed CSP must not allow tenant B origin.');
+    assert.ok(
+      (allowedEmbedA.headers.get('vary') ?? '').toLowerCase().split(',').map((value) => value.trim()).includes('referer'),
+      'Embed responses must vary on Referer.',
     );
-    const rejectedEmbedOrigin = await fetch(
-      new URL('/booking-embed/' + encodeURIComponent(shopA.slug) + '?embed=1&booking=1', baseUrl),
-      { headers: { Referer: 'https://untrusted.partner.example/widget' } },
-    );
+    const embedHtmlA = await allowedEmbedA.text();
+    assert.ok(embedHtmlA.includes('/barbershops/' + encodeURIComponent(shopA.slug)), 'Tenant A embed must resolve its own public profile.');
+    assert.ok(!embedHtmlA.includes('/barbershops/' + encodeURIComponent(shopB.slug)), 'Tenant A embed must never resolve tenant B public profile.');
+
+    const rejectedEmbedOrigin = await fetch(new URL(embedPathA, baseUrl), {
+      headers: { Referer: 'https://untrusted.partner.example/widget' },
+    });
     assert.equal(rejectedEmbedOrigin.status, 404, 'Unlisted partner origins must not receive the embed page.');
-    const missingEmbedReferer = await fetch(
-      new URL('/booking-embed/' + encodeURIComponent(shopA.slug) + '?embed=1&booking=1', baseUrl),
-    );
+    const missingEmbedReferer = await fetch(new URL(embedPathA, baseUrl));
     assert.equal(missingEmbedReferer.status, 404, 'Requests without Referer must not receive the embed page.');
-    const crossTenantEmbed = await fetch(
-      new URL('/booking-embed/' + encodeURIComponent(shopB.slug) + '?embed=1&booking=1', baseUrl),
-      { headers: { Referer: 'https://embed.partner.example/widget' } },
-    );
-    assert.equal(crossTenantEmbed.status, 404, 'Tenant A embed origins must not authorize tenant B.');
+
+    const crossTenantEmbed = await fetch(new URL(embedPathB, baseUrl), {
+      headers: { Referer: allowedOriginA + '/widget' },
+    });
+    assert.equal(crossTenantEmbed.status, 404, 'Tenant A origin must not authorize tenant B integration.');
+    const allowedEmbedB = await fetch(new URL(embedPathB, baseUrl), {
+      headers: { Referer: allowedOriginB + '/widget' },
+    });
+    assert.equal(allowedEmbedB.status, 200, 'Tenant B integration must accept only its own registered origin.');
+    const embedHtmlB = await allowedEmbedB.text();
+    assert.ok(embedHtmlB.includes('/barbershops/' + encodeURIComponent(shopB.slug)), 'Tenant B embed must resolve its own public profile.');
+    assert.ok(!embedHtmlB.includes('/barbershops/' + encodeURIComponent(shopA.slug)), 'Tenant B embed must never resolve tenant A public profile.');
     report('External embed enforces exact HTTPS Referer allowlists, dynamic frame-ancestors CSP, Vary: Referer and cross-tenant isolation.');
 
     // Exercise atomic location lifecycle and real bookings at two different
