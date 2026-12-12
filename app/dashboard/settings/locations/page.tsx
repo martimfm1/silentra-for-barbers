@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import {
   ArrowLeft,
   MapPin,
@@ -40,9 +39,8 @@ type AvailabilityData = {
 
 export default function LocationBookingAvailabilityPage() {
   const { barbershopId } = useBarbershop();
-  const searchParams = useSearchParams();
-  const requestedLocationId = searchParams.get('locationId');
-  const returnTo = searchParams.get('returnTo');
+  const [requestedLocationId, setRequestedLocationId] = useState<string | null>(null);
+  const [returnTo, setReturnTo] = useState<string | null>(null);
   const { locale } = useLanguage();
   const { hasFeature, loading: featureLoading } = useFeatureAccess();
   const allowed = hasFeature('multi_location');
@@ -57,6 +55,12 @@ export default function LocationBookingAvailabilityPage() {
   const [loadingLocations, setLoadingLocations] = useState(true);
   const [loadingAvailability, setLoadingAvailability] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setRequestedLocationId(params.get('locationId'));
+    setReturnTo(params.get('returnTo'));
+  }, []);
 
   const authHeaders = useCallback(async () => {
     const supabase = createClient();
