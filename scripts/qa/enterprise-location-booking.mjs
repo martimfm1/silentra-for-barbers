@@ -99,8 +99,10 @@ assert.match(bookingRoute, /locationId\?: unknown/);
 assert.match(bookingRoute, /'locationId'/);
 assert.match(bookingRoute, /create_booking_for_location_atomic/);
 assert.match(bookingRoute, /p_location_id: bookingLocation\.id/);
-assert.match(bookingRoute, /availableLocationIds\.length === 1/);
-assert.match(bookingRoute, /availableLocationIds\.length > 1/);
+assert.match(bookingRoute, /eligibleLocations\.length === 1/);
+assert.match(bookingRoute, /publicLocations\.length === 1/);
+assert.match(bookingRoute, /publicLocations\.length > 1/);
+assert.match(bookingRoute, /BOOKING_LOCATION_REQUIRED/);
 assert.match(bookingRoute, /BOOKING_SERVICE_NOT_AVAILABLE_AT_LOCATION/);
 assert.match(bookingRoute, /BOOKING_PROFESSIONAL_NOT_AVAILABLE_AT_LOCATION/);
 
