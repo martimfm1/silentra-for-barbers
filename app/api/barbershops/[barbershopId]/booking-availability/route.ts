@@ -225,6 +225,21 @@ async function GET__unobserved(
       booking_enabled: boolean | null;
     } | null = null;
     let timeZone = 'Europe/Lisbon';
+    if (!locationId) {
+      const { data: activeLocations, error: activeLocationsError } = await admin
+        .from('locations')
+        .select('id')
+        .eq('parent_barbershop_id', barbershopId)
+        .eq('active', true)
+        .limit(1);
+      if (activeLocationsError) throw activeLocationsError;
+      if ((activeLocations ?? []).length > 0) {
+        return NextResponse.json(
+          { code: 'BOOKING_LOCATION_REQUIRED', error: 'Seleciona a localização da marcação.' },
+          { status: 409 },
+        );
+      }
+    }
     if (locationId) {
       const locationScope = await resolveLocationAccessScope(
         admin,

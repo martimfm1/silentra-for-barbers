@@ -327,6 +327,11 @@ assert.match(manualAvailabilityApi, /professional_locations/);
 assert.match(manualAvailabilityApi, /location_services/);
 assert.match(manualAppointmentApi, /create_booking_atomic_for_location/);
 assert.match(manualAppointmentApi, /validatedLocationTimeZone/);
+assert.match(manualAppointmentApi, /BOOKING_LOCATION_REQUIRED/);
+assert.match(manualAvailabilityApi, /BOOKING_LOCATION_REQUIRED/);
+assert.match(manualAppointmentApi, /from\('locations'\)[\s\S]*?\.eq\('active', true\)/);
+assert.match(manualAvailabilityApi, /from\('locations'\)[\s\S]*?\.eq\('active', true\)/);
+
 assert.match(agendaPageForManualBooking, /location_id: locations\.find/);
 
 

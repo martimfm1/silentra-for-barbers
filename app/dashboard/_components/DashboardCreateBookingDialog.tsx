@@ -94,7 +94,7 @@ export function DashboardCreateBookingDialog() {
       if (servicesResult.error) throw servicesResult.error;
       if (professionalsResult.error) throw professionalsResult.error;
       if (clientsResult.error) throw clientsResult.error;
-      const nextLocations = Array.isArray(locationPayload?.locations)
+      const nextLocations: LocationOption[] = Array.isArray(locationPayload?.locations)
         ? locationPayload.locations.filter((location: unknown): location is LocationOption =>
             Boolean(
               location &&

@@ -414,6 +414,25 @@ async function POST__unobserved(request: Request) {
 
     const { admin, barbershopId } = tenant;
     if (!locationId) {
+      const { data: activeLocations, error: activeLocationsError } = await admin
+        .from('locations')
+        .select('id')
+        .eq('parent_barbershop_id', barbershopId)
+        .eq('active', true)
+        .limit(1);
+      if (activeLocationsError) {
+        return NextResponse.json(
+          { error: 'Não foi possível validar a localização da marcação.' },
+          { status: 503 },
+        );
+      }
+      if ((activeLocations ?? []).length > 0) {
+        return NextResponse.json(
+          { code: 'BOOKING_LOCATION_REQUIRED', error: 'Seleciona a localização da marcação.' },
+          { status: 409 },
+        );
+      }
+
       const { data: shop } = await admin
         .from('shops')
         .select('barbershop_id')
