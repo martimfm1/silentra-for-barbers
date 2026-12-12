@@ -1,5 +1,13 @@
 # Changelog
 
+## Enterprise multi-location security audit — 2026-12-12
+
+- Corrigido o cálculo de permissões de localização para ignorar memberships inativas e validar o tenant da associação.
+- Limitada a leitura e edição de localizações às unidades atribuídas ao membro; criação, arquivo e alteração da unidade predefinida ficam reservados ao proprietário.
+- Reforçadas as políticas RLS de `locations` e `location_members` para exigir permissão na unidade.
+- Corrigidos contratos de QA da disponibilidade por localização e as verificações E2E dos cabeçalhos CSP de embeds.
+- Adicionado o relatório `docs/enterprise/multi-location-audit.md`, com cobertura, decisões e riscos de validação pendentes.
+
 ## Unreleased — 2026-08-15
 
 ### Billing trial notice
