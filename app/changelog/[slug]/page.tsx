@@ -58,7 +58,7 @@ export default async function ChangelogEntryPage({ params }: { params: Promise<{
   return (
     <main className="min-h-screen bg-[#09090b] text-zinc-100">
       <article className="mx-auto w-full max-w-3xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24">
-        <Link href="/changelog" className="text-xs font-semibold text-zinc-500 transition hover:text-emerald-300"{isEnglish ? '← All updates' : '← Todas as atualizações'}</Link>
+        <Link href="/changelog" className="text-xs font-semibold text-zinc-500 transition hover:text-emerald-300">{isEnglish ? '← All updates' : '← Todas as atualizações'}</Link>
         <header className="mt-10 border-b border-white/[0.08] pb-8">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">Silentra Updates · {entry.category}</p>
           <h1 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-5xl">{title}</h1>
@@ -66,7 +66,7 @@ export default async function ChangelogEntryPage({ params }: { params: Promise<{
           <time dateTime={entry.published_at} className="mt-5 block text-xs text-zinc-600">{date}</time>
         </header>
         <div className="prose prose-invert mt-8 max-w-none whitespace-pre-wrap text-sm leading-7 text-zinc-300">{content}</div>
-        <div className="mt-12 border-t border-white/[0.08] pt-6"><Link href="/changelog" className="text-sm font-semibold text-emerald-300 hover:text-emerald-200"{isEnglish ? '← Back to updates' : '← Voltar ao histórico'}</Link></div>
+        <div className="mt-12 border-t border-white/[0.08] pt-6"><Link href="/changelog" className="text-sm font-semibold text-emerald-300 hover:text-emerald-200">{isEnglish ? '← Back to updates' : '← Voltar ao histórico'}</Link></div>
       </article>
     </main>
   );
