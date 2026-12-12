@@ -4,6 +4,10 @@ import { UUID_PATTERN } from '@/lib/validation';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { hasPlanFeature } from '@/lib/billing/plan-features';
 import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
+import {
+  canAccessLocation,
+  resolveLocationAccessScope,
+} from '@/services/modules/location-authorization';
 
 const ROLES = ['owner', 'admin', 'manager', 'barber', 'receptionist', 'staff'] as const;
 
@@ -80,7 +84,7 @@ async function GET__unobserved(
 
     const { data: appointment, error: appointmentError } = await tenant.admin
       .from('appointments')
-      .select('id')
+      .select('id,location_id')
       .eq('id', appointmentId)
       .eq('barbershop_id', tenant.barbershopId)
       .maybeSingle();
@@ -89,6 +93,21 @@ async function GET__unobserved(
     }
     if (!appointment) {
       return NextResponse.json({ success: false, error: 'Marcação não encontrada.' }, { status: 404 });
+    }
+    const locationScope = await resolveLocationAccessScope(
+      tenant.admin,
+      tenant.barbershopId,
+      tenant.userId,
+      tenant.role,
+    );
+    if (
+      tenant.role !== 'owner' &&
+      !canAccessLocation(locationScope, appointment.location_id ?? null)
+    ) {
+      return NextResponse.json(
+        { success: false, error: 'Não tens permissões para consultar o histórico desta localização.' },
+        { status: 403 },
+      );
     }
 
     const { data, error } = await tenant.admin
@@ -146,6 +165,11 @@ async function GET__unobserved(
         'to',
         'previousStatus',
         'newStatus',
+        'previousLocationId',
+        'locationId',
+        'previousLocationName',
+        'locationName',
+        'reason',
         'previousServiceId',
         'serviceId',
         'previousServiceName',
