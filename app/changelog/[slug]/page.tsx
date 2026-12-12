@@ -6,6 +6,14 @@ import { createAdminClient } from '@/lib/supabase/admin';
 
 export const dynamic = 'force-dynamic';
 
+const categoryLabels: Record<string, { pt: string; en: string }> = {
+  feature: { pt: 'Nova funcionalidade', en: 'New feature' },
+  improvement: { pt: 'Melhoria', en: 'Improvement' },
+  fix: { pt: 'Correção', en: 'Fix' },
+  security: { pt: 'Segurança', en: 'Security' },
+  announcement: { pt: 'Anúncio', en: 'Announcement' },
+};
+
 type Entry = {
   slug: string;
   title_pt: string;
@@ -54,13 +62,14 @@ export default async function ChangelogEntryPage({ params }: { params: Promise<{
   const title = isEnglish ? entry.title_en || entry.title_pt : entry.title_pt;
   const excerpt = isEnglish ? entry.excerpt_en || entry.excerpt_pt : entry.excerpt_pt;
   const content = isEnglish ? entry.content_en || entry.content_pt : entry.content_pt;
+  const categoryLabel = categoryLabels[entry.category]?.[isEnglish ? 'en' : 'pt'] ?? entry.category;
 
   return (
     <main className="min-h-screen bg-[#09090b] text-zinc-100">
       <article className="mx-auto w-full max-w-3xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24">
         <Link href="/changelog" className="text-xs font-semibold text-zinc-500 transition hover:text-emerald-300">{isEnglish ? '← All updates' : '← Todas as atualizações'}</Link>
         <header className="mt-10 border-b border-white/[0.08] pb-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">Silentra Updates · {entry.category}</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">Silentra Updates · {categoryLabel}</p>
           <h1 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-5xl">{title}</h1>
           <p className="mt-4 text-base leading-7 text-zinc-400">{excerpt}</p>
           <time dateTime={entry.published_at} className="mt-5 block text-xs text-zinc-600">{date}</time>
