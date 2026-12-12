@@ -372,6 +372,26 @@ export default function SalesOverviewPage() {
     [reversed],
   );
   const average = completed.length ? revenue / completed.length : 0;
+  const locationBreakdown = useMemo(() => {
+    const names = new Map(locations.map((location) => [location.id, location.name]));
+    const values = new Map<string, { name: string; count: number; revenue: number; discounts: number }>();
+    for (const transaction of completed) {
+      const key = transaction.location_id || 'unassigned';
+      const name = transaction.location_id
+        ? names.get(transaction.location_id) || (locale === 'pt' ? 'Localização desconhecida' : 'Unknown location')
+        : (locale === 'pt' ? 'Sem localização' : 'Unassigned location');
+      const current = values.get(key) ?? { name, count: 0, revenue: 0, discounts: 0 };
+      values.set(key, {
+        ...current,
+        count: current.count + 1,
+        revenue: current.revenue + netTransactionTotal(transaction),
+        discounts: current.discounts + Number(transaction.discount || 0),
+      });
+    }
+    return [...values.entries()]
+      .sort((left, right) => right[1].revenue - left[1].revenue)
+      .map(([id, stats]) => ({ id, ...stats }));
+  }, [completed, locations, locale]);
   const discounts = useMemo(
     () => completed.reduce((sum, item) => sum + Number(item.discount || 0), 0),
     [completed],
@@ -650,6 +670,44 @@ export default function SalesOverviewPage() {
             description={`${money(reversedValue, locale)} ${t('posOverviewPage.reversed')}`}
           />
         </section>
+
+        {!locationId && locations.length > 1 ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <TrendingUp className="size-5" />
+                {locale === 'pt' ? 'Receita por localização' : 'Revenue by location'}
+              </CardTitle>
+              <p className="text-xs text-muted-foreground">
+                {locale === 'pt' ? 'Comparação das vendas concluídas no período selecionado.' : 'Comparison of completed sales in the selected period.'}
+              </p>
+            </CardHeader>
+            <CardContent>
+              {locationBreakdown.length === 0 ? (
+                <p className="py-5 text-sm text-muted-foreground">
+                  {locale === 'pt' ? 'Ainda não existem vendas por localização neste período.' : 'There are no location sales in this period yet.'}
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {locationBreakdown.map((location) => (
+                    <div key={location.id} className="grid gap-2 rounded-xl border border-white/10 p-3 sm:grid-cols-[minmax(0,1.3fr)_auto_auto] sm:items-center">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">{location.name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {location.count} {t('posOverviewPage.salesCount')} · {locale === 'pt' ? 'Descontos' : 'Discounts'} {money(location.discounts, locale)}
+                        </p>
+                      </div>
+                      <p className="text-sm font-semibold tabular-nums sm:text-right">{money(location.revenue, locale)}</p>
+                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground sm:text-right">
+                        {locale === 'pt' ? 'Receita líquida' : 'Net revenue'}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ) : null}
 
         <section className="grid gap-6 lg:grid-cols-[1.35fr_.65fr]">
           <Card>
