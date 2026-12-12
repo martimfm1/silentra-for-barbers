@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Image as ImageIcon,
+  History,
   Package,
   Pencil,
   Plus,
@@ -51,6 +52,18 @@ type Product = {
   marketplace_featured_until?: string | null;
 };
 type Location = { id: string; name: string; slug: string };
+type StockAdjustment = {
+  id: string;
+  location_id: string;
+  product_id: string;
+  previous_stock: number;
+  quantity_delta: number;
+  stock_after: number;
+  reason: string;
+  created_at: string;
+  product?: { name: string; sku: string | null } | null;
+  location?: { id: string; name: string } | null;
+};
 type SalesMode = 'physical_only' | 'physical_and_online';
 
 type FormState = {
@@ -113,6 +126,8 @@ export default function MarketplaceProductsPage() {
   const [editing, setEditing] = useState<Product | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [stockAdjustmentReason, setStockAdjustmentReason] = useState('Ajuste manual de stock');
+  const [stockAdjustments, setStockAdjustments] = useState<StockAdjustment[]>([]);
+  const [stockAdjustmentsLoading, setStockAdjustmentsLoading] = useState(false);
   const [salesMode, setSalesMode] = useState<SalesMode>('physical_only');
 
   async function load() {
@@ -186,6 +201,40 @@ export default function MarketplaceProductsPage() {
   useEffect(() => {
     if (!accessLoading && allowed) void loadSettings();
   }, [accessLoading, allowed, locale]);
+
+  useEffect(() => {
+    if (accessLoading || !allowed || locations.length === 0) {
+      setStockAdjustments([]);
+      setStockAdjustmentsLoading(false);
+      return;
+    }
+    let cancelled = false;
+    const loadAdjustments = async () => {
+      setStockAdjustmentsLoading(true);
+      try {
+        const query = selectedLocationId
+          ? `?locationId=${encodeURIComponent(selectedLocationId)}`
+          : '';
+        const response = await fetch(`/api/enterprise/inventory/adjustments${query}`, {
+          cache: 'no-store',
+        });
+        const json = await response.json();
+        if (!response.ok || !Array.isArray(json.adjustments)) {
+          throw new Error(json.error || 'Could not load stock adjustment history.');
+        }
+        if (!cancelled) setStockAdjustments(json.adjustments as StockAdjustment[]);
+      } catch {
+        if (!cancelled) {
+          setStockAdjustments([]);
+          toast.error(localizedText(activeLocale, 'Não foi possível carregar o histórico de stock.', 'Could not load stock adjustment history.'));
+        }
+      } finally {
+        if (!cancelled) setStockAdjustmentsLoading(false);
+      }
+    };
+    void loadAdjustments();
+    return () => { cancelled = true; };
+  }, [accessLoading, allowed, locations.length, selectedLocationId, activeLocale]);
 
   const boostWindowOpen =
     !editing?.marketplace_published_at ||
@@ -854,6 +903,57 @@ export default function MarketplaceProductsPage() {
             </div>
           </CardContent>
         </Card>
+
+        {locations.length > 0 ? (
+          <Card className="border-white/10 bg-white/[0.02]">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <History className="size-4 text-zinc-400" />
+                {localizedText(activeLocale, 'Histórico de ajustes de stock', 'Stock adjustment history')}
+              </CardTitle>
+              <p className="text-xs text-zinc-500">
+                {localizedText(activeLocale, 'Registos imutáveis de reposições, perdas e correções por localização.', 'Immutable records of restocks, losses and corrections by location.')}
+              </p>
+            </CardHeader>
+            <CardContent>
+              {stockAdjustmentsLoading ? (
+                <p className="py-6 text-center text-sm text-zinc-500" role="status" aria-live="polite">
+                  {localizedText(activeLocale, 'A carregar histórico…', 'Loading history…')}
+                </p>
+              ) : stockAdjustments.length === 0 ? (
+                <p className="py-6 text-center text-sm text-zinc-500">
+                  {localizedText(activeLocale, 'Ainda não existem ajustes registados nesta seleção.', 'There are no recorded stock adjustments for this selection yet.')}
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {stockAdjustments.slice(0, 12).map((adjustment) => (
+                    <article key={adjustment.id} className="grid gap-2 rounded-xl border border-white/[0.06] bg-white/[0.015] p-3 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] sm:items-center">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-zinc-200">
+                          {adjustment.product?.name || localizedText(activeLocale, 'Produto removido', 'Removed product')}
+                        </p>
+                        <p className="mt-0.5 truncate text-xs text-zinc-500">
+                          {adjustment.location?.name || locations.find((location) => location.id === adjustment.location_id)?.name || '—'} · {adjustment.reason}
+                        </p>
+                      </div>
+                      <p className="text-xs tabular-nums text-zinc-500">
+                        {money(Number(adjustment.previous_stock), activeLocale)} → {money(Number(adjustment.stock_after), activeLocale)}
+                      </p>
+                      <div className="text-left sm:text-right">
+                        <p className={`text-sm font-semibold tabular-nums ${Number(adjustment.quantity_delta) >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
+                          {Number(adjustment.quantity_delta) > 0 ? '+' : ''}{Number(adjustment.quantity_delta).toLocaleString(activeLocale === 'pt' ? 'pt-PT' : 'en-GB')}
+                        </p>
+                        <p className="text-[10px] text-zinc-600">
+                          {new Date(adjustment.created_at).toLocaleString(activeLocale === 'pt' ? 'pt-PT' : 'en-GB')}
+                        </p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ) : null}
 
         <Dialog
           open={formOpen}
