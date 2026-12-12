@@ -62,7 +62,16 @@ export async function GET(
   }
 
   const frameAncestors = integration.allowed_origins
-    .filter((origin: unknown) => typeof origin === 'string' && /^https:\/\//.test(origin))
+    .filter((origin: unknown): origin is string => {
+      if (typeof origin !== 'string' || origin.length > 255) return false;
+      try {
+        const parsed = new URL(origin);
+        return parsed.protocol === 'https:' && parsed.origin === origin &&
+          !parsed.username && !parsed.password;
+      } catch {
+        return false;
+      }
+    })
     .join(' ');
   if (!frameAncestors) {
     return new NextResponse('Integration unavailable', { status: 404, headers: { 'Cache-Control': 'no-store' } });
