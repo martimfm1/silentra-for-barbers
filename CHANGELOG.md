@@ -2,6 +2,7 @@
 
 ## Enterprise multi-location security audit — 2026-12-12
 
+- A API de alteração de marcações por staff valida agora a associação ativa à localização da marcação, em vez de depender apenas da permissão de agenda da organização.
 ### Legacy location administration authorization — 2026-12-12
 
 - Aplicado o mesmo controlo de acesso por unidade ao endpoint legado `/api/barbershops/[barbershopId]/locations`, incluindo leitura, edição, criação e arquivo.
