@@ -1,8 +1,14 @@
-export default function ChangelogArticleLoading() {
+import { cookies } from 'next/headers';
+
+export default async function ChangelogArticleLoading() {
+  const isEnglish = (await cookies()).get('locale')?.value === 'en';
+
   return (
     <main className="min-h-screen bg-[#09090b] text-zinc-100" aria-busy="true">
       <div className="mx-auto w-full max-w-5xl px-4 pb-20 pt-8 sm:px-6 sm:pt-10">
-        <span className="sr-only">A carregar a atualização…</span>
+        <span className="sr-only">
+          {isEnglish ? 'Loading update…' : 'A carregar a atualização…'}
+        </span>
         <div className="flex items-center justify-between">
           <div className="h-10 w-32 animate-pulse rounded-full bg-white/[0.06] motion-reduce:animate-none" />
           <div className="h-10 w-28 animate-pulse rounded-full bg-white/[0.06] motion-reduce:animate-none" />
