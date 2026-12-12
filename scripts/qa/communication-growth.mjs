@@ -208,7 +208,7 @@ assert.ok(inactiveAutomationCron.includes('30 * 86400000'), 'Inactive follow-ups
 assert.ok(inactiveAutomationCron.includes(".eq('barbershop_id', rule.barbershop_id)"));
 assert.ok(inactiveAutomationCron.includes('followUpCandidates.map'), 'Consent lookups should only include inactive clients with contact emails.');
 assert.ok(inactiveAutomationCron.includes('cancelar a subscrição'));
-assert.ok(inactiveAutomationCron.indexOf('getConsentedMarketingEmails') < inactiveAutomationCron.indexOf('sendBrevoEmail'));
+assert.ok(inactiveAutomationCron.includes('if (recent.has(client.id) || !recipientEmail || !consentedEmails.has(recipientEmail))'));
 
 // Retention lifecycle contracts: retries, idempotency, stale leases and state changes.
 assert.ok(appointmentReminderMigration.includes('appointment_reminder_outbox_idempotency_idx'));
