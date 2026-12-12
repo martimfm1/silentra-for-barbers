@@ -127,6 +127,7 @@ export function useAppointments(
   });
   const [blockFormData, setBlockFormData] = useState<BlockFormData>({
     professional_id: '',
+    location_id: '',
     start_date: '',
     start_time: '',
     end_time: '',
@@ -495,7 +496,7 @@ export function useAppointments(
     async (e?: React.SyntheticEvent) => {
       if (e && 'preventDefault' in e) e.preventDefault();
       if (!barbershopId) return false;
-      const { professional_id, start_date, start_time, end_time, reason } =
+      const { professional_id, location_id, start_date, start_time, end_time, reason } =
         blockFormData;
       if (!professional_id || !start_date || !start_time || !end_time) {
         toast.error('Por favor, seleciona uma data válida para o bloqueio.');
@@ -506,6 +507,7 @@ export function useAppointments(
         const { error } = await createScheduleBlock({
           professional_id,
           barbershop_id: barbershopId,
+          location_id: location_id || null,
           date: start_date,
           start_time,
           end_time,
@@ -529,6 +531,7 @@ export function useAppointments(
         toast.success('Bloqueio de horário criado com sucesso.');
         setBlockFormData({
           professional_id: '',
+          location_id,
           start_date: '',
           start_time: '',
           end_time: '',
