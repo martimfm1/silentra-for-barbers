@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, ArrowDownToLine, ArrowUpFromLine, Boxes, Package, Plus, RefreshCw, Truck } from 'lucide-react';
+import { AlertTriangle, ArrowDownToLine, ArrowUpFromLine, Boxes, Package, Plus, RefreshCw, Truck, Warehouse } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { createClient } from '@/lib/supabase/client';
