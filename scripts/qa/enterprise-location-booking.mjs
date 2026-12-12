@@ -89,7 +89,8 @@ assert.match(bookingData, /bookingSettings\?\.data\?\.restrict_professionals/);
 assert.match(bookingData, /let assignedServiceIds/);
 assert.match(bookingData, /let assignedProfessionalIds/);
 assert.match(bookingData, /selectedLocationId: selectedLocation\?\.id \?\? null/);
-assert.match(bookingData, /locations,/);
+assert.match(bookingData, /locations:\s*publicLocations\.map/);
+assert.match(bookingData, /locations:\s*\(drawerLocations \?\? \[\]\)\.map/);
 assert.match(bookingData, /requestedProfessionalId &&[\s\S]*?professionals\.some/);
 
 // New reservations require an explicit location when multiple active locations exist.
