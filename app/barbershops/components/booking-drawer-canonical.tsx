@@ -823,6 +823,7 @@ export function BookingDrawerCanonical({
       serviceId: service.id,
     });
     if (selectedLocationId) slotQuery.set('locationId', selectedLocationId);
+    if (integrationKey) slotQuery.set('integrationKey', integrationKey);
     void fetch(
       `/api/shops/${shop.id}/booking-data?${slotQuery.toString()}`,
       { signal: controller.signal, cache: 'no-store' },
