@@ -73,14 +73,15 @@ export async function PUT(
   if (!Array.isArray(rawIds) || rawIds.length > 500 || rawIds.some((id) => typeof id !== 'string' || !UUID_PATTERN.test(id))) {
     return NextResponse.json({ error: 'Seleciona uma lista válida de serviços.' }, { status: 400 });
   }
-  if (new Set(rawIds).size !== rawIds.length) {
+  const serviceIds = rawIds as string[];
+  if (new Set(serviceIds).size !== serviceIds.length) {
     return NextResponse.json({ error: 'Existem serviços repetidos na seleção.' }, { status: 400 });
   }
 
   const { data, error } = await access.admin.rpc('replace_professional_service_assignments', {
     p_barbershop_id: access.barbershopId,
     p_professional_id: professionalId,
-    p_service_ids: rawIds,
+    p_service_ids: serviceIds,
   });
   if (error) {
     const status = error.code === '23514' || error.code === '22023' ? 409 : 503;
