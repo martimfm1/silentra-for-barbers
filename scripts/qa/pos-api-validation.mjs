@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const route = readFileSync('app/api/enterprise/pos/route.ts', 'utf8');
+const cashSessionRoute = readFileSync('app/api/enterprise/pos/cash-sessions/route.ts', 'utf8');
 const reversalRoute = readFileSync(
   'app/api/enterprise/pos/[transactionId]/reversal/route.ts',
   'utf8',
@@ -42,7 +43,7 @@ assert.match(route, /const \{ data: result, error \} = await admin\.rpc/);
 
 console.log('POS sale API QA passed: bounded JSON, strict fields, UUIDs and item limits.');
 
-assert.match(saleRoute, /locationScope\.hasLocations && locationId === null/);
-assert.match(saleRoute, /A location is required for a sale in this organization/);
+assert.match(route, /locationScope\.hasLocations && locationId === null/);
+assert.match(route, /A location is required for a sale in this organization/);
 assert.match(cashSessionRoute, /scope\.hasLocations && locationId === null/);
 assert.match(cashSessionRoute, /A location is required to open a cash session/);
