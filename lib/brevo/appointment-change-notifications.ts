@@ -222,7 +222,17 @@ function buildBarberEmail(input: BarberAppointmentChange, shopName: string, lang
     title,
     pushBody: cancelled
       ? `${input.customerName} · ${input.serviceName} · ${eventDate}`
-      : [input.customerName, input.serviceName, input.professionalName || 'Sem preferência', input.locationName, input.locationAddress, eventDate].filter(Boolean).join(' · '),
+      : [
+           input.customerName,
+           input.serviceName,
+           input.professionalName || 'Sem preferência',
+           input.previousLocationName && input.previousLocationName !== input.locationName
+             ? (isEnglish ? `From ${input.previousLocationName} to ${input.locationName || 'the new location'}` : `De ${input.previousLocationName} para ${input.locationName || 'a nova localização'}`)
+             : null,
+           input.locationName,
+           input.locationAddress,
+           eventDate,
+         ].filter(Boolean).join(' · '),
   };
 }
 
@@ -370,6 +380,7 @@ export async function sendCustomerAppointmentRescheduledEmail(input: {
   professionalName?: string;
   locationName?: string;
   locationAddress?: string;
+  previousLocationName?: string;
   language?: Language;
   timeZone?: string;
   previousTimeZone?: string;
@@ -409,6 +420,9 @@ export async function sendCustomerAppointmentRescheduledEmail(input: {
     [isEnglish ? 'Service' : 'Serviço', serviceName] as [string, string],
     ...(professionalChanged ? [[isEnglish ? 'Previous barber' : 'Barbeiro anterior', previousProfessionalName] as [string, string]] : []),
     ...(professionalName ? [[isEnglish ? 'Barber' : 'Barbeiro', professionalName] as [string, string]] : []),
+    ...(input.previousLocationName && input.previousLocationName !== input.locationName
+      ? [[isEnglish ? 'Previous location' : 'Localização anterior', input.previousLocationName] as [string, string]]
+      : []),
     ...(input.locationName ? [[isEnglish ? 'Location' : 'Localização', input.locationName] as [string, string]] : []),
     ...(input.locationAddress ? [[isEnglish ? 'Address' : 'Morada', input.locationAddress] as [string, string]] : []),
   ];
