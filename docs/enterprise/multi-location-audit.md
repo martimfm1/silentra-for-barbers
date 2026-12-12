@@ -41,6 +41,12 @@
 
 **Change:** the contract now checks the actual location/timezone selection, assignment sets, restrictions and returned `selectedLocationId` rather than obsolete identifiers.
 
+### 5. Embed CSP E2E assertions did not match conditional response headers
+
+**Finding:** the authenticated E2E helper required `Vary: Referer` on every HTML page, although the proxy adds it only when an embed request evaluates a Referer against the tenant allowlist. Its frame-ancestors regular expression was also double-escaped.
+
+**Change:** the test now validates the directive on every document and requires `Vary: Referer` only for requests that actually supply an embed Referer. The tenant-origin allowlist assertion remains strict.
+
 ## Compatibility and migration safety
 
 - The hardening is additive and replaces only named RLS policies; it does not rewrite existing appointment rows or change booking identifiers.
@@ -52,7 +58,8 @@
 
 1. **Live database validation:** CI's Supabase Preview check reported `skipped` because this PR branch was not associated with a Supabase Branch. The migrations and RLS need to be applied to an isolated Supabase preview/staging database and tested using real authenticated users from two tenants and multiple locations.
 2. **Organization vs location analytics:** verify every dashboard analytics/report/export query has an explicit organization aggregate mode and a location-filtered mode. The existing tenant-level reports are not, by themselves, proof that all analytics surfaces are location-aware.
-3. **Operational surfaces beyond the audited paths:** audit appointment activity, customer CRM, notifications, exports, calendar feeds, recurring bookings, waitlist, inventory, commissions, cash sessions and realtime subscriptions for consistent location filtering and historical access.
+3. **Service-role API coverage:** RLS is bypassed by server handlers using the Supabase service-role client. Appointment list/detail/activity, customer CRM, notifications, exports, calendar feeds, recurring bookings, waitlist, inventory, commissions, cash sessions, analytics and realtime routes still need an endpoint-by-endpoint location-scope review. The helper being correct does not secure routes that do not call it.
+4. **Operational surfaces beyond the audited paths:** verify appointment activity, customer CRM, notifications, exports, calendar feeds, recurring bookings, waitlist, inventory, commissions, cash sessions and realtime subscriptions for consistent location filtering and historical access.
 4. **Location membership administration UX:** confirm the intended owner/admin workflow for assigning staff to locations and granting existing location-level permission overrides. Do not expose a new role/permission vocabulary until the underlying API and RLS model are complete.
 5. **Cross-location professional capacity:** a professional assigned to multiple locations must not be double-booked across branches, including cross-midnight shifts and differing IANA timezones. Existing overlap logic and timezone contracts need live concurrent booking tests.
 6. **Production rollout:** verify migration ordering and the actual Supabase migration history before applying. Do not apply a migration twice manually or infer production state from the Git branch.
@@ -63,3 +70,4 @@
 - Regression assertions were added for active membership filtering, location directory authorization and location-scoped RLS policies.
 - The last observed CI run on the original PR head passed typecheck, lint, CodeQL and the multi-location booking contract, but failed the enterprise location booking contract on an obsolete regex assertion. A new CI run is required after these commits; this report intentionally does not mark it passed.
 - A successful CodeQL run is not equivalent to a live RLS/IDOR integration test.
+- The previous authenticated E2E run failed in the CSP test helper (overly broad `Vary: Referer` expectation and an incorrectly escaped directive regex); the helper has been corrected, but the authenticated E2E suite must be rerun on the current head.
