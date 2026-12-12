@@ -1,0 +1,73 @@
+import { withApiObservability } from '@/lib/observability/api';
+import { NextResponse } from 'next/server';
+import { moduleErrorResponse } from '@/services/modules/authorization';
+import { requireCommissionContext, scopedCommissionLocations } from '@/lib/commissions/server';
+
+export const runtime = 'nodejs';
+
+function csvCell(value: unknown) {
+  let text = value === null || value === undefined ? '' : String(value);
+  if (/^[=+@\\-]/.test(text)) text = "'" + text;
+  return '"' + text.replace(/"/g, '""') + '"';
+}
+
+async function GET__unobserved(request: Request) {
+  try {
+    const { admin, barbershopId, scope } = await requireCommissionContext(request);
+    const params = new URL(request.url).searchParams;
+    const validDate = (value: string | null): value is string =>
+      Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)));
+    const from = validDate(params.get('from')) ? params.get('from')! : new Date(Date.now() - 29 * 86_400_000).toISOString().slice(0, 10);
+    const to = validDate(params.get('to')) ? params.get('to')! : new Date().toISOString().slice(0, 10);
+    if (from > to) return NextResponse.json({ error: 'Invalid date range' }, { status: 400 });
+    const requestedIds = (params.get('locationIds') ?? '').split(',').filter(Boolean);
+    const visibleIds = scopedCommissionLocations(scope, requestedIds);
+    if (requestedIds.length && (visibleIds?.length ?? 0) !== new Set(requestedIds).size) {
+      return NextResponse.json({ error: 'You do not have access to one or more locations' }, { status: 403 });
+    }
+    if (scope.hasLocations && !scope.isOwner && !visibleIds?.length) {
+      return new NextResponse('\uFEFFTipo,Data,Profissional,Localização,Descrição,Valor base,Desconto,Comissão,Estado,Método\n', {
+        headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="silentra-comissoes-vazio.csv"', 'Cache-Control': 'private, no-store' },
+      });
+    }
+    let commissionQuery = admin.from('commissions').select('*,professionals(name),locations(name),pos_transaction_items(description)')
+      .eq('barbershop_id', barbershopId).gte('created_at', from + 'T00:00:00.000Z').lte('created_at', to + 'T23:59:59.999Z')
+      .order('created_at', { ascending: true }).limit(5000);
+    let adjustmentQuery = admin.from('commission_adjustments').select('*,professionals(name),locations(name)')
+      .eq('barbershop_id', barbershopId).gte('created_at', from + 'T00:00:00.000Z').lte('created_at', to + 'T23:59:59.999Z')
+      .order('created_at', { ascending: true }).limit(5000);
+    if (visibleIds) {
+      commissionQuery = commissionQuery.in('location_id', visibleIds);
+      adjustmentQuery = adjustmentQuery.in('location_id', visibleIds);
+    }
+    const [commissions, adjustments] = await Promise.all([commissionQuery, adjustmentQuery]);
+    if (commissions.error) throw commissions.error;
+    if (adjustments.error) throw adjustments.error;
+    const rows = [
+      ['Tipo','Data','Profissional','Localização','Descrição','Valor bruto','Desconto','Comissão','Estado','Referência'],
+      ...(commissions.data ?? []).map((item: any) => [
+        'Comissão', item.created_at, item.professionals?.name, item.locations?.name,
+        item.pos_transaction_items?.description ?? item.rule_snapshot?.ruleName ?? 'Venda POS',
+        item.gross_amount, item.gross_discount, item.commission_amount, item.status, item.transaction_id,
+      ]),
+      ...(adjustments.data ?? []).map((item: any) => [
+        'Ajuste', item.created_at, item.professionals?.name, item.locations?.name,
+        item.reason, '', '', item.amount, item.status, item.transaction_id ?? item.commission_id ?? item.id,
+      ]),
+    ];
+    const csv = '\uFEFF' + rows.map((row) => row.map(csvCell).join(';')).join('\r\n');
+    return new NextResponse(csv, {
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="silentra-comissoes-' + from + '-' + to + '.csv"',
+        'Cache-Control': 'private, no-store',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  } catch (error) {
+    const response = moduleErrorResponse(error);
+    if (response) return response;
+    return NextResponse.json({ error: 'Unable to export commission report' }, { status: 500 });
+  }
+}
+export const GET = withApiObservability('/api/enterprise/commissions/export', GET__unobserved);
