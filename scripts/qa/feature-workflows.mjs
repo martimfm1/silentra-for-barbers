@@ -888,7 +888,9 @@ assert.ok(barberNotificationHelper.includes('emailsFailed: emailResults.filter((
 assert.ok(barberNotificationHelper.includes('pushFailed: push.failed'));
 assert.ok(customerPortalAppointmentApi.includes('barberEmailsFailed: barberNotification.emailsFailed'));
 assert.ok(customerPortalAppointmentApi.includes('barberPushFailed: barberNotification.pushFailed'));
-assert.ok(customerPortalAppointmentApi.includes(".eq('date_hour', appointment.date_hour)"));
+assert.ok(customerPortalAppointmentApi.includes('reschedule_appointment_for_location_atomic'));
+assert.ok(customerPortalAppointmentApi.includes('p_expected_date_hour: appointment.date_hour'));
+assert.ok(customerPortalAppointmentApi.includes('p_expected_customer_reschedule_count: rescheduleCount'));
 assert.ok(customerPortalAppointmentApi.includes('A marcação já tem estes dados.'));
 assert.ok(appointmentActivityApi.includes('barberEmailStatus'));
 assert.ok(appointmentActivityApi.includes('barberPushStatus'));
