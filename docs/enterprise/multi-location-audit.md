@@ -47,7 +47,13 @@
 
 **Change:** the contract now checks the actual location/timezone selection, assignment sets, restrictions and returned `selectedLocationId` rather than obsolete identifiers.
 
-### 6. Embed CSP E2E assertions did not match conditional response headers
+### 6. Staff appointment rescheduling used organization-wide agenda permission without checking location membership
+
+**Finding:** the staff reschedule endpoint checked the caller's organization-level agenda permission and tenant ownership of the appointment, but did not check whether the caller was assigned to the appointment's location. Because the route uses the service-role client, RLS alone cannot enforce this boundary.
+
+**Change:** before changing the appointment, the route now resolves the caller's active location scope and requires access to the appointment's assigned location. Owners retain organization-wide access; legacy tenants without locations retain the existing null-location behavior. Customer self-service rescheduling remains governed by ownership of the customer portal appointment session and is not restricted by staff membership.
+
+### 7. Embed CSP E2E assertions did not match conditional response headers
 
 **Finding:** the authenticated E2E helper required `Vary: Referer` on every HTML page, although the proxy adds it only when an embed request evaluates a Referer against the tenant allowlist. Its frame-ancestors regular expression was also double-escaped.
 
@@ -72,7 +78,7 @@
 ## Test status
 
 - Static contract coverage exists for tenant foreign keys, location RPCs, assignment validation, RLS helper usage, public availability, timezone conversion, location selection, waitlist compatibility and booking persistence.
-- Regression assertions were added for active membership filtering, the Enterprise and legacy location administration APIs, active-only edits, and location-scoped RLS policies.
+- Regression assertions were added for active membership filtering, the Enterprise and legacy location administration APIs, active-only edits, staff appointment rescheduling scope, and location-scoped RLS policies.
 - The last observed CI run on the original PR head passed typecheck, lint, CodeQL and the multi-location booking contract, but failed the enterprise location booking contract on an obsolete regex assertion. A new CI run is required after these commits; this report intentionally does not mark it passed.
 - A successful CodeQL run is not equivalent to a live RLS/IDOR integration test.
 - The previous authenticated E2E run failed in the CSP test helper (overly broad `Vary: Referer` expectation and an incorrectly escaped directive regex); the helper has been corrected, but the authenticated E2E suite must be rerun on the current head.
