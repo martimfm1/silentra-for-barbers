@@ -304,7 +304,7 @@ export function DashboardSidebar() {
     const processScroll = (target: EventTarget | null) => {
       if (disposed) return;
       const position = getScrollPosition(target);
-      if (position <= topThreshold) {
+      if (window.scrollY <= topThreshold && position <= topThreshold) {
         lastScrollPositionRef.current = position;
         lastScrollTargetRef.current = target;
         accumulatedScrollRef.current = 0;
@@ -798,6 +798,8 @@ export function DashboardSidebar() {
             <motion.div
               id="dashboard-more-panel"
               ref={moreDialogRef}
+              role="region"
+              aria-label={locale === 'en' ? 'Dashboard sections' : 'Secções da dashboard'}
               initial={motionEnabled ? { opacity: 0, y: 18, scale: 0.98 } : false}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={motionEnabled ? { opacity: 0, y: 10, scale: 0.985 } : undefined}
