@@ -94,3 +94,15 @@ A versão pública deverá ser `/api/public/booking/v1/...`, com schemas explíc
 ```
 
 A chave pública identifica a configuração; não concede permissões de leitura às tabelas. A allowlist CSP limita os websites que podem enquadrar o endpoint embed. A página pública de marcações continua também acessível pelo seu URL habitual, independentemente do embed.
+
+
+## Dashboard setup
+
+1. Abre Dashboard → Definições → Integrações em websites (plano Enterprise).
+2. Dá um nome à integração e introduz as origens HTTPS exatas do website, incluindo cada variante usada (por exemplo, domínio com e sem `www`).
+3. Opcionalmente seleciona as localizações permitidas. Se não selecionares nenhuma, todas as localizações ativas ficam disponíveis.
+4. Cria a integração e copia o snippet. Cola-o no HTML do website no local onde queres apresentar a agenda.
+5. Se o website usar uma Content Security Policy própria, permite `https://barbers.silentra.me` em `script-src` e `frame-src`.
+6. Para suspender temporariamente a integração, usa Desativar no dashboard. A rota embed deixa de ser servida.
+
+A interface atual permite criar, copiar o snippet e ativar/desativar. A edição posterior dos domínios, localizações e aparência está disponível na API de gestão, mas ainda não na UI. A personalização visual guardada será aplicada numa fase seguinte.
