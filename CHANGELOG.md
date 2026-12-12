@@ -10,6 +10,15 @@
 - Documentada a auditoria do histórico, repetição de marcações, lembretes, push, fidelização, fiabilidade e custos em `docs/audits/customer-retention-communication.md`.
 - Reforçada a QA de comunicação para cobrir os dois caminhos de automação legados e as respetivas guardas de consentimento.
 
+### Enterprise website booking integrations
+
+- Adicionada a fundação server-side para registar integrações de marcação em websites externos, exclusiva do plano Enterprise.
+- Adicionado runtime iframe com CSP `frame-ancestors` por allowlist HTTPS, rate limiting por integração/IP e loader JavaScript versionado.
+- O catálogo e a criação de reservas verificam a integração no servidor e respeitam a lista de localizações permitidas.
+- Gestão autenticada limitada a Owner/Admin; RLS e FK composta mantêm o isolamento entre organizações.
+- A configuração de tema é guardada, mas a aplicação visual completa e a interface de gestão continuam pendentes.
+- A integração continua em validação; não ativar em produção antes de CI, testes E2E e staging.
+
 ## Unreleased — 2026-08-15
 
 ### Billing trial notice

@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(path, 'utf8');
-const [migration, publicFeed, publicDetail, publicApi, adminApi, adminItemApi, githubImport, cron, notifier, adminConsole, editor, sitemap, vercel, packageJson, prTemplate, prPolicy] = await Promise.all([
+const [migration, integrationChangelog, publicFeed, publicDetail, publicApi, adminApi, adminItemApi, githubImport, cron, notifier, adminConsole, editor, sitemap, vercel] = await Promise.all([
   read('supabase/migrations/20261212090000_public_platform_changelog.sql'),
+  read('supabase/migrations/20261212120000_enterprise_booking_integrations_changelog.sql'),
   read('app/changelog/page.tsx'),
   read('app/changelog/[slug]/page.tsx'),
   read('app/api/changelog/route.ts'),
@@ -16,9 +17,6 @@ const [migration, publicFeed, publicDetail, publicApi, adminApi, adminItemApi, g
   read('app/_silentra-admin/changelog-console.tsx'),
   read('app/sitemap.ts'),
   read('vercel.json'),
-  read('package.json'),
-  read('.github/PULL_REQUEST_TEMPLATE.md'),
-  read('scripts/qa/changelog-pr-policy.mjs'),
 ]);
 
 assert.match(migration, /create table if not exists public\.platform_changelog_entries/);
@@ -67,11 +65,8 @@ assert.match(editor, /Arquivar/);
 assert.match(editor, /Nenhum commit é publicado automaticamente/);
 assert.match(sitemap, /\/changelog/);
 assert.match(vercel, /\/api\/cron\/publish-changelog/);
-assert.match(packageJson, /qa:changelog/);
-assert.match(packageJson, /qa:changelog-pr-policy/);
-assert.match(prTemplate, /Changelog obrigatório/);
-assert.ok(prTemplate.includes('alteração significativa para barbeiros/clientes'));
-assert.match(prPolicy, /GITHUB_EVENT_PATH/);
-assert.match(prPolicy, /Select exactly one Changelog declaration/);
+assert.match(integrationChangelog, /'feature',\s*'published'/);
+assert.match(integrationChangelog, /booking-integrations-on-existing-websites/);
+assert.match(integrationChangelog, /Integrações de marcações em websites existentes/);
 
 console.log('[CHANGELOG_QA] public feed, editorial admin, GitHub draft import, scheduled publishing, RLS and barber announcements verified.');

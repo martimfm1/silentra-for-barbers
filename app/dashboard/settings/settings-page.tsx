@@ -850,6 +850,26 @@ export default function SettingsPageOrganized() {
               </span>
             </Link>
           )}
+          {plan === 'enterprise' && (
+            <Link
+              href="/dashboard/settings/booking-integrations"
+              className="mb-4 flex min-h-14 items-center gap-3 rounded-xl border border-sky-400/15 bg-sky-400/[.035] px-4 py-3 transition hover:border-sky-300/30 hover:bg-sky-400/[.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+            >
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-sky-400/15 bg-sky-400/[.06] text-sky-300">
+                <Globe2 className="size-4" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-zinc-100">
+                  {locale === 'en' ? 'Website booking integrations' : 'Integrações em websites'}
+                </span>
+                <span className="mt-0.5 block text-xs text-zinc-500">
+                  {locale === 'en'
+                    ? 'Embed Silentra bookings into your existing website.'
+                    : 'Integra o sistema de marcações Silentra no teu website atual.'}
+                </span>
+              </span>
+            </Link>
+          )}
           <div className="min-w-0 space-y-3">
             <details open data-settings-category className="settings-accordion group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-white/[.012]">
   <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
