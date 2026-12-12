@@ -2,6 +2,14 @@
 
 ## Unreleased — 2026-12-12
 
+### Retenção e comunicação pós-marcação
+
+- Reforçado o consentimento promocional nas automações legadas de marcação e nos follow-ups de clientes inativos: sem consentimento ativo por email e barbearia, o envio é bloqueado.
+- Adicionada uma ligação assinada de cancelamento de subscrição aos emails destas automações.
+- Limitados os follow-ups de inatividade a um envio por cliente/barbearia em 30 dias, mesmo quando existem várias regras ativas.
+- Documentada a auditoria do histórico, repetição de marcações, lembretes, push, fidelização, fiabilidade e custos em `docs/audits/customer-retention-communication.md`.
+- Reforçada a QA de comunicação para cobrir os dois caminhos de automação legados e as respetivas guardas de consentimento.
+
 ### Enterprise website booking integrations
 
 - Adicionada a fundação server-side para registar integrações de marcação em websites externos, exclusiva do plano Enterprise.
@@ -10,7 +18,6 @@
 - Gestão autenticada limitada a Owner/Admin; RLS e FK composta mantêm o isolamento entre organizações.
 - A configuração de tema é guardada, mas a aplicação visual completa e a interface de gestão continuam pendentes.
 - A integração continua em validação; não ativar em produção antes de CI, testes E2E e staging.
-
 
 ## Unreleased — 2026-08-15
 
