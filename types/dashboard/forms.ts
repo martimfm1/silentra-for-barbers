@@ -1,5 +1,5 @@
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
-import type { Client, Professional, Service } from './entities';
+import type { Client, LocationOption, Professional, Service } from './entities';
 
 /** Data and callbacks accepted by dashboard form cards. */
 export type BookingRecurrence =
@@ -12,6 +12,7 @@ export interface BookingFormData {
   num_phone: string;
   email: string;
   service_id: string;
+  location_id: string;
   /** Optional because existing booking state can be created before birth date is collected. */
   birth_date?: string;
 }
@@ -20,6 +21,7 @@ export interface BookingFormProps {
   clients: Client[];
   services: Service[];
   professionals: Professional[];
+  locations: LocationOption[];
   loading: boolean;
   formData: BookingFormData;
   setFormData: (
