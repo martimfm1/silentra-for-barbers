@@ -1168,6 +1168,12 @@ async function main() {
     });
     assert.equal(allowedEmbedA.status, 200, 'A registered HTTPS origin must receive its embed page.');
     const embedPolicyA = allowedEmbedA.headers.get('content-security-policy') ?? '';
+    console.log('E2E_EMBED_RESPONSE_HEADERS ' + JSON.stringify({
+      status: allowedEmbedA.status,
+      contentSecurityPolicy: embedPolicyA,
+      vary: allowedEmbedA.headers.get('vary'),
+      cacheControl: allowedEmbedA.headers.get('cache-control'),
+    }));
     const frameAncestorsA = embedPolicyA
       .split(';')
       .map((directive) => directive.trim())
