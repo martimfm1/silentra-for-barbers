@@ -198,17 +198,63 @@ async function GET__unobserved(
     const selectedDate = searchParams.get('selectedDate') ?? fromDate;
     const serviceId = searchParams.get('serviceId') ?? '';
     const professionalId = searchParams.get('professionalId') ?? '';
+    const locationId = searchParams.get('locationId') ?? '';
 
     if (
       !isValidDate(fromDate) ||
       !isValidDate(selectedDate) ||
       !UUID_PATTERN.test(serviceId) ||
-      !UUID_PATTERN.test(professionalId)
+      !UUID_PATTERN.test(professionalId) ||
+      (locationId && !UUID_PATTERN.test(locationId))
     ) {
       return NextResponse.json(
-        { error: 'Escolhe um serviço, barbeiro e data válidos.' },
+        { error: 'Escolhe uma localização, serviço, barbeiro e data válidos.' },
         { status: 400 },
       );
+    }
+
+    let location: {
+      id: string;
+      name: string;
+      timezone: string | null;
+      weekly_schedule: unknown;
+      opening_time: string | null;
+      closing_time: string | null;
+      lunch_start: string | null;
+      lunch_end: string | null;
+      closed_days: string | null;
+      booking_enabled: boolean | null;
+    } | null = null;
+    let timeZone = 'Europe/Lisbon';
+    if (locationId) {
+      const locationScope = await resolveLocationAccessScope(
+        admin,
+        barbershopId,
+        access.userId,
+        access.role,
+      );
+      if (!canAccessLocation(locationScope, locationId)) {
+        return NextResponse.json({ error: 'Não tens acesso a esta localização.' }, { status: 403 });
+      }
+      const locationResult = await admin
+        .from('locations')
+        .select('id,name,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,booking_enabled,active')
+        .eq('id', locationId)
+        .eq('parent_barbershop_id', barbershopId)
+        .eq('active', true)
+        .maybeSingle();
+      if (locationResult.error) throw locationResult.error;
+      if (!locationResult.data) {
+        return NextResponse.json({ error: 'A localização não existe ou está arquivada.' }, { status: 404 });
+      }
+      if (locationResult.data.booking_enabled === false) {
+        return NextResponse.json({ error: 'Esta localização não aceita novas marcações.' }, { status: 409 });
+      }
+      if (!locationResult.data.timezone || !isValidTimeZone(locationResult.data.timezone)) {
+        return NextResponse.json({ error: 'A localização não tem um fuso horário válido.' }, { status: 409 });
+      }
+      location = locationResult.data;
+      timeZone = location.timezone;
     }
 
     const dates = Array.from({ length: 42 }, (_, index) =>
@@ -221,6 +267,24 @@ async function GET__unobserved(
       );
     }
     const lastDate = dates[dates.length - 1];
+    const firstRange = getZonedDayRange(fromDate, timeZone);
+    const lastRange = getZonedDayRange(lastDate, timeZone);
+    const appointmentQueryStart = new Date(
+      new Date(firstRange.start).getTime() - 27 * 60 * 60 * 1000,
+    ).toISOString();
+
+    let blocksQuery = admin
+      .from('schedule_blocks')
+      .select('id, professional_id, location_id, date, start_time, end_time, reason')
+      .eq('barbershop_id', barbershopId)
+      .gte('date', fromDate)
+      .lte('date', lastDate)
+      .order('start_time', { ascending: true });
+    if (locationId) {
+      blocksQuery = blocksQuery.or(
+        `location_id.is.null,location_id.eq.${locationId}`,
+      );
+    }
 
     const [
       barbershopResult,
@@ -248,19 +312,13 @@ async function GET__unobserved(
         .eq('barbershop_id', barbershopId)
         .eq('active', true)
         .maybeSingle(),
-      admin
-        .from('schedule_blocks')
-        .select('id, professional_id, date, start_time, end_time, reason')
-        .eq('barbershop_id', barbershopId)
-        .gte('date', fromDate)
-        .lte('date', lastDate)
-        .order('start_time', { ascending: true }),
+      blocksQuery,
       admin
         .from('appointments')
-        .select('date_hour, duration_minutes, buffer_minutes, professional_id, status, payment_status, payment_expires_at, manual_name, services(name,duration,buffer_minutes), users!fk_appointments_user(name_complete)')
+        .select('date_hour, duration_minutes, buffer_minutes, professional_id, location_id, status, payment_status, payment_expires_at, manual_name, services(name,duration,buffer_minutes), users!fk_appointments_user(name_complete)')
         .eq('barbershop_id', barbershopId)
-        .gte('date_hour', getLisbonDayRange(fromDate).start)
-        .lt('date_hour', getLisbonDayRange(lastDate).end)
+        .gte('date_hour', appointmentQueryStart)
+        .lt('date_hour', lastRange.end)
         .in('status', ['pending', 'scheduled']),
     ]);
 
