@@ -13,6 +13,7 @@ export type AgendaDiagnosticBlock = {
   professional_id?: string | null;
   start_time?: string | null;
   end_time?: string | null;
+  location_id?: string | null;
 };
 
 export type AgendaConflict = {
@@ -77,8 +78,29 @@ function availableIntervals(
   });
 }
 
-function reservedInterval(appointment: Appointment): Interval | null {
-  const parts = getLisbonDateTimeParts(appointment.date_hour);
+function appointmentDateTimeParts(appointment: Appointment, fallbackTimeZone: string) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: appointment.locations?.timezone || fallbackTimeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(new Date(appointment.date_hour));
+    const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    return {
+      date: `${values.year}-${values.month}-${values.day}`,
+      minutes: Number(values.hour) * 60 + Number(values.minute),
+    };
+  } catch {
+    return getLisbonDateTimeParts(appointment.date_hour);
+  }
+}
+
+function reservedInterval(appointment: Appointment, timeZone: string): Interval | null {
+  const parts = appointmentDateTimeParts(appointment, timeZone);
   if (!parts) return null;
   const duration = getReservedAppointmentMinutes(appointment);
   return duration > 0 ? { start: parts.minutes, end: parts.minutes + duration } : null;
@@ -107,6 +129,7 @@ export function getAgendaCapacityDiagnostics({
   shopSchedule,
   blocks,
   minimumFreeMinutes = 60,
+  timeZone = 'Europe/Lisbon',
 }: {
   date: string;
   appointments: Appointment[];
@@ -114,10 +137,11 @@ export function getAgendaCapacityDiagnostics({
   shopSchedule: WeeklySchedule;
   blocks: AgendaDiagnosticBlock[];
   minimumFreeMinutes?: number;
+  timeZone?: string;
 }): { conflicts: AgendaConflict[]; freeWindows: AgendaFreeWindow[] } {
   const active = appointments.filter((item) =>
     (item.status === 'pending' || item.status === 'scheduled') &&
-    getLisbonDateTimeParts(item.date_hour)?.date === date,
+    appointmentDateTimeParts(item, timeZone)?.date === date,
   );
   const activeProfessionals = professionals.filter((item) => item.active !== false);
   const lanes = activeProfessionals.length
@@ -130,7 +154,7 @@ export function getAgendaCapacityDiagnostics({
   for (const professional of lanes) {
     const laneAppointments = active
       .filter((item) => activeProfessionals.length === 0 || !item.professional_id || item.professional_id === professional.id)
-      .map((appointment) => ({ appointment, interval: reservedInterval(appointment) }))
+      .map((appointment) => ({ appointment, interval: reservedInterval(appointment, timeZone) }))
       .filter((item): item is { appointment: Appointment; interval: Interval } => Boolean(item.interval))
       .sort((a, b) => a.interval.start - b.interval.start || a.interval.end - b.interval.end);
 
