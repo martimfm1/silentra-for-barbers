@@ -8,7 +8,7 @@ import {
   requireModuleContext,
 } from '@/services/modules/authorization';
 import {
-  canAccessHistoricalLocation,
+  canAccessLocation,
   resolveLocationAccessScope,
 } from '@/services/modules/location-authorization';
 
@@ -189,7 +189,7 @@ async function PATCH__unobserved(
     context.userId,
     context.role,
   );
-  if (!canAccessHistoricalLocation(scope, id))
+  if (context.role !== 'owner' && !canAccessLocation(scope, id))
     return NextResponse.json({ error: 'Sem acesso a esta localização.' }, { status: 403 });
   const updates: Record<string, unknown> = {};
   for (const key of [
