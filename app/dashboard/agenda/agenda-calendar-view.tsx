@@ -172,10 +172,21 @@ function formatAppointmentTime(appointment: Appointment, locale: string, fallbac
   }
 }
 
-function getLisbonCalendarDate() {
-  const value = getLisbonDayKey(new Date().toISOString()) ?? dayKey(new Date());
-  const [year, month, day] = value.split('-').map(Number);
-  return new Date(year, month - 1, day, 12, 0, 0, 0);
+function getCalendarDateInTimeZone(timeZone: string) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date());
+    const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    return new Date(Number(values.year), Number(values.month) - 1, Number(values.day), 12, 0, 0, 0);
+  } catch {
+    const value = getLisbonDayKey(new Date().toISOString()) ?? dayKey(new Date());
+    const [year, month, day] = value.split('-').map(Number);
+    return new Date(year, month - 1, day, 12, 0, 0, 0);
+  }
 }
 
 function formatTime(value?: string | null) {
@@ -273,6 +284,7 @@ export function AgendaCalendarView({
   calendarSyncSlot,
   locationFilterId = 'all',
   locationTimeZone = 'Europe/Lisbon',
+  locationConfig,
 }: {
   appointments: Appointment[];
   appointmentsLoading: boolean;
@@ -280,6 +292,7 @@ export function AgendaCalendarView({
   professionals: Professional[];
   locationFilterId?: string;
   locationTimeZone?: string;
+  locationConfig?: ScheduleConfig;
   onAppointmentClick?: (appointment: Appointment) => void;
   onDeleteBlock?: (blockId: string) => Promise<boolean>;
   calendarSyncSlot?: ReactNode;
@@ -293,21 +306,40 @@ export function AgendaCalendarView({
     const interval = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => window.clearInterval(interval);
   }, [calendarDetailMode]);
+  useEffect(() => {
+    const today = getCalendarDateInTimeZone(locationTimeZone);
+    setMonth(today);
+    setSelectedDate(today);
+  }, [locationFilterId, locationTimeZone]);
+
   const weekdayLabels =
     locale === 'pt'
       ? ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
       : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const dateLocale = locale === 'pt' ? pt : enGB;
   const { barbershopId } = useBarbershop();
-  const [month, setMonth] = useState(getLisbonCalendarDate);
-  const [selectedDate, setSelectedDate] = useState(getLisbonCalendarDate);
+  const [month, setMonth] = useState(() => getCalendarDateInTimeZone(locationTimeZone));
+  const [selectedDate, setSelectedDate] = useState(() => getCalendarDateInTimeZone(locationTimeZone));
   const monthTitleRef = useAnimePulse<HTMLSpanElement>(
     format(month, 'yyyy-MM'),
   );
   const selectedDayTitleRef = useAnimePulse<HTMLSpanElement>(
     dayKey(selectedDate),
   );
-  const todayKey = getLisbonDayKey(new Date().toISOString()) ?? dayKey(new Date());
+  const todayKey = (() => {
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: locationTimeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).formatToParts(new Date());
+      const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+      return `${values.year}-${values.month}-${values.day}`;
+    } catch {
+      return getLisbonDayKey(new Date().toISOString()) ?? dayKey(new Date());
+    }
+  })();
   const [blocks, setBlocks] = useState<CalendarBlock[]>([]);
   const [config, setConfig] = useState<ScheduleConfig>({});
   const [loading, setLoading] = useState(true);
@@ -438,9 +470,10 @@ export function AgendaCalendarView({
     return map;
   }, [scopedBlocks]);
 
+  const activeLocationConfig = locationConfig ?? config;
   const shopSchedule = useMemo(
-    () => normalizeWeeklySchedule(config.weekly_schedule, config),
-    [config],
+    () => normalizeWeeklySchedule(activeLocationConfig.weekly_schedule, activeLocationConfig),
+    [activeLocationConfig],
   );
   const getProfessionalSchedule = (professional: Professional) => {
     const customSchedule = (
