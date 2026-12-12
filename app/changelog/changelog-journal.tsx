@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -143,13 +142,13 @@ export function ChangelogJournal({
   isEnglish,
   initialLoadError = false,
 }: Props) {
-  const router = useRouter();
   const [entries, setEntries] = useState(initialEntries);
   const [totalCount, setTotalCount] = useState(initialCount);
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedYear, setSelectedYear] = useState('');
   const [hasInteracted, setHasInteracted] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [requestError, setRequestError] = useState(initialLoadError);
   const activeRequest = useRef<AbortController | null>(null);
@@ -193,7 +192,7 @@ export function ChangelogJournal({
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [hasInteracted, search, selectedCategory, selectedYear]);
+  }, [hasInteracted, search, selectedCategory, selectedYear, refreshKey]);
 
   const loadMore = useCallback(async () => {
     if (isLoading || entries.length >= totalCount) return;
@@ -520,24 +519,10 @@ export function ChangelogJournal({
               <button
                 type="button"
                 onClick={() => {
-                  if (!hasInteracted) {
-                    router.refresh();
-                    return;
-                  }
                   setHasInteracted(true);
                   setIsLoading(true);
                   setRequestError(false);
-                  void fetch(buildFeedUrl(search, selectedCategory, selectedYear, 0), { cache: 'no-store' })
-                    .then(async (response) => {
-                      if (!response.ok) throw new Error('CHANGELOG_FEED_FAILED');
-                      return response.json() as Promise<FeedPayload>;
-                    })
-                    .then((payload) => {
-                      setEntries(Array.isArray(payload.entries) ? payload.entries : []);
-                      setTotalCount(typeof payload.count === 'number' ? payload.count : 0);
-                    })
-                    .catch(() => setRequestError(true))
-                    .finally(() => setIsLoading(false));
+                  setRefreshKey((current) => current + 1);
                 }}
                 className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-white/10 px-4 text-xs font-semibold text-white transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
               >
