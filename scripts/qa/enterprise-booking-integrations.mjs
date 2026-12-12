@@ -8,6 +8,8 @@ const bookingData = readFileSync('app/api/shops/[id]/booking-data/route.ts', 'ut
 const bookingCreate = readFileSync('app/api/bookings/route.ts', 'utf8');
 const waitlist = readFileSync('app/api/shops/[id]/waitlist/route.ts', 'utf8');
 const proxy = readFileSync('proxy.ts', 'utf8');
+const settingsUi = readFileSync('app/dashboard/settings/booking-integrations/page.tsx', 'utf8');
+const settingsPage = readFileSync('app/dashboard/settings/settings-page.tsx', 'utf8');
 assert.match(migration, /create table if not exists public\.booking_integrations/i);
 assert.match(migration, /enable row level security/i);
 assert.match(migration, /foreign key \(barbershop_id, shop_id\) references public\.shops\(barbershop_id, id\)/i);
@@ -32,4 +34,7 @@ assert.match(bookingCreate, /integrationLocationIds/);
 assert.match(waitlist, /integrationLocationIds/);
 assert.match(waitlist, /integrationKey/);
 assert.ok(proxy.includes('/embed/booking/'));
+assert.match(settingsUi, /api\\/enterprise\\/booking-integrations/);
+assert.match(settingsUi, /data-integration/);
+assert.match(settingsPage, /dashboard\\/settings\\/booking-integrations/);
 console.log('Enterprise booking integration registry security contracts passed.');
