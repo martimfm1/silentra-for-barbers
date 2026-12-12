@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — 2026-12-12
+
+### Retenção e comunicação pós-marcação
+
+- Reforçado o consentimento promocional nas automações legadas de marcação e nos follow-ups de clientes inativos: sem consentimento ativo por email e barbearia, o envio é bloqueado.
+- Adicionada uma ligação assinada de cancelamento de subscrição aos emails destas automações.
+- Documentada a auditoria do histórico, repetição de marcações, lembretes, push, fidelização, fiabilidade e custos em `docs/audits/customer-retention-communication.md`.
+- Reforçada a QA de comunicação para cobrir os dois caminhos de automação legados e as respetivas guardas de consentimento.
+
 ## Unreleased — 2026-08-15
 
 ### Billing trial notice
