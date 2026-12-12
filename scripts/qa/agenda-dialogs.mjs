@@ -110,7 +110,9 @@ assert.doesNotMatch(
   /role="button"|tabIndex=\{0\}/,
   'Calendar cells and appointments must use native buttons rather than simulated button roles.',
 );
-assert.ok(agenda.includes('appointments={appointments}'));
+assert.ok(agenda.includes('appointments={locationScopedAppointments}'));
+assert.ok(agenda.includes('locationFilterId={locationFilterId}'));
+assert.ok(agenda.includes('locationTimeZone={locations.find'));
 assert.ok(agenda.includes('appointmentsLoading={loadingInitial}'));
 assert.ok(agendaCalendar.includes('appointmentsLoading: boolean'));
 assert.ok(agendaCalendar.includes('useCalendarDetailMode'));
