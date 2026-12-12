@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/context/LanguageContext';
 import type { Professional } from '@/types';
 
-type ServiceOption = { id: string; name: string; duration: number };
+type ServiceOption = { id: string; name: string; duration: number; is_active: boolean };
 
 function ProfessionalServiceCard({ professional }: { professional: Professional }) {
   const { locale } = useLanguage();
@@ -44,8 +44,9 @@ function ProfessionalServiceCard({ professional }: { professional: Professional 
   }, [open, loaded, load]);
 
   const save = async () => {
-    if (restricted && selectedIds.length === 0) {
-      toast.error(isEnglish ? 'Select at least one service or disable restrictions.' : 'Seleciona pelo menos um serviço ou desativa as restrições.');
+    const activeSelectedIds = selectedIds.filter((id) => services.some((service) => service.id === id && service.is_active));
+    if (restricted && activeSelectedIds.length === 0) {
+      toast.error(isEnglish ? 'Select at least one active service or disable restrictions.' : 'Seleciona pelo menos um serviço ativo ou desativa as restrições.');
       return;
     }
     setSaving(true);
@@ -53,7 +54,7 @@ function ProfessionalServiceCard({ professional }: { professional: Professional 
       const response = await fetch(`/api/professionals/${encodeURIComponent(professional.id)}/services`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ serviceIds: restricted ? selectedIds : [] }),
+        body: JSON.stringify({ serviceIds: restricted ? activeSelectedIds : [] }),
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) throw new Error(data?.error || 'Não foi possível guardar.');
@@ -95,8 +96,8 @@ function ProfessionalServiceCard({ professional }: { professional: Professional 
                 <div className="grid gap-2 sm:grid-cols-2">
                   {services.map((service) => (
                     <label key={service.id} className="flex min-h-11 items-center gap-3 rounded-xl border border-white/[0.06] px-3 py-2 text-sm text-zinc-300">
-                      <input type="checkbox" checked={selectedIds.includes(service.id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? [...current, service.id] : current.filter((id) => id !== service.id))} className="size-4 accent-emerald-400" />
-                      <span className="min-w-0 flex-1 truncate">{service.name}</span>
+                      <input type="checkbox" checked={selectedIds.includes(service.id)} disabled={!service.is_active && !selectedIds.includes(service.id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? [...current, service.id] : current.filter((id) => id !== service.id))} className="size-4 accent-emerald-400 disabled:opacity-40" />
+                      <span className="min-w-0 flex-1 truncate">{service.name}{!service.is_active ? <span className="ml-2 text-[10px] text-amber-400">{isEnglish ? 'Inactive' : 'Inativo'}</span> : null}</span>
                       <span className="shrink-0 text-xs tabular-nums text-zinc-500">{service.duration} min</span>
                     </label>
                   ))}
