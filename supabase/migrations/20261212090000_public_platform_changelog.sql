@@ -45,4 +45,21 @@ grant all on public.platform_changelog_entries to service_role;
 comment on table public.platform_changelog_entries is
   'Public product updates. Only server-authorized service-role paths can read drafts or mutate entries; public pages expose published fields only.';
 
+-- Initial product-update draft documenting the public changelog feature itself.
+insert into public.platform_changelog_entries (
+  slug, title_pt, title_en, excerpt_pt, excerpt_en, content_pt, content_en,
+  category, status, featured
+) values (
+  'silentra-changelog-launch',
+  'Novo histórico de atualizações da Silentra',
+  'Introducing the Silentra product updates page',
+  'Passa a ser mais fácil acompanhar as novidades, melhorias e correções importantes da Silentra for Barbers.',
+  'It is now easier to follow important new features, improvements and fixes in Silentra for Barbers.',
+  'Criámos um espaço público para comunicar a evolução da Silentra for Barbers. Aqui serão partilhadas novas funcionalidades, melhorias e correções relevantes, explicadas de forma clara e sem linguagem técnica. As atualizações são revistas pela equipa antes de serem publicadas.',
+  'We have created a public space to communicate how Silentra for Barbers evolves. It will share relevant new features, improvements and fixes in clear, non-technical language. Every update is reviewed by the team before publication.',
+  'announcement',
+  'draft',
+  true
+) on conflict (slug) do nothing;
+
 commit;
