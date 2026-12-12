@@ -1276,6 +1276,45 @@ async function main() {
     assert.ifError(restoredPrimaryError);
     assert.equal(restoredPrimaryAssignments?.length, 1, 'Restoring the default must not leave duplicate primary assignments.');
     assert.equal(restoredPrimaryAssignments?.[0]?.location_id, lisbonLocation.id);
+
+    // Archiving the current default while alternatives remain active must
+    // release the unique default index before promoting a replacement.
+    const archiveCurrentDefault = await admin.rpc('update_location_atomic', {
+      p_parent_barbershop_id: shopA.id,
+      p_location_id: lisbonLocation.id,
+      p_payload: { active: false },
+    });
+    assert.ifError(archiveCurrentDefault.error);
+    const { data: promotedAfterArchive, error: promotedAfterArchiveError } = await admin
+      .from('locations')
+      .select('id')
+      .eq('parent_barbershop_id', shopA.id)
+      .eq('active', true)
+      .eq('is_default', true)
+      .single();
+    assert.ifError(promotedAfterArchiveError);
+    assert.ok(promotedAfterArchive?.id, 'Archiving the default must promote an active replacement.');
+    assert.notEqual(promotedAfterArchive.id, lisbonLocation.id);
+    const { data: primaryAfterArchive, error: primaryAfterArchiveError } = await admin
+      .from('professional_locations')
+      .select('location_id')
+      .eq('barbershop_id', shopA.id)
+      .eq('professional_id', shopA.professionalId)
+      .eq('active', true)
+      .eq('is_primary', true);
+    assert.ifError(primaryAfterArchiveError);
+    assert.equal(primaryAfterArchive?.length, 1, 'Default archive must preserve one professional primary assignment.');
+    assert.equal(primaryAfterArchive?.[0]?.location_id, promotedAfterArchive.id);
+
+    const restoreLisbonAfterArchive = await admin.rpc('update_location_atomic', {
+      p_parent_barbershop_id: shopA.id,
+      p_location_id: lisbonLocation.id,
+      p_payload: { active: true, is_default: true },
+    });
+    assert.ifError(restoreLisbonAfterArchive.error);
+    assert.equal(restoreLisbonAfterArchive.data?.is_default, true);
+    report('Creating, promoting and archiving a default location preserves the unique default and professional primary assignments.');
+
     report('Creating and promoting a default location keeps exactly one primary professional assignment.');
 
     // A tenant transfer must remove old location memberships and their local
@@ -1448,6 +1487,23 @@ async function main() {
       .single();
     assert.ifError(retainedAppointmentError);
     assert.equal(retainedAppointment.location_id, newYorkLocation.id, 'Archived location history must remain attached.');
+
+    // The onboarding fixture created an earlier default location. Archive it
+    // too so Lisbon is genuinely the final active location for this assertion.
+    const archiveInitialLocation = await admin.rpc('update_location_atomic', {
+      p_parent_barbershop_id: shopA.id,
+      p_location_id: shopALocation.id,
+      p_payload: { active: false },
+    });
+    assert.ifError(archiveInitialLocation.error);
+    const { data: archivedInitialLocation, error: archivedInitialLocationError } = await admin
+      .from('locations')
+      .select('active')
+      .eq('id', shopALocation.id)
+      .single();
+    assert.ifError(archivedInitialLocationError);
+    assert.equal(archivedInitialLocation.active, false);
+
     const lastLocationArchive = await admin.rpc('update_location_atomic', {
       p_parent_barbershop_id: shopA.id,
       p_location_id: lisbonLocation.id,
@@ -2335,6 +2391,7 @@ async function main() {
     const rescheduled = await api(pageA, 'PATCH', '/api/appointments/' + appointmentA + '/reschedule', {
       date,
       time: '11:30',
+      reason: 'E2E owner reschedule lifecycle validation',
     });
     const rescheduleResult = assertStatus(rescheduled, 200, 'Owner reschedules pending booking');
     assert.equal(rescheduleResult.success, true);
@@ -2624,7 +2681,15 @@ async function main() {
       event.metadata?.reason === 'Cliente cancelou pouco antes da hora marcada.',
     ));
 
-    const noShow = await createPublicBooking(pageA, shopA, date, '15:00', 'a-no-show', false);
+    const noShowDateValue = new Date(date + 'T12:00:00');
+    noShowDateValue.setDate(noShowDateValue.getDate() + 7);
+    while (noShowDateValue.getDay() === 0) noShowDateValue.setDate(noShowDateValue.getDate() + 1);
+    const noShowDate = [
+      noShowDateValue.getFullYear(),
+      String(noShowDateValue.getMonth() + 1).padStart(2, '0'),
+      String(noShowDateValue.getDate()).padStart(2, '0'),
+    ].join('-');
+    const noShow = await createPublicBooking(pageA, shopA, noShowDate, '15:00', 'a-no-show', false);
     const noShowConfirmed = assertStatus(
       await api(pageA, 'POST', '/api/appointments/' + noShow.booking.id + '/confirm'),
       200,
