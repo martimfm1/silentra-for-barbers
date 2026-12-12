@@ -42,6 +42,7 @@ import { useAnimePulse } from '@/hooks/use-anime-pulse';
 import { useAnimeEnter } from '@/hooks/use-anime-enter';
 import { AgendaCalendarSkeleton } from './agenda-view-skeletons';
 import { getDailySchedule, normalizeWeeklySchedule } from '@/lib/scheduling/weekly-schedule';
+import { useCalendarDetailMode } from '@/app/dashboard/settings/agenda-view-settings';
 import { formatLisbonAppointmentTime, getDayOccupancy, getLisbonDayKey } from '@/lib/agenda/occupancy';
 import { formatAgendaMinute, getAgendaCapacityDiagnostics } from '@/lib/agenda/capacity-diagnostics';
 
@@ -248,6 +249,7 @@ export function AgendaCalendarView({
   calendarSyncSlot?: ReactNode;
 }) {
   const { t, locale } = useLanguage();
+  const { mode: calendarDetailMode } = useCalendarDetailMode();
   const weekdayLabels =
     locale === 'pt'
       ? ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
@@ -404,6 +406,11 @@ export function AgendaCalendarView({
   const selectedAppointments = (
     appointmentsByDay.get(dayKey(selectedDate)) ?? []
   ).filter((appointment) => calendarFilters[appointment.status]);
+  const selectedUpcomingAppointments = selectedAppointments.filter(
+    (appointment) =>
+      (appointment.status === 'pending' || appointment.status === 'scheduled') &&
+      new Date(appointment.date_hour).getTime() >= Date.now(),
+  );
   const selectedBlocks = calendarFilters.blocks
     ? blocksByDay.get(dayKey(selectedDate)) ?? []
     : [];
@@ -932,6 +939,43 @@ export function AgendaCalendarView({
           </div>
         </CardHeader>
         <CardContent className="space-y-5 p-4 sm:p-5">
+          {calendarDetailMode === 'simple' ? (
+            <section className="space-y-3" aria-label={t('agendaCalendar.upcomingAppointments')}>
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="text-sm font-semibold text-zinc-100">{t('agendaCalendar.upcomingAppointments')}</h3>
+                  <p className="mt-1 text-xs text-zinc-500">
+                    {selectedUpcomingAppointments.length} {selectedUpcomingAppointments.length === 1 ? t('agendaCalendar.eventSingular') : t('agendaCalendar.eventPlural')}
+                  </p>
+                </div>
+                <Clock3 className="size-4 shrink-0 text-emerald-300" aria-hidden="true" />
+              </div>
+              {selectedUpcomingAppointments.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-white/10 bg-white/[0.015] px-4 py-8 text-center">
+                  <CalendarDays className="mx-auto size-5 text-zinc-700" aria-hidden="true" />
+                  <p className="mt-2 text-xs leading-5 text-zinc-500">{t('agendaCalendar.noUpcomingAppointments')}</p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {selectedUpcomingAppointments.map((appointment) => (
+                    <AgendaAppointmentCard
+                      key={appointment.id}
+                      appointment={appointment}
+                      timeLabel={formatLisbonAppointmentTime(appointment.date_hour)}
+                      serviceLabel={appointment.services?.name ?? t('agendaCalendar.service')}
+                      clientLabel={appointmentName(appointment, t)}
+                      professionalLabel={appointment.professionals?.name ?? t('agendaCalendar.team')}
+                      statusClassName={statusTone[appointment.status]}
+                      viewDetailsLabel={onAppointmentClick ? t('agendaCalendar.viewDetails') : undefined}
+                      onClick={onAppointmentClick ? () => onAppointmentClick(appointment) : undefined}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+          ) : (
+            <>
+
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
               <p className="text-[9px] uppercase tracking-[0.14em] text-zinc-600">
@@ -1188,7 +1232,9 @@ export function AgendaCalendarView({
                 : t('agendaCalendar.noActiveProfessionals')}
             </p>
           </div>
-        </CardContent>
+        
+            </>
+          )}</CardContent>
       </Card>
     </div>
   );
