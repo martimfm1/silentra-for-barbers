@@ -145,6 +145,12 @@ async function PATCH__unobserved(
     if (scope.hasLocations && (!targetLocationId || !canAccessLocation(scope, targetLocationId))) {
       return NextResponse.json({ error: 'Seleciona uma localização autorizada para este produto.' }, { status: 403 });
     }
+    if (scope.hasLocations && targetLocationId && product.marketplace_visible) {
+      return NextResponse.json(
+        { error: 'O Marketplace online ainda não permite escolher a localização de expedição. Desativa a publicação online para produtos atribuídos a uma filial.' },
+        { status: 409 },
+      );
+    }
     if (!scope.hasLocations && requestedLocationId) {
       return NextResponse.json({ error: 'Esta organização não tem localizações ativas.' }, { status: 400 });
     }
