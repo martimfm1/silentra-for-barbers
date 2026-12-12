@@ -63,6 +63,14 @@ O worker envia avisos por email **7 dias, 3 dias e 1 dia antes** da data de fim,
 
 A tabela `subscription_expiry_reminder_outbox` garante uma entrada por subscrição, data de fim e marco (7/3/1 dias), com reclamação concorrente, recuperação de leases abandonadas e novas tentativas em caso de falha. O envio é feito através do Brevo e o endpoint regista apenas contagens e identificadores operacionais, sem expor endereços de email nos logs.
 
+## Importação automática do Changelog
+
+O endpoint `/api/cron/import-changelog` é executado diariamente pelo Vercel Cron às **01:10 UTC** e requer o `CRON_SECRET` de produção. Reutiliza o `GITHUB_TOKEN` quando configurado; sem ele, usa a API pública do GitHub com a respetiva quota anónima.
+
+O worker consulta os PRs fechados recentemente para `main`, considera apenas PRs realmente integrados e cria **um rascunho por PR** quando o título usa um tipo editorial reconhecido (`feat`, `fix`, `improve`, `perf`, `security` ou `announcement`) ou uma label compatível. PRs exclusivamente internos podem ser excluídos com `[changelog:skip]` no título ou com a label `changelog:skip`.
+
+A importação é idempotente através do SHA do merge commit (`source_commit_sha`), não transforma commits individuais em artigos e nunca publica automaticamente. Os rascunhos ficam no Silentra Admin para revisão: completar título, resumo e conteúdo em PT-PT e EN, validar a categoria e retirar qualquer detalhe interno antes de publicar. A rotina manual **Importar do GitHub** usa o mesmo serviço e as mesmas regras.
+
 ## Vercel
 
 `vercel.json` mantém apenas cron jobs diários compatíveis com Vercel Hobby. Não agendar `/api/cron/booking-lifecycle` de hora a hora em Vercel Hobby: o deploy de produção é rejeitado por essa frequência. O estado da conclusão automática é tratado pelo job `silentra-booking-completion` do Supabase a cada 10 minutos. A emissão das automações `booking_completed` pela rota HTTP ainda requer uma estratégia de execução compatível com o plano antes de ser considerada ativa em produção.
