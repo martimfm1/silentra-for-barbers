@@ -57,7 +57,7 @@ export async function GET(
   }
 
   const profile = await getPublicProfileById(integration.barbershop_id);
-  if (!profile || profile.id !== integration.shop_id) {
+  if (!profile || profile.id !== integration.shop_id || profile.plan !== 'enterprise') {
     return new NextResponse('Booking profile unavailable', { status: 404, headers: { 'Cache-Control': 'no-store' } });
   }
 
