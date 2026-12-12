@@ -36,6 +36,7 @@ const labelClassName =
 
 export function BlockScheduleForm({
   professionals,
+  locations,
   loading,
   blockFormData,
   setBlockFormData,
@@ -78,6 +79,32 @@ export function BlockScheduleForm({
                 {t('agenda.blockProfessional')}
               </span>
             </label>
+            {locations.length > 1 ? (
+              <div className="mb-5 min-w-0">
+                <label htmlFor="block-location" className={labelClassName}>
+                  Localização
+                </label>
+                <Select
+                  value={blockFormData.location_id}
+                  onValueChange={(val) =>
+                    setBlockFormData({ ...blockFormData, location_id: val })
+                  }
+                >
+                  <SelectTrigger id="block-location" className={cn(fieldClassName, 'cursor-pointer')}>
+                    <SelectValue placeholder="Seleciona a localização" />
+                  </SelectTrigger>
+                  <SelectContent className="max-w-[calc(100vw-2rem)] border-white/10 bg-zinc-900 text-white">
+                    <SelectGroup>
+                      {locations.map((location) => (
+                        <SelectItem key={location.id} value={location.id}>
+                          {location.name}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
+            ) : null}
             <Select
               value={blockFormData.professional_id}
               onValueChange={(val) =>

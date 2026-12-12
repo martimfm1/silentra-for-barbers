@@ -1,4 +1,4 @@
-import { createHmac } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getClientIp } from '@/lib/security/public-rate-limit';
 import { getPublicProfileById } from '@/lib/barbershops/public-profile';
@@ -61,7 +61,7 @@ export async function GET(
     return new NextResponse('Booking profile unavailable', { status: 404, headers: { 'Cache-Control': 'no-store' } });
   }
 
-  const frameAncestors = integration.allowed_origins
+  const allowedOrigins = integration.allowed_origins
     .filter((origin: unknown): origin is string => {
       if (typeof origin !== 'string' || origin.length > 255) return false;
       try {
@@ -71,12 +71,15 @@ export async function GET(
       } catch {
         return false;
       }
-    })
-    .join(' ');
+    });
+  const frameAncestors = allowedOrigins.join(' ');
   if (!frameAncestors) {
     return new NextResponse('Integration unavailable', { status: 404, headers: { 'Cache-Control': 'no-store' } });
   }
 
+  const nonce = randomBytes(18).toString('base64');
+  const allowedOriginsJson = JSON.stringify(allowedOrigins).replace(/</g, '\\u003c');
+  const safeProfileSlug = JSON.stringify(profile.slug).replace(/</g, '\\u003c');
   const bookingUrl = `/barbershops/${encodeURIComponent(profile.slug)}?booking=1&integration=${encodeURIComponent(publicKey)}`;
   const html = `<!doctype html>
 <html lang="pt-PT">
@@ -92,7 +95,22 @@ iframe{display:block;width:100%;height:100vh;min-height:680px;border:0;backgroun
 </style>
 </head>
 <body>
-<iframe title="Marcação online — ${escapeHtml(profile.name)}" src="${bookingUrl}" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<iframe id="silentra-booking-frame" title="Marcação online — ${escapeHtml(profile.name)}" src="${bookingUrl}" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<script nonce="${nonce}">
+(function () {
+  var bookingFrame = document.getElementById('silentra-booking-frame');
+  var allowedOrigins = ${allowedOriginsJson};
+  var expectedSlug = ${safeProfileSlug};
+  window.addEventListener('message', function (event) {
+    if (event.origin !== window.location.origin || event.source !== bookingFrame.contentWindow) return;
+    if (!event.data || event.data.type !== 'silentra:booking-completed' || event.data.slug !== expectedSlug) return;
+    var message = { type: 'silentra:booking-completed', slug: expectedSlug };
+    allowedOrigins.forEach(function (origin) {
+      window.parent.postMessage(message, origin);
+    });
+  });
+})();
+</script>
 </body>
 </html>`;
 
@@ -100,7 +118,7 @@ iframe{display:block;width:100%;height:100vh;min-height:680px;border:0;backgroun
     status: 200,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
-      'Content-Security-Policy': `default-src 'none'; frame-src 'self'; style-src 'unsafe-inline'; frame-ancestors ${frameAncestors}; base-uri 'none'; form-action 'none'; object-src 'none'`,
+      'Content-Security-Policy': `default-src 'none'; script-src 'nonce-${nonce}'; frame-src 'self'; style-src 'unsafe-inline'; frame-ancestors ${frameAncestors}; base-uri 'none'; form-action 'none'; object-src 'none'`,
       'Cache-Control': 'private, no-store, max-age=0',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'strict-origin-when-cross-origin',

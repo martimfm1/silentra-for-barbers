@@ -5,7 +5,7 @@ import {
   createScheduleBlock,
   deleteScheduleBlock,
 } from '@/app/dashboard/_services/schedule-blocks.service';
-import { combineDatetime } from '@/app/dashboard/_lib/date-utils';
+import { toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
 import { getErrorMessage } from '@/app/dashboard/_lib/error-utils';
 import type { BookingRecurrence, BlockFormData } from '@/types';
 import { useLanguage } from '@/context/LanguageContext';
@@ -118,6 +118,8 @@ export function useAppointments(
     clientId: '',
     serviceId: '',
     professionalId: '',
+    locationId: '',
+    timeZone: 'Europe/Lisbon',
     date: '',
     time: '',
     manualName: '',
@@ -127,6 +129,7 @@ export function useAppointments(
   });
   const [blockFormData, setBlockFormData] = useState<BlockFormData>({
     professional_id: '',
+    location_id: '',
     start_date: '',
     start_time: '',
     end_time: '',
@@ -176,6 +179,8 @@ export function useAppointments(
           clientId,
           serviceId,
           professionalId,
+          locationId,
+          timeZone,
           date,
           time,
           manualName,
@@ -225,14 +230,29 @@ export function useAppointments(
         }
         const recurrenceSeriesId =
           recurrence === 'none' ? null : crypto.randomUUID();
-        const createPayloads = generatedDates.dates.map((bookingDate) => ({
+        const zonedInstants = generatedDates.dates.map((bookingDate) =>
+          toZonedDateTimeUtc(bookingDate, time, timeZone),
+        );
+        if (zonedInstants.some((instant) => !instant)) {
+          toast.error(
+            locale === 'en'
+              ? 'This local time does not exist because of the daylight-saving clock change.'
+              : 'Esta hora local não existe devido à mudança da hora. Escolhe outra hora.',
+          );
+          return false;
+        }
+        const createPayloads = generatedDates.dates.map((bookingDate, index) => ({
           barbershop_id: barbershopId,
           recurrence_series_id: recurrenceSeriesId,
-          date_hour: combineDatetime(bookingDate, time),
+          date_hour: zonedInstants[index]!.toISOString(),
           status: 'pending' as const,
           client_id: clientId || null,
           service_id: serviceId,
           professional_id: professionalId,
+          location_id: locationId || null,
+          local_date: bookingDate,
+          local_time: time,
+          time_zone: timeZone,
           manual_name: manualName || null,
           manual_phone: manualPhone || null,
           manual_email: manualEmail.trim().toLowerCase() || null,
@@ -337,6 +357,8 @@ export function useAppointments(
           clientId: '',
           serviceId: '',
           professionalId: '',
+          locationId: '',
+          timeZone: 'Europe/Lisbon',
           date: '',
           time: '',
           manualName: '',
@@ -495,7 +517,7 @@ export function useAppointments(
     async (e?: React.SyntheticEvent) => {
       if (e && 'preventDefault' in e) e.preventDefault();
       if (!barbershopId) return false;
-      const { professional_id, start_date, start_time, end_time, reason } =
+      const { professional_id, location_id, start_date, start_time, end_time, reason } =
         blockFormData;
       if (!professional_id || !start_date || !start_time || !end_time) {
         toast.error('Por favor, seleciona uma data válida para o bloqueio.');
@@ -506,6 +528,7 @@ export function useAppointments(
         const { error } = await createScheduleBlock({
           professional_id,
           barbershop_id: barbershopId,
+          location_id: location_id || null,
           date: start_date,
           start_time,
           end_time,
@@ -529,6 +552,7 @@ export function useAppointments(
         toast.success('Bloqueio de horário criado com sucesso.');
         setBlockFormData({
           professional_id: '',
+          location_id,
           start_date: '',
           start_time: '',
           end_time: '',

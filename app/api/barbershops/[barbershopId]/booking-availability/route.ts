@@ -3,7 +3,17 @@ import { NextResponse } from 'next/server';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { isValidDate, UUID_PATTERN } from '@/lib/validation';
 import { getReservedAppointmentMinutes } from '@/lib/bookings/appointment-capacity';
-import { getLisbonDayRange } from '@/lib/bookings/lisbon-time';
+import {
+  getZonedDateTimeParts,
+  getZonedDayRange,
+  getZonedWeekday,
+  isValidTimeZone,
+  toZonedDateTimeUtc,
+} from '@/lib/bookings/time-zone';
+import {
+  canAccessLocation,
+  resolveLocationAccessScope,
+} from '@/services/modules/location-authorization';
 import {
   appointmentsShareProfessionalCapacity,
   getDailySchedule,
@@ -42,6 +52,7 @@ type ScheduleBlockRow = {
   start_time: string | null;
   end_time: string | null;
   reason: string | null;
+  location_id?: string | null;
 };
 
 type SlotStatus = 'available' | 'booked' | 'blocked' | 'break' | 'past';
@@ -63,17 +74,6 @@ function addDaysToDate(dateValue: string, days: number) {
   ].join('-');
 }
 
-function parseDateHour(value: string | null) {
-  if (!value) return null;
-  const [date, timePart] = value.includes('T')
-    ? value.split('T')
-    : value.split(' ');
-  if (!date || !timePart) return null;
-  const time = timePart.slice(0, 5);
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return null;
-  return { date, minutes: timeToMinutes(time) };
-}
-
 function minutesToTime(totalMinutes: number) {
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
@@ -82,30 +82,6 @@ function minutesToTime(totalMinutes: number) {
 
 function overlaps(start: number, end: number, otherStart: number, otherEnd: number) {
   return start < otherEnd && end > otherStart;
-}
-
-function getLisbonClock() {
-  const now = new Date();
-  const dateParts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Lisbon',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(now);
-  const timeParts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Lisbon',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(now);
-  const getPart = (parts: Intl.DateTimeFormatPart[], type: string) =>
-    parts.find((part) => part.type === type)?.value ?? '00';
-
-  return {
-    date: `${getPart(dateParts, 'year')}-${getPart(dateParts, 'month')}-${getPart(dateParts, 'day')}`,
-    minutes: Number(getPart(timeParts, 'hour')) * 60 + Number(getPart(timeParts, 'minute')),
-    timestamp: now.getTime(),
-  };
 }
 
 const AVAILABILITY_ROLES = [
@@ -165,7 +141,12 @@ async function authorizeAgenda(request: Request, barbershopId: string) {
     if (!allowed) return { ok: false as const, status: 403 };
   }
 
-  return { ok: true as const, admin: tenant.admin };
+  return {
+    ok: true as const,
+    admin: tenant.admin,
+    userId: tenant.userId,
+    role: tenant.role,
+  };
 }
 
 function getAppointmentDescription(appointment: AppointmentRow, start: number) {
@@ -216,17 +197,78 @@ async function GET__unobserved(
     const selectedDate = searchParams.get('selectedDate') ?? fromDate;
     const serviceId = searchParams.get('serviceId') ?? '';
     const professionalId = searchParams.get('professionalId') ?? '';
+    const locationId = searchParams.get('locationId') ?? '';
 
     if (
       !isValidDate(fromDate) ||
       !isValidDate(selectedDate) ||
       !UUID_PATTERN.test(serviceId) ||
-      !UUID_PATTERN.test(professionalId)
+      !UUID_PATTERN.test(professionalId) ||
+      (locationId && !UUID_PATTERN.test(locationId))
     ) {
       return NextResponse.json(
-        { error: 'Escolhe um serviço, barbeiro e data válidos.' },
+        { error: 'Escolhe uma localização, serviço, barbeiro e data válidos.' },
         { status: 400 },
       );
+    }
+
+    let location: {
+      id: string;
+      name: string;
+      timezone: string | null;
+      weekly_schedule: unknown;
+      opening_time: string | null;
+      closing_time: string | null;
+      lunch_start: string | null;
+      lunch_end: string | null;
+      closed_days: string | null;
+      booking_enabled: boolean | null;
+    } | null = null;
+    let timeZone = 'Europe/Lisbon';
+    if (!locationId) {
+      const { data: activeLocations, error: activeLocationsError } = await admin
+        .from('locations')
+        .select('id')
+        .eq('parent_barbershop_id', barbershopId)
+        .eq('active', true)
+        .limit(1);
+      if (activeLocationsError) throw activeLocationsError;
+      if ((activeLocations ?? []).length > 0) {
+        return NextResponse.json(
+          { code: 'BOOKING_LOCATION_REQUIRED', error: 'Seleciona a localização da marcação.' },
+          { status: 409 },
+        );
+      }
+    }
+    if (locationId) {
+      const locationScope = await resolveLocationAccessScope(
+        admin,
+        barbershopId,
+        access.userId,
+        access.role,
+      );
+      if (!canAccessLocation(locationScope, locationId)) {
+        return NextResponse.json({ error: 'Não tens acesso a esta localização.' }, { status: 403 });
+      }
+      const locationResult = await admin
+        .from('locations')
+        .select('id,name,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,booking_enabled,active')
+        .eq('id', locationId)
+        .eq('parent_barbershop_id', barbershopId)
+        .eq('active', true)
+        .maybeSingle();
+      if (locationResult.error) throw locationResult.error;
+      if (!locationResult.data) {
+        return NextResponse.json({ error: 'A localização não existe ou está arquivada.' }, { status: 404 });
+      }
+      if (locationResult.data.booking_enabled === false) {
+        return NextResponse.json({ error: 'Esta localização não aceita novas marcações.' }, { status: 409 });
+      }
+      if (!locationResult.data.timezone || !isValidTimeZone(locationResult.data.timezone)) {
+        return NextResponse.json({ error: 'A localização não tem um fuso horário válido.' }, { status: 409 });
+      }
+      location = locationResult.data;
+      timeZone = locationResult.data.timezone;
     }
 
     const dates = Array.from({ length: 42 }, (_, index) =>
@@ -239,6 +281,24 @@ async function GET__unobserved(
       );
     }
     const lastDate = dates[dates.length - 1];
+    const firstRange = getZonedDayRange(fromDate, timeZone);
+    const lastRange = getZonedDayRange(lastDate, timeZone);
+    const appointmentQueryStart = new Date(
+      new Date(firstRange.start).getTime() - 27 * 60 * 60 * 1000,
+    ).toISOString();
+
+    let blocksQuery = admin
+      .from('schedule_blocks')
+      .select('id, professional_id, location_id, date, start_time, end_time, reason')
+      .eq('barbershop_id', barbershopId)
+      .gte('date', fromDate)
+      .lte('date', lastDate)
+      .order('start_time', { ascending: true });
+    if (locationId) {
+      blocksQuery = blocksQuery.or(
+        `location_id.is.null,location_id.eq.${locationId}`,
+      );
+    }
 
     const [
       barbershopResult,
@@ -266,19 +326,13 @@ async function GET__unobserved(
         .eq('barbershop_id', barbershopId)
         .eq('active', true)
         .maybeSingle(),
-      admin
-        .from('schedule_blocks')
-        .select('id, professional_id, date, start_time, end_time, reason')
-        .eq('barbershop_id', barbershopId)
-        .gte('date', fromDate)
-        .lte('date', lastDate)
-        .order('start_time', { ascending: true }),
+      blocksQuery,
       admin
         .from('appointments')
-        .select('date_hour, duration_minutes, buffer_minutes, professional_id, status, payment_status, payment_expires_at, manual_name, services(name,duration,buffer_minutes), users!fk_appointments_user(name_complete)')
+        .select('date_hour, duration_minutes, buffer_minutes, professional_id, location_id, status, payment_status, payment_expires_at, manual_name, services(name,duration,buffer_minutes), users!fk_appointments_user(name_complete)')
         .eq('barbershop_id', barbershopId)
-        .gte('date_hour', getLisbonDayRange(fromDate).start)
-        .lt('date_hour', getLisbonDayRange(lastDate).end)
+        .gte('date_hour', appointmentQueryStart)
+        .lt('date_hour', lastRange.end)
         .in('status', ['pending', 'scheduled']),
     ]);
 
@@ -306,6 +360,38 @@ async function GET__unobserved(
       .select('service_id')
       .eq('barbershop_id', barbershopId)
       .eq('professional_id', professionalId);
+    if (locationId) {
+      const [serviceLocationAssignment, professionalLocationAssignment] = await Promise.all([
+        admin
+          .from('location_services')
+          .select('service_id')
+          .eq('barbershop_id', barbershopId)
+          .eq('location_id', locationId)
+          .eq('service_id', serviceId)
+          .eq('active', true)
+          .maybeSingle(),
+        admin
+          .from('professional_locations')
+          .select('professional_id')
+          .eq('barbershop_id', barbershopId)
+          .eq('location_id', locationId)
+          .eq('professional_id', professionalId)
+          .eq('active', true)
+          .maybeSingle(),
+      ]);
+      if (serviceLocationAssignment.error || professionalLocationAssignment.error) {
+        return NextResponse.json(
+          { error: 'Não foi possível validar a equipa e os serviços desta localização.' },
+          { status: 503 },
+        );
+      }
+      if (!serviceLocationAssignment.data || !professionalLocationAssignment.data) {
+        return NextResponse.json(
+          { error: 'O profissional ou o serviço não está associado a esta localização.' },
+          { status: 409 },
+        );
+      }
+    }
     if (serviceAssignmentsError) {
       console.error('[MANUAL_BOOKING_PROFESSIONAL_SERVICES_ERROR]', serviceAssignmentsError.code ?? 'UNKNOWN');
       return NextResponse.json(
@@ -337,9 +423,19 @@ async function GET__unobserved(
       );
     }
 
+    const branchScheduleSource = location
+      ? {
+          weekly_schedule: location.weekly_schedule ?? barbershopResult.data?.weekly_schedule,
+          opening_time: location.opening_time ?? barbershopResult.data?.opening_time,
+          closing_time: location.closing_time ?? barbershopResult.data?.closing_time,
+          lunch_start: location.lunch_start ?? barbershopResult.data?.lunch_start,
+          lunch_end: location.lunch_end ?? barbershopResult.data?.lunch_end,
+          closed_days: location.closed_days ?? barbershopResult.data?.closed_days,
+        }
+      : barbershopResult.data;
     const barbershopSchedule = normalizeWeeklySchedule(
-      barbershopResult.data.weekly_schedule,
-      barbershopResult.data as LegacyScheduleInput,
+      branchScheduleSource?.weekly_schedule,
+      branchScheduleSource as LegacyScheduleInput,
     );
     const professional = professionalResult.data;
     const professionalSchedule: WeeklySchedule = professional.weekly_schedule
@@ -357,7 +453,7 @@ async function GET__unobserved(
       ? serviceBuffer
       : Math.min(Math.max(Math.round(Number(professional.buffer_minutes) || 0), 0), 120);
     const reservedDuration = serviceDuration + effectiveBuffer;
-    const clock = getLisbonClock();
+    const nowTimestamp = Date.now();
     const blocks = (blocksResult.data ?? []) as ScheduleBlockRow[];
     const activeAppointments = ((appointmentsResult.data ?? []) as AppointmentRow[])
       .filter(
@@ -365,9 +461,21 @@ async function GET__unobserved(
           !(
             appointment.payment_status === 'awaiting_review' &&
             appointment.payment_expires_at &&
-            new Date(appointment.payment_expires_at).getTime() <= clock.timestamp
+            new Date(appointment.payment_expires_at).getTime() <= nowTimestamp
           ),
       );
+    const appointmentIntervals = activeAppointments
+      .map((appointment) => {
+        if (!appointment.date_hour) return null;
+        const start = new Date(appointment.date_hour).getTime();
+        if (!Number.isFinite(start)) return null;
+        return {
+          appointment,
+          start,
+          end: start + getReservedAppointmentMinutes(appointment) * 60_000,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
 
     const getSlotsForDate = (date: string): {
       dayOff: boolean;
@@ -375,7 +483,15 @@ async function GET__unobserved(
       breakIntervals: Array<{ start: string; end: string }>;
       slots: AvailabilitySlot[];
     } => {
-      const weekday = new Date(`${date}T12:00:00`).getDay();
+      const weekday = getZonedWeekday(date, timeZone);
+      if (weekday === null) {
+        return {
+          dayOff: true,
+          workingIntervals: [],
+          breakIntervals: [],
+          slots: [],
+        };
+      }
       const daySchedule = getDailySchedule(professionalSchedule, weekday);
       const dayOff = daySchedule.day_off || daySchedule.work_intervals.length === 0;
       if (dayOff) {
@@ -392,17 +508,7 @@ async function GET__unobserved(
           block.date === date &&
           (!block.professional_id || block.professional_id === professionalId),
       );
-      const dayAppointments = activeAppointments
-        .map((appointment) => {
-          const parsed = parseDateHour(appointment.date_hour);
-          if (!parsed || parsed.date !== date) return null;
-          return {
-            appointment,
-            start: parsed.minutes,
-            end: parsed.minutes + getReservedAppointmentMinutes(appointment),
-          };
-        })
-        .filter((item): item is NonNullable<typeof item> => item !== null);
+      const dayAppointments = appointmentIntervals;
 
       const slots: AvailabilitySlot[] = [];
       for (const interval of daySchedule.work_intervals) {
@@ -414,6 +520,17 @@ async function GET__unobserved(
           slotStart += 30
         ) {
           const slotEnd = slotStart + reservedDuration;
+          const slotStartInstant = toZonedDateTimeUtc(date, minutesToTime(slotStart), timeZone);
+          if (!slotStartInstant) {
+            slots.push({
+              time: minutesToTime(slotStart),
+              endTime: minutesToTime(slotEnd),
+              status: 'blocked',
+              detail: 'Hora local inexistente devido à mudança da hora.',
+            });
+            continue;
+          }
+          const slotEndInstant = slotStartInstant.getTime() + reservedDuration * 60_000;
           if (!isSlotWithinDailySchedule(daySchedule, slotStart, slotEnd)) {
             const overlappingBreak = daySchedule.break_intervals.find((pause) =>
               overlaps(
@@ -439,7 +556,9 @@ async function GET__unobserved(
               appointmentsShareProfessionalCapacity(
                 professionalId,
                 item.appointment.professional_id,
-              ) && overlaps(slotStart, slotEnd, item.start, item.end),
+              ) &&
+              slotStartInstant.getTime() < item.end &&
+              slotEndInstant > item.start,
           );
           if (collidingAppointments.length > 0) {
             slots.push({
@@ -448,7 +567,10 @@ async function GET__unobserved(
               status: 'booked',
               detail: collidingAppointments
                 .slice(0, 2)
-                .map((item) => getAppointmentDescription(item.appointment, item.start))
+                .map((item) => getAppointmentDescription(
+                  item.appointment,
+                  getZonedDateTimeParts(item.appointment.date_hour, timeZone)?.minutes ?? 0,
+                ))
                 .join(' / '),
             });
             continue;
@@ -473,7 +595,7 @@ async function GET__unobserved(
             continue;
           }
 
-          if (date === clock.date && slotStart <= clock.minutes) {
+          if (slotStartInstant.getTime() <= nowTimestamp) {
             slots.push({
               time: minutesToTime(slotStart),
               endTime: minutesToTime(slotEnd),

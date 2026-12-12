@@ -32,4 +32,12 @@
   frame.style.colorScheme = 'normal';
   frame.setAttribute('aria-label', 'Sistema de marcações Silentra');
   target.replaceChildren(frame);
+  window.addEventListener('message', function (event) {
+    if (event.origin !== base.origin || event.source !== frame.contentWindow) return;
+    if (!event.data || event.data.type !== 'silentra:booking-completed') return;
+    target.dispatchEvent(new CustomEvent('silentra:booking-completed', {
+      bubbles: true,
+      detail: { slug: event.data.slug }
+    }));
+  });
 })();

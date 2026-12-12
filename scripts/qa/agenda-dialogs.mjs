@@ -110,7 +110,9 @@ assert.doesNotMatch(
   /role="button"|tabIndex=\{0\}/,
   'Calendar cells and appointments must use native buttons rather than simulated button roles.',
 );
-assert.ok(agenda.includes('appointments={appointments}'));
+assert.ok(agenda.includes('appointments={locationScopedAppointments}'));
+assert.ok(agenda.includes('locationFilterId={locationFilterId}'));
+assert.ok(agenda.includes('locationTimeZone={locations.find'));
 assert.ok(agenda.includes('appointmentsLoading={loadingInitial}'));
 assert.ok(agendaCalendar.includes('appointmentsLoading: boolean'));
 assert.ok(agendaCalendar.includes('useCalendarDetailMode'));
@@ -406,7 +408,8 @@ for (const key of [
 assert.ok(
   bookingForm.includes("'HOJE'") || bookingForm.includes("'TODAY'"),
 );
-assert.ok(bookingForm.includes('buildManualBookingDays(locale)'));
+assert.ok(bookingForm.includes('buildManualBookingDays(locale, timeZone)'));
+assert.ok(bookingForm.includes('getZonedNow(timeZone).date'));
 assert.ok(bookingForm.includes('count = 42'));
 assert.ok(agenda.includes('birth_date: client.birth_date ??'));
 assert.ok(agenda.includes('birthDate: formData.birth_date ??'));

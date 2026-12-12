@@ -13,6 +13,7 @@ export type AgendaCapacityBlock = {
   professional_id?: string | null;
   start_time?: string | null;
   end_time?: string | null;
+  location_id?: string | null;
 };
 
 export type DayOccupancy = {
@@ -37,6 +38,28 @@ export function formatLisbonAppointmentTime(value: string): string {
   const hours = Math.floor(parts.minutes / 60);
   const minutes = parts.minutes % 60;
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+}
+
+function appointmentDateTimeParts(value: string, fallbackTimeZone = 'Europe/Lisbon') {
+  try {
+    const timeZone = fallbackTimeZone;
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(new Date(value));
+    const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    return {
+      date: `${values.year}-${values.month}-${values.day}`,
+      minutes: Number(values.hour) * 60 + Number(values.minute),
+    };
+  } catch {
+    return getLisbonDateTimeParts(value);
+  }
 }
 
 
@@ -132,12 +155,14 @@ export function getDayOccupancy({
   professionals,
   shopSchedule,
   blocks,
+  timeZone = 'Europe/Lisbon',
 }: {
   date: string;
   appointments: Appointment[];
   professionals: Professional[];
   shopSchedule: WeeklySchedule;
   blocks: AgendaCapacityBlock[];
+  timeZone?: string;
 }): DayOccupancy {
   const activeProfessionals = professionals.filter(
     (professional) => professional.active !== false,
@@ -175,7 +200,10 @@ export function getDayOccupancy({
   let bookedMinutes = 0;
   for (const appointment of appointments) {
     if (appointment.status === 'cancelled') continue;
-    const appointmentParts = getLisbonDateTimeParts(appointment.date_hour);
+    const appointmentParts = appointmentDateTimeParts(
+      appointment.date_hour,
+      appointment.locations?.timezone || timeZone,
+    );
     if (!appointmentParts || appointmentParts.date !== date) continue;
 
     const reservedMinutes = getReservedAppointmentMinutes(appointment);

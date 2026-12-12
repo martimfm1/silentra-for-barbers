@@ -13,6 +13,96 @@ type AppointmentCapacitySnapshot = {
   buffer_minutes: number;
 };
 
+type LocationBookingPayload = {
+  barbershop_id: string;
+  date_hour: string;
+  status: Appointment['status'];
+  service_id: string;
+  professional_id: string;
+  location_id: string;
+  local_date?: string;
+  local_time?: string;
+  time_zone?: string;
+  manual_name: string | null;
+  manual_phone: string | null;
+  manual_email?: string | null;
+  manual_birth_date: string | null;
+  recurrence_series_id?: string | null;
+};
+
+async function createLocationBookings(payloads: LocationBookingPayload[]) {
+  const first = payloads[0];
+  if (!first) return { data: [] as Appointment[], error: null };
+  const sameSeries = payloads.every((payload) =>
+    payload.barbershop_id === first.barbershop_id &&
+    payload.location_id === first.location_id &&
+    payload.service_id === first.service_id &&
+    payload.professional_id === first.professional_id &&
+    payload.local_date !== undefined &&
+    payload.local_time === first.local_time &&
+    payload.time_zone === first.time_zone &&
+    payload.manual_name === first.manual_name &&
+    payload.manual_phone === first.manual_phone &&
+    payload.manual_email === first.manual_email &&
+    payload.manual_birth_date === first.manual_birth_date &&
+    payload.recurrence_series_id === first.recurrence_series_id
+  );
+  if (!sameSeries || !first.local_date || !first.local_time || !first.time_zone) {
+    return {
+      data: null,
+      error: new Error('Os dados da marcação por localização estão incompletos ou inconsistentes.'),
+    };
+  }
+  try {
+    const response = await fetch('/api/appointments', {
+      method: 'POST',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        serviceId: first.service_id,
+        date: first.local_date,
+        date_hour: first.local_time,
+        clientName: first.manual_name ?? 'Cliente',
+        clientPhone: first.manual_phone ?? '',
+        clientEmail: first.manual_email ?? '',
+        professionalId: first.professional_id,
+        locationId: first.location_id,
+        date_hours: payloads.map((payload) => payload.date_hour),
+        recurrenceSeriesId: first.recurrence_series_id ?? null,
+      }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = Object.assign(
+        new Error(typeof body?.error === 'string' ? body.error : 'Não foi possível criar a marcação nesta localização.'),
+        { code: response.status === 409 ? '23P01' : 'HTTP_' + response.status },
+      );
+      return { data: null, error };
+    }
+    const appointments = Array.isArray(body?.appointments)
+      ? body.appointments
+      : body?.appointment
+        ? [body.appointment]
+        : [];
+    if (appointments.length !== payloads.length) {
+      return {
+        data: null,
+        error: new Error('A resposta do servidor não contém todas as marcações da série.'),
+      };
+    }
+    return { data: appointments as Appointment[], error: null };
+  } catch (error) {
+    return {
+      data: null,
+      error: error instanceof Error ? error : new Error('Não foi possível contactar o servidor de marcações.'),
+    };
+  }
+}
+
 type AppointmentCapacitySelection = {
   service_id: string;
   professional_id: string | null;
@@ -111,7 +201,7 @@ export const appointmentService = {
       { barbershop_id: barbershopId },
       {
         select:
-          '*, users (name_complete, num_phone, email, birth_date, style_notes), services (name, price, duration, buffer_minutes), professionals (name)',
+          '*, locations(id,name,address,timezone), users (name_complete, num_phone, email, birth_date, style_notes), services (name, price, duration, buffer_minutes), professionals (name)',
         orderBy: { column: 'date_hour', ascending: false },
       },
     );
@@ -125,12 +215,22 @@ export const appointmentService = {
     client_id: string | null;
     service_id: string;
     professional_id: string;
+    location_id?: string | null;
     manual_name: string | null;
     manual_phone: string | null;
     manual_birth_date: string | null;
     manual_email?: string | null;
     recurrence_series_id?: string | null;
+    local_date?: string;
+    local_time?: string;
+    time_zone?: string;
   }) {
+    if (payload.location_id) {
+      return createLocationBookings([payload as LocationBookingPayload]).then((result) => ({
+        data: result.data?.[0] ?? null,
+        error: result.error,
+      }));
+    }
     const capacityResult = await getServiceCapacitySnapshots(
       payload.barbershop_id,
       [{ service_id: payload.service_id, professional_id: payload.professional_id }],
@@ -203,7 +303,8 @@ export const appointmentService = {
     ] as const;
 
     let lastError: Error | null = null;
-    for (const variant of variants) {
+    for (const [index, variant] of variants.entries()) {
+      if (index > 0 && payload.location_id) break;
       const result = await insertRecord<Appointment>(
         supabase,
         'appointments',
@@ -223,15 +324,28 @@ export const appointmentService = {
       client_id: string | null;
       service_id: string;
       professional_id: string;
+      location_id?: string | null;
       manual_name: string | null;
       manual_phone: string | null;
       manual_birth_date: string | null;
       manual_email?: string | null;
       recurrence_series_id?: string | null;
+      local_date?: string;
+      local_time?: string;
+      time_zone?: string;
     }>,
   ) {
     if (payloads.length === 0) {
       return { data: [] as Appointment[], error: null };
+    }
+    if (payloads.some((payload) => payload.location_id)) {
+      if (payloads.some((payload) => !payload.location_id)) {
+        return {
+          data: null,
+          error: new Error('Uma série recorrente não pode misturar marcações com e sem localização.'),
+        };
+      }
+      return createLocationBookings(payloads as LocationBookingPayload[]);
     }
 
     const barbershopId = payloads[0].barbershop_id;
@@ -302,7 +416,7 @@ export const appointmentService = {
       primaryResult.error.code === '42703' ||
       primaryResult.error.code === 'PGRST204';
 
-    const finalError = isSchemaCompatibilityError
+    const finalError = isSchemaCompatibilityError && !payloads.some((payload) => payload.location_id)
       ? await supabase
           .from('appointments')
           .insert(legacyVariant as never[])

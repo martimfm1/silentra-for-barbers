@@ -83,21 +83,26 @@ assert.match(mainSettingsPage, /\/dashboard\/settings\/locations/);
 assert.match(bookingData, /searchParams\.get\('locationId'\)/);
 assert.match(bookingData, /\.from\('locations'\)/);
 assert.match(bookingData, /\.eq\('parent_barbershop_id', barbershopId\)/);
-assert.match(bookingData, /const effectiveLocationId/);
-assert.match(bookingData, /locationSettings\?\.restrict_services/);
-assert.match(bookingData, /locationSettings\?\.restrict_professionals/);
-assert.match(bookingData, /selectedLocationId: effectiveLocationId/);
-assert.match(bookingData, /locations,/);
+assert.match(bookingData, /const timeZone = selectedLocation\?\.timezone/);
+assert.match(bookingData, /bookingSettings\?\.data\?\.restrict_services/);
+assert.match(bookingData, /bookingSettings\?\.data\?\.restrict_professionals/);
+assert.match(bookingData, /let assignedServiceIds/);
+assert.match(bookingData, /let assignedProfessionalIds/);
+assert.match(bookingData, /selectedLocationId: selectedLocation\?\.id \?\? null/);
+assert.match(bookingData, /locations:\s*publicLocations\.map/);
+assert.match(bookingData, /locations:\s*\(drawerLocations \?\? \[\]\)\.map/);
 assert.match(bookingData, /requestedProfessionalId &&[\s\S]*?professionals\.some/);
 
 // New reservations require an explicit location when multiple active locations exist.
 // One location is inferred, and shops with no locations retain null/legacy behavior.
 assert.match(bookingRoute, /locationId\?: unknown/);
 assert.match(bookingRoute, /'locationId'/);
-assert.match(bookingRoute, /create_booking_atomic_for_location/);
-assert.match(bookingRoute, /p_location_id: resolvedLocationId/);
-assert.match(bookingRoute, /availableLocationIds\.length === 1/);
-assert.match(bookingRoute, /availableLocationIds\.length > 1/);
+assert.match(bookingRoute, /create_booking_for_location_atomic/);
+assert.match(bookingRoute, /p_location_id: bookingLocation\.id/);
+assert.match(bookingRoute, /eligibleLocations\.length === 1/);
+assert.match(bookingRoute, /publicLocations\.length === 1/);
+assert.match(bookingRoute, /publicLocations\.length > 1/);
+assert.match(bookingRoute, /BOOKING_LOCATION_REQUIRED/);
 assert.match(bookingRoute, /BOOKING_SERVICE_NOT_AVAILABLE_AT_LOCATION/);
 assert.match(bookingRoute, /BOOKING_PROFESSIONAL_NOT_AVAILABLE_AT_LOCATION/);
 
@@ -119,7 +124,9 @@ assert.match(drawer, /slotQuery\.set\('locationId', selectedLocationId\)/);
 assert.match(drawer, /locationId: selectedLocationId/);
 assert.match(drawer, /locations\.length > 1 && !selectedLocationId/);
 assert.match(drawer, /locations\.length === 0 \|\| Boolean\(selectedLocationId\)/);
-assert.match(drawer, /Choose the booking location first/);
+assert.match(drawer, /Choose a location first/);
+assert.match(drawer, /Escolhe primeiro a localização/);
+assert.match(drawer, /locations\.length > 1 && !selectedLocationId/);
 assert.match(bookingTypes, /export interface MarketplaceBookingLocation/);
 assert.match(bookingTypes, /locations\?: MarketplaceBookingLocation\[\]/);
 assert.match(bookingTypes, /selectedLocationId\?: string \| null/);

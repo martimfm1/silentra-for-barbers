@@ -43,7 +43,7 @@ import { useAnimeEnter } from '@/hooks/use-anime-enter';
 import { AgendaCalendarSkeleton } from './agenda-view-skeletons';
 import { getDailySchedule, normalizeWeeklySchedule } from '@/lib/scheduling/weekly-schedule';
 import { useCalendarDetailMode } from '@/app/dashboard/settings/agenda-view-settings';
-import { formatLisbonAppointmentTime, getDayOccupancy, getLisbonDayKey } from '@/lib/agenda/occupancy';
+import { getDayOccupancy, getLisbonDayKey } from '@/lib/agenda/occupancy';
 import { formatAgendaMinute, getAgendaCapacityDiagnostics } from '@/lib/agenda/capacity-diagnostics';
 
 type ScheduleConfig = {
@@ -58,6 +58,7 @@ type ScheduleConfig = {
 type CalendarBlock = {
   id: string;
   professional_id?: string | null;
+  location_id?: string | null;
   date?: string | null;
   start_time?: string | null;
   end_time?: string | null;
@@ -140,10 +141,52 @@ function dayKey(date: Date) {
   return format(date, 'yyyy-MM-dd');
 }
 
-function getLisbonCalendarDate() {
-  const value = getLisbonDayKey(new Date().toISOString()) ?? dayKey(new Date());
-  const [year, month, day] = value.split('-').map(Number);
-  return new Date(year, month - 1, day, 12, 0, 0, 0);
+function appointmentDayKey(appointment: Appointment, fallbackTimeZone: string) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: appointment.locations?.timezone || fallbackTimeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date(appointment.date_hour));
+    const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    return `${values.year}-${values.month}-${values.day}`;
+  } catch {
+    return getLisbonDayKey(appointment.date_hour);
+  }
+}
+
+function formatAppointmentTime(appointment: Appointment, locale: string, fallbackTimeZone: string) {
+  try {
+    return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pt-PT', {
+      timeZone: appointment.locations?.timezone || fallbackTimeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(appointment.date_hour));
+  } catch {
+    return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pt-PT', {
+      timeZone: 'Europe/Lisbon',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(appointment.date_hour));
+  }
+}
+
+function getCalendarDateInTimeZone(timeZone: string) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date());
+    const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    return new Date(Number(values.year), Number(values.month) - 1, Number(values.day), 12, 0, 0, 0);
+  } catch {
+    const value = getLisbonDayKey(new Date().toISOString()) ?? dayKey(new Date());
+    const [year, month, day] = value.split('-').map(Number);
+    return new Date(year, month - 1, day, 12, 0, 0, 0);
+  }
 }
 
 function formatTime(value?: string | null) {
@@ -239,11 +282,17 @@ export function AgendaCalendarView({
   onAppointmentClick,
   onDeleteBlock,
   calendarSyncSlot,
+  locationFilterId = 'all',
+  locationTimeZone = 'Europe/Lisbon',
+  locationConfig,
 }: {
   appointments: Appointment[];
   appointmentsLoading: boolean;
   blocksRefreshKey: number;
   professionals: Professional[];
+  locationFilterId?: string;
+  locationTimeZone?: string;
+  locationConfig?: ScheduleConfig;
   onAppointmentClick?: (appointment: Appointment) => void;
   onDeleteBlock?: (blockId: string) => Promise<boolean>;
   calendarSyncSlot?: ReactNode;
@@ -257,21 +306,41 @@ export function AgendaCalendarView({
     const interval = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => window.clearInterval(interval);
   }, [calendarDetailMode]);
+
+
   const weekdayLabels =
     locale === 'pt'
       ? ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
       : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const dateLocale = locale === 'pt' ? pt : enGB;
   const { barbershopId } = useBarbershop();
-  const [month, setMonth] = useState(getLisbonCalendarDate);
-  const [selectedDate, setSelectedDate] = useState(getLisbonCalendarDate);
+  const [month, setMonth] = useState(() => getCalendarDateInTimeZone(locationTimeZone));
+  const [selectedDate, setSelectedDate] = useState(() => getCalendarDateInTimeZone(locationTimeZone));
+  useEffect(() => {
+    const today = getCalendarDateInTimeZone(locationTimeZone);
+    setMonth(today);
+    setSelectedDate(today);
+  }, [locationFilterId, locationTimeZone]);
   const monthTitleRef = useAnimePulse<HTMLSpanElement>(
     format(month, 'yyyy-MM'),
   );
   const selectedDayTitleRef = useAnimePulse<HTMLSpanElement>(
     dayKey(selectedDate),
   );
-  const todayKey = getLisbonDayKey(new Date().toISOString()) ?? dayKey(new Date());
+  const todayKey = (() => {
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: locationTimeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).formatToParts(new Date());
+      const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+      return `${values.year}-${values.month}-${values.day}`;
+    } catch {
+      return getLisbonDayKey(new Date().toISOString()) ?? dayKey(new Date());
+    }
+  })();
   const [blocks, setBlocks] = useState<CalendarBlock[]>([]);
   const [config, setConfig] = useState<ScheduleConfig>({});
   const [loading, setLoading] = useState(true);
@@ -369,7 +438,7 @@ export function AgendaCalendarView({
   const appointmentsByDay = useMemo(() => {
     const map = new Map<string, Appointment[]>();
     for (const appointment of appointments) {
-      const key = getLisbonDayKey(appointment.date_hour);
+      const key = appointmentDayKey(appointment, locationTimeZone);
       if (!key) continue;
       const current = map.get(key) ?? [];
       current.push(appointment);
@@ -380,22 +449,41 @@ export function AgendaCalendarView({
       map.set(key, current);
     }
     return map;
-  }, [appointments]);
+  }, [appointments, locationTimeZone]);
+
+  const scopedBlocks = useMemo(
+    () => blocks.filter((block) =>
+      !block.location_id ||
+      (locationFilterId !== 'all' && block.location_id === locationFilterId)
+    ),
+    [blocks, locationFilterId],
+  );
 
   const blocksByDay = useMemo(() => {
     const map = new Map<string, CalendarBlock[]>();
-    for (const block of blocks) {
+    for (const block of scopedBlocks) {
       if (!block.date) continue;
       const current = map.get(block.date) ?? [];
       current.push(block);
       map.set(block.date, current);
     }
     return map;
-  }, [blocks]);
+  }, [scopedBlocks]);
 
+  const activeLocationConfig = locationConfig
+    ? {
+        ...config,
+        weekly_schedule: locationConfig.weekly_schedule ?? config.weekly_schedule,
+        opening_time: locationConfig.opening_time ?? config.opening_time,
+        closing_time: locationConfig.closing_time ?? config.closing_time,
+        lunch_start: locationConfig.lunch_start ?? config.lunch_start,
+        lunch_end: locationConfig.lunch_end ?? config.lunch_end,
+        closed_days: locationConfig.closed_days ?? config.closed_days,
+      }
+    : config;
   const shopSchedule = useMemo(
-    () => normalizeWeeklySchedule(config.weekly_schedule, config),
-    [config],
+    () => normalizeWeeklySchedule(activeLocationConfig.weekly_schedule, activeLocationConfig),
+    [activeLocationConfig],
   );
   const getProfessionalSchedule = (professional: Professional) => {
     const customSchedule = (
@@ -420,9 +508,9 @@ export function AgendaCalendarView({
   const occupancyByDay = useMemo(
     () => new Map(calendarDays.map((date) => {
       const key = dayKey(date);
-      return [key, getDayOccupancy({ date: key, appointments, professionals, shopSchedule, blocks })] as const;
+      return [key, getDayOccupancy({ date: key, appointments, professionals, shopSchedule, blocks: scopedBlocks, timeZone: locationTimeZone })] as const;
     })),
-    [appointments, blocks, calendarDays, professionals, shopSchedule],
+    [appointments, scopedBlocks, calendarDays, locationTimeZone, professionals, shopSchedule],
   );
   const selectedShopDay = getDailySchedule(shopSchedule, selectedDate.getDay());
   const selectedProfessional = professionals.find((item) => item.id === selectedProfessionalId) ?? null;
@@ -431,10 +519,10 @@ export function AgendaCalendarView({
     ? appointments.filter((appointment) => appointment.professional_id === selectedProfessional.id || appointment.professional_id == null)
     : appointments;
   const selectedScopeBlocks = selectedProfessional
-    ? blocks.filter((block) => block.professional_id === selectedProfessional.id || block.professional_id == null)
-    : blocks;
+    ? scopedBlocks.filter((block) => block.professional_id === selectedProfessional.id || block.professional_id == null)
+    : scopedBlocks;
   const selectedAppointments = (
-    selectedScopeAppointments.filter((appointment) => getLisbonDayKey(appointment.date_hour) === dayKey(selectedDate))
+    selectedScopeAppointments.filter((appointment) => appointmentDayKey(appointment, locationTimeZone) === dayKey(selectedDate))
   ).filter((appointment) => calendarFilters[appointment.status]);
   const selectedUpcomingAppointments = selectedAppointments.filter(
     (appointment) =>
@@ -456,8 +544,9 @@ export function AgendaCalendarView({
       professionals: selectedScopeProfessionals,
       shopSchedule,
       blocks: selectedScopeBlocks,
+      timeZone: locationTimeZone,
     }),
-    [selectedScopeAppointments, selectedScopeBlocks, selectedScopeProfessionals, selectedDate, shopSchedule],
+    [selectedScopeAppointments, selectedScopeBlocks, selectedScopeProfessionals, selectedDate, shopSchedule, locationTimeZone],
   );
   const selectedDiagnostics = useMemo(
     () => getAgendaCapacityDiagnostics({
@@ -467,8 +556,9 @@ export function AgendaCalendarView({
       shopSchedule,
       blocks: selectedScopeBlocks,
       minimumFreeMinutes: 60,
+      timeZone: locationTimeZone,
     }),
-    [selectedScopeAppointments, selectedScopeBlocks, selectedScopeProfessionals, selectedDate, shopSchedule],
+    [selectedScopeAppointments, selectedScopeBlocks, selectedScopeProfessionals, selectedDate, shopSchedule, locationTimeZone],
   );
   const selectedLevel = selectedOccupancy.level;
   const selectedLoad = selectedOccupancy.percentage;
@@ -543,7 +633,7 @@ export function AgendaCalendarView({
                 variant="outline"
                 className="min-h-11 rounded-xl px-4"
                 onClick={() => {
-                  const value = getLisbonCalendarDate();
+                  const value = getCalendarDateInTimeZone(locationTimeZone);
                   setMonth(value);
                   setSelectedDate(value);
                 }}
@@ -827,7 +917,7 @@ export function AgendaCalendarView({
                         }}
                         aria-label={t('agendaCalendar.appointmentAriaLabel', {
                           client: appointmentName(appointment, t),
-                          time: formatLisbonAppointmentTime(appointment.date_hour),
+                          time: formatAppointmentTime(appointment, locale, locationTimeZone),
                           status: appointment.status === 'cancelled' ? t('agendaCalendar.cancelledStatus') : '',
                         })}
                         className={cn(
@@ -852,7 +942,7 @@ export function AgendaCalendarView({
                               : 'text-zinc-500',
                           )}
                         >
-                          {formatLisbonAppointmentTime(appointment.date_hour)} ·{' '}
+                          {formatAppointmentTime(appointment, locale, locationTimeZone)} ·{' '}
                           {appointmentName(appointment, t)}
                         </span>
                         <span
@@ -863,7 +953,7 @@ export function AgendaCalendarView({
                               : 'text-zinc-600',
                           )}
                         >
-                          {formatLisbonAppointmentTime(appointment.date_hour)}
+                          {formatAppointmentTime(appointment, locale, locationTimeZone)}
                         </span>
                       </button>
                     ))}
@@ -1007,7 +1097,7 @@ export function AgendaCalendarView({
                     <AgendaAppointmentCard
                       key={appointment.id}
                       appointment={appointment}
-                      timeLabel={formatLisbonAppointmentTime(appointment.date_hour)}
+                      timeLabel={formatAppointmentTime(appointment, locale, locationTimeZone)}
                       serviceLabel={appointment.services?.name ?? t('agendaCalendar.service')}
                       clientLabel={appointmentName(appointment, t)}
                       professionalLabel={appointment.professionals?.name ?? t('agendaCalendar.team')}
@@ -1101,7 +1191,7 @@ export function AgendaCalendarView({
                       <div className="mt-2 flex flex-wrap gap-2">
                         {[conflict.first, conflict.second].map((appointment) => (
                           <button key={appointment.id} type="button" onClick={() => onAppointmentClick(appointment)} className="min-h-8 rounded-lg border border-white/10 px-2 text-[10px] text-zinc-300 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60">
-                            {locale === 'en' ? 'Open' : 'Abrir'} · {formatLisbonAppointmentTime(appointment.date_hour)}
+                            {locale === 'en' ? 'Open' : 'Abrir'} · {formatAppointmentTime(appointment, locale, locationTimeZone)}
                           </button>
                         ))}
                       </div>
@@ -1208,7 +1298,7 @@ export function AgendaCalendarView({
                     <AgendaAppointmentCard
                       key={appointment.id}
                       appointment={appointment}
-                      timeLabel={formatLisbonAppointmentTime(appointment.date_hour)}
+                      timeLabel={formatAppointmentTime(appointment, locale, locationTimeZone)}
                       serviceLabel={appointment.services?.name ?? t('agendaCalendar.service')}
                       clientLabel={appointmentName(appointment, t)}
                       professionalLabel={appointment.professionals?.name ?? t('agendaCalendar.team')}

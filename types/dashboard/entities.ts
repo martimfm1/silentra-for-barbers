@@ -35,6 +35,23 @@ export interface Professional {
   active?: boolean;
 }
 
+export interface LocationOption {
+  id: string;
+  name: string;
+  address?: string | null;
+  timezone?: string | null;
+  active?: boolean;
+  is_default?: boolean;
+  weekly_schedule?: unknown;
+  opening_time?: string | null;
+  closing_time?: string | null;
+  lunch_start?: string | null;
+  lunch_end?: string | null;
+  closed_days?: string | null;
+  professional_ids?: string[];
+  service_ids?: string[];
+}
+
 export interface AppointmentProductSale {
   name: string;
   quantity: number;
@@ -70,6 +87,13 @@ export interface Appointment {
   client_id?: string | null;
   service_id?: string | null;
   professional_id?: string | null;
+  location_id?: string | null;
+  locations?: {
+    id?: string;
+    name: string;
+    address?: string | null;
+    timezone?: string | null;
+  } | null;
   users?: {
     name_complete: string;
     num_phone: string;

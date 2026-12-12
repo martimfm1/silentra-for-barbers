@@ -33,7 +33,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@5eea8caf49c844361c1e9ddc1324e179c54b58e9 # pinned pnpm/action-setup commit
         with:
-          version: 12.10.1
+          version: 12.29.0
           run_install: false
 
       - name: Setup Node.js
@@ -153,6 +153,12 @@ jobs:
       - name: Closed-day localization contracts
         run: pnpm qa:closed-days
 
+      - name: Enterprise multi-location booking contracts
+        run: pnpm qa:multi-location-booking
+
+      - name: Multi-location timezone conversion contracts
+        run: pnpm qa:multi-location-timezones
+
       - name: Weekly barber schedule contracts
         run: pnpm qa:weekly-schedules
 
@@ -185,6 +191,9 @@ jobs:
 
       - name: Enterprise location booking availability contracts
         run: pnpm qa:enterprise-location-booking
+
+      - name: Enterprise booking integration security contracts
+        run: pnpm qa:enterprise-booking-integrations
 
       - name: Button accessible-name audit
         run: pnpm qa:buttons

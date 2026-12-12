@@ -7,12 +7,17 @@ import { hasPlanFeature } from '@/lib/billing/plan-features';
 import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import {
+  canAccessLocation,
+  resolveLocationAccessScope,
+} from '@/services/modules/location-authorization';
+import {
   notifyBarberOfAppointmentChange,
   sendCustomerAppointmentRescheduledEmail,
 } from '@/lib/brevo/appointment-change-notifications';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import { classifyEmailDelivery, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery } from '@/lib/appointments/activity';
 import { getReservedAppointmentMinutes } from '@/lib/bookings/appointment-capacity';
+import { getZonedDayRange, getZonedNow, getZonedWeekday, toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
 import {
   appointmentsShareProfessionalCapacity,
   getDailySchedule,
@@ -38,68 +43,6 @@ function hasAgendaGrant(value: unknown): boolean {
 function minutes(value: string): number {
   const [hour, minute] = value.slice(0, 5).split(':').map(Number);
   return hour * 60 + minute;
-}
-
-function getLisbonOffsetMinutes(instant: Date): number {
-  const value = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Lisbon',
-    timeZoneName: 'shortOffset',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  })
-    .formatToParts(instant)
-    .find((part) => part.type === 'timeZoneName')?.value;
-  const match = /^GMT(?:([+-])(\d{1,2})(?::(\d{2}))?)?$/.exec(value ?? 'GMT');
-  if (!match) return 0;
-  const sign = match[1] === '-' ? -1 : 1;
-  return sign * (Number(match[2] ?? 0) * 60 + Number(match[3] ?? 0));
-}
-
-function getLisbonDayBounds(date: string): {
-  start: string;
-  endExclusive: string;
-} {
-  const [year, month, day] = date.split('-').map(Number);
-  const startUtc = Date.UTC(year, month - 1, day);
-  const nextDayUtc = Date.UTC(year, month - 1, day + 1);
-  const startOffset = getLisbonOffsetMinutes(new Date(startUtc));
-  const nextOffset = getLisbonOffsetMinutes(new Date(nextDayUtc));
-  return {
-    start: new Date(startUtc - startOffset * 60_000).toISOString(),
-    endExclusive: new Date(nextDayUtc - nextOffset * 60_000).toISOString(),
-  };
-}
-
-function getLisbonParts(value: string | Date): { date: string; time: string } {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Lisbon',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date(value instanceof Date ? value.getTime() : value));
-  const field = (type: string) =>
-    parts.find((part) => part.type === type)?.value ?? '';
-  return {
-    date: field('year') + '-' + field('month') + '-' + field('day'),
-    time: field('hour') + ':' + field('minute'),
-  };
-}
-
-function toLisbonISOString(date: string, time: string): string | null {
-  const [year, month, day] = date.split('-').map(Number);
-  const [hour, minute] = time.split(':').map(Number);
-  const wallClockAsUtc = Date.UTC(year, month - 1, day, hour, minute);
-  const firstOffset = getLisbonOffsetMinutes(new Date(wallClockAsUtc));
-  const firstInstant = new Date(wallClockAsUtc - firstOffset * 60_000);
-  const actualOffset = getLisbonOffsetMinutes(firstInstant);
-  const instant = new Date(wallClockAsUtc - actualOffset * 60_000);
-  const local = getLisbonParts(instant);
-  if (local.date !== date || local.time !== time) return null;
-  return instant.toISOString();
 }
 
 async function PATCH__unobserved(
@@ -182,7 +125,7 @@ async function PATCH__unobserved(
 
     const bodyResult = await readJsonObject(request, {
       maxBytes: 2048,
-      allowedKeys: ['date', 'time', 'serviceId', 'professionalId'],
+      allowedKeys: ['date', 'time', 'serviceId', 'professionalId', 'locationId', 'reason'],
     });
     if (!bodyResult.ok) return bodyResult.response;
     const date =
@@ -195,11 +138,25 @@ async function PATCH__unobserved(
     const requestedProfessionalId = typeof bodyResult.value.professionalId === 'string'
       ? bodyResult.value.professionalId
       : undefined;
+    const hasRequestedLocation = Object.prototype.hasOwnProperty.call(bodyResult.value, 'locationId');
+    const requestedLocationId = hasRequestedLocation
+      ? bodyResult.value.locationId === null
+        ? null
+        : typeof bodyResult.value.locationId === 'string'
+          ? bodyResult.value.locationId.trim()
+          : undefined
+      : undefined;
+    const reason = typeof bodyResult.value.reason === 'string'
+      ? bodyResult.value.reason.trim().slice(0, 500)
+      : '';
     if (
       !isValidDate(date) ||
       !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) ||
       (requestedServiceId && !UUID_PATTERN.test(requestedServiceId)) ||
-      (requestedProfessionalId && !UUID_PATTERN.test(requestedProfessionalId))
+      (requestedProfessionalId && !UUID_PATTERN.test(requestedProfessionalId)) ||
+      (hasRequestedLocation && requestedLocationId !== null &&
+        (typeof requestedLocationId !== 'string' || !UUID_PATTERN.test(requestedLocationId))) ||
+      (hasRequestedLocation && requestedLocationId === undefined)
     ) {
       return NextResponse.json(
         { success: false, error: 'Indica uma data e hora válidas.' },
@@ -211,7 +168,7 @@ async function PATCH__unobserved(
     const { data: appointment, error: appointmentError } = await admin
       .from('appointments')
       .select(
-        'id,status,date_hour,duration_minutes,buffer_minutes,professional_id,service_id,service_price,manual_email,manual_name,client_id,payment_status,payment_amount,services(id,name,price,duration,buffer_minutes),professionals(id,name,active,weekly_schedule,buffer_minutes)',
+        'id,status,date_hour,duration_minutes,buffer_minutes,location_id,professional_id,service_id,service_price,manual_email,manual_name,client_id,payment_status,payment_amount,services(id,name,price,duration,buffer_minutes),professionals(id,name,active,weekly_schedule,buffer_minutes)',
       )
       .eq('id', appointmentId)
       .eq('barbershop_id', barbershopId)
@@ -227,11 +184,78 @@ async function PATCH__unobserved(
         { status: 404 },
       );
 
+    const { data: sourceLocation, error: sourceLocationError } = appointment.location_id
+      ? await admin
+          .from('locations')
+          .select('id,name,address,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,active,booking_enabled')
+          .eq('id', appointment.location_id)
+          .eq('parent_barbershop_id', barbershopId)
+          .maybeSingle()
+      : { data: null, error: null };
+    if (sourceLocationError || (appointment.location_id && !sourceLocation))
+      return NextResponse.json(
+        { success: false, error: 'Não foi possível validar a localização da marcação.' },
+        { status: 503 },
+      );
+
+    const nextLocationId = requestedLocationId === undefined
+      ? appointment.location_id
+      : requestedLocationId;
+    if (nextLocationId !== appointment.location_id && reason.length < 3) {
+      return NextResponse.json(
+        { success: false, error: 'Indica o motivo da transferência entre localizações.' },
+        { status: 400 },
+      );
+    }
+    if (nextLocationId === null && appointment.location_id !== null) {
+      return NextResponse.json(
+        { success: false, error: 'Uma marcação associada a uma unidade não pode ser transferida para o âmbito global.' },
+        { status: 409 },
+      );
+    }
+    const { data: targetLocation, error: targetLocationError } = nextLocationId
+      ? await admin
+          .from('locations')
+          .select('id,name,address,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,active,booking_enabled')
+          .eq('id', nextLocationId)
+          .eq('parent_barbershop_id', barbershopId)
+          .maybeSingle()
+      : { data: null, error: null };
+    if (targetLocationError || (nextLocationId && !targetLocation))
+      return NextResponse.json(
+        { success: false, error: 'A localização de destino não pertence a esta organização.' },
+        { status: 409 },
+      );
+
+    const locationScope = await resolveLocationAccessScope(
+      admin,
+      barbershopId,
+      tenant.userId,
+      tenant.role,
+    );
+    if (
+      tenant.role !== 'owner' &&
+      (!canAccessLocation(locationScope, appointment.location_id ?? null) ||
+        !canAccessLocation(locationScope, nextLocationId ?? null))
+    ) {
+      return NextResponse.json(
+        { success: false, error: 'Não tens permissões sobre a localização de origem ou destino.' },
+        { status: 403 },
+      );
+    }
+    const timeZone = targetLocation?.timezone || 'Europe/Lisbon';
+
     // Completed appointments are historical records. Correct their actual
     // service details without applying future-slot availability rules or
     // sending customer/barber reschedule notifications.
     if (appointment.status === 'completed') {
-      const correctedDateHour = toLisbonISOString(date, time);
+      if (nextLocationId !== appointment.location_id) {
+        return NextResponse.json(
+          { success: false, error: 'Não é possível transferir uma marcação concluída; apenas corrigir os seus dados históricos.' },
+          { status: 409 },
+        );
+      }
+      const correctedDateHour = toZonedDateTimeUtc(date, time, timeZone)?.toISOString() ?? null;
       if (!correctedDateHour) {
         return NextResponse.json(
           {
@@ -415,6 +439,11 @@ async function PATCH__unobserved(
       );
     }
 
+    if (targetLocation && (targetLocation.active !== true || targetLocation.booking_enabled === false))
+      return NextResponse.json(
+        { success: false, error: 'A localização de destino está arquivada ou não aceita marcações.' },
+        { status: 409 },
+      );
     if (!['pending', 'scheduled'].includes(appointment.status))
       return NextResponse.json(
         {
@@ -424,7 +453,7 @@ async function PATCH__unobserved(
         { status: 409 },
       );
 
-    const todayParts = getLisbonParts(new Date());
+    const todayParts = getZonedNow(timeZone);
     if (
       date < todayParts.date ||
       (date === todayParts.date && time <= todayParts.time)
@@ -434,7 +463,7 @@ async function PATCH__unobserved(
         { status: 400 },
       );
     }
-    const newDateHour = toLisbonISOString(date, time);
+    const newDateHour = toZonedDateTimeUtc(date, time, timeZone)?.toISOString() ?? null;
     if (!newDateHour) {
       return NextResponse.json(
         {
@@ -489,6 +518,39 @@ async function PATCH__unobserved(
         { status: 409 },
       );
     }
+    if (nextLocationId) {
+      const [serviceAssignment, professionalAssignment] = await Promise.all([
+        admin
+          .from('location_services')
+          .select('service_id')
+          .eq('barbershop_id', barbershopId)
+          .eq('location_id', nextLocationId)
+          .eq('service_id', nextServiceId)
+          .eq('active', true)
+          .maybeSingle(),
+        nextProfessionalId
+          ? admin
+              .from('professional_locations')
+              .select('professional_id')
+              .eq('barbershop_id', barbershopId)
+              .eq('location_id', nextLocationId)
+              .eq('professional_id', nextProfessionalId)
+              .eq('active', true)
+              .maybeSingle()
+          : Promise.resolve({ data: null, error: null }),
+      ]);
+      if (serviceAssignment.error || professionalAssignment.error)
+        return NextResponse.json(
+          { success: false, error: 'Não foi possível validar os serviços e profissionais desta localização.' },
+          { status: 503 },
+        );
+      if (!serviceAssignment.data || (nextProfessionalId && !professionalAssignment.data))
+        return NextResponse.json(
+          { success: false, error: 'O serviço ou profissional não está disponível nesta localização.' },
+          { status: 409 },
+        );
+    }
+
     if (
       serviceChanged &&
       ['awaiting_review', 'confirmed'].includes(String(appointment.payment_status ?? ''))
@@ -531,17 +593,20 @@ async function PATCH__unobserved(
         .maybeSingle(),
       admin
         .from('schedule_blocks')
-        .select('professional_id,start_time,end_time,reason')
+        .select('location_id,professional_id,start_time,end_time,reason')
         .eq('barbershop_id', barbershopId)
         .eq('date', date),
       (() => {
-        const bounds = getLisbonDayBounds(date);
+        const bounds = getZonedDayRange(date, timeZone);
+        const startWithOverlap = new Date(
+          new Date(bounds.start).getTime() - 26 * 60 * 60_000,
+        ).toISOString();
         return admin
           .from('appointments')
-          .select('id,date_hour,duration_minutes,buffer_minutes,professional_id,services(duration,buffer_minutes)')
+          .select('id,date_hour,duration_minutes,buffer_minutes,professional_id,location_id,services(duration,buffer_minutes)')
           .eq('barbershop_id', barbershopId)
-          .gte('date_hour', bounds.start)
-          .lt('date_hour', bounds.endExclusive)
+          .gte('date_hour', startWithOverlap)
+          .lt('date_hour', bounds.end)
           .in('status', ['pending', 'scheduled'])
           .neq('id', appointmentId);
       })(),
@@ -570,13 +635,13 @@ async function PATCH__unobserved(
       );
 
     const shopSchedule = normalizeWeeklySchedule(
-      shop?.weekly_schedule,
-      shop ?? undefined,
+      targetLocation?.weekly_schedule ?? shop?.weekly_schedule,
+      targetLocation ?? shop ?? undefined,
     );
     const effectiveSchedule = professionalSchedule?.weekly_schedule
       ? normalizeWeeklySchedule(professionalSchedule.weekly_schedule)
       : shopSchedule;
-    const weekday = new Date(`${date}T12:00:00`).getDay();
+    const weekday = getZonedWeekday(date, timeZone) ?? new Date(`${date}T12:00:00`).getDay();
     const daySchedule = getDailySchedule(effectiveSchedule, weekday);
     if (daySchedule.day_off)
       return NextResponse.json(
@@ -594,6 +659,7 @@ async function PATCH__unobserved(
 
     const block = (blocks ?? []).find(
       (item) =>
+        (!item.location_id || item.location_id === nextLocationId) &&
         (!nextProfessionalId ||
           !item.professional_id ||
           item.professional_id === nextProfessionalId) &&
@@ -610,6 +676,8 @@ async function PATCH__unobserved(
         },
         { status: 409 },
       );
+    const candidateStartMs = new Date(newDateHour).getTime();
+    const candidateEndMs = candidateStartMs + reservedMinutes * 60_000;
     const conflict = (others ?? []).some((item) => {
       if (
         !appointmentsShareProfessionalCapacity(
@@ -618,11 +686,10 @@ async function PATCH__unobserved(
         )
       )
         return false;
-      const local = getLisbonParts(String(item.date_hour ?? ''));
-      if (local.date !== date) return false;
-      const otherStart = minutes(local.time);
-      const otherEnd = otherStart + getReservedAppointmentMinutes(item);
-      return startMinutes < otherEnd && endMinutes > otherStart;
+      const otherStartMs = new Date(item.date_hour).getTime();
+      if (!Number.isFinite(otherStartMs)) return false;
+      const otherEndMs = otherStartMs + getReservedAppointmentMinutes(item) * 60_000;
+      return candidateStartMs < otherEndMs && candidateEndMs > otherStartMs;
     });
     if (conflict)
       return NextResponse.json(
@@ -633,34 +700,54 @@ async function PATCH__unobserved(
         { status: 409 },
       );
 
-    const updatePayload = {
-      date_hour: newDateHour,
-      professional_id: nextProfessionalId,
-      duration_minutes: durationMinutes,
-      buffer_minutes: bufferMinutes,
-      ...(serviceChanged ? {
-        service_id: nextServiceId,
-        service_price: Number(selectedService.price ?? 0),
-      } : {}),
-    };
-    let appointmentUpdate = admin
-      .from('appointments')
-      .update(updatePayload)
-      .eq('id', appointmentId)
-      .eq('barbershop_id', barbershopId)
-      .eq('date_hour', appointment.date_hour)
-      .in('status', ['pending', 'scheduled']);
-    appointmentUpdate = appointment.service_id
-      ? appointmentUpdate.eq('service_id', appointment.service_id)
-      : appointmentUpdate.is('service_id', null);
-    appointmentUpdate = appointment.professional_id
-      ? appointmentUpdate.eq('professional_id', appointment.professional_id)
-      : appointmentUpdate.is('professional_id', null);
-    const { data: updated, error: updateError } = await appointmentUpdate
-      .select('id,date_hour,status,service_price')
-      .maybeSingle();
+    if (
+      newDateHour === appointment.date_hour &&
+      nextServiceId === appointment.service_id &&
+      nextProfessionalId === appointment.professional_id &&
+      nextLocationId === appointment.location_id
+    ) {
+      return NextResponse.json(
+        { success: true, unchanged: true, appointment },
+        { headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+    if (reason.length < 3) {
+      return NextResponse.json(
+        { success: false, error: 'Indica o motivo da alteração da marcação.' },
+        { status: 400 },
+      );
+    }
+
+    const { data: updated, error: updateError } = await (admin as any).rpc(
+      'reschedule_appointment_for_location_atomic',
+      {
+        p_appointment_id: appointmentId,
+        p_barbershop_id: barbershopId,
+        p_expected_date_hour: appointment.date_hour,
+        p_expected_location_id: appointment.location_id,
+        p_location_id: nextLocationId,
+        p_date_hour: newDateHour,
+        p_service_id: nextServiceId,
+        p_professional_id: nextProfessionalId,
+        p_duration_minutes: durationMinutes,
+        p_buffer_minutes: bufferMinutes,
+        p_service_price: serviceChanged
+          ? Number(selectedService.price ?? 0)
+          : Number(appointment.service_price ?? selectedService.price ?? 0),
+        p_actor_id: tenant.userId,
+        p_reason: reason || (nextLocationId !== appointment.location_id ? 'Transferência entre localizações solicitada pela equipa.' : null),
+        p_actor_type: 'staff',
+        p_actor_name: null,
+        p_expected_customer_reschedule_count: null,
+      },
+    );
     if (updateError) {
-      if (updateError.code === '23P01' || updateError.code === '23505')
+      if (
+        updateError.code === '23P01' ||
+        updateError.code === '23505' ||
+        updateError.code === '40001' ||
+        ['APPOINTMENT_CHANGED', 'BOOKING_CONFLICT', 'SCHEDULE_BLOCK_OVERLAPS_APPOINTMENT'].includes(String(updateError.message ?? ''))
+      )
         return NextResponse.json(
           {
             success: false,
@@ -674,7 +761,7 @@ async function PATCH__unobserved(
       );
       return NextResponse.json(
         { success: false, error: 'Não foi possível remarcar a marcação.' },
-        { status: 503 },
+        { status: updateError.code === '22023' ? 409 : 503 },
       );
     }
     if (!updated)
@@ -719,6 +806,10 @@ async function PATCH__unobserved(
           to: recipientEmail,
           customerName: recipientName,
           barbershopName: String(shop?.name || 'A tua barbearia').trim(),
+          locationName: targetLocation?.name ?? undefined,
+          locationAddress: targetLocation?.address ?? undefined,
+          previousLocationName: sourceLocation?.name ?? undefined,
+          previousTimeZone: sourceLocation?.timezone || 'Europe/Lisbon',
           serviceName: String(selectedService.name || 'Serviço').trim(),
           previousServiceName: String(previousService?.name || 'Serviço').trim(),
           previousProfessionalName: String(previousProfessional?.name || 'Sem preferência').trim(),
@@ -728,6 +819,7 @@ async function PATCH__unobserved(
           appointmentId: appointment.id,
           status: updated.status === 'scheduled' ? 'scheduled' : 'pending',
           language: shop?.default_language === 'en' ? 'en' : 'pt',
+          timeZone,
         });
         notificationSent = emailResult.success;
         emailDeliveryStatus = classifyEmailDelivery(emailResult);
@@ -745,11 +837,11 @@ async function PATCH__unobserved(
       try {
         const pushResult = await sendWebPushToCustomerEmail(recipientEmail, {
           title: shop?.default_language === 'en' ? 'Your appointment was changed' : 'A tua marcação foi alterada',
-          body: String(selectedService.name || 'Serviço') + ' · ' + String(selectedProfessional?.name || 'Sem preferência') + ' · ' + new Intl.DateTimeFormat(shop?.default_language === 'en' ? 'en-GB' : 'pt-PT', {
-            timeZone: 'Europe/Lisbon',
+          body: [String(selectedService.name || 'Serviço'), String(selectedProfessional?.name || 'Sem preferência'), targetLocation?.name, targetLocation?.address, new Intl.DateTimeFormat(shop?.default_language === 'en' ? 'en-GB' : 'pt-PT', {
+            timeZone,
             dateStyle: 'medium',
             timeStyle: 'short',
-          }).format(new Date(updated.date_hour)),
+          }).format(new Date(updated.date_hour))].filter(Boolean).join(' · '),
           url: '/my-bookings',
           tag: 'customer-booking-' + appointment.id,
         });
@@ -772,37 +864,18 @@ async function PATCH__unobserved(
       previousServiceName: String(previousService?.name || 'Serviço').trim(),
       previousProfessionalName: String(previousProfessional?.name || 'Sem preferência').trim(),
       professionalName: String(selectedProfessional?.name || 'Sem preferência').trim(),
+      locationName: targetLocation?.name ?? undefined,
+      locationAddress: targetLocation?.address ?? undefined,
+          previousLocationName: sourceLocation?.name ?? undefined,
+      previousTimeZone: sourceLocation?.timezone || 'Europe/Lisbon',
       previousDateHour: appointment.date_hour,
       newDateHour: updated.date_hour,
+      timeZone,
     });
 
-    await recordAppointmentActivity(admin, {
-      barbershopId,
-      appointmentId,
-      event: 'rescheduled',
-      actorType: 'staff',
-      actorId: tenant.userId,
-      metadata: {
-        from: appointment.date_hour,
-        to: newDateHour,
-        previousServiceId: appointment.service_id,
-        serviceId: nextServiceId,
-        previousServiceName: String(previousService?.name || 'Serviço').trim(),
-        serviceName: String(selectedService.name || 'Serviço').trim(),
-        previousProfessionalId: appointment.professional_id,
-        professionalId: nextProfessionalId,
-        previousProfessionalName: String(previousProfessional?.name || 'Sem preferência').trim(),
-        professionalName: String(selectedProfessional?.name || 'Sem preferência').trim(),
-        notificationSent,
-        notificationSkipped: !recipientEmail,
-        barberEmailsSent: barberNotification.emailsSent,
-        barberEmailsFailed: barberNotification.emailsFailed,
-        barberEmailsUnknown: barberNotification.emailsUnknown,
-        barberEmailsAttempted: barberNotification.emailsAttempted,
-        barberPushSent: barberNotification.pushSent,
-        barberPushFailed: barberNotification.pushFailed,
-      },
-    });
+    // The appointment update and its audit event were committed atomically by
+    // reschedule_appointment_for_location_atomic. Only delivery outcomes are
+    // appended here, after the external providers return their result.
     await recordAppointmentNotificationDelivery(admin, {
       barbershopId,
       appointmentId,
@@ -835,6 +908,9 @@ async function PATCH__unobserved(
           ...updated,
           service_id: nextServiceId,
           professional_id: nextProfessionalId,
+          location_id: nextLocationId,
+          location_name: targetLocation?.name ?? null,
+          location_address: targetLocation?.address ?? null,
           service_name: selectedService.name,
           professional_name: selectedProfessional?.name ?? null,
           service_price: Number(updated.service_price ?? (serviceChanged ? selectedService.price ?? 0 : appointment.service_price ?? selectedService.price ?? 0)),

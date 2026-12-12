@@ -2,6 +2,14 @@
 
 ## Unreleased — 2026-12-12
 
+### Marcações manuais por localização
+
+- O diálogo global e a Agenda passam a transportar a unidade selecionada até à criação da marcação; organizações com localizações não podem concluir uma marcação sem unidade.
+- Serviços, profissionais, disponibilidade e bloqueios respeitam as associações da unidade selecionada.
+- Datas e horas são interpretadas no fuso IANA da unidade, com rejeição de horas locais inexistentes na mudança da hora.
+- A criação de marcações e séries recorrentes por unidade usa a via atómica server-side e preserva os metadados de localização e fuso horário.
+
+
 ### Retenção e comunicação pós-marcação
 
 - Reforçado o consentimento promocional nas automações legadas de marcação e nos follow-ups de clientes inativos: sem consentimento ativo por email e barbearia, o envio é bloqueado.
@@ -18,6 +26,22 @@
 - Gestão autenticada limitada a Owner/Admin; RLS e FK composta mantêm o isolamento entre organizações.
 - A configuração de tema é guardada, mas a aplicação visual completa e a interface de gestão continuam pendentes.
 - A integração continua em validação; não ativar em produção antes de CI, testes E2E e staging.
+
+## Enterprise multi-location security audit — 2026-12-12
+
+- A API de alteração de marcações por staff valida agora a associação ativa à localização da marcação, em vez de depender apenas da permissão de agenda da organização.
+### Legacy location administration authorization — 2026-12-12
+
+- Aplicado o mesmo controlo de acesso por unidade ao endpoint legado `/api/barbershops/[barbershopId]/locations`, incluindo leitura, edição, criação e arquivo.
+- Membros só consultam unidades associadas e só editam unidades ativas às quais pertencem; operações estruturais permanecem reservadas ao proprietário.
+- Impedida a edição operacional de unidades arquivadas por membros, preservando o acesso histórico sem reabrir permissões de gestão.
+- Adicionados contratos de regressão para impedir que o endpoint legado contorne a autorização aplicada na API Enterprise.
+
+- Corrigido o cálculo de permissões de localização para ignorar memberships inativas e validar o tenant da associação.
+- Limitada a leitura e edição de localizações às unidades atribuídas ao membro; criação, arquivo e alteração da unidade predefinida ficam reservados ao proprietário.
+- Reforçadas as políticas RLS de `locations` e `location_members` para exigir permissão na unidade.
+- Corrigidos contratos de QA da disponibilidade por localização e as verificações E2E dos cabeçalhos CSP de embeds.
+- Adicionado o relatório `docs/enterprise/multi-location-audit.md`, com cobertura, decisões e riscos de validação pendentes.
 
 ## Unreleased — 2026-08-15
 

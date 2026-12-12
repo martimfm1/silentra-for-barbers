@@ -3,6 +3,8 @@ import { sendWebPushToUsers } from '@/lib/notifications/providers/push';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 type AppointmentChangeBase = {
+  timeZone?: string;
+  previousTimeZone?: string;
   appointmentId: string;
   barbershopId: string;
   professionalId: string | null;
@@ -12,6 +14,9 @@ type AppointmentChangeBase = {
   previousServiceName?: string;
   previousProfessionalName?: string;
   professionalName?: string;
+  locationName?: string;
+  locationAddress?: string;
+  previousLocationName?: string;
   actorSource?: 'customer' | 'staff';
   channels?: { email?: boolean; push?: boolean };
 };
@@ -58,29 +63,29 @@ function safeSubject(value: string): string {
   return value.replace(/[\r\n\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
 }
 
-function formatDate(value: string, language: Language): string {
+function formatDate(value: string, language: Language, timeZone = 'Europe/Lisbon'): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'pt-PT', {
     dateStyle: 'full',
-    timeZone: 'Europe/Lisbon',
+    timeZone,
   }).format(date);
 }
 
-function formatTime(value: string, language: Language): string {
+function formatTime(value: string, language: Language, timeZone = 'Europe/Lisbon'): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
   return new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'pt-PT', {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
-    timeZone: 'Europe/Lisbon',
+    timeZone,
   }).format(date);
 }
 
-function appointmentDateTime(value: string, language: Language): string {
-  const date = formatDate(value, language);
-  const time = formatTime(value, language);
+function appointmentDateTime(value: string, language: Language, timeZone = 'Europe/Lisbon'): string {
+  const date = formatDate(value, language, timeZone);
+  const time = formatTime(value, language, timeZone);
   return time ? `${date} · ${time}` : date;
 }
 
@@ -155,10 +160,10 @@ function buildBarberEmail(input: BarberAppointmentChange, shopName: string, lang
   const isEnglish = language === 'en';
   const cancelled = input.event === 'cancelled';
   const eventDate = cancelled
-    ? appointmentDateTime(input.dateHour, language)
-    : appointmentDateTime(input.newDateHour, language);
+    ? appointmentDateTime(input.dateHour, language, input.timeZone)
+    : appointmentDateTime(input.newDateHour, language, input.timeZone);
   const previousDate = input.event === 'rescheduled'
-    ? appointmentDateTime(input.previousDateHour, language)
+    ? appointmentDateTime(input.previousDateHour, language, input.previousTimeZone || input.timeZone)
     : null;
   const subject = cancelled
     ? isEnglish
@@ -190,6 +195,15 @@ function buildBarberEmail(input: BarberAppointmentChange, shopName: string, lang
       ? [[isEnglish ? 'Previous service' : 'Serviço anterior', input.previousServiceName] as [string, string]]
       : []),
     [isEnglish ? 'Service' : 'Serviço', input.serviceName],
+    ...(input.previousLocationName && input.previousLocationName !== input.locationName
+      ? [[isEnglish ? 'Previous location' : 'Localização anterior', input.previousLocationName] as [string, string]]
+      : []),
+    ...(input.locationName
+      ? [[isEnglish ? 'Location' : 'Localização', input.locationName] as [string, string]]
+      : []),
+    ...(input.locationAddress
+      ? [[isEnglish ? 'Address' : 'Morada', input.locationAddress] as [string, string]]
+      : []),
     ...(input.previousProfessionalName && input.previousProfessionalName !== input.professionalName
       ? [[isEnglish ? 'Previous barber' : 'Barbeiro anterior', input.previousProfessionalName] as [string, string]]
       : []),
@@ -208,7 +222,17 @@ function buildBarberEmail(input: BarberAppointmentChange, shopName: string, lang
     title,
     pushBody: cancelled
       ? `${input.customerName} · ${input.serviceName} · ${eventDate}`
-      : `${input.customerName} · ${input.serviceName} · ${input.professionalName || 'Sem preferência'} · ${eventDate}`,
+      : [
+           input.customerName,
+           input.serviceName,
+           input.professionalName || 'Sem preferência',
+           input.previousLocationName && input.previousLocationName !== input.locationName
+             ? (isEnglish ? `From ${input.previousLocationName} to ${input.locationName || 'the new location'}` : `De ${input.previousLocationName} para ${input.locationName || 'a nova localização'}`)
+             : null,
+           input.locationName,
+           input.locationAddress,
+           eventDate,
+         ].filter(Boolean).join(' · '),
   };
 }
 
@@ -354,12 +378,17 @@ export async function sendCustomerAppointmentRescheduledEmail(input: {
   previousServiceName?: string;
   previousProfessionalName?: string;
   professionalName?: string;
+  locationName?: string;
+  locationAddress?: string;
+  previousLocationName?: string;
   language?: Language;
+  timeZone?: string;
+  previousTimeZone?: string;
 }) {
   const language = input.language ?? 'pt';
   const isEnglish = language === 'en';
-  const previousDate = appointmentDateTime(input.previousDateHour, language);
-  const newDate = appointmentDateTime(input.newDateHour, language);
+  const previousDate = appointmentDateTime(input.previousDateHour, language, input.previousTimeZone || input.timeZone);
+  const newDate = appointmentDateTime(input.newDateHour, language, input.timeZone);
   const shopName = String(input.barbershopName || 'Silentra for Barbers').trim();
   const customerName = input.customerName || (isEnglish ? 'Customer' : 'Cliente');
   const serviceName = input.serviceName || (isEnglish ? 'Service' : 'Serviço');
@@ -391,6 +420,11 @@ export async function sendCustomerAppointmentRescheduledEmail(input: {
     [isEnglish ? 'Service' : 'Serviço', serviceName] as [string, string],
     ...(professionalChanged ? [[isEnglish ? 'Previous barber' : 'Barbeiro anterior', previousProfessionalName] as [string, string]] : []),
     ...(professionalName ? [[isEnglish ? 'Barber' : 'Barbeiro', professionalName] as [string, string]] : []),
+    ...(input.previousLocationName && input.previousLocationName !== input.locationName
+      ? [[isEnglish ? 'Previous location' : 'Localização anterior', input.previousLocationName] as [string, string]]
+      : []),
+    ...(input.locationName ? [[isEnglish ? 'Location' : 'Localização', input.locationName] as [string, string]] : []),
+    ...(input.locationAddress ? [[isEnglish ? 'Address' : 'Morada', input.locationAddress] as [string, string]] : []),
   ];
   const htmlContent = `<!doctype html><html lang="${isEnglish ? 'en' : 'pt-PT'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:24px;background:#f4f4f5;color:#18181b;font-family:Arial,sans-serif;line-height:1.6"><main style="max-width:560px;margin:auto;padding:28px;border:1px solid #e4e4e7;border-radius:16px;background:#fff"><p style="font-size:12px;font-weight:bold;letter-spacing:1px;color:#52525b">${escapeHtml(shopName)}</p><h1 style="font-size:24px;margin-bottom:12px">${title}</h1><p>${isEnglish ? 'Hello' : 'Olá'} ${escapeHtml(customerName)},</p><p>${isEnglish ? 'The details of your appointment have been updated. Check the new information below.' : 'Os detalhes da tua marcação foram atualizados. Consulta a nova informação abaixo.'}</p><p>${statusMessage}</p><table role="presentation" style="width:100%;border-collapse:collapse">${detailRows.map(([label, value]) => `<tr><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;color:#71717a">${escapeHtml(label)}</td><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;text-align:right;font-weight:600">${escapeHtml(value)}</td></tr>`).join('')}</table><div style="margin:20px 0;padding:16px;border-radius:12px;background:#f4f4f5"><p style="margin:0 0 8px;color:#71717a;font-size:12px">${isEnglish ? 'PREVIOUS TIME' : 'HORÁRIO ANTERIOR'}</p><p style="margin:0;text-decoration:line-through">${escapeHtml(previousDate)}</p><p style="margin:18px 0 8px;color:#047857;font-size:12px;font-weight:bold">${isEnglish ? 'NEW TIME' : 'NOVO HORÁRIO'}</p><p style="margin:0;font-size:18px;font-weight:bold">${escapeHtml(newDate)}</p></div><p>${isEnglish ? 'If the new details do not work for you, contact the barbershop.' : 'Se os novos detalhes não te forem convenientes, contacta a barbearia.'}</p><p style="margin-top:28px;color:#71717a;font-size:12px">${isEnglish ? 'Automatic message sent by Silentra for Barbers.' : 'Mensagem automática enviada pela Silentra for Barbers.'}</p><p style="margin-top:12px;color:#71717a;font-size:11px">${isEnglish ? 'Booking reference' : 'Referência da marcação'}: ${escapeHtml(input.appointmentId)}</p></main></body></html>`;
 

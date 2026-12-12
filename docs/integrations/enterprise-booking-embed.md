@@ -1,6 +1,6 @@
 # Integração de marcações Silentra — Enterprise
 
-Estado: runtime inicial de iframe e loader publicados nesta branch. A gestão visual no dashboard, configuração de tema aplicada à UI e validação E2E/staging continuam pendentes. Não ativar em produção antes de validar CI e staging.
+Estado: registo de integrações, configuração no dashboard, wrapper iframe por chave pública e loader versionado estão implementados. A aparência é guardada no registo, mas a aplicação visual completa e a validação E2E/staging continuam pendentes. Não ativar em produção antes de CI, E2E e staging.
 
 ## Decisão de arquitetura
 
@@ -56,7 +56,7 @@ Uma lista vazia de localizações permite selecionar as localizações públicas
 9. Relaxar `frame-ancestors` apenas na rota pública do embed.
 10. Iframe responsivo, teclado acessível, reduced motion e independente do CSS hospedeiro.
 
-## Snippet futuro
+## Snippet de instalação
 
 ```html
 <div id="silentra-booking"></div>
@@ -65,7 +65,7 @@ Uma lista vazia de localizações permite selecionar as localizações públicas
   data-target="#silentra-booking"></script>
 ```
 
-**Não instalar ainda:** o loader e a rota iframe não estão publicados.
+Na configuração Enterprise, cria a integração, define as origens HTTPS e as localizações permitidas e copia o snippet gerado pelo dashboard. A rota pública e o loader usam a chave pública da integração; essa chave identifica a configuração, mas não substitui a validação de origem.
 
 ## Testes antes do lançamento
 
@@ -93,7 +93,7 @@ A versão pública deverá ser `/api/public/booking/v1/...`, com schemas explíc
   data-height="860"></script>
 ```
 
-A chave pública identifica a configuração; não concede permissões de leitura às tabelas. A allowlist CSP limita os websites que podem enquadrar o endpoint embed. A página pública de marcações continua acessível pelo seu URL habitual. O seu CSP permite framing apenas same-origin; websites externos devem usar o endpoint embed, que aplica a allowlist por integração.
+A chave pública identifica a configuração; não concede permissões de leitura às tabelas. A allowlist CSP limita os websites que podem enquadrar o endpoint embed. A página pública de marcações continua acessível pelo seu URL habitual. O seu CSP permite framing apenas same-origin; websites externos devem usar `/embed/booking/{publicKey}`, que aplica a allowlist por integração.
 
 
 ## Dashboard setup
