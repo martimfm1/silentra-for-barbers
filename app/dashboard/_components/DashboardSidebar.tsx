@@ -266,6 +266,22 @@ export function DashboardSidebar() {
     }
   };
 
+  const toggleMore = () => {
+    if ('vibrate' in navigator) navigator.vibrate?.(6);
+    if (moreOpen) {
+      closeMore();
+      return;
+    }
+    setIsCompact(false);
+    setMoreOpen(true);
+  };
+
+  const openCreateBooking = () => {
+    closeMore();
+    if ('vibrate' in navigator) navigator.vibrate?.(8);
+    window.dispatchEvent(new Event('silentra:open-create-booking'));
+  };
+
   useEffect(() => {
     let disposed = false;
     const scrollThreshold = 44;
@@ -680,10 +696,7 @@ export function DashboardSidebar() {
               >
                 <button
                   type="button"
-                  onClick={() => {
-                    if ('vibrate' in navigator) navigator.vibrate?.(8);
-                    window.dispatchEvent(new Event('silentra:open-create-booking'));
-                  }}
+                  onClick={openCreateBooking}
                   aria-label={locale === 'en' ? 'Create appointment' : 'Criar marcação'}
                   className="flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-xl border border-emerald-300/30 bg-emerald-400 text-zinc-950 shadow-[0_6px_18px_rgba(52,211,153,0.2)] transition-transform duration-100 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 motion-reduce:transition-none"
                 >
@@ -692,7 +705,7 @@ export function DashboardSidebar() {
                 <button
                   ref={moreTriggerRef}
                   type="button"
-                  onClick={() => setMoreOpen((open) => !open)}
+                  onClick={toggleMore}
                   aria-label={locale === 'en' ? 'Open more dashboard sections' : 'Abrir mais secções da dashboard'}
                   aria-expanded={moreOpen}
                   aria-controls="dashboard-more-panel"
@@ -725,10 +738,7 @@ export function DashboardSidebar() {
                   <TooltipTrigger asChild>
                     <button
                       type="button"
-                      onClick={() => {
-                        if ('vibrate' in navigator) navigator.vibrate?.(8);
-                        window.dispatchEvent(new Event('silentra:open-create-booking'));
-                      }}
+                      onClick={openCreateBooking}
                       aria-label={locale === 'en' ? 'Create appointment' : 'Criar marcação'}
                       className="group relative flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-xl border border-emerald-300/30 bg-emerald-400 px-2 text-[10px] font-semibold text-zinc-950 shadow-[0_8px_24px_rgba(52,211,153,0.2)] transition-[background-color,box-shadow,transform] duration-100 ease-out active:scale-[0.94] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                     >
@@ -750,7 +760,7 @@ export function DashboardSidebar() {
                 <button
                   ref={moreTriggerRef}
                   type="button"
-                  onClick={() => setMoreOpen((open) => !open)}
+                  onClick={toggleMore}
                   aria-label={locale === 'en' ? 'Open more dashboard sections' : 'Abrir mais secções da dashboard'}
                   aria-expanded={moreOpen}
                   aria-controls="dashboard-more-panel"
