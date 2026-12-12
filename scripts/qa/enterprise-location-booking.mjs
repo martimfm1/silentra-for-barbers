@@ -9,6 +9,10 @@ const primaryLocationMigration = readFileSync(
   'supabase/migrations/20261212192000_sync_professional_primary_location.sql',
   'utf8',
 );
+const locationArchiveMigration = readFileSync(
+  'supabase/migrations/20261212193000_fix_location_default_archive_promotion_order.sql',
+  'utf8',
+);
 const bookingData = readFileSync(
   'app/api/shops/[id]/booking-data/route.ts',
   'utf8',
@@ -42,6 +46,21 @@ assert.match(primaryLocationMigration, /after insert or update of is_default, ac
 assert.match(primaryLocationMigration, /set is_primary = false/i);
 assert.match(primaryLocationMigration, /set is_primary = true/i);
 assert.match(primaryLocationMigration, /pg_advisory_xact_lock/i);
+const archiveDemotionPosition = locationArchiveMigration.indexOf(
+  'set is_default = false, updated_at = pg_catalog.now()',
+);
+const archivePromotionPosition = locationArchiveMigration.indexOf(
+  'set is_default = true, updated_at = pg_catalog.now()',
+  archiveDemotionPosition + 1,
+);
+assert.ok(
+  archiveDemotionPosition >= 0 && archivePromotionPosition > archiveDemotionPosition,
+  'Archiving a default location must demote it before promoting the replacement.',
+);
+assert.match(
+  locationArchiveMigration.slice(archiveDemotionPosition, archivePromotionPosition),
+  /where id = p_location_id[\s\S]*?and is_default = true/i,
+);
 
 // Tenant-bound location assignments and historical booking location.
 assert.match(migration, /alter table public\.appointments[\s\S]*?add column if not exists location_id uuid/i);
