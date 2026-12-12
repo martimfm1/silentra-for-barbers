@@ -939,6 +939,50 @@ async function main() {
     const singleLocationShopB = await createLocationFixture(
       shopB, 'e2e-' + runId + '-single', 'E2E Single Location ' + runId, 'Europe/Lisbon', true,
     );
+
+    const { data: shopALocations, error: shopALocationsError } = await admin
+      .from('locations')
+      .select('id,name,timezone,is_default,active,booking_enabled')
+      .eq('parent_barbershop_id', shopA.id)
+      .eq('active', true)
+      .order('name', { ascending: true });
+    assert.ifError(shopALocationsError);
+    let shopALocation = (shopALocations ?? []).find((location) => location.is_default) ??
+      ((shopALocations ?? []).length === 1 ? shopALocations![0] : null);
+    if ((shopALocations ?? []).length === 0) {
+      shopALocation = await createLocationFixture(
+        shopA,
+        'e2e-' + runId + '-shop-a',
+        'E2E Single Location A ' + runId,
+        'Europe/Lisbon',
+        true,
+      );
+    }
+    assert.ok(shopALocation?.id, 'Tenant A must have one active location for location-aware booking tests.');
+    assert.equal(
+      (shopALocations ?? []).length <= 1,
+      true,
+      'The baseline concurrency fixture must remain a single-location tenant.',
+    );
+    shopA.locationId = shopALocation.id;
+    const [shopAServiceAssignment, shopAProfessionalAssignment] = await Promise.all([
+      admin.from('location_services').upsert({
+        barbershop_id: shopA.id,
+        location_id: shopA.locationId,
+        service_id: shopA.serviceId,
+        active: true,
+      }, { onConflict: 'barbershop_id,service_id,location_id' }),
+      admin.from('professional_locations').upsert({
+        barbershop_id: shopA.id,
+        location_id: shopA.locationId,
+        professional_id: shopA.professionalId,
+        active: true,
+        is_primary: true,
+      }, { onConflict: 'barbershop_id,professional_id,location_id' }),
+    ]);
+    assert.ifError(shopAServiceAssignment.error);
+    assert.ifError(shopAProfessionalAssignment.error);
+
     await verifyDocumentCsp('/', 'Homepage');
     await verifyDocumentCsp('/login', 'Login page', { noFraming: true });
     await verifyDocumentCsp(
@@ -970,6 +1014,15 @@ async function main() {
       p_service_ids: [specialistService.id],
     });
     assert.ifError(capabilityAssignment.error);
+    const specialistLocationAssignment = await admin
+      .from('location_services')
+      .upsert({
+        barbershop_id: shopA.id,
+        location_id: shopA.locationId,
+        service_id: specialistService.id,
+        active: true,
+      }, { onConflict: 'barbershop_id,service_id,location_id' });
+    assert.ifError(specialistLocationAssignment.error);
 
     const capabilityDate = nextWorkingDate();
     const publicUnsupportedService = assertStatus(
@@ -1021,11 +1074,11 @@ async function main() {
       p_manual_email: email,
       p_manual_birth_date: '1990-02-03',
       p_status: 'pending',
-      p_location_id: null,
+      p_location_id: shopA.locationId,
     });
     const concurrentBookings = await Promise.all([
-      admin.rpc('create_booking_atomic_for_location', concurrentBookingPayload('race-a-' + runId + '@e2e.invalid')),
-      admin.rpc('create_booking_atomic_for_location', concurrentBookingPayload('race-b-' + runId + '@e2e.invalid')),
+      admin.rpc('create_booking_for_location_atomic', concurrentBookingPayload('race-a-' + runId + '@e2e.invalid')),
+      admin.rpc('create_booking_for_location_atomic', concurrentBookingPayload('race-b-' + runId + '@e2e.invalid')),
     ]);
     const concurrentSuccesses = concurrentBookings.filter((result) => !result.error);
     const concurrentConflicts = concurrentBookings.filter((result) =>
@@ -1053,7 +1106,7 @@ async function main() {
     // must serialize on the same professional lock.
     const capabilityRaceDate = nextWorkingDate();
     const capabilityRaceStart = new Date(capabilityRaceDate + 'T13:00:00.000Z').toISOString();
-    const capabilityRaceBooking = admin.rpc('create_booking_atomic_for_location', {
+    const capabilityRaceBooking = admin.rpc('create_booking_for_location_atomic', {
       ...concurrentBookingPayload('capability-race-' + runId + '@e2e.invalid'),
       p_date_hour: capabilityRaceStart,
     });
