@@ -656,6 +656,7 @@ export default function EnterpriseDashboardPage() {
               value={percent(data.overview.cancellationRate, locale)}
               description={count(data.overview.cancelledAppointments, locale) + text(' marcações canceladas', ' cancelled appointments')}
               icon={XCircle}
+              locale={locale}
             />
           </section>
 
