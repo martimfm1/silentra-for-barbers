@@ -18,7 +18,7 @@ async function GET__unobserved(request: Request) {
       .update({ status: 'published', published_at: now, updated_at: now })
       .eq('status', 'scheduled')
       .lte('scheduled_at', now)
-      .select('id,slug,title_pt,excerpt_pt');
+      .select('id,slug,title_pt,excerpt_pt,category,featured');
     if (error) throw error;
     let notificationsSent = 0;
     for (const entry of data ?? []) {
