@@ -276,7 +276,7 @@ async function GET__unobserved(request: Request) {
     if (rawLocationIds !== null && rawLocationIds.trim() !== '') {
       const requested = rawLocationIds.split(',').map((value) => value.trim());
       if (
-        requested.length > 50 ||
+        requested.length > 200 ||
         requested.some((value) => !UUID_PATTERN.test(value)) ||
         new Set(requested).size !== requested.length
       ) {
