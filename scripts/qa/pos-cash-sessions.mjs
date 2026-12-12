@@ -229,3 +229,23 @@ assert.ok(page.includes("const csv = `\\uFEFF${lines.join('\\r\\n')}`;"));
 assert.ok(page.includes('pos_transaction_id?: string | null;'));
 
 console.log('POS cash sessions QA passed: lifecycle, immutable ledger, tender reconciliation, refund audit and CSV export.');
+
+
+// Enterprise POS location context: the active location is always visible, stale
+// location responses cannot overwrite the current workspace, and reports can
+// request an authorized lightweight location list and filter their ledger.
+const posPage = readFileSync('app/dashboard/pos/page.tsx', 'utf8');
+const catalogRoute = readFileSync('app/api/enterprise/pos/catalog/route.ts', 'utf8');
+const overviewPage = readFileSync('app/dashboard/pos/overview/page.tsx', 'utf8');
+assert.match(posPage, /id="pos-active-location"/);
+assert.match(posPage, /changeLocation\(event\.target\.value\)/);
+assert.match(posPage, /cashSessionRequestRef/);
+assert.match(posPage, /catalogRequestRef/);
+assert.match(posPage, /The current sale will be cleared/);
+assert.doesNotMatch(posPage, /id="pos-location"/);
+assert.match(catalogRoute, /locationsOnly/);
+assert.match(catalogRoute, /buildLocationsQuery/);
+assert.match(overviewPage, /locationsOnly=true/);
+assert.match(overviewPage, /id="pos-report-location"/);
+assert.match(overviewPage, /All locations|Todas as localizações/);
+assert.match(overviewPage, /\?locationId=\$\{encodeURIComponent\(locationId\)\}/);
