@@ -246,6 +246,7 @@ export default function AgendaPage() {
     num_phone: '',
     email: '',
     service_id: '',
+    location_id: '',
     birth_date: '',
   });
   const [selectedProfessionalId, setSelectedProfessionalId] = useState('');
@@ -254,6 +255,19 @@ export default function AgendaPage() {
   const [bookingRecurrence, setBookingRecurrence] =
     useState<BookingRecurrence>('none');
   const [recurrenceEndDate, setRecurrenceEndDate] = useState('');
+
+  useEffect(() => {
+    if (formData.location_id || locations.length === 0) return;
+    const defaultLocation = locationFilterId !== 'all'
+      ? locations.find((location) => location.id === locationFilterId)
+      : locations.find((location) => location.is_default) ?? locations[0];
+    if (defaultLocation) {
+      setFormData((previous) => ({
+        ...previous,
+        location_id: defaultLocation.id,
+      }));
+    }
+  }, [formData.location_id, locationFilterId, locations]);
 
   const handleBookingRecurrenceChange = (frequency: BookingRecurrence) => {
     setBookingRecurrence(frequency);
@@ -328,6 +342,7 @@ export default function AgendaPage() {
         ...prev,
         clientId: formData.clientId || '',
         serviceId: formData.service_id,
+        locationId: formData.location_id,
         professionalId: selectedProfessionalId,
         date: selectedDate,
         time: selectedTime,
@@ -339,6 +354,7 @@ export default function AgendaPage() {
       const changed =
         prev.clientId !== next.clientId ||
         prev.serviceId !== next.serviceId ||
+        prev.locationId !== next.locationId ||
         prev.professionalId !== next.professionalId ||
         prev.date !== next.date ||
         prev.time !== next.time ||
@@ -355,6 +371,7 @@ export default function AgendaPage() {
     formData.email,
     formData.birth_date,
     formData.service_id,
+    formData.location_id,
     selectedProfessionalId,
     selectedDate,
     selectedTime,
@@ -782,7 +799,11 @@ export default function AgendaPage() {
               locationConfig={locations.find((location) => location.id === locationFilterId) ?? undefined}
               appointmentsLoading={loadingInitial}
               blocksRefreshKey={calendarBlocksRefreshKey}
-              professionals={professionals}
+              professionals={locationFilterId === 'all'
+                ? professionals
+                : professionals.filter((professional) =>
+                    locations.find((location) => location.id === locationFilterId)?.professional_ids?.includes(professional.id) === true
+                  )}
               onAppointmentClick={setSelectedAppointment}
               onDeleteBlock={handleDeleteScheduleBlock}
               calendarSyncSlot={<CalendarSyncCard compact />}
@@ -1051,6 +1072,7 @@ export default function AgendaPage() {
             clients={clients}
             services={services}
             professionals={professionals}
+            locations={locations}
             loading={loadingAppointments}
             formData={formData}
             setFormData={setFormData}
@@ -1077,6 +1099,9 @@ export default function AgendaPage() {
                 num_phone: '',
                 email: '',
                 service_id: '',
+                location_id: locationFilterId !== 'all'
+                  ? locationFilterId
+                  : (locations.find((location) => location.is_default)?.id ?? locations[0]?.id ?? ''),
                 birth_date: '',
               });
               setSelectedProfessionalId('');
