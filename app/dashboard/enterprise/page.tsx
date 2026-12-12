@@ -800,12 +800,8 @@ export default function EnterpriseDashboardPage() {
                       </div>
                       <div className="grid grid-cols-2 gap-3 border-t border-white/[0.07] pt-3 sm:grid-cols-4">
                         <div>
-                          <p className="text-[10px] text-zinc-500">{text('Clientes novos', 'New clients')}</p>
-                          <p className="mt-1 text-sm font-semibold text-zinc-200 tabular-nums">{count(location.newClients, locale)}</p>
-                        </div>
-                        <div>
-                          <p className="text-[10px] text-zinc-500">{text('Recorrentes', 'Returning')}</p>
-                          <p className="mt-1 text-sm font-semibold text-zinc-200 tabular-nums">{count(location.returningClients, locale)}</p>
+                          <p className="text-[10px] text-zinc-500">{text('Clientes', 'Clients')}</p>
+                          <p className="mt-1 text-sm font-semibold text-zinc-200 tabular-nums">{count(location.clients, locale)}</p>
                         </div>
                         <div>
                           <p className="text-[10px] text-zinc-500">{text('Ocupação', 'Occupancy')}</p>
@@ -814,6 +810,10 @@ export default function EnterpriseDashboardPage() {
                         <div>
                           <p className="text-[10px] text-zinc-500">{text('Canceladas', 'Cancelled')}</p>
                           <p className="mt-1 text-sm font-semibold text-zinc-200 tabular-nums">{count(location.cancelledAppointments, locale)}</p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] text-zinc-500">{text('Faltas', 'No-shows')}</p>
+                          <p className="mt-1 text-sm font-semibold text-zinc-200 tabular-nums">{count(location.noShows, locale)}</p>
                         </div>
                       </div>
                       <div className="grid min-w-0 gap-3 sm:grid-cols-2">
