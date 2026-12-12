@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(path, 'utf8');
-const [migration, publicFeed, publicDetail, publicApi, adminApi, adminItemApi, githubImport, cron, notifier, adminConsole, editor, sitemap, vercel, packageJson] = await Promise.all([
+const [migration, publicFeed, publicDetail, publicApi, adminApi, adminItemApi, githubImport, cron, notifier, adminConsole, editor, sitemap, vercel, packageJson, prTemplate, prPolicy] = await Promise.all([
   read('supabase/migrations/20261212090000_public_platform_changelog.sql'),
   read('app/changelog/page.tsx'),
   read('app/changelog/[slug]/page.tsx'),
@@ -17,6 +17,8 @@ const [migration, publicFeed, publicDetail, publicApi, adminApi, adminItemApi, g
   read('app/sitemap.ts'),
   read('vercel.json'),
   read('package.json'),
+  read('.github/PULL_REQUEST_TEMPLATE.md'),
+  read('scripts/qa/changelog-pr-policy.mjs'),
 ]);
 
 assert.match(migration, /create table if not exists public\.platform_changelog_entries/);
@@ -46,6 +48,7 @@ assert.match(githubImport, /assertSameOrigin\(request\)/);
 assert.match(githubImport, /status: 'draft'/);
 assert.match(githubImport, /ignoreDuplicates: true/);
 assert.doesNotMatch(githubImport, /OPENAI_API_KEY|SILENTRA_CHANGELOG_AI_MODEL|api\\.openai\\.com/);
+assert.doesNotMatch(githubImport, /OPENAI_API_KEY|SILENTRA_CHANGELOG_AI_MODEL|api\\.openai\\.com/);
 assert.doesNotMatch(githubImport, /status: 'published'/);
 
 assert.match(cron, /hasValidCronSecret\(request, process\.env\.CRON_SECRET\)/);
@@ -66,5 +69,10 @@ assert.match(editor, /Nenhum commit é publicado automaticamente/);
 assert.match(sitemap, /\/changelog/);
 assert.match(vercel, /\/api\/cron\/publish-changelog/);
 assert.match(packageJson, /qa:changelog/);
+assert.match(packageJson, /qa:changelog-pr-policy/);
+assert.match(prTemplate, /Changelog obrigatório/);
+assert.match(prTemplate, /alteração significativa para barbeiros\\/clientes/);
+assert.match(prPolicy, /GITHUB_EVENT_PATH/);
+assert.match(prPolicy, /Select exactly one Changelog declaration/);
 
 console.log('[CHANGELOG_QA] public feed, editorial admin, GitHub draft import, scheduled publishing, RLS and barber announcements verified.');
