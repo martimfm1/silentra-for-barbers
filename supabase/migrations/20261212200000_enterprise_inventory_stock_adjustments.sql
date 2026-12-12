@@ -7,7 +7,7 @@ create table if not exists public.inventory_stock_adjustments (
   location_id uuid not null,
   product_id uuid not null,
   previous_stock numeric(12,3) not null check (previous_stock >= 0),
-  quantity_delta numeric(12,3) not null check (quantity_delta <> 0),
+  quantity_delta numeric(12,3) not null,
   stock_after numeric(12,3) not null check (stock_after >= 0),
   reason text not null check (char_length(btrim(reason)) between 3 and 300),
   idempotency_key uuid not null,
@@ -79,6 +79,7 @@ declare
   v_fingerprint text;
   v_stock_delta numeric(12,3);
   v_stock_after numeric(12,3);
+  v_assigning_location boolean := false;
 begin
   if p_barbershop_id is null or p_user_id is null
     or p_location_id is null or p_product_id is null
@@ -147,20 +148,21 @@ begin
   from public.inventory_products
   where id = p_product_id
     and barbershop_id = p_barbershop_id
-    and location_id = p_location_id
+    and (location_id = p_location_id or location_id is null)
   for update;
 
   if not found then
     raise exception using errcode = '42501',
       message = 'Inventory adjustment product does not belong to the selected location';
   end if;
+  v_assigning_location := v_product.location_id is null;
   if not v_product.active then
     raise exception using errcode = '55000', message = 'Inactive products cannot be adjusted';
   end if;
 
   v_stock_after := p_target_stock;
   v_stock_delta := v_stock_after - v_product.stock_quantity;
-  if v_stock_delta = 0 then
+  if v_stock_delta = 0 and not v_assigning_location then
     return jsonb_build_object(
       'adjustmentId', null,
       'locationId', p_location_id,
@@ -175,6 +177,14 @@ begin
     );
   end if;
 
+  update public.inventory_products
+  set location_id = p_location_id,
+      stock_quantity = v_stock_after,
+      updated_at = now()
+  where id = p_product_id
+    and barbershop_id = p_barbershop_id
+    and (location_id = p_location_id or location_id is null);
+
   insert into public.inventory_stock_adjustments (
     id, barbershop_id, location_id, product_id,
     previous_stock, quantity_delta, stock_after,
@@ -185,19 +195,14 @@ begin
     btrim(p_reason), p_idempotency_key, v_fingerprint, p_user_id
   );
 
-  update public.inventory_products
-  set stock_quantity = v_stock_after,
-      updated_at = now()
-  where id = p_product_id
-    and barbershop_id = p_barbershop_id
-    and location_id = p_location_id;
-
-  insert into public.inventory_movements (
-    product_id, barbershop_id, quantity, reason, reference_id, created_by
-  ) values (
-    p_product_id, p_barbershop_id, v_stock_delta,
-    'adjustment', v_adjustment_id, p_user_id
-  );
+  if v_stock_delta <> 0 then
+    insert into public.inventory_movements (
+      product_id, barbershop_id, quantity, reason, reference_id, created_by
+    ) values (
+      p_product_id, p_barbershop_id, v_stock_delta,
+      'adjustment', v_adjustment_id, p_user_id
+    );
+  end if;
 
   return jsonb_build_object(
     'adjustmentId', v_adjustment_id,
@@ -209,7 +214,8 @@ begin
     'reason', btrim(p_reason),
     'createdAt', now(),
     'idempotentReplay', false,
-    'unchanged', false
+    'unchanged', false,
+    'locationAssigned', v_assigning_location
   );
 end;
 $$;
