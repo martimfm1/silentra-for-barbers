@@ -440,6 +440,7 @@ async function GET__unobserved(
       : Math.min(Math.max(Math.round(Number(professional.buffer_minutes) || 0), 0), 120);
     const reservedDuration = serviceDuration + effectiveBuffer;
     const clock = getZonedNow(timeZone);
+    const nowTimestamp = Date.now();
     const blocks = (blocksResult.data ?? []) as ScheduleBlockRow[];
     const activeAppointments = ((appointmentsResult.data ?? []) as AppointmentRow[])
       .filter(
@@ -447,9 +448,21 @@ async function GET__unobserved(
           !(
             appointment.payment_status === 'awaiting_review' &&
             appointment.payment_expires_at &&
-            new Date(appointment.payment_expires_at).getTime() <= clock.timestamp
+            new Date(appointment.payment_expires_at).getTime() <= nowTimestamp
           ),
       );
+    const appointmentIntervals = activeAppointments
+      .map((appointment) => {
+        if (!appointment.date_hour) return null;
+        const start = new Date(appointment.date_hour).getTime();
+        if (!Number.isFinite(start)) return null;
+        return {
+          appointment,
+          start,
+          end: start + getReservedAppointmentMinutes(appointment) * 60_000,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
 
     const getSlotsForDate = (date: string): {
       dayOff: boolean;
@@ -457,7 +470,15 @@ async function GET__unobserved(
       breakIntervals: Array<{ start: string; end: string }>;
       slots: AvailabilitySlot[];
     } => {
-      const weekday = new Date(`${date}T12:00:00`).getDay();
+      const weekday = getZonedWeekday(date, timeZone);
+      if (weekday === null) {
+        return {
+          dayOff: true,
+          workingIntervals: [],
+          breakIntervals: [],
+          slots: [],
+        };
+      }
       const daySchedule = getDailySchedule(professionalSchedule, weekday);
       const dayOff = daySchedule.day_off || daySchedule.work_intervals.length === 0;
       if (dayOff) {
@@ -474,17 +495,7 @@ async function GET__unobserved(
           block.date === date &&
           (!block.professional_id || block.professional_id === professionalId),
       );
-      const dayAppointments = activeAppointments
-        .map((appointment) => {
-          const parsed = parseDateHour(appointment.date_hour);
-          if (!parsed || parsed.date !== date) return null;
-          return {
-            appointment,
-            start: parsed.minutes,
-            end: parsed.minutes + getReservedAppointmentMinutes(appointment),
-          };
-        })
-        .filter((item): item is NonNullable<typeof item> => item !== null);
+      const dayAppointments = appointmentIntervals;
 
       const slots: AvailabilitySlot[] = [];
       for (const interval of daySchedule.work_intervals) {
@@ -496,6 +507,17 @@ async function GET__unobserved(
           slotStart += 30
         ) {
           const slotEnd = slotStart + reservedDuration;
+          const slotStartInstant = toZonedDateTimeUtc(date, minutesToTime(slotStart), timeZone);
+          if (!slotStartInstant) {
+            slots.push({
+              time: minutesToTime(slotStart),
+              endTime: minutesToTime(slotEnd),
+              status: 'blocked',
+              detail: 'Hora local inexistente devido à mudança da hora.',
+            });
+            continue;
+          }
+          const slotEndInstant = slotStartInstant.getTime() + reservedDuration * 60_000;
           if (!isSlotWithinDailySchedule(daySchedule, slotStart, slotEnd)) {
             const overlappingBreak = daySchedule.break_intervals.find((pause) =>
               overlaps(
@@ -521,7 +543,9 @@ async function GET__unobserved(
               appointmentsShareProfessionalCapacity(
                 professionalId,
                 item.appointment.professional_id,
-              ) && overlaps(slotStart, slotEnd, item.start, item.end),
+              ) &&
+              slotStartInstant.getTime() < item.end &&
+              slotEndInstant > item.start,
           );
           if (collidingAppointments.length > 0) {
             slots.push({
@@ -530,7 +554,10 @@ async function GET__unobserved(
               status: 'booked',
               detail: collidingAppointments
                 .slice(0, 2)
-                .map((item) => getAppointmentDescription(item.appointment, item.start))
+                .map((item) => getAppointmentDescription(
+                  item.appointment,
+                  getZonedDateTimeParts(item.appointment.date_hour, timeZone)?.minutes ?? 0,
+                ))
                 .join(' / '),
             });
             continue;
@@ -555,7 +582,7 @@ async function GET__unobserved(
             continue;
           }
 
-          if (date === clock.date && slotStart <= clock.minutes) {
+          if (slotStartInstant.getTime() <= nowTimestamp) {
             slots.push({
               time: minutesToTime(slotStart),
               endTime: minutesToTime(slotEnd),
