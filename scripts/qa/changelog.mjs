@@ -48,7 +48,6 @@ assert.match(githubImport, /assertSameOrigin\(request\)/);
 assert.match(githubImport, /status: 'draft'/);
 assert.match(githubImport, /ignoreDuplicates: true/);
 assert.doesNotMatch(githubImport, /OPENAI_API_KEY|SILENTRA_CHANGELOG_AI_MODEL|api\\.openai\\.com/);
-assert.doesNotMatch(githubImport, /OPENAI_API_KEY|SILENTRA_CHANGELOG_AI_MODEL|api\\.openai\\.com/);
 assert.doesNotMatch(githubImport, /status: 'published'/);
 
 assert.match(cron, /hasValidCronSecret\(request, process\.env\.CRON_SECRET\)/);
@@ -71,7 +70,7 @@ assert.match(vercel, /\/api\/cron\/publish-changelog/);
 assert.match(packageJson, /qa:changelog/);
 assert.match(packageJson, /qa:changelog-pr-policy/);
 assert.match(prTemplate, /Changelog obrigatório/);
-assert.match(prTemplate, /alteração significativa para barbeiros\\/clientes/);
+assert.ok(prTemplate.includes('alteração significativa para barbeiros/clientes'));
 assert.match(prPolicy, /GITHUB_EVENT_PATH/);
 assert.match(prPolicy, /Select exactly one Changelog declaration/);
 
