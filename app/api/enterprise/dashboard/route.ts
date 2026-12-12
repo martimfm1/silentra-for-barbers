@@ -36,6 +36,30 @@ type AggregateOverview = {
   occupancyRate: number | null;
 };
 
+type LocationBreakdowns = {
+  services: Array<{
+    locationId: string | null;
+    serviceId: string;
+    name: string;
+    bookings: number;
+    revenue: number;
+  }>;
+  professionals: Array<{
+    locationId: string | null;
+    professionalId: string;
+    name: string;
+    appointments: number;
+    completedAppointments: number;
+    revenue: number;
+  }>;
+  trend: Array<{
+    locationId: string | null;
+    weekStart: string;
+    revenue: number;
+    appointments: number;
+  }>;
+};
+
 type DashboardAggregate = {
   overview: AggregateOverview;
   previousOverview: {
@@ -299,7 +323,7 @@ async function GET__unobserved(request: Request) {
     if (professionalId && !professionalResult.data) return json({ error: 'Profissional não encontrado.' }, 404);
     if (serviceId && !serviceResult.data) return json({ error: 'Serviço não encontrado.' }, 404);
 
-    const [aggregateResult, professionalsResult, servicesResult] = await Promise.all([
+    const [aggregateResult, breakdownsResult, professionalsResult, servicesResult] = await Promise.all([
       context.admin.rpc('get_enterprise_dashboard_aggregates', {
         p_barbershop_id: context.barbershopId,
         p_location_ids: selectedLocationIds,
@@ -307,6 +331,14 @@ async function GET__unobserved(request: Request) {
         p_to: to,
         p_previous_from: previous.from,
         p_previous_to: previous.to,
+        p_professional_id: professionalId || null,
+        p_service_id: serviceId || null,
+      }),
+      context.admin.rpc('get_enterprise_dashboard_location_breakdowns', {
+        p_barbershop_id: context.barbershopId,
+        p_location_ids: selectedLocationIds,
+        p_from: from,
+        p_to: to,
         p_professional_id: professionalId || null,
         p_service_id: serviceId || null,
       }),
@@ -326,12 +358,19 @@ async function GET__unobserved(request: Request) {
         .limit(200),
     ]);
 
-    if (aggregateResult.error) throw aggregateResult.error;
+    if (aggregateResult.error || breakdownsResult.error) {
+      throw aggregateResult.error ?? breakdownsResult.error;
+    }
     if (professionalsResult.error || servicesResult.error) {
       throw professionalsResult.error ?? servicesResult.error;
     }
 
     const aggregate = aggregateResult.data as DashboardAggregate;
+    const locationBreakdowns = (breakdownsResult.data ?? {
+      services: [],
+      professionals: [],
+      trend: [],
+    }) as LocationBreakdowns;
     const response = {
       ...aggregate,
       overview: {
@@ -352,6 +391,7 @@ async function GET__unobserved(request: Request) {
           : 0,
       },
       previousOverview: aggregate.previousOverview,
+      locationBreakdowns,
       alerts: buildAlerts(aggregate),
       filters: {
         from,
