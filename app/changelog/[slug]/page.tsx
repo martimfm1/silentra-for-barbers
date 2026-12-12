@@ -298,7 +298,7 @@ export default async function ChangelogEntryPage({
         <nav aria-label={isEnglish ? 'Breadcrumb' : 'Navegação estrutural'} className="mt-7 border-t border-white/[0.06] pt-5">
           <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-5 text-zinc-400">
             <li>
-              <Link href="/changelog" className="transition-colors hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">
+              <Link href="/changelog" className="inline-flex min-h-8 items-center transition-colors hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">
                 Changelog
               </Link>
             </li>
