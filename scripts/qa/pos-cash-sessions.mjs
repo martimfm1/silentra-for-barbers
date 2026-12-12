@@ -312,7 +312,7 @@ assert.match(stockAdjustmentMigration, /inventory_movements/);
 assert.match(stockAdjustmentMigration, /inventory_stock_adjustments_append_only/);
 assert.match(stockAdjustmentMigration, /inventory_stock_adjustments_idempotency_uidx/);
 assert.match(stockAdjustmentMigration, /foreign key \(barbershop_id, product_id, location_id\)/);
-assert.match(productManagementMutation, /stock_quantity: existing\.stock_quantity/);
+assert.match(productManagementMutation, /stock_quantity:\s*existing\.location_id === null && targetLocationId !== null\s*\? 0\s*:\s*existing\.stock_quantity/);
 assert.match(productManagementCreate, /regista o stock inicial através de um ajuste auditável/);
 assert.match(productManagementPage, /api\/enterprise\/inventory\/adjustments/);
 assert.match(productManagementPage, /Stock adjustment reason|Motivo do ajuste de stock/);
