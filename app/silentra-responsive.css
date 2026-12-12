@@ -452,12 +452,13 @@ body
     max-width: 100%;
   }
 
-  /* Keep mobile route changes subtle; scale/3D transforms can make the whole
-     dashboard look zoomed out and enlarge its painted bounds on iOS Safari. */
+  /* Keep mobile route changes subtle; scale/3D transforms and page-wide blur
+     can enlarge painted bounds or cause costly repaints on iOS Safari. */
   .silentra-dashboard-shell .dashboard-transition-panel {
     transform: none !important;
     transform-style: flat !important;
     perspective: none !important;
+    filter: none !important;
     will-change: opacity !important;
   }
 }

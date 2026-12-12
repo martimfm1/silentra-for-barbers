@@ -57,10 +57,11 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <main className="min-h-screen bg-background text-foreground flex flex-col antialiased selection:bg-zinc-50 selection:text-zinc-950">
+    <main className="min-h-dvh bg-background text-foreground flex flex-col antialiased selection:bg-zinc-50 selection:text-zinc-950">
       <StarfieldBackground>
-        <SiteNavbar />
-        <section className="flex flex-1 items-center justify-center px-4 pt-24 pb-12 max-w-lg mx-auto w-full min-h-screen">
+        <div className="flex min-h-dvh w-full flex-col">
+          <SiteNavbar />
+          <section className="mx-auto flex w-full max-w-lg flex-1 items-center justify-center px-4 pt-24 pb-12">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -160,7 +161,8 @@ export default function ResetPasswordPage() {
               </form>
             </CardContent>
           </motion.div>
-        </section>
+          </section>
+        </div>
       </StarfieldBackground>
     </main>
   );
