@@ -5,7 +5,8 @@
 ### Legacy location administration authorization — 2026-12-12
 
 - Aplicado o mesmo controlo de acesso por unidade ao endpoint legado `/api/barbershops/[barbershopId]/locations`, incluindo leitura, edição, criação e arquivo.
-- Membros só consultam e editam unidades às quais estão associados; operações estruturais permanecem reservadas ao proprietário.
+- Membros só consultam unidades associadas e só editam unidades ativas às quais pertencem; operações estruturais permanecem reservadas ao proprietário.
+- Impedida a edição operacional de unidades arquivadas por membros, preservando o acesso histórico sem reabrir permissões de gestão.
 - Adicionados contratos de regressão para impedir que o endpoint legado contorne a autorização aplicada na API Enterprise.
 
 - Corrigido o cálculo de permissões de localização para ignorar memberships inativas e validar o tenant da associação.
