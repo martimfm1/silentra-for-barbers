@@ -343,6 +343,7 @@ export default function AgendaPage() {
         clientId: formData.clientId || '',
         serviceId: formData.service_id,
         locationId: formData.location_id,
+        timeZone: locations.find((location) => location.id === formData.location_id)?.timezone || 'Europe/Lisbon',
         professionalId: selectedProfessionalId,
         date: selectedDate,
         time: selectedTime,
@@ -355,6 +356,7 @@ export default function AgendaPage() {
         prev.clientId !== next.clientId ||
         prev.serviceId !== next.serviceId ||
         prev.locationId !== next.locationId ||
+        prev.timeZone !== next.timeZone ||
         prev.professionalId !== next.professionalId ||
         prev.date !== next.date ||
         prev.time !== next.time ||
