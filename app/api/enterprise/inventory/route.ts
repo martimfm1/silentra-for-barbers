@@ -29,7 +29,7 @@ async function GET__unobserved(request: Request) {
     }
     let query = admin
       .from('inventory_products')
-      .select('*')
+      .select('*,location:locations!inventory_products_location_id_fkey(id,name,slug)')
       .eq('barbershop_id', barbershopId)
       .order('name');
     if (requestedLocationId) query = query.eq('location_id', requestedLocationId);

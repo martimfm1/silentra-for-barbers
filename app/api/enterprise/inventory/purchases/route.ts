@@ -18,7 +18,7 @@ async function GET__unobserved(request: Request) {
     if (locationId && (!UUID_PATTERN.test(locationId) || !canAccessLocation(scope, locationId))) return json({ error: 'Invalid or unauthorized location' }, 403);
     if (scope.hasLocations && !scope.isOwner && scope.locationIds.length === 0) return json({ purchases: [] });
     let query = admin.from('inventory_purchases')
-      .select('id,location_id,supplier_id,invoice_reference,status,subtotal,received_at,created_at,supplier:inventory_suppliers(name),items:inventory_purchase_items(product_name,sku,quantity,unit_cost,line_total)')
+      .select('id,location_id,supplier_id,invoice_reference,status,subtotal,received_at,created_at,supplier:inventory_suppliers(name),location:locations!inventory_purchases_location_fkey(name),items:inventory_purchase_items(product_name,sku,quantity,unit_cost,line_total)')
       .eq('barbershop_id', barbershopId).order('received_at', { ascending: false }).limit(100);
     if (locationId) query = query.eq('location_id', locationId);
     else if (scope.hasLocations && !scope.isOwner) query = query.in('location_id', scope.locationIds);

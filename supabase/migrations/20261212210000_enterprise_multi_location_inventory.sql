@@ -931,9 +931,6 @@ grant execute on function public.create_inventory_product_variant_atomic(uuid,uu
 revoke all on function public.create_pos_transaction_atomic(uuid,uuid,uuid,uuid,text,numeric,uuid,jsonb) from public, anon, authenticated, service_role;
 grant execute on function public.create_pos_transaction_atomic(uuid,uuid,uuid,uuid,text,numeric,uuid,jsonb) to service_role;
 
-notify pgrst, 'reload schema';
-commit;
-
 
 -- Ensure all channels which share the inventory catalogue honour stock tracking.
 create or replace function public.create_marketplace_order_atomic(
@@ -1218,7 +1215,9 @@ begin
 end;
 $$;
 revoke all on function public.refund_pos_transaction_atomic(uuid,uuid,uuid,text)
-  from public, anon, authenticated, service_role;
+  from public, anon, authenticated;
+grant execute on function public.refund_pos_transaction_atomic(uuid,uuid,uuid,text)
+  to service_role;
 create or replace function public.refund_pos_transaction_items_atomic(
   p_transaction_id uuid,
   p_barbershop_id uuid,
@@ -1695,6 +1694,9 @@ begin
 end;
 $$;
 revoke all on function public.refund_pos_transaction_items_atomic(uuid,uuid,uuid,uuid,uuid,text,jsonb,jsonb)
-  from public, anon, authenticated, service_role;
+  from public, anon, authenticated;
 grant execute on function public.refund_pos_transaction_items_atomic(uuid,uuid,uuid,uuid,uuid,text,jsonb,jsonb)
   to service_role;
+
+notify pgrst, 'reload schema';
+commit;

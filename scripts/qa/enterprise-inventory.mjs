@@ -27,7 +27,7 @@ assert.match(migration, /cost_price numeric\(12,2\)/i);
 assert.match(migration, /barcode text/i);
 assert.match(migration, /parent_product_id uuid/i);
 for (const table of ['inventory_suppliers','inventory_purchases','inventory_purchase_items','inventory_stock_reservations']) {
-  assert.match(migration, new RegExp('create table if not exists public\\\\.' + table, 'i'));
+  assert.ok(migration.includes('create table if not exists public.' + table), table + ' table is present in the migration');
 }
 assert.match(migration, /inventory_movements_append_only[\s\S]*?before update or delete/i);
 assert.match(migration, /private\.has_location_permission\(location_id/i);

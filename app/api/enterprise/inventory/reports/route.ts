@@ -20,7 +20,7 @@ async function GET__unobserved(request: Request) {
       return json({ summary: { onHand: 0, reserved: 0, available: 0, costValue: 0, retailValue: 0, lowStockCount: 0, lossQuantity: 0 }, lowStockProducts: [], bestSellers: [], locationBreakdown: [] });
     }
     let productQuery = admin.from('inventory_products')
-      .select('id,location_id,name,sku,unit_price,cost_price,stock_quantity,reserved_stock_quantity,low_stock_threshold,track_stock,parent_product_id,variant_label')
+      .select('id,location_id,name,sku,unit_price,cost_price,stock_quantity,reserved_stock_quantity,low_stock_threshold,track_stock,parent_product_id,variant_label,location:locations!inventory_products_location_id_fkey(name)')
       .eq('barbershop_id', barbershopId).eq('active', true).limit(3000);
     if (locationId) productQuery = productQuery.eq('location_id', locationId);
     else if (scope.hasLocations && !scope.isOwner) productQuery = productQuery.in('location_id', scope.locationIds);
@@ -36,7 +36,7 @@ async function GET__unobserved(request: Request) {
     const rows = products ?? [];
     const movementRows = movements ?? [];
     const tracked = rows.filter((product) => product.track_stock);
-    const byLocation = new Map<string, { locationId: string; onHand: number; reserved: number; available: number; costValue: number }>();
+    const byLocation = new Map<string, { locationId: string; locationName: string; onHand: number; reserved: number; available: number; costValue: number }>();
     const sold = new Map<string, number>();
     let lossQuantity = 0;
     for (const movement of movementRows) {
@@ -48,7 +48,11 @@ async function GET__unobserved(request: Request) {
       const reserved = Number(product.reserved_stock_quantity) || 0;
       const available = Math.max(0, onHand - reserved);
       const location = product.location_id ?? 'legacy';
-      const current = byLocation.get(location) ?? { locationId: location, onHand: 0, reserved: 0, available: 0, costValue: 0 };
+      const current = byLocation.get(location) ?? {
+        locationId: location,
+        locationName: product.location?.name ?? 'Sem localização atribuída',
+        onHand: 0, reserved: 0, available: 0, costValue: 0,
+      };
       current.onHand += onHand;
       current.reserved += reserved;
       current.available += available;

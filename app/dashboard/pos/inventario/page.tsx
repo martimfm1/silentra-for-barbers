@@ -15,6 +15,7 @@ type Location = { id: string; name: string; slug: string };
 type Product = {
   id: string;
   location_id: string | null;
+  location?: { id: string; name: string; slug?: string } | null;
   parent_product_id?: string | null;
   variant_label?: string | null;
   name: string;
@@ -29,12 +30,13 @@ type Product = {
   active: boolean;
 };
 type Supplier = { id: string; name: string; email: string | null; phone: string | null; tax_number?: string | null; active: boolean };
-type Movement = { id: string; product_id: string; quantity: number; reason: string; stock_after?: number; notes?: string | null; created_at: string; product?: { name: string; sku: string | null } | null };
-type Purchase = { id: string; invoice_reference: string | null; status: string; subtotal: number; received_at: string; supplier?: { name: string } | null; items?: Array<{ product_name: string; quantity: number; unit_cost: number }> };
+type Movement = { id: string; product_id: string; quantity: number; reason: string; stock_after?: number; notes?: string | null; created_at: string; product?: { name: string; sku: string | null } | null; location?: { name: string } | null };
+type Purchase = { id: string; invoice_reference: string | null; status: string; subtotal: number; received_at: string; supplier?: { name: string } | null; location?: { name: string } | null; items?: Array<{ product_name: string; quantity: number; unit_cost: number }> };
 type Report = {
   summary: { onHand: number; reserved: number; available: number; costValue: number; retailValue: number; lowStockCount: number; lossQuantity: number };
   lowStockProducts: Product[];
   bestSellers: Array<{ productId: string; name: string; quantitySold: number }>;
+  locationBreakdown?: Array<{ locationId: string; locationName?: string; onHand: number; reserved: number; available: number; costValue: number }>;
 };
 
 const text = (locale: 'pt' | 'en', pt: string, en: string) => locale === 'en' ? en : pt;
@@ -117,7 +119,7 @@ export default function POSInventoryPage() {
       const inventoryResponse = await fetch(\`/api/enterprise/inventory\${inventoryQuery}\`, { headers, cache: 'no-store' });
       const inventoryJson = await readJson(inventoryResponse, text(language, 'Não foi possível carregar o inventário.', 'Could not load inventory.'));
       const nextLocations = (inventoryJson.locations ?? []) as Location[];
-      const selectedLocation = requestedLocationId || inventoryJson.selectedLocationId || nextLocations[0]?.id || '';
+      const selectedLocation = requestedLocationId || '';
       if (currentRequest !== requestId.current) return;
       setLocations(nextLocations);
       if (selectedLocation !== locationId) setLocationId(selectedLocation);
@@ -135,15 +137,18 @@ export default function POSInventoryPage() {
         readJson(purchaseResponse, text(language, 'Não foi possível carregar compras.', 'Could not load purchases.')),
       ]);
       if (currentRequest !== requestId.current) return;
-      setProducts((inventoryJson.products ?? []) as Product[]);
+      const nextProducts = (inventoryJson.products ?? []) as Product[];
+      setProducts(nextProducts);
       setSuppliers((supplierJson.suppliers ?? []) as Supplier[]);
       setReport(reportJson as Report);
       setMovements((movementJson.movements ?? []) as Movement[]);
       setPurchases((purchaseJson.purchases ?? []) as Purchase[]);
+      const locationProducts = nextProducts.filter((product) => product.location_id === selectedLocation && product.active);
+      const trackedLocationProducts = locationProducts.filter((product) => product.track_stock !== false && !product.parent_product_id);
+      setPurchaseProductId(trackedLocationProducts[0]?.id ?? '');
+      setMovementProductId(trackedLocationProducts[0]?.id ?? '');
+      setVariantParentId(locationProducts.find((product) => !product.parent_product_id)?.id ?? '');
       if (!purchaseSupplierId && supplierJson.suppliers?.[0]?.id) setPurchaseSupplierId(supplierJson.suppliers[0].id);
-      if (!purchaseProductId && inventoryJson.products?.[0]?.id) setPurchaseProductId(inventoryJson.products[0].id);
-      if (!movementProductId && inventoryJson.products?.[0]?.id) setMovementProductId(inventoryJson.products[0].id);
-      if (!variantParentId && inventoryJson.products?.[0]?.id) setVariantParentId(inventoryJson.products[0].id);
     } catch (error) {
       if (currentRequest === requestId.current) toast.error(error instanceof Error ? error.message : text(language, 'Erro ao carregar inventário.', 'Unable to load inventory.'));
     } finally {
@@ -310,17 +315,19 @@ export default function POSInventoryPage() {
         </div>
         <div className="flex items-center gap-2">
           <select value={locationId} onChange={(event) => { setLocationId(event.target.value); void loadData(event.target.value); }} className="min-h-10 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white">
+            <option value="">{text(language, 'Todas as localizações', 'All locations')}</option>
             {locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}
           </select>
           <Button variant="outline" size="sm" onClick={() => void loadData(locationId)}><RefreshCw className="mr-2 size-4" />{text(language, 'Atualizar', 'Refresh')}</Button>
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Metric label={text(language, 'Stock físico', 'On-hand stock')} value={quantity(metric?.onHand ?? 0, language)} caption={text(language, 'Unidades na localização', 'Units at this location')} />
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        <Metric label={text(language, 'Stock físico', 'On-hand stock')} value={quantity(metric?.onHand ?? 0, language)} caption={locationId ? text(language, 'Unidades na localização', 'Units at this location') : text(language, 'Unidades na organização', 'Units across the organization')} />
         <Metric label={text(language, 'Reservado', 'Reserved')} value={quantity(metric?.reserved ?? 0, language)} caption={text(language, 'Comprometido com operações', 'Committed to operations')} />
         <Metric label={text(language, 'Disponível', 'Available')} value={quantity(metric?.available ?? 0, language)} caption={text(language, 'Físico menos reservado', 'On hand minus reserved')} />
-        <Metric label={text(language, 'Valor de aquisição', 'Inventory cost value')} value={money(stockValue, language)} caption={text(language, 'Estimativa pelo custo médio registado', 'Estimate using recorded unit cost')} />
+        <Metric label={text(language, 'Valor de aquisição', 'Inventory cost value')} value={money(stockValue, language)} caption={text(language, 'Estimativa pelo custo registado', 'Estimate using recorded unit cost')} />
+        <Metric label={text(language, 'Perdas · 30 dias', 'Losses · 30 days')} value={quantity(metric?.lossQuantity ?? 0, language)} caption={text(language, 'Produtos danificados e desperdício', 'Damaged goods and waste')} />
       </div>
 
       {metric && metric.lowStockCount > 0 && (
@@ -378,6 +385,7 @@ export default function POSInventoryPage() {
           <CardHeader><CardTitle className="flex items-center gap-2 text-base text-white"><ArrowDownToLine className="size-4 text-emerald-300" />{text(language, 'Receber compra', 'Receive purchase')}</CardTitle></CardHeader>
           <CardContent>
             <form onSubmit={receivePurchase} className="space-y-3">
+              {!locationId && <p className="text-xs text-amber-300">{text(language, 'Seleciona uma localização para registar entradas de mercadoria.', 'Select a location before receiving stock.')}</p>}
               <label className="block space-y-1 text-xs text-zinc-400"><span>{text(language, 'Fornecedor', 'Supplier')}</span>
                 <select value={purchaseSupplierId} onChange={(event) => setPurchaseSupplierId(event.target.value)} required className="min-h-10 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white">
                   <option value="">{text(language, 'Seleciona um fornecedor', 'Choose supplier')}</option>{activeSuppliers.map((supplier) => <option key={supplier.id} value={supplier.id}>{supplier.name}</option>)}
@@ -393,7 +401,7 @@ export default function POSInventoryPage() {
                 <Input value={purchaseUnitCost} onChange={(event) => setPurchaseUnitCost(event.target.value)} inputMode="decimal" placeholder={text(language, 'Custo unitário', 'Unit cost')} aria-label={text(language, 'Custo unitário', 'Unit cost')} className="border-white/10 bg-zinc-900 text-white" required />
                 <Input value={purchaseInvoice} onChange={(event) => setPurchaseInvoice(event.target.value)} placeholder={text(language, 'Fatura / referência', 'Invoice / reference')} maxLength={120} className="border-white/10 bg-zinc-900 text-white" />
               </div>
-              <Button type="submit" disabled={savingPurchase || !activeSuppliers.length || !trackedProducts.length} className="w-full">{savingPurchase ? text(language, 'A receber…', 'Receiving…') : text(language, 'Registar entrada de mercadoria', 'Receive goods')}</Button>
+              <Button type="submit" disabled={savingPurchase || !locationId || !activeSuppliers.length || !trackedProducts.length} className="w-full">{savingPurchase ? text(language, 'A receber…', 'Receiving…') : text(language, 'Registar entrada de mercadoria', 'Receive goods')}</Button>
               {!activeSuppliers.length && <p className="text-xs text-amber-300">{text(language, 'Cria primeiro um fornecedor.', 'Create a supplier first.')}</p>}
             </form>
           </CardContent>
@@ -403,6 +411,7 @@ export default function POSInventoryPage() {
           <CardHeader><CardTitle className="flex items-center gap-2 text-base text-white"><ArrowUpFromLine className="size-4 text-emerald-300" />{text(language, 'Movimento manual', 'Manual movement')}</CardTitle></CardHeader>
           <CardContent>
             <form onSubmit={recordMovement} className="space-y-3">
+              {!locationId && <p className="text-xs text-amber-300">{text(language, 'Seleciona uma localização para registar movimentos.', 'Select a location before recording movements.')}</p>}
               <label className="block space-y-1 text-xs text-zinc-400"><span>{text(language, 'Produto', 'Product')}</span>
                 <select value={movementProductId} onChange={(event) => setMovementProductId(event.target.value)} required className="min-h-10 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white">
                   <option value="">{text(language, 'Seleciona um produto', 'Choose product')}</option>{trackedProducts.map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}
@@ -419,7 +428,7 @@ export default function POSInventoryPage() {
                 <Input value={movementQuantity} onChange={(event) => setMovementQuantity(event.target.value)} inputMode="decimal" placeholder={text(language, 'Quantidade', 'Quantity')} aria-label={text(language, 'Quantidade', 'Quantity')} className="border-white/10 bg-zinc-900 text-white" required />
               </div>
               <Input value={movementNotes} onChange={(event) => setMovementNotes(event.target.value)} placeholder={text(language, 'Motivo / observações', 'Reason / notes')} maxLength={500} className="border-white/10 bg-zinc-900 text-white" />
-              <Button type="submit" disabled={savingMovement || !trackedProducts.length} variant="outline" className="w-full">{savingMovement ? text(language, 'A registar…', 'Recording…') : text(language, 'Registar movimento', 'Record movement')}</Button>
+              <Button type="submit" disabled={savingMovement || !locationId || !trackedProducts.length} variant="outline" className="w-full">{savingMovement ? text(language, 'A registar…', 'Recording…') : text(language, 'Registar movimento', 'Record movement')}</Button>
             </form>
           </CardContent>
         </Card>
@@ -428,6 +437,7 @@ export default function POSInventoryPage() {
           <CardHeader><CardTitle className="flex items-center gap-2 text-base text-white"><Package className="size-4 text-emerald-300" />{text(language, 'Nova variante', 'New variant')}</CardTitle></CardHeader>
           <CardContent>
             <form onSubmit={createVariant} className="space-y-3">
+              {!locationId && <p className="text-xs text-amber-300">{text(language, 'Seleciona uma localização para criar uma variante.', 'Select a location before creating a variant.')}</p>}
               <label className="block space-y-1 text-xs text-zinc-400"><span>{text(language, 'Produto base', 'Parent product')}</span>
                 <select value={variantParentId} onChange={(event) => setVariantParentId(event.target.value)} required className="min-h-10 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white">
                   <option value="">{text(language, 'Seleciona um produto base', 'Choose a parent product')}</option>{products.filter((product) => !product.parent_product_id && product.active).map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}
@@ -442,12 +452,29 @@ export default function POSInventoryPage() {
                 <Input value={variantMinimum} onChange={(event) => setVariantMinimum(event.target.value)} inputMode="decimal" placeholder={text(language, 'Stock mínimo', 'Minimum stock')} className="border-white/10 bg-zinc-900 text-white" />
               </div>
               <label className="flex items-center gap-2 text-xs text-zinc-400"><input type="checkbox" checked={variantTracksStock} onChange={(event) => setVariantTracksStock(event.target.checked)} className="size-4 accent-emerald-500" />{text(language, 'Controlar stock desta variante', 'Track stock for this variant')}</label>
-              <Button type="submit" disabled={savingVariant || !variantParentId || !variantLabel.trim()} variant="outline" className="w-full">{savingVariant ? text(language, 'A criar…', 'Creating…') : text(language, 'Criar variante', 'Create variant')}</Button>
+              <Button type="submit" disabled={savingVariant || !locationId || !variantParentId || !variantLabel.trim()} variant="outline" className="w-full">{savingVariant ? text(language, 'A criar…', 'Creating…') : text(language, 'Criar variante', 'Create variant')}</Button>
               <p className="text-xs text-zinc-500">{text(language, 'Ao adicionar a primeira variante, o produto base passa a ser apenas um agrupador. O stock base tem de estar a zero.', 'When the first variant is added, the parent becomes a grouping item. Parent stock must be zero.')}</p>
             </form>
           </CardContent>
         </Card>
       </div>
+
+      {locationId === '' && (report?.locationBreakdown?.length ?? 0) > 0 && (
+        <Card className="border-white/10 bg-zinc-950/45">
+          <CardHeader><CardTitle className="text-base text-white">{text(language, 'Resumo por localização', 'Location breakdown')}</CardTitle></CardHeader>
+          <CardContent className="space-y-2">
+            {report?.locationBreakdown?.map((location) => (
+              <div key={location.locationId} className="grid gap-2 rounded-xl border border-white/10 px-3 py-2 sm:grid-cols-[minmax(0,1.3fr)_repeat(4,minmax(0,.7fr))] sm:items-center">
+                <p className="truncate text-sm font-medium text-white">{location.locationName || text(language, 'Sem localização atribuída', 'Unassigned location')}</p>
+                <StockValue label={text(language, 'Físico', 'On hand')} value={quantity(location.onHand,language)} />
+                <StockValue label={text(language, 'Reservado', 'Reserved')} value={quantity(location.reserved,language)} />
+                <StockValue label={text(language, 'Disponível', 'Available')} value={quantity(location.available,language)} />
+                <StockValue label={text(language, 'Custo', 'Cost')} value={money(location.costValue,language)} />
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       <Card className="border-white/10 bg-zinc-950/45">
         <CardHeader><CardTitle className="flex items-center gap-2 text-base text-white"><Warehouse className="size-4 text-emerald-300" />{text(language, 'Stock por produto', 'Stock by product')}</CardTitle></CardHeader>
@@ -459,7 +486,7 @@ export default function POSInventoryPage() {
             const low = product.track_stock !== false && Number(product.low_stock_threshold) > 0 && available <= Number(product.low_stock_threshold);
             return (
               <div key={product.id} className="grid gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-3 sm:grid-cols-[minmax(0,1.3fr)_repeat(4,minmax(0,.7fr))] sm:items-center">
-                <div className="min-w-0"><p className="truncate text-sm font-medium text-white">{product.name}{product.variant_label ? \` · \${product.variant_label}\` : ''}</p><p className="truncate text-xs text-zinc-500">{product.sku || product.barcode || text(language, 'Sem referência', 'No reference')}</p></div>
+                <div className="min-w-0"><p className="truncate text-sm font-medium text-white">{product.name}{product.variant_label ? \` · \${product.variant_label}\` : ''}</p><p className="truncate text-xs text-zinc-500">{product.location?.name ? `${product.location.name} · ` : ''}{product.sku || product.barcode || text(language, 'Sem referência', 'No reference')}</p></div>
                 <StockValue label={text(language, 'Físico', 'On hand')} value={product.track_stock === false ? '—' : quantity(onHand, language)} />
                 <StockValue label={text(language, 'Reservado', 'Reserved')} value={product.track_stock === false ? '—' : quantity(reserved, language)} />
                 <StockValue label={text(language, 'Disponível', 'Available')} value={product.track_stock === false ? text(language, 'Sem controlo', 'Untracked') : quantity(available, language)} />

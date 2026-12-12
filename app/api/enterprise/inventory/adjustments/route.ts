@@ -125,12 +125,13 @@ async function POST__unobserved(request: Request) {
 
     const { data: product, error: productError } = await admin
       .from('inventory_products')
-      .select('id,location_id')
+      .select('id,location_id,track_stock')
       .eq('id', productId)
       .eq('barbershop_id', barbershopId)
       .maybeSingle();
     if (productError) throw productError;
     if (!product) return json({ error: 'Product not found' }, 404);
+    if (product.track_stock === false) return json({ error: 'Stock tracking is disabled for this product' }, 409);
     if (product.location_id === null && !scope.isOwner) {
       return json({ error: 'Only an organization administrator can assign an unassigned product to a location' }, 403);
     }
