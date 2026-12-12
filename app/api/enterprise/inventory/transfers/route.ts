@@ -94,10 +94,11 @@ async function GET__unobserved(request: Request) {
         sourceLocationId
           ? admin
               .from('inventory_products')
-              .select('id,name,sku,unit_price,stock_quantity,low_stock_threshold')
+              .select('id,name,sku,unit_price,stock_quantity,reserved_stock_quantity,track_stock,low_stock_threshold')
               .eq('barbershop_id', barbershopId)
               .eq('location_id', sourceLocationId)
               .eq('active', true)
+              .eq('track_stock', true)
               .not('sku', 'is', null)
               .order('name')
               .limit(500)
@@ -105,10 +106,11 @@ async function GET__unobserved(request: Request) {
         destinationLocationId
           ? admin
               .from('inventory_products')
-              .select('id,name,sku,unit_price,stock_quantity,low_stock_threshold')
+              .select('id,name,sku,unit_price,stock_quantity,reserved_stock_quantity,track_stock,low_stock_threshold')
               .eq('barbershop_id', barbershopId)
               .eq('location_id', destinationLocationId)
               .eq('active', true)
+              .eq('track_stock', true)
               .not('sku', 'is', null)
               .order('name')
               .limit(500)
@@ -122,7 +124,7 @@ async function GET__unobserved(request: Request) {
     let transfersQuery = admin
       .from('inventory_stock_transfers')
       .select(
-        'id,source_location_id,destination_location_id,source_product_id,destination_product_id,sku,product_name,quantity,reason,status,created_at,created_by,source_location:locations!inventory_stock_transfers_source_location_fkey(id,name),destination_location:locations!inventory_stock_transfers_destination_location_fkey(id,name)',
+        'id,source_location_id,destination_location_id,source_product_id,destination_product_id,sku,product_name,quantity,reason,status,created_at,created_by,shipped_at,received_at,cancelled_at,source_location:locations!inventory_stock_transfers_source_location_fkey(id,name),destination_location:locations!inventory_stock_transfers_destination_location_fkey(id,name)',
       )
       .eq('barbershop_id', barbershopId)
       .order('created_at', { ascending: false })
@@ -239,7 +241,7 @@ async function POST__unobserved(request: Request) {
 
     if (error || !data) {
       const message = error?.message ?? 'Unable to transfer inventory stock';
-      if (/insufficient source stock/i.test(message)) {
+      if (/insufficient .*stock/i.test(message)) {
         return json({ error: message, code: 'INSUFFICIENT_SOURCE_STOCK' }, 409);
       }
       if (/same sku|different locations|inactive/i.test(message)) {
@@ -262,6 +264,53 @@ async function POST__unobserved(request: Request) {
   }
 }
 
+
+async function PATCH__unobserved(request: Request) {
+  try {
+    const { admin, barbershopId, userId, role } = await requireModuleContext('inventory', 'inventory', request);
+    const scope = await resolveLocationAccessScope(admin, barbershopId, userId, role);
+    const parsed = await readJsonObject(request, {
+      maxBytes: 4 * 1024,
+      allowedKeys: ['transferId', 'action'],
+    });
+    if (!parsed.ok) return parsed.response;
+    const transferId = typeof parsed.value.transferId === 'string' ? parsed.value.transferId : '';
+    const action = typeof parsed.value.action === 'string' ? parsed.value.action : '';
+    if (!UUID_PATTERN.test(transferId) || !['ship', 'receive', 'cancel'].includes(action)) {
+      return json({ error: 'Invalid inventory transfer action' }, 400);
+    }
+    const { data: transfer, error: transferError } = await admin.from('inventory_stock_transfers')
+      .select('id,source_location_id,destination_location_id,status')
+      .eq('id', transferId).eq('barbershop_id', barbershopId).maybeSingle();
+    if (transferError) throw transferError;
+    if (!transfer) return json({ error: 'Inventory transfer not found' }, 404);
+    if (!canAccessLocation(scope, transfer.source_location_id)
+      || !canAccessLocation(scope, transfer.destination_location_id)) {
+      return json({ error: 'You do not have access to both transfer locations' }, 403);
+    }
+    const { data, error } = await admin.rpc('update_inventory_stock_transfer_atomic', {
+      p_barbershop_id: barbershopId,
+      p_user_id: userId,
+      p_transfer_id: transferId,
+      p_action: action,
+    });
+    if (error || !data) {
+      const message = error?.message ?? 'Unable to update inventory transfer';
+      if (/only .* transfers|already|cannot be changed|invalid inventory transfer status/i.test(message)) {
+        return json({ error: message, code: 'TRANSFER_CONFLICT' }, 409);
+      }
+      if (/does not belong|access/i.test(message)) return json({ error: message }, 403);
+      if (/invalid/i.test(message)) return json({ error: message }, 400);
+      throw error ?? new Error(message);
+    }
+    return json({ transfer: data });
+  } catch (error) {
+    const response = moduleErrorResponse(error);
+    if (response) return response;
+    return json({ error: 'Unable to update inventory transfer' }, 500);
+  }
+}
+
 export const GET = withApiObservability(
   '/api/enterprise/inventory/transfers',
   GET__unobserved,
@@ -269,4 +318,8 @@ export const GET = withApiObservability(
 export const POST = withApiObservability(
   '/api/enterprise/inventory/transfers',
   POST__unobserved,
+);
+export const PATCH = withApiObservability(
+  '/api/enterprise/inventory/transfers',
+  PATCH__unobserved,
 );

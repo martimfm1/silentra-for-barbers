@@ -38,6 +38,12 @@ type Product = {
   unit_price: number;
   sku: string | null;
   stock_quantity: number;
+  reserved_stock_quantity?: number;
+  available_stock?: number | null;
+  track_stock?: boolean;
+  parent_product_id?: string | null;
+  variant_label?: string | null;
+  barcode?: string | null;
 };
 type Service = { id: string; name: string; price: number; duration: number };
 type Client = {
@@ -1091,12 +1097,15 @@ export default function POSPage() {
   }
 
   function addProduct(product: Product) {
-    const stock = Number(product.stock_quantity);
-    if (stock <= 0) return toast.error('Produto sem stock.');
+    const tracksStock = product.track_stock !== false;
+    const stock = tracksStock
+      ? Number(product.available_stock ?? (Number(product.stock_quantity) - Number(product.reserved_stock_quantity ?? 0)))
+      : Number.POSITIVE_INFINITY;
+    if (tracksStock && stock <= 0) return toast.error('Produto sem stock disponível.');
     setCart((current) => {
       const existing = current.find((item) => item.productId === product.id);
       if (existing) {
-        if (existing.quantity >= stock) {
+        if (tracksStock && existing.quantity >= stock) {
           toast.error(t('posPage.stockInsufficient'));
           return current;
         }
@@ -1115,7 +1124,7 @@ export default function POSPage() {
           description: product.name,
           quantity: 1,
           unitPrice: Number(product.unit_price),
-          maxStock: stock,
+          ...(tracksStock ? { maxStock: stock } : {}),
         },
       ];
     });
@@ -1164,8 +1173,11 @@ export default function POSPage() {
         ? services.find((candidate) => candidate.id === item.service_id)
         : null;
       if (product) {
-        const stock = Number(product.stock_quantity);
-        if (stock <= 0) {
+        const tracksStock = product.track_stock !== false;
+        const stock = tracksStock
+          ? Number(product.available_stock ?? (Number(product.stock_quantity) - Number(product.reserved_stock_quantity ?? 0)))
+          : Number.POSITIVE_INFINITY;
+        if (tracksStock && stock <= 0) {
           missing.push(`${product.name} (sem stock)`);
           continue;
         }
@@ -1176,7 +1188,7 @@ export default function POSPage() {
           description: product.name,
           quantity: Math.min(Number(item.quantity) || 1, stock),
           unitPrice: Number(product.unit_price),
-          maxStock: stock,
+          ...(tracksStock ? { maxStock: stock } : {}),
         });
         continue;
       }
@@ -2774,9 +2786,11 @@ export default function POSPage() {
                         </p>
                       ) : null}
                       <p className="mt-1 text-sm text-muted-foreground">
-                        {t('posPage.productAndStock', {
-                          count: p.stock_quantity,
-                        })}
+                        {p.track_stock === false
+                          ? (locale === 'pt' ? 'Sem controlo de stock' : 'Stock not tracked')
+                          : t('posPage.productAndStock', {
+                              count: Number(p.available_stock ?? (Number(p.stock_quantity) - Number(p.reserved_stock_quantity ?? 0))),
+                            })}
                       </p>
                       <p className="mt-2 font-semibold">
                         {money(p.unit_price, locale)}

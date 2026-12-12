@@ -189,7 +189,7 @@ assert.match(
   sidebar,
   /fixed bottom-\[calc\(0\.75rem\+env\(safe-area-inset-bottom\)\)\]/,
 );
-assert.match(sidebar, /left-3 right-3 w-auto translate-x-0/);
+assert.match(sidebar, /inset-x-0 w-auto translate-x-0/);
 assert.match(sidebar, /left-1\/2 w-\[min\(28rem,calc\(100vw-1\.5rem\)\)\] -translate-x-1\/2/);
 assert.match(sidebar, /AnimatePresence mode="sync"/);
 assert.doesNotMatch(sidebar, /animate=\{\{\s*width:/);

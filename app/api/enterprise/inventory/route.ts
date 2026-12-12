@@ -29,14 +29,31 @@ async function GET__unobserved(request: Request) {
     }
     let query = admin
       .from('inventory_products')
-      .select('*')
+      .select('*,location:locations!inventory_products_location_id_fkey(id,name,slug)')
       .eq('barbershop_id', barbershopId)
       .order('name');
     if (requestedLocationId) query = query.eq('location_id', requestedLocationId);
     else if (scope.hasLocations && !scope.isOwner) query = query.in('location_id', scope.locationIds);
-    const { data, error } = await query;
+    const locationsQuery = admin.from('locations')
+      .select('id,name,slug,active')
+      .eq('parent_barbershop_id', barbershopId)
+      .eq('active', true)
+      .order('name')
+      .limit(100);
+    const visibleLocationsQuery = scope.isOwner
+      ? locationsQuery
+      : locationsQuery.in('id', scope.locationIds);
+    const [{ data, error }, { data: locations, error: locationsError }] = await Promise.all([
+      query,
+      visibleLocationsQuery,
+    ]);
     if (error) throw error;
-    return NextResponse.json({ products: data ?? [] }, { headers: { 'Cache-Control': 'private, no-store' } });
+    if (locationsError) throw locationsError;
+    return NextResponse.json({
+      products: data ?? [],
+      locations: locations ?? [],
+      selectedLocationId: requestedLocationId ?? (scope.locationIds.length === 1 ? scope.locationIds[0] : null),
+    }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     const response = moduleErrorResponse(error);
     if (response) return response;
@@ -64,6 +81,9 @@ async function POST__unobserved(request: Request) {
         'unitPrice',
         'stockQuantity',
         'lowStockThreshold',
+        'trackStock',
+        'costPrice',
+        'barcode',
       ],
     });
     if (!bodyResult.ok) return bodyResult.response;
@@ -98,6 +118,16 @@ async function POST__unobserved(request: Request) {
     const unitPrice = numeric(body.unitPrice);
     const stockQuantity = numeric(body.stockQuantity);
     const lowStockThreshold = numeric(body.lowStockThreshold);
+    const trackStock = body.trackStock === undefined ? true : body.trackStock;
+    const costPrice = body.costPrice === undefined || body.costPrice === null || body.costPrice === ''
+      ? null
+      : numeric(body.costPrice);
+    const barcode = body.barcode === undefined || body.barcode === null ? null : body.barcode;
+    if (typeof trackStock !== 'boolean'
+      || (barcode !== null && (typeof barcode !== 'string' || barcode.trim().length > 80))
+      || (costPrice !== null && !Number.isFinite(costPrice))) {
+      return NextResponse.json({ error: 'Invalid stock control or product reference fields' }, { status: 400 });
+    }
     if (scope.hasLocations && stockQuantity !== 0) {
       return NextResponse.json({ error: 'Create the product with zero stock and register opening stock through an audited adjustment.' }, { status: 400 });
     }
@@ -145,6 +175,9 @@ async function POST__unobserved(request: Request) {
         unit_price: unitPrice,
         stock_quantity: stockQuantity,
         low_stock_threshold: lowStockThreshold,
+        track_stock: trackStock,
+        cost_price: costPrice,
+        barcode: typeof barcode === 'string' ? barcode.trim() || null : null,
       })
       .select('*')
       .single();

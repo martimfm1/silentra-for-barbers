@@ -90,6 +90,9 @@ jobs:
       - name: Start disposable local Supabase
         run: pnpm exec supabase start --exclude studio,mailpit,logflare,supavisor,edge-runtime,vector
 
+      - name: Apply all repository migrations to the disposable local database
+        run: pnpm exec supabase db reset --no-seed
+
       - name: Export local-only Supabase credentials
         shell: bash
         run: |
