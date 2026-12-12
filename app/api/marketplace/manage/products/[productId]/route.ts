@@ -1,6 +1,10 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import {
+  canAccessLocation,
+  resolveLocationAccessScope,
+} from '@/services/modules/location-authorization';
+import {
   moduleErrorResponse,
   requireModuleContext,
 } from '@/services/modules/authorization';
@@ -81,7 +85,8 @@ async function PATCH__unobserved(
   { params }: { params: Promise<{ productId: string }> },
 ) {
   try {
-    const { admin, barbershopId } = await requireModuleContext('pos', 'pos');
+    const { admin, barbershopId, userId, role } = await requireModuleContext('pos', 'pos', request);
+    const scope = await resolveLocationAccessScope(admin, barbershopId, userId, role);
     const { productId } = await params;
     const body = (await request.json().catch(() => null)) as Record<
       string,
@@ -114,7 +119,7 @@ async function PATCH__unobserved(
     const { data: existing, error: existingError } = await admin
       .from('inventory_products')
       .select(
-        'id, marketplace_published_at, marketplace_visible, marketplace_featured_until',
+        'id, location_id, marketplace_published_at, marketplace_visible, marketplace_featured_until',
       )
       .eq('id', productId)
       .eq('barbershop_id', barbershopId)
@@ -125,6 +130,9 @@ async function PATCH__unobserved(
         { error: 'Produto não encontrado.' },
         { status: 404 },
       );
+    }
+    if (!canAccessLocation(scope, existing.location_id)) {
+      return NextResponse.json({ error: 'Sem acesso à localização deste produto.' }, { status: 403 });
     }
 
     const now = new Date();
@@ -186,6 +194,7 @@ async function PATCH__unobserved(
       })
       .eq('id', productId)
       .eq('barbershop_id', barbershopId)
+      .eq('location_id', existing.location_id)
       .select('*')
       .maybeSingle();
     if (error) throw error;
@@ -214,12 +223,24 @@ async function PATCH__unobserved(
 }
 
 async function DELETE__unobserved(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ productId: string }> },
 ) {
   try {
-    const { admin, barbershopId } = await requireModuleContext('pos', 'pos');
+    const { admin, barbershopId, userId, role } = await requireModuleContext('pos', 'pos', request);
+    const scope = await resolveLocationAccessScope(admin, barbershopId, userId, role);
     const { productId } = await params;
+    const { data: existing, error: existingError } = await admin
+      .from('inventory_products')
+      .select('id,location_id')
+      .eq('id', productId)
+      .eq('barbershop_id', barbershopId)
+      .maybeSingle();
+    if (existingError) throw existingError;
+    if (!existing) return NextResponse.json({ error: 'Produto não encontrado.' }, { status: 404 });
+    if (!canAccessLocation(scope, existing.location_id)) {
+      return NextResponse.json({ error: 'Sem acesso à localização deste produto.' }, { status: 403 });
+    }
     const { error } = await admin
       .from('inventory_products')
       .update({
@@ -230,7 +251,8 @@ async function DELETE__unobserved(
         updated_at: new Date().toISOString(),
       })
       .eq('id', productId)
-      .eq('barbershop_id', barbershopId);
+      .eq('barbershop_id', barbershopId)
+      .eq('location_id', existing.location_id);
     if (error) throw error;
     return NextResponse.json({ success: true });
   } catch (error) {
