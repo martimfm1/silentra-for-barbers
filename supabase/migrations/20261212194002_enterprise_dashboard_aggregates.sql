@@ -323,11 +323,13 @@ begin
       and user_record.barbershop_id = p_barbershop_id
       and user_record.role = 'client'
     where appointment.client_id is not null
+      and appointment.status = 'completed'
   ),
   previous_clients as (
     select count(distinct appointment.client_id)::integer as clients
     from previous_appointments as appointment
     where appointment.client_id is not null
+      and appointment.status = 'completed'
   ),
   current_appointment_metrics as (
     select
@@ -364,7 +366,9 @@ begin
       count(*) filter (where appointment.status in ('pending', 'scheduled'))::integer as scheduled,
       count(*) filter (where appointment.status = 'cancelled')::integer as cancelled,
       count(*) filter (where attendance.outcome = 'no_show')::integer as no_shows,
-      count(distinct appointment.client_id)::integer as clients
+      count(distinct appointment.client_id) filter (
+        where appointment.status = 'completed'
+      )::integer as clients
     from current_appointments as appointment
     left join public.appointment_attendance_records as attendance
       on attendance.barbershop_id = p_barbershop_id
