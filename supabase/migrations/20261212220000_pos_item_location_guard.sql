@@ -18,10 +18,10 @@ begin
     return new;
   end if;
 
-  select transaction.barbershop_id, transaction.location_id
+  select pos_tx.barbershop_id, pos_tx.location_id
     into v_transaction_barbershop_id, v_transaction_location_id
-  from public.pos_transactions transaction
-  where transaction.id = new.transaction_id
+  from public.pos_transactions pos_tx
+  where pos_tx.id = new.transaction_id
   for share;
 
   if not found then
