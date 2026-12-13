@@ -1,0 +1,27 @@
+import { NextResponse } from 'next/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { readJsonObject } from '@/lib/security/request-validation';
+import { POST as createSharedBooking } from '@/app/api/bookings/route';
+
+export const runtime = 'nodejs';
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export async function POST(request: Request, { params }: { params: Promise<{ publicKey: string }> }) {
+  const { publicKey } = await params;
+  if (!UUID_PATTERN.test(publicKey)) return NextResponse.json({ success: false, code: 'INTEGRATION_NOT_FOUND', error: 'Integration not found.' }, { status: 404 });
+  const parsed = await readJsonObject(request, {
+    maxBytes: 16 * 1024,
+    allowedKeys: ['locationId','service','date','slot','professionalId','customerName','customerPhone','customerEmail','customerBirthDate','customerMarketingEmailConsent','prepayment'],
+  });
+  if (!parsed.ok) return parsed.response;
+  const admin = createAdminClient();
+  const { data: integration, error } = await admin.from('booking_integrations')
+    .select('shop_id').eq('public_key', publicKey).eq('active', true).maybeSingle();
+  if (error || !integration) return NextResponse.json({ success: false, code: 'INTEGRATION_NOT_FOUND', error: 'Integration not found.' }, { status: 404 });
+  const forwarded = new Request(request.url, {
+    method: 'POST',
+    headers: request.headers,
+    body: JSON.stringify({ ...parsed.value, shopId: integration.shop_id, integrationKey: publicKey }),
+  });
+  return createSharedBooking(forwarded);
+}
