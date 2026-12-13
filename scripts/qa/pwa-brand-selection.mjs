@@ -22,10 +22,11 @@ assert.ok(preference.includes("httpOnly: true"));
 assert.ok(manifest.includes('resolvePwaBrandAccess(request)'));
 assert.ok(manifest.includes("canChoose ? requested : 'barbers'"));
 assert.ok(manifest.includes("'Cache-Control': 'private, no-store, max-age=0'"));
-assert.ok(manifest.includes("'/icons/silentra-192.png'") === false); // icon paths are centralized in lib/pwa/brand.ts
-assert.ok(access.includes("'/icons/silentra-192.png'"));
-assert.ok(access.includes("'/icons/silentra-512.png'"));
-assert.ok(access.includes("'/icons/silentra-180.png'"));
+assert.ok(manifest.includes("'/icons/silentra-192.webp'") === false); // icon paths are centralized in lib/pwa/brand.ts
+assert.ok(access.includes("'/icons/silentra-192.webp'"));
+assert.ok(access.includes("'/icons/silentra-512.webp'"));
+assert.ok(access.includes("'/icons/silentra-180.webp'"));
+assert.ok(access.includes("type: 'image/webp'"));
 assert.ok(settings.includes("save('barbers')"));
 assert.ok(settings.includes("save('silentra')"));
 assert.ok(settings.includes('Available from Pro') && settings.includes('Disponível a partir do Pro'));
