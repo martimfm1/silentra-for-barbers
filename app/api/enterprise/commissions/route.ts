@@ -38,11 +38,11 @@ async function GET__unobserved(request: Request) {
     }
 
     if (scope.hasLocations && !scope.isOwner && visibleIds?.length === 0) {
-      return NextResponse.json({ metrics: emptyMetrics(), commissions: [], adjustments: [], periods: [], filters: { from, to, locationIds: [] } }, { headers: PRIVATE_HEADERS });
+      return NextResponse.json({ metrics: emptyMetrics(), commissions: [], adjustments: [], periods: [], auditEvents: [], filters: { from, to, locationIds: [] } }, { headers: PRIVATE_HEADERS });
     }
 
     const metricArgs = { p_barbershop_id: barbershopId, p_from: from, p_to: to, p_location_ids: visibleIds, p_professional_id: professionalId || null };
-    const [metricsResult, commissionResult, adjustmentResult, periodResult] = await Promise.all([
+    const [metricsResult, commissionResult, adjustmentResult, periodResult, auditResult] = await Promise.all([
       admin.rpc('get_commission_dashboard_metrics', metricArgs),
       (() => {
         let query = admin.from('commissions').select('*,professionals(name),locations(name),pos_transactions(created_at,total,status),pos_transaction_items(description,quantity,unit_price)')
@@ -68,16 +68,30 @@ async function GET__unobserved(request: Request) {
         if (professionalId) query = query.eq('professional_id', professionalId);
         return query;
       })(),
+      admin.from('commission_audit_events')
+        .select('id,actor_id,entity_type,entity_id,action,before_data,after_data,created_at')
+        .eq('barbershop_id', barbershopId)
+        .gte('created_at', from + 'T00:00:00.000Z')
+        .lte('created_at', to + 'T23:59:59.999Z')
+        .order('created_at', { ascending: false }).limit(250),
     ]);
     if (metricsResult.error) throw metricsResult.error;
     if (commissionResult.error) throw commissionResult.error;
     if (adjustmentResult.error) throw adjustmentResult.error;
     if (periodResult.error) throw periodResult.error;
+    if (auditResult.error) throw auditResult.error;
+    const auditEvents = (auditResult.data ?? []).filter((event) => {
+      if (scope.isOwner || !scope.hasLocations) return true;
+      const snapshot = (event.after_data ?? event.before_data ?? {}) as Record<string, unknown>;
+      const locationId = typeof snapshot.location_id === 'string' ? snapshot.location_id : null;
+      return locationId !== null && scope.historicalLocationIds.includes(locationId);
+    });
     return NextResponse.json({
       metrics: metricsResult.data ?? emptyMetrics(),
       commissions: commissionResult.data ?? [],
       adjustments: adjustmentResult.data ?? [],
       periods: periodResult.data ?? [],
+      auditEvents,
       filters: { from, to, locationIds: visibleIds, professionalId: professionalId || null },
     }, { headers: PRIVATE_HEADERS });
   } catch (error) {
