@@ -19,15 +19,14 @@ export async function hasRequestLocationAccess(
 ): Promise<boolean> {
   const url = new URL(request.url);
   const pathname = url.pathname;
-  if (
+  const isTeamManagementPath =
     pathname.startsWith('/api/enterprise/team/access') ||
-    pathname.startsWith('/api/enterprise/team/invites') ||
-    pathname === '/api/modules/access' ||
+    pathname.startsWith('/api/enterprise/team/invites');
+  const isMetadataPath = pathname === '/api/modules/access';
+  const usesAssignedLocationCollection =
     pathname === '/api/enterprise/locations' ||
-    pathname === '/api/crm/clients'
-  ) {
-    return true;
-  }
+    pathname === '/api/crm/clients';
+  if (isTeamManagementPath || isMetadataPath) return true;
 
   const body = await request.clone().json().catch(() => null) as Record<string, unknown> | null;
   const bodyRecord = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
@@ -45,6 +44,9 @@ export async function hasRequestLocationAccess(
   const requestedLocationIds = new Set<string>();
   if (locationId) requestedLocationIds.add(locationId);
   for (const id of locationIds) requestedLocationIds.add(id);
+  if (usesAssignedLocationCollection && requestedLocationIds.size === 0) {
+    for (const id of allowedLocationIds) requestedLocationIds.add(id);
+  }
 
   const appointmentId = (
     pathname.match(/\/api\/appointments\/([0-9a-f-]{36})(?:\/|$)/i)?.[1] ??
