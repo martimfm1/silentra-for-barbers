@@ -13,7 +13,7 @@ assert.ok(migration.includes('revoke all on table public.enterprise_onboarding_p
 assert.ok(migration.includes('grant select, insert, update on table public.enterprise_onboarding_progress to service_role'));
 assert.ok(migration.includes('completed_steps <@ array['));
 assert.ok(migration.includes("or pg_catalog.length(pg_catalog.btrim(coalesce(p_slug, ''))) not between 1 and 120"));
-assert.ok(migration.includes("!~ '^[a-z0-9-]+
+assert.ok(migration.includes("!~ '^[a-z0-9-]+"), 'Location slug validation must remain a valid SQL expression.');
 assert.ok(!migration.includes('\ncommit;\n'), 'Migration must not contain an accidental commit inside the RPC body.');
 assert.ok(migration.includes('create_location_from_template_atomic'));
 assert.ok(migration.includes('professional_locations'));
