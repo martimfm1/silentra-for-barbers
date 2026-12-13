@@ -36,7 +36,7 @@ set search_path = ''
 as $function$
   select
     u.barbershop_id,
-    lower(coalesce(u.role::text, 'barber')) as role,
+    case\n      when lower(coalesce(u.role::text,''))='owner' then 'owner'\n      when enterprise_scope.role_key='admin' then 'admin'\n      when enterprise_scope.role_key='manager' then 'manager'\n      when enterprise_scope.role_key='reception' then 'receptionist'\n      when enterprise_scope.role_key='professional' then 'barber'\n      else lower(coalesce(u.role::text,'barber'))\n    end as role,
     case
       when u.barbershop_id is null then 'free'::text
       else coalesce(public.get_effective_billing_plan_for_barbershop(u.barbershop_id),'free'::text)
@@ -110,7 +110,7 @@ as $function$
   from (values (p_user_id)) requested_user(user_id)
   left join public.users u on u.id=requested_user.user_id
   left join lateral (
-    select member_scope.id as scope_id,member_scope.role_id,member_scope.scope_type,role_definition.permissions
+    select member_scope.id as scope_id,member_scope.role_id,member_scope.scope_type,role_definition.role_key,role_definition.permissions
     from public.enterprise_member_scopes member_scope
     join public.enterprise_roles role_definition
       on role_definition.id=member_scope.role_id and role_definition.barbershop_id=member_scope.barbershop_id
