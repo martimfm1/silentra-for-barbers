@@ -176,12 +176,14 @@ async function GET__unobserved(request: Request) {
           slug: null,
           createdAt: authResult.user.created_at ?? linked[0]?.created_at ?? null,
           profileCount: linked.length,
-          eligible: !hasNonClientProfile && !ownsBarbershop,
+          eligible: !hasNonClientProfile && !ownsBarbershop && Boolean(email),
           blockReason: ownsBarbershop
             ? 'A conta está associada à propriedade de uma barbearia.'
             : hasNonClientProfile
               ? 'A identidade também está associada a um perfil de equipa ou proprietário.'
-              : null,
+              : !email
+                ? 'A identidade não tem um email de autenticação verificável.'
+                : null,
         };
       }),
     );
@@ -445,7 +447,7 @@ async function POST__unobserved(request: Request) {
   } catch (error) {
     if (isPlatformAdminError(error)) return jsonError(404, 'Not found');
     const message = error instanceof Error ? error.message : '';
-    if (message.includes('CSRF_VALIDATION_FAILED')) {
+    if (message.includes('CSRF_VALIDATION_FAILED') || (typeof error === 'object' && error !== null && 'code' in error && error.code === 'CSRF_VALIDATION_FAILED')) {
       return jsonError(403, 'Pedido de origem não autorizado.');
     }
     console.error('[SILENTRA_ADMIN_HIGH_RISK_POST_FAILED]', {
