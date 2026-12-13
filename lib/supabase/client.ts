@@ -18,6 +18,7 @@ export function createClient(): SupabaseClient {
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true,
+      experimental: { passkey: true },
     },
   });
 
