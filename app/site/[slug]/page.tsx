@@ -20,6 +20,9 @@ export const dynamic = 'force-dynamic';
 interface LandingService {
   id: string;
   name: string;
+  description: string | null;
+  category: string | null;
+  color: string | null;
   price: number | string;
   duration: number;
   popular: boolean | null;
@@ -124,7 +127,7 @@ const getLandingPageData = cache(
         .maybeSingle(),
       database
         .from('services')
-        .select('id, name, price, duration, popular')
+        .select('id, name, description, category, color, price, duration, popular')
         .eq('barbershop_id', barbershopId)
         .eq('is_active', true)
         .order('popular', { ascending: false })
@@ -1059,6 +1062,7 @@ export default async function EnterpriseBarbershopLandingPage({
                       <h3 className="break-words text-base font-semibold">
                         {service.name}
                       </h3>
+                      {service.category ? <p className="mt-1 text-[11px] font-medium uppercase tracking-wide" style={{ color: service.color ?? palette.accent }}>{service.category}</p> : null}
                       {service.popular && (
                         <span
                           className="mt-2 inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide"
@@ -1075,6 +1079,7 @@ export default async function EnterpriseBarbershopLandingPage({
                       {formatPrice(service.price, data.language)}
                     </p>
                   </div>
+                  {service.description ? <p className="mt-3 text-sm leading-6" style={mutedStyle}>{service.description}</p> : null}
                   <p className="mt-3 text-sm" style={mutedStyle}>
                     {service.duration} {copy.minutes}
                   </p>
