@@ -188,7 +188,7 @@ export async function handlePasskeyLogin({
     });
     const result = (await response.json().catch(() => ({}))) as {
       error?: string;
-      user?: { barbershopId?: string | null };
+      user?: { barbershopId?: string | null; role?: string | null };
       mfaRequired?: boolean;
     };
 
@@ -202,7 +202,11 @@ export async function handlePasskeyLogin({
     const safeNext = sanitizeInviteRedirect(requestedNext);
     const destination =
       safeNext ??
-      (!result.user?.barbershopId ? '/onboarding' : '/dashboard');
+      (result.user?.role === 'client'
+        ? '/my-bookings'
+        : !result.user?.barbershopId
+          ? '/onboarding'
+          : '/dashboard');
 
     if (result.mfaRequired) {
       router.push('/auth/mfa?next=' + encodeURIComponent(destination));
