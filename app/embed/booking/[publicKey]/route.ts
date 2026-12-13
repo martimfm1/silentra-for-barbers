@@ -162,6 +162,19 @@ iframe{display:block;width:100%;height:100vh;min-height:680px;border:0;backgroun
     } catch (_) { /* Keep the fixed-height fallback if the nested document is unavailable. */ }
   }
   bookingFrame.addEventListener('load', function () {
+    try {
+      var innerDocument = bookingFrame.contentDocument;
+      var heading = innerDocument && innerDocument.querySelector('h1');
+      var title = innerDocument && String(innerDocument.title || '').toLowerCase();
+      var headingText = heading ? String(heading.textContent || '').toLowerCase() : '';
+      if ((title && /(^|\\s)404(\\s|$)|page not found/.test(title)) || /(^|\\s)404(\\s|$)|page not found/.test(headingText)) {
+        postToParent({ type: 'silentra:error', code: 'booking_page_unavailable' });
+        return;
+      }
+    } catch (_) {
+      postToParent({ type: 'silentra:error', code: 'booking_page_unavailable' });
+      return;
+    }
     postToParent({ type: 'silentra:ready', version: '1' });
     reportHeight();
     if (window.ResizeObserver && bookingFrame.contentDocument) {
