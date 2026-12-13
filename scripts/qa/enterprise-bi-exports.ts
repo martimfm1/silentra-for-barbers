@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 const route = readFileSync('app/api/enterprise/dashboard/export/route.ts', 'utf8');
 const page = readFileSync('app/dashboard/enterprise/page.tsx', 'utf8');
 const migration = readFileSync('supabase/migrations/20261213210000_enterprise_dashboard_exports.sql', 'utf8');
-const auditScopeMigration = readFileSync('supabase/migrations/20261213214000_enterprise_export_scope_audit.sql', 'utf8');
+const auditScopeMigration = readFileSync('supabase/migrations/20261213215000_enterprise_export_scope_audit.sql', 'utf8');
 const inventoryApi = readFileSync('app/api/enterprise/inventory/reports/route.ts', 'utf8');
 const productMigration = readFileSync('supabase/migrations/20261213212000_enterprise_product_sales_aggregates.sql', 'utf8');
 const professionalProductMigration = readFileSync('supabase/migrations/20261213214000_enterprise_product_sales_professional_scope.sql', 'utf8');
