@@ -14,6 +14,7 @@ import { SilentraLoading } from '@/components/ui/silentra-loading';
 import { SettingsEmptyState, SettingsPageHeader, SettingsSection } from '@/app/dashboard/settings/_components/settings-primitives';
 
 type Location = { id: string; name: string; active: boolean };
+type IntegrationEvent = { id: string; event_type: string; outcome: 'success' | 'warning' | 'error'; error_code: string | null; location_id: string | null; appointment_id: string | null; created_at: string };
 type Integration = {
   id: string;
   public_key: string;
@@ -39,6 +40,9 @@ export default function BookingIntegrationsPage() {
   const [borderRadius, setBorderRadius] = useState('16px');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [eventsFor, setEventsFor] = useState<string | null>(null);
+  const [events, setEvents] = useState<IntegrationEvent[]>([]);
+  const [eventsLoading, setEventsLoading] = useState(false);
 
   const authHeaders = useCallback(async () => {
     const supabase = createClient();
@@ -150,6 +154,28 @@ export default function BookingIntegrationsPage() {
     }
   }
 
+  async function toggleEvents(integration: Integration) {
+    if (eventsFor === integration.id) {
+      setEventsFor(null);
+      setEvents([]);
+      return;
+    }
+    setEventsFor(integration.id);
+    setEventsLoading(true);
+    try {
+      const headers = await authHeaders();
+      const response = await fetch(`/api/enterprise/booking-integrations?eventsFor=${encodeURIComponent(integration.id)}`, { headers, cache: 'no-store' });
+      const json = await response.json();
+      if (!response.ok) throw new Error(json.error ?? 'Unable to load integration activity');
+      setEvents((json.events ?? []) as IntegrationEvent[]);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : (isEnglish ? 'Could not load activity.' : 'Não foi possível carregar a atividade.'));
+      setEventsFor(null);
+    } finally {
+      setEventsLoading(false);
+    }
+  }
+
   async function copySnippet(key: string) {
     const snippet = `<div id="silentra-booking"></div>
 <script async src="https://barbers.silentra.me/embed/v1.js"
@@ -220,7 +246,9 @@ export default function BookingIntegrationsPage() {
               </select>
             </label>
           </div>
-          <div className="flex flex-wrap gap-2"><Button type="button" size="sm" onClick={() => void copySnippet(integration.public_key)} disabled={!integration.active}><Copy className="mr-2 size-3.5" />{isEnglish ? 'Copy embed code' : 'Copiar código'}</Button><span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500"><ShieldCheck className="size-3.5" />{isEnglish ? 'Origin restricted' : 'Domínio protegido'}</span></div></CardContent></Card>)}
+          <div className="flex flex-wrap gap-2"><Button type="button" size="sm" onClick={() => void copySnippet(integration.public_key)} disabled={!integration.active}><Copy className="mr-2 size-3.5" />{isEnglish ? 'Copy embed code' : 'Copiar código'}</Button><Button type="button" size="sm" variant="outline" onClick={() => void toggleEvents(integration)}><RefreshCw className="mr-2 size-3.5" />{eventsFor === integration.id ? (isEnglish ? 'Hide activity' : 'Ocultar atividade') : (isEnglish ? 'Activity' : 'Atividade')}</Button><span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500"><ShieldCheck className="size-3.5" />{isEnglish ? 'Origin restricted' : 'Domínio protegido'}</span></div>
+          {eventsFor === integration.id && <div className="rounded-xl border border-white/10 bg-black/20 p-3"><h4 className="mb-2 text-xs font-semibold text-zinc-200">{isEnglish ? 'Recent activity' : 'Atividade recente'}</h4>{eventsLoading ? <p className="text-xs text-zinc-500">{isEnglish ? 'Loading activity…' : 'A carregar atividade…'}</p> : events.length === 0 ? <p className="text-xs text-zinc-500">{isEnglish ? 'No events recorded yet.' : 'Ainda não existem eventos registados.'}</p> : <ul className="space-y-2">{events.map((event) => <li key={event.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 pb-2 last:border-0 last:pb-0"><span className="text-xs text-zinc-300">{event.event_type === 'booking.created' ? (isEnglish ? 'Booking created' : 'Marcação criada') : event.event_type === 'booking.replayed' ? (isEnglish ? 'Booking retry replayed' : 'Repetição de marcação recuperada') : event.event_type}</span><span className="text-[10px] text-zinc-500">{new Date(event.created_at).toLocaleString(isEnglish ? 'en-GB' : 'pt-PT')}</span>{event.error_code && <span className="w-full text-[10px] text-rose-300">{event.error_code}</span>}</li>)}</ul>}</div>}
+          </CardContent></Card>)}
       </div>
     </div>
   );
