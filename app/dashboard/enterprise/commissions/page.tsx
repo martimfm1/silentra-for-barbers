@@ -32,6 +32,7 @@ type Tab = 'overview' | 'rules' | 'periods' | 'history';
 type Option = { id: string; name: string };
 type ProfessionalAssignment = { professional_id: string; location_id: string };
 type ProductOption = Option & { location_id: string | null };
+type ProductOption = Option & { location_id: string | null };
 type Rule = {
   id: string; name: string; location_id: string | null; professional_id: string | null;
   item_type: 'all' | 'service' | 'product'; service_id: string | null; product_id: string | null;
