@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
-  ArrowLeft, ArrowRight, Check, CheckCircle2, Circle, ClipboardCheck,
+  ArrowLeft, ArrowRight, Check, CheckCircle2, ClipboardCheck,
   ExternalLink, Globe2, MapPin, Plus, RefreshCw, ShieldCheck, Sparkles,
-  Users, Building2, CalendarCheck, Scissors, Clock3,
+  Users, Building2, CalendarCheck, Scissors,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -245,7 +245,6 @@ export default function EnterpriseOnboardingPage() {
 
   const completedCount = completedSteps.filter((step) => step !== 'final_review').length;
   const progress = Math.round((completedCount / (STEP_IDS.length - 1)) * 100);
-  const isComplete = completedSteps.includes('final_review');
 
   const persist = useCallback(async (nextDraft: Draft, nextSteps: StepId[]) => {
     setSaving(true);
@@ -333,7 +332,6 @@ export default function EnterpriseOnboardingPage() {
       setLocationSlug('');
       toast.success(t.locationCreated);
       await load();
-      await markComplete('first_location');
       setActiveStep('more_locations');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t.error);
