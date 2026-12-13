@@ -89,13 +89,21 @@ function buildEmail(input: {
   commissionLocations?: Array<Record<string, any>>;
   commissionProfessionals?: Array<Record<string, any>>;
   productSales?: Record<string, any>;
+  unavailableSections?: string[];
   dashboardUrl: string;
 }) {
   const english = input.language === 'en';
   const t = (pt: string, en: string) => english ? en : pt;
   const overview = input.aggregate.overview ?? {};
+  const previousOverview = input.aggregate.previousOverview ?? {};
+  const previousRevenue = Number(previousOverview.revenue ?? 0);
+  const revenueChange = Number.isFinite(previousRevenue) && previousRevenue !== 0
+    ? ((Number(overview.revenue ?? 0) - previousRevenue) / previousRevenue) * 100
+    : null;
   const labels: Array<[string, unknown, string]> = [
     [t('Receita registada', 'Recorded revenue'), overview.revenue, 'money'],
+    [t('Receita do período comparável anterior', 'Previous comparable-period revenue'), previousOverview.revenue, 'money'],
+    [t('Variação da receita vs período anterior', 'Revenue change vs previous period'), revenueChange, 'percentSigned'],
     [t('Marcações', 'Appointments'), overview.appointments, 'count'],
     [t('Concluídas', 'Completed'), overview.completedAppointments, 'count'],
     [t('Cancelamentos', 'Cancellations'), overview.cancelledAppointments, 'count'],
@@ -109,7 +117,8 @@ function buildEmail(input: {
       ? '—'
       : kind === 'money' ? formatMoney(value, input.language)
         : kind === 'percent' ? Number(value).toFixed(1) + '%'
-          : String(value);
+          : kind === 'percentSigned' ? (Number(value) > 0 ? '+' : '') + Number(value).toFixed(1) + '%'
+            : String(value);
     return '<tr><td style="padding:10px 12px;border-bottom:1px solid #e4e4e7;color:#52525b">' +
       safeHtml(label) + '</td><td style="padding:10px 12px;border-bottom:1px solid #e4e4e7;text-align:right;font-weight:700;color:#18181b">' +
       safeHtml(formatted) + '</td></tr>';
@@ -157,6 +166,13 @@ function buildEmail(input: {
       (commissionLocationRows ? '<h3 style="margin:16px 0 6px;font-size:13px">' + safeHtml(t('Comissões por localização', 'Commissions by location')) + '</h3><table style="width:100%;border-collapse:collapse;font-size:13px">' + commissionLocationRows + '</table>' : '') +
       (commissionProfessionalRows ? '<h3 style="margin:16px 0 6px;font-size:13px">' + safeHtml(t('Comissões por profissional', 'Commissions by professional')) + '</h3><ul style="padding-left:20px;color:#52525b">' + commissionProfessionalRows + '</ul>' : '')
     : '';
+  const unavailable = (input.unavailableSections ?? []).map((section) =>
+    '<li style="margin:4px 0">' + safeHtml(section) + '</li>',
+  ).join('');
+  const unavailableSection = unavailable
+    ? '<h2 style="margin:24px 0 8px;font-size:16px">' + safeHtml(t('Dados não disponíveis nesta execução', 'Data unavailable in this run')) +
+      '</h2><ul style="padding-left:20px;color:#71717a">' + unavailable + '</ul>'
+    : '';
   const periodLabel = input.window.periodStart === input.window.periodEnd
     ? input.window.periodStart
     : input.window.periodStart + ' — ' + input.window.periodEnd;
@@ -166,7 +182,7 @@ function buildEmail(input: {
     html: '<!doctype html><html lang="' + (english ? 'en' : 'pt-PT') + '"><body style="margin:0;background:#f4f4f5;padding:28px 12px;font-family:Arial,sans-serif;color:#18181b"><main style="max-width:680px;margin:0 auto;background:#fff;border:1px solid #e4e4e7;border-radius:16px;padding:26px"><p style="margin:0 0 8px;color:#059669;font-size:11px;font-weight:700;letter-spacing:2px">SILENTRA FOR BARBERS · ENTERPRISE</p><h1 style="margin:0;font-size:24px">' + safeHtml(title) + '</h1><p style="color:#71717a;margin:8px 0 20px">' + safeHtml(input.shopName) + ' · ' + safeHtml(periodLabel) + '</p><table style="width:100%;border-collapse:collapse">' + stats + '</table>' +
       (locations ? '<h2 style="margin:24px 0 8px;font-size:16px">' + safeHtml(t('Desempenho por localização', 'Location performance')) + '</h2><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:8px 10px">' + safeHtml(t('Localização', 'Location')) + '</th><th style="text-align:right;padding:8px 10px">' + safeHtml(t('Receita', 'Revenue')) + '</th><th style="text-align:right;padding:8px 10px">' + safeHtml(t('Marcações', 'Bookings')) + '</th><th style="text-align:right;padding:8px 10px">' + safeHtml(t('Ocupação', 'Occupancy')) + '</th></tr></thead><tbody>' + locations + '</tbody></table>' : '') +
       (services ? '<h2 style="margin:24px 0 8px;font-size:16px">' + safeHtml(t('Serviços mais procurados', 'Most requested services')) + '</h2><ul style="padding-left:20px;color:#52525b">' + services + '</ul>' : '') +
-      productSection + commission + '<p style="margin:24px 0 0;color:#71717a;font-size:12px;line-height:1.6">' +
+      productSection + commission + unavailableSection + '<p style="margin:24px 0 0;color:#71717a;font-size:12px;line-height:1.6">' +
       safeHtml(t('Métricas observadas ou calculadas a partir de dados registados. Não inclui previsões.', 'Observed or calculated metrics based on recorded data. No forecasts included.')) +
       '</p><p style="margin:18px 0 0"><a href="' + safeHtml(input.dashboardUrl) + '" style="display:inline-block;background:#059669;color:#fff;text-decoration:none;padding:11px 16px;border-radius:9px;font-weight:700">' +
       safeHtml(t('Abrir dashboard Enterprise', 'Open Enterprise dashboard')) + '</a></p></main></body></html>',
@@ -318,6 +334,10 @@ async function processSetting(admin: ReturnType<typeof createAdminClient>, setti
         commissionLocations: commissionData?.locations ?? [],
         commissionProfessionals: commissionData?.professionals ?? [],
         productSales,
+        unavailableSections: [
+          ...(productSalesResult.error ? [t('Vendas de produtos não disponíveis', 'Product sales data unavailable')] : []),
+          ...(commissionResult.error ? [t('Dados de comissões não disponíveis', 'Commission data unavailable')] : []),
+        ],
         dashboardUrl: dashboardUrl.toString(),
       });
 
