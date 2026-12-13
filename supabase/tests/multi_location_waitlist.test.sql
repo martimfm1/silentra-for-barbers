@@ -101,13 +101,13 @@ select is(
   'The New York fall-back day spans 25 absolute hours.'
 );
 select is(
-  (timestamptz '2027-11-07 05:30:00+00' at time zone 'America/New_York'),
-  time '01:30:00',
+  (timestamptz '2027-11-07 05:30:00+00' at time zone 'America/New_York')::text,
+  '01:30:00'::text,
   'The first repeated fall-back wall-clock instant maps to 01:30.'
 );
 select is(
-  (timestamptz '2027-11-07 06:30:00+00' at time zone 'America/New_York'),
-  time '01:30:00',
+  (timestamptz '2027-11-07 06:30:00+00' at time zone 'America/New_York')::text,
+  '01:30:00'::text,
   'The second repeated fall-back wall-clock instant also maps to 01:30.'
 );
 select ok(
