@@ -347,6 +347,12 @@ assert.ok(
   'Dashboard overview must render a labeled single-metric weekday booking chart with an empty state.',
 );
 assert.ok(
+  dashboardPage.includes('const now = Date.now();') &&
+    dashboardPage.includes('timestamp >= now') &&
+    dashboardPage.includes('return Number.isFinite(timestamp) && timestamp >= now;'),
+  'Dashboard upcoming appointments must exclude past scheduled and pending bookings.',
+);
+assert.ok(
   analyticsPage.includes('HorizontalAxisScale') &&
     !analyticsPage.includes('Eixo Y · Faturação (€)') &&
     !analyticsPage.includes('Eixo X · Período') &&
