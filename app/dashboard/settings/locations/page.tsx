@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { SilentraLoading } from '@/components/ui/silentra-loading';
 import { Switch } from '@/components/ui/switch';
-import { SettingsPageHeader, SettingsSection } from '@/app/dashboard/settings/_components/settings-primitives';
+import { SettingsPageHeader } from '@/app/dashboard/settings/_components/settings-primitives';
 
 type Location = { id: string; name: string; slug: string; active: boolean };
 type Service = { id: string; name: string; price: number; duration: number };
