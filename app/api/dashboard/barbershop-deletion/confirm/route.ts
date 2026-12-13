@@ -18,7 +18,7 @@ async function POST__unobserved(request: Request) {
   try {
     const parsed = await readJsonObject(request, {
       maxBytes: 4 * 1024,
-      allowedKeys: ['password', 'code'],
+      allowedKeys: ['password', 'code', 'captchaToken'],
     });
     if (!parsed.ok) return parsed.response;
     const password =
