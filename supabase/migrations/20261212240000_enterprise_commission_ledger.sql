@@ -121,6 +121,10 @@ create table if not exists public.commission_adjustments (
   reason text not null check (char_length(trim(reason)) between 3 and 300),
   status text not null default 'pending' check (status in ('pending', 'approved', 'paid')),
   created_by uuid not null references auth.users(id) on delete restrict,
+  approved_by uuid references auth.users(id) on delete set null,
+  approved_at timestamptz,
+  paid_by uuid references auth.users(id) on delete set null,
+  paid_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint commission_adjustments_manual_amount_check check (
@@ -290,9 +294,9 @@ begin
   v_entity_id := coalesce((v_after->>'id')::uuid, (v_before->>'id')::uuid);
   v_actor := coalesce(
     (v_after->>'updated_by')::uuid,
-    (v_after->>'created_by')::uuid,
     (v_after->>'approved_by')::uuid,
     (v_after->>'paid_by')::uuid,
+    (v_after->>'created_by')::uuid,
     auth.uid()
   );
   if v_tenant is not null and v_entity_id is not null then
@@ -790,18 +794,22 @@ begin
     update public.commission_periods
     set status = v_next_status, approved_by = p_actor_id, approved_at = now(), updated_at = now()
     where id = p_period_id returning * into v_period;
-    update public.commissions set status = 'approved', updated_at = now()
+    update public.commissions
+    set status = 'approved', approved_by = p_actor_id, approved_at = now(), updated_at = now()
     where period_id = p_period_id and status = 'pending';
-    update public.commission_adjustments set status = 'approved', updated_at = now()
+    update public.commission_adjustments
+    set status = 'approved', approved_by = p_actor_id, approved_at = now(), updated_at = now()
     where period_id = p_period_id and status = 'pending';
   elsif p_action = 'pay' and v_period.status = 'approved' then
     v_next_status := 'paid';
     update public.commission_periods
     set status = v_next_status, paid_by = p_actor_id, paid_at = now(), updated_at = now()
     where id = p_period_id returning * into v_period;
-    update public.commissions set status = 'paid', updated_at = now()
+    update public.commissions
+    set status = 'paid', paid_by = p_actor_id, paid_at = now(), updated_at = now()
     where period_id = p_period_id and status = 'approved';
-    update public.commission_adjustments set status = 'paid', updated_at = now()
+    update public.commission_adjustments
+    set status = 'paid', paid_by = p_actor_id, paid_at = now(), updated_at = now()
     where period_id = p_period_id and status = 'approved';
   else
     raise exception using errcode = '40901', message = 'COMMISSION_PERIOD_INVALID_TRANSITION';
