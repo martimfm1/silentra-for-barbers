@@ -94,7 +94,6 @@ async function GET__unobserved(request: Request) {
     let profilesQuery = admin
       .from('users')
       .select('id,auth_user_id,role,barbershop_id,name_complete,email,created_at')
-      .eq('role', 'client')
       .order('created_at', { ascending: false })
       .limit(query ? 60 : 30);
 
@@ -137,7 +136,7 @@ async function GET__unobserved(request: Request) {
 
     const results = await Promise.all(
       candidateIds.map(async (id) => {
-        const [{ data: authResult, error: authError }, linkedProfiles, ownedShops] =
+        const [{ data: authResult, error: authError }, linkedProfiles, ownedShops, activeSubscriptions] =
           await Promise.all([
             admin.auth.admin.getUserById(id),
             admin
@@ -149,19 +148,31 @@ async function GET__unobserved(request: Request) {
               .select('id')
               .eq('created_by', id)
               .limit(1),
+            admin
+              .from('subscriptions')
+              .select('id')
+              .eq('user_id', id)
+              .in('status', ['active', 'trialing'])
+              .limit(1),
           ]);
 
-        if (authError || !authResult.user || linkedProfiles.error || ownedShops.error) {
+        if (authError || !authResult.user || linkedProfiles.error || ownedShops.error || activeSubscriptions.error) {
           return null;
         }
 
         const linked = (linkedProfiles.data ?? []) as CustomerProfile[];
         if (!linked.length) return null;
 
-        const hasNonClientProfile = linked.some(
-          (profile) => profile.role !== 'client',
+        const hasActiveTeamProfile = linked.some(
+          (profile) => profile.role !== 'client' && Boolean(profile.barbershop_id),
+        );
+        const hasProtectedPlatformRole = linked.some((profile) =>
+          ['admin', 'platform_admin', 'superadmin'].includes(
+            (profile.role ?? '').toLowerCase(),
+          ),
         );
         const ownsBarbershop = (ownedShops.data ?? []).length > 0;
+        const hasActiveSubscription = (activeSubscriptions.data ?? []).length > 0;
         const email = authResult.user.email ?? linked.find((profile) => profile.email)?.email ?? null;
         const displayName =
           linked.find((profile) => profile.name_complete)?.name_complete ??
@@ -176,14 +187,19 @@ async function GET__unobserved(request: Request) {
           slug: null,
           createdAt: authResult.user.created_at ?? linked[0]?.created_at ?? null,
           profileCount: linked.length,
-          eligible: !hasNonClientProfile && !ownsBarbershop && Boolean(email),
+          roles: [...new Set(linked.map((profile) => profile.role ?? 'sem função'))],
+          eligible: !hasActiveTeamProfile && !hasProtectedPlatformRole && !ownsBarbershop && !hasActiveSubscription && Boolean(email),
           blockReason: ownsBarbershop
-            ? 'A conta está associada à propriedade de uma barbearia.'
-            : hasNonClientProfile
-              ? 'A identidade também está associada a um perfil de equipa ou proprietário.'
-              : !email
-                ? 'A identidade não tem um email de autenticação verificável.'
-                : null,
+            ? 'A conta é proprietária de uma barbearia ativa.'
+            : hasActiveTeamProfile
+              ? 'A identidade continua associada à equipa de uma barbearia. Remove primeiro o acesso ao tenant.'
+              : hasProtectedPlatformRole
+                ? 'A identidade tem uma função administrativa protegida.'
+                : hasActiveSubscription
+                  ? 'A identidade tem uma subscrição ativa.'
+                  : !email
+                    ? 'A identidade não tem um email de autenticação verificável.'
+                    : null,
         };
       }),
     );
@@ -320,10 +336,18 @@ async function deleteCustomerAccount(
   if (!linkedProfiles.length) {
     return jsonError(409, 'Não foi encontrado um perfil de cliente associado a esta identidade.');
   }
-  if (linkedProfiles.some((profile) => profile.role !== 'client')) {
+  const hasActiveTeamProfile = linkedProfiles.some(
+    (profile) => profile.role !== 'client' && Boolean(profile.barbershop_id),
+  );
+  const hasProtectedPlatformRole = linkedProfiles.some((profile) =>
+    ['admin', 'platform_admin', 'superadmin'].includes(
+      (profile.role ?? '').toLowerCase(),
+    ),
+  );
+  if (hasActiveTeamProfile || hasProtectedPlatformRole) {
     return jsonError(
       403,
-      'Esta identidade também está associada a uma conta de equipa ou proprietário. Remove primeiro essas associações através dos fluxos próprios.',
+      'Esta identidade continua associada a uma equipa ou tem uma função administrativa protegida. Remove primeiro o acesso ao tenant ou trata a identidade através do fluxo próprio.',
     );
   }
   if ((ownedShops ?? []).length > 0) {
@@ -364,6 +388,22 @@ async function deleteCustomerAccount(
     });
   }
 
+  const { error: appointmentAnonymizationError } = await admin
+    .from('appointments')
+    .update({
+      manual_name: null,
+      manual_phone: null,
+      manual_email: null,
+      manual_birth_date: null,
+    })
+    .in('client_id', profileIds);
+  if (appointmentAnonymizationError) {
+    console.error('[SILENTRA_ADMIN_CUSTOMER_APPOINTMENT_ANONYMIZATION_FAILED]', {
+      targetId,
+      code: appointmentAnonymizationError.code ?? 'UNKNOWN',
+    });
+  }
+
   const { error: auditError } = await admin.from('audit_logs').insert({
     action: 'platform.admin.customer_account.deleted',
     entity_type: 'user',
@@ -373,6 +413,7 @@ async function deleteCustomerAccount(
       reason,
       profile_count: profileIds.length,
       profile_anonymization_succeeded: !anonymizeError,
+      appointment_anonymization_succeeded: !appointmentAnonymizationError,
     },
   });
 
@@ -389,7 +430,7 @@ async function deleteCustomerAccount(
       deleted: true,
       targetType: 'account',
       preservedHistoricalProfiles: profileIds.length,
-      anonymized: !anonymizeError,
+      anonymized: !anonymizeError && !appointmentAnonymizationError,
     },
     { headers: { 'Cache-Control': 'no-store' } },
   );
