@@ -4,6 +4,7 @@ import { readJsonObject } from '@/lib/security/request-validation';
 import { UUID_PATTERN } from '@/lib/validation';
 import { moduleErrorResponse } from '@/services/modules/authorization';
 import { requireCommissionContext, canReadCommissionLocation } from '@/lib/commissions/server';
+import { canAccessLocation } from '@/services/modules/location-authorization';
 
 export const runtime = 'nodejs';
 const PRIVATE_HEADERS = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
@@ -86,7 +87,9 @@ async function POST__unobserved(request: Request) {
     if (scope.hasLocations && !scope.isOwner && !rule.location_id) {
       return NextResponse.json({ error: 'Only organisation owners can create global rules' }, { status: 403, headers: PRIVATE_HEADERS });
     }
-    if (rule.location_id && !canReadCommissionLocation(scope, rule.location_id)) {
+    if (rule.location_id && (rule.active
+      ? !canAccessLocation(scope, rule.location_id)
+      : !canReadCommissionLocation(scope, rule.location_id))) {
       return NextResponse.json({ error: 'You do not have access to this location' }, { status: 403, headers: PRIVATE_HEADERS });
     }
     const { data, error } = await admin.from('commission_rules').insert({
@@ -129,7 +132,9 @@ async function PATCH__unobserved(request: Request) {
     if (scope.hasLocations && !scope.isOwner && !rule.location_id) {
       return NextResponse.json({ error: 'Only organisation owners can set global rules' }, { status: 403, headers: PRIVATE_HEADERS });
     }
-    if (rule.location_id && !canReadCommissionLocation(scope, rule.location_id)) {
+    if (rule.location_id && (rule.active
+      ? !canAccessLocation(scope, rule.location_id)
+      : !canReadCommissionLocation(scope, rule.location_id))) {
       return NextResponse.json({ error: 'You do not have access to this location' }, { status: 403, headers: PRIVATE_HEADERS });
     }
     const { data, error } = await admin.from('commission_rules').update({ ...rule, updated_by: userId })
