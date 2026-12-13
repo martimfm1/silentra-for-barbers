@@ -470,7 +470,8 @@ begin
     rule.priority desc,
     (case when rule.professional_id is not null then 4 else 0 end
       + case when rule.location_id is not null then 2 else 0 end
-      + case when rule.service_id is not null or rule.product_id is not null then 1 else 0 end) desc,
+      + case when rule.item_type <> 'all' then 1 else 0 end
+      + case when rule.service_id is not null or rule.product_id is not null then 2 else 0 end) desc,
     rule.updated_at desc,
     rule.created_at desc,
     rule.id
