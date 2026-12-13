@@ -222,7 +222,7 @@ const requestValidationChecks = [
     file: 'app/api/auth/register/route.ts',
     markers: [
       'readJsonObject(request',
-      "allowedKeys: ['email', 'name_complete', 'num_phone', 'password', 'redirect']",
+      "allowedKeys: ['email', 'name_complete', 'num_phone', 'password', 'redirect', 'captchaToken']",
       'sanitizeInviteRedirect(body.redirect)',
       'password.length < 12',
       'password.length > 128',
@@ -246,7 +246,7 @@ const requestValidationChecks = [
     file: 'app/api/auth/login/route.ts',
     markers: [
       'readJsonObject(request',
-      "allowedKeys: ['email', 'password']",
+      "allowedKeys: ['email', 'password', 'captchaToken']",
       'signInWithPassword',
     ],
     label: 'Login request validation',

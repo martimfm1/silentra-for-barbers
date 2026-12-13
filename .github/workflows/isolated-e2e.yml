@@ -47,6 +47,9 @@ jobs:
       SUPABASE_TELEMETRY_DISABLED: "1"
       SUPABASE_INTERNAL_IMAGE_REGISTRY: ghcr.io
       E2E_BASE_URL: http://127.0.0.1:3000
+      # Official hCaptcha test pair: only available to this disposable E2E job.
+      NEXT_PUBLIC_HCAPTCHA_SITE_KEY: 10000000-ffff-ffff-ffff-000000000001
+      HCAPTCHA_SECRET_KEY: 0x0000000000000000000000000000000000000000
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -120,7 +123,7 @@ jobs:
       - name: Install Playwright with pnpm for isolated browser tests
         run: |
           pnpm add --save-dev playwright@1.56.1
-          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright install chromium
 
       - name: Build application against local Supabase
         shell: bash

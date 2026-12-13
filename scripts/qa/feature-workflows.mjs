@@ -183,10 +183,8 @@ assert.match(
   locationBookingMigration,
   /v_appointment := public\.create_booking_atomic\(/,
 );
-assert.match(
-  bookingApi,
-  /p_status: isPrepayment \? 'prepayment_pending' : 'pending'/,
-);
+assert.match(bookingApi, /const bookingStatus = isPrepayment \? 'prepayment_pending' : 'pending'/);
+assert.match(bookingApi, /p_status: bookingStatus/);
 assert.match(bookingApi, /appointment\.status === 'scheduled'/);
 assert.match(
   mbwayMigration,
@@ -821,7 +819,8 @@ assert.ok(law13GrowthApi.includes('barbershop_growth_recommendation_completions'
 assert.ok(law13GrowthApi.includes('onConflict:'));
 assert.ok(law13GrowthMigration.includes('enable row level security'));
 assert.ok(law13GrowthMigration.includes('revoke all on public.barbershop_growth_recommendation_completions'));
-assert.ok(!law13GrowthDashboard.includes('localStorage.setItem'));
+assert.match(law13GrowthDashboard, /localStorage\.setItem\([\s\S]*?silentra:dashboard-setup-dismissed:/);
+assert.doesNotMatch(law13GrowthDashboard, /silentra:growth-recommendation-completions/);
 for (const key of [
   'growthEyebrow',
   'growthPanelTitle',
