@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { chromium } from 'playwright';
 
@@ -129,6 +129,7 @@ assertLoopbackUrl(supabaseUrl, 'NEXT_PUBLIC_SUPABASE_URL');
 assert.ok(anonKey, 'NEXT_PUBLIC_SUPABASE_ANON_KEY is required.');
 assert.ok(serviceRoleKey, 'SUPABASE_SERVICE_ROLE_KEY is required.');
 assert.ok(serviceRoleKey !== anonKey, 'The service-role key must differ from the public anon key.');
+assert.ok((process.env.RATE_LIMIT_SECRET || '').length >= 32, 'RATE_LIMIT_SECRET is required for verified synthetic-tenant cleanup.');
 
 const admin = createClient(supabaseUrl, serviceRoleKey, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -1023,6 +1024,27 @@ async function main() {
     assert.ifError(shopAServiceAssignment.error);
     assert.ifError(shopAProfessionalAssignment.error);
 
+    const initialCapability = await admin.rpc('replace_professional_service_assignments', {
+      p_barbershop_id: shopA.id,
+      p_professional_id: shopA.professionalId,
+      p_service_ids: [shopA.serviceId],
+    });
+    assert.ifError(initialCapability.error);
+    const singleLocationBookingData = assertStatus(
+      await api(pageA, 'GET', '/api/shops/' + shopA.shopId + '/booking-data?date=' +
+        encodeURIComponent(nextWorkingDate()) + '&serviceId=' + encodeURIComponent(shopA.serviceId)),
+      200,
+      'Public availability infers the only active default location',
+    );
+    assert.equal(singleLocationBookingData.selectedLocationId, shopA.locationId);
+    assert.equal(singleLocationBookingData.requiresLocationSelection, false);
+    assert.equal(
+      singleLocationBookingData.professionals.some((item) => item.id === shopA.professionalId),
+      true,
+      'The default single location must retain its assigned professional when inferred.',
+    );
+    report('Public booking infers a single default location and preserves its assigned professional.');
+
     // Smart waitlist database-backed isolation + worker race fixture.
     // The test uses only the disposable local Supabase created by isolated-e2e.yml.
     const waitlistLocationB = await createLocationFixture(
@@ -1648,16 +1670,23 @@ async function main() {
       'The public booking flow must retain professionals assigned to the selected service.',
     );
 
-    const publicSupportedServiceDefaultLocation = assertStatus(
+    const publicSupportedServiceLocationSelection = assertStatus(
       await api(pageA, 'GET', '/api/shops/' + shopA.shopId + '/booking-data?date=' +
         encodeURIComponent(capabilityDate) + '&serviceId=' + encodeURIComponent(specialistService.id)),
       200,
-      'Public availability with the default single location selected implicitly',
+      'Public availability requires a choice when more than one public location exists',
     );
     assert.equal(
-      publicSupportedServiceDefaultLocation.professionals.some((item) => item.id === shopA.professionalId),
+      publicSupportedServiceLocationSelection.requiresLocationSelection,
       true,
-      'The public booking flow must retain assigned professionals when the single default location is inferred.',
+      'A multi-location tenant must explicitly select a public location.',
+    );
+    assert.equal(publicSupportedServiceLocationSelection.selectedLocationId, null);
+    assert.equal(publicSupportedServiceLocationSelection.professionals.length, 0);
+    assert.ok(
+      publicSupportedServiceLocationSelection.locations.some((location) => location.id === shopA.locationId) &&
+      publicSupportedServiceLocationSelection.locations.some((location) => location.id === waitlistLocationB.id),
+      'The location selector must expose both active public locations.',
     );
 
     const bypassedCapabilityBooking = await api(pageA, 'POST', '/api/bookings', {
@@ -3473,54 +3502,64 @@ async function main() {
     }
 
     for (const barbershopId of createdBarbershopIds) {
-      // The Enterprise fixture now creates location-scoped appointments and
-      // schedule blocks. Remove these tenant-owned records before deleting the
-      // parent so their location/barbershop foreign keys do not strand fixtures.
-      const [appointmentsCleanup, blocksCleanup] = await Promise.all([
-        admin.from('appointments').delete().eq('barbershop_id', barbershopId),
-        admin.from('schedule_blocks').delete().eq('barbershop_id', barbershopId),
-      ]);
-      if (appointmentsCleanup.error || blocksCleanup.error) {
-        const cleanupError = appointmentsCleanup.error || blocksCleanup.error;
-        console.error('E2E cleanup failed for synthetic booking records (' +
-          (cleanupError.code || 'unknown') + ': ' + (cleanupError.message || 'unknown') + ').');
+      // Use the same verified, transaction-scoped purge path as production.
+      // Direct parent DELETE is intentionally blocked by immutable tenant audit ledgers.
+      const { data: shop, error: shopLookupError } = await admin
+        .from('barbershops')
+        .select('created_by')
+        .eq('id', barbershopId)
+        .maybeSingle();
+      if (shopLookupError || !shop?.created_by) {
+        console.error('E2E cleanup failed to resolve synthetic tenant owner (' +
+          (shopLookupError?.code || 'owner_not_found') + ').');
+        continue;
       }
-      const waitlistVacanciesCleanup = await admin
-        .from('booking_waitlist_vacancies')
-        .delete()
-        .eq('barbershop_id', barbershopId);
-      const waitlistCleanup = await admin
-        .from('booking_waitlist')
-        .delete()
-        .eq('barbershop_id', barbershopId);
-      if (waitlistVacanciesCleanup.error || waitlistCleanup.error) {
-        const cleanupError = waitlistVacanciesCleanup.error || waitlistCleanup.error;
-        console.error('E2E cleanup failed for synthetic waitlist records (' +
-          (cleanupError.code || 'unknown') + ': ' + (cleanupError.message || 'unknown') + ').');
+
+      const actorId = shop.created_by;
+      const { data: owner, error: ownerLookupError } = await admin
+        .from('users')
+        .select('email')
+        .eq('id', actorId)
+        .maybeSingle();
+      if (ownerLookupError || !owner?.email) {
+        console.error('E2E cleanup failed to resolve synthetic tenant owner email (' +
+          (ownerLookupError?.code || 'email_not_found') + ').');
+        continue;
       }
-      const locationsCleanup = await admin
-        .from('locations')
-        .delete()
-        .eq('parent_barbershop_id', barbershopId);
-      if (locationsCleanup.error) {
-        console.error('E2E cleanup failed for synthetic locations (' +
-          (locationsCleanup.error.code || 'unknown') + ': ' +
-          (locationsCleanup.error.message || 'unknown') + ').');
+
+      const purgeCode = 'E2E-' + runId + '-' + barbershopId;
+      const codeHash = createHmac('sha256', process.env.RATE_LIMIT_SECRET)
+        .update(purgeCode)
+        .digest('hex');
+      const { error: verificationInsertError } = await admin
+        .from('barbershop_deletion_verifications')
+        .insert({
+          barbershop_id: barbershopId,
+          user_id: actorId,
+          email: owner.email,
+          code_hash: codeHash,
+          expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+        });
+      if (verificationInsertError) {
+        console.error('E2E cleanup failed to create synthetic verification (' +
+          (verificationInsertError.code || 'unknown') + ': ' +
+          (verificationInsertError.message || 'unknown') + ').');
+        continue;
       }
-      // Audit records intentionally retain tenant ownership and therefore
-      // must be removed before deleting the synthetic parent fixture.
-      const auditCleanup = await admin
-        .from('enterprise_team_audit')
-        .delete()
-        .eq('barbershop_id', barbershopId);
-      if (auditCleanup.error) {
-        console.error('E2E cleanup failed for synthetic Enterprise audit records (' +
-          (auditCleanup.error.code || 'unknown') + ': ' +
-          (auditCleanup.error.message || 'unknown') + ').');
+
+      const { data: purgeResult, error: purgeError } = await admin.rpc(
+        'delete_barbershop_after_verification',
+        {
+          p_barbershop_id: barbershopId,
+          p_actor_user_id: actorId,
+          p_code_hash: codeHash,
+        },
+      );
+      if (purgeError || purgeResult !== 'DELETED') {
+        console.error('E2E cleanup failed for synthetic barbershop (' +
+          (purgeError?.code || purgeResult || 'unknown') + ': ' +
+          (purgeError?.message || 'verified_purge_rejected') + ').');
       }
-      const { error } = await admin.from('barbershops').delete().eq('id', barbershopId);
-      if (error) console.error('E2E cleanup failed for synthetic barbershop (' +
-        (error.code || 'unknown') + ': ' + (error.message || 'unknown') + ').');
     }
     for (const userId of userIds) {
       const { error } = await admin.auth.admin.deleteUser(userId);
