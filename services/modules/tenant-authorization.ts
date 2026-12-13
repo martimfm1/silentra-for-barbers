@@ -32,32 +32,8 @@ export async function requireTenantAuthorization(
     .eq('id', user.id)
     .maybeSingle();
 
-  let role = String(profile?.role ?? '').toLowerCase() as TenantRole;
-  if (error || !profile?.barbershop_id)
-    return { ok: false, status: 403 };
-
-  if (role !== 'owner') {
-    const { data: scope } = await admin
-      .from('enterprise_member_scopes')
-      .select('role_id')
-      .eq('barbershop_id', profile.barbershop_id)
-      .eq('user_id', user.id)
-      .maybeSingle();
-    if (scope?.role_id) {
-      const { data: enterpriseRole } = await admin
-        .from('enterprise_roles')
-        .select('role_key')
-        .eq('id', scope.role_id)
-        .eq('barbershop_id', profile.barbershop_id)
-        .maybeSingle();
-      if (enterpriseRole?.role_key === 'admin') role = 'admin';
-      else if (enterpriseRole?.role_key === 'manager') role = 'manager';
-      else if (enterpriseRole?.role_key === 'reception') role = 'receptionist';
-      else if (enterpriseRole?.role_key === 'professional') role = 'barber';
-    }
-  }
-
-  if (!allowedRoles.includes(role))
+  const role = String(profile?.role ?? '').toLowerCase() as TenantRole;
+  if (error || !profile?.barbershop_id || !allowedRoles.includes(role))
     return { ok: false, status: 403 };
 
   return {
