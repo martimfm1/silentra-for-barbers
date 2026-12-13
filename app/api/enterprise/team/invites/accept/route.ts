@@ -28,7 +28,7 @@ async function POST__unobserved(request: Request) {
   const tokenHash = createHash('sha256').update(body.token).digest('hex');
   const supabase = await createRequestClient(request);
   const { error } = await supabase.rpc('enterprise_accept_team_invite', { p_token_hash: tokenHash });
-  if (error) return NextResponse.json({ error: error.message === 'invite_invalid_expired_or_email_mismatch' ? 'O convite expirou, foi revogado ou pertence a outro email.' : 'Não foi possível aceitar o convite.' }, { status: error.code === '42501' ? 403 : 400 });
+  if (error) {\n    const message = error.message === 'verified_email_required'\n      ? 'Confirma o teu endereço de email antes de aceitar o convite.'\n      : error.message === 'invite_invalid_expired_or_email_mismatch'\n        ? 'O convite expirou, foi revogado ou pertence a outro email.'\n        : 'Não foi possível aceitar o convite.';\n    return NextResponse.json({ error: message }, { status: error.code === '42501' ? 403 : 400 });\n  }
   return NextResponse.json({ success: true });
 }
 export const POST = withApiObservability('/api/enterprise/team/invites/accept', POST__unobserved);
