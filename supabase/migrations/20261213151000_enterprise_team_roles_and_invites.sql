@@ -105,9 +105,9 @@ begin
   if exists(select 1 from public.users u where u.id=v_actor and u.barbershop_id is not null and u.barbershop_id<>v_invite.barbershop_id) then
     raise exception 'user_already_belongs_to_another_organization' using errcode='42501';
   end if;
-  update public.users set barbershop_id=v_invite.barbershop_id,
-    role=case (select role_key from public.enterprise_roles where id=v_invite.role_id) when 'admin' then 'admin' when 'manager' then 'manager' when 'reception' then 'receptionist' else 'barber' end
-   where id=v_actor;
+  perform set_config('app.silentra_invite_join','true',true);
+  update public.users set barbershop_id=v_invite.barbershop_id, role='barber'
+   where id=v_actor and barbershop_id is null;
   insert into public.enterprise_member_scopes(barbershop_id,user_id,role_id,scope_type,created_by)
   values(v_invite.barbershop_id,v_actor,v_invite.role_id,v_invite.scope_type,v_invite.invited_by)
   on conflict(barbershop_id,user_id) do update set role_id=excluded.role_id,scope_type=excluded.scope_type
