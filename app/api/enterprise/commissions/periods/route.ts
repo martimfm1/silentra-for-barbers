@@ -38,10 +38,14 @@ async function POST__unobserved(request: Request) {
     const { periodStart, periodEnd } = parsed.value;
     const locationId = parsed.value.locationId ?? null;
     const professionalId = parsed.value.professionalId ?? null;
-    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+    const isDateOnly = (value: unknown): value is string => {
+      if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+      const parsed = new Date(value + 'T00:00:00.000Z');
+      return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+    };
     if (
-      typeof periodStart !== 'string' || !datePattern.test(periodStart) || Number.isNaN(Date.parse(periodStart)) ||
-      typeof periodEnd !== 'string' || !datePattern.test(periodEnd) || Number.isNaN(Date.parse(periodEnd)) ||
+      !isDateOnly(periodStart) ||
+      !isDateOnly(periodEnd) ||
       periodEnd < periodStart || (Date.parse(periodEnd) - Date.parse(periodStart)) / 86_400_000 > 366 ||
       (locationId !== null && (typeof locationId !== 'string' || !UUID_PATTERN.test(locationId))) ||
       (professionalId !== null && (typeof professionalId !== 'string' || !UUID_PATTERN.test(professionalId)))
