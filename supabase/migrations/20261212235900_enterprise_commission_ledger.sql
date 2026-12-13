@@ -153,6 +153,103 @@ create unique index if not exists commission_adjustments_reversal_uidx
 create index if not exists commission_adjustments_tenant_status_idx
   on public.commission_adjustments (barbershop_id, status, created_at desc);
 
+create or replace function public.validate_commission_adjustment_scope()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_commission public.commissions;
+  v_period public.commission_periods;
+  v_transaction_tenant uuid;
+  v_refund_tenant uuid;
+begin
+  if not exists (
+    select 1 from public.professionals professional
+    where professional.id = new.professional_id
+      and professional.barbershop_id = new.barbershop_id
+  ) then
+    raise exception using errcode = '23514', message = 'COMMISSION_ADJUSTMENT_PROFESSIONAL_TENANT_MISMATCH';
+  end if;
+
+  if new.location_id is not null then
+    if not exists (
+      select 1 from public.locations location
+      where location.id = new.location_id
+        and location.parent_barbershop_id = new.barbershop_id
+    ) then
+      raise exception using errcode = '23514', message = 'COMMISSION_ADJUSTMENT_LOCATION_TENANT_MISMATCH';
+    end if;
+    if not exists (
+      select 1 from public.professional_locations assignment
+      where assignment.barbershop_id = new.barbershop_id
+        and assignment.location_id = new.location_id
+        and assignment.professional_id = new.professional_id
+    ) then
+      raise exception using errcode = '23514', message = 'COMMISSION_ADJUSTMENT_PROFESSIONAL_LOCATION_MISMATCH';
+    end if;
+  end if;
+
+  if new.transaction_id is not null then
+    select transaction.barbershop_id into v_transaction_tenant
+    from public.pos_transactions transaction
+    where transaction.id = new.transaction_id;
+    if v_transaction_tenant is distinct from new.barbershop_id then
+      raise exception using errcode = '23514', message = 'COMMISSION_ADJUSTMENT_TRANSACTION_TENANT_MISMATCH';
+    end if;
+  end if;
+
+  if new.commission_id is not null then
+    select * into v_commission
+    from public.commissions commission
+    where commission.id = new.commission_id;
+    if not found
+      or v_commission.barbershop_id is distinct from new.barbershop_id
+      or v_commission.professional_id is distinct from new.professional_id
+      or v_commission.location_id is distinct from new.location_id
+      or (new.transaction_id is not null and v_commission.transaction_id is distinct from new.transaction_id)
+    then
+      raise exception using errcode = '23514', message = 'COMMISSION_ADJUSTMENT_COMMISSION_SCOPE_MISMATCH';
+    end if;
+  end if;
+
+  if new.source_refund_item_id is not null then
+    select refund_item.barbershop_id into v_refund_tenant
+    from public.pos_transaction_refund_items refund_item
+    where refund_item.id = new.source_refund_item_id;
+    if v_refund_tenant is distinct from new.barbershop_id
+      or new.adjustment_type <> 'refund'
+      or new.commission_id is null
+      or new.transaction_id is null
+    then
+      raise exception using errcode = '23514', message = 'COMMISSION_ADJUSTMENT_REFUND_SCOPE_MISMATCH';
+    end if;
+  elsif new.adjustment_type = 'refund' then
+    raise exception using errcode = '23514', message = 'COMMISSION_ADJUSTMENT_REFUND_SOURCE_REQUIRED';
+  end if;
+
+  if new.period_id is not null then
+    select * into v_period
+    from public.commission_periods period
+    where period.id = new.period_id;
+    if not found
+      or v_period.barbershop_id is distinct from new.barbershop_id
+      or (v_period.location_id is not null and v_period.location_id is distinct from new.location_id)
+      or (v_period.professional_id is not null and v_period.professional_id is distinct from new.professional_id)
+    then
+      raise exception using errcode = '23514', message = 'COMMISSION_ADJUSTMENT_PERIOD_SCOPE_MISMATCH';
+    end if;
+  end if;
+
+  return new;
+end;
+$function$;
+drop trigger if exists commission_adjustments_validate_scope on public.commission_adjustments;
+create trigger commission_adjustments_validate_scope
+before insert or update on public.commission_adjustments
+for each row execute function public.validate_commission_adjustment_scope();
+
 create table if not exists public.commission_audit_events (
   id uuid primary key default gen_random_uuid(),
   barbershop_id uuid not null references public.barbershops(id) on delete cascade,
@@ -729,6 +826,14 @@ begin
   ) then
     raise exception using errcode = '42501', message = 'COMMISSION_PERIOD_INVALID_PROFESSIONAL';
   end if;
+  if p_location_id is not null and p_professional_id is not null and not exists (
+    select 1 from public.professional_locations assignment
+    where assignment.barbershop_id = p_barbershop_id
+      and assignment.location_id = p_location_id
+      and assignment.professional_id = p_professional_id
+  ) then
+    raise exception using errcode = '42501', message = 'COMMISSION_PERIOD_PROFESSIONAL_LOCATION_MISMATCH';
+  end if;
 
   perform pg_advisory_xact_lock(hashtextextended(
     p_barbershop_id::text || ':commission-period:'
@@ -1048,6 +1153,7 @@ begin
 end;
 $function$;
 
+revoke all on function public.validate_commission_adjustment_scope() from public, anon, authenticated;
 revoke all on function public.validate_commission_rule_scope() from public, anon, authenticated;
 revoke all on function public.prevent_commission_snapshot_mutation() from public, anon, authenticated;
 revoke all on function public.prevent_commission_adjustment_mutation() from public, anon, authenticated;
