@@ -431,7 +431,9 @@ assert.ok(
   hook.includes('!manualName?.trim()') && hook.includes('!manualPhone?.trim()'),
 );
 assert.ok(
-  appointmentsService.includes('manual_birth_date: payload.manual_birth_date'),
+  appointmentsService.includes('manual_birth_date: string | null;') &&
+    appointmentsService.includes('const normalizedPayload = {\n      ...payload,'),
+  'Manual customer birth dates must remain part of the typed booking payload.',
 );
 assert.doesNotMatch(
   agenda,
