@@ -223,14 +223,22 @@ async function POST__unobserved(request: Request) {
     }
     const barbershopId = shop.barbershop_id;
     let integrationLocationIds: string[] | null = null;
+    let integrationId: string | null = null;
+    let integrationIdempotencyKey: string | null = null;
     if (typeof integrationKey === 'string' && integrationKey) {
       const { data: integration, error: integrationError } = await admin.from('booking_integrations')
-        .select('location_ids').eq('public_key', integrationKey).eq('shop_id', shopId)
+        .select('id,location_ids').eq('public_key', integrationKey).eq('shop_id', shopId)
         .eq('barbershop_id', barbershopId).eq('active', true).maybeSingle();
       if (integrationError || !integration) {
         return NextResponse.json({ success: false, error: 'Esta integração de marcação já não está disponível.' }, { status: 404 });
       }
+      integrationId = integration.id;
       integrationLocationIds = Array.isArray(integration.location_ids) ? integration.location_ids : [];
+      const headerKey = request.headers.get('idempotency-key')?.trim() ?? '';
+      if (!UUID_PATTERN.test(headerKey)) {
+        return NextResponse.json({ success: false, code: 'IDEMPOTENCY_KEY_REQUIRED', error: 'Atualiza a integração e tenta novamente.' }, { status: 400 });
+      }
+      integrationIdempotencyKey = headerKey;
     }
     const shopRelation = Array.isArray(shop.barbershops)
       ? shop.barbershops[0]
@@ -717,10 +725,29 @@ async function POST__unobserved(request: Request) {
         { status: 409 },
       );
     }
-    const bookingRpcResult = bookingLocation
-      ? await (admin as any).rpc('create_booking_for_location_atomic', {
+    const bookingStatus = isPrepayment ? 'prepayment_pending' : 'pending';
+    const rateLimitSecret = process.env.RATE_LIMIT_SECRET;
+    if (integrationId && integrationIdempotencyKey && (!rateLimitSecret || rateLimitSecret.length < 32)) {
+      return NextResponse.json({ success: false, code: 'IDEMPOTENCY_UNAVAILABLE', error: 'O serviço de marcações está temporariamente indisponível.' }, { status: 503 });
+    }
+    const requestFingerprint = integrationId && integrationIdempotencyKey
+      ? createHmac('sha256', rateLimitSecret!)
+          .update(JSON.stringify({
+            shopId, locationId: bookingLocation?.id ?? null, service,
+            date: bookingDate, slot: bookingTime, professionalId: normalizedProfessionalId,
+            customerName: name, customerPhone: phone, customerEmail: email,
+            customerBirthDate: birthDate, prepayment: isPrepayment,
+          }))
+          .digest('hex')
+      : null;
+    const bookingRpcResult = integrationId && integrationIdempotencyKey && requestFingerprint
+      ? await (admin as any).rpc('create_booking_for_integration_idempotent_atomic', {
+          p_integration_id: integrationId,
+          p_idempotency_key: integrationIdempotencyKey,
+          p_request_hash: requestFingerprint,
           p_barbershop_id: barbershopId,
-          p_location_id: bookingLocation.id,
+          p_shop_id: shopId,
+          p_location_id: bookingLocation?.id ?? null,
           p_service_id: service,
           p_professional_id: normalizedProfessionalId,
           p_date_hour: bookingDateTime.toISOString(),
@@ -729,21 +756,38 @@ async function POST__unobserved(request: Request) {
           p_manual_phone: phone,
           p_manual_email: email,
           p_manual_birth_date: birthDate,
-          p_status: isPrepayment ? 'prepayment_pending' : 'pending',
+          p_status: bookingStatus,
         })
-      : await admin.rpc('create_booking_atomic', {
-          p_barbershop_id: barbershopId,
-          p_service_id: service,
-          p_professional_id: normalizedProfessionalId,
-          p_date_hour: bookingDateTime.toISOString(),
-          p_duration_minutes: durationMinutes,
-          p_manual_name: name,
-          p_manual_phone: phone,
-          p_manual_email: email,
-          p_manual_birth_date: birthDate,
-          p_status: isPrepayment ? 'prepayment_pending' : 'pending',
-        });
-    const { data: appointment, error: createError } = bookingRpcResult;
+      : bookingLocation
+        ? await (admin as any).rpc('create_booking_for_location_atomic', {
+            p_barbershop_id: barbershopId,
+            p_location_id: bookingLocation.id,
+            p_service_id: service,
+            p_professional_id: normalizedProfessionalId,
+            p_date_hour: bookingDateTime.toISOString(),
+            p_duration_minutes: durationMinutes,
+            p_manual_name: name,
+            p_manual_phone: phone,
+            p_manual_email: email,
+            p_manual_birth_date: birthDate,
+            p_status: bookingStatus,
+          })
+        : await admin.rpc('create_booking_atomic', {
+            p_barbershop_id: barbershopId,
+            p_service_id: service,
+            p_professional_id: normalizedProfessionalId,
+            p_date_hour: bookingDateTime.toISOString(),
+            p_duration_minutes: durationMinutes,
+            p_manual_name: name,
+            p_manual_phone: phone,
+            p_manual_email: email,
+            p_manual_birth_date: birthDate,
+            p_status: bookingStatus,
+          });
+    const rpcData = bookingRpcResult.data as any;
+    const appointment = integrationId ? rpcData?.appointment : rpcData;
+    const replayed = integrationId && rpcData?.replayed === true;
+    const createError = bookingRpcResult.error;
     if (createError || !appointment) {
       if (
         createError?.code === '23P01' ||
@@ -849,6 +893,34 @@ async function POST__unobserved(request: Request) {
         },
         { status: 500 },
       );
+    }
+    if (replayed) {
+      const replayPaymentExpiresAt = isPrepayment ? appointment.payment_expires_at as string | null : null;
+      const replayPaymentAmount = isPrepayment ? Number(appointment.payment_amount ?? 0) : 0;
+      return NextResponse.json({
+        success: true,
+        replayed: true,
+        message: isPrepayment
+          ? 'Pedido de pré-pagamento criado. Envia o comprovativo pelo WhatsApp e aguarda a validação da barbearia.'
+          : appointment.status === 'scheduled'
+            ? 'Marcação confirmada com sucesso!'
+            : 'Pedido de marcação recebido. Aguarda a confirmação da barbearia.',
+        payment: isPrepayment ? {
+          method: 'mbway',
+          amount: replayPaymentAmount,
+          mbwayPhone: prepaymentSettings!.mbwayPhone,
+          whatsappPhone: prepaymentSettings!.whatsappPhone,
+          expiresAt: replayPaymentExpiresAt,
+        } : null,
+        booking: {
+          id: appointment.id,
+          barbershopId: appointment.barbershop_id,
+          serviceId: appointment.service_id,
+          dateHour: appointment.date_hour,
+          status: appointment.status,
+          locationId: appointment.location_id ?? bookingLocation?.id ?? null,
+        },
+      }, { status: 200, headers: { 'Cache-Control': 'no-store', 'Idempotency-Replayed': 'true' } });
     }
     // The database RPC reserves the slot and stores all payment metadata in the same transaction.
     await recordAppointmentActivity(admin, {
