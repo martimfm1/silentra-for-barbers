@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { SilentraLoading } from '@/components/ui/silentra-loading';
 import { Switch } from '@/components/ui/switch';
+import { SettingsPageHeader, SettingsToggleRow } from '@/app/dashboard/settings/_components/settings-primitives';
 
 type Location = { id: string; name: string; slug: string; active: boolean };
 type Service = { id: string; name: string; price: number; duration: number };
@@ -234,21 +235,13 @@ export default function LocationBookingAvailabilityPage() {
               {isEnglish ? 'Back to Enterprise dashboard' : 'Voltar ao dashboard Enterprise'}
             </Link>
           ) : null}
-          <Link
-            href="/dashboard/settings"
-            className="mb-3 inline-flex min-h-9 items-center gap-2 text-xs text-zinc-400 transition hover:text-white"
-          >
-            <ArrowLeft className="size-3.5" />
-            {isEnglish ? 'Back to settings' : 'Voltar às definições'}
-          </Link>
-          <h1 className="text-xl font-semibold text-white">
-            {isEnglish ? 'Booking by location' : 'Marcações por localização'}
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm text-zinc-400">
-            {isEnglish
+          <SettingsPageHeader
+            title={isEnglish ? 'Booking by location' : 'Marcações por localização'}
+            description={isEnglish
               ? 'Choose which services and professionals can receive bookings at each location.'
               : 'Escolhe que serviços e profissionais podem receber marcações em cada localização.'}
-          </p>
+            backLabel={isEnglish ? 'Back to settings' : 'Voltar às definições'}
+          />
         </div>
         <Button
           type="button"
@@ -310,28 +303,24 @@ export default function LocationBookingAvailabilityPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.02] p-3">
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-zinc-100">
-                        {isEnglish ? 'Restrict services at this location' : 'Restringir serviços nesta localização'}
-                      </p>
-                      <p className="mt-1 text-xs leading-5 text-zinc-500">
-                        {isEnglish
-                          ? 'Off means all active services are available. On means only checked services can be booked.'
-                          : 'Desligado: todos os serviços ativos estão disponíveis. Ligado: só os serviços selecionados podem ser marcados.'}
-                      </p>
-                    </div>
-                    <Switch
-                      checked={restrictServices}
-                      onCheckedChange={(checked) => {
-                        setRestrictServices(checked);
-                        if (checked && serviceIds.length === 0) {
-                          setServiceIds(availability.services.map((item) => item.id));
-                        }
-                      }}
-                      aria-label={isEnglish ? 'Restrict services at this location' : 'Restringir serviços nesta localização'}
-                    />
-                  </div>
+                                    <SettingsToggleRow
+                    title={isEnglish ? 'Restrict services at this location' : 'Restringir serviços nesta localização'}
+                    description={isEnglish
+                      ? 'Off means all active services are available. On means only checked services can be booked.'
+                      : 'Desligado: todos os serviços ativos estão disponíveis. Ligado: só os serviços selecionados podem ser marcados.'}
+                    control={
+                      <Switch
+                        checked={restrictServices}
+                        onCheckedChange={(checked) => {
+                          setRestrictServices(checked);
+                          if (checked && serviceIds.length === 0) {
+                            setServiceIds(availability.services.map((item) => item.id));
+                          }
+                        }}
+                        aria-label={isEnglish ? 'Restrict services at this location' : 'Restringir serviços nesta localização'}
+                      />
+                    }
+                  />
                   {availability.services.length === 0 ? (
                     <p className="text-sm text-zinc-500">
                       {isEnglish ? 'No active services found.' : 'Não existem serviços ativos.'}
@@ -369,28 +358,24 @@ export default function LocationBookingAvailabilityPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.02] p-3">
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-zinc-100">
-                        {isEnglish ? 'Restrict professionals at this location' : 'Restringir profissionais nesta localização'}
-                      </p>
-                      <p className="mt-1 text-xs leading-5 text-zinc-500">
-                        {isEnglish
-                          ? 'Off means all active professionals are available. On means only checked professionals can be booked.'
-                          : 'Desligado: todos os profissionais ativos estão disponíveis. Ligado: só os profissionais selecionados podem receber marcações.'}
-                      </p>
-                    </div>
-                    <Switch
-                      checked={restrictProfessionals}
-                      onCheckedChange={(checked) => {
-                        setRestrictProfessionals(checked);
-                        if (checked && professionalIds.length === 0) {
-                          setProfessionalIds(availability.professionals.map((item) => item.id));
-                        }
-                      }}
-                      aria-label={isEnglish ? 'Restrict professionals at this location' : 'Restringir profissionais nesta localização'}
-                    />
-                  </div>
+                                    <SettingsToggleRow
+                    title={isEnglish ? 'Restrict professionals at this location' : 'Restringir profissionais nesta localização'}
+                    description={isEnglish
+                      ? 'Off means all active professionals are available. On means only checked professionals can be booked.'
+                      : 'Desligado: todos os profissionais ativos estão disponíveis. Ligado: só os profissionais selecionados podem receber marcações.'}
+                    control={
+                      <Switch
+                        checked={restrictProfessionals}
+                        onCheckedChange={(checked) => {
+                          setRestrictProfessionals(checked);
+                          if (checked && professionalIds.length === 0) {
+                            setProfessionalIds(availability.professionals.map((item) => item.id));
+                          }
+                        }}
+                        aria-label={isEnglish ? 'Restrict professionals at this location' : 'Restringir profissionais nesta localização'}
+                      />
+                    }
+                  />
                   {availability.professionals.length === 0 ? (
                     <p className="text-sm text-zinc-500">
                       {isEnglish ? 'No active professionals found.' : 'Não existem profissionais ativos.'}

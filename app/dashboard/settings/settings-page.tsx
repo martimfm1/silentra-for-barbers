@@ -60,6 +60,9 @@ import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import { SettingsPushNotificationsPanel } from '@/components/dashboard/settings-push-notifications-panel';
 import { ChangelogDashboardPreference } from '@/app/dashboard/settings/changelog-dashboard-preference';
 import { MobileNavigationSettings } from '@/app/dashboard/settings/mobile-navigation-settings';
+import { SettingsSearch } from '@/app/dashboard/settings/settings-search';
+import { SettingsToggleRow } from '@/app/dashboard/settings/_components/settings-primitives';
+import { SettingsRouteSkeleton } from '@/app/dashboard/settings/_components/settings-route-skeleton';
 import { AccountSecuritySettings } from '@/components/account/account-security-settings';
 import {
   AgendaViewSettings,
@@ -711,38 +714,7 @@ export default function SettingsPageOrganized() {
     barbershopId && origin
       ? `${origin}/storage/v1/object/public/banner/${barbershopId}/banner.webp?t=${bannerTick}`
       : null;
-  if (loading || planLoading)
-    return (
-      <div
-        role="status"
-        className="settings-page min-h-screen bg-transparent px-4 py-6 text-zinc-50"
-        aria-busy="true"
-        aria-label={t('settingsPage.title')}
-      >
-        <div className="mx-auto max-w-7xl space-y-6 sm:px-2">
-          <div className="flex items-center justify-between border-b border-white/10 pb-5">
-            <div className="space-y-2">
-              <div className="h-6 w-36 animate-pulse rounded-lg bg-white/10" />
-              <div className="h-3 w-52 animate-pulse rounded bg-white/[.06]" />
-            </div>
-            <div className="h-10 w-10 animate-pulse rounded-xl bg-white/10" />
-          </div>
-          <div className="grid gap-5 lg:grid-cols-2">
-            {Array.from({ length: 6 }, (_, index) => (
-              <div
-                key={index}
-                className="space-y-4 border-b border-white/[.07] pb-5"
-              >
-                <div className="h-5 w-32 animate-pulse rounded bg-white/10" />
-                <div className="h-10 w-full animate-pulse rounded-xl bg-white/[.06]" />
-                <div className="h-10 w-4/5 animate-pulse rounded-xl bg-white/[.06]" />
-                <div className="h-10 w-3/5 animate-pulse rounded-xl bg-white/[.06]" />
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
+  if (loading || planLoading) return <SettingsRouteSkeleton />;
   if (loadError && !initial && !loading && !planLoading)
     return (
       <div className="settings-page min-h-screen bg-transparent px-4 py-8 text-zinc-50">
@@ -789,6 +761,11 @@ export default function SettingsPageOrganized() {
                 <h1 className="whitespace-nowrap text-lg font-semibold leading-tight tracking-tight sm:text-2xl">
                   {t('settingsPage.title')}
                 </h1>
+                <p className="mt-1 max-w-xl text-[11px] leading-4 text-zinc-500 sm:text-xs">
+                  {locale === 'en'
+                    ? 'Manage how your barbershop works, looks and accepts bookings.'
+                    : 'Gere como a tua barbearia funciona, se apresenta e recebe marcações.'}
+                </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -831,7 +808,7 @@ export default function SettingsPageOrganized() {
           )}
         </header>
         <div className="mt-5">
-          <p className="mb-3 text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Everything that controls how your barbershop works, looks and accepts bookings.' : 'Tudo o que define como a tua barbearia funciona, se apresenta e recebe marcações.'}</p>
+          <SettingsSearch />
           {hasFeature('multi_location') && (
             <Link
               href="/dashboard/settings/locations"
@@ -1278,7 +1255,7 @@ export default function SettingsPageOrganized() {
   </div>
 </details>
 
-            <details data-settings-category className="settings-accordion group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-white/[.012]">
+            <details id="settings-hours" data-settings-category className="settings-accordion group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-white/[.012]">
   <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
     <span className="flex min-w-0 items-center gap-3">
       <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-sky-400/15 bg-sky-400/[.06] text-sky-300" aria-hidden="true">
@@ -1640,45 +1617,39 @@ export default function SettingsPageOrganized() {
         ? 'Each summary appears only after its period has fully closed. Disabling a summary does not delete its saved history.'
         : 'Cada resumo só aparece depois de o respetivo período estar totalmente fechado. Desativar um resumo não apaga o histórico guardado.'}
     </p>
-    <div className="flex items-center justify-between gap-4">
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-zinc-200">{locale === 'en' ? 'Daily summary' : 'Resumo diário'}</p>
-        <p className="mt-1 text-xs leading-5 text-zinc-500">
-          {locale === 'en' ? 'Appears after the final working shift of each day.' : 'Aparece depois do último turno de trabalho de cada dia.'}
-        </p>
-      </div>
-      <Switch
-        checked={config.periodic_reports_daily_enabled}
-        onCheckedChange={(enabled) => set({ periodic_reports_daily_enabled: enabled })}
-        aria-label={locale === 'en' ? 'Enable daily summary' : 'Ativar resumo diário'}
-      />
-    </div>
-    <div className="flex items-center justify-between gap-4 border-t border-white/[.07] pt-4">
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-zinc-200">{locale === 'en' ? 'Weekly summary' : 'Resumo semanal'}</p>
-        <p className="mt-1 text-xs leading-5 text-zinc-500">
-          {locale === 'en' ? 'Appears only on Sunday, at the end of the day.' : 'Aparece apenas ao domingo, no final do dia.'}
-        </p>
-      </div>
-      <Switch
-        checked={config.periodic_reports_weekly_enabled}
-        onCheckedChange={(enabled) => set({ periodic_reports_weekly_enabled: enabled })}
-        aria-label={locale === 'en' ? 'Enable weekly summary' : 'Ativar resumo semanal'}
-      />
-    </div>
-    <div className="flex items-center justify-between gap-4 border-t border-white/[.07] pt-4">
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-zinc-200">{locale === 'en' ? 'Monthly summary' : 'Resumo mensal'}</p>
-        <p className="mt-1 text-xs leading-5 text-zinc-500">
-          {locale === 'en' ? 'Appears on the last calendar day of the month, at the end of the day.' : 'Aparece no último dia do mês, no final do dia.'}
-        </p>
-      </div>
-      <Switch
-        checked={config.periodic_reports_monthly_enabled}
-        onCheckedChange={(enabled) => set({ periodic_reports_monthly_enabled: enabled })}
-        aria-label={locale === 'en' ? 'Enable monthly summary' : 'Ativar resumo mensal'}
-      />
-    </div>
+    <SettingsToggleRow
+      title={locale === 'en' ? 'Daily summary' : 'Resumo diário'}
+      description={locale === 'en' ? 'Appears after the final working shift of each day.' : 'Aparece depois do último turno de trabalho de cada dia.'}
+      control={
+        <Switch
+          checked={config.periodic_reports_daily_enabled}
+          onCheckedChange={(enabled) => set({ periodic_reports_daily_enabled: enabled })}
+          aria-label={locale === 'en' ? 'Enable daily summary' : 'Ativar resumo diário'}
+        />
+      }
+    />
+    <SettingsToggleRow
+      title={locale === 'en' ? 'Weekly summary' : 'Resumo semanal'}
+      description={locale === 'en' ? 'Appears only on Sunday, at the end of the day.' : 'Aparece apenas ao domingo, no final do dia.'}
+      control={
+        <Switch
+          checked={config.periodic_reports_weekly_enabled}
+          onCheckedChange={(enabled) => set({ periodic_reports_weekly_enabled: enabled })}
+          aria-label={locale === 'en' ? 'Enable weekly summary' : 'Ativar resumo semanal'}
+        />
+      }
+    />
+    <SettingsToggleRow
+      title={locale === 'en' ? 'Monthly summary' : 'Resumo mensal'}
+      description={locale === 'en' ? 'Appears on the last calendar day of the month, at the end of the day.' : 'Aparece no último dia do mês, no final do dia.'}
+      control={
+        <Switch
+          checked={config.periodic_reports_monthly_enabled}
+          onCheckedChange={(enabled) => set({ periodic_reports_monthly_enabled: enabled })}
+          aria-label={locale === 'en' ? 'Enable monthly summary' : 'Ativar resumo mensal'}
+        />
+      }
+    />
   </div>
 </details>
 

@@ -1,11 +1,12 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
+import Link from 'next/link';
 import { ArrowDownToLine, FileJson, FileSpreadsheet, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { SettingsPageHeader, SettingsSection } from '@/app/dashboard/settings/_components/settings-primitives';
 
 const RESOURCES = [
   'business_profile',
@@ -84,60 +85,42 @@ export function DataExportPanel() {
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6">
-      <div>
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/dashboard/settings">
-            {isEnglish ? 'Back to settings' : 'Voltar às definições'}
-          </Link>
+      <SettingsPageHeader
+        title={isEnglish ? 'Export barbershop data' : 'Exportar dados da barbearia'}
+        description={isEnglish
+          ? 'Download business records in JSON or export individual datasets as CSV. Only barbershop owners and administrators can create exports.'
+          : 'Descarrega os registos da barbearia em JSON ou exporta conjuntos individuais em CSV. Apenas o proprietário e os administradores podem criar exportações.'}
+        backLabel={isEnglish ? 'Back to settings' : 'Voltar às definições'}
+      />
+
+      <SettingsSection
+        title={isEnglish ? 'Complete JSON export' : 'Exportação JSON completa'}
+        description={isEnglish
+          ? 'One structured file with the barbershop profile, customers, team, appointments, services, POS, marketing preferences and other supported records.'
+          : 'Um ficheiro estruturado com o perfil da barbearia, clientes, equipa, marcações, serviços, POS, preferências de marketing e outros registos suportados.'}
+        contentClassName="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-emerald-400/15 bg-emerald-400/[.06] text-emerald-200">
+            <FileJson className="size-4" aria-hidden="true" />
+          </span>
+          <p className="text-xs leading-5 text-zinc-500">
+            {isEnglish ? 'Includes all supported datasets in a single structured file.' : 'Inclui todos os conjuntos de dados suportados num único ficheiro estruturado.'}
+          </p>
+        </div>
+        <Button type="button" onClick={() => download('json')} className="min-h-11 w-full rounded-xl sm:w-auto">
+          <ArrowDownToLine className="mr-2 h-4 w-4" aria-hidden="true" />
+          {isEnglish ? 'Download complete JSON' : 'Descarregar JSON completo'}
         </Button>
-      </div>
-      <div className="space-y-2">
-        <p className="text-sm font-medium uppercase tracking-[0.16em] text-primary">
-          {isEnglish ? 'Privacy and portability' : 'Privacidade e portabilidade'}
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {isEnglish ? 'Export barbershop data' : 'Exportar dados da barbearia'}
-        </h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          {isEnglish
-            ? 'Download business records in JSON or export individual datasets as CSV. Only barbershop owners and administrators can create exports.'
-            : 'Descarrega os registos da barbearia em JSON ou exporta conjuntos individuais em CSV. Apenas o proprietário e os administradores podem criar exportações.'}
-        </p>
-      </div>
+      </SettingsSection>
 
-      <Card className="border-white/10 bg-white/[0.03]">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <FileJson className="h-5 w-5 text-primary" aria-hidden="true" />
-            {isEnglish ? 'Complete JSON export' : 'Exportação JSON completa'}
-          </CardTitle>
-          <CardDescription>
-            {isEnglish
-              ? 'One structured file with the barbershop profile, customers, team, appointments, services, POS, marketing preferences and other supported records.'
-              : 'Um ficheiro estruturado com o perfil da barbearia, clientes, equipa, marcações, serviços, POS, preferências de marketing e outros registos suportados.'}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button type="button" onClick={() => download('json')}>
-            <ArrowDownToLine className="mr-2 h-4 w-4" aria-hidden="true" />
-            {isEnglish ? 'Download complete JSON' : 'Descarregar JSON completo'}
-          </Button>
-        </CardContent>
-      </Card>
-
-      <Card className="border-white/10 bg-white/[0.03]">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <FileSpreadsheet className="h-5 w-5 text-primary" aria-hidden="true" />
-            {isEnglish ? 'Export a CSV dataset' : 'Exportar um conjunto em CSV'}
-          </CardTitle>
-          <CardDescription>
-            {isEnglish
-              ? 'Choose one dataset to open in Excel, Numbers or another spreadsheet application.'
-              : 'Escolhe um conjunto de dados para abrir no Excel, Numbers ou noutra aplicação de folhas de cálculo.'}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+      <SettingsSection
+        title={isEnglish ? 'Export a CSV dataset' : 'Exportar um conjunto em CSV'}
+        description={isEnglish
+          ? 'Choose one dataset to open in Excel, Numbers or another spreadsheet application.'
+          : 'Escolhe um conjunto de dados para abrir no Excel, Numbers ou noutra aplicação de folhas de cálculo.'}
+        contentClassName="space-y-4"
+      >
           <label className="block space-y-2 text-sm font-medium">
             <span>{isEnglish ? 'Dataset' : 'Conjunto de dados'}</span>
             <select
@@ -156,8 +139,7 @@ export function DataExportPanel() {
             <ArrowDownToLine className="mr-2 h-4 w-4" aria-hidden="true" />
             {isEnglish ? 'Download selected CSV' : 'Descarregar CSV selecionado'}
           </Button>
-        </CardContent>
-      </Card>
+      </SettingsSection>
 
       <Card className="border-amber-400/20 bg-amber-400/[0.04]">
         <CardContent className="space-y-3 p-4">
