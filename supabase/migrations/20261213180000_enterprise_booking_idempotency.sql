@@ -29,7 +29,7 @@ create table if not exists public.booking_integration_events (
   appointment_id uuid,
   metadata jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now(),
-  constraint booking_integration_events_type_check check (event_type in ('booking.created','booking.replayed','integration.updated','integration.disabled','integration.enabled','security.rejected')),
+  constraint booking_integration_events_type_check check (event_type in ('booking.created','booking.replayed','booking.failed','integration.updated','integration.disabled','integration.enabled','security.rejected')),
   constraint booking_integration_events_outcome_check check (outcome in ('success','warning','error')),
   constraint booking_integration_events_metadata_object check (jsonb_typeof(metadata) = 'object')
 );
