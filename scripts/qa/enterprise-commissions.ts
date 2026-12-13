@@ -84,14 +84,14 @@ const fixedRefund = calculateRefundCommissionAdjustment({
 assert.equal(fixedRefund, -3.75);
 
 const globalRule: CommissionRuleLike = {
-  id: 'global', name: 'Global', priority: 10, itemType: 'all',
+  id: 'global', priority: 10, itemType: 'all',
   locationId: null, professionalId: null, serviceId: null, productId: null,
   calculationType: 'percentage', percentage: 30, fixedAmount: null,
   effectiveFrom: '2026-01-01T00:00:00.000Z', effectiveUntil: null,
   active: true, createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
 };
 const specificRule: CommissionRuleLike = {
-  ...globalRule, id: 'specific', name: 'Specific barber at location', priority: 10,
+  ...globalRule, id: 'specific', priority: 10,
   locationId: 'location-a', professionalId: 'professional-a', itemType: 'service',
   serviceId: 'service-a', percentage: 45,
 };
