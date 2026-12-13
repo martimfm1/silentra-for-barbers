@@ -1,5 +1,6 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
+import { UUID_PATTERN } from '@/lib/validation';
 import { moduleErrorResponse } from '@/services/modules/authorization';
 import { requireCommissionContext, scopedCommissionLocations } from '@/lib/commissions/server';
 
@@ -15,12 +16,24 @@ async function GET__unobserved(request: Request) {
   try {
     const { admin, barbershopId, scope } = await requireCommissionContext(request);
     const params = new URL(request.url).searchParams;
-    const validDate = (value: string | null): value is string =>
-      Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)));
-    const from = validDate(params.get('from')) ? params.get('from')! : new Date(Date.now() - 29 * 86_400_000).toISOString().slice(0, 10);
-    const to = validDate(params.get('to')) ? params.get('to')! : new Date().toISOString().slice(0, 10);
-    if (from > to) return NextResponse.json({ error: 'Invalid date range' }, { status: 400 });
-    const requestedIds = (params.get('locationIds') ?? '').split(',').filter(Boolean);
+    const validDate = (value: string | null): value is string => {
+      if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+      const parsed = new Date(value + 'T00:00:00.000Z');
+      return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+    };
+    const fromParam = params.get('from');
+    const toParam = params.get('to');
+    if ((fromParam && !validDate(fromParam)) || (toParam && !validDate(toParam))) {
+      return NextResponse.json({ error: 'Invalid date range' }, { status: 400 });
+    }
+    const from = fromParam ?? new Date(Date.now() - 29 * 86_400_000).toISOString().slice(0, 10);
+    const to = toParam ?? new Date().toISOString().slice(0, 10);
+    const rangeDays = (Date.parse(to + 'T00:00:00.000Z') - Date.parse(from + 'T00:00:00.000Z')) / 86_400_000;
+    if (from > to || rangeDays > 366) return NextResponse.json({ error: 'Invalid date range' }, { status: 400 });
+    const requestedIds = (params.get('locationIds') ?? '').split(',').map((id) => id.trim()).filter(Boolean);
+    if (requestedIds.some((id) => !UUID_PATTERN.test(id))) {
+      return NextResponse.json({ error: 'Location identifier is invalid' }, { status: 400 });
+    }
     const visibleIds = scopedCommissionLocations(scope, requestedIds);
     if (requestedIds.length && (visibleIds?.length ?? 0) !== new Set(requestedIds).size) {
       return NextResponse.json({ error: 'You do not have access to one or more locations' }, { status: 403 });
