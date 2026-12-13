@@ -1,11 +1,25 @@
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { getCurrentUser } from '@/lib/auth';
-import { createClient } from '@/lib/supabase/server';
+import { createClient } from '@/lib/supabase/server';\nimport { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { requireTenantAuthorization, type TenantRole } from '@/services/modules/tenant-authorization';
 
 const TEAM_ROLES: readonly TenantRole[] = ['owner', 'admin', 'manager', 'barber', 'receptionist', 'staff'];
 type AuthorizedTenant = Extract<Awaited<ReturnType<typeof requireTenantAuthorization>>, { ok: true }>;
+
+async function createRequestClient(request: Request) {
+  const authorization = request.headers.get('Authorization');
+  if (authorization?.startsWith('Bearer ')) {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!supabaseUrl || !supabaseAnonKey) throw new Error('Supabase server configuration is incomplete.');
+    return createSupabaseClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authorization } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+  }
+  return createClient();
+}
 
 async function canManageEnterpriseTeam(tenant: AuthorizedTenant) {
   if (tenant.role === 'owner') return true;
@@ -63,7 +77,7 @@ async function PUT__unobserved(request: Request) {
   const user = await getCurrentUser(request);
   if (!user) return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
   const body = await request.json().catch(() => null) as Record<string, unknown> | null;
-  const supabase = await createClient();
+  const supabase = await createRequestClient(request);
 
   if (body?.action === 'assign') {
     if (typeof body.userId !== 'string' || typeof body.roleId !== 'string' ||
