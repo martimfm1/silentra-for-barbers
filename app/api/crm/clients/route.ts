@@ -65,7 +65,7 @@ async function GET__unobserved(req: Request) {
         }),
         tenant.admin.rpc('get_crm_clients_page_scoped', {
           p_barbershop_id: tenant.barbershopId,
-          p_location_id: locationFilter,
+          p_location_ids: scopedLocationIds,
           p_actor_user_id: tenant.userId,
           p_search: normalizedSearch,
           p_sort: sort,
