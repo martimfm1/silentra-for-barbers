@@ -60,6 +60,7 @@ import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import { SettingsPushNotificationsPanel } from '@/components/dashboard/settings-push-notifications-panel';
 import { ChangelogDashboardPreference } from '@/app/dashboard/settings/changelog-dashboard-preference';
 import { MobileNavigationSettings } from '@/app/dashboard/settings/mobile-navigation-settings';
+import { SettingsSearch } from '@/app/dashboard/settings/settings-search';
 import { AccountSecuritySettings } from '@/components/account/account-security-settings';
 import {
   AgendaViewSettings,
@@ -832,6 +833,7 @@ export default function SettingsPageOrganized() {
         </header>
         <div className="mt-5">
           <p className="mb-3 text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Everything that controls how your barbershop works, looks and accepts bookings.' : 'Tudo o que define como a tua barbearia funciona, se apresenta e recebe marcações.'}</p>
+          <SettingsSearch />
           {hasFeature('multi_location') && (
             <Link
               href="/dashboard/settings/locations"
