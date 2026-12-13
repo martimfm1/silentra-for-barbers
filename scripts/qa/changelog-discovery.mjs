@@ -23,6 +23,8 @@ assert.match(component, /markAsRead/);
 assert.match(component, /\/changelog\/\$\{encodeURIComponent\(entry\.slug\)\}/);
 assert.match(route, /auth\.getUser\(\)/);
 assert.match(route, /assertSameOrigin\(request\)/);
+assert.match(route, /readJsonObject\(request/);
+assert.match(route, /maxBytes: 1024/);
 assert.match(route, /\.eq\('user_id', user\.id\)/);
 assert.match(route, /upsert\(/);
 assert.match(migration, /enable row level security/);
