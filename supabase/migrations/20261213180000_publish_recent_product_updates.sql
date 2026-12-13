@@ -138,4 +138,32 @@ insert into public.platform_changelog_entries (
 )
 on conflict (slug) do nothing;
 
+
+-- Additional updates shipped during the same period.
+insert into public.platform_changelog_entries (
+  slug, title_pt, title_en, excerpt_pt, excerpt_en, content_pt, content_en,
+  category, status, featured, published_at
+) values
+(
+  'realtime-agenda-availability-and-notifications',
+  'Agenda, disponibilidade e notificações em tempo real',
+  'Real-time calendar, availability and notifications',
+  'A agenda e o centro de notificações sincronizam alterações sem obrigar a atualizar a página.',
+  'The calendar and notification center synchronize changes without requiring a page refresh.',
+  'A agenda passa a refletir em tempo real as alterações relevantes às marcações, incluindo novas reservas, cancelamentos, reagendamentos e conclusões. A disponibilidade pública também é atualizada quando os horários mudam, mantendo a confirmação final protegida por validação no servidor.\n\nO centro de notificações e os respetivos contadores são sincronizados entre sessões autorizadas. Se a ligação for interrompida, a aplicação volta a sincronizar com o servidor e mantém os fluxos essenciais disponíveis.',
+  'The calendar now reflects relevant appointment changes in real time, including new bookings, cancellations, rescheduling and completions. Public availability is also refreshed when schedules change, while final booking confirmation remains protected by server-side validation.\n\nThe notification center and its counters synchronize across authorized sessions. If the connection is interrupted, the app resynchronizes with the server and keeps essential workflows available.',
+  'improvement', 'published', false, now()
+),
+(
+  'consent-based-customer-follow-ups',
+  'Comunicações de acompanhamento com controlo de consentimento',
+  'Consent-based customer follow-ups',
+  'As comunicações automáticas de acompanhamento respeitam melhor as preferências e o consentimento dos clientes.',
+  'Automated follow-ups now better respect customer preferences and consent.',
+  'As automações de acompanhamento de marcações e de clientes inativos passaram a verificar o consentimento promocional ativo para a barbearia e o canal utilizado. Os emails incluem uma ligação de cancelamento de subscrição e os envios de inatividade têm limites para evitar contactos repetidos em excesso.',
+  'Appointment and inactive-customer follow-up automations now check active promotional consent for the barbershop and the channel being used. Emails include an unsubscribe link, and inactivity follow-ups are limited to avoid excessive repeated contact.',
+  'improvement', 'published', false, now()
+)
+on conflict (slug) do nothing;
+
 commit;
