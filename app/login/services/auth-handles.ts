@@ -53,6 +53,8 @@ interface LoginParams {
   router: RouterLike;
   invalidCredentialsMessage?: string;
   unconfirmedEmailMessage?: string;
+  captchaToken: string | null;
+  onCaptchaReset?: () => void;
 }
 
 interface LoginResponse {
@@ -70,6 +72,8 @@ export async function handleLogin({
   router,
   invalidCredentialsMessage,
   unconfirmedEmailMessage,
+  captchaToken,
+  onCaptchaReset,
 }: LoginParams) {
   event.preventDefault();
   setIsSubmitting(true);
@@ -90,7 +94,7 @@ export async function handleLogin({
     const res = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, captchaToken }),
     });
 
     const contentType = res.headers.get('content-type');
@@ -147,6 +151,90 @@ export async function handleLogin({
     setErrorMsg(targetError);
   } finally {
     setIsSubmitting(false);
+    onCaptchaReset?.();
+  }
+}
+
+
+interface PasskeyLoginParams {
+  setIsSubmitting: (loading: boolean) => void;
+  setErrorMsg: (msg: string | null) => void;
+  router: RouterLike;
+}
+
+export async function handlePasskeyLogin({
+  setIsSubmitting,
+  setErrorMsg,
+  router,
+}: PasskeyLoginParams) {
+  setIsSubmitting(true);
+  setErrorMsg(null);
+
+  try {
+    if (
+      typeof window === 'undefined' ||
+      !window.isSecureContext ||
+      typeof window.PublicKeyCredential === 'undefined' ||
+      !navigator.credentials
+    ) {
+      throw new Error(
+        'Este navegador ou dispositivo não suporta passkeys neste contexto.',
+      );
+    }
+
+    const supabase = createClient();
+    const { error: passkeyError } = await supabase.auth.signInWithPasskey();
+    if (passkeyError) throw passkeyError;
+
+    const response = await fetch('/api/auth/passkey/session', {
+      method: 'GET',
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+    });
+    const result = (await response.json().catch(() => ({}))) as {
+      error?: string;
+      user?: { barbershopId?: string | null; role?: string | null };
+      mfaRequired?: boolean;
+    };
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Não foi possível validar a sessão.');
+    }
+
+    const requestedNext = new URLSearchParams(window.location.search).get(
+      'redirect',
+    );
+    const safeNext = sanitizeInviteRedirect(requestedNext);
+    const destination =
+      safeNext ??
+      (result.user?.role === 'client'
+        ? '/my-bookings'
+        : !result.user?.barbershopId
+          ? '/onboarding'
+          : '/dashboard');
+
+    if (result.mfaRequired) {
+      router.push('/auth/mfa?next=' + encodeURIComponent(destination));
+      return;
+    }
+
+    router.push(destination);
+  } catch (error) {
+    const authError = error as Error & { code?: string };
+    const message =
+      authError.code === 'passkey_disabled'
+        ? 'A autenticação por passkey ainda não está ativada. Tenta novamente mais tarde.'
+        : authError.name === 'NotAllowedError' ||
+            authError.name === 'AbortError'
+          ? 'A autenticação por passkey foi cancelada ou não foi concluída.'
+          : error instanceof Error
+            ? error.message
+            : 'Não foi possível iniciar sessão com passkey.';
+    console.error('[PASSKEY_LOGIN_ERROR]', authError.code ?? authError.name);
+    toast.error(message);
+    setErrorMsg(message);
+  } finally {
+    setIsSubmitting(false);
   }
 }
 
@@ -159,6 +247,8 @@ interface RegisterParams {
   onSuccess?: () => void;
   successMessage?: string;
   redirectPath?: string | null;
+  captchaToken: string | null;
+  onCaptchaReset?: () => void;
 }
 
 export async function handleRegister({
@@ -170,6 +260,8 @@ export async function handleRegister({
   onSuccess,
   successMessage,
   redirectPath,
+  captchaToken,
+  onCaptchaReset,
 }: RegisterParams) {
   event.preventDefault();
 
@@ -199,6 +291,7 @@ export async function handleRegister({
         num_phone: phone,
         password,
         redirect: redirectPath,
+        captchaToken,
       }),
     });
 
@@ -246,5 +339,6 @@ export async function handleRegister({
     setErrorMsg(targetError);
   } finally {
     setIsSubmitting(false);
+    onCaptchaReset?.();
   }
 }

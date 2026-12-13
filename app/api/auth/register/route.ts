@@ -12,7 +12,7 @@ async function POST__unobserved(request: Request) {
   try {
     const bodyResult = await readJsonObject(request, {
       maxBytes: 8 * 1024,
-      allowedKeys: ['email', 'name_complete', 'num_phone', 'password', 'redirect'],
+      allowedKeys: ['email', 'name_complete', 'num_phone', 'password', 'redirect', 'captchaToken'],
     });
     if (!bodyResult.ok) return bodyResult.response;
     const body = bodyResult.value;
@@ -82,6 +82,7 @@ async function POST__unobserved(request: Request) {
       password,
       options: {
         emailRedirectTo,
+        captchaToken: typeof body.captchaToken === 'string' ? body.captchaToken : undefined,
         data: {
           name_complete: name,
           full_name: name,

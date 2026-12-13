@@ -5,6 +5,7 @@ import type { FormEvent } from 'react';
 import Image from 'next/image';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
+import { PasskeySettings } from '@/components/account/passkey-settings';
 import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '@/lib/security/password-policy';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -443,6 +444,8 @@ export function AccountSecuritySettings({
         </div>
         <p className="mt-1 text-xs leading-5 text-zinc-500">{t.description}</p>
       </div>
+
+      <PasskeySettings locale={locale} />
 
       <div className="space-y-2">
         <details id="settings-auth-email" open className="group min-w-0 overflow-hidden rounded-xl border border-white/[0.08] bg-black/10">

@@ -174,15 +174,15 @@ minimum_password_length = 12
 # are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
 password_requirements = "lower_upper_letters_digits_symbols"
 
-# Configure passkey sign-ins.
-# [auth.passkey]
-# enabled = false
+# Configure passkey sign-ins for the production Silentra for Barbers origin.
+[auth.passkey]
+enabled = true
 
-# Configure WebAuthn relying party settings (required when passkey is enabled).
-# [auth.webauthn]
-# rp_display_name = "Supabase"
-# rp_id = "localhost"
-# rp_origins = ["http://127.0.0.1:3000"]
+# WebAuthn relying party settings. Keep rp_id stable after users enroll passkeys.
+[auth.webauthn]
+rp_display_name = "Silentra for Barbers"
+rp_id = "barbers.silentra.me"
+rp_origins = ["https://barbers.silentra.me"]
 
 [auth.rate_limit]
 # Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
@@ -201,10 +201,10 @@ token_verifications = 30
 web3 = 30
 
 # Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
-# [auth.captcha]
-# enabled = true
-# provider = "hcaptcha"
-# secret = ""
+[auth.captcha]
+enabled = true
+provider = "hcaptcha"
+secret = "env(HCAPTCHA_SECRET_KEY)"
 
 [auth.email]
 # Allow/disallow new user signups via email to your project.

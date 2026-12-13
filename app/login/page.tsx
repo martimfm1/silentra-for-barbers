@@ -9,6 +9,7 @@ import {
   Eye,
   EyeOff,
   Info,
+  KeyRound,
   LockKeyhole,
   Mail,
   Phone,
@@ -37,8 +38,9 @@ import {
 } from '@/components/ui/tooltip';
 import { SiteNavbar } from '@/components/site-navbar';
 import { TermsDrawer } from '@/components/legal/terms-drawer';
+import { HCaptchaWidget } from '@/components/auth/hcaptcha-widget';
 import { useLanguage } from '@/context/LanguageContext';
-import { handleLogin, handleRegister } from './services/auth-handles';
+import { handleLogin, handlePasskeyLogin, handleRegister } from './services/auth-handles';
 import { sanitizeInviteRedirect } from '@/lib/auth/email-confirmation';
 
 export default function LoginPage() {
@@ -56,6 +58,8 @@ export default function LoginPage() {
   const [inviteRedirect, setInviteRedirect] = useState<string | null>(null);
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showRegisterPassword, setShowRegisterPassword] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
   const loginEmailHintId = useId();
 
   useEffect(() => {
@@ -97,6 +101,8 @@ export default function LoginPage() {
 
   const switchTab = (tab: 'login' | 'register') => {
     setActiveTab(tab);
+    setCaptchaToken(null);
+    setCaptchaResetKey((value) => value + 1);
     clearMessages();
   };
 
@@ -240,6 +246,11 @@ export default function LoginPage() {
                             event,
                             router,
                             setIsSubmitting,
+                            captchaToken,
+                            onCaptchaReset: () => {
+                              setCaptchaToken(null);
+                              setCaptchaResetKey((value) => value + 1);
+                            },
                             invalidCredentialsMessage: t(
                               'auth.invalidCredentials',
                             ),
@@ -347,12 +358,17 @@ export default function LoginPage() {
                           </Link>
                         </div>
 
+                        <HCaptchaWidget
+                          onTokenChange={setCaptchaToken}
+                          resetKey={captchaResetKey}
+                          language={locale === 'en' ? 'en' : 'pt'}
+                        />
                         <Button
                           aria-label={
                             isSubmitting ? 'A iniciar sessão' : 'Iniciar sessão'
                           }
                           type="submit"
-                          disabled={isSubmitting || !isClientReady}
+                          disabled={isSubmitting || !isClientReady || !captchaToken}
                           className="min-h-11 w-full rounded-full font-semibold"
                         >
                           {isSubmitting ? (
@@ -367,6 +383,32 @@ export default function LoginPage() {
                             </span>
                           )}
                         </Button>
+                        <div className="relative py-1 text-center">
+                          <span className="absolute inset-x-0 top-1/2 border-t border-white/10" aria-hidden="true" />
+                          <span className="relative bg-zinc-950 px-3 text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+                            {locale === 'en' ? 'or' : 'ou'}
+                          </span>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={isSubmitting || !isClientReady}
+                          onClick={() =>
+                            void handlePasskeyLogin({
+                              router,
+                              setIsSubmitting,
+                              setErrorMsg,
+                            })
+                          }
+                          className="min-h-11 w-full rounded-full border-white/15 bg-white/[0.04] font-semibold text-zinc-100 hover:bg-white/[0.08]"
+                        >
+                          {isSubmitting ? (
+                            <Spinner className="mr-2 size-4" />
+                          ) : (
+                            <KeyRound className="mr-2 size-4" aria-hidden="true" />
+                          )}
+                          {locale === 'en' ? 'Continue with a passkey' : 'Continuar com uma passkey'}
+                        </Button>
                       </form>
                     ) : (
                       <form
@@ -379,6 +421,11 @@ export default function LoginPage() {
                             setIsSubmitting,
                             setErrorMsg,
                             acceptedTerms,
+                            captchaToken,
+                            onCaptchaReset: () => {
+                              setCaptchaToken(null);
+                              setCaptchaResetKey((value) => value + 1);
+                            },
                             termsErrorMessage: t('legal.acceptRequired'),
                             successMessage: t('auth.registered'),
                             redirectPath: inviteRedirect,
@@ -523,12 +570,17 @@ export default function LoginPage() {
                           </div>
                         </div>
 
+                        <HCaptchaWidget
+                          onTokenChange={setCaptchaToken}
+                          resetKey={captchaResetKey}
+                          language={locale === 'en' ? 'en' : 'pt'}
+                        />
                         <Button
                           aria-label={
                             isSubmitting ? 'A iniciar sessão' : 'Continuar'
                           }
                           type="submit"
-                          disabled={isSubmitting}
+                          disabled={isSubmitting || !captchaToken}
                           className="min-h-11 w-full rounded-full font-semibold"
                         >
                           {isSubmitting ? (
