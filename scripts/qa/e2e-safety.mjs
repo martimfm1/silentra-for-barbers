@@ -31,6 +31,9 @@ assert.match(workflow, /pnpm exec supabase status -o env/, 'E2E workflow must so
 assert.match(workflow, /runs-on: ubuntu-24\.04/, 'E2E browser runner must use a Playwright-supported Ubuntu image.');
 assert.match(workflow, /NEXT_PUBLIC_HCAPTCHA_SITE_KEY: 10000000-ffff-ffff-ffff-000000000001/, 'E2E must use the official hCaptcha test sitekey only in its isolated job.');
 assert.match(workflow, /HCAPTCHA_SECRET_KEY: 0x0000000000000000000000000000000000000000/, 'E2E must use the matching official hCaptcha test secret for local Supabase.');
+assert.match(workflow, /localCaptchaSection = captchaSection\.replace\(\/\^enabled = true\$\/m, 'enabled = false'\)/, 'Only the disposable E2E Supabase config may disable external CAPTCHA verification.');
+assert.match(supabaseConfig, /\[auth\.captcha\][\s\S]*?enabled = true/, 'The repository local Supabase config must keep CAPTCHA enabled by default.');
+assert.match(runner, /E2E_HCAPTCHA_WIDGET_MOCK_HIT/, 'The browser journey must exercise the login widget callback before submitting credentials.');
 
 assert.match(workflow, /pnpm add --save-dev playwright@1\.56\.1/, 'E2E workflow must install Playwright through pnpm and update its temporary lockfile.');
 assert.doesNotMatch(workflow, /pnpm config set frozen-lockfile|--lockfile=false|--no-frozen-lockfile/, 'E2E workflow must use pnpm default lockfile behaviour.');
