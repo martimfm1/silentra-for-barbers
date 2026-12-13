@@ -55,6 +55,8 @@ export interface BookingDrawerProps {
   selectedProfessionalId?: string | null;
   /** Public identifier for an approved Enterprise website integration. */
   integrationKey?: string | null;
+  /** Short-lived signed session minted by the Enterprise embed wrapper. */
+  integrationToken?: string | null;
   /** Location selected by a direct public location URL. */
   preselectedLocationId?: string | null;
   appearance?: 'default' | 'agenda';
