@@ -25,6 +25,11 @@ alter table public.commissions
   add column if not exists source_type text not null default 'legacy'
     check (source_type in ('legacy', 'pos_sale'));
 
+-- Commission rule snapshots support fractional percentages, including in clean database rebuilds.
+alter table public.commissions
+  alter column commission_percentage type numeric(7,4)
+  using commission_percentage::numeric;
+
 create unique index if not exists commissions_pos_line_uidx
   on public.commissions (transaction_item_id)
   where transaction_item_id is not null;
