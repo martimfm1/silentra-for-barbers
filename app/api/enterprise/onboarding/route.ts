@@ -129,7 +129,7 @@ async function PUT__unobserved(request: Request) {
 
   const existing = await tenant.admin
     .from('enterprise_onboarding_progress')
-    .select('draft,completed_steps,created_by')
+    .select('draft,completed_steps,completed_at,created_by')
     .eq('barbershop_id', tenant.barbershopId)
     .maybeSingle();
   if (existing.error) return jsonError('Não foi possível guardar o progresso.', 503);
@@ -139,9 +139,10 @@ async function PUT__unobserved(request: Request) {
     : normalizeDraft(parsed.value.draft);
   if (!draft) return jsonError('Os dados do rascunho são inválidos.', 400);
 
-  const completedSteps = parsed.value.completedSteps === undefined
-    ? (existing.data?.completed_steps ?? [])
-    : parsed.value.completedSteps;
+  const hasStepUpdate = parsed.value.completedSteps !== undefined;
+  const completedSteps = hasStepUpdate
+    ? parsed.value.completedSteps
+    : (existing.data?.completed_steps ?? []);
 
   if (!Array.isArray(completedSteps) || completedSteps.length > STEP_IDS.length ||
       completedSteps.some((step) => typeof step !== 'string' || !STEP_IDS.includes(step as StepId)) ||
@@ -149,6 +150,7 @@ async function PUT__unobserved(request: Request) {
     return jsonError('A lista de etapas concluídas é inválida.', 400);
   }
 
+  if (hasStepUpdate) {
   if (completedSteps.includes('first_location')) {
     const { count, error } = await tenant.admin
       .from('locations')
@@ -224,19 +226,23 @@ async function PUT__unobserved(request: Request) {
     if (missingSteps.length) return jsonError('Conclui todas as etapas antes de finalizar o onboarding.', 409);
   }
 
-  const allComplete = STEP_IDS.every((step) => completedSteps.includes(step));
+  }
+  const allComplete = hasStepUpdate && STEP_IDS.every((step) => completedSteps.includes(step));
   const now = new Date().toISOString();
+  const updatePayload: Record<string, unknown> = {
+    barbershop_id: tenant.barbershopId,
+    created_by: existing.data?.created_by ?? tenant.userId,
+    updated_by: tenant.userId,
+    draft,
+    updated_at: now,
+  };
+  if (hasStepUpdate) {
+    updatePayload.completed_steps = completedSteps;
+    updatePayload.completed_at = allComplete ? now : null;
+  }
   const { error } = await tenant.admin
     .from('enterprise_onboarding_progress')
-    .upsert({
-      barbershop_id: tenant.barbershopId,
-      created_by: existing.data?.created_by ?? tenant.userId,
-      updated_by: tenant.userId,
-      draft,
-      completed_steps: completedSteps,
-      completed_at: allComplete ? (now) : null,
-      updated_at: now,
-    }, { onConflict: 'barbershop_id' });
+    .upsert(updatePayload, { onConflict: 'barbershop_id' });
 
   if (error) {
     console.error('[ENTERPRISE_ONBOARDING_WRITE_FAILED]', error.code ?? 'UNKNOWN');
@@ -245,8 +251,8 @@ async function PUT__unobserved(request: Request) {
 
   return NextResponse.json({
     success: true,
-    completedSteps,
-    completedAt: allComplete ? now : null,
+    completedSteps: hasStepUpdate ? completedSteps : (existing.data?.completed_steps ?? []),
+    completedAt: hasStepUpdate ? (allComplete ? now : null) : (existing.data?.completed_at ?? null),
     updatedAt: now,
   }, { headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
 }
