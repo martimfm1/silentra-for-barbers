@@ -5,6 +5,7 @@ import { getClientIp } from '@/lib/security/public-rate-limit';
 import { createHmac } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { verifyEnterpriseBookingSessionToken } from '@/lib/bookings/enterprise-integration-session';
 import { sendBookingConfirmationEmail } from '@/lib/brevo/brevo';
 import { notifyBarbersOfNewBooking } from '@/lib/brevo/barber-booking-notification';
 import { sendBrevoEmail } from '@/lib/email/brevo';
@@ -227,12 +228,15 @@ async function POST__unobserved(request: Request) {
     let integrationIdempotencyKey: string | null = null;
     if (typeof integrationKey === 'string' && integrationKey) {
       const { data: integration, error: integrationError } = await admin.from('booking_integrations')
-        .select('id,location_ids').eq('public_key', integrationKey).eq('shop_id', shopId)
+        .select('id,location_ids,allowed_origins').eq('public_key', integrationKey).eq('shop_id', shopId)
         .eq('barbershop_id', barbershopId).eq('active', true).maybeSingle();
       if (integrationError || !integration) {
         return NextResponse.json({ success: false, error: 'Esta integração de marcação já não está disponível.' }, { status: 404 });
       }
       integrationId = integration.id;
+      if (!verifyEnterpriseBookingSessionToken({ token: request.headers.get('x-silentra-embed-session'), integrationId: integration.id, shopId, allowedOrigins: integration.allowed_origins })) {
+        return NextResponse.json({ success: false, code: 'EMBED_SESSION_INVALID', error: 'A sessão desta integração expirou. Atualiza a página e tenta novamente.' }, { status: 403 });
+      }
       integrationLocationIds = Array.isArray(integration.location_ids) ? integration.location_ids : [];
       const headerKey = request.headers.get('idempotency-key')?.trim() ?? '';
       if (!UUID_PATTERN.test(headerKey)) {
