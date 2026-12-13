@@ -787,6 +787,10 @@ export default function PlatformAdminConsole() {
               </div>
             </div>
 
+            <Link href="/silentra-admin" className="mx-2 flex min-h-9 items-center gap-2 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] px-3 text-[10px] font-semibold text-emerald-200/90 transition-colors hover:bg-emerald-400/[0.09]">
+              <ChevronRight className="size-3 rotate-180" />Voltar ao novo centro de controlo
+            </Link>
+
             <nav
               aria-label="Navegação de administração"
               className="mt-2 grid min-w-0 grid-cols-2 gap-3 pb-1 lg:flex lg:flex-col lg:overflow-visible"
