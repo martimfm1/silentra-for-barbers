@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ShieldCheck, Users, MailPlus, MapPin, History, RefreshCw, Loader2, LockKeyhole } from 'lucide-react';
 import { toast } from 'sonner';
+import { useLanguage } from '@/context/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -29,6 +30,8 @@ const PERMISSIONS = [
 ] as const;
 
 export default function EnterpriseTeamAccessPage() {
+  const { locale } = useLanguage();
+  const isEnglish = locale === 'en';
   const [data, setData] = useState<Data | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -113,7 +116,7 @@ export default function EnterpriseTeamAccessPage() {
 
   return <div className="dashboard-page mx-auto w-full max-w-6xl space-y-6 px-3 py-5 sm:px-6">
     <header className="flex flex-wrap items-start justify-between gap-3">
-      <div><div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-emerald-300"><ShieldCheck className="size-4" /> Enterprise access</div><h1 className="text-2xl font-semibold text-white">Equipa e permissões</h1><p className="mt-1 max-w-2xl text-sm text-zinc-400">Controla quem pode aceder a cada área e localização da organização.</p></div>
+      <div><div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-emerald-300"><ShieldCheck className="size-4" /> Enterprise access</div><h1 className="text-2xl font-semibold text-white">{isEnglish ? 'Team and permissions' : 'Equipa e permissões'}</h1><p className="mt-1 max-w-2xl text-sm text-zinc-400">{isEnglish ? 'Control who can access each area and organization location.' : 'Controla quem pode aceder a cada área e localização da organização.'}</p></div>
       <Button variant="outline" onClick={() => void load()} disabled={loading}><RefreshCw className="mr-2 size-4" />Atualizar</Button>
     </header>
     {loading || !data ? <Card className="border-white/10 bg-zinc-950/60"><CardContent className="flex min-h-40 items-center justify-center text-zinc-400"><Loader2 className="mr-2 size-4 animate-spin" />A carregar acessos…</CardContent></Card> : <>
@@ -124,7 +127,7 @@ export default function EnterpriseTeamAccessPage() {
       </div>
       <div className="space-y-4">
         <div className="grid h-auto w-full grid-cols-3 gap-1 rounded-xl bg-white/[0.04] p-1">
-          {(['members', 'invites', 'audit'] as const).map((tab) => <Button key={tab} size="sm" variant={activeTab === tab ? 'default' : 'ghost'} onClick={() => setActiveTab(tab)}>{tab === 'members' ? 'Membros' : tab === 'invites' ? 'Convites' : 'Auditoria'}</Button>)}
+          {(['members', 'invites', 'audit'] as const).map((tab) => <Button key={tab} size="sm" variant={activeTab === tab ? 'default' : 'ghost'} onClick={() => setActiveTab(tab)}>{tab === 'members' ? (isEnglish ? 'Members' : 'Membros') : tab === 'invites' ? (isEnglish ? 'Invites' : 'Convites') : (isEnglish ? 'Audit' : 'Auditoria')}</Button>)}
         </div>
         
         {activeTab === 'members' && <div className="space-y-3">
