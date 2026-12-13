@@ -842,24 +842,33 @@ export default function SalesOverviewPage() {
             </CardHeader>
             <CardContent>
               <div
-                role="img"
-                aria-label={locale === 'pt' ? 'Receita diária no período selecionado' : 'Daily revenue for the selected period'}
-                className="grid items-end gap-1"
-                style={{ gridTemplateColumns: `repeat(${dailyRevenue.length}, minmax(0, 1fr))` }}
+                role="group"
+                aria-label={locale === 'pt' ? 'Receita diária no período selecionado. Os valores detalhados seguem o gráfico.' : 'Daily revenue for the selected period. Detailed values follow the chart.'}
               >
-                {dailyRevenue.map((day, index) => (
-                  <div key={day.key} className="min-w-0 text-center" title={`${day.label}: ${money(day.revenue, locale)}`}>
-                    <div className="flex h-28 items-end justify-center rounded-md bg-white/[0.025] px-0.5">
-                      <div
-                        className="w-full max-w-5 rounded-t-sm bg-primary/80"
-                        style={{ height: `${maxDailyRevenue > 0 ? Math.max((day.revenue / maxDailyRevenue) * 100, day.revenue > 0 ? 2 : 0) : 0}%` }}
-                      />
+                <div
+                  aria-hidden="true"
+                  className="grid items-end gap-1"
+                  style={{ gridTemplateColumns: `repeat(${dailyRevenue.length}, minmax(0, 1fr))` }}
+                >
+                  {dailyRevenue.map((day, index) => (
+                    <div key={day.key} className="min-w-0 text-center" title={`${day.label}: ${money(day.revenue, locale)}`}>
+                      <div className="flex h-28 items-end justify-center rounded-md bg-white/[0.025] px-0.5">
+                        <div
+                          className="w-full max-w-5 rounded-t-sm bg-primary/80"
+                          style={{ height: `${maxDailyRevenue > 0 ? Math.max((day.revenue / maxDailyRevenue) * 100, day.revenue > 0 ? 2 : 0) : 0}%` }}
+                        />
+                      </div>
+                      <span className="mt-2 block truncate text-[9px] tabular-nums text-muted-foreground">
+                        {period === 'today' || index === 0 || index === dailyRevenue.length - 1 || index % 5 === 0 ? day.label : '·'}
+                      </span>
                     </div>
-                    <span className="mt-2 block truncate text-[9px] tabular-nums text-muted-foreground">
-                      {period === 'today' || index === 0 || index === dailyRevenue.length - 1 || index % 5 === 0 ? day.label : '·'}
-                    </span>
-                  </div>
-                ))}
+                  ))}
+                </div>
+                <ul className="sr-only">
+                  {dailyRevenue.map((day) => (
+                    <li key={day.key}>{day.label}: {money(day.revenue, locale)}</li>
+                  ))}
+                </ul>
               </div>
               <p className="mt-3 text-xs text-muted-foreground">
                 {locale === 'pt' ? 'Valores agrupados por dia no fuso horário do navegador.' : 'Values grouped by day in the browser time zone.'}
