@@ -54,7 +54,7 @@ async function GET__unobserved(request: Request) {
     tenant.admin.from('enterprise_team_audit').select('id,actor_id,target_user_id,invite_id,operation,details,created_at').eq('barbershop_id', tenant.barbershopId).order('created_at', { ascending: false }).limit(50),
     tenant.admin.from('users').select('id,name_complete,email,role').eq('barbershop_id', tenant.barbershopId).neq('role', 'client'),
     tenant.admin.from('enterprise_team_invites').select('id,email,role_id,scope_type,location_ids,expires_at,accepted_at,revoked_at,created_at').eq('barbershop_id', tenant.barbershopId).order('created_at', { ascending: false }).limit(50),
-    tenant.admin.from('enterprise_member_scopes').select('role_id').eq('barbershop_id', tenant.barbershopId).eq('user_id', tenant.userId).maybeSingle(),
+    tenant.admin.from('enterprise_member_scopes').select('id,role_id,scope_type').eq('barbershop_id', tenant.barbershopId).eq('user_id', tenant.userId).maybeSingle(),
   ]);
   const failed = [roles, scopes, scopeLocations, overrides, locations, audit, members, invites, actorScope].find((item) => item.error);
   if (failed?.error) return NextResponse.json({ error: 'Não foi possível carregar as permissões.' }, { status: 500 });
