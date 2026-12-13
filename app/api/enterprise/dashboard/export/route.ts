@@ -65,7 +65,7 @@ function buildRows(data: Dashboard, supplementary: SupplementaryReports): Report
     ['Comparação', 'Marcações período anterior', data.previousOverview.appointments, 'count'],
   ];
   for (const [section, label, value, unit] of metrics) {
-    if (value !== null && value !== undefined) rows.push({ section, label, value: number(value), unit });
+    if (value !== null && value !== undefined) rows.push({ section, label, value: unit === 'EUR' ? amount(value) : number(value), unit });
   }
   for (const item of data.locations) rows.push({
     section: 'Localizações',
@@ -76,7 +76,7 @@ function buildRows(data: Dashboard, supplementary: SupplementaryReports): Report
   for (const item of data.topServices) rows.push({
     section: 'Serviços',
     label: safeText(item.name),
-    value: number(item.revenue),
+    value: amount(item.revenue),
     unit: 'EUR; marcações=' + number(item.bookings),
   });
   for (const item of data.professionals) rows.push({
