@@ -106,7 +106,7 @@ create or replace function public.enterprise_set_permission_override(
   p_user_id uuid,p_permission text,p_allowed boolean,p_location_id uuid default null
 ) returns void language plpgsql security definer set search_path=''
 as $$
-declare v_actor uuid:=auth.uid(); v_shop uuid; v_actor_role text; v_target_role text; v_actor_scope_id uuid; v_actor_permissions jsonb;
+declare v_actor uuid:=auth.uid(); v_shop uuid; v_actor_role text; v_target_role text; v_actor_scope_id uuid; v_actor_permissions jsonb; v_actor_scope_type text;
 begin
   if v_actor is null then raise exception 'authentication_required' using errcode='42501'; end if;
   select u.barbershop_id,lower(coalesce(u.role::text,'')) into v_shop,v_actor_role from public.users u where u.id=v_actor;
@@ -116,7 +116,14 @@ begin
       join public.enterprise_roles r on r.id=s.role_id and r.barbershop_id=s.barbershop_id
      where s.barbershop_id=v_shop and s.user_id=v_actor;
   end if;
-  if v_actor_role<>'owner' and coalesce((v_actor_permissions->>'team.manage')::boolean,false) is not true then raise exception 'team_management_required' using errcode='42501'; end if;
+  if v_actor_role<>'owner' and coalesce(
+    (select permission_override.allowed from public.enterprise_permission_overrides permission_override
+      where permission_override.barbershop_id=v_shop and permission_override.user_id=v_actor
+        and permission_override.location_id is null and permission_override.permission='team.manage'
+      limit 1),
+    (v_actor_permissions->>'team.manage')::boolean,
+    false
+  ) is not true then raise exception 'team_management_required' using errcode='42501'; end if;
   select lower(coalesce(u.role::text,'')) into v_target_role from public.users u where u.id=p_user_id and u.barbershop_id=v_shop;
   if v_target_role is null or v_target_role='owner' then raise exception 'invalid_target_member' using errcode='42501'; end if;
   if v_actor_role<>'owner' and p_allowed then raise exception 'cannot_grant_privilege' using errcode='42501'; end if;
