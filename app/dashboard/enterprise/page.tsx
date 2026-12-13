@@ -515,17 +515,26 @@ export default function EnterpriseDashboardPage() {
             {text('Uma visão consolidada do desempenho da organização e de cada localização.', 'A consolidated view of your organisation and location performance.')}
           </p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={loading}
-          onClick={() => void load()}
-          className="h-9 border-white/10 bg-white/[0.03] text-zinc-300 hover:bg-white/[0.07] hover:text-white"
-        >
-          <RefreshCw className={cn('mr-2 size-3.5', loading && 'animate-spin')} />
-          {text('Atualizar', 'Refresh')}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/dashboard/enterprise/commissions"
+            className="inline-flex h-9 items-center gap-2 rounded-xl border border-emerald-300/20 bg-emerald-300/[0.08] px-3 text-xs font-medium text-emerald-100 transition hover:bg-emerald-300/[0.14]"
+          >
+            <Wallet className="size-3.5" />
+            {text('Comissões', 'Commissions')}
+          </Link>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={loading}
+            onClick={() => void load()}
+            className="h-9 border-white/10 bg-white/[0.03] text-zinc-300 hover:bg-white/[0.07] hover:text-white"
+          >
+            <RefreshCw className={cn('mr-2 size-3.5', loading && 'animate-spin')} />
+            {text('Atualizar', 'Refresh')}
+          </Button>
+        </div>
       </header>
 
       <Card className={cn(SURFACE, 'rounded-2xl')}>
