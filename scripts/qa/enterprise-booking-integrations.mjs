@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const migration = readFileSync('supabase/migrations/20261212100000_enterprise_booking_integrations.sql', 'utf8');
-const idempotencyMigration = readFileSync('supabase/migrations/20261213180000_enterprise_booking_idempotency.sql', 'utf8');
+const idempotencyMigration = readFileSync('supabase/migrations/20261213181000_enterprise_booking_idempotency.sql', 'utf8');
 const waitlistIdempotencyMigration = readFileSync('supabase/migrations/20261213190000_enterprise_waitlist_idempotency.sql', 'utf8');
 const route = readFileSync('app/api/enterprise/booking-integrations/route.ts', 'utf8');
 const embed = readFileSync('app/embed/booking/[publicKey]/route.ts', 'utf8');
