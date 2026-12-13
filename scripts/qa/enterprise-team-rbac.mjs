@@ -18,7 +18,7 @@ const files = [
   'app/dashboard/settings/settings-search.tsx',
 ];
 const content = await Promise.all(files.map((file) => readFile(file, 'utf8')));
-const sql = content.slice(0, 6).join('\n');
+const sql = content.slice(0, 7).join('\n');
 const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, acceptUi, settingsSearch] = content.slice(7);
 
 for (const table of [
