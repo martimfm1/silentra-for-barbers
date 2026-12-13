@@ -70,6 +70,8 @@
     closeButton.setAttribute('aria-label', 'Fechar marcação');
     closeButton.style.cssText = 'position:absolute;right:8px;top:8px;z-index:2;border:0;border-radius:999px;padding:8px 12px;background:#27272a;color:white;font:inherit;cursor:pointer;';
     panel.appendChild(closeButton);
+    frame.style.height = '100%';
+    frame.style.minHeight = '0';
     panel.appendChild(frame);
     overlay.appendChild(panel);
     target.replaceChildren(openButton, overlay);
