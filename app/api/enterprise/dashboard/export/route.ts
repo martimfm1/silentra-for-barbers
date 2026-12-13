@@ -36,7 +36,7 @@ type ReportRow = { section: string; label: string; value: string | number; unit?
 type SupplementaryReports = {
   inventory?: { summary?: Record<string, number>; bestSellers?: Array<{ name: string; quantitySold: number }> };
   productSales?: {
-    totals?: Record<string, number>;
+    totals?: Record<string, number> | null;
     products?: Array<Record<string, string | number | null>>;
   };
   commissions?: {
