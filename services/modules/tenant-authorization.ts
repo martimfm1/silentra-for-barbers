@@ -69,7 +69,7 @@ async function hasRequestLocationAccess(
       .from('professional_locations')
       .select('location_id')
       .eq('professional_id', professionalId);
-    if (error || !(assignments ?? []).some((assignment) => requestedLocations.includes(assignment.location_id))) return false;
+    if (error || !requestedLocations.every((requestedId) => (assignments ?? []).some((assignment) => assignment.location_id === requestedId))) return false;
   }
 
   return Boolean(locationId || locationIds.length > 0 || appointmentId || professionalId);
