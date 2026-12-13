@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(46);
+select plan(48);
 
 select has_table('public','enterprise_roles','Enterprise roles table exists.');
 select has_table('public','enterprise_member_scopes','Member role and scope assignments exist.');
@@ -58,6 +58,8 @@ select ok(
   and position('v_actor_scope_id is null' in pg_get_functiondef('public.enterprise_revoke_team_invite(uuid)'::regprocedure))>0,
   'Every delegated team RPC fails closed without an Enterprise membership scope.'
 );
+select ok(position('cannot_access_unassigned_location' in pg_get_functiondef('public.get_crm_clients_page_scoped(uuid,uuid[],uuid,text,text,integer,integer)'::regprocedure))>0,'CRM client list aggregation rejects unassigned locations.');
+select ok(position('cannot_access_unassigned_location' in pg_get_functiondef('public.get_client_completed_total_spent_scoped(uuid,uuid,uuid[],uuid)'::regprocedure))>0,'CRM client spending aggregation rejects unassigned locations.');
 
 select * from finish();
 rollback;
