@@ -7,6 +7,7 @@ const migration = readFileSync('supabase/migrations/20261213210000_enterprise_da
 const inventoryApi = readFileSync('app/api/enterprise/inventory/reports/route.ts', 'utf8');
 const productMigration = readFileSync('supabase/migrations/20261213212000_enterprise_product_sales_aggregates.sql', 'utf8');
 const dashboardApi = readFileSync('app/api/enterprise/dashboard/route.ts', 'utf8');
+const occupancyMigration = readFileSync('supabase/migrations/20261213213000_enterprise_dashboard_occupancy_trends.sql', 'utf8');
 
 assert.match(route, /requireModuleContext\('enterprise_reports', 'analytics', request\)/);
 assert.ok(route.includes('api/enterprise/dashboard'));
@@ -49,6 +50,10 @@ assert.ok(route.includes('private, no-store'));
 assert.ok(route.includes('Sem previsoes'));
 assert.ok(route.includes('Evolução mensal'));
 assert.ok(route.includes('Evolução anual'));
+assert.ok(route.includes('Ocupação diária'));
+assert.ok(route.includes('Ocupação mensal ponderada'));
+assert.ok(route.includes('Ocupação anual ponderada'));
+assert.ok(occupancyMigration.includes("'occupancyTrend'"));
 assert.ok(dashboardApi.includes('groupTrend(aggregate.trend, 7)'));
 assert.ok(dashboardApi.includes('groupTrend(aggregate.trend, 4)'));
 assert.ok(page.includes("trendGrouping === 'month'"));
