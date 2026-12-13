@@ -98,6 +98,7 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 - [x] Add shared settings page header, section and empty-state primitives.
 - [x] Apply the shared page header to booking integrations, location booking and data export.
 - [x] Apply a consistent empty state to booking integrations.
+- [x] Add shared route skeletons for booking integrations, locations and data export.
 - [ ] Refactor all hub sections to shared settings primitives.
 - [ ] Redesign all nested settings pages and their dialogs/forms/loading/empty/error states (only the first layout pass is complete).
 - [ ] Audit every persistence path, API contract, plan gate and RLS policy.
@@ -121,3 +122,16 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 - Expanded the search index to individual business and booking controls (business name, contact phone, language, MB WAY number, address, minimum notice, cancellation deadline and reschedule limit).
 - Search now ignores Portuguese diacritics, respects current plan access for Enterprise and multi-location destinations, and expands collapsed categories before jumping to a result.
 - No migrations, API changes, RLS changes or permission changes.
+
+
+### Second-pass files changed
+- `app/dashboard/settings/_components/settings-primitives.tsx`
+- `app/dashboard/settings/_components/settings-route-skeleton.tsx`
+- `app/dashboard/settings/booking-integrations/loading.tsx`
+- `app/dashboard/settings/locations/loading.tsx`
+- `app/dashboard/settings/data-export/loading.tsx`
+- `app/dashboard/settings/booking-integrations/page.tsx`
+- `app/dashboard/settings/locations/page.tsx`
+- `app/dashboard/settings/data-export/DataExportPanel.tsx`
+- `app/dashboard/settings/data-export/page.tsx`
+- `app/dashboard/settings/settings-search.tsx`
