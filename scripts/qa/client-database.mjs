@@ -150,6 +150,11 @@ assert.match(clientsListApi, /appointment_count/);
 assert.match(clientsListApi, /total_spent/);
 assert.match(clientsCard, /value="visits"/);
 assert.match(clientsCard, /value="spent"/);
+assert.equal(
+  [...clientsCard.matchAll(/aria-label=\{locale === 'pt' \? 'Ordenar clientes' : 'Sort clients'\}/g)].length,
+  1,
+  'The CRM must expose one complete client sort control, not duplicate selectors with incomplete options.',
+);
 assert.doesNotMatch(clientsCard, /wa\.me|tel:|mailto:/);
 assert.match(clientsCard, /dashboard\/agenda\?clientId/);
 assert.doesNotMatch(clientsCard, /navigator\.clipboard\.writeText/);
