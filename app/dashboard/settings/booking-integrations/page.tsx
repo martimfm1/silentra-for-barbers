@@ -43,6 +43,9 @@ export default function BookingIntegrationsPage() {
   const [eventsFor, setEventsFor] = useState<string | null>(null);
   const [events, setEvents] = useState<IntegrationEvent[]>([]);
   const [eventsLoading, setEventsLoading] = useState(false);
+  const [editingIntegrationId, setEditingIntegrationId] = useState<string | null>(null);
+  const [draftOrigins, setDraftOrigins] = useState('');
+  const [draftLocationIds, setDraftLocationIds] = useState<string[]>([]);
 
   const authHeaders = useCallback(async () => {
     const supabase = createClient();
@@ -134,6 +137,35 @@ export default function BookingIntegrationsPage() {
       toast.success(isEnglish ? 'Appearance saved.' : 'Aspeto guardado.');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : (isEnglish ? 'Could not save appearance.' : 'Não foi possível guardar o aspeto.'));
+    }
+  }
+
+  function startEditing(integration: Integration) {
+    setEditingIntegrationId(integration.id);
+    setDraftOrigins(integration.allowed_origins.join('\n'));
+    setDraftLocationIds(integration.location_ids);
+  }
+
+  async function saveConfiguration(integration: Integration) {
+    const origins = draftOrigins.split(/[\n,]/).map((value) => value.trim()).filter(Boolean);
+    if (!origins.length) {
+      toast.error(isEnglish ? 'Add at least one HTTPS origin.' : 'Adiciona pelo menos uma origem HTTPS.');
+      return;
+    }
+    try {
+      const headers = await authHeaders();
+      const response = await fetch('/api/enterprise/booking-integrations', {
+        method: 'PATCH',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ integrationId: integration.id, origins, locationIds: draftLocationIds }),
+      });
+      const json = await response.json();
+      if (!response.ok) throw new Error(json.error ?? 'Unable to save integration settings');
+      setIntegrations((current) => current.map((item) => item.id === integration.id ? json.integration : item));
+      setEditingIntegrationId(null);
+      toast.success(isEnglish ? 'Website settings saved.' : 'Configuração do website guardada.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : (isEnglish ? 'Could not save settings.' : 'Não foi possível guardar a configuração.'));
     }
   }
 
@@ -231,7 +263,14 @@ export default function BookingIntegrationsPage() {
 
       <div className="space-y-3">
         <h2 className="text-sm font-semibold text-white">{isEnglish ? 'Connected websites' : 'Websites ligados'} <span className="text-zinc-500">({integrations.length})</span></h2>
-        {integrations.length === 0 ? <SettingsEmptyState title={isEnglish ? 'No websites connected' : 'Ainda não existem websites ligados'} description={isEnglish ? 'Create your first integration above to add Silentra bookings to your website.' : 'Cria a tua primeira integração acima para adicionares as marcações Silentra ao teu website.'} /> : integrations.map((integration) => <Card key={integration.id} className="border-white/10 bg-zinc-950/50"><CardContent className="space-y-3 p-4 sm:p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><div className="flex items-center gap-2"><Globe2 className="size-4 text-emerald-300" /><h3 className="break-words text-sm font-semibold text-white">{integration.name}</h3><span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${integration.active ? 'bg-emerald-400/10 text-emerald-300' : 'bg-white/10 text-zinc-400'}`}>{integration.active ? (isEnglish ? 'Active' : 'Ativa') : (isEnglish ? 'Disabled' : 'Desativada')}</span></div><p className="mt-1 break-all text-xs text-zinc-500">{integration.allowed_origins.join(' · ')}</p><p className="mt-1 text-xs text-zinc-500">{integration.location_ids.length ? (isEnglish ? `${integration.location_ids.length} restricted locations` : `${integration.location_ids.length} localizações selecionadas`) : (isEnglish ? 'All active locations' : 'Todas as localizações ativas')}</p></div><Button type="button" size="sm" variant="outline" onClick={() => void toggleActive(integration)}>{integration.active ? (isEnglish ? 'Disable' : 'Desativar') : (isEnglish ? 'Enable' : 'Ativar')}</Button></div><div className="grid gap-2 rounded-xl border border-white/10 bg-white/[.02] p-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+        {integrations.length === 0 ? <SettingsEmptyState title={isEnglish ? 'No websites connected' : 'Ainda não existem websites ligados'} description={isEnglish ? 'Create your first integration above to add Silentra bookings to your website.' : 'Cria a tua primeira integração acima para adicionares as marcações Silentra ao teu website.'} /> : integrations.map((integration) => <Card key={integration.id} className="border-white/10 bg-zinc-950/50"><CardContent className="space-y-3 p-4 sm:p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><div className="flex items-center gap-2"><Globe2 className="size-4 text-emerald-300" /><h3 className="break-words text-sm font-semibold text-white">{integration.name}</h3><span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${integration.active ? 'bg-emerald-400/10 text-emerald-300' : 'bg-white/10 text-zinc-400'}`}>{integration.active ? (isEnglish ? 'Active' : 'Ativa') : (isEnglish ? 'Disabled' : 'Desativada')}</span></div><p className="mt-1 break-all text-xs text-zinc-500">{integration.allowed_origins.join(' · ')}</p><p className="mt-1 text-xs text-zinc-500">{integration.location_ids.length ? (isEnglish ? `${integration.location_ids.length} restricted locations` : `${integration.location_ids.length} localizações selecionadas`) : (isEnglish ? 'All active locations' : 'Todas as localizações ativas')}</p></div><div className="flex flex-wrap gap-2"><Button type="button" size="sm" variant="outline" onClick={() => editingIntegrationId === integration.id ? setEditingIntegrationId(null) : startEditing(integration)}>{editingIntegrationId === integration.id ? (isEnglish ? 'Cancel edit' : 'Cancelar edição') : (isEnglish ? 'Edit setup' : 'Editar configuração')}</Button><Button type="button" size="sm" variant="outline" onClick={() => void toggleActive(integration)}>{integration.active ? (isEnglish ? 'Disable' : 'Desativar') : (isEnglish ? 'Enable' : 'Ativar')}</Button></div></div>{editingIntegrationId === integration.id && <div className="space-y-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[.03] p-3">
+            <label className="block space-y-1.5 text-xs text-zinc-300">{isEnglish ? 'Allowed HTTPS origins' : 'Origens HTTPS autorizadas'}
+              <textarea value={draftOrigins} onChange={(event) => setDraftOrigins(event.target.value)} rows={3} className="w-full rounded-lg border border-white/10 bg-zinc-900 px-3 py-2 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400" />
+            </label>
+            <div><p className="mb-2 text-xs font-medium text-zinc-300">{isEnglish ? 'Allowed locations' : 'Localizações autorizadas'}</p><p className="mb-2 text-[11px] text-zinc-500">{isEnglish ? 'Leave all unchecked to allow all active locations.' : 'Deixa tudo desmarcado para permitir todas as localizações ativas.'}</p><div className="grid gap-2 sm:grid-cols-2">{locations.map((location) => <label key={location.id} className="flex min-h-10 items-center gap-2 rounded-lg border border-white/10 px-2 text-xs text-zinc-300"><input type="checkbox" checked={draftLocationIds.includes(location.id)} onChange={() => setDraftLocationIds((current) => current.includes(location.id) ? current.filter((id) => id !== location.id) : [...current, location.id])} className="size-4 accent-emerald-400" />{location.name}</label>)}</div></div>
+            <Button type="button" size="sm" onClick={() => void saveConfiguration(integration)}>{isEnglish ? 'Save website setup' : 'Guardar configuração'}</Button>
+          </div>}
+          <div className="grid gap-2 rounded-xl border border-white/10 bg-white/[.02] p-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
             <label className="space-y-1 text-xs text-zinc-400">{isEnglish ? 'Theme' : 'Tema'}
               <select value={integration.appearance?.mode ?? 'auto'} onChange={(event) => void saveAppearance(integration, { ...integration.appearance, mode: event.target.value as 'auto' | 'light' | 'dark' })} className="min-h-10 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white">
                 <option value="auto">{isEnglish ? 'System' : 'Automático'}</option><option value="light">{isEnglish ? 'Light' : 'Claro'}</option><option value="dark">{isEnglish ? 'Dark' : 'Escuro'}</option>
