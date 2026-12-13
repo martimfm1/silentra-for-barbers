@@ -248,31 +248,8 @@ O token tem validade limitada, está associado à integração, ao perfil e a um
 
 O endpoint de disponibilidade tem quota própria por integração/IP (120 pedidos por 10 minutos). A criação de reservas e a lista de espera mantêm também os respetivos limites e validações existentes. As respostas de erro da camada v1 incluem `success: false`, `code` e `error`; os erros do Booking Engine mantêm os respetivos códigos de domínio.
 
-Exemplo de reserva:
+A página incorporada executa estes pedidos automaticamente. O website hospedeiro deve instalar o snippet oficial e ouvir os eventos DOM; não deve tentar obter, guardar ou transmitir o token de sessão. Os endpoints v1 não são uma credencial pública para chamadas server-to-server.
 
-```js
-const response = await fetch(
-  `https://barbers.silentra.me/api/v1/booking-integrations/${publicKey}/bookings`,
-  {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Silentra-Embed-Session': sessionToken,
-      'Idempotency-Key': crypto.randomUUID(),
-    },
-    body: JSON.stringify({
-      locationId,
-      service,
-      date,
-      slot,
-      professionalId,
-      customerName,
-      customerPhone,
-      customerEmail,
-      prepayment: false,
-    }),
-  },
-);
-```
+Erros v1 seguem o envelope `{ success: false, code, error }`. Os códigos de infraestrutura incluem `INVALID_REQUEST`, `EMBED_SESSION_INVALID`, `RESOURCE_NOT_FOUND`, `BOOKING_CONFLICT`, `RATE_LIMITED` e `SERVICE_UNAVAILABLE`; códigos de domínio mais específicos do Booking Engine são preservados.
 
 O token de sessão é entregue e utilizado pelo contexto de booking incorporado; não deve ser copiado para código público do website hospedeiro, analytics ou logs.
