@@ -106,7 +106,7 @@ create or replace function public.enterprise_set_permission_override(
   p_user_id uuid,p_permission text,p_allowed boolean,p_location_id uuid default null
 ) returns void language plpgsql security definer set search_path=''
 as $$
-declare v_actor uuid:=auth.uid(); v_shop uuid; v_actor_role text; v_target_role text; v_actor_scope_id uuid; v_actor_permissions jsonb; v_actor_scope_type text;
+declare v_actor uuid:=auth.uid(); v_shop uuid; v_actor_role text; v_target_role text; v_actor_scope_id uuid; v_actor_permissions jsonb; v_actor_scope_type text; v_target_scope_id uuid; v_target_scope_type text; v_target_enterprise_role text;
 begin
   if v_actor is null then raise exception 'authentication_required' using errcode='42501'; end if;
   select u.barbershop_id,lower(coalesce(u.role::text,'')) into v_shop,v_actor_role from public.users u where u.id=v_actor;
@@ -126,7 +126,13 @@ begin
   ) is not true then raise exception 'team_management_required' using errcode='42501'; end if;
   select lower(coalesce(u.role::text,'')) into v_target_role from public.users u where u.id=p_user_id and u.barbershop_id=v_shop;
   if v_target_role is null or v_target_role='owner' then raise exception 'invalid_target_member' using errcode='42501'; end if;
-  if v_actor_role<>'owner' and p_allowed then raise exception 'cannot_grant_privilege' using errcode='42501'; end if;
+  select s.id,s.scope_type,r.role_key into v_target_scope_id,v_target_scope_type,v_target_enterprise_role
+    from public.enterprise_member_scopes s join public.enterprise_roles r
+      on r.id=s.role_id and r.barbershop_id=s.barbershop_id
+   where s.barbershop_id=v_shop and s.user_id=p_user_id;
+  if v_actor_role<>'owner' and (p_allowed or p_location_id is null or v_target_scope_type='global' or v_target_enterprise_role='admin') then
+    raise exception 'cannot_grant_or_change_global_permission' using errcode='42501';
+  end if;
   if p_permission !~ '^[a-z][a-z0-9_.]{1,79}$' then raise exception 'invalid_permission' using errcode='22023'; end if;
   if p_location_id is not null and not exists(select 1 from public.locations l where l.id=p_location_id and l.parent_barbershop_id=v_shop and l.active=true) then
     raise exception 'invalid_location_scope' using errcode='22023';
@@ -135,6 +141,10 @@ begin
     select 1 from public.enterprise_member_scope_locations sl
     where sl.membership_scope_id=v_actor_scope_id and sl.location_id=p_location_id and sl.barbershop_id=v_shop
   ) then raise exception 'cannot_manage_unassigned_location' using errcode='42501'; end if;
+  if v_actor_role<>'owner' and p_location_id is not null and not exists(
+    select 1 from public.enterprise_member_scope_locations target_location
+    where target_location.membership_scope_id=v_target_scope_id and target_location.location_id=p_location_id and target_location.barbershop_id=v_shop
+  ) then raise exception 'cannot_override_member_outside_scope' using errcode='42501'; end if;
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(v_shop::text||':'||p_user_id::text||':'||coalesce(p_location_id::text,'global')||':'||p_permission,0));
   delete from public.enterprise_permission_overrides where barbershop_id=v_shop and user_id=p_user_id
     and location_id is not distinct from p_location_id and permission=p_permission;
