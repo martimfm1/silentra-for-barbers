@@ -66,14 +66,22 @@ Never use a broad update across all tenants as a rollout shortcut.
 
 The database claim path and email invitation are location-aware. The booking
 submission still relies on the existing atomic availability validation; the
-invitation is a time-limited priority, not a reservation hold. Dashboard API and dashboard UI support location filtering, assigned-location
-scoping, conversion rate and average wait-time aggregates. The public drawer
-supports any-professional matching and broad local-time windows (any time,
-morning, afternoon or evening). Email offers are followed by best-effort Web Push
-through the existing provider; email delivery remains the authoritative offer
-channel and push failures are logged without retrying the email.
+invitation is a time-limited priority, not a reservation hold. Dashboard API and
+dashboard UI support location filtering, assigned-location scoping, conversion
+rate and average wait-time aggregates. The public drawer supports any-professional
+matching and broad local-time windows (any time, morning, afternoon or evening).
 
-Before general availability, finish and validate persistent push-delivery
-idempotency/retry semantics and all database-backed end-to-end tests described
-above. These are not enabled by the rollout flag and must not be represented as
-complete.
+Push delivery now has a separate durable outbox with a unique vacancy key,
+worker leases, bounded exponential retry, stale-lease recovery and terminal
+sent/failed/cancelled states. The email delivery path remains independent and
+authoritative: a push retry never re-enters the email send path. Provider-level
+partial success is recorded without retrying successful subscriptions, and the
+browser notification tag remains stable per vacancy.
+
+The database-backed release suite currently exercises cross-location matching,
+composite cross-tenant assignment rejection, concurrent worker claims,
+concurrent public booking attempts, push outbox claim/retry/idempotency and
+expired-offer recovery. The remaining release gates above (including all schedule,
+DST, inactive-resource and full tenant-isolation permutations) must still pass
+before general availability. None of these tests enables the rollout flag in
+production.
