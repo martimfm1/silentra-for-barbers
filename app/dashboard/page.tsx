@@ -931,7 +931,7 @@ export default function DashboardPage() {
         }
       >
         {barbershopId ? <DashboardClosingReports barbershopId={barbershopId} /> : null}
-        <div className="relative px-3 pb-5 pt-8 sm:px-5 md:px-8 md:pb-12">
+        <div className="relative px-3 pb-5 pt-4 sm:px-5 sm:pt-8 md:px-8 md:pb-12">
           <section
             className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
             aria-labelledby="dashboard-greeting"
@@ -1398,13 +1398,10 @@ export default function DashboardPage() {
                         role="img"
                         aria-label={
                           locale === 'en'
-                            ? 'Bookings by weekday. Y-axis: number of bookings. X-axis: weekday.'
-                            : 'Marcações por dia da semana. Eixo Y: número de marcações. Eixo X: dia da semana.'
+                            ? 'Weekly booking activity by weekday. The vertical scale shows booking counts and the horizontal labels show weekdays.'
+                            : 'Atividade semanal de marcações por dia da semana. A escala vertical representa o número de marcações e as etiquetas horizontais representam os dias.'
                         }
                       >
-                        <div className="mb-2 pl-11 text-[10px] font-medium uppercase tracking-[0.12em] text-zinc-500">
-                          {locale === 'en' ? 'Y axis · Bookings' : 'Eixo Y · Marcações'}
-                        </div>
                         <div className="relative flex min-h-0 flex-1 gap-3">
                           <div
                             aria-hidden="true"
@@ -1480,9 +1477,6 @@ export default function DashboardPage() {
                             })}
                           </div>
                         </div>
-                        </div>
-                        <div className="ml-11 mt-2 text-center text-[10px] font-medium uppercase tracking-[0.12em] text-zinc-500">
-                          {locale === 'en' ? 'X axis · Weekday' : 'Eixo X · Dia da semana'}
                         </div>
                       </div>
                     )}
