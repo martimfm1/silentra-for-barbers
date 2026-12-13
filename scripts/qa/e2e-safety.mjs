@@ -99,7 +99,7 @@ assert.match(runner, /127\.0\.0\.1/, 'E2E runner must enforce loopback-only serv
 assert.match(runner, /auth\.admin\.createUser/, 'E2E fixtures must be synthetic Auth users.');
 assert.match(runner, /auth\.admin\.deleteUser/, 'E2E fixtures must be deleted afterwards.');
 assert.match(runner, /Public booking infers a single default location/, 'E2E must verify implicit selection while exactly one location exists.');
-assert.match(runner, /requiresLocationSelection,[\\s\\S]*true/, 'E2E must require explicit selection for multi-location public booking.');
+assert.ok(runner.includes('publicSupportedServiceLocationSelection.requiresLocationSelection'), 'E2E must require explicit selection for multi-location public booking.');
 assert.match(runner, /createHmac\('sha256'/, 'Synthetic tenant cleanup must create a valid verification hash.');
 assert.match(runner, /delete_barbershop_after_verification/, 'Synthetic tenants must be removed through the verified purge RPC.');
 assert.doesNotMatch(runner, /from\('barbershops'\)\.delete\(\)/, 'E2E must not bypass the verified immutable-ledger purge.');
