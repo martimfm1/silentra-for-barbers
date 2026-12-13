@@ -120,6 +120,7 @@ const COPY = {
     existingOrg: 'Organização Enterprise ativa',
     firstExists: 'Já existe uma localização ativa.',
     copyTip: 'Para acelerar a configuração, usa o mesmo modelo de horários e replica os serviços e profissionais através das definições de disponibilidade de cada localização.',
+    copyLocation: 'Criar a partir de uma localização existente', copyFrom: 'Copiar configuração de', copyName: 'Nome da nova localização', copySlug: 'Identificador da nova localização', copied: 'Localização criada com as configurações copiadas.',
     empty: 'Sem dados',
   },
   en: {
@@ -163,6 +164,7 @@ const COPY = {
     saveBusiness: 'Save business details', businessSaved: 'Details saved to progress. Update official profile details in settings.',
     existingOrg: 'Active Enterprise organization', firstExists: 'An active location already exists.',
     copyTip: 'Speed up setup by reusing the schedule template and replicating services and professionals in each location availability settings.',
+    copyLocation: 'Create from an existing location', copyFrom: 'Copy configuration from', copyName: 'New location name', copySlug: 'New location identifier', copied: 'Location created with copied settings.',
     empty: 'No data',
   },
 } as const;
@@ -186,6 +188,9 @@ export default function EnterpriseOnboardingPage() {
   const [locationPhone, setLocationPhone] = useState('');
   const [timezone, setTimezone] = useState('Europe/Lisbon');
   const [template, setTemplate] = useState<'standard' | 'extended'>('standard');
+  const [copySourceId, setCopySourceId] = useState('');
+  const [copyName, setCopyName] = useState('');
+  const [copySlug, setCopySlug] = useState('');
 
   const authHeaders = useCallback(async () => {
     const supabase = createClient();
@@ -230,6 +235,7 @@ export default function EnterpriseOnboardingPage() {
       setLocationPhone(restoredDraft.firstLocation?.phone ?? '');
       setTimezone(restoredDraft.firstLocation?.timezone ?? 'Europe/Lisbon');
       setLocations(nextLocations);
+      setCopySourceId((current) => current && nextLocations.some((item) => item.id === current) ? current : nextLocations[0]?.id ?? '');
       setIntegrations(nextIntegrations);
       const restored = progress?.draft?.lastVisitedStep;
       if (typeof restored === 'string' && STEP_IDS.includes(restored as StepId)) setActiveStep(restored as StepId);
@@ -355,6 +361,35 @@ export default function EnterpriseOnboardingPage() {
     }
   };
 
+  const copyLocation = async () => {
+    const sourceLocationId = copySourceId;
+    const name = copyName.trim();
+    const slug = copySlug.trim().toLowerCase();
+    if (!sourceLocationId || name.length < 2 || !/^[a-z0-9-]{1,120}$/.test(slug)) {
+      toast.error(pt ? 'Escolhe uma localização e indica um nome e identificador válidos.' : 'Choose a location and enter a valid name and identifier.');
+      return;
+    }
+    setSaving(true);
+    try {
+      const headers = await authHeaders();
+      const response = await fetch('/api/enterprise/onboarding', {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'copy_location', sourceLocationId, name, slug }),
+      });
+      const json = await response.json();
+      if (!response.ok) throw new Error(json.error ?? t.error);
+      setCopyName('');
+      setCopySlug('');
+      toast.success(t.copied);
+      await load();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t.error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const stepMeta = useMemo(() => [
     { id: 'organization' as const, title: t.org, description: t.orgDesc, icon: Building2, href: '/dashboard/settings/billing' },
     { id: 'business_profile' as const, title: t.profile, description: t.profileDesc, icon: ClipboardCheck, href: '/dashboard/settings/public-profile' },
@@ -451,7 +486,20 @@ export default function EnterpriseOnboardingPage() {
               </>}
             </div>}
 
-            {activeStep === 'more_locations' && <div className="space-y-4"><p className="text-sm text-zinc-300">{locations.length} {pt ? 'localização(ões) ativa(s)' : 'active location(s)'}</p><p className="text-xs leading-5 text-zinc-500">{t.copyTip}</p><Button asChild><Link href="/dashboard/settings/locations">{t.open}<ArrowRight className="ml-2 size-4" /></Link></Button></div>}
+            {activeStep === 'more_locations' && <div className="space-y-5">
+              <p className="text-sm text-zinc-300">{locations.length} {pt ? 'localização(ões) ativa(s)' : 'active location(s)'}</p>
+              <p className="text-xs leading-5 text-zinc-500">{t.copyTip}</p>
+              <Button asChild variant="outline" className="border-white/10"><Link href="/dashboard/settings/locations">{t.open}<ArrowRight className="ml-2 size-4" /></Link></Button>
+              {locations.length > 0 && <div className="space-y-3 rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
+                <div><p className="text-sm font-medium text-white">{t.copyLocation}</p><p className="mt-1 text-xs text-zinc-500">{pt ? 'Copia horários, regras de booking e associações de serviços e profissionais. A nova localização mantém um identificador e uma morada próprios.' : 'Copies hours, booking rules, and service and professional assignments. The new location keeps its own identifier and address.'}</p></div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-2 sm:col-span-2"><Label className="text-xs text-zinc-300">{t.copyFrom}</Label><select value={copySourceId} onChange={(event) => setCopySourceId(event.target.value)} className="h-11 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white">{locations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
+                  <div className="space-y-2"><Label className="text-xs text-zinc-300">{t.copyName}</Label><Input value={copyName} onChange={(event) => { const value = event.target.value; setCopyName(value); if (!copySlug) setCopySlug(value.toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')); }} className="border-white/10 bg-white/[0.04] text-white" /></div>
+                  <div className="space-y-2"><Label className="text-xs text-zinc-300">{t.copySlug}</Label><Input value={copySlug} onChange={(event) => setCopySlug(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))} className="border-white/10 bg-white/[0.04] text-white" /></div>
+                </div>
+                <Button onClick={() => void copyLocation()} disabled={saving || !copySourceId}><Plus className="mr-2 size-4" />{t.copyLocation}</Button>
+              </div>}
+            </div>}
 
             {activeStep === 'external_integration' && <div className="space-y-3"><p className="text-sm text-zinc-300">{integrations.length} {pt ? 'integração(ões) ativa(s)' : 'active integration(s)'}</p>{integrations.length === 0 && <p className="text-xs text-zinc-500">{t.noIntegrations}</p>}<Button asChild><Link href="/dashboard/settings/booking-integrations">{t.open}<ArrowRight className="ml-2 size-4" /></Link></Button></div>}
 
