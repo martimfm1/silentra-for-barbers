@@ -14,7 +14,7 @@ const appOrigin = 'https://barbers.silentra.me';
 const token = createEnterpriseBookingSessionToken({
   integrationId,
   shopId,
-  origin: allowedOrigin,
+  allowedOrigins: [allowedOrigin],
   ttlSeconds: 300,
 });
 
