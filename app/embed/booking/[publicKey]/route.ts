@@ -1,4 +1,5 @@
 import { createHmac, randomBytes } from 'node:crypto';
+import { createEnterpriseBookingSessionToken } from '@/lib/bookings/enterprise-integration-session';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getClientIp } from '@/lib/security/public-rate-limit';
 import { getPublicProfileById } from '@/lib/barbershops/public-profile';
@@ -119,7 +120,8 @@ export async function GET(
   const borderRadius = typeof appearance.borderRadius === 'string' && /^(0|[4-9]|1[0-9]|2[0-4])px$/.test(appearance.borderRadius)
     ? appearance.borderRadius
     : '16px';
-  const bookingUrl = `/barbershops/${encodeURIComponent(profile.slug)}?booking=1&integration=${encodeURIComponent(publicKey)}&embedTheme=${theme}&embedAccent=${encodeURIComponent(accentColor)}&embedRadius=${encodeURIComponent(borderRadius)}`;
+  const embedSessionToken = createEnterpriseBookingSessionToken({ integrationId: integration.id, shopId: integration.shop_id, origin: refererOrigin, ttlSeconds: 1800 });
+  const bookingUrl = `/barbershops/${encodeURIComponent(profile.slug)}?booking=1&integration=${encodeURIComponent(publicKey)}&embedToken=${encodeURIComponent(embedSessionToken)}&embedTheme=${theme}&embedAccent=${encodeURIComponent(accentColor)}&embedRadius=${encodeURIComponent(borderRadius)}`;
   const html = `<!doctype html>
 <html lang="pt-PT">
 <head>
@@ -134,7 +136,7 @@ iframe{display:block;width:100%;height:100vh;min-height:680px;border:0;backgroun
 </style>
 </head>
 <body>
-<iframe id="silentra-booking-frame" title="Marcação online — ${escapeHtml(profile.name)}" src="${bookingUrl}" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<iframe id="silentra-booking-frame" title="Marcação online — ${escapeHtml(profile.name)}" src="${bookingUrl}" loading="eager" referrerpolicy="no-referrer"></iframe>
 <script nonce="${nonce}">
 (function () {
   var bookingFrame = document.getElementById('silentra-booking-frame');
