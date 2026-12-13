@@ -215,7 +215,7 @@ A chave é scoped à integração e não é uma credencial. A reserva continua a
 
 ## Atividade e auditoria
 
-O dashboard permite consultar os últimos 50 eventos por integração. São registados eventos de marcação criada, repetição idempotente, alterações/ativação da integração e rejeições de origem. O histórico não guarda nome, email, telefone, conteúdo do pedido nem a origem arbitrária que foi rejeitada. O acesso exige owner/admin da organização Enterprise.
+O dashboard permite consultar os últimos 50 eventos por integração. São registados eventos de marcação criada, repetição idempotente, falha de criação com código tipado, alterações/ativação da integração e rejeições de origem. O histórico não guarda nome, email, telefone, conteúdo do pedido nem a origem arbitrária que foi rejeitada. O acesso exige owner/admin da organização Enterprise.
 
 ## Contrato de erros
 
@@ -238,7 +238,7 @@ A API v1 é uma interface de browser destinada à integração através do ifram
 X-Silentra-Embed-Session: <short-lived-signed-token>
 ```
 
-O token tem validade limitada, está associado à integração, ao perfil e a uma origem HTTPS autorizada, e é validado no servidor. O loader não o expõe à página hospedeira. O wrapper usa `no-referrer` na navegação interna e a página remove o token da barra de endereço após a hidratação.
+O token tem validade limitada, está associado à integração, ao perfil e a uma origem HTTPS autorizada, e é validado no servidor. As chamadas API executadas dentro do iframe também têm de corresponder à origem da própria aplicação Silentra; esta verificação é distinta da origem do website hospedeiro. O loader não o expõe à página hospedeira. O wrapper usa `no-referrer` na navegação interna e a página remove o token da barra de endereço após a hidratação.
 
 | Método | Endpoint | Função |
 | --- | --- | --- |
