@@ -83,7 +83,7 @@ async function GET__unobserved(request: Request) {
         .from('barbershop_plan_assignments')
         .select('plan,reason,assigned_at,expires_at,assigned_by')
         .eq('barbershop_id', barbershopId)
-        .or(\`expires_at.is.null,expires_at.gt.\${now.toISOString()}\`)
+        .or(`expires_at.is.null,expires_at.gt.${now.toISOString()}`)
         .order('assigned_at', { ascending: false })
         .limit(1)
         .maybeSingle(),
