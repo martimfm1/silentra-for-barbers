@@ -3422,6 +3422,25 @@ async function main() {
         console.error('E2E cleanup failed for synthetic booking records (' +
           (appointmentsCleanup.error?.code || blocksCleanup.error?.code || 'unknown') + ').');
       }
+      const waitlistVacanciesCleanup = await admin
+        .from('booking_waitlist_vacancies')
+        .delete()
+        .eq('barbershop_id', barbershopId);
+      const waitlistCleanup = await admin
+        .from('booking_waitlist')
+        .delete()
+        .eq('barbershop_id', barbershopId);
+      if (waitlistVacanciesCleanup.error || waitlistCleanup.error) {
+        console.error('E2E cleanup failed for synthetic waitlist records (' +
+          (waitlistVacanciesCleanup.error?.code || waitlistCleanup.error?.code || 'unknown') + ').');
+      }
+      const locationsCleanup = await admin
+        .from('locations')
+        .delete()
+        .eq('parent_barbershop_id', barbershopId);
+      if (locationsCleanup.error) {
+        console.error('E2E cleanup failed for synthetic locations (' + (locationsCleanup.error.code || 'unknown') + ').');
+      }
       const { error } = await admin.from('barbershops').delete().eq('id', barbershopId);
       if (error) console.error('E2E cleanup failed for synthetic barbershop (' + (error.code || 'unknown') + ').');
     }
