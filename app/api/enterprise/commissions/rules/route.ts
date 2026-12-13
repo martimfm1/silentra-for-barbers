@@ -95,7 +95,12 @@ async function POST__unobserved(request: Request) {
     const { data, error } = await admin.from('commission_rules').insert({
       ...rule, barbershop_id: barbershopId, created_by: userId, updated_by: userId,
     }).select('*,locations(name),professionals(name)').single();
-    if (error) throw error;
+    if (error) {
+      if (/COMMISSION_RULE_|foreign key|check constraint/i.test(error.message)) {
+        return NextResponse.json({ error: 'Rule scope or calculation is not valid for this location' }, { status: 400, headers: PRIVATE_HEADERS });
+      }
+      throw error;
+    }
     return NextResponse.json({ rule: data }, { status: 201, headers: PRIVATE_HEADERS });
   } catch (error) {
     const response = moduleErrorResponse(error);
@@ -139,7 +144,12 @@ async function PATCH__unobserved(request: Request) {
     }
     const { data, error } = await admin.from('commission_rules').update({ ...rule, updated_by: userId })
       .eq('id', ruleId).eq('barbershop_id', barbershopId).select('*,locations(name),professionals(name)').single();
-    if (error) throw error;
+    if (error) {
+      if (/COMMISSION_RULE_|foreign key|check constraint/i.test(error.message)) {
+        return NextResponse.json({ error: 'Rule scope or calculation is not valid for this location' }, { status: 400, headers: PRIVATE_HEADERS });
+      }
+      throw error;
+    }
     return NextResponse.json({ rule: data }, { headers: PRIVATE_HEADERS });
   } catch (error) {
     const response = moduleErrorResponse(error);
