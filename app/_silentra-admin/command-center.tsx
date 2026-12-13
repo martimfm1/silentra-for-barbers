@@ -5,8 +5,8 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import {
   Activity, AlertCircle, ArrowRight, ArrowUpRight, BarChart3, Bell,
   Building2, CheckCircle2, ChevronRight, CircleDollarSign, Clock3,
-  ExternalLink, FileText, Gauge, Globe2, LifeBuoy, LockKeyhole,
-  MessageSquareText, RefreshCw, Search, Server, ShieldAlert,
+  ExternalLink, FileText, Gauge, Gift, Globe2, LifeBuoy, LockKeyhole,
+  MessageSquareText, RefreshCw, Search, Server, ShieldAlert, TrendingUp,
   ShieldCheck, Sparkles, Users, Wrench, X, Zap,
 } from 'lucide-react';
 
@@ -203,6 +203,9 @@ export default function SilentraAdminCommandCenter({ adminEmail }: { adminEmail:
               { label: 'Comunicações', icon: MessageSquareText, href: legacy('communications') },
               { label: 'Manutenção', icon: Wrench, href: '/silentra-admin/manutencao' },
               { label: 'Websites', icon: Globe2, href: '/silentra-admin/websites' },
+              { label: 'Crescimento', icon: TrendingUp, href: '/silentra-admin/growth' },
+              { label: 'Fidelização', icon: Gift, href: '/silentra-admin/loyalty' },
+              { label: 'Changelog', icon: FileText, href: legacy('changelog') },
             ].map((item) => { const Icon = item.icon; return <Link key={item.href} href={item.href} className="flex min-h-10 items-center gap-3 rounded-xl px-3 text-xs font-medium text-zinc-500 transition-colors hover:bg-white/[0.04] hover:text-zinc-200"><Icon className="size-4 text-zinc-600" />{item.label}<ArrowUpRight className="ml-auto size-3 text-zinc-700" /></Link>; })}
           </div>
           <Link href="/silentra-admin/high-risk" className="mt-4 flex min-h-11 items-center gap-3 rounded-xl border border-rose-400/15 bg-rose-400/[0.055] px-3 text-xs font-semibold text-rose-200 transition-colors hover:border-rose-300/30 hover:bg-rose-400/[0.09]"><LockKeyhole className="size-4" />Zona de alto risco<ArrowUpRight className="ml-auto size-3 text-rose-300/60" /></Link>
@@ -228,6 +231,12 @@ export default function SilentraAdminCommandCenter({ adminEmail }: { adminEmail:
               <Metric label="Contas e perfis" value={n(overview.stats.users)} note={n(overview.stats.clients) + ' clientes · ' + n(overview.stats.owners + overview.stats.barbers) + ' equipa e proprietários'} icon={Users} />
               <Metric label="Subscrições pagas ativas" value={n(overview.stats.activePaidSubscriptions)} note={n(overview.plans.enterprise) + ' Enterprise · ' + n(overview.plans.pro) + ' Pro'} icon={CircleDollarSign} tone="good" />
               <Metric label="Marcações futuras" value={n(overview.stats.upcomingAppointments)} note={n(overview.operations.appointmentsNext7d) + ' previstas nos próximos 7 dias'} icon={Clock3} />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <Metric label="Pagamentos pendentes" value={n(overview.operations.openPaymentRequests)} note="Pedidos à espera de decisão." icon={CircleDollarSign} tone={overview.operations.openPaymentRequests > 0 ? 'warning' : 'good'} />
+              <Metric label="Falhas de email" value={n(overview.operations.emailFailures)} note="Envios que precisam de revisão." icon={AlertCircle} tone={overview.operations.emailFailures > 0 ? 'danger' : 'good'} />
+              <Metric label="Renovações a expirar" value={n(overview.operations.manualExpiring7d)} note="Subscrições nos próximos 7 dias." icon={Clock3} tone={overview.operations.manualExpiring7d > 0 ? 'warning' : 'default'} />
+              <Metric label="Cancelamentos" value={n(overview.operations.canceledSubscriptions30d)} note="Subscrições canceladas em 30 dias." icon={Activity} />
             </div>
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.8fr)]">
               <Panel className="p-4 sm:p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">Atividade recente</p><h3 className="mt-1 text-base font-semibold text-white">Evolução da plataforma</h3></div><span className="rounded-full border border-white/[0.07] px-2.5 py-1 text-[10px] text-zinc-500">Últimos 14 dias</span></div>
