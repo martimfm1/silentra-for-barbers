@@ -88,6 +88,8 @@ assert.match(idempotencyMigration, /'replayed', false/i);
 assert.match(idempotencyMigration, /create_booking_for_location_atomic/);
 assert.match(idempotencyMigration, /create_booking_atomic\(/);
 assert.match(idempotencyMigration, /booking_integration_events/);
+assert.match(idempotencyMigration, /booking\.failed/);
+assert.match(bookingCreate, /booking\.failed/);
 assert.match(idempotencyMigration, /revoke all on function public\.create_booking_for_integration_idempotent_atomic[\s\S]*?from public, anon, authenticated/i);
 assert.match(idempotencyMigration, /grant execute on function public\.create_booking_for_integration_idempotent_atomic[\s\S]*?to service_role/i);
 assert.match(bookingCreate, /idempotency-key/i);
