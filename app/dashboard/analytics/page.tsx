@@ -885,8 +885,8 @@ export default function AnalyticsPage() {
                     <Empty />
                   ) : (
                     <div
-                      role="img"
-                      aria-label={copy(locale, 'Gráfico da faturação ao longo do período selecionado', 'Revenue chart across the selected period')}
+                      role="group"
+                      aria-label={copy(locale, 'Gráfico da faturação ao longo do período selecionado. Os valores detalhados seguem o gráfico.', 'Revenue chart across the selected period. Detailed values follow the chart.')}
                     >
                       <div className="mt-1 flex min-w-0 gap-3">
                         <div className="flex w-14 shrink-0 flex-col">
