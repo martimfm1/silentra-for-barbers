@@ -11,6 +11,8 @@ const vercel = JSON.parse(readFileSync('vercel.json', 'utf8'));
 assert.match(settingsApi, /requireModuleContext\('enterprise_reports', 'analytics', request\)/);
 assert.match(settingsApi, /canManage\(context\.role\)/);
 assert.match(settingsApi, /resolveLocationAccessScope/);
+assert.match(settingsApi, /settings\?\.location_ids \?\? accessibleIds/);
+assert.match(settingsApi, /filter\(\(id: string\) => accessibleIds\.includes\(id\)\)/);
 assert.match(settingsApi, /EMAIL_PATTERN/);
 assert.match(settingsApi, /requestedIds\.some\(\(id\) => !allowedIds\.has\(id\)\)/);
 assert.match(cron, /ENTERPRISE_REPORTS_CRON_SECRET/);
