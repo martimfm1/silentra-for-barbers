@@ -19,11 +19,17 @@ export function useServices(
   const [editingService, setEditingService] = useState<Service | null>(null);
   const [newServiceData, setNewServiceData] = useState<{
     name: string;
+    description: string;
+    category: string;
+    color: string;
     price: string | number;
     duration: string | number;
     bufferMinutes: string | number;
   }>({
     name: '',
+    description: '',
+    category: '',
+    color: '#10b981',
     price: '',
     duration: '30',
     bufferMinutes: 0,
@@ -61,6 +67,9 @@ export function useServices(
       try {
         const { error } = await servicesService.create({
           name: newServiceData.name.trim(),
+          description: newServiceData.description.trim() || null,
+          category: newServiceData.category.trim() || null,
+          color: /^#[0-9A-Fa-f]{6}$/.test(newServiceData.color) ? newServiceData.color : '#10b981',
           price,
           duration,
           buffer_minutes: bufferMinutes,
@@ -74,7 +83,7 @@ export function useServices(
             ? 'Serviço criado com sucesso!'
             : 'Service created successfully.',
         );
-        setNewServiceData({ name: '', price: '', duration: '30', bufferMinutes: 0 });
+        setNewServiceData({ name: '', description: '', category: '', color: '#10b981', price: '', duration: '30', bufferMinutes: 0 });
         await onRefreshData();
         return true;
       } catch (error) {
@@ -130,6 +139,9 @@ export function useServices(
       try {
         const { error } = await servicesService.update(editingService.id, {
           name: editingService.name.trim(),
+          description: editingService.description?.trim() || null,
+          category: editingService.category?.trim() || null,
+          color: /^#[0-9A-Fa-f]{6}$/.test(editingService.color ?? '') ? editingService.color! : '#10b981',
           price,
           duration,
           buffer_minutes: bufferMinutes,
