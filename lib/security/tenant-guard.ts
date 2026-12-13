@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
-import { getCurrentUser } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
+import {
+  requireTenantAuthorization as requireScopedTenantAuthorization,
+  type TenantRole,
+} from '@/services/modules/tenant-authorization';
 
 export class TenantAuthorizationError extends Error {
   constructor(
@@ -18,13 +21,9 @@ type TenantAuthorizationOptions = {
 };
 
 /**
- * Server-side tenant boundary used by API handlers and the API security audit.
- *
- * Authenticated mode verifies the Supabase user and that the user belongs to
- * the requested tenant. Public mode is intentionally narrower: it only
- * validates that the supplied tenant exists and is currently enabled.
- * Public mode must be paired with an endpoint-specific authentication step
- * such as an OTP or signed session.
+ * Shared tenant boundary. Authenticated requests use the Enterprise role and
+ * location-scope resolver; public mode remains deliberately limited to
+ * endpoints with their own OTP or signed-session authentication.
  */
 export async function requireTenantAuthorization(
   options: TenantAuthorizationOptions = {},
@@ -48,27 +47,25 @@ export async function requireTenantAuthorization(
     return { userId: null, barbershopId: data.id as string } as const;
   }
 
-  const user = await getCurrentUser(options.request);
-  if (!user) throw new TenantAuthorizationError(401, 'UNAUTHORIZED');
-
-  const admin = createAdminClient();
-  const { data: profile, error: profileError } = await admin
-    .from('users')
-    .select('id, barbershop_id, role')
-    .eq('id', user.id)
-    .maybeSingle();
-
-  if (profileError || !profile?.barbershop_id || profile.role === 'client') {
-    throw new TenantAuthorizationError(403, 'TENANT_NOT_FOUND');
+  const allowedRoles: readonly TenantRole[] = [
+    'owner', 'admin', 'manager', 'barber', 'receptionist', 'staff',
+  ];
+  const access = await requireScopedTenantAuthorization(options.request, allowedRoles);
+  if (!access.ok) {
+    throw new TenantAuthorizationError(access.status, access.status === 401 ? 'UNAUTHORIZED' : 'TENANT_ACCESS_DENIED');
   }
 
-  if (barbershopId && profile.barbershop_id !== barbershopId) {
+  if (barbershopId && access.barbershopId !== barbershopId) {
     throw new TenantAuthorizationError(403, 'TENANT_ACCESS_DENIED');
   }
 
   return {
-    userId: user.id,
-    barbershopId: profile.barbershop_id as string,
+    userId: access.userId,
+    barbershopId: access.barbershopId,
+    role: access.role,
+    scopeType: access.scopeType,
+    locationIds: access.locationIds,
+    admin: access.admin,
   } as const;
 }
 

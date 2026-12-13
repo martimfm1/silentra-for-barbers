@@ -13,6 +13,9 @@ type Params = { params: Promise<{ clientId: string }> };
 async function GET__unobserved(req: Request, { params }: Params) {
   try {
     const tenant = await requireModuleContext('clients', 'clients', req);
+    if (tenant.scopeType === 'locations') {
+      return NextResponse.json({ error: 'Insights globais indisponíveis para acessos por localização.' }, { status: 403 });
+    }
     const { clientId } = await params;
     if (!UUID_PATTERN.test(clientId)) {
       return NextResponse.json(

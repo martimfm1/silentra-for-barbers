@@ -20,7 +20,7 @@ async function canManageTeam(tenant: AuthorizedTenant) {
   const { data: override } = await tenant.admin.from('enterprise_permission_overrides')
     .select('allowed').eq('barbershop_id', tenant.barbershopId).eq('user_id', tenant.userId)
     .is('location_id', null).eq('permission', 'team.manage').maybeSingle();
-  return override?.allowed === true || role?.permissions?.['team.manage'] === true;
+  return override ? override.allowed === true : role?.permissions?.['team.manage'] === true;
 }
 
 async function createRequestClient(request: Request) {
@@ -38,9 +38,8 @@ async function createRequestClient(request: Request) {
 }
 
 async function GET__unobserved(request: Request) {
-  const tenant = await requireTenantAuthorization(request, TEAM_ROLES);
+  const tenant = await requireTenantAuthorization(request, ['owner']);
   if (!tenant.ok) return NextResponse.json({ error: 'Sem permissões.' }, { status: tenant.status });
-  if (!(await canManageTeam(tenant))) return NextResponse.json({ error: 'Sem permissões.' }, { status: 403 });
   const { data, error } = await tenant.admin.from('enterprise_team_invites')
     .select('id,email,role_id,scope_type,location_ids,invited_by,expires_at,accepted_at,revoked_at,created_at')
     .eq('barbershop_id', tenant.barbershopId).order('created_at', { ascending: false }).limit(50);
@@ -59,7 +58,7 @@ async function POST__unobserved(request: Request) {
   const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
   const roleId = typeof body?.roleId === 'string' ? body.roleId : '';
   const scopeType = body?.scopeType === 'global' ? 'global' : 'locations';
-  const locationIds = Array.isArray(body?.locationIds) ? body.locationIds.filter((id): id is string => typeof id === 'string') : [];
+  const locationIds = scopeType === 'locations' && Array.isArray(body?.locationIds) ? [...new Set(body.locationIds.filter((id): id is string => typeof id === 'string'))] : [];
   const expiresInHours = [24, 72, 168, 336].includes(Number(body?.expiresInHours)) ? Number(body?.expiresInHours) : 168;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !roleId || (scopeType === 'locations' && !locationIds.length))
     return NextResponse.json({ error: 'Email, papel e localizações são obrigatórios.' }, { status: 400 });
@@ -70,7 +69,7 @@ async function POST__unobserved(request: Request) {
     p_email: email, p_token_hash: tokenHash, p_role_id: roleId,
     p_scope_type: scopeType, p_location_ids: locationIds, p_expires_in_hours: expiresInHours,
   });
-  if (error) return NextResponse.json({ error: error.code === '23505' ? 'Já existe um convite ativo para este email.' : 'Não foi possível criar o convite.' }, { status: error.code === '23505' ? 409 : 400 });
+  if (error) return NextResponse.json({ error: error.message === 'member_already_assigned_to_an_organization' ? 'Este email já pertence a outra organização.' : error.code === '23505' ? 'Já existe um convite ativo para este email.' : 'Não foi possível criar o convite.' }, { status: error.code === '23505' ? 409 : 400 });
   const origin = new URL(request.url).origin;
   const inviteUrl = origin + '/team-invite/accept#' + encodeURIComponent(token);
   const sent = await sendBrevoEmail({

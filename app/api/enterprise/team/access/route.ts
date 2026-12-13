@@ -26,7 +26,7 @@ async function canManageEnterpriseTeam(tenant: AuthorizedTenant) {
   if (tenant.role === 'owner') return true;
   const { data: scope } = await tenant.admin
     .from('enterprise_member_scopes')
-    .select('role_id,scope_type')
+    .select('id,role_id,scope_type')
     .eq('barbershop_id', tenant.barbershopId)
     .eq('user_id', tenant.userId)
     .maybeSingle();
@@ -53,28 +53,65 @@ async function GET__unobserved(request: Request) {
     tenant.admin.from('locations').select('id,name,active').eq('parent_barbershop_id', tenant.barbershopId).eq('active', true).order('name'),
     tenant.admin.from('enterprise_team_audit').select('id,actor_id,target_user_id,invite_id,operation,details,created_at').eq('barbershop_id', tenant.barbershopId).order('created_at', { ascending: false }).limit(50),
     tenant.admin.from('users').select('id,name_complete,email,role').eq('barbershop_id', tenant.barbershopId).neq('role', 'client'),
-    tenant.admin.from('enterprise_team_invites').select('id,email,role_id,scope_type,expires_at,accepted_at,revoked_at,created_at').eq('barbershop_id', tenant.barbershopId).order('created_at', { ascending: false }).limit(50),
-    tenant.admin.from('enterprise_member_scopes').select('role_id,scope_type').eq('barbershop_id', tenant.barbershopId).eq('user_id', tenant.userId).maybeSingle(),
+    tenant.admin.from('enterprise_team_invites').select('id,email,role_id,scope_type,location_ids,expires_at,accepted_at,revoked_at,created_at').eq('barbershop_id', tenant.barbershopId).order('created_at', { ascending: false }).limit(50),
+    tenant.admin.from('enterprise_member_scopes').select('id,role_id,scope_type').eq('barbershop_id', tenant.barbershopId).eq('user_id', tenant.userId).maybeSingle(),
   ]);
   const failed = [roles, scopes, scopeLocations, overrides, locations, audit, members, invites, actorScope].find((item) => item.error);
   if (failed?.error) return NextResponse.json({ error: 'Não foi possível carregar as permissões.' }, { status: 500 });
 
   const actorRole = actorScope.data?.role_id ? roles.data?.find((item) => item.id === actorScope.data?.role_id) : null;
   const auditOverride = overrides.data?.find((item) => item.user_id === tenant.userId && item.location_id === null && item.permission === 'team.audit');
-  const canViewAudit = tenant.role === 'owner' || (actorScope.data?.scope_type === 'global' && (auditOverride ? auditOverride.allowed : actorRole?.permissions?.['team.audit'] === true));
+  const canViewAudit = tenant.role === 'owner' || (
+    actorScope.data?.scope_type === 'global' &&
+    (auditOverride ? auditOverride.allowed : actorRole?.permissions?.['team.audit'] === true)
+  );
+  const assignableRoleIds = (roles.data ?? []).filter((candidate) =>
+    candidate.role_key !== 'owner' &&
+    (tenant.role === 'owner' || (
+      candidate.role_key !== 'admin' &&
+      Object.entries(candidate.permissions ?? {}).every(([permission, allowed]) =>
+        allowed !== true || actorRole?.permissions?.[permission] === true
+      )
+    ))
+  ).map((candidate) => candidate.id);
+  const isGlobalActor = tenant.role === 'owner' || actorScope.data?.scope_type === 'global';
+  const actorLocationIds = isGlobalActor
+    ? (locations.data ?? []).map((location) => location.id)
+    : (scopeLocations.data ?? [])
+        .filter((item) => item.membership_scope_id === actorScope.data?.id)
+        .map((item) => item.location_id);
+  const visibleScopes = (scopes.data ?? []).filter((scope) => {
+    if (tenant.role === 'owner') return true;
+    if (scope.scope_type !== 'locations') return false;
+    const targetRole = roles.data?.find((item) => item.id === scope.role_id);
+    if (!targetRole || !assignableRoleIds.includes(targetRole.id)) return false;
+    const memberLocations = (scopeLocations.data ?? []).filter((item) => item.membership_scope_id === scope.id);
+    return memberLocations.length > 0 && memberLocations.every((item) => actorLocationIds.includes(item.location_id));
+  });
+  const visibleScopeIds = new Set(visibleScopes.map((scope) => scope.id));
+  const visibleMemberIds = new Set(visibleScopes.map((scope) => scope.user_id));
+  const visibleInvites = tenant.role === 'owner'
+    ? (invites.data ?? [])
+    : (invites.data ?? []).filter((invite) =>
+        invite.scope_type === 'locations' &&
+        (invite.location_ids ?? []).length > 0 &&
+        (invite.location_ids ?? []).every((locationId: string) => actorLocationIds.includes(locationId)) &&
+        assignableRoleIds.includes(invite.role_id)
+      );
   return NextResponse.json({
-    roles: roles.data ?? [],
-    scopes: scopes.data ?? [],
-    scopeLocations: scopeLocations.data ?? [],
-    overrides: overrides.data ?? [],
-    locations: locations.data ?? [],
+    roles: tenant.role === 'owner' ? (roles.data ?? []) : (roles.data ?? []).filter((role) => assignableRoleIds.includes(role.id)),
+    scopes: tenant.role === 'owner' ? (scopes.data ?? []) : visibleScopes,
+    scopeLocations: tenant.role === 'owner' ? (scopeLocations.data ?? []) : (scopeLocations.data ?? []).filter((item) => visibleScopeIds.has(item.membership_scope_id) && actorLocationIds.includes(item.location_id)),
+    overrides: tenant.role === 'owner' ? (overrides.data ?? []) : (overrides.data ?? []).filter((item) => visibleMemberIds.has(item.user_id) && (item.location_id === null || actorLocationIds.includes(item.location_id))),
+    locations: tenant.role === 'owner' ? (locations.data ?? []) : (locations.data ?? []).filter((location) => actorLocationIds.includes(location.id)),
     audit: canViewAudit ? (audit.data ?? []) : [],
     canViewAudit,
-    members: members.data ?? [],
-    invites: invites.data ?? [],
+    members: tenant.role === 'owner' ? (members.data ?? []) : (members.data ?? []).filter((member) => visibleMemberIds.has(member.id)),
+    invites: visibleInvites,
     canManageInvites: await canManageEnterpriseTeam(tenant),
     canManageRoles: tenant.role === 'owner',
     canManageGlobalAccess: tenant.role === 'owner',
+    assignableRoleIds,
   }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
@@ -98,7 +135,7 @@ async function PUT__unobserved(request: Request) {
       p_user_id: body.userId,
       p_role_id: body.roleId,
       p_scope_type: body.scopeType,
-      p_location_ids: (body.locationIds as string[] | undefined) ?? [],
+      p_location_ids: body.scopeType === 'locations' ? [...new Set((body.locationIds as string[] | undefined) ?? [])] : [],
     });
     if (error) return NextResponse.json({ error: error.code === '42501' ? 'Não tens autorização para atribuir este acesso.' : 'Não foi possível atualizar o acesso.' }, { status: error.code === '42501' ? 403 : 400 });
     return NextResponse.json({ success: true });

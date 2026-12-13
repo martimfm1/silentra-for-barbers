@@ -826,11 +826,13 @@ const routeSecurityChecks = [
   {
     file: 'lib/security/tenant-guard.ts',
     markers: [
-      'getCurrentUser(options.request)',
+      'requireScopedTenantAuthorization(options.request, allowedRoles)',
       'if (options.allowPublicTenant)',
-      'profile.barbershop_id !== barbershopId',
+      '.from(\'barbershops\')',
+      '.eq(\'id\', barbershopId)',
+      'access.barbershopId !== barbershopId',
     ],
-    label: 'Authenticated tenant guard delegates to the MFA-aware identity resolver and preserves public-tenant mode',
+    label: 'Authenticated tenant guard delegates to centralized Enterprise scope authorization and preserves public-tenant mode',
   },
   {
     file: 'app/api/notifications/email/route.ts',
