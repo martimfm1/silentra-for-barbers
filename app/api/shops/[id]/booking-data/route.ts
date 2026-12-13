@@ -1,7 +1,7 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { verifyEnterpriseBookingSessionToken } from '@/lib/bookings/enterprise-integration-session';
+import { getEnterpriseBookingRequestOrigin, verifyEnterpriseBookingSessionToken } from '@/lib/bookings/enterprise-integration-session';
 import { isValidDate, UUID_PATTERN } from '@/lib/validation';
 import { isBeforeMinimumBookingNotice } from '@/lib/bookings/minimum-notice';
 import { getReservedAppointmentMinutes } from '@/lib/bookings/appointment-capacity';
@@ -156,7 +156,7 @@ async function GET__unobserved(
         return NextResponse.json({ error: 'Integração indisponível.' }, { status: 404 });
       const { data: effectivePlan, error: planError } = await admin.rpc('get_effective_billing_plan_for_barbershop', { p_barbershop_id: barbershopId });
       if (planError || effectivePlan !== 'enterprise') return NextResponse.json({ success: false, code: 'ENTERPRISE_PLAN_REQUIRED', error: 'Esta integração requer um plano Enterprise ativo.' }, { status: 403 });
-      if (!verifyEnterpriseBookingSessionToken({ token: request.headers.get('x-silentra-embed-session'), integrationId: integration.id, shopId, allowedOrigins: integration.allowed_origins, requestOrigin: request.headers.get('origin'), expectedRequestOrigin: new URL(request.url).origin }))
+      if (!verifyEnterpriseBookingSessionToken({ token: request.headers.get('x-silentra-embed-session'), integrationId: integration.id, shopId, allowedOrigins: integration.allowed_origins, requestOrigin: getEnterpriseBookingRequestOrigin(request), expectedRequestOrigin: new URL(request.url).origin }))
         return NextResponse.json({ code: 'EMBED_SESSION_INVALID', error: 'A sessão desta integração expirou. Atualiza a página.' }, { status: 403 });
       integrationLocationIds = Array.isArray(integration.location_ids) ? integration.location_ids : [];
     }
