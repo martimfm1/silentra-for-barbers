@@ -59,6 +59,9 @@ function destination(item: DashboardNotification) {
       : '/dashboard/billing';
   }
   if (item.type === 'platform.announcement') {
+    if (item.metadata.announcementKind === 'product_update' && typeof item.metadata.changelogSlug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.metadata.changelogSlug)) {
+      return `/changelog/${encodeURIComponent(item.metadata.changelogSlug)}`;
+    }
     const href = item.metadata.href;
     return typeof href === 'string' && href.startsWith('/dashboard/') && !href.startsWith('//')
       ? href
