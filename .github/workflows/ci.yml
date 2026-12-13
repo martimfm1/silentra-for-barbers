@@ -51,6 +51,9 @@ jobs:
       - name: Authentication account-state contracts
         run: pnpm qa:auth-account-state
 
+      - name: Customer bookings redesign contracts
+        run: pnpm qa:customer-bookings-redesign
+
       - name: Dashboard customization contracts
         run: pnpm qa:dashboard-customizations
 
