@@ -11,6 +11,12 @@
 - Adicionada personalização persistente da descrição, categoria e cor dos serviços.
 - Melhorados os estados de carregamento, resultados vazios, pesquisa e feedback acessível nos fluxos de equipa e POS.
 
+### Segurança e integridade do POS
+
+- Os convites com o papel de administrador passaram a ser exclusivos do proprietário da barbearia, com validação diretamente na função de base de dados.
+- A execução direta da função interna de proteção do POS foi revogada para `anon` e `authenticated`; o trigger e a sua lógica permanecem ativos.
+- Removido um índice único redundante das transações do POS, mantendo a proteção de idempotência por organização.
+
 ### Novidades dentro da plataforma
 
 - Adicionada a página pública de Novidades à navegação da plataforma, com notificações individuais para acompanhar novas publicações.
