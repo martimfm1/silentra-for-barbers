@@ -137,7 +137,7 @@ iframe{display:block;width:100%;height:100vh;min-height:680px;border:0;backgroun
 </style>
 </head>
 <body>
-<iframe id="silentra-booking-frame" title="Marcação online — ${escapeHtml(profile.name)}" src="${bookingUrl}" loading="eager" referrerpolicy="no-referrer"></iframe>
+<iframe id="silentra-booking-frame" title="Marcação online — ${escapeHtml(profile.name)}" src="${bookingUrl}" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
 <script nonce="${nonce}">
 (function () {
   var bookingFrame = document.getElementById('silentra-booking-frame');
