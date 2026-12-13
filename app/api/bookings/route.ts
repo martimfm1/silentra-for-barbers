@@ -736,7 +736,7 @@ async function POST__unobserved(request: Request) {
             shopId, locationId: bookingLocation?.id ?? null, service,
             date: bookingDate, slot: bookingTime, professionalId: normalizedProfessionalId,
             customerName: name, customerPhone: phone, customerEmail: email,
-            customerBirthDate: birthDate, prepayment: isPrepayment,
+            customerBirthDate: birthDate, marketingEmailConsent, prepayment: isPrepayment,
           }))
           .digest('hex')
       : null;
@@ -897,6 +897,18 @@ async function POST__unobserved(request: Request) {
     if (replayed) {
       const replayPaymentExpiresAt = isPrepayment ? appointment.payment_expires_at as string | null : null;
       const replayPaymentAmount = isPrepayment ? Number(appointment.payment_amount ?? 0) : 0;
+      const replayPaymentInvalid = isPrepayment && (
+        appointment.status !== 'pending' ||
+        appointment.payment_status !== 'awaiting_review' ||
+        !replayPaymentExpiresAt ||
+        replayPaymentAmount <= 0 ||
+        expectedPrepaymentAmountCents === null ||
+        Math.round(replayPaymentAmount * 100) !== expectedPrepaymentAmountCents ||
+        appointment.payment_method !== 'mbway'
+      );
+      if (replayPaymentInvalid) {
+        return NextResponse.json({ success: false, code: 'PREPAYMENT_REPLAY_UNAVAILABLE', error: 'Não foi possível recuperar o estado do pré-pagamento. Contacta a barbearia antes de repetir a marcação.' }, { status: 409, headers: { 'Cache-Control': 'no-store', 'Idempotency-Replayed': 'true' } });
+      }
       return NextResponse.json({
         success: true,
         replayed: true,
