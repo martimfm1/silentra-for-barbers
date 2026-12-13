@@ -36,7 +36,14 @@ set search_path = ''
 as $function$
   select
     u.barbershop_id,
-    case\n      when lower(coalesce(u.role::text,''))='owner' then 'owner'\n      when enterprise_scope.role_key='admin' then 'admin'\n      when enterprise_scope.role_key='manager' then 'manager'\n      when enterprise_scope.role_key='reception' then 'receptionist'\n      when enterprise_scope.role_key='professional' then 'barber'\n      else lower(coalesce(u.role::text,'barber'))\n    end as role,
+    case
+      when lower(coalesce(u.role::text,''))='owner' then 'owner'
+      when enterprise_scope.role_key='admin' then 'admin'
+      when enterprise_scope.role_key='manager' then 'manager'
+      when enterprise_scope.role_key='reception' then 'receptionist'
+      when enterprise_scope.role_key='professional' then 'barber'
+      else lower(coalesce(u.role::text,'barber'))
+    end as role,
     case
       when u.barbershop_id is null then 'free'::text
       else coalesce(public.get_effective_billing_plan_for_barbershop(u.barbershop_id),'free'::text)
