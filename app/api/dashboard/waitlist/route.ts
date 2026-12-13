@@ -91,6 +91,9 @@ async function GET__unobserved(request: Request) {
     if ('response' in access) return access.response;
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status');
+    const locationId = searchParams.get('locationId');
+    if (locationId && !UUID_PATTERN.test(locationId))
+      return NextResponse.json({ success: false, error: 'Localização inválida.' }, { status: 400 });
     const allowedStatuses = [
       'waiting',
       'offered',
@@ -106,16 +109,25 @@ async function GET__unobserved(request: Request) {
     let query = access.tenant.admin
       .from('booking_waitlist')
       .select(
-        'id,customer_name,customer_email,customer_phone,preferred_date,preferred_time_start,preferred_time_end,offered_date,offered_time,status,created_at,last_contacted_at,offer_expires_at,services(name),professionals(name)',
+        'id,location_id,customer_name,customer_email,customer_phone,preferred_date,preferred_time_start,preferred_time_end,offered_date,offered_time,status,created_at,updated_at,last_contacted_at,offer_expires_at,services(name),professionals(name),locations(name)',
       )
       .eq('barbershop_id', access.tenant.barbershopId)
       .order('created_at', { ascending: true })
-      .limit(200);
+      .limit(1000);
+    if (locationId) query = query.eq('location_id', locationId);
     if (status) query = query.eq('status', status);
     const { data, error } = await query;
     if (error) throw new Error('WAITLIST_LIST_FAILED');
+    const entries = data ?? [];
+    const booked = entries.filter((entry) => entry.status === 'booked');
+    const completedWaitMinutes = booked
+      .map((entry) => (new Date(entry.updated_at).getTime() - new Date(entry.created_at).getTime()) / 60000)
+      .filter((minutes) => Number.isFinite(minutes) && minutes >= 0);
+    const averageWaitMinutes = completedWaitMinutes.length
+      ? Math.round(completedWaitMinutes.reduce((sum, minutes) => sum + minutes, 0) / completedWaitMinutes.length)
+      : null;
     return NextResponse.json(
-      { success: true, entries: data ?? [] },
+      { success: true, entries, metrics: { total: entries.length, booked: booked.length, conversionRate: entries.length ? Math.round((booked.length / entries.length) * 1000) / 10 : 0, averageWaitMinutes } },
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (error) {
