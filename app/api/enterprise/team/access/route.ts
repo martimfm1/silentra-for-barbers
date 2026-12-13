@@ -2,9 +2,9 @@ import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { getCurrentUser } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
-import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
+import { requireTenantAuthorization, type TenantRole } from '@/services/modules/tenant-authorization';
 
-const TEAM_ROLES = ['owner', 'admin', 'manager', 'barber', 'receptionist', 'staff'];
+const TEAM_ROLES: readonly TenantRole[] = ['owner', 'admin', 'manager', 'barber', 'receptionist', 'staff'];
 type AuthorizedTenant = Extract<Awaited<ReturnType<typeof requireTenantAuthorization>>, { ok: true }>;
 
 async function canManageEnterpriseTeam(tenant: AuthorizedTenant) {
