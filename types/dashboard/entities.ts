@@ -16,6 +16,9 @@ export interface Client {
 export interface Service {
   id: string;
   name: string;
+  description?: string | null;
+  category?: string | null;
+  color?: string | null;
   price: string;
   duration: string | number;
   buffer_minutes?: number;
