@@ -264,6 +264,18 @@ create table if not exists public.commission_audit_events (
 create index if not exists commission_audit_tenant_created_idx
   on public.commission_audit_events (barbershop_id, created_at desc);
 
+-- Restrict direct reads of existing commission rows to active assigned locations.
+drop policy if exists commissions_staff_read on public.commissions;
+create policy commissions_staff_read
+on public.commissions
+for select
+to authenticated
+using (
+  (location_id is null and private.has_barbershop_permission(barbershop_id, array['commissions']::text[]))
+  or
+  (location_id is not null and private.has_location_permission(location_id, array['commissions']::text[]))
+);
+
 alter table public.commission_rules enable row level security;
 alter table public.commission_periods enable row level security;
 alter table public.commission_adjustments enable row level security;
