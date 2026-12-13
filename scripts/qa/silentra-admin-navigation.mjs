@@ -1,9 +1,20 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [consoleSource, pageSource] = await Promise.all([
+const [
+  consoleSource,
+  pageSource,
+  commandCenterSource,
+  legacyPageSource,
+  highRiskPageSource,
+  highRiskConsoleSource,
+] = await Promise.all([
   readFile('app/_silentra-admin/platform-admin-console.tsx', 'utf8'),
   readFile('app/silentra-admin/page.tsx', 'utf8'),
+  readFile('app/_silentra-admin/command-center.tsx', 'utf8'),
+  readFile('app/silentra-admin/console/page.tsx', 'utf8'),
+  readFile('app/silentra-admin/high-risk/page.tsx', 'utf8'),
+  readFile('app/_silentra-admin/high-risk-console.tsx', 'utf8'),
 ]);
 
 // The internal console must be organized by meaningful SaaS operating areas.
@@ -86,10 +97,39 @@ for (const metric of [
   );
 }
 
-// Keep the admin authorization gate server-side and use one unified navigation.
+// The new control plane and every legacy/destructive route must keep the
+// platform-admin allowlist check on the server.
 assert.match(pageSource, /getPlatformAdminContext/);
 assert.match(pageSource, /if \(!context\)/);
-assert.match(pageSource, /return <PlatformAdminConsole \/>/);
+assert.match(pageSource, /<SilentraAdminCommandCenter adminEmail=/);
+assert.match(pageSource, /redirect\('\/silentra-admin\/console\?/);
+assert.match(legacyPageSource, /getPlatformAdminContext/);
+assert.match(legacyPageSource, /if \(!context\)/);
+assert.match(legacyPageSource, /return <PlatformAdminConsole \/>/);
+assert.match(highRiskPageSource, /getPlatformAdminContext/);
+assert.match(highRiskPageSource, /if \(!context\)/);
+assert.match(highRiskPageSource, /return <HighRiskConsole \/>/);
 assert.doesNotMatch(pageSource, /className="fixed bottom-/);
+
+// New command-centre areas must remain discoverable while the previous SaaS
+// management tools stay linked from the redesigned navigation.
+for (const label of ['Visão geral', 'Organizações', 'Moderação', 'Incidentes']) {
+  assert.ok(commandCenterSource.includes(label), `Missing command-centre area: ${label}`);
+}
+for (const destination of [
+  '/silentra-admin/reports',
+  '/silentra-admin/websites',
+  '/silentra-admin/growth',
+  '/silentra-admin/loyalty',
+  '/silentra-admin/high-risk',
+]) {
+  assert.ok(commandCenterSource.includes(destination), `Missing command-centre destination: ${destination}`);
+}
+
+// High-risk actions must require explicit, written confirmation and a reason.
+assert.match(highRiskConsoleSource, /APAGAR PERMANENTEMENTE/);
+assert.match(highRiskConsoleSource, /Motivo obrigatório/);
+assert.match(highRiskConsoleSource, /disabled=\{!canDelete\}/);
+assert.match(highRiskConsoleSource, /\/api\/silentra-admin\/high-risk/);
 
 console.log('Silentra admin navigation and overview contract passed.');

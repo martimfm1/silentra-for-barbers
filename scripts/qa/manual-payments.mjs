@@ -173,8 +173,8 @@ const checks = [
     vercel.includes('/api/cron/manual-subscriptions'),
   ],
   [
-    'Admin page renders manual-payment console',
-    read('app/silentra-admin/page.tsx').includes('PlatformAdminConsole'),
+    'Legacy admin console keeps manual-payment console available',
+    read('app/silentra-admin/console/page.tsx').includes('PlatformAdminConsole'),
   ],
   [
     'Admin email carries request deep link',

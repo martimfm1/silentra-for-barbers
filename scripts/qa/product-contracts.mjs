@@ -1530,7 +1530,7 @@ const checks = [
     file: 'app/api/dashboard/barbershop-deletion/request-code/route.ts',
     test: (source) =>
       source.includes('getCurrentUser(request)') &&
-      source.includes('verifyAccountPassword(user.email, password)') &&
+      source.includes('verifyAccountPassword(user.email, password, captchaToken)') &&
       source.includes('consumePublicRateLimit') &&
       source.includes('sendBarbershopDeletionCodeEmail') &&
       source.includes('expiresInSeconds: 600'),

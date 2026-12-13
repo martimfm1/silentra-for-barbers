@@ -1026,7 +1026,7 @@ const routeSecurityChecks = [
     file: 'app/api/dashboard/barbershop-deletion/request-code/route.ts',
     markers: [
       'getCurrentUser(request)',
-      'verifyAccountPassword(user.email, password)',
+      'verifyAccountPassword(user.email, password, captchaToken)',
       'sendBarbershopDeletionCodeEmail',
     ],
     label: 'Barbershop deletion request requires MFA-aware identity, password and email code',
@@ -1035,7 +1035,7 @@ const routeSecurityChecks = [
     file: 'app/api/dashboard/barbershop-deletion/confirm/route.ts',
     markers: [
       'getCurrentUser(request)',
-      'verifyAccountPassword(user.email, password)',
+      'verifyAccountPassword(user.email, password, captchaToken)',
       'hashBarbershopDeletionCode',
     ],
     label: 'Barbershop deletion confirmation requires MFA-aware identity, password and email code',
