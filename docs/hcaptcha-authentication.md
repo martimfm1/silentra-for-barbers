@@ -37,7 +37,7 @@ Redeploy after adding or changing environment variables.
 - Email/password login: hCaptcha token is forwarded to Supabase Auth with `signInWithPassword`.
 - Account registration: hCaptcha token is forwarded to Supabase Auth with `signUp`.
 - Password recovery: the custom recovery endpoint verifies the token directly against hCaptcha before generating a recovery link.
-- Passkey sign-in remains a separate WebAuthn flow and does not display a CAPTCHA challenge.
+- Passkey sign-in remains a separate WebAuthn flow, but it uses the same hCaptcha widget token when requesting the authentication challenge from Supabase Auth. No second CAPTCHA widget is displayed.
 
 Tokens are single-use/short-lived. The UI resets the widget after each submission and requires a fresh verification for another attempt.
 

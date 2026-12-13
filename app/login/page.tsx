@@ -392,12 +392,17 @@ export default function LoginPage() {
                         <Button
                           type="button"
                           variant="outline"
-                          disabled={isSubmitting || !isClientReady}
+                          disabled={isSubmitting || !isClientReady || !captchaToken}
                           onClick={() =>
                             void handlePasskeyLogin({
                               router,
                               setIsSubmitting,
                               setErrorMsg,
+                              captchaToken,
+                              onCaptchaReset: () => {
+                                setCaptchaToken(null);
+                                setCaptchaResetKey((value) => value + 1);
+                              },
                             })
                           }
                           className="min-h-11 w-full rounded-full border-white/15 bg-white/[0.04] font-semibold text-zinc-100 hover:bg-white/[0.08]"
