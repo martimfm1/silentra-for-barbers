@@ -36,7 +36,7 @@ assert.match(dashboardApi, /conversionRate/);
 assert.match(dashboardApi, /averageWaitMinutes/);
 assert.match(dashboardApi, /resolveLocationAccessScope/);
 assert.match(dashboardApi, /canAccessLocation/);
-assert.match(dashboardPage, /api\\/enterprise\\/locations/);
+assert.ok(dashboardPage.includes("fetch('/api/enterprise/locations'"));
 assert.match(dashboardPage, /All locations|Todas as localizações/);
 assert.match(dashboardPage, /averageWaitMinutes/);
 assert.match(drawer, /waitlistAnyProfessional/);
