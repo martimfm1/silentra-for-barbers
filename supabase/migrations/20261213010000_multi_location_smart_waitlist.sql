@@ -264,7 +264,13 @@ begin
           select 1 from public.locations l
           where l.id = v.location_id
             and l.parent_barbershop_id = v.barbershop_id
-            and l.active = true and l.booking_enabled = true and l.waitlist_enabled = true
+            and l.active = true and l.booking_enabled = true
+            and (
+              (select count(*) from public.locations enabled_scope
+               where enabled_scope.parent_barbershop_id = v_vacancy.barbershop_id
+                 and enabled_scope.active = true) <= 1
+              or l.waitlist_enabled = true
+            )
         ))
         or (v.location_id is null and not exists (
           select 1 from public.locations l
@@ -281,7 +287,13 @@ begin
       from public.locations l
       where l.id = v_vacancy.location_id
         and l.parent_barbershop_id = v_vacancy.barbershop_id
-        and l.active = true and l.booking_enabled = true and l.waitlist_enabled = true;
+        and l.active = true and l.booking_enabled = true
+            and (
+              (select count(*) from public.locations enabled_scope
+               where enabled_scope.parent_barbershop_id = v_vacancy.barbershop_id
+                 and enabled_scope.active = true) <= 1
+              or l.waitlist_enabled = true
+            );
       if not found then
         update public.booking_waitlist_vacancies
         set status = 'completed', updated_at = now(),
@@ -417,7 +429,13 @@ begin
           exists (select 1 from public.locations l
             where l.id = v_vacancy.location_id
               and l.parent_barbershop_id = v_vacancy.barbershop_id
-              and l.active = true and l.booking_enabled = true and l.waitlist_enabled = true)
+              and l.active = true and l.booking_enabled = true
+            and (
+              (select count(*) from public.locations enabled_scope
+               where enabled_scope.parent_barbershop_id = v_vacancy.barbershop_id
+                 and enabled_scope.active = true) <= 1
+              or l.waitlist_enabled = true
+            ))
           and exists (select 1 from public.location_services ls
             where ls.barbershop_id = w.barbershop_id
               and ls.location_id = w.location_id
