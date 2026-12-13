@@ -145,6 +145,9 @@ assert.match(ledger, /create table if not exists public\.commission_audit_events
 assert.match(ledger, /create unique index if not exists commissions_pos_line_uidx[\s\S]*?transaction_item_id/i);
 assert.match(ledger, /COMMISSION_SNAPSHOT_IMMUTABLE/i);
 assert.match(ledger, /COMMISSION_ADJUSTMENT_IMMUTABLE/i);
+assert.match(ledger, /COMMISSION_RULE_PRODUCT_LOCATION_MISMATCH/i);
+assert.match(ledger, /COMMISSION_RULE_PROFESSIONAL_LOCATION_MISMATCH/i);
+assert.match(ledger, /COMMISSION_RULE_LOCATION_INACTIVE/i);
 assert.match(ledger, /COMMISSION_AUDIT_LOG_APPEND_ONLY/i);
 assert.match(ledger, /add column if not exists created_by uuid references auth\.users/i);
 assert.match(ledger, /add column if not exists approved_by uuid references auth\.users/i);
