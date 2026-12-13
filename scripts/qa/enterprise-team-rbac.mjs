@@ -8,7 +8,7 @@ const files = [
   'supabase/migrations/20261213153000_harden_enterprise_invite_and_override.sql',
   'supabase/migrations/20261213154000_harden_team_scope_and_audit.sql',
   'supabase/migrations/20261213155000_migrate_legacy_staff_permission_grants.sql',
-  'supabase/migrations/20261213160000_require_verified_email_for_enterprise_invites.sql',
+  'supabase/migrations/20261213160000_require_verified_email_for_enterprise_invites.sql',\n  'supabase/tests/enterprise_team_rbac.test.sql',
   'app/api/enterprise/team/access/route.ts',
   'app/api/enterprise/team/invites/route.ts',
   'app/api/enterprise/team/invites/accept/route.ts',
@@ -36,7 +36,7 @@ assert.match(sql, /enterprise_accept_team_invite/);
 assert.match(sql, /email_confirmed_at is not null/);
 assert.match(sql, /verified_email_required/);
 assert.match(sql, /invite_invalid_expired_or_email_mismatch/);
-assert.match(sql, /token_hash text not null unique/);
+assert.match(sql, /token_hash text not null unique/);\nassert.match(dbTests, /select plan\\(28\\)/);\nassert.match(dbTests, /cannot_assign_unmanaged_location/);
 assert.match(sql, /enterprise_team_audit/);
 assert.match(accessApi, /enterprise_set_member_access/);
 assert.match(accessApi, /enterprise_set_permission_override/);
