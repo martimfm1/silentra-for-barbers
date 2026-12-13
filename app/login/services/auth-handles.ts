@@ -235,7 +235,6 @@ export async function handlePasskeyLogin({
     setErrorMsg(message);
   } finally {
     setIsSubmitting(false);
-    onCaptchaReset?.();
   }
 }
 
