@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(31);
+select plan(35);
 
 select has_table('public','enterprise_roles','Enterprise roles table exists.');
 select has_table('public','enterprise_member_scopes','Member role and scope assignments exist.');
@@ -37,6 +37,10 @@ select ok(position('invite.accepted' in pg_get_functiondef('public.enterprise_ac
 select ok(position('enterprise_member_scopes' in pg_get_functiondef('public.get_module_access_context(uuid,text[])'::regprocedure))>0,'Central module authorization resolves Enterprise role assignments.');
 select ok(position('enterprise_permission_overrides' in pg_get_functiondef('public.get_module_access_context(uuid,text[])'::regprocedure))>0,'Central module authorization applies individual overrides.');
 select ok(position('enterprise_scope.role_key=''admin''' in pg_get_functiondef('public.get_module_access_context(uuid,text[])'::regprocedure))>0,'Central module authorization exposes Enterprise admin roles to route guards.');
+select ok(position('enterprise_member_scope_locations' in pg_get_functiondef('private.has_location_permission(uuid,text[])'::regprocedure))>0,'Location RLS checks the explicit Enterprise location assignments.');
+select ok(position('scope_type=''global''' in pg_get_functiondef('private.has_barbershop_permission(uuid,text[])'::regprocedure))>0,'Tenant-wide RLS only grants global-scope Enterprise members.');
+select ok(position('public.appointments' in pg_get_functiondef('private.client_has_location_permission(uuid,uuid,text[])'::regprocedure))>0,'Client visibility is derived from appointments at assigned locations.');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='users' and policyname='users_read_clients_by_location'),'Users RLS includes location-scoped client reads.');
 
 select * from finish();
 rollback;
