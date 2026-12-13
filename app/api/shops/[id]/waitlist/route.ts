@@ -3,6 +3,7 @@ import { readJsonObject } from '@/lib/security/request-validation';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
 import { withApiObservability } from '@/lib/observability/api';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { verifyEnterpriseBookingSessionToken } from '@/lib/bookings/enterprise-integration-session';
 import { SubscriptionService } from '@/services/billing/subscription.service';
 import {
   isSafePublicBookingDate,
@@ -162,10 +163,13 @@ async function POST__unobserved(
     let integrationLocationIds: string[] | null = null;
     if (typeof body.integrationKey === 'string' && body.integrationKey) {
       const { data: integration, error: integrationError } = await admin.from('booking_integrations')
-        .select('location_ids').eq('public_key', body.integrationKey).eq('shop_id', shopId)
+        .select('id,location_ids,allowed_origins').eq('public_key', body.integrationKey).eq('shop_id', shopId)
         .eq('barbershop_id', shop.barbershop_id).eq('active', true).maybeSingle();
       if (integrationError || !integration) return NextResponse.json(
         { success: false, error: 'Esta integração de marcação já não está disponível.' }, { status: 404 },
+      );
+      if (!verifyEnterpriseBookingSessionToken({ token: request.headers.get('x-silentra-embed-session'), integrationId: integration.id, shopId, allowedOrigins: integration.allowed_origins })) return NextResponse.json(
+        { success: false, code: 'EMBED_SESSION_INVALID', error: 'A sessão desta integração expirou. Atualiza a página.' }, { status: 403 },
       );
       integrationLocationIds = Array.isArray(integration.location_ids) ? integration.location_ids : [];
     }
