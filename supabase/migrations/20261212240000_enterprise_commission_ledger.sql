@@ -56,8 +56,8 @@ create table if not exists public.commission_rules (
   updated_at timestamptz not null default now(),
   constraint commission_rules_date_range_check check (effective_until is null or effective_until > effective_from),
   constraint commission_rules_calculation_check check (
-    (calculation_type = 'percentage' and percentage between 0 and 100 and fixed_amount is null)
-    or (calculation_type = 'fixed' and fixed_amount >= 0 and percentage is null)
+    (calculation_type = 'percentage' and percentage is not null and percentage between 0 and 100 and fixed_amount is null)
+    or (calculation_type = 'fixed' and fixed_amount is not null and fixed_amount >= 0 and percentage is null)
   ),
   constraint commission_rules_item_scope_check check (
     (item_type = 'all' and service_id is null and product_id is null)
