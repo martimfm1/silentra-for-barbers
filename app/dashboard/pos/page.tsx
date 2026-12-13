@@ -46,6 +46,7 @@ type Product = {
   barcode?: string | null;
 };
 type Service = { id: string; name: string; price: number; duration: number };
+type Professional = { id: string; name: string };
 type Client = {
   id: string;
   name_complete: string;
@@ -58,12 +59,14 @@ type CartItem = {
   description: string;
   quantity: number;
   unitPrice: number;
+  professionalId: string | null;
   maxStock?: number;
 };
 type PosItem = {
   id: string;
   product_id?: string | null;
   service_id?: string | null;
+  professional_id?: string | null;
   description: string;
   quantity: number;
   unit_price: number;
@@ -227,6 +230,7 @@ export default function POSPage() {
   const repeatedRef = useRef<string | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [services, setServices] = useState<Service[]>([]);
+  const [professionals, setProfessionals] = useState<Professional[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [locations, setLocations] = useState<Location[]>([]);
   const [locationId, setLocationId] = useState('');
@@ -363,6 +367,7 @@ export default function POSPage() {
 
       setProducts(catalogJson.products ?? []);
       setServices(catalogJson.services ?? []);
+      setProfessionals(catalogJson.professionals ?? []);
       setClients(catalogJson.clients ?? []);
       setLocations(availableLocations);
       setLocationId(resolvedLocationId);
@@ -426,6 +431,7 @@ export default function POSPage() {
       if (catalogRequestRef.current !== requestId) return;
       setProducts(json.products ?? []);
       setServices(json.services ?? []);
+      setProfessionals(json.professionals ?? []);
       setClients(json.clients ?? []);
     } catch (error) {
       if (catalogRequestRef.current !== requestId) return;
@@ -1103,7 +1109,7 @@ export default function POSPage() {
       : Number.POSITIVE_INFINITY;
     if (tracksStock && stock <= 0) return toast.error('Produto sem stock disponível.');
     setCart((current) => {
-      const existing = current.find((item) => item.productId === product.id);
+      const existing = current.find((item) => item.productId === product.id && item.professionalId === null);
       if (existing) {
         if (tracksStock && existing.quantity >= stock) {
           toast.error(t('posPage.stockInsufficient'));
@@ -1118,12 +1124,13 @@ export default function POSPage() {
       return [
         ...current,
         {
-          key: `product-${product.id}`,
+          key: `product-${product.id}-${crypto.randomUUID()}`,
           productId: product.id,
           serviceId: null,
           description: product.name,
           quantity: 1,
           unitPrice: Number(product.unit_price),
+          professionalId: null,
           ...(tracksStock ? { maxStock: stock } : {}),
         },
       ];
@@ -1132,7 +1139,7 @@ export default function POSPage() {
 
   function addService(service: Service) {
     setCart((current) => {
-      const existing = current.find((item) => item.serviceId === service.id);
+      const existing = current.find((item) => item.serviceId === service.id && item.professionalId === null);
       if (existing)
         return current.map((item) =>
           item.key === existing.key
@@ -1142,12 +1149,13 @@ export default function POSPage() {
       return [
         ...current,
         {
-          key: `service-${service.id}`,
+          key: `service-${service.id}-${crypto.randomUUID()}`,
           productId: null,
           serviceId: service.id,
           description: service.name,
           quantity: 1,
           unitPrice: Number(service.price),
+          professionalId: null,
         },
       ];
     });
@@ -1182,24 +1190,26 @@ export default function POSPage() {
           continue;
         }
         nextCart.push({
-          key: `product-${product.id}`,
+          key: `product-${product.id}-${crypto.randomUUID()}`,
           productId: product.id,
           serviceId: null,
           description: product.name,
           quantity: Math.min(Number(item.quantity) || 1, stock),
           unitPrice: Number(product.unit_price),
+          professionalId: item.professional_id ?? null,
           ...(tracksStock ? { maxStock: stock } : {}),
         });
         continue;
       }
       if (service) {
         nextCart.push({
-          key: `service-${service.id}`,
+          key: `service-${service.id}-${crypto.randomUUID()}`,
           productId: null,
           serviceId: service.id,
           description: service.name,
           quantity: Math.max(1, Number(item.quantity) || 1),
           unitPrice: Number(service.price),
+          professionalId: item.professional_id ?? null,
         });
         continue;
       }
@@ -1221,6 +1231,13 @@ export default function POSPage() {
         : t('posPage.repeatSaleComplete'),
     );
   }, [products, repeatedTransactionId, services, transactions, t]);
+
+  function changeCartProfessional(key: string, professionalId: string) {
+    setCart((current) => current.map((item) =>
+      item.key === key ? { ...item, professionalId: professionalId || null } : item,
+    ));
+    checkoutIdempotencyRef.current = null;
+  }
 
   function changeQuantity(key: string, delta: number) {
     setCart((current) =>
@@ -2847,6 +2864,19 @@ export default function POSPage() {
                           <p className="text-sm text-muted-foreground">
                             {money(item.unitPrice, locale)} {t('posPage.each')}
                           </p>
+                          <label className="mt-2 block text-[11px] text-muted-foreground">
+                            {locale === 'pt' ? 'Profissional responsável' : 'Responsible professional'}
+                            <select
+                              value={item.professionalId ?? ''}
+                              onChange={(event) => changeCartProfessional(item.key, event.target.value)}
+                              className="mt-1 h-9 w-full rounded-lg border border-white/10 bg-background px-2 text-xs text-foreground"
+                            >
+                              <option value="">{locale === 'pt' ? 'Sem profissional atribuído' : 'No professional assigned'}</option>
+                              {professionals.map((professional) => (
+                                <option key={professional.id} value={professional.id}>{professional.name}</option>
+                              ))}
+                            </select>
+                          </label>
                         </div>
                         <button
                           type="button"

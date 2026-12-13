@@ -1,187 +1,119 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
-import { readJsonObject } from '@/lib/security/request-validation';
-import {
-  moduleErrorResponse,
-  requireModuleContext,
-} from '@/services/modules/authorization';
+import { UUID_PATTERN } from '@/lib/validation';
+import { moduleErrorResponse } from '@/services/modules/authorization';
+import { requireCommissionContext, scopedCommissionLocations } from '@/lib/commissions/server';
 
 export const runtime = 'nodejs';
+const PRIVATE_HEADERS = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
 
-async function GET__unobserved() {
-  try {
-    const { admin, barbershopId } = await requireModuleContext(
-      'commissions',
-      'commissions',
-    );
-    const { data, error } = await admin
-      .from('commissions')
-      .select('*')
-      .eq('barbershop_id', barbershopId)
-      .order('created_at', { ascending: false })
-      .limit(500);
-    if (error) throw error;
-    return NextResponse.json({ commissions: data ?? [] });
-  } catch (error) {
-    const response = moduleErrorResponse(error);
-    if (response) return response;
-    return NextResponse.json(
-      { error: 'Unable to load commissions' },
-      { status: 500 },
-    );
-  }
+function emptyMetrics() {
+  return { overview: { posRevenue: 0, grossAmount: 0, discountAmount: 0, commissionAmount: 0, pending: 0, approved: 0, paid: 0, netRevenue: 0 }, professionals: [], locations: [], monthly: [] };
 }
 
-async function POST__unobserved(request: Request) {
+async function GET__unobserved(request: Request) {
   try {
-    const { admin, barbershopId } = await requireModuleContext(
-      'commissions',
-      'commissions',
-    );
-    const bodyResult = await readJsonObject(request, {
-      maxBytes: 4 * 1024,
-      allowedKeys: [
-        'professionalId',
-        'grossAmount',
-        'commissionPercentage',
-        'appointmentId',
-      ],
+    const { admin, barbershopId, scope } = await requireCommissionContext(request);
+    const params = new URL(request.url).searchParams;
+    const isDateOnly = (value: string | null): value is string => {
+      if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+      const parsed = new Date(value + 'T00:00:00.000Z');
+      return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+    };
+    const today = new Date().toISOString().slice(0, 10);
+    const fromParam = params.get('from');
+    const toParam = params.get('to');
+    if ((fromParam && !isDateOnly(fromParam)) || (toParam && !isDateOnly(toParam))) {
+      return NextResponse.json({ error: 'Invalid commission date range' }, { status: 400, headers: PRIVATE_HEADERS });
+    }
+    const to = toParam ?? today;
+    const from = fromParam ?? new Date(Date.now() - 29 * 86_400_000).toISOString().slice(0, 10);
+    const rangeDays = (Date.parse(to + 'T00:00:00.000Z') - Date.parse(from + 'T00:00:00.000Z')) / 86_400_000;
+    if (from > to || rangeDays > 366) {
+      return NextResponse.json({ error: 'Commission date range must be between 1 and 367 days' }, { status: 400, headers: PRIVATE_HEADERS });
+    }
+
+    const requestedIds = (params.get('locationIds') ?? '').split(',').map((id) => id.trim()).filter(Boolean);
+    if (requestedIds.some((id) => !UUID_PATTERN.test(id))) {
+      return NextResponse.json({ error: 'Location identifier is invalid' }, { status: 400, headers: PRIVATE_HEADERS });
+    }
+    const visibleIds = scopedCommissionLocations(scope, requestedIds);
+    if (requestedIds.length && (visibleIds?.length ?? 0) !== new Set(requestedIds).size) {
+      return NextResponse.json({ error: 'You do not have access to one or more locations' }, { status: 403, headers: PRIVATE_HEADERS });
+    }
+    const professionalId = params.get('professionalId');
+    if (professionalId && !UUID_PATTERN.test(professionalId)) {
+      return NextResponse.json({ error: 'Professional identifier is invalid' }, { status: 400, headers: PRIVATE_HEADERS });
+    }
+    if (professionalId) {
+      const { data: professional, error } = await admin.from('professionals').select('id')
+        .eq('id', professionalId).eq('barbershop_id', barbershopId).maybeSingle();
+      if (error) throw error;
+      if (!professional) return NextResponse.json({ error: 'Professional not found' }, { status: 404, headers: PRIVATE_HEADERS });
+    }
+
+    if (scope.hasLocations && !scope.isOwner && visibleIds?.length === 0) {
+      return NextResponse.json({ metrics: emptyMetrics(), commissions: [], adjustments: [], periods: [], auditEvents: [], filters: { from, to, locationIds: [], professionalId: professionalId || null } }, { headers: PRIVATE_HEADERS });
+    }
+
+    const metricArgs = { p_barbershop_id: barbershopId, p_from: from, p_to: to, p_location_ids: visibleIds, p_professional_id: professionalId || null };
+    const [metricsResult, commissionResult, adjustmentResult, periodResult, auditResult] = await Promise.all([
+      admin.rpc('get_commission_dashboard_metrics', metricArgs),
+      (() => {
+        let query = admin.from('commissions').select('*,professionals(name),locations(name),pos_transactions(created_at,total,status),pos_transaction_items(description,quantity,unit_price)')
+          .eq('barbershop_id', barbershopId).gte('created_at', from + 'T00:00:00.000Z').lte('created_at', to + 'T23:59:59.999Z')
+          .order('created_at', { ascending: false }).limit(500);
+        if (visibleIds) query = query.in('location_id', visibleIds);
+        if (professionalId) query = query.eq('professional_id', professionalId);
+        return query;
+      })(),
+      (() => {
+        let query = admin.from('commission_adjustments').select('*,professionals(name),locations(name)')
+          .eq('barbershop_id', barbershopId).gte('created_at', from + 'T00:00:00.000Z').lte('created_at', to + 'T23:59:59.999Z')
+          .order('created_at', { ascending: false }).limit(500);
+        if (visibleIds) query = query.in('location_id', visibleIds);
+        if (professionalId) query = query.eq('professional_id', professionalId);
+        return query;
+      })(),
+      (() => {
+        let query = admin.from('commission_periods').select('*,professionals(name),locations(name)')
+          .eq('barbershop_id', barbershopId).gte('period_end', from).lte('period_start', to)
+          .order('period_start', { ascending: false }).limit(100);
+        if (visibleIds) query = query.in('location_id', visibleIds);
+        if (professionalId) query = query.eq('professional_id', professionalId);
+        return query;
+      })(),
+      admin.from('commission_audit_events')
+        .select('id,actor_id,entity_type,entity_id,action,before_data,after_data,created_at')
+        .eq('barbershop_id', barbershopId)
+        .gte('created_at', from + 'T00:00:00.000Z')
+        .lte('created_at', to + 'T23:59:59.999Z')
+        .order('created_at', { ascending: false }).limit(250),
+    ]);
+    if (metricsResult.error) throw metricsResult.error;
+    if (commissionResult.error) throw commissionResult.error;
+    if (adjustmentResult.error) throw adjustmentResult.error;
+    if (periodResult.error) throw periodResult.error;
+    if (auditResult.error) throw auditResult.error;
+    const auditEvents = (auditResult.data ?? []).filter((event) => {
+      const snapshot = (event.after_data ?? event.before_data ?? {}) as Record<string, unknown>;
+      if (professionalId && snapshot.professional_id !== professionalId) return false;
+      if (scope.isOwner || !scope.hasLocations) return true;
+      const locationId = typeof snapshot.location_id === 'string' ? snapshot.location_id : null;
+      return locationId !== null && scope.historicalLocationIds.includes(locationId);
     });
-    if (!bodyResult.ok) return bodyResult.response;
-    const body = bodyResult.value;
-    const professionalId =
-      typeof body.professionalId === 'string' ? body.professionalId.trim() : '';
-    let grossAmount =
-      typeof body.grossAmount === 'number' ? body.grossAmount : NaN;
-    let percentage = NaN;
-    const appointmentId =
-      body.appointmentId === undefined || body.appointmentId === null
-        ? null
-        : typeof body.appointmentId === 'string' &&
-            body.appointmentId.length <= 80
-          ? body.appointmentId
-          : '';
-    if (
-      !professionalId ||
-      professionalId.length > 80 ||
-      appointmentId === '' ||
-      (appointmentId === null &&
-        (!Number.isFinite(grossAmount) ||
-          grossAmount < 0 ||
-          grossAmount > 1_000_000_000))
-    )
-      return NextResponse.json(
-        { error: 'Invalid commission' },
-        { status: 400 },
-      );
-    const { data: professional, error: professionalError } = await admin
-      .from('professionals')
-      .select('id, commission_percentage')
-      .eq('id', professionalId)
-      .eq('barbershop_id', barbershopId)
-      .maybeSingle();
-    if (professionalError) throw professionalError;
-    if (!professional)
-      return NextResponse.json(
-        { error: 'Professional not found' },
-        { status: 404 },
-      );
-    percentage = Number(professional.commission_percentage ?? 50);
-    if (appointmentId) {
-      const { data: appointment, error: appointmentError } = await admin
-        .from('appointments')
-        .select('id, service_id, value_products, status')
-        .eq('id', appointmentId)
-        .eq('barbershop_id', barbershopId)
-        .eq('professional_id', professionalId)
-        .maybeSingle();
-      if (appointmentError) throw appointmentError;
-      if (!appointment)
-        return NextResponse.json(
-          { error: 'Appointment not found for this professional and shop' },
-          { status: 404 },
-        );
-      if (appointment.status !== 'completed')
-        return NextResponse.json(
-          { error: 'Only completed appointments can generate commissions' },
-          { status: 409 },
-        );
-      const { data: existingCommission, error: existingCommissionError } =
-        await admin
-          .from('commissions')
-          .select('id')
-          .eq('barbershop_id', barbershopId)
-          .eq('appointment_id', appointmentId)
-          .maybeSingle();
-      if (existingCommissionError) throw existingCommissionError;
-      if (existingCommission)
-        return NextResponse.json(
-          { error: 'A commission already exists for this appointment' },
-          { status: 409 },
-        );
-      if (!appointment.service_id)
-        return NextResponse.json(
-          { error: 'Appointment has no service to calculate commission' },
-          { status: 400 },
-        );
-      const { data: service, error: serviceError } = await admin
-        .from('services')
-        .select('price')
-        .eq('id', appointment.service_id)
-        .eq('barbershop_id', barbershopId)
-        .maybeSingle();
-      if (serviceError) throw serviceError;
-      if (!service)
-        return NextResponse.json(
-          { error: 'Appointment service not found for this shop' },
-          { status: 404 },
-        );
-      // When tied to an appointment, authoritative service/product totals and
-      // the professional's stored commission rate override all client values.
-      grossAmount =
-        Number(service.price) + Number(appointment.value_products ?? 0);
-    }
-    if (
-      !Number.isFinite(grossAmount) ||
-      grossAmount < 0 ||
-      grossAmount > 1_000_000_000 ||
-      !Number.isFinite(percentage) ||
-      percentage < 0 ||
-      percentage > 100
-    ) {
-      return NextResponse.json(
-        { error: 'Invalid commission values' },
-        { status: 400 },
-      );
-    }
-    const { data, error } = await admin
-      .from('commissions')
-      .insert({
-        barbershop_id: barbershopId,
-        professional_id: professionalId,
-        appointment_id: appointmentId,
-        gross_amount: grossAmount,
-        commission_percentage: percentage,
-      })
-      .select('*')
-      .single();
-    if (error) throw error;
-    return NextResponse.json({ commission: data }, { status: 201 });
+    return NextResponse.json({
+      metrics: metricsResult.data ?? emptyMetrics(),
+      commissions: commissionResult.data ?? [],
+      adjustments: adjustmentResult.data ?? [],
+      periods: periodResult.data ?? [],
+      auditEvents,
+      filters: { from, to, locationIds: visibleIds, professionalId: professionalId || null },
+    }, { headers: PRIVATE_HEADERS });
   } catch (error) {
     const response = moduleErrorResponse(error);
     if (response) return response;
-    return NextResponse.json(
-      { error: 'Unable to create commission' },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: 'Unable to load commissions' }, { status: 500, headers: PRIVATE_HEADERS });
   }
 }
-
-export const GET = withApiObservability(
-  '/api/enterprise/commissions',
-  GET__unobserved,
-);
-export const POST = withApiObservability(
-  '/api/enterprise/commissions',
-  POST__unobserved,
-);
+export const GET = withApiObservability('/api/enterprise/commissions', GET__unobserved);

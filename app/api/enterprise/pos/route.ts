@@ -24,6 +24,7 @@ type ItemInput = {
   description?: unknown;
   quantity?: unknown;
   unitPrice?: unknown;
+  professionalId?: unknown;
 };
 
 type NormalizedItem = {
@@ -32,6 +33,7 @@ type NormalizedItem = {
   description: string;
   quantity: number;
   unitPrice: number;
+  professionalId: string | null;
 };
 
 function optionalUuid(value: unknown): string | null | undefined {
@@ -218,6 +220,7 @@ async function POST__unobserved(request: Request) {
         'description',
         'quantity',
         'unitPrice',
+        'professionalId',
       ]);
       if (Object.keys(item).some((key) => !allowedItemKeys.has(key))) {
         return NextResponse.json(
@@ -228,6 +231,7 @@ async function POST__unobserved(request: Request) {
 
       const productId = optionalUuid(item.productId);
       const serviceId = optionalUuid(item.serviceId);
+      const professionalId = optionalUuid(item.professionalId);
       const description =
         typeof item.description === 'string' ? item.description.trim() : '';
       const quantity = item.quantity;
@@ -236,6 +240,7 @@ async function POST__unobserved(request: Request) {
       if (
         productId === undefined ||
         serviceId === undefined ||
+        professionalId === undefined ||
         Boolean(productId) === Boolean(serviceId) ||
         description.length < 1 ||
         description.length > 200 ||
@@ -254,6 +259,7 @@ async function POST__unobserved(request: Request) {
       normalized.push({
         productId,
         serviceId,
+        professionalId,
         description,
         quantity,
         unitPrice,

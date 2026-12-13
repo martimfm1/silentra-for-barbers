@@ -45,6 +45,12 @@ const PERMISSION_ALIASES: Record<string, readonly string[]> = {
   qr: ['qr'],
   settings: ['settings'],
   billing: ['billing'],
+  commissions: ['commissions'],
+  commission_rules: ['commission_rules'],
+  commission_periods: ['commission_periods'],
+  commission_adjustments: ['commission_adjustments'],
+  commission_approve: ['commission_approve'],
+  commission_pay: ['commission_pay'],
 };
 
 export async function requireModuleContext(

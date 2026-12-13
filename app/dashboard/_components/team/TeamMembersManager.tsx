@@ -280,6 +280,12 @@ export function TeamMembersManager({
                           'qr',
                           'settings',
                           'billing',
+                          'commissions',
+                          'commission_rules',
+                          'commission_periods',
+                          'commission_adjustments',
+                          'commission_approve',
+                          'commission_pay',
                         ].map((key) => (
                           <label
                             key={key}
