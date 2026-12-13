@@ -308,15 +308,15 @@ begin
         coalesce((v_weekly_schedule -> v_day_key ->> 'day_off')::boolean, false)
         or not exists (
           select 1
-          from jsonb_array_elements(coalesce(v_weekly_schedule -> v_day_key -> 'work_intervals', '[]'::jsonb)) interval_item
-          where (interval_item ->> 'start')::time <= v_local_time
-            and (interval_item ->> 'end')::time >= v_local_time + make_interval(mins => v_vacancy.duration_minutes)
+          from jsonb_array_elements(coalesce(v_weekly_schedule -> v_day_key -> 'work_intervals', '[]'::jsonb)) as interval_item(value)
+          where (interval_item.value ->> 'start')::time <= v_local_time
+            and (interval_item.value ->> 'end')::time >= v_local_time + make_interval(mins => v_vacancy.duration_minutes)
         )
         or exists (
           select 1
-          from jsonb_array_elements(coalesce(v_weekly_schedule -> v_day_key -> 'break_intervals', '[]'::jsonb)) interval_item
-          where v_local_time < (interval_item ->> 'end')::time
-            and v_local_time + make_interval(mins => v_vacancy.duration_minutes) > (interval_item ->> 'start')::time
+          from jsonb_array_elements(coalesce(v_weekly_schedule -> v_day_key -> 'break_intervals', '[]'::jsonb)) as interval_item(value)
+          where v_local_time < (interval_item.value ->> 'end')::time
+            and v_local_time + make_interval(mins => v_vacancy.duration_minutes) > (interval_item.value ->> 'start')::time
         )
       ) then
         update public.booking_waitlist_vacancies
