@@ -1,0 +1,49 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(38);
+
+select has_table('public','enterprise_roles','Enterprise roles table exists.');
+select has_table('public','enterprise_member_scopes','Member role and scope assignments exist.');
+select has_table('public','enterprise_member_scope_locations','Location scope assignments exist.');
+select has_table('public','enterprise_permission_overrides','Individual permission exceptions exist.');
+select has_table('public','enterprise_team_invites','Email invitations exist.');
+select has_table('public','enterprise_team_audit','Team audit history exists.');
+
+select ok((select relrowsecurity from pg_class where oid='public.enterprise_roles'::regclass),'Role definitions have RLS enabled.');
+select ok((select relrowsecurity from pg_class where oid='public.enterprise_member_scopes'::regclass),'Member scopes have RLS enabled.');
+select ok((select relrowsecurity from pg_class where oid='public.enterprise_member_scope_locations'::regclass),'Location scopes have RLS enabled.');
+select ok((select relrowsecurity from pg_class where oid='public.enterprise_permission_overrides'::regclass),'Permission overrides have RLS enabled.');
+select ok((select relrowsecurity from pg_class where oid='public.enterprise_team_invites'::regclass),'Invitations have RLS enabled.');
+select ok((select relrowsecurity from pg_class where oid='public.enterprise_team_audit'::regclass),'Audit history has RLS enabled.');
+
+select ok(not has_function_privilege('anon','public.enterprise_set_member_access(uuid,uuid,text,uuid[])','EXECUTE'),'Anonymous users cannot assign roles.');
+select ok(not has_function_privilege('anon','public.enterprise_set_permission_override(uuid,text,boolean,uuid)','EXECUTE'),'Anonymous users cannot override permissions.');
+select ok(not has_function_privilege('anon','public.enterprise_accept_team_invite(text)','EXECUTE'),'Anonymous users cannot accept invitations.');
+select ok(has_function_privilege('authenticated','public.enterprise_set_member_access(uuid,uuid,text,uuid[])','EXECUTE'),'Authenticated requests can call the guarded role assignment RPC.');
+select ok(has_function_privilege('authenticated','public.enterprise_set_permission_override(uuid,text,boolean,uuid)','EXECUTE'),'Authenticated requests can call the guarded override RPC.');
+select ok(has_function_privilege('authenticated','public.enterprise_accept_team_invite(text)','EXECUTE'),'Authenticated requests can call the verified invite acceptance RPC.');
+
+select ok(exists(select 1 from pg_indexes where schemaname='public' and indexname='enterprise_team_invites_pending_email_idx'),'Pending invitations are deduplicated per organization and email.');
+select ok(exists(select 1 from pg_indexes where schemaname='public' and indexname='enterprise_permission_overrides_unique_idx'),'Organization and location overrides have a NULL-safe unique index.');
+select ok(exists(select 1 from pg_indexes where schemaname='public' and indexname='enterprise_team_audit_timeline_idx'),'Audit history has a timeline index.');
+
+select ok(position('cannot_assign_unmanaged_location' in pg_get_functiondef('public.enterprise_set_member_access(uuid,uuid,text,uuid[])'::regprocedure))>0,'Role assignment rejects locations outside the actor scope.');
+select ok(position('cannot_grant_unheld_permission' in pg_get_functiondef('public.enterprise_set_member_access(uuid,uuid,text,uuid[])'::regprocedure))>0,'Administrators cannot grant permissions they do not hold.');
+select ok(position('email_confirmed_at is not null' in pg_get_functiondef('public.enterprise_accept_team_invite(text)'::regprocedure))>0,'Invitation acceptance requires a verified email.');
+select ok(position('token_hash=p_token_hash' in pg_get_functiondef('public.enterprise_accept_team_invite(text)'::regprocedure))>0,'Invitation acceptance compares the stored token hash.');
+select ok(position('v_actor_role<>''owner''' in pg_get_functiondef('public.enterprise_create_team_invite(text,text,uuid,text,uuid[],integer)'::regprocedure))>0,'Only organization owners can create email invitations.');
+select ok(position('member.permission.overridden' in pg_get_functiondef('public.enterprise_set_permission_override(uuid,text,boolean,uuid)'::regprocedure))>0,'Permission changes are written to the audit trail.');
+select ok(position('invite.accepted' in pg_get_functiondef('public.enterprise_accept_team_invite(text)'::regprocedure))>0,'Invitation acceptance is audited.');
+select ok(position('enterprise_member_scopes' in pg_get_functiondef('public.get_module_access_context(uuid,text[])'::regprocedure))>0,'Central module authorization resolves Enterprise role assignments.');
+select ok(position('enterprise_permission_overrides' in pg_get_functiondef('public.get_module_access_context(uuid,text[])'::regprocedure))>0,'Central module authorization applies individual overrides.');
+select ok(position('enterprise_scope.role_key=''admin''' in pg_get_functiondef('public.get_module_access_context(uuid,text[])'::regprocedure))>0,'Central module authorization exposes Enterprise admin roles to route guards.');
+select ok(position('enterprise_member_scope_locations' in pg_get_functiondef('private.has_location_permission(uuid,text[])'::regprocedure))>0,'Location RLS checks the explicit Enterprise location assignments.');
+select ok(position('scope_type=''global''' in pg_get_functiondef('private.has_barbershop_permission(uuid,text[])'::regprocedure))>0,'Tenant-wide RLS only grants global-scope Enterprise members.');
+select ok(position('public.appointments' in pg_get_functiondef('private.client_has_location_permission(uuid,uuid,text[])'::regprocedure))>0,'Client visibility is derived from appointments at assigned locations.');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='users' and policyname='users_read_clients_by_location'),'Users RLS includes location-scoped client reads.');
+select ok(exists(select 1 from pg_trigger where tgname='enterprise_scope_locations_sync_memberships' and not tgisinternal),'Enterprise location assignments stay synchronized with location_members.');
+select ok(exists(select 1 from pg_trigger where tgname='users_enterprise_team_cleanup' and not tgisinternal),'Removing a member clears stale Enterprise role and permission assignments.');
+select ok(position('public.location_members' in pg_get_functiondef('private.sync_enterprise_location_memberships()'::regprocedure))>0,'The scope synchronization trigger updates the legacy location membership index.');
+
+select * from finish();
+rollback;

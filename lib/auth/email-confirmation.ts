@@ -34,10 +34,17 @@ export function sanitizeInviteRedirect(value: unknown): string | null {
 
   try {
     const target = new URL(value, 'https://silentra.invalid');
-    if (target.origin !== 'https://silentra.invalid' || target.pathname !== '/onboarding') {
-      return null;
+    if (target.origin !== 'https://silentra.invalid') return null;
+
+    if (
+      target.pathname === '/team-invite/accept' &&
+      target.search.length === 0 &&
+      target.hash.length === 0
+    ) {
+      return '/team-invite/accept';
     }
 
+    if (target.pathname !== '/onboarding') return null;
     const invite = (target.searchParams.get('invite') ?? '').toUpperCase();
     if (
       !INVITE_CODE.test(invite) &&
