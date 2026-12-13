@@ -1852,7 +1852,7 @@ async function main() {
       .map((directive) => directive.trim())
       .find((directive) => directive.startsWith('frame-ancestors '));
     assert.deepEqual(
-      missingRefererAncestors?.split(/\\s+/).slice(1) ?? [],
+      missingRefererAncestors?.split(/\s+/).slice(1) ?? [],
       [allowedOriginA],
       'A request without Referer must still receive a CSP limited to its registered parent origin.',
     );
