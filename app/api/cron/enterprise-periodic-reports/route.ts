@@ -86,6 +86,9 @@ function buildEmail(input: {
   aggregate: Record<string, any>;
   breakdowns: Record<string, any>;
   commissionOverview?: Record<string, unknown>;
+  commissionLocations?: Array<Record<string, any>>;
+  commissionProfessionals?: Array<Record<string, any>>;
+  productSales?: Record<string, any>;
   dashboardUrl: string;
 }) {
   const english = input.language === 'en';
@@ -121,12 +124,38 @@ function buildEmail(input: {
     '<li style="margin:5px 0">' + safeHtml(service.name) + ' — ' +
     safeHtml(service.bookings ?? 0) + ' ' + safeHtml(t('marcações', 'bookings')) +
     ' · ' + safeHtml(formatMoney(service.revenue, input.language)) + '</li>').join('');
+  const productTotals = input.productSales?.totals ?? {};
+  const productRows = (input.productSales?.products ?? []).slice(0, 5).map((product: Record<string, any>) =>
+    '<tr><td style="padding:8px 10px;border-bottom:1px solid #e4e4e7">' + safeHtml(product.name) +
+    '<br><span style="font-size:11px;color:#71717a">' + safeHtml(product.locationName) + '</span></td>' +
+    '<td style="padding:8px 10px;text-align:right">' + safeHtml(product.netQuantitySold ?? 0) + '</td>' +
+    '<td style="padding:8px 10px;text-align:right">' + safeHtml(formatMoney(product.netRevenue, input.language)) + '</td></tr>').join('');
+  const productSection = input.productSales
+    ? '<h2 style="margin:24px 0 8px;font-size:16px">' + safeHtml(t('Vendas de produtos', 'Product sales')) + '</h2>' +
+      '<p style="margin:0 0 10px;color:#52525b">' +
+      safeHtml(t('Receita líquida após descontos e devoluções:', 'Net revenue after discounts and returns:')) +
+      ' <strong>' + safeHtml(formatMoney(productTotals.netRevenue, input.language)) + '</strong> · ' +
+      safeHtml(t('Descontos:', 'Discounts:')) + ' ' + safeHtml(formatMoney(productTotals.discounts, input.language)) + ' · ' +
+      safeHtml(t('Devoluções:', 'Returns:')) + ' ' + safeHtml(formatMoney(productTotals.refunds, input.language)) + '</p>' +
+      (productRows ? '<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:8px 10px">' +
+      safeHtml(t('Produto / localização', 'Product / location')) + '</th><th style="text-align:right;padding:8px 10px">' +
+      safeHtml(t('Unidades líquidas', 'Net units')) + '</th><th style="text-align:right;padding:8px 10px">' +
+      safeHtml(t('Receita líquida', 'Net revenue')) + '</th></tr></thead><tbody>' + productRows + '</tbody></table>' : '')
+    : '';
+  const commissionLocationRows = (input.commissionLocations ?? []).slice(0, 8).map((location: Record<string, any>) =>
+    '<tr><td style="padding:7px 10px;border-bottom:1px solid #e4e4e7">' + safeHtml(location.name) +
+    '</td><td style="padding:7px 10px;text-align:right">' + safeHtml(formatMoney(location.commissionAmount, input.language)) + '</td></tr>').join('');
+  const commissionProfessionalRows = (input.commissionProfessionals ?? []).slice(0, 5).map((professional: Record<string, any>) =>
+    '<li style="margin:4px 0">' + safeHtml(professional.name) + ' — ' +
+    safeHtml(formatMoney(professional.commissionAmount, input.language)) + '</li>').join('');
   const commission = input.commissionOverview
     ? '<h2 style="margin:24px 0 8px;font-size:16px">' + safeHtml(t('Comissões', 'Commissions')) + '</h2><p style="margin:0;color:#52525b">' +
       safeHtml(t('Comissões calculadas:', 'Calculated commissions:')) + ' <strong>' +
       safeHtml(formatMoney(input.commissionOverview.commissionAmount, input.language)) + '</strong> · ' +
       safeHtml(t('Pendentes:', 'Pending:')) + ' ' + safeHtml(formatMoney(input.commissionOverview.pending, input.language)) +
-      ' · ' + safeHtml(t('Pagas:', 'Paid:')) + ' ' + safeHtml(formatMoney(input.commissionOverview.paid, input.language)) + '</p>'
+      ' · ' + safeHtml(t('Pagas:', 'Paid:')) + ' ' + safeHtml(formatMoney(input.commissionOverview.paid, input.language)) + '</p>' +
+      (commissionLocationRows ? '<h3 style="margin:16px 0 6px;font-size:13px">' + safeHtml(t('Comissões por localização', 'Commissions by location')) + '</h3><table style="width:100%;border-collapse:collapse;font-size:13px">' + commissionLocationRows + '</table>' : '') +
+      (commissionProfessionalRows ? '<h3 style="margin:16px 0 6px;font-size:13px">' + safeHtml(t('Comissões por profissional', 'Commissions by professional')) + '</h3><ul style="padding-left:20px;color:#52525b">' + commissionProfessionalRows + '</ul>' : '')
     : '';
   const periodLabel = input.window.periodStart === input.window.periodEnd
     ? input.window.periodStart
@@ -137,7 +166,7 @@ function buildEmail(input: {
     html: '<!doctype html><html lang="' + (english ? 'en' : 'pt-PT') + '"><body style="margin:0;background:#f4f4f5;padding:28px 12px;font-family:Arial,sans-serif;color:#18181b"><main style="max-width:680px;margin:0 auto;background:#fff;border:1px solid #e4e4e7;border-radius:16px;padding:26px"><p style="margin:0 0 8px;color:#059669;font-size:11px;font-weight:700;letter-spacing:2px">SILENTRA FOR BARBERS · ENTERPRISE</p><h1 style="margin:0;font-size:24px">' + safeHtml(title) + '</h1><p style="color:#71717a;margin:8px 0 20px">' + safeHtml(input.shopName) + ' · ' + safeHtml(periodLabel) + '</p><table style="width:100%;border-collapse:collapse">' + stats + '</table>' +
       (locations ? '<h2 style="margin:24px 0 8px;font-size:16px">' + safeHtml(t('Desempenho por localização', 'Location performance')) + '</h2><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:8px 10px">' + safeHtml(t('Localização', 'Location')) + '</th><th style="text-align:right;padding:8px 10px">' + safeHtml(t('Receita', 'Revenue')) + '</th><th style="text-align:right;padding:8px 10px">' + safeHtml(t('Marcações', 'Bookings')) + '</th><th style="text-align:right;padding:8px 10px">' + safeHtml(t('Ocupação', 'Occupancy')) + '</th></tr></thead><tbody>' + locations + '</tbody></table>' : '') +
       (services ? '<h2 style="margin:24px 0 8px;font-size:16px">' + safeHtml(t('Serviços mais procurados', 'Most requested services')) + '</h2><ul style="padding-left:20px;color:#52525b">' + services + '</ul>' : '') +
-      commission + '<p style="margin:24px 0 0;color:#71717a;font-size:12px;line-height:1.6">' +
+      productSection + commission + '<p style="margin:24px 0 0;color:#71717a;font-size:12px;line-height:1.6">' +
       safeHtml(t('Métricas observadas ou calculadas a partir de dados registados. Não inclui previsões.', 'Observed or calculated metrics based on recorded data. No forecasts included.')) +
       '</p><p style="margin:18px 0 0"><a href="' + safeHtml(input.dashboardUrl) + '" style="display:inline-block;background:#059669;color:#fff;text-decoration:none;padding:11px 16px;border-radius:9px;font-weight:700">' +
       safeHtml(t('Abrir dashboard Enterprise', 'Open Enterprise dashboard')) + '</a></p></main></body></html>',
@@ -241,7 +270,7 @@ async function processSetting(admin: ReturnType<typeof createAdminClient>, setti
         p_professional_id: null,
         p_service_id: null,
       };
-      const [aggregateResult, breakdownResult, commissionResult] = await Promise.all([
+      const [aggregateResult, breakdownResult, commissionResult, productSalesResult] = await Promise.all([
         admin.rpc('get_enterprise_dashboard_aggregates', metricArgs),
         admin.rpc('get_enterprise_dashboard_location_breakdowns', {
           p_barbershop_id: setting.barbershop_id,
@@ -258,13 +287,23 @@ async function processSetting(admin: ReturnType<typeof createAdminClient>, setti
           p_location_ids: selectedIds.length ? selectedIds : null,
           p_professional_id: null,
         }),
+        admin.rpc('get_enterprise_product_sales_metrics', {
+          p_barbershop_id: setting.barbershop_id,
+          p_location_ids: selectedIds,
+          p_from: candidate.periodStart,
+          p_to: candidate.periodEnd,
+        }),
       ]);
       if (aggregateResult.error || breakdownResult.error) throw aggregateResult.error ?? breakdownResult.error;
       const aggregate = (aggregateResult.data ?? {}) as Record<string, any>;
       const breakdowns = (breakdownResult.data ?? {}) as Record<string, any>;
-      const commissionOverview = commissionResult.error
+      const commissionData = commissionResult.error
         ? undefined
-        : ((commissionResult.data as Record<string, any> | null)?.overview as Record<string, unknown> | undefined);
+        : commissionResult.data as Record<string, any> | null;
+      const commissionOverview = commissionData?.overview as Record<string, unknown> | undefined;
+      const productSales = productSalesResult.error
+        ? undefined
+        : productSalesResult.data as Record<string, any> | undefined;
       const dashboardUrl = new URL('/dashboard/enterprise', process.env.NEXT_PUBLIC_APP_URL ?? 'https://barbers.silentra.me');
       dashboardUrl.searchParams.set('from', candidate.periodStart);
       dashboardUrl.searchParams.set('to', candidate.periodEnd);
@@ -276,6 +315,9 @@ async function processSetting(admin: ReturnType<typeof createAdminClient>, setti
         aggregate,
         breakdowns,
         commissionOverview,
+        commissionLocations: commissionData?.locations ?? [],
+        commissionProfessionals: commissionData?.professionals ?? [],
+        productSales,
         dashboardUrl: dashboardUrl.toString(),
       });
 
