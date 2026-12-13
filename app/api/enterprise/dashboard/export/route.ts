@@ -21,6 +21,10 @@ type Dashboard = {
 type ReportRow = { section: string; label: string; value: string | number; unit?: string };
 type SupplementaryReports = {
   inventory?: { summary?: Record<string, number>; bestSellers?: Array<{ name: string; quantitySold: number }> };
+  productSales?: {
+    totals?: Record<string, number>;
+    products?: Array<Record<string, string | number | null>>;
+  };
   commissions?: { metrics?: { overview?: Record<string, number> } };
   unavailable: string[];
 };
@@ -109,8 +113,35 @@ function buildRows(data: Dashboard, supplementary: SupplementaryReports): Report
   } else {
     rows.push({ section: 'Inventário', label: 'Relatório não disponível', value: 'Não autorizado ou módulo indisponível' });
   }
+  const productSales = supplementary.productSales;
+  if (productSales?.totals) {
+    const totals = productSales.totals;
+    for (const [label, key, unit] of [
+      ['Unidades vendidas', 'quantitySold', 'unidades'],
+      ['Unidades devolvidas', 'quantityReturned', 'unidades'],
+      ['Unidades líquidas vendidas', 'netQuantitySold', 'unidades'],
+      ['Vendas brutas de produtos', 'grossRevenue', 'EUR'],
+      ['Descontos atribuídos a produtos', 'discounts', 'EUR'],
+      ['Devoluções de produtos', 'refunds', 'EUR'],
+      ['Receita líquida de produtos', 'netRevenue', 'EUR'],
+    ] as const) {
+      rows.push({ section: 'Vendas de produtos · período selecionado', label, value: number(totals[key]), unit });
+    }
+  } else {
+    rows.push({ section: 'Vendas de produtos', label: 'Relatório não disponível', value: 'Não foi possível calcular os dados comerciais de produtos' });
+  }
+  for (const product of productSales?.products ?? []) {
+    rows.push({
+      section: 'Produto por localização · período selecionado',
+      label: safeText(product.name) + ' · ' + safeText(product.locationName),
+      value: number(product.netRevenue),
+      unit: 'EUR líquidos; unidades=' + number(product.netQuantitySold) +
+        '; bruto=' + number(product.grossRevenue) + ' EUR; descontos=' + number(product.discounts) +
+        ' EUR; devoluções=' + number(product.refunds) + ' EUR',
+    });
+  }
   for (const product of inventory?.bestSellers ?? []) {
-    rows.push({ section: 'Produtos mais vendidos · últimos 30 dias', label: safeText(product.name), value: number(product.quantitySold), unit: 'unidades' });
+    rows.push({ section: 'Movimentos de stock · últimos 30 dias', label: safeText(product.name), value: number(product.quantitySold), unit: 'unidades vendidas registadas em stock' });
   }
   const commissionOverview = supplementary.commissions?.metrics?.overview;
   if (commissionOverview) {
@@ -241,15 +272,23 @@ async function GET__unobserved(request: Request) {
     };
     const scopeQuery = new URLSearchParams({ from: data.filters.from, to: data.filters.to });
     if (data.filters.locationIds.length) scopeQuery.set('locationIds', data.filters.locationIds.join(','));
-    const [inventoryResult, commissionResult] = await Promise.all([
+    const [inventoryResult, commissionResult, productSalesResult] = await Promise.all([
       internalGet('/api/enterprise/inventory/reports', new URLSearchParams(scopeQuery)),
       internalGet('/api/enterprise/commissions', new URLSearchParams(scopeQuery)),
+      context.admin.rpc('get_enterprise_product_sales_metrics', {
+        p_barbershop_id: context.barbershopId,
+        p_location_ids: data.filters.locationIds,
+        p_from: data.filters.from,
+        p_to: data.filters.to,
+      }),
     ]);
     const supplementary: SupplementaryReports = {
       inventory: inventoryResult.ok ? inventoryResult.payload : undefined,
+      productSales: productSalesResult.error ? undefined : productSalesResult.data,
       commissions: commissionResult.ok ? commissionResult.payload : undefined,
       unavailable: [
-        ...(!inventoryResult.ok ? ['Inventário (HTTP ' + inventoryResult.status + ')'] : []),
+        ...(!inventoryResult.ok ? ['Inventário atual (HTTP ' + inventoryResult.status + ')'] : []),
+        ...(productSalesResult.error ? ['Vendas de produtos (agregação indisponível)'] : []),
         ...(!commissionResult.ok ? ['Comissões (HTTP ' + commissionResult.status + ')'] : []),
       ],
     };
