@@ -381,11 +381,8 @@ export const ptCopy = {
     noAppointmentHistory: 'Ainda não existem marcações no histórico.',
     unknownService: 'Serviço não identificado',
     noProfessional: 'Sem profissional atribuído',
-    internalNotes: 'Notas internas',
-    notePlaceholder:
       'Regista preferências, observações ou informações importantes...',
     addNote: 'Adicionar nota',
-    noNotes: 'Ainda não existem notas para este cliente.',
     clientDetails: 'Dados do cliente',
     email: 'Email',
     clientSince: 'Cliente desde',
