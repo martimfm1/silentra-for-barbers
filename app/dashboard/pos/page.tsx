@@ -2769,7 +2769,7 @@ export default function POSPage() {
             </CardHeader>
             <CardContent>
               {loading ? (
-                <p className="py-10 text-center text-muted-foreground">
+                <p role="status" aria-live="polite" className="py-10 text-center text-muted-foreground">
                   {t('posPage.loadingCatalog')}
                 </p>
               ) : (
