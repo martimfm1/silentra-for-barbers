@@ -36,5 +36,7 @@ assert.match(dashboard, /<ChangelogDiscovery \/>/);
 assert.match(notifications, /announcementKind === 'product_update'/);
 assert.match(publisher, /announcementKind: 'product_update'/);
 assert.match(publisher, /changelogSlug: entry\.slug/);
+assert.match(publisher, /upsert\(batch, \{ ignoreDuplicates: true \}\)/);
+assert.match(migration, /dashboard_notifications_product_update_dedupe_idx/);
 
 console.log('[CHANGELOG_DISCOVERY_QA] dashboard discovery, user-scoped dismissal, navigation and per-user read state verified.');
