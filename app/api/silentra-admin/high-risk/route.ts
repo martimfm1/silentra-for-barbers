@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic';
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const CONFIRMATION_PHRASE = 'APAGAR PERMANENTEMENTE';
-const SEARCH_RE = /^[\p{L}\p{N}\s._@-]+$/u;
+const SEARCH_RE = /^[\p{L}\p{N}\s._@+-]+$/u;
 
 type CustomerProfile = {
   id: string;
