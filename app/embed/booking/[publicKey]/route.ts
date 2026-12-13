@@ -145,11 +145,12 @@ iframe{display:block;width:100%;height:100vh;min-height:680px;border:0;backgroun
   var expectedSlug = ${safeProfileSlug};
   var sessionToken = ${safeSessionToken};
   var parentHandshakeAccepted = false;
+  var childReady = false;
   var innerFrameLoaded = false;
   var sessionSent = false;
   var lastHeight = 0;
   function deliverSession() {
-    if (!parentHandshakeAccepted || !innerFrameLoaded || sessionSent || !bookingFrame.contentWindow) return;
+    if (!parentHandshakeAccepted || !childReady || !innerFrameLoaded || sessionSent || !bookingFrame.contentWindow) return;
     sessionSent = true;
     bookingFrame.contentWindow.postMessage({ type: 'silentra:session', token: sessionToken }, window.location.origin);
   }
@@ -199,13 +200,18 @@ iframe{display:block;width:100%;height:100vh;min-height:680px;border:0;backgroun
   });
   window.addEventListener('message', function (event) {
     if (!event.data || typeof event.data.type !== 'string') return;
+    if (event.origin === window.location.origin && event.source === bookingFrame.contentWindow && event.data.type === 'silentra:child-ready') {
+      childReady = true;
+      deliverSession();
+      return;
+    }
     if (event.source === window.parent && allowedOrigins.indexOf(event.origin) !== -1 && event.data.type === 'silentra:handshake') {
       parentHandshakeAccepted = true;
       deliverSession();
       return;
     }
     if (event.origin !== window.location.origin || event.source !== bookingFrame.contentWindow) return;
-    if (event.data.type === 'silentra:session-ready' && parentHandshakeAccepted) {
+    if (event.data.type === 'silentra:session-ready' && parentHandshakeAccepted && childReady) {
       postToParent({ type: 'silentra:ready', version: '1' });
       return;
     }
