@@ -9,11 +9,13 @@ export type TenantRole =
   | 'receptionist'
   | 'staff';
 
-async function hasRequestLocationAccess(
+export async function hasRequestLocationAccess(
   request: Request,
   admin: ReturnType<typeof createAdminClient>,
   barbershopId: string,
   allowedLocationIds: string[],
+  userId: string,
+  permissionKeys: readonly string[] = [],
 ): Promise<boolean> {
   const url = new URL(request.url);
   const pathname = url.pathname;
@@ -37,6 +39,9 @@ async function hasRequestLocationAccess(
 
   if (locationId && !allowedLocationIds.includes(locationId)) return false;
   if (locationIds.length > 0 && !locationIds.every((id) => allowedLocationIds.includes(id))) return false;
+  const requestedLocationIds = new Set<string>();
+  if (locationId) requestedLocationIds.add(locationId);
+  for (const id of locationIds) requestedLocationIds.add(id);
 
   const appointmentId = (
     pathname.match(/\/api\/appointments\/([0-9a-f-]{36})(?:\/|$)/i)?.[1] ??
@@ -53,6 +58,9 @@ async function hasRequestLocationAccess(
       .eq('barbershop_id', barbershopId)
       .maybeSingle();
     if (error || !appointment?.location_id || !allowedLocationIds.includes(appointment.location_id)) return false;
+    if (locationId && appointment.location_id !== locationId) return false;
+    if (locationIds.length > 0 && !locationIds.includes(appointment.location_id)) return false;
+    requestedLocationIds.add(appointment.location_id);
   }
 
   const professionalId = (
@@ -70,9 +78,29 @@ async function hasRequestLocationAccess(
       .select('location_id')
       .eq('professional_id', professionalId);
     if (error || !requestedLocations.every((requestedId) => (assignments ?? []).some((assignment) => assignment.location_id === requestedId))) return false;
+    for (const id of requestedLocations) requestedLocationIds.add(id);
   }
 
-  return Boolean(locationId || locationIds.length > 0 || appointmentId || professionalId);
+  if (requestedLocationIds.size === 0) return false;
+  if (permissionKeys.length > 0) {
+    const aliases: Record<string, string> = {
+      agenda: 'appointments.read', appointments: 'appointments.read',
+      clients: 'clients.read', services: 'services.manage',
+      manage_professionals: 'staff.manage', team: 'team.manage',
+      analytics: 'reports.read', inventory: 'inventory.manage',
+      pos: 'pos.manage', commissions: 'commissions.manage',
+    };
+    const permissionNames = [...new Set([...permissionKeys, ...permissionKeys.map((key) => aliases[key] ?? key)])];
+    const { data: overrides, error: overrideError } = await admin
+      .from('enterprise_permission_overrides')
+      .select('location_id,permission,allowed')
+      .eq('barbershop_id', barbershopId)
+      .eq('user_id', userId)
+      .in('location_id', [...requestedLocationIds])
+      .in('permission', permissionNames);
+    if (overrideError || (overrides ?? []).some((override) => override.allowed === false)) return false;
+  }
+  return true;
 }
 
 export type TenantAuthorizationResult =
@@ -189,7 +217,7 @@ export async function requireTenantAuthorization(
     locationIds = (locations ?? []).map((location) => location.id);
   }
 
-  if (scopeType === 'locations' && !(await hasRequestLocationAccess(request, admin, profile.barbershop_id, locationIds))) {
+  if (scopeType === 'locations' && !(await hasRequestLocationAccess(request, admin, profile.barbershop_id, locationIds, user.id))) {
     return { ok: false, status: 403 };
   }
 
