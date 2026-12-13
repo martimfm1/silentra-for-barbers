@@ -8,6 +8,32 @@ begin;
 alter table public.locations
   add column if not exists waitlist_enabled boolean not null default false;
 
+-- Waitlist requests must carry the selected branch, not just the organization.
+alter table public.booking_waitlist
+  add column if not exists location_id uuid;
+
+create unique index if not exists locations_parent_barbershop_id_id_uidx
+  on public.locations (parent_barbershop_id, id);
+
+do $
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'booking_waitlist_location_tenant_fkey'
+      and conrelid = 'public.booking_waitlist'::regclass
+  ) then
+    alter table public.booking_waitlist
+      add constraint booking_waitlist_location_tenant_fkey
+      foreign key (barbershop_id, location_id)
+      references public.locations(parent_barbershop_id, id)
+      on delete restrict;
+  end if;
+end;
+$;
+
+create index if not exists booking_waitlist_location_queue_idx
+  on public.booking_waitlist (barbershop_id, location_id, status, preferred_date, created_at);
+
 alter table public.booking_waitlist_vacancies
   add column if not exists location_id uuid,
   add column if not exists slot_starts_at timestamptz;
