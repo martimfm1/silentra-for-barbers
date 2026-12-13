@@ -193,11 +193,26 @@ begin
   ) then
     raise exception using errcode = '23514', message = 'COMMISSION_RULE_LOCATION_TENANT_MISMATCH';
   end if;
+  if new.active and new.location_id is not null and not exists (
+    select 1 from public.locations l
+    where l.id = new.location_id and l.parent_barbershop_id = new.barbershop_id and l.active = true
+  ) then
+    raise exception using errcode = '23514', message = 'COMMISSION_RULE_LOCATION_INACTIVE';
+  end if;
   if new.professional_id is not null and not exists (
     select 1 from public.professionals p
     where p.id = new.professional_id and p.barbershop_id = new.barbershop_id
   ) then
     raise exception using errcode = '23514', message = 'COMMISSION_RULE_PROFESSIONAL_TENANT_MISMATCH';
+  end if;
+  if new.active and new.location_id is not null and new.professional_id is not null and not exists (
+    select 1 from public.professional_locations assignment
+    where assignment.barbershop_id = new.barbershop_id
+      and assignment.location_id = new.location_id
+      and assignment.professional_id = new.professional_id
+      and assignment.active = true
+  ) then
+    raise exception using errcode = '23514', message = 'COMMISSION_RULE_PROFESSIONAL_LOCATION_MISMATCH';
   end if;
   if new.service_id is not null and not exists (
     select 1 from public.services s
@@ -210,6 +225,13 @@ begin
     where p.id = new.product_id and p.barbershop_id = new.barbershop_id
   ) then
     raise exception using errcode = '23514', message = 'COMMISSION_RULE_PRODUCT_TENANT_MISMATCH';
+  end if;
+  if new.active and new.location_id is not null and new.product_id is not null and exists (
+    select 1 from public.inventory_products p
+    where p.id = new.product_id and p.barbershop_id = new.barbershop_id
+      and p.location_id is not null and p.location_id <> new.location_id
+  ) then
+    raise exception using errcode = '23514', message = 'COMMISSION_RULE_PRODUCT_LOCATION_MISMATCH';
   end if;
   new.name := trim(new.name);
   new.updated_at := now();
