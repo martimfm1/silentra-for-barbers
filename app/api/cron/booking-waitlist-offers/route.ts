@@ -15,6 +15,9 @@ type WaitlistOfferEvent = {
   waitlist_id: string;
   shop_id: string;
   barbershop_id: string;
+  location_id: string | null;
+  location_name: string | null;
+  location_timezone: string | null;
   service_id: string;
   professional_id: string | null;
   preferred_date: string;
@@ -79,10 +82,10 @@ function escapeHtml(value: string) {
   );
 }
 
-function formatOfferDate(value: string, language: 'pt' | 'en') {
+function formatOfferDate(value: string, language: 'pt' | 'en', timeZone = 'Europe/Lisbon') {
   return new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'pt-PT', {
     dateStyle: 'full',
-    timeZone: 'Europe/Lisbon',
+    timeZone,
   }).format(new Date(`${value}T12:00:00Z`));
 }
 
@@ -90,12 +93,12 @@ function formatOfferTime(value: string) {
   return value.slice(0, 5);
 }
 
-function formatExpiry(value: string, language: 'pt' | 'en') {
+function formatExpiry(value: string, language: 'pt' | 'en', timeZone = 'Europe/Lisbon') {
   return new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'pt-PT', {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
-    timeZone: 'Europe/Lisbon',
+    timeZone,
   }).format(new Date(value));
 }
 
@@ -223,6 +226,7 @@ async function GET__unobserved(request: Request) {
         );
         if (profile.plan === 'enterprise')
           bookingUrl.searchParams.set('booking', '1');
+        if (event.location_id) bookingUrl.searchParams.set('location', event.location_id);
         bookingUrl.searchParams.set('service', event.service_id);
         bookingUrl.searchParams.set('date', event.preferred_date);
         bookingUrl.searchParams.set(
@@ -258,10 +262,11 @@ async function GET__unobserved(request: Request) {
           ? 'en'
           : 'pt';
         const english = language === 'en';
-        const date = formatOfferDate(event.preferred_date, language);
+        const locationTimeZone = event.location_timezone || 'Europe/Lisbon';
+        const date = formatOfferDate(event.preferred_date, language, locationTimeZone);
         const time = formatOfferTime(event.offered_time);
-        const expiry = formatExpiry(event.offer_expires_at, language);
-        const shopName = event.shop_name?.trim() || profile.name;
+        const expiry = formatExpiry(event.offer_expires_at, language, locationTimeZone);
+        const shopName = event.location_name?.trim() || event.shop_name?.trim() || profile.name;
         const serviceName =
           event.service_name?.trim() || (english ? 'Service' : 'Serviço');
         const professional = event.professional_name?.trim() || '';
