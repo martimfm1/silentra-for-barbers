@@ -53,6 +53,8 @@ interface LoginParams {
   router: RouterLike;
   invalidCredentialsMessage?: string;
   unconfirmedEmailMessage?: string;
+  captchaToken: string | null;
+  onCaptchaReset?: () => void;
 }
 
 interface LoginResponse {
@@ -70,6 +72,8 @@ export async function handleLogin({
   router,
   invalidCredentialsMessage,
   unconfirmedEmailMessage,
+  captchaToken,
+  onCaptchaReset,
 }: LoginParams) {
   event.preventDefault();
   setIsSubmitting(true);
@@ -90,7 +94,7 @@ export async function handleLogin({
     const res = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, captchaToken }),
     });
 
     const contentType = res.headers.get('content-type');
@@ -147,6 +151,7 @@ export async function handleLogin({
     setErrorMsg(targetError);
   } finally {
     setIsSubmitting(false);
+    onCaptchaReset?.();
   }
 }
 
@@ -230,6 +235,7 @@ export async function handlePasskeyLogin({
     setErrorMsg(message);
   } finally {
     setIsSubmitting(false);
+    onCaptchaReset?.();
   }
 }
 
@@ -242,6 +248,8 @@ interface RegisterParams {
   onSuccess?: () => void;
   successMessage?: string;
   redirectPath?: string | null;
+  captchaToken: string | null;
+  onCaptchaReset?: () => void;
 }
 
 export async function handleRegister({
@@ -253,6 +261,8 @@ export async function handleRegister({
   onSuccess,
   successMessage,
   redirectPath,
+  captchaToken,
+  onCaptchaReset,
 }: RegisterParams) {
   event.preventDefault();
 
@@ -282,6 +292,7 @@ export async function handleRegister({
         num_phone: phone,
         password,
         redirect: redirectPath,
+        captchaToken,
       }),
     });
 
@@ -329,5 +340,6 @@ export async function handleRegister({
     setErrorMsg(targetError);
   } finally {
     setIsSubmitting(false);
+    onCaptchaReset?.();
   }
 }
