@@ -112,7 +112,7 @@ assert.match(settingsUi, /draftLocationIds/);
 assert.match(embed, /ORIGIN_NOT_ALLOWED/);
 assert.match(embed, /createEnterpriseBookingSessionToken/);
 assert.match(embed, /embedToken=/);
-assert.match(embed, /referrerpolicy=\"no-referrer\"/);
+assert.match(embed, /referrerpolicy=\"strict-origin-when-cross-origin\"/);
 assert.match(sessionHelper, /createHmac/);
 assert.match(sessionHelper, /timingSafeEqual/);
 assert.match(sessionHelper, /expiresAt/);
