@@ -131,13 +131,13 @@ async function GET__unobserved(request: Request) {
     if (status) query = query.eq('status', status);
     const { data, error } = await query;
     if (error) throw new Error('WAITLIST_LIST_FAILED');
-    const entries = data ?? [];
+    const entries = (data ?? []) as Array<{ status: string; created_at: string; updated_at: string }>;
     const booked = entries.filter((entry) => entry.status === 'booked');
     const completedWaitMinutes = booked
       .map((entry) => (new Date(entry.updated_at).getTime() - new Date(entry.created_at).getTime()) / 60000)
-      .filter((minutes) => Number.isFinite(minutes) && minutes >= 0);
+      .filter((minutes: number) => Number.isFinite(minutes) && minutes >= 0);
     const averageWaitMinutes = completedWaitMinutes.length
-      ? Math.round(completedWaitMinutes.reduce((sum, minutes) => sum + minutes, 0) / completedWaitMinutes.length)
+      ? Math.round(completedWaitMinutes.reduce((sum: number, minutes: number) => sum + minutes, 0) / completedWaitMinutes.length)
       : null;
     return NextResponse.json(
       { success: true, entries, metrics: { total: entries.length, booked: booked.length, conversionRate: entries.length ? Math.round((booked.length / entries.length) * 1000) / 10 : 0, averageWaitMinutes } },
