@@ -590,15 +590,13 @@ export function BookingDrawerCanonical({
   useEffect(() => {
     if (!isOpen || !shop || !days[0]) return;
     const controller = new AbortController();
-    const query = new URLSearchParams({ date: days[0].dateStr });
-    if (selectedLocationId) query.set('locationId', selectedLocationId);
-    setLoadingBookingData(true);
-    setError('');
     const bookingQuery = new URLSearchParams({ date: days[0].dateStr });
     if (selectedLocationId) bookingQuery.set('locationId', selectedLocationId);
     if (integrationKey) bookingQuery.set('integrationKey', integrationKey);
+    setLoadingBookingData(true);
+    setError('');
     void fetch(
-      `/api/shops/${shop.id}/booking-data?${query.toString()}`,
+      `/api/shops/${shop.id}/booking-data?${bookingQuery.toString()}`,
       { signal: controller.signal, cache: 'no-store', ...(integrationToken ? { headers: { 'X-Silentra-Embed-Session': integrationToken } } : {}) },
     )
       .then(async (response) => {
