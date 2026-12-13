@@ -16,7 +16,7 @@ async function GET__unobserved(request: Request) {
     const { admin, barbershopId, scope } = await requireCommissionContext(request);
     const params = new URL(request.url).searchParams;
     const isDateOnly = (value: string | null): value is string => {
-      if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+      if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
       const parsed = new Date(value + 'T00:00:00.000Z');
       return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
     };
