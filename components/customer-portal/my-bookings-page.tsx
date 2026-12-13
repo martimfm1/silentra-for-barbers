@@ -642,26 +642,26 @@ export function MyBookingsPage({
             </button>
           </section>
         ) : !sessionEmail ? (
-          <section className="mx-auto grid max-w-5xl gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(18rem,0.9fr)] lg:items-stretch">
-            <div className="rounded-3xl border border-white/15 bg-zinc-900 p-6 shadow-xl sm:p-9">
+          <section className="mx-auto grid max-w-5xl gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(18rem,0.9fr)] lg:items-stretch">
+            <div className="rounded-3xl border border-white/[0.055] bg-white/[0.018] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.16)] backdrop-blur-2xl sm:p-8">
               {step === 'email' ? (
                 <form onSubmit={requestCode} className="space-y-5">
                   <div className="flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03]">
                     <Mail className="size-5 text-emerald-200" />
                   </div>
                   <div>
-                    <p className="text-base font-semibold uppercase tracking-[0.2em] text-zinc-300">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300/80">
                       {copy('stepOne')}
                     </p>
-                    <h2 className="mt-2 text-3xl font-semibold">
+                    <h2 className="mt-2 text-2xl font-semibold tracking-[-0.035em] text-white sm:text-[1.75rem]">
                       {copy('emailHeading')}
                     </h2>
-                    <p className="mt-1 text-base leading-6 text-zinc-300">
+                    <p className="mt-2 text-sm leading-6 text-zinc-400">
                       {copy('emailDescription')}
                     </p>
                   </div>
                   <label className="block">
-                    <span className="mb-2 block text-base font-semibold text-zinc-100">{copy('emailField')}</span>
+                    <span className="mb-2 block text-sm font-medium text-zinc-200">{copy('emailField')}</span>
                     <input
                       required
                       autoComplete="email"
@@ -669,12 +669,12 @@ export function MyBookingsPage({
                       value={email}
                       onChange={(event) => setEmail(event.target.value)}
                       placeholder="nome@email.com"
-                      className="h-14 w-full rounded-xl border-2 border-white/20 bg-zinc-900 px-4 text-lg text-white placeholder:text-zinc-400 outline-none focus:border-emerald-300 focus:ring-4 focus:ring-emerald-300/20"
+                      className="h-12 w-full rounded-xl border border-white/[0.08] bg-black/20 px-4 text-base text-white placeholder:text-zinc-500 outline-none transition focus:border-emerald-300/40 focus:ring-2 focus:ring-emerald-300/15"
                     />
                   </label>
                   <button
                     disabled={loading}
-                    className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-emerald-200 px-5 text-lg font-bold text-zinc-950 transition hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/40 disabled:opacity-50"
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-300 px-5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/40 disabled:opacity-50"
                   >
                     {loading ? copy('sendingCode') : copy('sendCode')}
                     <ArrowRight className="size-4" />
@@ -711,12 +711,12 @@ export function MyBookingsPage({
                         )
                       }
                       placeholder="00000000"
-                      className="h-16 w-full rounded-xl border-2 border-white/20 bg-zinc-900 px-4 text-center text-3xl tracking-[0.3em] text-white outline-none focus:border-emerald-300 focus:ring-4 focus:ring-emerald-300/20"
+                      className="h-14 w-full rounded-xl border border-white/[0.08] bg-black/20 px-4 text-center text-2xl tracking-[0.3em] text-white outline-none transition focus:border-emerald-300/40 focus:ring-2 focus:ring-emerald-300/15"
                     />
                   </label>
                   <button
                     disabled={loading || code.length < 6}
-                    className="min-h-14 w-full rounded-xl bg-emerald-200 px-5 text-lg font-bold text-zinc-950 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/40 disabled:opacity-50"
+                    className="min-h-12 w-full rounded-xl bg-emerald-300 px-5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/40 disabled:opacity-50"
                   >
                     {loading ? copy('confirming') : copy('confirmEmail')}
                   </button>
@@ -741,7 +741,7 @@ export function MyBookingsPage({
                 </form>
               )}
             </div>
-            <aside className="rounded-3xl border border-white/15 bg-zinc-900 p-6 sm:p-9">
+            <aside className="rounded-3xl border border-white/[0.055] bg-white/[0.012] p-6 backdrop-blur-2xl sm:p-8">
               <p className="text-base font-semibold uppercase tracking-[0.2em] text-zinc-300">
                 {copy('howWorks')}
               </p>
@@ -759,7 +759,7 @@ export function MyBookingsPage({
                   </div>
                 ))}
               </div>
-              <div className="mt-7 rounded-2xl border border-white/10 bg-black/20 p-4 text-base leading-5 text-zinc-300">
+              <div className="mt-7 rounded-2xl border border-emerald-200/[0.08] bg-emerald-200/[0.035] p-4 text-sm leading-6 text-zinc-300">
                 {copy('noAccountRequired')}
               </div>
             </aside>
