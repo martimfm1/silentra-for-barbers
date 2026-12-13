@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { hasRequestLocationAccess } from '@/services/modules/tenant-authorization';
 import { getAccessPlanForRequest } from '@/services/billing/plan-access.guard';
 import { assertFeature } from '@/lib/billing/entitlements';
 import type { FeatureKey } from '@/lib/billing/plan-features';
@@ -80,12 +81,59 @@ export async function requireModuleContext(
   if (permission && role !== 'owner' && !access.permissionGranted)
     throw new ModuleAuthorizationError('PERMISSION_DENIED');
 
+  const admin = createAdminClient();
+  let scopeType: 'global' | 'locations' = 'global';
+  let locationIds: string[] = [];
+  if (role !== 'owner') {
+    const { data: scope, error: scopeError } = await admin
+      .from('enterprise_member_scopes')
+      .select('id,scope_type')
+      .eq('barbershop_id', access.barbershopId)
+      .eq('user_id', access.userId)
+      .maybeSingle();
+    if (scopeError || !scope) throw new ModuleAuthorizationError('FORBIDDEN');
+    scopeType = scope.scope_type === 'global' ? 'global' : 'locations';
+
+    if (scopeType === 'global') {
+      const { data: locations, error: locationsError } = await admin
+        .from('locations')
+        .select('id')
+        .eq('parent_barbershop_id', access.barbershopId)
+        .eq('active', true);
+      if (locationsError) throw new ModuleAuthorizationError('FORBIDDEN');
+      locationIds = (locations ?? []).map((location) => location.id);
+    } else {
+      const { data: assigned, error: locationsError } = await admin
+        .from('enterprise_member_scope_locations')
+        .select('location_id')
+        .eq('barbershop_id', access.barbershopId)
+        .eq('membership_scope_id', scope.id);
+      if (locationsError) throw new ModuleAuthorizationError('FORBIDDEN');
+      locationIds = (assigned ?? []).map((location) => location.location_id);
+      if (!request || !(await hasRequestLocationAccess(
+        request, admin, access.barbershopId, locationIds, access.userId, acceptedPermissions,
+      ))) {
+        throw new ModuleAuthorizationError('PERMISSION_DENIED');
+      }
+    }
+  } else {
+    const { data: locations, error: locationsError } = await admin
+      .from('locations')
+      .select('id')
+      .eq('parent_barbershop_id', access.barbershopId)
+      .eq('active', true);
+    if (locationsError) throw new ModuleAuthorizationError('FORBIDDEN');
+    locationIds = (locations ?? []).map((location) => location.id);
+  }
+
   return {
     userId: access.userId,
     barbershopId: access.barbershopId,
     role,
+    scopeType,
+    locationIds,
     plan: access.plan,
-    admin: createAdminClient(),
+    admin,
   };
 }
 export function moduleErrorResponse(error: unknown) {
