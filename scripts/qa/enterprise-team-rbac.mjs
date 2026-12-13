@@ -14,6 +14,7 @@ const files = [
   'supabase/migrations/20261213163000_integrate_enterprise_rbac_tenant_rls.sql',
   'supabase/migrations/20261213164000_scope_client_and_team_reads_by_location.sql',
   'supabase/migrations/20261213165000_sync_enterprise_location_memberships.sql',
+  'supabase/migrations/20261213166000_delegate_team_invites_to_scoped_managers.sql',
   'supabase/tests/enterprise_team_rbac.test.sql',
   'app/api/enterprise/team/access/route.ts',
   'app/api/enterprise/team/invites/route.ts',
@@ -28,9 +29,9 @@ const files = [
   'lib/auth/email-confirmation.ts',
 ];
 const contentByFile = await Promise.all(files.map((file) => readFile(file, 'utf8')));
-const sql = contentByFile.slice(0, 12).join('\n');
-const dbTests = contentByFile[12];
-const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, dashboardAcceptUi, publicInviteUi, settingsSearch, tenantAuthorization, emailRedirect] = contentByFile.slice(13);
+const sql = contentByFile.slice(0, 13).join('\n');
+const dbTests = contentByFile[13];
+const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, dashboardAcceptUi, publicInviteUi, settingsSearch, tenantAuthorization, emailRedirect] = contentByFile.slice(14);
 
 for (const table of [
   'enterprise_roles', 'enterprise_member_scopes', 'enterprise_member_scope_locations',
@@ -42,6 +43,8 @@ for (const table of [
 assert.match(sql, /private\.enterprise_has_permission/);
 assert.match(sql, /cannot_assign_unmanaged_location/);
 assert.match(sql, /cannot_grant_unheld_permission/);
+assert.match(sql, /cannot_grant_global_or_admin_access/);
+assert.match(sql, /cannot_revoke_unmanaged_invite/);
 assert.match(sql, /enterprise_accept_team_invite/);
 assert.match(sql, /email_confirmed_at is not null/);
 assert.match(sql, /verified_email_required/);
@@ -54,7 +57,7 @@ assert.match(sql, /private\.has_barbershop_permission/);
 assert.match(sql, /client_has_location_permission/);
 assert.match(sql, /sync_enterprise_location_memberships/);
 assert.match(sql, /cleanup_enterprise_member_access/);
-assert.match(dbTests, /select plan\(38\)/);
+assert.match(dbTests, /select plan\(40\)/);
 assert.match(dbTests, /cannot_assign_unmanaged_location/);
 assert.match(dbTests, /Location RLS checks the explicit Enterprise location assignments/);
 assert.match(accessApi, /enterprise_set_member_access/);
