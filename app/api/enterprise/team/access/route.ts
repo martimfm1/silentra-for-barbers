@@ -26,18 +26,18 @@ async function canManageEnterpriseTeam(tenant: AuthorizedTenant) {
   if (tenant.role === 'owner') return true;
   const { data: scope } = await tenant.admin
     .from('enterprise_member_scopes')
-    .select('role_id')
+    .select('role_id,scope_type')
     .eq('barbershop_id', tenant.barbershopId)
     .eq('user_id', tenant.userId)
     .maybeSingle();
-  if (!scope?.role_id) return false;
+  if (!scope?.role_id || scope.scope_type !== 'global') return false;
   const { data: role } = await tenant.admin
     .from('enterprise_roles')
-    .select('role_key')
+    .select('role_key,permissions')
     .eq('id', scope.role_id)
     .eq('barbershop_id', tenant.barbershopId)
     .maybeSingle();
-  return role?.role_key === 'admin';
+  return role?.role_key === 'admin' && role.permissions?.['team.manage'] === true;
 }
 
 async function GET__unobserved(request: Request) {
