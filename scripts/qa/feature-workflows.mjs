@@ -5,7 +5,6 @@ import path from 'node:path';
 const read = (file) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 const dashboardPage = read('app/dashboard/page.tsx');
-const analyticsPage = read('app/dashboard/analytics/page.tsx');
 const posOverviewPage = read('app/dashboard/pos/overview/page.tsx');
 const automationPage = read('app/dashboard/automations/page.tsx');
 const automationSidebar = read(
