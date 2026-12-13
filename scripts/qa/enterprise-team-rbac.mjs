@@ -13,6 +13,7 @@ const files = [
   'supabase/migrations/20261213162000_integrate_enterprise_rbac_location_rls.sql',
   'supabase/migrations/20261213163000_integrate_enterprise_rbac_tenant_rls.sql',
   'supabase/migrations/20261213164000_scope_client_and_team_reads_by_location.sql',
+  'supabase/migrations/20261213165000_sync_enterprise_location_memberships.sql',
   'supabase/tests/enterprise_team_rbac.test.sql',
   'app/api/enterprise/team/access/route.ts',
   'app/api/enterprise/team/invites/route.ts',
@@ -25,9 +26,9 @@ const files = [
   'services/modules/tenant-authorization.ts',
 ];
 const contentByFile = await Promise.all(files.map((file) => readFile(file, 'utf8')));
-const sql = contentByFile.slice(0, 11).join('\n');
-const dbTests = contentByFile[11];
-const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, acceptUi, settingsSearch, tenantAuthorization] = contentByFile.slice(12);
+const sql = contentByFile.slice(0, 12).join('\n');
+const dbTests = contentByFile[12];
+const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, acceptUi, settingsSearch, tenantAuthorization] = contentByFile.slice(13);
 
 for (const table of [
   'enterprise_roles', 'enterprise_member_scopes', 'enterprise_member_scope_locations',
@@ -49,7 +50,9 @@ assert.match(sql, /enterprise_scope\.role_key='admin'/);
 assert.match(sql, /private\.has_location_permission/);
 assert.match(sql, /private\.has_barbershop_permission/);
 assert.match(sql, /client_has_location_permission/);
-assert.match(dbTests, /select plan\(35\)/);
+assert.match(sql, /sync_enterprise_location_memberships/);
+assert.match(sql, /cleanup_enterprise_member_access/);
+assert.match(dbTests, /select plan\(38\)/);
 assert.match(dbTests, /cannot_assign_unmanaged_location/);
 assert.match(dbTests, /Location RLS checks the explicit Enterprise location assignments/);
 assert.match(accessApi, /enterprise_set_member_access/);
