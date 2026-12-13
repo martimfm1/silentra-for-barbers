@@ -72,8 +72,9 @@ async function GET__unobserved(request: Request) {
     canViewAudit,
     members: members.data ?? [],
     invites: invites.data ?? [],
-    canManageInvites: tenant.role === 'owner',
+    canManageInvites: await canManageEnterpriseTeam(tenant),
     canManageRoles: tenant.role === 'owner',
+    canManageGlobalAccess: tenant.role === 'owner',
   }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
