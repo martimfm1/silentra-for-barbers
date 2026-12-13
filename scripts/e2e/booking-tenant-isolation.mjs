@@ -293,6 +293,34 @@ async function newPage(browser) {
   browserContexts.push(context);
   const page = await context.newPage();
 
+  // The isolated workflow uses hCaptcha's official test sitekey/secret. Mock
+  // only the browser widget callback so synthetic users can submit the form
+  // without a human challenge; the server still verifies the token with the
+  // configured hCaptcha test secret through the real siteverify endpoint.
+  await page.route(/^https:\/\/js\.hcaptcha\.com\/1\/api\.js/, async (route) => {
+    console.log('E2E_HCAPTCHA_WIDGET_MOCK_HIT');
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      body: `
+        (() => {
+          let nextWidgetId = 1;
+          window.hcaptcha = {
+            render(container, options) {
+              const widgetId = nextWidgetId++;
+              queueMicrotask(() => {
+                options.callback('e2e-hcaptcha-test-token-1234567890');
+              });
+              return widgetId;
+            },
+            reset() {},
+            remove() {},
+          };
+        })();
+      `,
+    });
+  });
+
   // Address autocomplete is a separate Mapbox integration. The isolated E2E
   // environment intentionally has no production Mapbox secret, so return an
   // empty local result instead of making external requests or surfacing 503s.
