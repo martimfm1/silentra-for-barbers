@@ -102,6 +102,8 @@ assert.match(runner, /Public booking infers a single default location/, 'E2E mus
 assert.ok(runner.includes('publicSupportedServiceLocationSelection.requiresLocationSelection'), 'E2E must require explicit selection for multi-location public booking.');
 assert.match(runner, /createHmac\('sha256'/, 'Synthetic tenant cleanup must create a valid verification hash.');
 assert.match(runner, /delete_barbershop_after_verification/, 'Synthetic tenants must be removed through the verified purge RPC.');
+assert.ok(runner.includes('missingEmbedReferer.status,\n      200'), 'A privacy-stripped Referer may load the embed page, while its CSP remains origin-scoped.');
+assert.ok(runner.includes('missingRefererAncestors?.split(/\\s+/)'), 'Referer-optional embeds must retain an exact frame-ancestors allowlist.');
 assert.doesNotMatch(runner, /from\('barbershops'\)\.delete\(\)/, 'E2E must not bypass the verified immutable-ledger purge.');
 assert.match(runner, /SUPABASE_SERVICE_ROLE_KEY/, 'Service role must be read only by the Node test runner.');
 assert.match(runner, /\/api\/team\/invite/, 'E2E must exercise the invite API.');
