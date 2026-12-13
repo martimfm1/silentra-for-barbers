@@ -53,7 +53,7 @@ async function GET__unobserved(request: Request) {
     }
 
     if (scope.hasLocations && !scope.isOwner && visibleIds?.length === 0) {
-      return NextResponse.json({ metrics: emptyMetrics(), commissions: [], adjustments: [], periods: [], auditEvents: [], filters: { from, to, locationIds: [] } }, { headers: PRIVATE_HEADERS });
+      return NextResponse.json({ metrics: emptyMetrics(), commissions: [], adjustments: [], periods: [], auditEvents: [], filters: { from, to, locationIds: [], professionalId: professionalId || null } }, { headers: PRIVATE_HEADERS });
     }
 
     const metricArgs = { p_barbershop_id: barbershopId, p_from: from, p_to: to, p_location_ids: visibleIds, p_professional_id: professionalId || null };
@@ -96,8 +96,9 @@ async function GET__unobserved(request: Request) {
     if (periodResult.error) throw periodResult.error;
     if (auditResult.error) throw auditResult.error;
     const auditEvents = (auditResult.data ?? []).filter((event) => {
-      if (scope.isOwner || !scope.hasLocations) return true;
       const snapshot = (event.after_data ?? event.before_data ?? {}) as Record<string, unknown>;
+      if (professionalId && snapshot.professional_id !== professionalId) return false;
+      if (scope.isOwner || !scope.hasLocations) return true;
       const locationId = typeof snapshot.location_id === 'string' ? snapshot.location_id : null;
       return locationId !== null && scope.historicalLocationIds.includes(locationId);
     });
