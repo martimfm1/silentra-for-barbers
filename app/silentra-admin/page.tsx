@@ -9,7 +9,20 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function SilentraAdminPage() {
+export default async function SilentraAdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  if (typeof params.tab === 'string' && params.tab.trim()) {
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (typeof value === 'string') query.set(key, value);
+    }
+    redirect('/silentra-admin/console?' + query.toString());
+  }
+
   const context = await getPlatformAdminContext();
   if (!context) {
     const { createClient } = await import('@/lib/supabase/server');
