@@ -322,6 +322,42 @@ async function POST__unobserved(
       );
     }
 
+    if (resolvedLocationId) {
+      const { data: locationService, error: locationServiceError } = await admin
+        .from('location_services')
+        .select('service_id')
+        .eq('barbershop_id', shop.barbershop_id)
+        .eq('location_id', resolvedLocationId)
+        .eq('service_id', serviceId)
+        .eq('active', true)
+        .maybeSingle();
+      if (locationServiceError) throw new Error('WAITLIST_LOCATION_SERVICE_LOOKUP_FAILED');
+      if (!locationService)
+        return NextResponse.json(
+          { success: false, error: 'Este serviço não está disponível nesta localização.' },
+          { status: 400 },
+        );
+
+      let professionalAssignments = admin
+        .from('professional_locations')
+        .select('professional_id')
+        .eq('barbershop_id', shop.barbershop_id)
+        .eq('location_id', resolvedLocationId)
+        .eq('active', true);
+      if (professionalId) professionalAssignments = professionalAssignments.eq('professional_id', professionalId);
+      const { data: assignedProfessionals, error: professionalAssignmentsError } =
+        await professionalAssignments.limit(100);
+      if (professionalAssignmentsError)
+        throw new Error('WAITLIST_LOCATION_PROFESSIONAL_LOOKUP_FAILED');
+      if (!assignedProfessionals?.length)
+        return NextResponse.json(
+          { success: false, error: professionalId
+            ? 'Este profissional não está disponível nesta localização.'
+            : 'Não existem profissionais disponíveis nesta localização.' },
+          { status: 400 },
+        );
+    }
+
     let duplicateQuery = admin
       .from('booking_waitlist')
       .select('id')
