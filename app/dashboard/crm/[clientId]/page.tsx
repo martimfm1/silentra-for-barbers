@@ -42,7 +42,7 @@ type Tag = {
   client_tags?: { id: string; name: string } | null;
 };
 
-async function authHeaders(contentType = false) {
+async function authHeaders() {
   const supabase = createClient();
   const {
     data: { session },
@@ -51,7 +51,6 @@ async function authHeaders(contentType = false) {
     throw new Error('Your session expired. Please sign in again.');
   return {
     Authorization: `Bearer ${session.access_token}`,
-    ...(contentType ? { 'Content-Type': 'application/json' } : {}),
   };
 }
 
