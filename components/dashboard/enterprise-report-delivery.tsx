@@ -22,7 +22,7 @@ const SURFACE = 'border-white/[0.08] bg-zinc-950/55 shadow-[0_12px_40px_rgba(0,0
 export function EnterpriseReportDelivery() {
   const { locale } = useLanguage();
   const isEnglish = locale === 'en';
-  const text = (pt: string, en: string) => isEnglish ? en : pt;
+  const text = useCallback((pt: string, en: string) => isEnglish ? en : pt, [isEnglish]);
   const [settings, setSettings] = useState<Settings>({
     enabled: false,
     frequency: 'weekly',
