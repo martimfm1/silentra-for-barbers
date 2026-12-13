@@ -337,6 +337,7 @@ async function GET__unobserved(request: Request) {
         p_location_ids: data.filters.locationIds,
         p_from: data.filters.from,
         p_to: data.filters.to,
+        p_professional_id: url.searchParams.get('professionalId') || null,
       }),
     ]);
     const supplementary: SupplementaryReports = {
