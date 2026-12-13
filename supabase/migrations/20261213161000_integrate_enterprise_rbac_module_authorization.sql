@@ -38,7 +38,8 @@ as $function$
     u.barbershop_id,
     case
       when lower(coalesce(u.role::text,''))='owner' then 'owner'
-      when enterprise_scope.role_key='admin' then 'admin'
+      when enterprise_scope.role_key='admin' and enterprise_scope.scope_type='global' then 'admin'
+      when enterprise_scope.role_key='admin' then 'manager'
       when enterprise_scope.role_key='manager' then 'manager'
       when enterprise_scope.role_key='reception' then 'receptionist'
       when enterprise_scope.role_key='professional' then 'barber'

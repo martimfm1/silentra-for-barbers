@@ -35,39 +35,77 @@ async function GET__unobserved(req: Request) {
     const offset = Number.isFinite(parsedOffset)
       ? Math.min(Math.max(Math.trunc(parsedOffset), 0), 100_000)
       : 0;
-
-    const sort = ['name', 'visits', 'spent'].includes(
-      url.searchParams.get('sort') ?? '',
-    )
+    const sort = ['name', 'visits', 'spent'].includes(url.searchParams.get('sort') ?? '')
       ? url.searchParams.get('sort')!
       : 'recent';
-    let countQuery = tenant.admin
-      .from('users')
-      .select('id', { count: 'exact', head: true })
-      .eq('barbershop_id', tenant.barbershopId)
-      .eq('role', 'client');
 
-    if (normalizedSearch) {
-      countQuery = countQuery.or(
-        `name_complete.ilike.%${normalizedSearch}%,name.ilike.%${normalizedSearch}%,email.ilike.%${normalizedSearch}%,num_phone.ilike.%${normalizedSearch}%`,
-      );
+    const requestedLocationId = url.searchParams.get('locationId');
+    const locationFilter = requestedLocationId && tenant.locationIds.includes(requestedLocationId)
+      ? requestedLocationId
+      : null;
+    const scopedLocationIds = tenant.scopeType === 'locations'
+      ? tenant.locationIds
+      : locationFilter ? [locationFilter] : null;
+    if ((requestedLocationId && !locationFilter) || (tenant.scopeType === 'locations' && !scopedLocationIds?.length)) {
+      return NextResponse.json({ error: 'Localização não autorizada.' }, { status: 403 });
     }
 
-    const [{ count, error: countError }, { data, error }] = await Promise.all([
-      countQuery,
-      tenant.admin.rpc('get_crm_clients_page', {
-        p_barbershop_id: tenant.barbershopId,
-        p_search: normalizedSearch,
-        p_sort: sort,
-        p_limit: limit,
-        p_offset: offset,
-      }),
-    ]);
+    let count: number | null = null;
+    let data: unknown[] | null = null;
+    let countError: { code?: string } | null = null;
+    let error: { code?: string } | null = null;
+
+    if (scopedLocationIds) {
+      const [countResult, pageResult] = await Promise.all([
+        tenant.admin.rpc('get_crm_clients_count_scoped', {
+          p_barbershop_id: tenant.barbershopId,
+          p_location_ids: scopedLocationIds,
+          p_actor_user_id: tenant.userId,
+          p_search: normalizedSearch,
+        }),
+        tenant.admin.rpc('get_crm_clients_page_scoped', {
+          p_barbershop_id: tenant.barbershopId,
+          p_location_ids: scopedLocationIds,
+          p_actor_user_id: tenant.userId,
+          p_search: normalizedSearch,
+          p_sort: sort,
+          p_limit: limit,
+          p_offset: offset,
+        }),
+      ]);
+      count = Number(countResult.data ?? 0);
+      countError = countResult.error;
+      data = pageResult.data;
+      error = pageResult.error;
+    } else {
+      let countQuery = tenant.admin
+        .from('users')
+        .select('id', { count: 'exact', head: true })
+        .eq('barbershop_id', tenant.barbershopId)
+        .eq('role', 'client');
+      if (normalizedSearch) {
+        countQuery = countQuery.or(
+          `name_complete.ilike.%${normalizedSearch}%,name.ilike.%${normalizedSearch}%,email.ilike.%${normalizedSearch}%,num_phone.ilike.%${normalizedSearch}%`,
+        );
+      }
+      const [countResult, pageResult] = await Promise.all([
+        countQuery,
+        tenant.admin.rpc('get_crm_clients_page', {
+          p_barbershop_id: tenant.barbershopId,
+          p_search: normalizedSearch,
+          p_sort: sort,
+          p_limit: limit,
+          p_offset: offset,
+        }),
+      ]);
+      count = countResult.count;
+      countError = countResult.error;
+      data = pageResult.data;
+      error = pageResult.error;
+    }
+
     if (countError || error) {
-      console.error(
-        '[CRM_CLIENTS_LIST_ERROR]',
-        countError?.code ?? error?.code ?? 'UNKNOWN',
-      );
+      console.error('[CRM_CLIENTS_LIST_ERROR]', countError?.code ?? error?.code ?? 'UNKNOWN');
       return NextResponse.json(
         { error: 'Não foi possível carregar os clientes.' },
         { status: 503 },
