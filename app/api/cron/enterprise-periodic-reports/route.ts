@@ -135,6 +135,18 @@ function buildEmail(input: {
     '</td><td style="padding:8px 10px;text-align:right">' + safeHtml(location.appointments ?? 0) +
     '</td><td style="padding:8px 10px;text-align:right">' + safeHtml(location.occupancyRate == null ? '—' : Number(location.occupancyRate).toFixed(1) + '%') +
     '</td></tr>').join('');
+  const occupancyDays = (input.aggregate.occupancyTrend ?? []).slice(-7).map((day: Record<string, any>) =>
+    '<tr><td style="padding:7px 10px;border-bottom:1px solid #e4e4e7">' + safeHtml(day.date) +
+    '</td><td style="padding:7px 10px;text-align:right">' + safeHtml(day.occupancyRate == null ? '—' : Number(day.occupancyRate).toFixed(1) + '%') +
+    '</td><td style="padding:7px 10px;text-align:right">' + safeHtml(day.bookedMinutes ?? 0) +
+    ' / ' + safeHtml(day.capacityMinutes ?? 0) + ' min</td></tr>').join('');
+  const occupancySection = occupancyDays
+    ? '<h2 style="margin:24px 0 8px;font-size:16px">' + safeHtml(t('Evolução diária da ocupação', 'Daily occupancy trend')) +
+      '</h2><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:7px 10px">' +
+      safeHtml(t('Dia', 'Day')) + '</th><th style="text-align:right;padding:7px 10px">' +
+      safeHtml(t('Ocupação observada', 'Observed occupancy')) + '</th><th style="text-align:right;padding:7px 10px">' +
+      safeHtml(t('Reservado / capacidade', 'Booked / capacity')) + '</th></tr></thead><tbody>' + occupancyDays + '</tbody></table>'
+    : '';
   const services = (input.breakdowns.services ?? []).slice(0, 5).map((service: Record<string, any>) =>
     '<li style="margin:5px 0">' + safeHtml(service.name) + ' — ' +
     safeHtml(service.bookings ?? 0) + ' ' + safeHtml(t('marcações', 'bookings')) +
@@ -191,6 +203,7 @@ function buildEmail(input: {
     subject: t('Relatório ' + input.window.frequency + ' · ' + input.shopName, input.window.frequency[0].toUpperCase() + input.window.frequency.slice(1) + ' report · ' + input.shopName),
     html: '<!doctype html><html lang="' + (english ? 'en' : 'pt-PT') + '"><body style="margin:0;background:#f4f4f5;padding:28px 12px;font-family:Arial,sans-serif;color:#18181b"><main style="max-width:680px;margin:0 auto;background:#fff;border:1px solid #e4e4e7;border-radius:16px;padding:26px"><p style="margin:0 0 8px;color:#059669;font-size:11px;font-weight:700;letter-spacing:2px">SILENTRA FOR BARBERS · ENTERPRISE</p><h1 style="margin:0;font-size:24px">' + safeHtml(title) + '</h1><p style="color:#71717a;margin:8px 0 20px">' + safeHtml(input.shopName) + ' · ' + safeHtml(periodLabel) + '</p><table style="width:100%;border-collapse:collapse">' + stats + '</table>' +
       (locations ? '<h2 style="margin:24px 0 8px;font-size:16px">' + safeHtml(t('Desempenho por localização', 'Location performance')) + '</h2><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:8px 10px">' + safeHtml(t('Localização', 'Location')) + '</th><th style="text-align:right;padding:8px 10px">' + safeHtml(t('Receita', 'Revenue')) + '</th><th style="text-align:right;padding:8px 10px">' + safeHtml(t('Marcações', 'Bookings')) + '</th><th style="text-align:right;padding:8px 10px">' + safeHtml(t('Ocupação', 'Occupancy')) + '</th></tr></thead><tbody>' + locations + '</tbody></table>' : '') +
+      occupancySection +
       (services ? '<h2 style="margin:24px 0 8px;font-size:16px">' + safeHtml(t('Serviços mais procurados', 'Most requested services')) + '</h2><ul style="padding-left:20px;color:#52525b">' + services + '</ul>' : '') +
       productSection + commission + unavailableSection + '<p style="margin:24px 0 0;color:#71717a;font-size:12px;line-height:1.6">' +
       safeHtml(t('Métricas observadas ou calculadas a partir de dados registados. Não inclui previsões.', 'Observed or calculated metrics based on recorded data. No forecasts included.')) +
