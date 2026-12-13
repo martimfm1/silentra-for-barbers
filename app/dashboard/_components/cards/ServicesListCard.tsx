@@ -108,6 +108,9 @@ export function ServicesListCard({
     setStatusFilter('all');
     setNewServiceData({
       name: `${service.name} (${locale === 'pt' ? 'cópia' : 'copy'})`,
+      description: service.description ?? '',
+      category: service.category ?? '',
+      color: service.color ?? '#10b981',
       price: Number(service.price),
       duration: Number(service.duration ?? (service as any).min_duration ?? 30),
       bufferMinutes: Number(service.buffer_minutes ?? 0),
@@ -342,6 +345,24 @@ function AddServiceForm({
         </div>
       </div>
 
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-1.5">
+          <label htmlFor="new-service-category" className="text-xs font-medium text-zinc-400">{locale === 'pt' ? 'Categoria' : 'Category'}</label>
+          <Input id="new-service-category" disabled={loading} maxLength={80} placeholder={locale === 'pt' ? 'Ex.: Cortes' : 'e.g. Haircuts'} className="min-h-11 bg-zinc-950/70" value={newServiceData.category} onChange={(e) => setNewServiceData({ ...newServiceData, category: e.target.value })} />
+        </div>
+        <div className="grid gap-1.5">
+          <label htmlFor="new-service-color" className="text-xs font-medium text-zinc-400">{locale === 'pt' ? 'Cor de identificação' : 'Accent colour'}</label>
+          <div className="flex min-h-11 items-center gap-3 rounded-lg border border-white/10 bg-zinc-950/70 px-3">
+            <input id="new-service-color" aria-label={locale === 'pt' ? 'Cor do serviço' : 'Service colour'} type="color" disabled={loading} value={newServiceData.color} onChange={(e) => setNewServiceData({ ...newServiceData, color: e.target.value })} className="size-7 cursor-pointer rounded border-0 bg-transparent p-0" />
+            <span className="text-xs tabular-nums text-zinc-400">{newServiceData.color.toUpperCase()}</span>
+          </div>
+        </div>
+        <div className="grid gap-1.5 sm:col-span-2">
+          <label htmlFor="new-service-description" className="text-xs font-medium text-zinc-400">{locale === 'pt' ? 'Descrição' : 'Description'}</label>
+          <textarea id="new-service-description" disabled={loading} maxLength={500} rows={2} value={newServiceData.description} onChange={(e) => setNewServiceData({ ...newServiceData, description: e.target.value })} placeholder={locale === 'pt' ? 'Explica brevemente o que inclui este serviço.' : 'Briefly describe what this service includes.'} className="min-h-20 w-full resize-y rounded-lg border border-white/10 bg-zinc-950/70 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60" />
+        </div>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <label
@@ -503,7 +524,7 @@ function ServiceItemCard({
 }: ServiceItemCardProps) {
   const { t, locale } = useLanguage();
   return (
-    <article className="group flex min-h-[150px] flex-col justify-between rounded-xl border border-white/10 bg-white/[0.025] p-4 transition-colors hover:border-amber-500/30 hover:bg-white/[0.045]">
+    <article className="group flex min-h-[150px] flex-col justify-between rounded-xl border border-white/10 bg-white/[0.025] p-4 transition-colors hover:bg-white/[0.045]" style={{ borderLeftColor: service.color ?? undefined, borderLeftWidth: service.color ? 3 : undefined }}>
       <div>
         <div className="flex items-start justify-between gap-3">
           <h3 className="min-w-0 truncate text-sm font-semibold text-zinc-100">
@@ -513,6 +534,8 @@ function ServiceItemCard({
             {Number(service.price).toFixed(2).replace('.', ',')} €
           </span>
         </div>
+        {service.category ? <span className="mt-2 inline-flex rounded-full border border-white/10 px-2 py-1 text-[10px] text-zinc-400">{service.category}</span> : null}
+        {service.description ? <p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-500">{service.description}</p> : null}
         <span
           className={`mt-2 inline-flex rounded-full px-2 py-1 text-[11px] font-medium ${service.is_active === false ? 'bg-zinc-700/50 text-zinc-400' : 'bg-emerald-500/10 text-emerald-300'}`}
         >
