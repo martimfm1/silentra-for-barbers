@@ -23,7 +23,8 @@ export async function hasRequestLocationAccess(
     pathname.startsWith('/api/enterprise/team/access') ||
     pathname.startsWith('/api/enterprise/team/invites') ||
     pathname === '/api/modules/access' ||
-    pathname === '/api/enterprise/locations'
+    pathname === '/api/enterprise/locations' ||
+    pathname === '/api/crm/clients'
   ) {
     return true;
   }
@@ -67,15 +68,16 @@ export async function hasRequestLocationAccess(
 
   const clientId = pathname.match(/\/api\/crm\/clients\/([0-9a-f-]{36})(?:\/|$)/i)?.[1];
   if (clientId) {
-    if (!locationId) return false;
+    const clientLocationScope = locationId ? [locationId] : locationIds.length > 0 ? locationIds : allowedLocationIds;
+    if (clientLocationScope.length === 0) return false;
     const { data: clientAppointments, error } = await admin
       .from('appointments')
-      .select('id')
+      .select('location_id')
       .eq('barbershop_id', barbershopId)
       .eq('client_id', clientId)
-      .eq('location_id', locationId)
-      .limit(1);
+      .in('location_id', clientLocationScope);
     if (error || !clientAppointments?.length) return false;
+    for (const appointment of clientAppointments) requestedLocationIds.add(appointment.location_id);
   }
 
   const professionalId = (
