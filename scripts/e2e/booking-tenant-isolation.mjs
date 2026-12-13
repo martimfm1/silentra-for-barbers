@@ -1163,6 +1163,27 @@ async function main() {
     assert.equal(pushClaims[0].delivery_id, pushQueueInsert.data.id);
     assert.equal(pushClaims[0].waitlist_id, matchingLocationWaitlist.id);
 
+    const simulateNewOfferOwner = await admin
+      .from('booking_waitlist_push_deliveries')
+      .update({ waitlist_id: wrongLocationWaitlist.id })
+      .eq('id', pushQueueInsert.data.id);
+    assert.ifError(simulateNewOfferOwner.error);
+    const stalePushCompletion = await admin.rpc('complete_booking_waitlist_push_delivery', {
+      p_delivery_id: pushQueueInsert.data.id,
+      p_waitlist_id: matchingLocationWaitlist.id,
+    });
+    assert.ifError(stalePushCompletion.error);
+    assert.equal(
+      stalePushCompletion.data,
+      false,
+      'A stale worker must not complete a delivery that has been reassigned to a newer waitlist offer.',
+    );
+    const restoreOfferOwner = await admin
+      .from('booking_waitlist_push_deliveries')
+      .update({ waitlist_id: matchingLocationWaitlist.id })
+      .eq('id', pushQueueInsert.data.id);
+    assert.ifError(restoreOfferOwner.error);
+
     const pushFailure = await admin.rpc('fail_booking_waitlist_push_delivery', {
       p_delivery_id: pushQueueInsert.data.id,
       p_waitlist_id: matchingLocationWaitlist.id,
