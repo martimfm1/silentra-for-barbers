@@ -9,7 +9,6 @@ const [
   clientProfile,
   clientsListApi,
   clientDetailApi,
-  clientNotesApi,
   clientsService,
   clientsHook,
   migration,
@@ -37,7 +36,6 @@ const [
   read('components/dashboard/client-details-dialog.tsx'),
   read('app/api/crm/clients/route.ts'),
   read('app/api/crm/clients/[clientId]/route.ts'),
-  read('app/api/crm/clients/[clientId]/notes/route.ts'),
   read('app/dashboard/_services/clients.service.ts'),
   read('app/state/_hooks/dashboard/useClients.ts'),
   read(
@@ -105,10 +103,10 @@ assert.match(clientsCard, /min-h-11/);
 assert.match(clientsCard, /common\.edit/);
 assert.match(clientsCard, /common\.delete/);
 
-// Profile shows customer data, booking history, summary metrics and staff notes.
+// Profile shows customer data, booking history, summary metrics and preferences.
 assert.doesNotMatch(clientProfile, /<DialogContent className="relative /);
 assert.match(clientProfile, /appointmentHistory/);
-assert.match(clientProfile, /internalNotes/);
+assert.doesNotMatch(clientProfile, /internalNotes|notePlaceholder|saveNote|addNote/);
 assert.match(clientProfile, /completedAppointments/);
 assert.match(clientProfile, /totalSpent/);
 assert.match(clientProfile, /client\.style_notes/);
@@ -199,13 +197,7 @@ assert.match(
   posClientHistoryMigration,
   /booking_automation_outbox_client_id_fkey[\s\S]*?on delete restrict/i,
 );
-assert.match(
-  clientNotesApi,
-  /requireModuleContext\('clients', 'clients', req\)/,
-);
-assert.match(clientNotesApi, /author_id: tenant\.userId/);
-assert.match(clientNotesApi, /\.eq\('barbershop_id', tenant\.barbershopId\)/);
-assert.match(clientNotesApi, /allowedKeys: \['content'\]/);
+assert.doesNotMatch(clientDetailApi, /\.from\('client_notes'\)/);
 assert.match(clientDetailApi, /get_client_crm_insights/);
 assert.match(clientDetailApi, /insights: clientInsightsResult\.data/);
 assert.match(clientInsightsApi, /requireModuleContext\('clients', 'clients', req\)/);
@@ -259,5 +251,5 @@ assert.match(
 );
 
 console.log(
-  '[CLIENT_DATABASE_QA] client search, profile history, tenant-scoped notes and close controls passed',
+  '[CLIENT_DATABASE_QA] client search, profile history, tenant-scoped CRM data and close controls passed',
 );
