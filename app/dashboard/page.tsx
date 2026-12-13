@@ -149,6 +149,7 @@ export default function DashboardPage() {
   const dashboardRequestIdRef = useRef(0);
   const lastDashboardBarbershopIdRef = useRef<string | null>(null);
   const [loadingSetupData, setLoadingSetupData] = useState(true);
+  const [setupDismissed, setSetupDismissed] = useState(false);
   const [setupBarbershopConfig, setSetupBarbershopConfig] =
     useState<BarbershopConfigPayload | null>(null);
   const [setupPublicProfile, setSetupPublicProfile] =
@@ -159,6 +160,16 @@ export default function DashboardPage() {
   const [loadingGrowthKeys, setLoadingGrowthKeys] = useState(true);
   const [savingGrowthKey, setSavingGrowthKey] =
     useState<GrowthRecommendationKey | null>(null);
+
+  useEffect(() => {
+    if (!barbershopId) {
+      setSetupDismissed(false);
+      return;
+    }
+
+    const storageKey = `silentra:dashboard-setup-dismissed:${barbershopId}`;
+    setSetupDismissed(window.localStorage.getItem(storageKey) === 'true');
+  }, [barbershopId]);
 
   const fetchInitialData = useCallback(async () => {
     if (!barbershopId) {
@@ -417,8 +428,7 @@ export default function DashboardPage() {
           !payload.data ||
           typeof payload.data !== 'object' ||
           !('completedKeys' in payload.data) ||
-          !Array.isArray(payload.data.completedKeys)
-        ) {
+          !Array.isArray(payload.data.completedKeys)        ) {
           throw new Error('GROWTH_RECOMMENDATIONS_INVALID_RESPONSE');
         }
 
@@ -837,8 +847,7 @@ export default function DashboardPage() {
       } finally {
         setSavingGrowthKey(null);
       }
-    },
-    [barbershopId, savingGrowthKey, t],
+    },    [barbershopId, savingGrowthKey, t],
   );
 
   const handleCopyPublicPageLink = useCallback(async () => {
@@ -1041,7 +1050,7 @@ export default function DashboardPage() {
             </section>
           )}
 
-          {!loadingInitial && !loadingSetupData && hasLoadedDashboardData && nextSetupStep && (
+          {!loadingInitial && !loadingSetupData && hasLoadedDashboardData && nextSetupStep && !setupDismissed && (
             <section
               className="mb-6 overflow-hidden rounded-3xl border border-emerald-500/20 bg-emerald-500/[0.05] p-5 backdrop-blur-xl sm:p-6"
               aria-labelledby="setup-title"
@@ -1084,13 +1093,31 @@ export default function DashboardPage() {
                     />
                   </div>
                 </div>
-                <Link
-                  href={nextSetupStep.href}
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-zinc-50 px-5 py-3 text-sm font-semibold text-zinc-950 transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                >
-                  {nextSetupStep.label}
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </Link>
+                <div className="flex shrink-0 flex-col gap-2 sm:items-end">
+                  <Link
+                    href={nextSetupStep.href}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-50 px-5 py-3 text-sm font-semibold text-zinc-950 transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  >
+                    {nextSetupStep.label}
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!barbershopId) return;
+                      window.localStorage.setItem(
+                        `silentra:dashboard-setup-dismissed:${barbershopId}`,
+                        'true',
+                      );
+                      setSetupDismissed(true);
+                      toast.success(t('dashboard.setupDismissSuccess'));
+                    }}
+                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/10 px-4 py-2 text-sm font-medium text-emerald-200 transition hover:bg-emerald-400/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  >
+                    <CheckCircle2 className="size-4" aria-hidden="true" />
+                    {t('dashboard.setupDismissAction')}
+                  </button>
+                </div>
               </div>
             </section>
           )}
@@ -1257,8 +1284,7 @@ export default function DashboardPage() {
                     </Link>
                   );
                 })}
-              </div>
-            </section>
+              </div>            </section>
           )}
 
           {customization.config.sections.nextAppointment &&
