@@ -531,7 +531,7 @@ export default function EnterpriseDashboardPage() {
             {text('Comissões', 'Commissions')}
           </Link>
           <div className="flex flex-wrap items-center gap-1.5">
-            {(['csv', 'xlsx', 'pdf'] as const).map((format) => (
+            {(['csv', 'xls', 'pdf'] as const).map((format) => (
               <a
                 key={format}
                 href={'/api/enterprise/dashboard/export?' + queryString + '&format=' + format}
