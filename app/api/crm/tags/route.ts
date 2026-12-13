@@ -16,6 +16,29 @@ async function GET__unobserved(request: Request) {
       'clients',
       request,
     );
+    const tagId = new URL(request.url).searchParams.get('tagId');
+    if (tagId) {
+      if (!UUID_PATTERN.test(tagId)) {
+        return NextResponse.json({ error: 'Invalid tag identifier' }, { status: 400 });
+      }
+      const { data: tag, error: tagError } = await admin
+        .from('customer_tags')
+        .select('id')
+        .eq('id', tagId)
+        .eq('barbershop_id', barbershopId)
+        .maybeSingle();
+      if (tagError) throw tagError;
+      if (!tag) return NextResponse.json({ error: 'Tag not found' }, { status: 404 });
+      const { data: assignments, error } = await admin
+        .from('customer_tag_assignments')
+        .select('client_id')
+        .eq('barbershop_id', barbershopId)
+        .eq('tag_id', tagId);
+      if (error) throw error;
+      return NextResponse.json({
+        clientIds: (assignments ?? []).map((assignment) => assignment.client_id),
+      });
+    }
     const { data, error } = await admin
       .from('customer_tags')
       .select('id,name,color,created_at')
