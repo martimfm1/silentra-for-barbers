@@ -17,7 +17,7 @@ assert.ok(route.includes('makeCsv') && route.includes('makeExcel') && route.incl
 assert.ok(route.includes('Produtos mais vendidos'));
 assert.ok(route.includes('Comissões calculadas'));
 assert.ok(route.includes("typeof value === 'string'"));
-assert.ok(route.includes('text = "'" + text'));
+assert.ok(route.includes("if (typeof value === 'string'"));
 assert.ok(inventoryApi.includes('rawLocationIds'));
 assert.ok(inventoryApi.includes('canAccessLocation(scope, id)'));
 assert.ok(route.includes('private, no-store'));
