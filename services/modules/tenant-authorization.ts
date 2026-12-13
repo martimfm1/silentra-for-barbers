@@ -25,7 +25,7 @@ async function hasRequestLocationAccess(
   }
 
   const body = await request.clone().json().catch(() => null) as Record<string, unknown> | null;
-  const bodyRecord = body && typeof body === 'object' ? body : {};
+  const bodyRecord = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
   const locationId = url.searchParams.get('locationId') ?? url.searchParams.get('location_id')
     ?? (typeof bodyRecord.locationId === 'string' ? bodyRecord.locationId : null)
     ?? (typeof bodyRecord.location_id === 'string' ? bodyRecord.location_id : null);
@@ -63,11 +63,13 @@ async function hasRequestLocationAccess(
     (typeof bodyRecord.professional_id === 'string' ? bodyRecord.professional_id : null)
   );
   if (professionalId) {
+    const requestedLocations = locationId ? [locationId] : locationIds;
+    if (requestedLocations.length === 0) return false;
     const { data: assignments, error } = await admin
       .from('professional_locations')
       .select('location_id')
       .eq('professional_id', professionalId);
-    if (error || !(assignments ?? []).some((assignment) => allowedLocationIds.includes(assignment.location_id))) return false;
+    if (error || !(assignments ?? []).some((assignment) => requestedLocations.includes(assignment.location_id))) return false;
   }
 
   return Boolean(locationId || locationIds.length > 0 || appointmentId || professionalId);
