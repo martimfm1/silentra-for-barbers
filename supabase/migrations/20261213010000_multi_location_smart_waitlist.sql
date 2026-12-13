@@ -402,6 +402,7 @@ begin
       and w.shop_id = v_vacancy.shop_id
       and w.location_id is not distinct from v_vacancy.location_id
       and w.service_id = v_vacancy.service_id
+      and v_vacancy.duration_minutes >= greatest(1, least(coalesce(s.duration, 30), 1440))
       and w.preferred_date = v_local_date
       and w.status = 'waiting'
       and (w.professional_id is null or w.professional_id = v_vacancy.professional_id)
