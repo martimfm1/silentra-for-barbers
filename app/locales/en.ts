@@ -70,6 +70,8 @@ export const en = {
     loyalty: 'Loyalty',
     pos: 'Point of sale',
     setupTitle: 'Initial setup',
+    setupDismissAction: 'Complete setup',
+    setupDismissSuccess: 'Initial setup completed.',
     setupSubtitle:
       'Your barbershop is up and running. Let’s finish the essentials.',
     setupProgress: '{completed} of {total} steps completed.',
