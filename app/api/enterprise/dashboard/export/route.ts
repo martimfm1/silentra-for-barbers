@@ -38,6 +38,7 @@ type SupplementaryReports = {
 };
 
 const number = (value: unknown) => Number.isFinite(Number(value)) ? Number(value) : 0;
+const amount = (value: unknown) => Math.round(number(value) * 100) / 100;
 const safeText = (value: unknown) => String(value ?? '').replace(/[\r\n\t]/g, ' ').trim();
 
 function csvCell(value: unknown) {
@@ -69,7 +70,7 @@ function buildRows(data: Dashboard, supplementary: SupplementaryReports): Report
   for (const item of data.locations) rows.push({
     section: 'Localizações',
     label: safeText(item.name),
-    value: number(item.revenue),
+    value: amount(item.revenue),
     unit: 'EUR; marcações=' + number(item.appointments) + '; ocupação=' + (item.occupancyRate ?? 'n/d') + '%',
   });
   for (const item of data.topServices) rows.push({
@@ -81,25 +82,25 @@ function buildRows(data: Dashboard, supplementary: SupplementaryReports): Report
   for (const item of data.professionals) rows.push({
     section: 'Profissionais',
     label: safeText(item.name),
-    value: number(item.revenue),
+    value: amount(item.revenue),
     unit: 'EUR; marcações=' + number(item.appointments) + '; ocupação=' + (item.occupancyRate ?? 'n/d') + '%',
   });
   for (const item of data.trend) rows.push({
     section: 'Evolução diária',
     label: safeText(item.date),
-    value: number(item.revenue),
+    value: amount(item.revenue),
     unit: 'EUR; marcações=' + number(item.appointments),
   });
   for (const item of data.monthlyTrend ?? []) rows.push({
     section: 'Evolução mensal',
     label: safeText(item.period),
-    value: number(item.revenue),
+    value: amount(item.revenue),
     unit: 'EUR; marcações=' + number(item.appointments),
   });
   for (const item of data.annualTrend ?? []) rows.push({
     section: 'Evolução anual',
     label: safeText(item.period),
-    value: number(item.revenue),
+    value: amount(item.revenue),
     unit: 'EUR; marcações=' + number(item.appointments),
   });
   for (const item of data.occupancyTrend ?? []) rows.push({
@@ -140,7 +141,7 @@ function buildRows(data: Dashboard, supplementary: SupplementaryReports): Report
       ['Produtos com stock baixo', 'lowStockCount', 'produtos'],
       ['Unidades perdidas/danificadas nos últimos 30 dias', 'lossQuantity', 'unidades'],
     ] as const) {
-      rows.push({ section: 'Inventário · fotografia atual', label, value: number(inventory.summary[key]), unit });
+      rows.push({ section: 'Inventário · fotografia atual', label, value: key === 'costValue' || key === 'retailValue' ? amount(inventory.summary[key]) : number(inventory.summary[key]), unit });
     }
   } else {
     rows.push({ section: 'Inventário', label: 'Relatório não disponível', value: 'Não autorizado ou módulo indisponível' });
@@ -157,7 +158,7 @@ function buildRows(data: Dashboard, supplementary: SupplementaryReports): Report
       ['Devoluções de produtos', 'refunds', 'EUR'],
       ['Receita líquida de produtos', 'netRevenue', 'EUR'],
     ] as const) {
-      rows.push({ section: 'Vendas POS de produtos · período selecionado', label, value: number(totals[key]), unit });
+      rows.push({ section: 'Vendas POS de produtos · período selecionado', label, value: ['grossRevenue', 'discounts', 'refunds', 'netRevenue'].includes(key) ? amount(totals[key]) : number(totals[key]), unit });
     }
   } else {
     rows.push({ section: 'Vendas de produtos', label: 'Relatório POS não disponível', value: 'Não foi possível calcular dados de vendas POS de produtos' });
@@ -166,10 +167,10 @@ function buildRows(data: Dashboard, supplementary: SupplementaryReports): Report
     rows.push({
       section: 'Produto POS por localização · período selecionado',
       label: safeText(product.name) + ' · ' + safeText(product.locationName),
-      value: number(product.netRevenue),
+      value: amount(product.netRevenue),
       unit: 'EUR líquidos; unidades=' + number(product.netQuantitySold) +
-        '; bruto=' + number(product.grossRevenue) + ' EUR; descontos=' + number(product.discounts) +
-        ' EUR; devoluções=' + number(product.refunds) + ' EUR',
+        '; bruto=' + amount(product.grossRevenue) + ' EUR; descontos=' + amount(product.discounts) +
+        ' EUR; devoluções=' + amount(product.refunds) + ' EUR',
     });
   }
   for (const product of inventory?.bestSellers ?? []) {
@@ -186,29 +187,29 @@ function buildRows(data: Dashboard, supplementary: SupplementaryReports): Report
       ['Comissões pagas', 'paid', 'EUR'],
       ['Receita líquida após comissões', 'netRevenue', 'EUR'],
     ] as const) {
-      rows.push({ section: 'Comissões', label, value: number(commissionOverview[key]), unit });
+      rows.push({ section: 'Comissões', label, value: amount(commissionOverview[key]), unit });
     }
     for (const location of supplementary.commissions?.metrics?.locations ?? []) {
       rows.push({
         section: 'Comissões por localização',
         label: safeText(location.name),
-        value: number(location.commissionAmount),
-        unit: 'EUR; receita líquida=' + number(location.netRevenue) + ' EUR',
+        value: amount(location.commissionAmount),
+        unit: 'EUR; receita líquida=' + amount(location.netRevenue) + ' EUR',
       });
     }
     for (const professional of supplementary.commissions?.metrics?.professionals ?? []) {
       rows.push({
         section: 'Comissões por profissional',
         label: safeText(professional.name),
-        value: number(professional.commissionAmount),
-        unit: 'EUR; receita líquida=' + number(professional.netRevenue) + ' EUR',
+        value: amount(professional.commissionAmount),
+        unit: 'EUR; receita líquida=' + amount(professional.netRevenue) + ' EUR',
       });
     }
     for (const month of supplementary.commissions?.metrics?.monthly ?? []) {
       rows.push({
         section: 'Evolução mensal de comissões',
         label: safeText(month.month),
-        value: number(month.commissionAmount),
+        value: amount(month.commissionAmount),
         unit: 'EUR',
       });
     }
