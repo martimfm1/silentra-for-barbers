@@ -23,6 +23,41 @@
 - A pré-visualização e o banner de novidades na dashboard passaram a ser opcionais e ficam desligados por defeito.
 - A preferência pode ser alterada em Definições → Personalização da dashboard; a página pública de Novidades continua disponível.
 
+
+### Organizações Enterprise e equipas
+
+- Adicionada gestão de equipas com convites por email, funções configuráveis e permissões individuais limitadas às localizações atribuídas.
+- Adicionado onboarding guiado para organizações e localizações, com gravação automática de progresso e modelos reutilizáveis.
+- Reforçado o isolamento de dados e permissões por localização na dashboard, CRM, equipa e operações.
+
+### POS, inventário e comissões
+
+- Adicionado um espaço de trabalho POS para organizações com várias localizações, com relatórios e filtros por unidade.
+- Expandida a gestão de inventário Enterprise com produtos, variantes, fornecedores, compras, reservas e transferências entre localizações.
+- Adicionadas comissões ligadas às linhas de venda do POS, com regras, períodos de liquidação, ajustes auditáveis e exportação de relatórios.
+
+### Agenda e experiência do cliente
+
+- Adicionada a lista de espera inteligente com contexto de localização, preferências de horário e profissional, métricas por unidade e notificações push; a ativação multi-localização é gradual e controlada.
+- Melhoradas as preferências de marcação e a possibilidade de repetir reservas no portal de clientes.
+- Adicionados bloqueios excecionais na agenda, confirmação de conflitos e ajustes de intervalos por profissional.
+- Melhoradas as estimativas de espera no atendimento sem marcação e a identificação da localização nos cartões da agenda mobile.
+- A agenda, a disponibilidade pública e o centro de notificações passaram a sincronizar alterações em tempo real, com recuperação automática da ligação.
+
+### Aplicação e experiência mobile
+
+- Adicionada a seleção da identidade visual da PWA por plano: Silentra for Barbers no Free e opção Silentra nos planos Pro e Enterprise.
+- Suportados ícones e imagens de identidade em formato WebP.
+- Renovada a navegação flutuante da dashboard mobile e melhorados os estados de carregamento com skeletons contextuais.
+- Melhorada a experiência mobile do POS, autenticação e diretório público de barbearias.
+
+### Segurança, privacidade e comunicação
+
+- Reforçada a segurança das contas de clientes e profissionais, incluindo suporte a autenticação multifator.
+- Adicionado um fluxo controlado de exportação dos dados da barbearia.
+- Melhoradas as automações de acompanhamento para respeitar o consentimento promocional e incluir cancelamento de subscrição.
+- Adicionados avisos de manutenção programada e alertas no último dia de subscrições Pro e Enterprise.
+
 ## Unreleased — 2026-12-12
 
 ### Marcações manuais por localização
