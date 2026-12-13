@@ -228,3 +228,51 @@ O dashboard permite consultar os últimos 50 eventos por integração. São regi
 | 503 | `IDEMPOTENCY_UNAVAILABLE` | A configuração HMAC do servidor não está disponível. |
 
 O endpoint interno de booking não é uma API pública genérica versionada. Integrações externas devem usar o loader `/embed/v1.js`; qualquer API pública adicional deverá ter autenticação, quotas, versionamento e contratos próprios antes de ser anunciada.
+
+
+## API pública de embed v1
+
+A API v1 é uma interface de browser destinada à integração através do iframe/loader oficial. Não é uma API server-to-server nem aceita a chave pública como única autenticação. Todos os pedidos do booking incorporado têm de incluir o token de sessão assinado pelo wrapper:
+
+```http
+X-Silentra-Embed-Session: <short-lived-signed-token>
+```
+
+O token tem validade limitada, está associado à integração, ao perfil e a uma origem HTTPS autorizada, e é validado no servidor. O loader não o expõe à página hospedeira. O wrapper usa `no-referrer` na navegação interna e a página remove o token da barra de endereço após a hidratação.
+
+| Método | Endpoint | Função |
+| --- | --- | --- |
+| GET | `/api/v1/booking-integrations/{publicKey}/availability?date=YYYY-MM-DD` | Disponibilidade, catálogo e localizações permitidas. |
+| POST | `/api/v1/booking-integrations/{publicKey}/bookings` | Cria uma reserva através do Booking Engine existente. Exige `Idempotency-Key`. |
+| POST | `/api/v1/booking-integrations/{publicKey}/waitlist` | Submete um pedido à lista de espera existente. |
+
+O endpoint de disponibilidade tem quota própria por integração/IP (120 pedidos por 10 minutos). A criação de reservas e a lista de espera mantêm também os respetivos limites e validações existentes. As respostas de erro da camada v1 incluem `success: false`, `code` e `error`; os erros do Booking Engine mantêm os respetivos códigos de domínio.
+
+Exemplo de reserva:
+
+```js
+const response = await fetch(
+  `https://barbers.silentra.me/api/v1/booking-integrations/${publicKey}/bookings`,
+  {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Silentra-Embed-Session': sessionToken,
+      'Idempotency-Key': crypto.randomUUID(),
+    },
+    body: JSON.stringify({
+      locationId,
+      service,
+      date,
+      slot,
+      professionalId,
+      customerName,
+      customerPhone,
+      customerEmail,
+      prepayment: false,
+    }),
+  },
+);
+```
+
+O token de sessão é entregue e utilizado pelo contexto de booking incorporado; não deve ser copiado para código público do website hospedeiro, analytics ou logs.
