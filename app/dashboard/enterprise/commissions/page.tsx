@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import {
   Activity,
   ArrowDownRight,
@@ -9,7 +9,6 @@ import {
   BadgeCheck,
   Banknote,
   CalendarDays,
-  Check,
   CircleDollarSign,
   Download,
   FileSpreadsheet,
@@ -120,7 +119,7 @@ function MetricCard({ title, value, note, icon: Icon, tone = 'emerald' }: {
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="grid min-w-0 gap-1.5 text-xs text-zinc-400"><span>{label}</span>{children}</label>;
 }
 const fieldClass = 'h-10 w-full rounded-xl border border-white/10 bg-zinc-900/90 px-3 text-sm text-zinc-100 outline-none transition focus:border-emerald-300/40 focus:ring-2 focus:ring-emerald-300/15';
@@ -194,10 +193,9 @@ export default function EnterpriseCommissionsPage() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const selectedLocation = useMemo(() => locations.find((location) => location.id === ruleForm.locationId), [locations, ruleForm.locationId]);
   const monthMax = Math.max(1, ...metrics.monthly.map((item) => Math.abs(Number(item.commissionAmount) || 0)));
 
-  const saveRule = async (event: React.FormEvent) => {
+  const saveRule = async (event: FormEvent) => {
     event.preventDefault();
     setSaving(true);
     try {
@@ -263,7 +261,7 @@ export default function EnterpriseCommissionsPage() {
     } finally { setSaving(false); }
   };
 
-  const createPeriod = async (event: React.FormEvent) => {
+  const createPeriod = async (event: FormEvent) => {
     event.preventDefault();
     setSaving(true);
     try {
@@ -298,7 +296,7 @@ export default function EnterpriseCommissionsPage() {
     } finally { setSaving(false); }
   };
 
-  const createAdjustment = async (event: React.FormEvent) => {
+  const createAdjustment = async (event: FormEvent) => {
     event.preventDefault();
     setSaving(true);
     try {
@@ -475,7 +473,7 @@ export default function EnterpriseCommissionsPage() {
           <CardContent><form onSubmit={createPeriod} className="space-y-3">
             <Field label={text('Data inicial', 'Start date')}><Input required type="date" value={periodForm.periodStart} max={periodForm.periodEnd} onChange={(e) => setPeriodForm((v) => ({ ...v, periodStart: e.target.value }))} className={fieldClass} /></Field>
             <Field label={text('Data final', 'End date')}><Input required type="date" value={periodForm.periodEnd} min={periodForm.periodStart} onChange={(e) => setPeriodForm((v) => ({ ...v, periodEnd: e.target.value }))} className={fieldClass} /></Field>
-            <Field label={text('Localização', 'Location')}><select value={periodForm.locationId} onChange={(e) => setPeriodForm((v) => ({ ...v, locationId: e.target.value }))} className={fieldClass}><option value="">{text('Todas as localizações', 'All locations')}</option>{locations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
+            <Field label={text('Localização', 'Location')}><select required={!canManageGlobalRules} value={periodForm.locationId} onChange={(e) => setPeriodForm((v) => ({ ...v, locationId: e.target.value }))} className={fieldClass}><option value="">{text('Todas as localizações', 'All locations')}</option>{locations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
             <Field label={text('Profissional', 'Professional')}><select value={periodForm.professionalId} onChange={(e) => setPeriodForm((v) => ({ ...v, professionalId: e.target.value }))} className={fieldClass}><option value="">{text('Todos os profissionais', 'All professionals')}</option>{professionals.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
             <Button type="submit" disabled={saving || !periodForm.periodStart || !periodForm.periodEnd} className="h-10 w-full bg-emerald-300 text-zinc-950 hover:bg-emerald-200"><CalendarDays className="mr-2 size-4" />{text('Apurar período', 'Close period')}</Button>
           </form></CardContent>
@@ -521,7 +519,7 @@ export default function EnterpriseCommissionsPage() {
           <CardHeader><CardTitle className="text-sm text-white">{text('Registar ajuste autorizado', 'Record an authorised adjustment')}</CardTitle><p className="text-xs text-zinc-500">{text('Usa valores positivos para créditos e negativos para deduções. O ajuste começa pendente e entra no próximo apuramento.', 'Use positive values for credits and negative values for deductions. Adjustments start pending and are included in the next settlement.')}</p></CardHeader>
           <CardContent><form onSubmit={createAdjustment} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Field label={text('Profissional', 'Professional')}><select required value={adjustmentForm.professionalId} onChange={(e) => setAdjustmentForm((v) => ({ ...v, professionalId: e.target.value }))} className={fieldClass}><option value="">{text('Selecionar', 'Select')}</option>{professionals.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
-            <Field label={text('Localização', 'Location')}><select value={adjustmentForm.locationId} onChange={(e) => setAdjustmentForm((v) => ({ ...v, locationId: e.target.value }))} className={fieldClass}><option value="">{text('Todas', 'All')}</option>{locations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
+            <Field label={text('Localização', 'Location')}><select required={!canManageGlobalRules} value={adjustmentForm.locationId} onChange={(e) => setAdjustmentForm((v) => ({ ...v, locationId: e.target.value }))} className={fieldClass}><option value="">{text('Todas', 'All')}</option>{locations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
             <Field label={text('Valor (€)', 'Amount (€)')}><Input required type="number" step="0.01" min="-1000000" max="1000000" value={adjustmentForm.amount} onChange={(e) => setAdjustmentForm((v) => ({ ...v, amount: e.target.value }))} className={fieldClass} /></Field>
             <Field label={text('Motivo', 'Reason')}><Input required minLength={3} maxLength={300} value={adjustmentForm.reason} onChange={(e) => setAdjustmentForm((v) => ({ ...v, reason: e.target.value }))} className={fieldClass} /></Field>
             <div className="sm:col-span-2 lg:col-span-4"><Button type="submit" disabled={saving || !adjustmentForm.professionalId || !adjustmentForm.amount || !adjustmentForm.reason.trim()} className="h-10 bg-emerald-300 text-zinc-950 hover:bg-emerald-200"><Plus className="mr-2 size-4" />{text('Registar ajuste', 'Record adjustment')}</Button></div>
