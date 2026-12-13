@@ -104,7 +104,7 @@ export function AppIconSettings() {
                 {selected === 'barbers' ? <Check className="size-5 text-emerald-300" /> : null}
               </button>
               <button type="button" disabled={saving || !preference?.canChoose} onClick={() => void save('silentra')} className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition ${selected === 'silentra' ? 'border-emerald-400/60 bg-emerald-400/10' : 'border-white/10 bg-white/[.02] hover:bg-white/[.05]'} ${!preference?.canChoose ? 'cursor-not-allowed opacity-55' : ''}`}>
-                <img src="/icons/silentra-192.png" alt="" className="size-16 rounded-2xl object-cover" onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }} />
+                <img src="/icons/silentra-192.webp" alt="" className="size-16 rounded-2xl object-cover" onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }} />
                 <span className="min-w-0 flex-1"><span className="block font-medium">Silentra</span><span className="block text-xs text-zinc-400">{isEnglish ? 'Main Silentra identity' : 'Identidade principal da Silentra'}</span>{!preference?.canChoose ? <span className="mt-1 flex items-center gap-1 text-xs text-amber-300"><Crown className="size-3" />{isEnglish ? 'Available from Pro' : 'Disponível a partir do Pro'}</span> : null}</span>
                 {selected === 'silentra' && preference?.canChoose ? <Check className="size-5 text-emerald-300" /> : null}
               </button>
