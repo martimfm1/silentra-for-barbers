@@ -8,7 +8,8 @@ const files = [
   'supabase/migrations/20261213153000_harden_enterprise_invite_and_override.sql',
   'supabase/migrations/20261213154000_harden_team_scope_and_audit.sql',
   'supabase/migrations/20261213155000_migrate_legacy_staff_permission_grants.sql',
-  'supabase/migrations/20261213160000_require_verified_email_for_enterprise_invites.sql',\n  'supabase/tests/enterprise_team_rbac.test.sql',
+  'supabase/migrations/20261213160000_require_verified_email_for_enterprise_invites.sql',
+  'supabase/tests/enterprise_team_rbac.test.sql',
   'app/api/enterprise/team/access/route.ts',
   'app/api/enterprise/team/invites/route.ts',
   'app/api/enterprise/team/invites/accept/route.ts',
@@ -18,9 +19,10 @@ const files = [
   'app/dashboard/settings/team-access/accept/page.tsx',
   'app/dashboard/settings/settings-search.tsx',
 ];
-const content = await Promise.all(files.map((file) => readFile(file, 'utf8')));
-const sql = content.slice(0, 7).join('\n');
-const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, acceptUi, settingsSearch] = content.slice(7);
+const contentByFile = await Promise.all(files.map((file) => readFile(file, 'utf8')));
+const sql = contentByFile.slice(0, 7).join('\n');
+const dbTests = contentByFile[7];
+const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, acceptUi, settingsSearch] = contentByFile.slice(8);
 
 for (const table of [
   'enterprise_roles', 'enterprise_member_scopes', 'enterprise_member_scope_locations',
@@ -37,9 +39,9 @@ assert.match(sql, /email_confirmed_at is not null/);
 assert.match(sql, /verified_email_required/);
 assert.match(sql, /invite_invalid_expired_or_email_mismatch/);
 assert.match(sql, /token_hash text not null unique/);
-assert.match(dbTests, /select plan\\(28\\)/);
-assert.match(dbTests, /cannot_assign_unmanaged_location/);\nassert.match(dbTests, /select plan\\(28\\)/);\nassert.match(dbTests, /cannot_assign_unmanaged_location/);
 assert.match(sql, /enterprise_team_audit/);
+assert.match(dbTests, /select plan\(28\)/);
+assert.match(dbTests, /cannot_assign_unmanaged_location/);
 assert.match(accessApi, /enterprise_set_member_access/);
 assert.match(accessApi, /enterprise_set_permission_override/);
 assert.match(inviteApi, /sendBrevoEmail/);
