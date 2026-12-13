@@ -12,6 +12,7 @@ import {
   Check,
   Clock3,
   MapPin,
+  Package,
   RefreshCw,
   Scissors,
   TrendingDown,
@@ -86,6 +87,11 @@ type DashboardData = {
     bookings: number;
     revenue: number;
   }>;
+  productSales: {
+    available: boolean;
+    totals: { quantitySold: number; quantityReturned: number; netQuantitySold: number; grossRevenue: number; discounts: number; refunds: number; netRevenue: number } | null;
+    products: Array<{ productId: string; name: string; quantitySold: number; quantityReturned: number; netQuantitySold: number; grossRevenue: number; discounts: number; refunds: number; netRevenue: number; locationId: string | null; locationName: string }>;
+  };
   professionals: Array<{
     professionalId: string;
     name: string;
@@ -508,6 +514,8 @@ export default function EnterpriseDashboardPage() {
   const maxTrend = Math.max(1, ...trendItems.map((item) => item.revenue));
   const maxHourly = Math.max(1, ...(data?.hourlyDemand ?? []).map((item) => item.appointments));
   const maxService = Math.max(1, ...(data?.topServices ?? []).map((item) => item.bookings));
+  const topProducts = (data?.productSales.products ?? []).slice(0, 8);
+  const maxProductRevenue = Math.max(1, ...topProducts.map((item) => item.netRevenue));
 
   if (featureLoading || (!filtersReady && allowed)) {
     return (
@@ -1050,7 +1058,7 @@ export default function EnterpriseDashboardPage() {
             )}
           </section>
 
-          <section className="grid gap-4 xl:grid-cols-2">
+          <section className="grid gap-4 xl:grid-cols-3">
             <Card className={cn(SURFACE, 'min-w-0 rounded-2xl')}>
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-sm font-semibold text-white"><Scissors className="size-4 text-emerald-300" />{text('Serviços mais populares', 'Most popular services')}</CardTitle>
@@ -1067,6 +1075,43 @@ export default function EnterpriseDashboardPage() {
                     </div>
                   </div>
                 )) : <p className="py-8 text-center text-sm text-zinc-500">{text('Sem serviços concluídos neste período.', 'No completed services in this period.')}</p>}
+              </CardContent>
+            </Card>
+
+            <Card className={cn(SURFACE, 'min-w-0 rounded-2xl')}>
+              <CardHeader className="pb-2">
+                <CardTitle className="flex items-center gap-2 text-sm font-semibold text-white"><Package className="size-4 text-emerald-300" />{text('Produtos mais vendidos', 'Top-selling products')}</CardTitle>
+                <p className="text-xs text-zinc-500">{text('Vendas POS líquidas de descontos e devoluções.', 'POS sales net of discounts and refunds.')}</p>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {data.productSales.available ? (
+                  <>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
+                        <p className="text-[10px] text-zinc-500">{text('Receita líquida POS', 'Net POS sales')}</p>
+                        <p className="mt-1 text-sm font-semibold tabular-nums text-white">{money(data.productSales.totals?.netRevenue ?? 0, locale)}</p>
+                      </div>
+                      <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
+                        <p className="text-[10px] text-zinc-500">{text('Unidades líquidas', 'Net units sold')}</p>
+                        <p className="mt-1 text-sm font-semibold tabular-nums text-white">{count(data.productSales.totals?.netQuantitySold ?? 0, locale)}</p>
+                      </div>
+                    </div>
+                    {topProducts.length ? topProducts.map((product) => (
+                      <div key={product.productId} className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-3 text-xs">
+                          <span className="min-w-0 truncate text-zinc-300">{product.name}</span>
+                          <span className="shrink-0 tabular-nums text-zinc-400">{count(product.netQuantitySold, locale)} · {money(product.netRevenue, locale)}</span>
+                        </div>
+                        <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
+                          <div className="h-full rounded-full bg-sky-300/70" style={{ width: Math.min(100, (product.netRevenue / maxProductRevenue) * 100) + '%' }} />
+                        </div>
+                        <p className="text-[10px] text-zinc-600">{product.locationName}</p>
+                      </div>
+                    )) : <p className="py-4 text-center text-sm text-zinc-500">{text('Sem vendas POS de produtos neste período.', 'No POS product sales in this period.')}</p>}
+                  </>
+                ) : (
+                  <p className="py-8 text-center text-sm text-zinc-500">{text('Dados de vendas POS indisponíveis para este relatório.', 'POS product sales data is unavailable for this report.')}</p>
+                )}
               </CardContent>
             </Card>
 
