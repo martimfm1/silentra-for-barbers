@@ -79,7 +79,7 @@ as $function$
           ) mapped
           where coalesce(
             (
-              select override.allowed
+              select permission_override.allowed
               from public.enterprise_permission_overrides permission_override
               where permission_override.barbershop_id=u.barbershop_id
                 and permission_override.user_id=u.id
