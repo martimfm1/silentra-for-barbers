@@ -203,3 +203,28 @@ export function SilentraBooking({ integrationKey }: { integrationKey: string }) 
 ## Limites de lançamento
 
 O loader/iframe não constitui ainda uma API pública genérica. A escrita continua a passar pelo fluxo de booking existente e respetiva RPC atómica. Não publicar credenciais de serviço nem expor endpoints internos como API para terceiros. A chave pública é um identificador de configuração e a allowlist/CSP é aplicada pelo servidor; nunca deve ser tratada como segredo.
+
+
+## Idempotência de marcações
+
+O loader oficial usa o endpoint de booking já existente e envia um `Idempotency-Key` UUID em cada submissão de uma integração externa. O cliente mantém a mesma chave quando repete exatamente o mesmo pedido após uma falha de rede; se os dados forem alterados, cria uma chave nova.
+
+A API calcula uma impressão digital HMAC do pedido normalizado (sem guardar os dados pessoais no registo de idempotência). A RPC `create_booking_for_integration_idempotent_atomic` serializa pedidos concorrentes com um advisory transaction lock e grava a referência da marcação na mesma transação que cria a reserva. Repetições com a mesma chave e os mesmos dados devolvem a marcação existente com HTTP 200 e `Idempotency-Replayed: true`; reutilizar a chave com dados diferentes devolve HTTP 409 / `IDEMPOTENCY_KEY_CONFLICT`.
+
+A chave é scoped à integração e não é uma credencial. A reserva continua a ser criada pelas RPCs oficiais `create_booking_for_location_atomic` ou `create_booking_atomic`; não existe um motor de reservas paralelo.
+
+## Atividade e auditoria
+
+O dashboard permite consultar os últimos 50 eventos por integração. São registados eventos de marcação criada, repetição idempotente, alterações/ativação da integração e rejeições de origem. O histórico não guarda nome, email, telefone, conteúdo do pedido nem a origem arbitrária que foi rejeitada. O acesso exige owner/admin da organização Enterprise.
+
+## Contrato de erros
+
+| HTTP | Código | Significado |
+| --- | --- | --- |
+| 400 | `IDEMPOTENCY_KEY_REQUIRED` | Falta uma chave UUID para a submissão do embed. |
+| 409 | `IDEMPOTENCY_KEY_CONFLICT` | A chave já foi utilizada com dados diferentes. |
+| 409 | `IDEMPOTENT_BOOKING_UNAVAILABLE` | A referência da marcação original já não está disponível. |
+| 429 | — | Limite de utilização atingido; respeitar `Retry-After`. |
+| 503 | `IDEMPOTENCY_UNAVAILABLE` | A configuração HMAC do servidor não está disponível. |
+
+O endpoint interno de booking não é uma API pública genérica versionada. Integrações externas devem usar o loader `/embed/v1.js`; qualquer API pública adicional deverá ter autenticação, quotas, versionamento e contratos próprios antes de ser anunciada.
