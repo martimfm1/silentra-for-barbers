@@ -468,7 +468,7 @@ async function GET__unobserved(request: Request) {
           return await processSetting(admin, setting);
         } catch (error) {
           console.error('[ENTERPRISE_REPORT_EMAIL_FAILED]', {
-            barbershopId: setting.barbershop_id,
+            requestId,
             reason: error instanceof Error ? error.name : 'UNKNOWN',
           });
           return { status: 'failed', barbershopId: setting.barbershop_id };
