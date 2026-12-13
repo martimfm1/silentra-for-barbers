@@ -92,10 +92,14 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 - [x] Search by title, description and keywords; group results by category.
 - [x] Add direct links to nested settings routes (locations, booking integrations and data export).
 - [x] Add a stable anchor for the weekly schedule section.
-- [ ] Verify every search result target and all route access conditions.
+- [x] Verify embedded search targets and expand collapsed parent categories before navigation.
+- [x] Apply plan-aware visibility to multi-location and Enterprise integration search results.
 - [ ] Rebuild the settings landing page information architecture and desktop/mobile navigation.
+- [x] Add shared settings page header, section and empty-state primitives.
+- [x] Apply the shared page header to booking integrations, location booking and data export.
+- [x] Apply a consistent empty state to booking integrations.
 - [ ] Refactor all hub sections to shared settings primitives.
-- [ ] Redesign all nested settings pages and their dialogs/forms/loading/empty/error states.
+- [ ] Redesign all nested settings pages and their dialogs/forms/loading/empty/error states (only the first layout pass is complete).
 - [ ] Audit every persistence path, API contract, plan gate and RLS policy.
 - [ ] Run typecheck, lint, production build and relevant automated tests.
 - [ ] Complete mobile/tablet/desktop and accessibility regression checks.
@@ -106,3 +110,14 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 - Do not weaken RLS or API authorization to simplify the UI.
 - Do not remove settings that are currently available to any plan.
 - Do not mark the redesign complete while any nested route or embedded settings surface remains on the legacy experience.
+
+
+## Progress update — second implementation pass
+
+- Added `app/dashboard/settings/_components/settings-primitives.tsx` with reusable `SettingsPageHeader`, `SettingsSection` and `SettingsEmptyState` primitives.
+- Standardized the page header and back-navigation affordance on booking integrations, multi-location booking and data export.
+- Reduced excessive vertical spacing on the data export route.
+- Replaced the booking integrations empty card with a purpose-built empty state.
+- Expanded the search index to individual business and booking controls (business name, contact phone, language, MB WAY number, address, minimum notice, cancellation deadline and reschedule limit).
+- Search now ignores Portuguese diacritics, respects current plan access for Enterprise and multi-location destinations, and expands collapsed categories before jumping to a result.
+- No migrations, API changes, RLS changes or permission changes.
