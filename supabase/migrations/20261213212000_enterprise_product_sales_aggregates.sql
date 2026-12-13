@@ -100,8 +100,7 @@ begin
     from scoped_transactions transaction
     join public.pos_transaction_items item
       on item.transaction_id = transaction.id
-      and item.product_id is not null
-    join public.inventory_products product
+    left join public.inventory_products product
       on product.id = item.product_id
       and product.barbershop_id = p_barbershop_id
   ),
@@ -143,7 +142,11 @@ begin
         - coalesce(returned.refund_cents, 0))::bigint as net_revenue_cents,
       coalesce(returned.refund_cents, 0)::bigint as refund_cents
     from discounted_lines line
+    join public.inventory_products product
+      on product.id = line.product_id
+      and product.barbershop_id = p_barbershop_id
     left join returned_lines returned on returned.transaction_item_id = line.item_id
+    where line.product_id is not null
   ),
   products as (
     select
