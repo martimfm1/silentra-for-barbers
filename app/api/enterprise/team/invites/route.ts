@@ -38,9 +38,8 @@ async function createRequestClient(request: Request) {
 }
 
 async function GET__unobserved(request: Request) {
-  const tenant = await requireTenantAuthorization(request, TEAM_ROLES);
+  const tenant = await requireTenantAuthorization(request, ['owner']);
   if (!tenant.ok) return NextResponse.json({ error: 'Sem permissões.' }, { status: tenant.status });
-  if (!(await canManageTeam(tenant))) return NextResponse.json({ error: 'Sem permissões.' }, { status: 403 });
   const { data, error } = await tenant.admin.from('enterprise_team_invites')
     .select('id,email,role_id,scope_type,location_ids,invited_by,expires_at,accepted_at,revoked_at,created_at')
     .eq('barbershop_id', tenant.barbershopId).order('created_at', { ascending: false }).limit(50);
