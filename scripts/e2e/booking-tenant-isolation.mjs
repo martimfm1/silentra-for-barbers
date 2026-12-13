@@ -3445,6 +3445,17 @@ async function main() {
           (locationsCleanup.error.code || 'unknown') + ': ' +
           (locationsCleanup.error.message || 'unknown') + ').');
       }
+      // Audit records intentionally retain tenant ownership and therefore
+      // must be removed before deleting the synthetic parent fixture.
+      const auditCleanup = await admin
+        .from('enterprise_team_audit')
+        .delete()
+        .eq('barbershop_id', barbershopId);
+      if (auditCleanup.error) {
+        console.error('E2E cleanup failed for synthetic Enterprise audit records (' +
+          (auditCleanup.error.code || 'unknown') + ': ' +
+          (auditCleanup.error.message || 'unknown') + ').');
+      }
       const { error } = await admin.from('barbershops').delete().eq('id', barbershopId);
       if (error) console.error('E2E cleanup failed for synthetic barbershop (' +
         (error.code || 'unknown') + ': ' + (error.message || 'unknown') + ').');
