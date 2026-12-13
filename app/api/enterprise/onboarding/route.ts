@@ -183,33 +183,47 @@ async function PUT__unobserved(request: Request) {
   }
 
   if (completedSteps.includes('assignments')) {
+    const { data: activeLocations, error: locationsError } = await tenant.admin
+      .from('locations')
+      .select('id')
+      .eq('parent_barbershop_id', tenant.barbershopId)
+      .eq('active', true);
+    if (locationsError) return jsonError('Não foi possível validar as localizações ativas.', 503);
+    const activeLocationIds = (activeLocations ?? []).map((location) => location.id);
+    if (!activeLocationIds.length) return jsonError('Cria uma localização ativa antes de associar profissionais.', 409);
     const { count, error } = await tenant.admin
       .from('professional_locations')
       .select('id', { count: 'exact', head: true })
       .eq('barbershop_id', tenant.barbershopId)
-      .eq('active', true);
+      .eq('active', true)
+      .in('location_id', activeLocationIds);
     if (error) return jsonError('Não foi possível validar as associações de profissionais.', 503);
-    if (!count) return jsonError('Associa pelo menos um profissional a uma localização ativa.', 409);
+    if (!count) return jsonError('Associa pelo menos um profissional ativo a uma localização ativa.', 409);
   }
 
   if (completedSteps.includes('services_hours')) {
-    const [services, assignments, locations] = await Promise.all([
+    const [services, locations] = await Promise.all([
       tenant.admin.from('services').select('id', { count: 'exact', head: true })
         .eq('barbershop_id', tenant.barbershopId).eq('is_active', true),
-      tenant.admin.from('location_services').select('id', { count: 'exact', head: true })
-        .eq('barbershop_id', tenant.barbershopId).eq('active', true),
       tenant.admin.from('locations').select('id,weekly_schedule,opening_time,closing_time')
         .eq('parent_barbershop_id', tenant.barbershopId).eq('active', true),
     ]);
-    if (services.error || assignments.error || locations.error) {
+    if (services.error || locations.error) {
       return jsonError('Não foi possível validar serviços e horários.', 503);
     }
-    const hasSchedule = (locations.data ?? []).some((location) =>
+    const activeLocations = locations.data ?? [];
+    const activeLocationIds = activeLocations.map((location) => location.id);
+    const hasSchedule = activeLocations.some((location) =>
       location.weekly_schedule !== null ||
       (location.opening_time !== null && location.closing_time !== null)
     );
+    const assignments = activeLocationIds.length
+      ? await tenant.admin.from('location_services').select('id', { count: 'exact', head: true })
+        .eq('barbershop_id', tenant.barbershopId).eq('active', true).in('location_id', activeLocationIds)
+      : { count: 0, error: null };
+    if (assignments.error) return jsonError('Não foi possível validar os serviços por localização.', 503);
     if (!services.count || !assignments.count || !hasSchedule) {
-      return jsonError('Confirma pelo menos um serviço ativo, a sua associação a uma localização e os horários de funcionamento.', 409);
+      return jsonError('Confirma pelo menos um serviço ativo, a sua associação a uma localização ativa e os horários de funcionamento.', 409);
     }
   }
 
