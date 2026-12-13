@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(path, 'utf8');
-const [component, route, migration, sidebar, dashboard, notifications, publisher] = await Promise.all([
+const [component, route, migration, dedupeMigration, sidebar, dashboard, notifications, publisher] = await Promise.all([
   read('app/dashboard/_components/ChangelogDiscovery.tsx'),
   read('app/api/dashboard/changelog-preferences/route.ts'),
   read('supabase/migrations/20261213041111_user_changelog_preferences.sql'),
+  read('supabase/migrations/20261213041903_dedupe_product_update_notifications.sql'),
   read('app/dashboard/_components/DashboardSidebar.tsx'),
   read('app/dashboard/page.tsx'),
   read('app/dashboard/_components/DashboardNotificationsProvider.tsx'),
@@ -37,6 +38,6 @@ assert.match(notifications, /announcementKind === 'product_update'/);
 assert.match(publisher, /announcementKind: 'product_update'/);
 assert.match(publisher, /changelogSlug: entry\.slug/);
 assert.match(publisher, /upsert\(batch, \{ ignoreDuplicates: true \}\)/);
-assert.match(migration, /dashboard_notifications_product_update_dedupe_idx/);
+assert.match(dedupeMigration, /dashboard_notifications_product_update_dedupe_idx/);
 
 console.log('[CHANGELOG_DISCOVERY_QA] dashboard discovery, user-scoped dismissal, navigation and per-user read state verified.');
