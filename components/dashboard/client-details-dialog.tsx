@@ -783,7 +783,14 @@ export function ClientDetailsDialog({
                       tags.map((tag) => (
                         <span
                           key={tag.id}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/20 bg-blue-500/[0.08] px-3 py-1.5 text-xs text-blue-100"
+                          className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs"
+                          style={{
+                            color: tag.color || undefined,
+                            borderColor: tag.color || 'rgba(255,255,255,0.12)',
+                            backgroundColor: tag.color && /^#[0-9a-fA-F]{6}$/.test(tag.color)
+                              ? `${tag.color}18`
+                              : 'rgba(255,255,255,0.04)',
+                          }}
                         >
                           {tag.name}
                           {availableTags.some(
