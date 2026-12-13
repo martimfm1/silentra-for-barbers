@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
 import { Copy, Globe2, MapPin, Plus, RefreshCw, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { useBarbershop } from '@/context/BarbershopContext';
@@ -9,10 +8,10 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { SilentraLoading } from '@/components/ui/silentra-loading';
-import { SettingsPageHeader, SettingsSection } from '@/app/dashboard/settings/_components/settings-primitives';
+import { SettingsEmptyState, SettingsPageHeader, SettingsSection } from '@/app/dashboard/settings/_components/settings-primitives';
 
 type Location = { id: string; name: string; active: boolean };
 type Integration = {
@@ -168,7 +167,7 @@ export default function BookingIntegrationsPage() {
 
       <div className="space-y-3">
         <h2 className="text-sm font-semibold text-white">{isEnglish ? 'Connected websites' : 'Websites ligados'} <span className="text-zinc-500">({integrations.length})</span></h2>
-        {integrations.length === 0 ? <Card className="border-white/10 bg-zinc-950/50"><CardContent className="flex items-start gap-3 p-5 text-sm text-zinc-400"><Globe2 className="mt-0.5 size-5 text-zinc-500" /><p>{isEnglish ? 'No websites connected yet. Create your first integration above.' : 'Ainda não tens websites ligados. Cria a primeira integração acima.'}</p></CardContent></Card> : integrations.map((integration) => <Card key={integration.id} className="border-white/10 bg-zinc-950/50"><CardContent className="space-y-3 p-4 sm:p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><div className="flex items-center gap-2"><Globe2 className="size-4 text-emerald-300" /><h3 className="break-words text-sm font-semibold text-white">{integration.name}</h3><span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${integration.active ? 'bg-emerald-400/10 text-emerald-300' : 'bg-white/10 text-zinc-400'}`}>{integration.active ? (isEnglish ? 'Active' : 'Ativa') : (isEnglish ? 'Disabled' : 'Desativada')}</span></div><p className="mt-1 break-all text-xs text-zinc-500">{integration.allowed_origins.join(' · ')}</p><p className="mt-1 text-xs text-zinc-500">{integration.location_ids.length ? (isEnglish ? `${integration.location_ids.length} restricted locations` : `${integration.location_ids.length} localizações selecionadas`) : (isEnglish ? 'All active locations' : 'Todas as localizações ativas')}</p></div><Button type="button" size="sm" variant="outline" onClick={() => void toggleActive(integration)}>{integration.active ? (isEnglish ? 'Disable' : 'Desativar') : (isEnglish ? 'Enable' : 'Ativar')}</Button></div><div className="flex flex-wrap gap-2"><Button type="button" size="sm" onClick={() => void copySnippet(integration.public_key)} disabled={!integration.active}><Copy className="mr-2 size-3.5" />{isEnglish ? 'Copy embed code' : 'Copiar código'}</Button><span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500"><ShieldCheck className="size-3.5" />{isEnglish ? 'Origin restricted' : 'Domínio protegido'}</span></div></CardContent></Card>)}
+        {integrations.length === 0 ? <SettingsEmptyState title={isEnglish ? 'No websites connected' : 'Ainda não existem websites ligados'} description={isEnglish ? 'Create your first integration above to add Silentra bookings to your website.' : 'Cria a tua primeira integração acima para adicionares as marcações Silentra ao teu website.'} /> : integrations.map((integration) => <Card key={integration.id} className="border-white/10 bg-zinc-950/50"><CardContent className="space-y-3 p-4 sm:p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><div className="flex items-center gap-2"><Globe2 className="size-4 text-emerald-300" /><h3 className="break-words text-sm font-semibold text-white">{integration.name}</h3><span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${integration.active ? 'bg-emerald-400/10 text-emerald-300' : 'bg-white/10 text-zinc-400'}`}>{integration.active ? (isEnglish ? 'Active' : 'Ativa') : (isEnglish ? 'Disabled' : 'Desativada')}</span></div><p className="mt-1 break-all text-xs text-zinc-500">{integration.allowed_origins.join(' · ')}</p><p className="mt-1 text-xs text-zinc-500">{integration.location_ids.length ? (isEnglish ? `${integration.location_ids.length} restricted locations` : `${integration.location_ids.length} localizações selecionadas`) : (isEnglish ? 'All active locations' : 'Todas as localizações ativas')}</p></div><Button type="button" size="sm" variant="outline" onClick={() => void toggleActive(integration)}>{integration.active ? (isEnglish ? 'Disable' : 'Desativar') : (isEnglish ? 'Enable' : 'Ativar')}</Button></div><div className="flex flex-wrap gap-2"><Button type="button" size="sm" onClick={() => void copySnippet(integration.public_key)} disabled={!integration.active}><Copy className="mr-2 size-3.5" />{isEnglish ? 'Copy embed code' : 'Copiar código'}</Button><span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500"><ShieldCheck className="size-3.5" />{isEnglish ? 'Origin restricted' : 'Domínio protegido'}</span></div></CardContent></Card>)}
       </div>
     </div>
   );
