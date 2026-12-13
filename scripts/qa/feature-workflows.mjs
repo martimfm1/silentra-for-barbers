@@ -712,7 +712,8 @@ assert.ok(professionalServicesManager.includes('aria-busy={loading || saving}'))
 assert.ok(professionalServicesManager.includes('role="status" aria-live="polite"'));
 assert.ok(professionalServicesManager.includes('No services are available yet.'));
 assert.ok(professionalServicesManager.includes('Ainda não existem serviços disponíveis.'));
-assert.ok(professionalServicesManager.includes("'Saving…' : (isEnglish ? 'Save services'"));
+assert.ok(professionalServicesManager.includes("isEnglish ? 'Saving…' : 'A guardar…'"));
+assert.ok(professionalServicesManager.includes("isEnglish ? 'Save services' : 'Guardar serviços'"));
 assert.ok(onboardingInviteCard.includes("fetch('/api/team/invite'"));
 assert.ok(onboardingInviteCard.includes('Active invitations are restored from the server after refresh'));
 assert.ok(onboardingInviteCard.includes('Os convites ativos são recuperados do servidor'));
