@@ -58,6 +58,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { Switch } from '@/components/ui/switch';
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import { SettingsPushNotificationsPanel } from '@/components/dashboard/settings-push-notifications-panel';
+import { ChangelogDashboardPreference } from '@/app/dashboard/settings/changelog-dashboard-preference';
 import { MobileNavigationSettings } from '@/app/dashboard/settings/mobile-navigation-settings';
 import { AccountSecuritySettings } from '@/components/account/account-security-settings';
 import {
@@ -1221,6 +1222,8 @@ export default function SettingsPageOrganized() {
         />
       </div>
     </section>
+
+    <ChangelogDashboardPreference />
 
     <MobileNavigationSettings
       selectedItems={dashboardConfig.mobileNavigation}
