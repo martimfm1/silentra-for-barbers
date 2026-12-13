@@ -364,6 +364,21 @@ async function deleteCustomerAccount(
   }
 
   const profileIds = linkedProfiles.map((profile) => profile.id);
+  const { data: futureAppointments, error: futureAppointmentsError } = await admin
+    .from('appointments')
+    .select('id')
+    .in('client_id', profileIds)
+    .in('status', ['pending', 'scheduled'])
+    .gte('date_hour', new Date().toISOString())
+    .limit(1);
+  if (futureAppointmentsError) throw futureAppointmentsError;
+  if ((futureAppointments ?? []).length > 0) {
+    return jsonError(
+      409,
+      'Esta identidade tem marcações futuras por resolver. Trata primeiro essas marcações na agenda da barbearia.',
+    );
+  }
+
   const { error: deletionError } = await admin.auth.admin.deleteUser(targetId);
   if (deletionError) throw deletionError;
 
@@ -395,6 +410,10 @@ async function deleteCustomerAccount(
       manual_phone: null,
       manual_email: null,
       manual_birth_date: null,
+      management_token: null,
+      management_token_expires_at: new Date().toISOString(),
+      email_verified: false,
+      email_verified_at: null,
     })
     .in('client_id', profileIds);
   if (appointmentAnonymizationError) {
