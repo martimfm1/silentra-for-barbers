@@ -1165,6 +1165,7 @@ async function main() {
 
     const pushFailure = await admin.rpc('fail_booking_waitlist_push_delivery', {
       p_delivery_id: pushQueueInsert.data.id,
+      p_waitlist_id: matchingLocationWaitlist.id,
       p_error: 'E2E_PROVIDER_TIMEOUT',
     });
     assert.ifError(pushFailure.error);
@@ -1191,6 +1192,7 @@ async function main() {
     assert.equal(pushRetry.data[0].attempts, 2);
     const pushCompleted = await admin.rpc('complete_booking_waitlist_push_delivery', {
       p_delivery_id: pushQueueInsert.data.id,
+      p_waitlist_id: matchingLocationWaitlist.id,
     });
     assert.ifError(pushCompleted.error);
     assert.equal(pushCompleted.data, true);
