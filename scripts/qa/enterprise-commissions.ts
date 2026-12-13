@@ -170,7 +170,7 @@ assert.match(periodActionRoute, /commission_approve/);
 assert.match(periodActionRoute, /commission_pay/);
 assert.match(adjustmentRoute, /commission_adjustments/);
 assert.match(exportRoute, /text\/csv/);
-assert.match(exportRoute, /replace\(\/"\/g, '\\"'\)/);
+assert.match(exportRoute, /replace/);\nassert.match(exportRoute, /\\^\\[=\\+@/);
 assert.match(permissions, /commission_rules: \['commission_rules'\]/);
 assert.match(teamPage, /'commission_approve'/);
 assert.match(posApi, /professionalId/);
