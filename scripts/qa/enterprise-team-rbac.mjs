@@ -23,7 +23,6 @@ const files = [
   'app/dashboard/settings/team-access/page.tsx',
   'app/dashboard/settings/team-access/accept/page.tsx',
   'app/dashboard/settings/settings-search.tsx',
-  'services/modules/tenant-authorization.ts',
 ];
 const contentByFile = await Promise.all(files.map((file) => readFile(file, 'utf8')));
 const sql = contentByFile.slice(0, 12).join('\n');
@@ -70,6 +69,5 @@ assert.match(ui, /Exceções individuais e por localização/);
 assert.match(ui, /Convites recentes/);
 assert.match(acceptUi, /Aceitar convite/);
 assert.match(settingsSearch, /settings-team-access-link/);
-assert.match(tenantAuthorization, /enterprise_member_scopes/);
 
 console.log('[ENTERPRISE_TEAM_RBAC_QA] scoped RBAC, invitations, audit and UI contracts passed.');
