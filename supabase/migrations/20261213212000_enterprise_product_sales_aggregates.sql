@@ -1,5 +1,13 @@
 begin;
 
+create index if not exists pos_transactions_enterprise_product_sales_idx
+  on public.pos_transactions (barbershop_id, status, created_at)
+  include (location_id, subtotal, discount);
+
+create index if not exists pos_transaction_items_transaction_product_idx
+  on public.pos_transaction_items (transaction_id, product_id)
+  include (quantity, total, description);
+
 create or replace function public.get_enterprise_product_sales_metrics(
   p_barbershop_id uuid,
   p_location_ids uuid[],
@@ -58,6 +66,8 @@ begin
       and location.parent_barbershop_id = p_barbershop_id
     where transaction.barbershop_id = p_barbershop_id
       and transaction.status = 'completed'
+      and transaction.created_at >= ((p_from::timestamp at time zone 'UTC') - interval '1 day')
+      and transaction.created_at < (((p_to + 1)::timestamp at time zone 'UTC') + interval '1 day')
       and (
         (coalesce(cardinality(p_location_ids), 0) > 0
           and transaction.location_id = any(p_location_ids))
