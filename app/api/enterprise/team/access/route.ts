@@ -1,0 +1,63 @@
+import { NextResponse } from 'next/server';
+import { withApiObservability } from '@/lib/observability/api';
+import { getCurrentUser } from '@/lib/auth';
+import { createClient } from '@/lib/supabase/server';
+import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
+
+async function GET__unobserved(request: Request) {
+  const tenant = await requireTenantAuthorization(request, ['owner', 'admin']);
+  if (!tenant.ok) return NextResponse.json({ error: 'Sem permissões para gerir acessos.' }, { status: tenant.status });
+  const [roles, scopes, scopeLocations, overrides, locations, audit, members] = await Promise.all([
+    tenant.admin.from('enterprise_roles').select('id,role_key,name,description,permissions,is_system').eq('barbershop_id', tenant.barbershopId).order('is_system', { ascending: false }).order('name'),
+    tenant.admin.from('enterprise_member_scopes').select('id,user_id,role_id,scope_type,created_at').eq('barbershop_id', tenant.barbershopId),
+    tenant.admin.from('enterprise_member_scope_locations').select('membership_scope_id,location_id').eq('barbershop_id', tenant.barbershopId),
+    tenant.admin.from('enterprise_permission_overrides').select('id,user_id,location_id,permission,allowed,updated_at').eq('barbershop_id', tenant.barbershopId),
+    tenant.admin.from('locations').select('id,name,active').eq('parent_barbershop_id', tenant.barbershopId).eq('active', true).order('name'),
+    tenant.admin.from('enterprise_team_audit').select('id,actor_id,target_user_id,invite_id,operation,details,created_at').eq('barbershop_id', tenant.barbershopId).order('created_at', { ascending: false }).limit(50),
+    tenant.admin.from('users').select('id,name_complete,email,role').eq('barbershop_id', tenant.barbershopId).neq('role', 'client'),
+  ]);
+  const failed = [roles, scopes, scopeLocations, overrides, locations, audit, members].find((item) => item.error);
+  if (failed?.error) return NextResponse.json({ error: 'Não foi possível carregar as permissões.' }, { status: 500 });
+  return NextResponse.json({
+    roles: roles.data ?? [], scopes: scopes.data ?? [], scopeLocations: scopeLocations.data ?? [],
+    overrides: overrides.data ?? [], locations: locations.data ?? [], audit: audit.data ?? [], members: members.data ?? [],
+  }, { headers: { 'Cache-Control': 'no-store' } });
+}
+
+async function PUT__unobserved(request: Request) {
+  const tenant = await requireTenantAuthorization(request, ['owner', 'admin']);
+  if (!tenant.ok) return NextResponse.json({ error: 'Sem permissões para gerir acessos.' }, { status: tenant.status });
+  const user = await getCurrentUser(request);
+  if (!user) return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
+  const body = await request.json().catch(() => null) as Record<string, unknown> | null;
+  const supabase = await createClient();
+  if (body?.action === 'assign') {
+    if (typeof body.userId !== 'string' || typeof body.roleId !== 'string' ||
+      !['global', 'locations'].includes(String(body.scopeType)) ||
+      (body.locationIds !== undefined && (!Array.isArray(body.locationIds) || body.locationIds.some((id) => typeof id !== 'string')))) {
+      return NextResponse.json({ error: 'Dados de acesso inválidos.' }, { status: 400 });
+    }
+    const { error } = await supabase.rpc('enterprise_set_member_access', {
+      p_user_id: body.userId, p_role_id: body.roleId, p_scope_type: body.scopeType,
+      p_location_ids: (body.locationIds as string[] | undefined) ?? [],
+    });
+    if (error) return NextResponse.json({ error: error.code === '42501' ? 'Não tens autorização para atribuir este acesso.' : 'Não foi possível atualizar o acesso.' }, { status: error.code === '42501' ? 403 : 400 });
+    return NextResponse.json({ success: true });
+  }
+  if (body?.action === 'override') {
+    if (typeof body.userId !== 'string' || typeof body.permission !== 'string' || typeof body.allowed !== 'boolean' ||
+      (body.locationId !== null && body.locationId !== undefined && typeof body.locationId !== 'string')) {
+      return NextResponse.json({ error: 'Exceção de permissão inválida.' }, { status: 400 });
+    }
+    const { error } = await supabase.rpc('enterprise_set_permission_override', {
+      p_user_id: body.userId, p_permission: body.permission, p_allowed: body.allowed,
+      p_location_id: (body.locationId as string | null | undefined) ?? null,
+    });
+    if (error) return NextResponse.json({ error: error.code === '42501' ? 'Não tens autorização para conceder esta permissão.' : 'Não foi possível guardar a exceção.' }, { status: error.code === '42501' ? 403 : 400 });
+    return NextResponse.json({ success: true });
+  }
+  return NextResponse.json({ error: 'Ação desconhecida.' }, { status: 400 });
+}
+
+export const GET = withApiObservability('/api/enterprise/team/access', GET__unobserved);
+export const PUT = withApiObservability('/api/enterprise/team/access', PUT__unobserved);
