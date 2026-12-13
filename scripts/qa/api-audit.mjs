@@ -88,7 +88,7 @@ const specializedGuards = [
   },
 
   {
-    pattern: /\\/pwa\\/icon-preference\\/route\\.ts$/,
+    pattern: /\/pwa\/icon-preference\/route\.ts$/,
     markers: [
       'resolvePwaBrandAccess(request)',
       'assertSameOrigin(request)',
@@ -98,7 +98,7 @@ const specializedGuards = [
     ],
   },
   {
-    pattern: /\\/pwa\\/manifest\\/route\\.ts$/,
+    pattern: /\/pwa\/manifest\/route\.ts$/,
     markers: [
       'resolvePwaBrandAccess(request)',
       'normalizePwaBrand',
