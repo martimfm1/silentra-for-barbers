@@ -172,13 +172,17 @@ async function POST__unobserved(
 
     const { data: activeLocations, error: locationsError } = await admin
       .from('locations')
-      .select('id')
+      .select('id,waitlist_enabled')
       .eq('parent_barbershop_id', shop.barbershop_id)
       .eq('active', true)
       .order('name')
       .limit(100);
     if (locationsError) throw new Error('WAITLIST_LOCATION_LOOKUP_FAILED');
-    const availableLocationIds = (activeLocations ?? []).map((item) => item.id)
+    const activeLocationRows = activeLocations ?? [];
+    const isMultiLocation = activeLocationRows.length > 1;
+    const availableLocationIds = activeLocationRows
+      .filter((item) => !isMultiLocation || item.waitlist_enabled === true)
+      .map((item) => item.id)
       .filter((id) => integrationLocationIds === null || integrationLocationIds.length === 0 || integrationLocationIds.includes(id));
     let resolvedLocationId = requestedLocationId;
     if (resolvedLocationId && !availableLocationIds.includes(resolvedLocationId)) {
