@@ -267,7 +267,7 @@ begin
             and l.active = true and l.booking_enabled = true
             and (
               (select count(*) from public.locations enabled_scope
-               where enabled_scope.parent_barbershop_id = v_vacancy.barbershop_id
+               where enabled_scope.parent_barbershop_id = v.barbershop_id
                  and enabled_scope.active = true) <= 1
               or l.waitlist_enabled = true
             )
