@@ -53,7 +53,7 @@ export function ChangelogDiscovery() {
     let active = true;
     const controller = new AbortController();
 
-    void Promise.all([
+    void Promise.allSettled([
       fetch('/api/changelog?limit=3', {
         cache: 'force-cache',
         signal: controller.signal,
@@ -69,15 +69,19 @@ export function ChangelogDiscovery() {
         if (!response.ok) throw new Error('CHANGELOG_PREFERENCES_FAILED');
         return response.json() as Promise<{ dismissedCampaignId?: string | null }>;
       }),
-    ]).then(([feed, preferences]) => {
+    ]).then(([feedResult, preferencesResult]) => {
       if (!active) return;
-      setEntries(Array.isArray(feed.entries) ? feed.entries.slice(0, 3) : []);
-      setDismissedCampaignId(preferences.dismissedCampaignId ?? null);
-    }).catch((error) => {
-      if (!active || (error instanceof Error && error.name === 'AbortError')) return;
-      setFeedError(true);
-      // Fail open for discovery if the preference endpoint is temporarily unavailable.
-      setPreferenceReady(true);
+      if (feedResult.status === 'fulfilled') {
+        setEntries(Array.isArray(feedResult.value.entries) ? feedResult.value.entries.slice(0, 3) : []);
+      } else {
+        setFeedError(true);
+      }
+      if (preferencesResult.status === 'fulfilled') {
+        setDismissedCampaignId(preferencesResult.value.dismissedCampaignId ?? null);
+      } else {
+        // Fail open for discovery if the preference endpoint is temporarily unavailable.
+        setDismissedCampaignId(null);
+      }
     }).finally(() => {
       if (active) {
         setLoading(false);
