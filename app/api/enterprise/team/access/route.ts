@@ -66,8 +66,7 @@ async function GET__unobserved(request: Request) {
     locations: locations.data ?? [],
     audit: audit.data ?? [],
     members: members.data ?? [],
-    invites: invites.data ?? [],
-  }, { headers: { 'Cache-Control': 'no-store' } });
+    invites: invites.data ?? [],\n    canManageInvites: tenant.role === 'owner',\n    canManageRoles: tenant.role === 'owner',\n  }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
 async function PUT__unobserved(request: Request) {
