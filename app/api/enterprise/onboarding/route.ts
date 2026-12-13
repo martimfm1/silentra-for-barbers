@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { readJsonObject } from '@/lib/security/request-validation';
+import { assertWithinLimit } from '@/lib/billing/entitlements';
+import { moduleErrorResponse, requireModuleContext } from '@/services/modules/authorization';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -194,5 +196,63 @@ async function PUT__unobserved(request: Request) {
   }, { headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
 }
 
+
+async function POST__unobserved(request: Request) {
+  try {
+    const tenant = await requireModuleContext('multi_location', 'team', request);
+    if (tenant.role !== 'owner') {
+      return jsonError('Apenas o proprietário pode copiar configurações entre localizações.', 403);
+    }
+    const parsed = await readJsonObject(request, {
+      maxBytes: 4 * 1024,
+      allowedKeys: ['action', 'sourceLocationId', 'name', 'slug'],
+    });
+    if (!parsed.ok) return parsed.response;
+    const body = parsed.value;
+    if (body.action !== 'copy_location' ||
+        typeof body.sourceLocationId !== 'string' ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.sourceLocationId) ||
+        typeof body.name !== 'string' || body.name.trim().length < 2 || body.name.trim().length > 120 ||
+        typeof body.slug !== 'string' || !/^[a-z0-9-]{1,120}$/.test(body.slug.trim().toLowerCase())) {
+      return jsonError('Os dados para copiar a localização são inválidos.', 400);
+    }
+
+    const { count, error: countError } = await tenant.admin
+      .from('locations')
+      .select('id', { count: 'exact', head: true })
+      .eq('parent_barbershop_id', tenant.barbershopId)
+      .eq('active', true);
+    if (countError) throw countError;
+    try {
+      assertWithinLimit(tenant.plan, 'locations', count ?? 0);
+    } catch (error) {
+      return jsonError(error instanceof Error ? error.message : 'Limite de localizações atingido.', 403);
+    }
+
+    const { data, error } = await tenant.admin.rpc('create_location_from_template_atomic', {
+      p_parent_barbershop_id: tenant.barbershopId,
+      p_source_location_id: body.sourceLocationId,
+      p_name: body.name.trim(),
+      p_slug: body.slug.trim().toLowerCase(),
+    });
+    if (error?.code === '23505') return jsonError('Já existe uma localização com este identificador.', 409);
+    if (error?.code === '42501') return jsonError('Não tens acesso à localização de origem.', 403);
+    if (error?.code === '22023') return jsonError('Os dados da localização são inválidos.', 400);
+    if (error) throw error;
+    if (!data) throw new Error('Location copy returned no row');
+
+    return NextResponse.json({ success: true, location: data }, {
+      status: 201,
+      headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' },
+    });
+  } catch (error) {
+    const response = moduleErrorResponse(error);
+    if (response) return response;
+    console.error('[ENTERPRISE_ONBOARDING_COPY_LOCATION_FAILED]', error instanceof Error ? error.name : 'UNKNOWN');
+    return jsonError('Não foi possível copiar a configuração da localização.', 500);
+  }
+}
+
 export const GET = withApiObservability('/api/enterprise/onboarding', GET__unobserved);
+export const POST = withApiObservability('/api/enterprise/onboarding', POST__unobserved);
 export const PUT = withApiObservability('/api/enterprise/onboarding', PUT__unobserved);
