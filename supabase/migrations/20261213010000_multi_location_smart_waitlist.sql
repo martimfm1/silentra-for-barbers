@@ -44,6 +44,31 @@ create index if not exists booking_waitlist_vacancies_location_queue_idx
   on public.booking_waitlist_vacancies
     (barbershop_id, location_id, status, available_at, created_at);
 
+
+-- Push delivery is an independent durable outbox. Email acceptance remains
+-- authoritative; retries here can never cause the original email to be resent.
+create table if not exists public.booking_waitlist_push_deliveries (
+  id uuid primary key default gen_random_uuid(),
+  vacancy_id uuid not null unique references public.booking_waitlist_vacancies(id) on delete cascade,
+  waitlist_id uuid not null references public.booking_waitlist(id) on delete cascade,
+  status text not null default 'pending'
+    check (status in ('pending', 'processing', 'sent', 'failed', 'cancelled')),
+  attempts integer not null default 0 check (attempts between 0 and 5),
+  available_at timestamptz not null default now(),
+  locked_at timestamptz,
+  sent_at timestamptz,
+  last_error text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists booking_waitlist_push_deliveries_queue_idx
+  on public.booking_waitlist_push_deliveries (status, available_at, created_at);
+
+alter table public.booking_waitlist_push_deliveries enable row level security;
+revoke all on table public.booking_waitlist_push_deliveries from public, anon, authenticated;
+grant all on table public.booking_waitlist_push_deliveries to service_role;
+
 -- Capture the exact location and absolute instant from the cancelled appointment.
 create or replace function public.enqueue_booking_waitlist_vacancy()
 returns trigger
@@ -499,6 +524,152 @@ begin
   end loop;
 end;
 $$;
+
+
+create or replace function public.claim_booking_waitlist_push_deliveries(p_batch_size integer default 10)
+returns table (
+  delivery_id uuid,
+  vacancy_id uuid,
+  waitlist_id uuid,
+  shop_id uuid,
+  barbershop_id uuid,
+  location_id uuid,
+  location_name text,
+  location_timezone text,
+  service_id uuid,
+  professional_id uuid,
+  preferred_date date,
+  offered_time time,
+  offer_expires_at timestamptz,
+  customer_name text,
+  customer_email text,
+  service_name text,
+  professional_name text,
+  shop_name text,
+  default_language text,
+  attempts integer
+)
+language plpgsql
+security definer
+set search_path = public
+as $
+declare
+  v_delivery record;
+begin
+  -- Expired or superseded offers must never generate a delayed push.
+  update public.booking_waitlist_push_deliveries d
+  set status = 'cancelled', locked_at = null, updated_at = now(),
+      last_error = 'Waitlist offer is no longer active'
+  where d.status in ('pending', 'processing')
+    and exists (
+      select 1
+      from public.booking_waitlist w
+      where w.id = d.waitlist_id
+        and (w.status <> 'offered' or w.offer_expires_at <= now())
+    );
+
+  for v_delivery in
+    select d.id
+    from public.booking_waitlist_push_deliveries d
+    join public.booking_waitlist w on w.id = d.waitlist_id
+    join public.booking_waitlist_vacancies v
+      on v.id = d.vacancy_id and v.waitlist_id = d.waitlist_id
+    where d.attempts < 5
+      and (
+        (d.status = 'pending' and d.available_at <= now())
+        or (d.status = 'processing' and d.locked_at < now() - interval '10 minutes')
+      )
+      and w.status = 'offered'
+      and w.offer_expires_at > now()
+      and v.status = 'offered'
+      and v.offer_expires_at > now()
+    order by d.available_at asc, d.created_at asc, d.id asc
+    limit greatest(1, least(coalesce(p_batch_size, 10), 50))
+    for update of d skip locked
+  loop
+    update public.booking_waitlist_push_deliveries d
+    set status = 'processing',
+        attempts = d.attempts + 1,
+        locked_at = now(),
+        updated_at = now(),
+        last_error = case
+          when d.status = 'processing' then 'Recovered stale push delivery lease'
+          else null
+        end
+    where d.id = v_delivery.id;
+
+    return query
+    select d.id, v.id, w.id, w.shop_id, w.barbershop_id, w.location_id,
+      coalesce(l.name, ''), coalesce(l.timezone, 'Europe/Lisbon'),
+      w.service_id, v.professional_id, w.offered_date, w.offered_time,
+      w.offer_expires_at, w.customer_name, w.customer_email,
+      s.name, p.name, sh.name, coalesce(b.default_language, 'pt'),
+      d.attempts
+    from public.booking_waitlist_push_deliveries d
+    join public.booking_waitlist w on w.id = d.waitlist_id
+    join public.booking_waitlist_vacancies v
+      on v.id = d.vacancy_id and v.waitlist_id = d.waitlist_id
+    join public.services s on s.id = w.service_id
+    left join public.professionals p on p.id = v.professional_id
+    join public.shops sh on sh.id = w.shop_id
+    join public.barbershops b on b.id = w.barbershop_id
+    left join public.locations l
+      on l.id = w.location_id and l.parent_barbershop_id = w.barbershop_id
+    where d.id = v_delivery.id;
+  end loop;
+end;
+$;
+
+create or replace function public.complete_booking_waitlist_push_delivery(p_delivery_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $
+declare
+  v_updated integer;
+begin
+  update public.booking_waitlist_push_deliveries
+  set status = 'sent', sent_at = now(), locked_at = null,
+      last_error = null, updated_at = now()
+  where id = p_delivery_id and status = 'processing';
+  get diagnostics v_updated = row_count;
+  return v_updated = 1;
+end;
+$;
+
+create or replace function public.fail_booking_waitlist_push_delivery(
+  p_delivery_id uuid,
+  p_error text default null
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $
+declare
+  v_updated integer;
+begin
+  update public.booking_waitlist_push_deliveries
+  set status = case when attempts >= 5 then 'failed' else 'pending' end,
+      available_at = now() + make_interval(
+        secs => least(1800, 60 * power(2, greatest(attempts - 1, 0))::integer)
+      ),
+      locked_at = null,
+      last_error = left(coalesce(p_error, 'Push delivery failed'), 500),
+      updated_at = now()
+  where id = p_delivery_id and status = 'processing';
+  get diagnostics v_updated = row_count;
+  return v_updated = 1;
+end;
+$;
+
+revoke all on function public.claim_booking_waitlist_push_deliveries(integer) from public, anon, authenticated;
+revoke all on function public.complete_booking_waitlist_push_delivery(uuid) from public, anon, authenticated;
+revoke all on function public.fail_booking_waitlist_push_delivery(uuid, text) from public, anon, authenticated;
+grant execute on function public.claim_booking_waitlist_push_deliveries(integer) to service_role;
+grant execute on function public.complete_booking_waitlist_push_delivery(uuid) to service_role;
+grant execute on function public.fail_booking_waitlist_push_delivery(uuid, text) to service_role;
 
 revoke all on function public.enqueue_booking_waitlist_vacancy() from public, anon, authenticated;
 revoke all on function public.sync_booking_waitlist_vacancies() from public, anon, authenticated;
