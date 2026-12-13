@@ -538,7 +538,7 @@ async function GET__unobserved(request: Request) {
 
         const { data: completedPush, error: completePushError } = await admin.rpc(
           'complete_booking_waitlist_push_delivery',
-          { p_delivery_id: pushEvent.delivery_id },
+          { p_delivery_id: pushEvent.delivery_id, p_waitlist_id: pushEvent.waitlist_id },
         );
         if (completePushError || completedPush !== true)
           throw new Error('WAITLIST_PUSH_DELIVERY_STATE_FAILED');
@@ -561,6 +561,7 @@ async function GET__unobserved(request: Request) {
           'fail_booking_waitlist_push_delivery',
           {
             p_delivery_id: pushEvent.delivery_id,
+            p_waitlist_id: pushEvent.waitlist_id,
             p_error: /^[A-Z0-9_]{1,80}$/.test(reason)
               ? reason
               : 'WAITLIST_PUSH_DELIVERY_FAILED',
