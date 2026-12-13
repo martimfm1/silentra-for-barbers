@@ -75,8 +75,8 @@ commit;
   v_payload := pg_catalog.jsonb_build_object(
     'name', pg_catalog.btrim(p_name),
     'slug', pg_catalog.lower(pg_catalog.btrim(p_slug)),
-    'phone', v_source.phone,
-    'address', v_source.address,
+    'phone', null,
+    'address', null,
     'timezone', v_source.timezone,
     'weekly_schedule', v_source.weekly_schedule,
     'opening_time', v_source.opening_time,
@@ -88,7 +88,7 @@ commit;
     'auto_confirm_bookings', v_source.auto_confirm_bookings,
     'auto_confirm_manual_bookings', v_source.auto_confirm_manual_bookings,
     'mbway_enabled', v_source.mbway_enabled,
-    'mbway_phone', v_source.mbway_phone,
+    'mbway_phone', null,
     'public_visibility', v_source.public_visibility,
     'booking_enabled', v_source.booking_enabled,
     'is_default', false
