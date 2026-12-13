@@ -279,19 +279,50 @@ async function processSetting(admin: ReturnType<typeof createAdminClient>, setti
         dashboardUrl: dashboardUrl.toString(),
       });
 
+      const recipients = [...new Set(setting.recipient_emails.map((email) => email.trim().toLowerCase()))];
+      const recipientHashes = recipients.map((recipient) =>
+        createHash('sha256').update(recipient).digest('hex'),
+      );
       let recipientFailures = 0;
-      for (const recipient of [...new Set(setting.recipient_emails.map((email) => email.trim().toLowerCase()))]) {
+      for (let index = 0; index < recipients.length; index += 1) {
+        const recipient = recipients[index];
+        const recipientHash = recipientHashes[index];
+        const recipientClaim = await admin.rpc('claim_enterprise_report_email_recipient', {
+          p_delivery_id: deliveryId,
+          p_recipient_hash: recipientHash,
+        });
+        if (recipientClaim.error) throw recipientClaim.error;
+        const recipientDeliveryId = typeof recipientClaim.data === 'string' ? recipientClaim.data : null;
+        if (!recipientDeliveryId) continue;
+
         const result = await sendBrevoEmail({
           to: recipient,
           subject: email.subject,
           htmlContent: email.html,
           textContent: email.text,
           senderName: shop.name?.trim() || 'Silentra for Barbers',
-          idempotencyKey: idempotencyKey(deliveryId, recipient),
+          idempotencyKey: idempotencyKey(recipientDeliveryId, recipient),
         });
+        const recipientUpdate = await admin.from('enterprise_report_email_recipient_deliveries').update({
+          status: result.success ? 'sent' : 'failed',
+          sent_at: result.success ? new Date().toISOString() : null,
+          last_error: result.success ? null : (result.errorCode ?? 'email_delivery_failed'),
+          updated_at: new Date().toISOString(),
+        }).eq('id', recipientDeliveryId).eq('status', 'processing');
+        if (recipientUpdate.error) throw recipientUpdate.error;
         if (!result.success) recipientFailures += 1;
       }
-      if (recipientFailures) {
+
+      const recipientStatusResult = await admin.from('enterprise_report_email_recipient_deliveries')
+        .select('recipient_hash,status')
+        .eq('delivery_id', deliveryId)
+        .in('recipient_hash', recipientHashes);
+      if (recipientStatusResult.error) throw recipientStatusResult.error;
+      const recipientStatuses = new Map(
+        (recipientStatusResult.data ?? []).map((row) => [row.recipient_hash, row.status]),
+      );
+      const allRecipientsSent = recipientHashes.every((hash) => recipientStatuses.get(hash) === 'sent');
+      if (recipientFailures || !allRecipientsSent) {
         failed += 1;
         const deliveryUpdate = await admin.from('enterprise_report_email_deliveries').update({
           status: 'failed',
