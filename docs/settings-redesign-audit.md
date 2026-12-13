@@ -146,3 +146,6 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 - Reworked the mobile navigation editor: added an ordered preview of the actual mobile destinations, accessible move-up/move-down controls, clearer grouping, stronger touch targets and a full-width reset action on narrow screens.
 - The mobile navigation editor keeps the existing option registry, selection limits, minimum-one-item rule and save/persistence flow. No navigation destinations or plan permissions were changed.
 - CI was green before this pass; the new commits require a fresh CI run before the branch can be considered validated.
+
+
+- Standardized the two data-export actions on the shared settings section primitive while retaining the existing explicit data-safety confirmation, endpoint and export formats.
