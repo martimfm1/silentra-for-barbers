@@ -16,7 +16,7 @@ async function GET__unobserved(request: Request) {
       admin.from('inventory_products').select('id,name,sku,unit_price,location_id').eq('barbershop_id', barbershopId).eq('active', true).order('name').limit(500),
       scope.hasLocations
         ? admin.from('professional_locations').select('professional_id,location_id').eq('barbershop_id', barbershopId).eq('active', true).limit(5000)
-        : Promise.resolve({ data: [], error: null }),
+        : Promise.resolve({ data: [] as Array<{ professional_id: string; location_id: string }>, error: null }),
     ]);
     if (locationsResult.error) throw locationsResult.error;
     if (professionalsResult.error) throw professionalsResult.error;
