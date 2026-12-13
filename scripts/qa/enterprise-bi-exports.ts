@@ -7,6 +7,7 @@ const migration = readFileSync('supabase/migrations/20261213210000_enterprise_da
 const auditScopeMigration = readFileSync('supabase/migrations/20261213214000_enterprise_export_scope_audit.sql', 'utf8');
 const inventoryApi = readFileSync('app/api/enterprise/inventory/reports/route.ts', 'utf8');
 const productMigration = readFileSync('supabase/migrations/20261213212000_enterprise_product_sales_aggregates.sql', 'utf8');
+const professionalProductMigration = readFileSync('supabase/migrations/20261213214000_enterprise_product_sales_professional_scope.sql', 'utf8');
 const dashboardApi = readFileSync('app/api/enterprise/dashboard/route.ts', 'utf8');
 const occupancyMigration = readFileSync('supabase/migrations/20261213213000_enterprise_dashboard_occupancy_trends.sql', 'utf8');
 
@@ -34,6 +35,12 @@ assert.ok(productMigration.includes('pos_transaction_refund_items'));
 assert.ok(productMigration.includes('discount_before_cents'));
 assert.ok(productMigration.includes('net_revenue_cents'));
 assert.ok(productMigration.includes('p_location_ids'));
+assert.ok(professionalProductMigration.includes('p_professional_id uuid'));
+assert.ok(professionalProductMigration.includes('item.professional_id = p_professional_id'));
+assert.ok(professionalProductMigration.includes('ENTERPRISE_PRODUCT_REPORT_INVALID_PROFESSIONAL_SCOPE'));
+assert.ok(dashboardApi.includes("p_professional_id: professionalId || null"));
+assert.ok(page.includes('Produtos mais vendidos'));
+assert.ok(page.includes('data.productSales.available'));
 assert.ok(productMigration.includes("transaction.status in ('completed', 'refunded')"));
 const saleLinesStart = productMigration.indexOf('sale_lines as (');
 const saleLinesEnd = productMigration.indexOf('discounted_lines as (', saleLinesStart);
