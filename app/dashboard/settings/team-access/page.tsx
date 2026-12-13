@@ -16,7 +16,8 @@ type Location = { id: string; name: string };
 type Member = { id: string; name_complete: string | null; email: string | null; role: string };
 type Scope = { id: string; user_id: string; role_id: string; scope_type: 'global' | 'locations' };
 type Audit = { id: number; actor_id: string | null; target_user_id: string | null; operation: string; details: Record<string, unknown>; created_at: string };
-type Invite = { id: string; email: string; role_id: string; scope_type: string; expires_at: string; accepted_at: string | null; revoked_at: string | null; created_at: string };\ntype Data = { roles: Role[]; locations: Location[]; members: Member[]; scopes: Scope[]; scopeLocations: { membership_scope_id: string; location_id: string }[]; overrides: { user_id: string; permission: string; allowed: boolean; location_id: string | null }[]; audit: Audit[]; invites: Invite[] };
+type Invite = { id: string; email: string; role_id: string; scope_type: string; expires_at: string; accepted_at: string | null; revoked_at: string | null; created_at: string };
+type Data = { roles: Role[]; locations: Location[]; members: Member[]; scopes: Scope[]; scopeLocations: { membership_scope_id: string; location_id: string }[]; overrides: { user_id: string; permission: string; allowed: boolean; location_id: string | null }[]; audit: Audit[]; invites: Invite[] };
 
 const PERMISSIONS = [
   ['appointments.read', 'Ver agenda'], ['appointments.create', 'Criar marcações'],
@@ -35,7 +36,9 @@ export default function EnterpriseTeamAccessPage() {
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState('');
   const [inviteLocations, setInviteLocations] = useState<string[]>([]);
-  const [inviteScope, setInviteScope] = useState<'global' | 'locations'>('locations');\n  const [customRoleName, setCustomRoleName] = useState('');\n  const [customPermissions, setCustomPermissions] = useState<Record<string, boolean>>({});
+  const [inviteScope, setInviteScope] = useState<'global' | 'locations'>('locations');
+  const [customRoleName, setCustomRoleName] = useState('');
+  const [customPermissions, setCustomPermissions] = useState<Record<string, boolean>>({});
 
   const load = useCallback(async () => {
     setLoading(true);
