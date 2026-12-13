@@ -84,8 +84,8 @@ export function getEnterpriseReportWindow(
       periodEnd,
       // The aggregation contract compares equal-length periods. This is the
       // immediately preceding window, even when calendar months differ in length.
-      previousStart: addDays(period.start, -periodDays),
-      previousEnd: addDays(period.start, -1),
+      previousStart: addDays(periodStart, -periodDays),
+      previousEnd: addDays(periodStart, -1),
     };
   }
 
