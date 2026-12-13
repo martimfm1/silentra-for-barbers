@@ -25,7 +25,10 @@ async function GET__unobserved(req: Request, { params }: Params) {
     const locationFilter = requestedLocationId && t.locationIds.includes(requestedLocationId)
       ? requestedLocationId
       : null;
-    if ((requestedLocationId && !locationFilter) || (t.scopeType === 'locations' && !locationFilter)) {
+    const scopedLocationIds = t.scopeType === 'locations'
+      ? (locationFilter ? [locationFilter] : t.locationIds)
+      : locationFilter ? [locationFilter] : null;
+    if ((requestedLocationId && !locationFilter) || (t.scopeType === 'locations' && !scopedLocationIds?.length)) {
       return NextResponse.json({ error: 'Localização não autorizada.' }, { status: 403 });
     }
 
@@ -47,23 +50,23 @@ async function GET__unobserved(req: Request, { params }: Params) {
       .order('date_hour', { ascending: true })
       .limit(20);
 
-    if (locationFilter) {
-      appointmentsQuery = appointmentsQuery.eq('location_id', locationFilter);
-      upcomingAppointmentsQuery = upcomingAppointmentsQuery.eq('location_id', locationFilter);
+    if (scopedLocationIds) {
+      appointmentsQuery = appointmentsQuery.in('location_id', scopedLocationIds);
+      upcomingAppointmentsQuery = upcomingAppointmentsQuery.in('location_id', scopedLocationIds);
     }
 
-    const totalSpentPromise = locationFilter
+    const totalSpentPromise = scopedLocationIds
       ? t.admin.rpc('get_client_completed_total_spent_scoped', {
           p_barbershop_id: t.barbershopId,
           p_client_id: clientId,
-          p_location_ids: [locationFilter],
+          p_location_ids: scopedLocationIds,
           p_actor_user_id: t.userId,
         })
       : t.admin.rpc('get_client_completed_total_spent', {
           p_barbershop_id: t.barbershopId,
           p_client_id: clientId,
         });
-    const insightsPromise = locationFilter
+    const insightsPromise = scopedLocationIds
       ? Promise.resolve({ data: null, error: null })
       : t.admin.rpc('get_client_crm_insights', {
           p_barbershop_id: t.barbershopId,
@@ -108,7 +111,7 @@ async function GET__unobserved(req: Request, { params }: Params) {
     }
 
     const insightsAvailable = !clientInsightsResult.error && clientInsightsResult.data !== null;
-    if (!insightsAvailable && !locationFilter) {
+    if (!insightsAvailable && !scopedLocationIds) {
       console.error('[CRM_CLIENT_INSIGHTS_ERROR]', clientInsightsResult.error?.code ?? 'EMPTY_RESULT');
     }
     const completedAppointmentsTotal = Number(completedAppointmentsTotalResult.data ?? 0);
