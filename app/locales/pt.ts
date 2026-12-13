@@ -1171,8 +1171,6 @@ export const pt = {
   crmDetail: {
     loadFailed: 'Não foi possível carregar o cliente.',
     loadError: 'Erro ao carregar cliente.',
-    saveNoteFailed: 'Não foi possível guardar a nota.',
-    saveNoteError: 'Erro ao guardar nota.',
     title: 'CRM Avançado',
     planRequired: 'Esta área está disponível no plano Pro.',
     viewPlans: 'Ver planos',
