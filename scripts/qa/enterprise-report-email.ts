@@ -26,7 +26,7 @@ assert.match(cron, /get_enterprise_product_sales_metrics/);
 assert.match(cron, /commissionLocations/);
 assert.match(cron, /previous comparable-period revenue|Receita do período comparável anterior/);
 assert.match(cron, /unavailableSections/);
-assert.match(cron, /Product sales|Vendas de produtos/);
+assert.match(cron, /POS product sales|Vendas POS de produtos/);
 assert.match(cron, /Observed or calculated metrics based on recorded data/);
 assert.match(migration, /enable row level security/i);
 assert.match(migration, /revoke all on public\.enterprise_report_email_settings from public, anon, authenticated/i);
