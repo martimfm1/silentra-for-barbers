@@ -2716,6 +2716,8 @@ export default function POSPage() {
                 <Search className="h-5 w-5" /> {t('posPage.catalog')}
               </CardTitle>
               <Input
+                id="pos-catalog-search"
+                aria-label={locale === 'pt' ? 'Pesquisar produtos e serviços' : 'Search products and services'}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(event) => {
@@ -2777,7 +2779,7 @@ export default function POSPage() {
                       key={p.id}
                       type="button"
                       onClick={() => addProduct(p)}
-                      className="rounded-xl border border-white/10 p-4 text-left transition hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="rounded-xl border border-white/10 p-4 text-left transition hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                       <p className="font-medium">{p.name}</p>
                       {p.sku ? (
@@ -2814,7 +2816,7 @@ export default function POSPage() {
                     </button>
                   ))}
                   {!visibleProducts.length && !visibleServices.length && (
-                    <p className="col-span-full py-10 text-center text-muted-foreground">
+                    <p role="status" aria-live="polite" className="col-span-full py-10 text-center text-muted-foreground">
                       {t('posPage.noResults')}
                     </p>
                   )}
