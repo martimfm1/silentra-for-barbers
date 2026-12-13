@@ -1182,15 +1182,6 @@ export function BookingDrawerCanonical({
       (!waitlistOnly && !selectedSlot)
     )
       return;
-    if (waitlistOnly && locations.length > 1) {
-      const message =
-        locale === 'pt'
-          ? 'A lista de espera ainda não está disponível por localização.'
-          : 'Location-specific waitlists are not available yet.';
-      setError(message);
-      toast.error(message);
-      return;
-    }
     if (!name.trim() || !phone.trim() || !email.trim())
       return toast.error(t('bookingDrawer.requiredFields'));
     if (!waitlistOnly && prepaymentPolicyPending)
