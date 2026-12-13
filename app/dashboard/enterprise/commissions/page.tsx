@@ -32,7 +32,11 @@ type Tab = 'overview' | 'rules' | 'periods' | 'history';
 type Option = { id: string; name: string };
 type ProfessionalAssignment = { professional_id: string; location_id: string };
 type ProductOption = Option & { location_id: string | null };
-type ProductOption = Option & { location_id: string | null };
+type RuleForm = {
+  name: string; locationId: string; professionalId: string;
+  itemType: 'all' | 'service' | 'product'; serviceId: string; productId: string;
+  calculationType: 'percentage' | 'fixed'; percentage: string; fixedAmount: string; priority: string;
+};
 type Rule = {
   id: string; name: string; location_id: string | null; professional_id: string | null;
   item_type: 'all' | 'service' | 'product'; service_id: string | null; product_id: string | null;
@@ -136,9 +140,9 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="grid min-w-0 gap-1.5 text-xs text-zinc-400"><span>{label}</span>{children}</label>;
 }
 const fieldClass = 'h-10 w-full rounded-xl border border-white/10 bg-zinc-900/90 px-3 text-sm text-zinc-100 outline-none transition focus:border-emerald-300/40 focus:ring-2 focus:ring-emerald-300/15';
-const emptyRule = {
-  name: '', locationId: '', professionalId: '', itemType: 'all' as const, serviceId: '', productId: '',
-  calculationType: 'percentage' as const, percentage: '50', fixedAmount: '0', priority: '0',
+const emptyRule: RuleForm = {
+  name: '', locationId: '', professionalId: '', itemType: 'all', serviceId: '', productId: '',
+  calculationType: 'percentage', percentage: '50', fixedAmount: '0', priority: '0',
 };
 
 export default function EnterpriseCommissionsPage() {
@@ -167,7 +171,7 @@ export default function EnterpriseCommissionsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [ruleForm, setRuleForm] = useState(emptyRule);
+  const [ruleForm, setRuleForm] = useState<RuleForm>(emptyRule);
   const [editingRuleId, setEditingRuleId] = useState<string | null>(null);
   const [periodForm, setPeriodForm] = useState({ periodStart: dateDaysAgo(6), periodEnd: today(), locationId: '', professionalId: '' });
   const [adjustmentForm, setAdjustmentForm] = useState({ professionalId: '', locationId: '', amount: '', reason: '' });
