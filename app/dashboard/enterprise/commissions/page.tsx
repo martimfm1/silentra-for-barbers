@@ -330,7 +330,7 @@ export default function EnterpriseCommissionsPage() {
     } finally { setSaving(false); }
   };
 
-  if (featureLoading || loading && !metrics) {
+  if (featureLoading || (loading && metrics === EMPTY_METRICS)) {
     return <div className="dashboard-page mx-auto w-full max-w-[1500px] space-y-4 px-3 py-5 sm:px-5 lg:px-7">
       <Skeleton className="h-10 w-64 bg-white/10" /><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-2xl bg-white/[0.05]" />)}</div>
       <Skeleton className="h-80 rounded-2xl bg-white/[0.05]" />
