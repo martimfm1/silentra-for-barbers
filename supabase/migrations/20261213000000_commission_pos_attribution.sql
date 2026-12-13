@@ -53,6 +53,16 @@ begin
     ) then
       raise exception using errcode = '42501', message = 'Professional does not belong to this barbershop or is inactive';
     end if;
+
+    if v_professional_id is not null and p_location_id is not null and not exists (
+      select 1 from public.professional_locations assignment
+      where assignment.barbershop_id = p_barbershop_id
+        and assignment.professional_id = v_professional_id
+        and assignment.location_id = p_location_id
+        and assignment.active = true
+    ) then
+      raise exception using errcode = '42501', message = 'Professional is not assigned to this sale location';
+    end if;
     v_quantity := (v_item->>'quantity')::numeric;
     v_unit_price := (v_item->>'unitPrice')::numeric;
     v_description := left(trim(coalesce(v_item->>'description','')),200);
