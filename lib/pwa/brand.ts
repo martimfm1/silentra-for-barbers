@@ -80,10 +80,10 @@ export function pwaBrandAssets(brand: PwaBrand) {
       shortName: 'Silentra',
       description: 'A aplicação Silentra.',
       icons: [
-        { src: '/icons/silentra-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-        { src: '/icons/silentra-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: '/icons/silentra-192.webp', sizes: '192x192', type: 'image/webp', purpose: 'any' },
+        { src: '/icons/silentra-512.webp', sizes: '512x512', type: 'image/webp', purpose: 'any' },
       ],
-      appleTouchIcon: '/icons/silentra-180.png',
+      appleTouchIcon: '/icons/silentra-180.webp',
     };
   }
 
@@ -92,8 +92,8 @@ export function pwaBrandAssets(brand: PwaBrand) {
     shortName: 'Silentra Barbers',
     description: 'A aplicação de gestão da Silentra for Barbers para agenda, clientes, serviços e equipa.',
     icons: [
-      { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/icon-192.png', sizes: '192x192', type: 'image/webp', purpose: 'any' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/webp', purpose: 'any' },
     ],
     appleTouchIcon: '/apple-touch-icon.png',
   };
