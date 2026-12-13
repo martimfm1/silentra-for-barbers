@@ -17,6 +17,14 @@ type SearchEntry = {
 
 const ENTRIES: Record<'pt' | 'en', SearchEntry[]> = {
   pt: [
+    { id: 'settings-shop-name', title: 'Nome da barbearia', description: 'Altera o nome apresentado na plataforma e na página pública.', keywords: ['nome', 'marca', 'barbearia', 'identidade'], group: 'Negócio' },
+    { id: 'settings-shop-phone', title: 'Telefone de contacto', description: 'Número de telefone associado à barbearia.', keywords: ['telefone', 'telemóvel', 'contacto', 'número'], group: 'Negócio' },
+    { id: 'settings-default-language', title: 'Idioma predefinido', description: 'Define o idioma inicial da experiência da barbearia.', keywords: ['idioma', 'língua', 'português', 'inglês', 'language'], group: 'Negócio' },
+    { id: 'settings-mbway-phone', title: 'Pagamentos MB WAY', description: 'Configura o número utilizado para pagamentos MB WAY.', keywords: ['mbway', 'mb way', 'pagamentos', 'telefone', 'número'], group: 'Pagamentos' },
+    { id: 'settings-address', title: 'Morada da barbearia', description: 'Pesquisa e atualiza a morada pública da barbearia.', keywords: ['morada', 'endereço', 'rua', 'código postal', 'localização'], group: 'Negócio' },
+    { id: 'settings-minimum-booking-notice', title: 'Antecedência mínima das marcações', description: 'Define quanto tempo antes um cliente pode marcar.', keywords: ['antecedência', 'mínimo', 'aviso', 'marcação', 'reserva'], group: 'Marcações' },
+    { id: 'settings-cancellation-notice', title: 'Prazo de cancelamento', description: 'Define até quando o cliente pode cancelar uma marcação.', keywords: ['cancelamento', 'cancelar', 'prazo', 'horas'], group: 'Marcações' },
+    { id: 'settings-customer-reschedule-limit', title: 'Limite de reagendamentos', description: 'Controla quantas vezes um cliente pode reagendar.', keywords: ['reagendamento', 'reagendar', 'limite', 'alterar marcação'], group: 'Marcações' },
     { id: 'settings-business', title: 'Informações da barbearia', description: 'Nome, telefone, idioma e pagamentos MB WAY.', keywords: ['nome', 'telefone', 'contacto', 'idioma', 'língua', 'mbway', 'pagamentos'], group: 'Negócio' },
     { id: 'settings-location', title: 'Localização e morada', description: 'Morada e localização pública da barbearia.', keywords: ['morada', 'endereço', 'mapa', 'localização', 'cidade'], group: 'Negócio' },
     { id: 'settings-appearance', title: 'Aparência e identidade', description: 'Logótipo, capa, personalização e vista da agenda.', keywords: ['logótipo', 'logo', 'imagem', 'fotografia', 'capa', 'dashboard', 'navegação', 'menu', 'mobile', 'telemóvel', 'agenda', 'calendário'], group: 'Experiência' },
@@ -33,6 +41,14 @@ const ENTRIES: Record<'pt' | 'en', SearchEntry[]> = {
     { id: 'settings-danger', title: 'Zona de perigo', description: 'Terminar sessão e ações irreversíveis da conta.', keywords: ['eliminar', 'apagar', 'sair', 'terminar sessão', 'destruir'], group: 'Conta' },
   ],
   en: [
+    { id: 'settings-shop-name', title: 'Barbershop name', description: 'Change the name shown across the platform and public page.', keywords: ['name', 'brand', 'barbershop', 'identity'], group: 'Business' },
+    { id: 'settings-shop-phone', title: 'Contact phone', description: 'Phone number associated with the barbershop.', keywords: ['phone', 'mobile', 'contact', 'number'], group: 'Business' },
+    { id: 'settings-default-language', title: 'Default language', description: 'Set the initial language for the barbershop experience.', keywords: ['language', 'portuguese', 'english'], group: 'Business' },
+    { id: 'settings-mbway-phone', title: 'MB WAY payments', description: 'Configure the phone number used for MB WAY payments.', keywords: ['mbway', 'mb way', 'payments', 'phone', 'number'], group: 'Payments' },
+    { id: 'settings-address', title: 'Barbershop address', description: 'Search and update the public barbershop address.', keywords: ['address', 'street', 'postcode', 'location'], group: 'Business' },
+    { id: 'settings-minimum-booking-notice', title: 'Minimum booking notice', description: 'Set how far in advance clients must book.', keywords: ['notice', 'minimum', 'lead time', 'booking', 'reservation'], group: 'Bookings' },
+    { id: 'settings-cancellation-notice', title: 'Cancellation deadline', description: 'Set how late clients can cancel a booking.', keywords: ['cancellation', 'cancel', 'deadline', 'hours'], group: 'Bookings' },
+    { id: 'settings-customer-reschedule-limit', title: 'Rescheduling limit', description: 'Control how many times a client can reschedule.', keywords: ['reschedule', 'rescheduling', 'limit', 'change booking'], group: 'Bookings' },
     { id: 'settings-business', title: 'Business information', description: 'Name, phone, language and MB WAY payments.', keywords: ['name', 'phone', 'contact', 'language', 'mbway', 'payments'], group: 'Business' },
     { id: 'settings-location', title: 'Location and address', description: 'Address and public barbershop location.', keywords: ['address', 'map', 'location', 'city'], group: 'Business' },
     { id: 'settings-appearance', title: 'Appearance and identity', description: 'Logo, cover, dashboard customization and agenda view.', keywords: ['logo', 'image', 'photo', 'cover', 'dashboard', 'navigation', 'menu', 'mobile', 'agenda', 'calendar'], group: 'Experience' },
