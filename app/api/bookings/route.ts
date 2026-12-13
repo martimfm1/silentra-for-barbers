@@ -789,6 +789,12 @@ async function POST__unobserved(request: Request) {
     const replayed = integrationId && rpcData?.replayed === true;
     const createError = bookingRpcResult.error;
     if (createError || !appointment) {
+      if (createError?.message?.includes('IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_REQUEST')) {
+        return NextResponse.json({ success: false, code: 'IDEMPOTENCY_KEY_CONFLICT', error: 'Esta tentativa de marcação já foi utilizada com dados diferentes. Atualiza o formulário e tenta novamente.' }, { status: 409 });
+      }
+      if (createError?.message?.includes('IDEMPOTENT_BOOKING_NO_LONGER_AVAILABLE')) {
+        return NextResponse.json({ success: false, code: 'IDEMPOTENT_BOOKING_UNAVAILABLE', error: 'Não foi possível recuperar esta marcação. Contacta a barbearia antes de submeter novamente.' }, { status: 409 });
+      }
       if (
         createError?.code === '23P01' ||
         createError?.code === '23505' ||
