@@ -135,7 +135,7 @@ function buildEmail(input: {
     '</td><td style="padding:8px 10px;text-align:right">' + safeHtml(location.appointments ?? 0) +
     '</td><td style="padding:8px 10px;text-align:right">' + safeHtml(location.occupancyRate == null ? '—' : Number(location.occupancyRate).toFixed(1) + '%') +
     '</td></tr>').join('');
-  const occupancyDays = (input.aggregate.occupancyTrend ?? []).slice(-7).map((day: Record<string, any>) =>
+  const occupancyDays = (input.aggregate.occupancyTrend ?? []).slice(-31).map((day: Record<string, any>) =>
     '<tr><td style="padding:7px 10px;border-bottom:1px solid #e4e4e7">' + safeHtml(day.date) +
     '</td><td style="padding:7px 10px;text-align:right">' + safeHtml(day.occupancyRate == null ? '—' : Number(day.occupancyRate).toFixed(1) + '%') +
     '</td><td style="padding:7px 10px;text-align:right">' + safeHtml(day.bookedMinutes ?? 0) +
