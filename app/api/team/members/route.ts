@@ -28,6 +28,12 @@ const DEFAULT_PERMISSIONS: Record<string, boolean> = {
   qr: false,
   settings: false,
   billing: false,
+  commissions: false,
+  commission_rules: false,
+  commission_periods: false,
+  commission_adjustments: false,
+  commission_approve: false,
+  commission_pay: false,
 };
 
 async function createRequestClient(request: Request) {
