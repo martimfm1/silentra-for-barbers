@@ -2128,7 +2128,7 @@ async function main() {
       id: waitlistResult.entry.id,
       status: 'cancelled',
     });
-    assertStatus(crossTenantWaitlistUpdate, 409, 'Cross-tenant waitlist update');
+    assert.ok([403, 404].includes(crossTenantWaitlistUpdate.status), 'Cross-tenant waitlist update must be denied without revealing another tenant\'s entry.');
     const cancelledWaitlist = assertStatus(
       await api(pageB, 'PATCH', '/api/dashboard/waitlist', {
         id: waitlistResult.entry.id,
