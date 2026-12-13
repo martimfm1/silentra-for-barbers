@@ -97,6 +97,7 @@ export default function ProBookingPage({
     const root = document.documentElement;
     const applyTheme = (dark: boolean) => root.classList.toggle('dark', dark);
     const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const hadDarkClass = root.classList.contains('dark');
     const update = () => applyTheme(embedAppearance.mode === 'dark' || (embedAppearance.mode === 'auto' && media.matches));
     root.style.colorScheme = embedAppearance.mode === 'auto' ? 'light dark' : embedAppearance.mode;
     root.style.accentColor = embedAppearance.accentColor;
@@ -105,6 +106,7 @@ export default function ProBookingPage({
     if (embedAppearance.mode === 'auto') media.addEventListener('change', update);
     return () => {
       media.removeEventListener('change', update);
+      root.classList.toggle('dark', hadDarkClass);
       root.style.removeProperty('accent-color');
       root.style.removeProperty('--radius');
       root.style.removeProperty('color-scheme');
