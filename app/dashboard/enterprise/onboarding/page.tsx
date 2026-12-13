@@ -256,6 +256,26 @@ export default function EnterpriseOnboardingPage() {
     else if (!planLoading && plan !== 'enterprise') setLoading(false);
   }, [barbershopId, load, plan, planLoading]);
 
+  useEffect(() => {
+    if (loading || planLoading || plan !== 'enterprise' || !barbershopId) return;
+    const timeout = window.setTimeout(() => {
+      void (async () => {
+        try {
+          const headers = await authHeaders();
+          const response = await fetch('/api/enterprise/onboarding', {
+            method: 'PUT',
+            headers: { ...headers, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ draft }),
+          });
+          if (!response.ok) throw new Error('DRAFT_SAVE_FAILED');
+        } catch {
+          toast.error(pt ? 'Não foi possível guardar automaticamente. Usa Guardar progresso para tentar novamente.' : 'Automatic save failed. Use Save progress to retry.');
+        }
+      })();
+    }, 900);
+    return () => window.clearTimeout(timeout);
+  }, [authHeaders, barbershopId, draft, loading, plan, planLoading, pt]);
+
   const completedCount = completedSteps.filter((step) => step !== 'final_review').length;
   const progress = Math.round((completedCount / (STEP_IDS.length - 1)) * 100);
 
