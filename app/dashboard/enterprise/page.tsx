@@ -97,6 +97,7 @@ type DashboardData = {
     occupancyRate: number | null;
   }>;
   trend: Array<{ date: string; revenue: number; appointments: number }>;
+  occupancyTrend: Array<{ date: string; capacityMinutes: number; bookedMinutes: number; occupancyRate: number | null }>;
   monthlyTrend: Array<{ period: string; revenue: number; appointments: number }>;
   annualTrend: Array<{ period: string; revenue: number; appointments: number }>;
   hourlyDemand: Array<{ hour: number; appointments: number }>;
@@ -485,6 +486,25 @@ export default function EnterpriseDashboardPage() {
   const trendItems = !data ? [] : trendGrouping === 'day'
     ? data.trend.map((item) => ({ period: item.date, revenue: item.revenue, appointments: item.appointments }))
     : trendGrouping === 'month' ? data.monthlyTrend : data.annualTrend;
+  const occupancyTrendItems = (() => {
+    const grouped = new Map<string, { period: string; capacityMinutes: number; bookedMinutes: number }>();
+    for (const item of data?.occupancyTrend ?? []) {
+      const period = trendGrouping === 'day'
+        ? item.date
+        : trendGrouping === 'month' ? item.date.slice(0, 7) : item.date.slice(0, 4);
+      const current = grouped.get(period) ?? { period, capacityMinutes: 0, bookedMinutes: 0 };
+      current.capacityMinutes += item.capacityMinutes;
+      current.bookedMinutes += item.bookedMinutes;
+      grouped.set(period, current);
+    }
+    return [...grouped.values()].sort((left, right) => left.period.localeCompare(right.period)).map((item) => ({
+      ...item,
+      occupancyRate: item.capacityMinutes > 0
+        ? Math.min(100, Math.round((item.bookedMinutes / item.capacityMinutes) * 1000) / 10)
+        : null,
+    }));
+  })();
+  const maxOccupancy = 100;
   const maxTrend = Math.max(1, ...trendItems.map((item) => item.revenue));
   const maxHourly = Math.max(1, ...(data?.hourlyDemand ?? []).map((item) => item.appointments));
   const maxService = Math.max(1, ...(data?.topServices ?? []).map((item) => item.bookings));
@@ -804,6 +824,44 @@ export default function EnterpriseDashboardPage() {
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-3 text-xs">
                   <span className="text-zinc-500">{text('Período anterior', 'Previous period')}</span>
                   <span className="font-medium tabular-nums text-zinc-300">{money(data.previousOverview.revenue, locale)}</span>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className={cn(SURFACE, 'min-w-0 rounded-2xl')}>
+              <CardHeader className="space-y-2 pb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <CardTitle className="text-sm font-semibold text-white">{text('Evolução da ocupação', 'Occupancy trend')}</CardTitle>
+                  <span className="text-[10px] text-zinc-500">{text('Capacidade vs. tempo reservado', 'Capacity vs. booked time')}</span>
+                </div>
+                <p className="text-xs text-zinc-500">{dateLabel(filters.from, locale)} – {dateLabel(filters.to, locale)}</p>
+              </CardHeader>
+              <CardContent>
+                {occupancyTrendItems.some((item) => item.occupancyRate !== null) ? (
+                  <div className="flex h-52 items-end gap-1.5 overflow-hidden pt-4 sm:gap-2">
+                    {occupancyTrendItems.map((item) => {
+                      const label = trendLabel(item.period, trendGrouping, locale);
+                      const rate = item.occupancyRate;
+                      const height = rate === null ? 1 : Math.max(rate > 0 ? 3 : 1, (rate / maxOccupancy) * 100);
+                      return (
+                        <div key={item.period} className="group flex h-full min-w-0 flex-1 flex-col justify-end">
+                          <div
+                            title={label + ' · ' + (rate === null ? '—' : percent(rate, locale))}
+                            aria-label={label + ': ' + (rate === null ? '—' : percent(rate, locale))}
+                            className="w-full rounded-t-sm bg-sky-300/70 transition-colors group-hover:bg-sky-200"
+                            style={{ height: height + '%' }}
+                          />
+                          {occupancyTrendItems.length <= 14 ? <span className="mt-2 truncate text-center text-[9px] text-zinc-600">{label}</span> : null}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="flex h-52 items-center justify-center text-sm text-zinc-500">{text('Sem capacidade horária configurada neste período.', 'No working-hour capacity configured for this period.')}</div>
+                )}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-3 text-xs">
+                  <span className="text-zinc-500">{text('Ocupação observada no período', 'Observed occupancy for period')}</span>
+                  <span className="font-medium tabular-nums text-zinc-300">{percent(data.overview.occupancyRate, locale)}</span>
                 </div>
               </CardContent>
             </Card>
