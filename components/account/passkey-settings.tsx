@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Fingerprint, KeyRound, Pencil, Plus, Save, ShieldCheck, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -41,6 +42,7 @@ const copy = {
     invalidName: 'O nome deve ter entre 1 e 120 caracteres.',
     confirmDelete: 'Queres mesmo remover esta passkey? Poderás continuar a iniciar sessão com email e palavra-passe.',
     securityNote: 'As passkeys ficam associadas ao domínio barbers.silentra.me. Não alteres o domínio WebAuthn depois de os utilizadores registarem chaves.',
+    confirmMfaFirst: 'Confirma primeiro a autenticação de dois fatores para gerir passkeys.',
   },
   en: {
     title: 'Passkeys',
@@ -66,11 +68,13 @@ const copy = {
     invalidName: 'The name must contain between 1 and 120 characters.',
     confirmDelete: 'Remove this passkey? You can still sign in with email and password.',
     securityNote: 'Passkeys are bound to barbers.silentra.me. Do not change the WebAuthn domain after users register credentials.',
+    confirmMfaFirst: 'Verify multi-factor authentication first to manage passkeys.',
   },
 } as const;
 
 export function PasskeySettings({ locale }: { locale: Locale }) {
   const t = copy[locale];
+  const router = useRouter();
   const [passkeys, setPasskeys] = useState<PasskeyItem[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'disabled' | 'unsupported' | 'error'>('loading');
   const [busy, setBusy] = useState<string | null>(null);
@@ -116,10 +120,25 @@ export function PasskeySettings({ locale }: { locale: Locale }) {
     };
   }, [refresh, t.loadError]);
 
+  async function ensureManagementAal2(supabase: ReturnType<typeof createClient>) {
+    const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (error) throw error;
+    if (data.nextLevel === 'aal2' && data.currentLevel !== 'aal2') {
+      const nextPath =
+        window.location.pathname + window.location.search + window.location.hash;
+      toast.info(t.confirmMfaFirst);
+      router.push('/auth/mfa?next=' + encodeURIComponent(nextPath));
+      return false;
+    }
+    return true;
+  }
+
   async function addPasskey() {
     setBusy('add');
     try {
-      const { error } = await createClient().auth.registerPasskey();
+      const supabase = createClient();
+      if (!(await ensureManagementAal2(supabase))) return;
+      const { error } = await supabase.auth.registerPasskey();
       if (error) throw error;
       await refresh();
       toast.success(t.registered);
@@ -168,7 +187,9 @@ export function PasskeySettings({ locale }: { locale: Locale }) {
     if (!window.confirm(t.confirmDelete)) return;
     setBusy('delete:' + passkeyId);
     try {
-      const { error } = await createClient().auth.passkey.delete({ passkeyId });
+      const supabase = createClient();
+      if (!(await ensureManagementAal2(supabase))) return;
+      const { error } = await supabase.auth.passkey.delete({ passkeyId });
       if (error) throw error;
       await refresh();
       toast.success(t.deleted);
