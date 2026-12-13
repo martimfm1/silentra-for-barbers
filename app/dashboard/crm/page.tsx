@@ -44,7 +44,7 @@ async function authHeaders(): Promise<Record<string, string>> {
 }
 
 export default function CRMPage() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const { hasFeature, loading: billingLoading } = useFeatureAccess();
   const allowed = hasFeature('advanced_crm');
   const [search, setSearch] = useState('');
