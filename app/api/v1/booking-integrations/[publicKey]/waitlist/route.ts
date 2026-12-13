@@ -14,7 +14,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ pub
     maxBytes: 8 * 1024,
     allowedKeys: ['serviceId','professionalId','locationId','date','preferredTimeStart','preferredTimeEnd','customerName','customerEmail','customerPhone','consent'],
   });
-  if (!parsed.ok) return parsed.response;
+  if (!parsed.ok) return normalizeVersionedBookingResponse(parsed.response);
   const admin = createAdminClient();
   const { data: integration, error } = await admin.from('booking_integrations')
     .select('shop_id').eq('public_key', publicKey).eq('active', true).maybeSingle();
