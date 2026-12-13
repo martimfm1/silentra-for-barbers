@@ -8,6 +8,7 @@ declare
   v_actor uuid:=auth.uid(); v_shop uuid; v_actor_role text; v_target_role text;
   v_role_key text; v_scope_id uuid; v_actor_scope_id uuid;
   v_actor_permissions jsonb; v_target_permissions jsonb;
+  v_target_scope_id uuid; v_target_scope_type text; v_target_enterprise_role text;
 begin
   if v_actor is null then raise exception 'authentication_required' using errcode='42501'; end if;
   select u.barbershop_id,lower(coalesce(u.role::text,'')) into v_shop,v_actor_role from public.users u where u.id=v_actor;
@@ -37,6 +38,13 @@ begin
   select lower(coalesce(u.role::text,'')) into v_target_role from public.users u
    where u.id=p_user_id and u.barbershop_id=v_shop for update;
   if v_target_role is null or v_target_role='owner' then raise exception 'invalid_target_member' using errcode='42501'; end if;
+  select s.id,s.scope_type,r.role_key into v_target_scope_id,v_target_scope_type,v_target_enterprise_role
+    from public.enterprise_member_scopes s join public.enterprise_roles r
+      on r.id=s.role_id and r.barbershop_id=s.barbershop_id
+   where s.barbershop_id=v_shop and s.user_id=p_user_id;
+  if v_actor_role<>'owner' and (v_target_scope_type='global' or v_target_enterprise_role='admin' or v_target_role='admin') then
+    raise exception 'cannot_manage_global_member' using errcode='42501';
+  end if;
   select r.role_key,r.permissions into v_role_key,v_target_permissions
     from public.enterprise_roles r where r.id=p_role_id and r.barbershop_id=v_shop;
   if v_role_key is null or v_role_key='owner' then raise exception 'invalid_role' using errcode='22023'; end if;
@@ -68,7 +76,16 @@ begin
   values(v_shop,p_user_id,p_role_id,p_scope_type,v_actor)
   on conflict(barbershop_id,user_id) do update set role_id=excluded.role_id,scope_type=excluded.scope_type,created_by=v_actor
   returning id into v_scope_id;
-  delete from public.enterprise_member_scope_locations where membership_scope_id=v_scope_id;
+  if v_actor_role='owner' then
+    delete from public.enterprise_member_scope_locations where membership_scope_id=v_scope_id;
+  else
+    delete from public.enterprise_member_scope_locations target_location
+     where target_location.membership_scope_id=v_scope_id
+       and target_location.location_id in (
+         select actor_location.location_id from public.enterprise_member_scope_locations actor_location
+         where actor_location.membership_scope_id=v_actor_scope_id and actor_location.barbershop_id=v_shop
+       );
+  end if;
   if p_scope_type='locations' then
     insert into public.enterprise_member_scope_locations(membership_scope_id,barbershop_id,location_id)
     select v_scope_id,v_shop,x from unnest(p_location_ids) x;
