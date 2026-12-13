@@ -11,6 +11,7 @@ type SearchEntry = {
   description: string;
   keywords: string[];
   group: string;
+  href?: string;
 };
 
 const ENTRIES: Record<'pt' | 'en', SearchEntry[]> = {
@@ -24,6 +25,10 @@ const ENTRIES: Record<'pt' | 'en', SearchEntry[]> = {
     { id: 'settings-notifications', title: 'Notificações', description: 'Notificações push e preferências de comunicação.', keywords: ['push', 'notificações', 'alertas', 'avisos'], group: 'Notificações' },
     { id: 'settings-account', title: 'Segurança da conta', description: 'Proteção, autenticação e sessões da conta.', keywords: ['segurança', 'palavra-passe', 'password', 'autenticação', 'mfa', 'sessão', 'conta'], group: 'Conta' },
     { id: 'settings-billing', title: 'Faturação e plano', description: 'Plano atual, subscrição e gestão de pagamentos.', keywords: ['faturação', 'plano', 'subscrição', 'pagamento', 'pro', 'enterprise'], group: 'Conta' },
+    { id: 'public-profile', title: 'Perfil público', description: 'Informações e apresentação da página pública.', keywords: ['perfil', 'página pública', 'visibilidade', 'diretório', 'website'], group: 'Presença online' },
+    { id: 'settings-locations-link', title: 'Localizações', description: 'Gerir espaços e configurações multi-localização.', keywords: ['espaços', 'filiais', 'multi-localização', 'enterprise'], group: 'Presença online', href: '/dashboard/settings/locations' },
+    { id: 'settings-integrations-link', title: 'Integrações de marcação', description: 'Incorporar a agenda noutros websites.', keywords: ['embed', 'integração', 'website', 'domínio', 'iframe'], group: 'Presença online', href: '/dashboard/settings/booking-integrations' },
+    { id: 'settings-export-link', title: 'Exportação de dados', description: 'Descarregar uma cópia dos dados da barbearia.', keywords: ['exportar', 'descarregar', 'dados', 'privacidade', 'rgpd'], group: 'Dados e privacidade', href: '/dashboard/settings/data-export' },
     { id: 'settings-danger', title: 'Zona de perigo', description: 'Terminar sessão e ações irreversíveis da conta.', keywords: ['eliminar', 'apagar', 'sair', 'terminar sessão', 'destruir'], group: 'Conta' },
   ],
   en: [
@@ -36,6 +41,10 @@ const ENTRIES: Record<'pt' | 'en', SearchEntry[]> = {
     { id: 'settings-notifications', title: 'Notifications', description: 'Push notifications and communication preferences.', keywords: ['push', 'notifications', 'alerts'], group: 'Notifications' },
     { id: 'settings-account', title: 'Account security', description: 'Account protection, authentication and sessions.', keywords: ['security', 'password', 'authentication', 'mfa', 'session', 'account'], group: 'Account' },
     { id: 'settings-billing', title: 'Billing and plan', description: 'Current plan, subscription and payment management.', keywords: ['billing', 'plan', 'subscription', 'payment', 'pro', 'enterprise'], group: 'Account' },
+    { id: 'public-profile', title: 'Public profile', description: 'Public page information and presentation.', keywords: ['profile', 'public page', 'visibility', 'directory', 'website'], group: 'Online presence' },
+    { id: 'settings-locations-link', title: 'Locations', description: 'Manage branches and multi-location settings.', keywords: ['branches', 'multi-location', 'enterprise'], group: 'Online presence', href: '/dashboard/settings/locations' },
+    { id: 'settings-integrations-link', title: 'Booking integrations', description: 'Embed the booking experience on other websites.', keywords: ['embed', 'integration', 'website', 'domain', 'iframe'], group: 'Online presence', href: '/dashboard/settings/booking-integrations' },
+    { id: 'settings-export-link', title: 'Data export', description: 'Download a copy of your barbershop data.', keywords: ['export', 'download', 'data', 'privacy', 'gdpr'], group: 'Data and privacy', href: '/dashboard/settings/data-export' },
     { id: 'settings-danger', title: 'Danger zone', description: 'Sign out and irreversible account actions.', keywords: ['delete', 'remove', 'sign out', 'destroy'], group: 'Account' },
   ],
 };
@@ -85,7 +94,7 @@ export function SettingsSearch() {
             <div key={group}>
               <p className="px-4 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[.14em] text-zinc-500">{group}</p>
               {results.filter((entry) => entry.group === group).map((entry) => (
-                <Link key={entry.id} href={`#${entry.id}`} onClick={() => setQuery('')} className="flex min-h-14 items-center gap-3 px-4 py-2 transition hover:bg-white/[.05] focus-visible:bg-white/[.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400">
+                <Link key={entry.id} href={entry.href ?? `#${entry.id}`} onClick={() => setQuery('')} className="flex min-h-14 items-center gap-3 px-4 py-2 transition hover:bg-white/[.05] focus-visible:bg-white/[.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400">
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium text-zinc-100">{entry.title}</span>
                     <span className="mt-0.5 block text-xs text-zinc-500">{entry.description}</span>
