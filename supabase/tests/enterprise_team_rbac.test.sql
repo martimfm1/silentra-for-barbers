@@ -33,7 +33,9 @@ select ok(position('email_confirmed_at is not null' in pg_get_functiondef('publi
 select ok(position('token_hash=p_token_hash' in pg_get_functiondef('public.enterprise_accept_team_invite(text)'::regprocedure))>0,'Invitation acceptance compares the stored token hash.');
 select ok(position('v_actor_role<>''owner''' in pg_get_functiondef('public.enterprise_create_team_invite(text,text,uuid,text,uuid[],integer)'::regprocedure))>0,'Only organization owners can create email invitations.');
 select ok(position('member.permission.overridden' in pg_get_functiondef('public.enterprise_set_permission_override(uuid,text,boolean,uuid)'::regprocedure))>0,'Permission changes are written to the audit trail.');
-select ok(position('invite.accepted' in pg_get_functiondef('public.enterprise_accept_team_invite(text)'::regprocedure))>0,'Invitation acceptance is audited.');\nselect ok(position('enterprise_member_scopes' in pg_get_functiondef('public.get_module_access_context(uuid,text[])'::regprocedure))>0,'Central module authorization resolves Enterprise role assignments.');\nselect ok(position('enterprise_permission_overrides' in pg_get_functiondef('public.get_module_access_context(uuid,text[])'::regprocedure))>0,'Central module authorization applies individual overrides.');
+select ok(position('invite.accepted' in pg_get_functiondef('public.enterprise_accept_team_invite(text)'::regprocedure))>0,'Invitation acceptance is audited.');
+select ok(position('enterprise_member_scopes' in pg_get_functiondef('public.get_module_access_context(uuid,text[])'::regprocedure))>0,'Central module authorization resolves Enterprise role assignments.');
+select ok(position('enterprise_permission_overrides' in pg_get_functiondef('public.get_module_access_context(uuid,text[])'::regprocedure))>0,'Central module authorization applies individual overrides.');
 
 select * from finish();
 rollback;
