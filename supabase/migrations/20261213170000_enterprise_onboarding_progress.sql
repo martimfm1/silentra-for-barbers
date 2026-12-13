@@ -49,9 +49,12 @@ declare
   v_location public.locations;
   v_payload jsonb;
 begin
-  if p_parent_barbershop_id is null or p_source_location_id is null
+  if p_parent_barbershop_id is null
+    or p_source_location_id is null
     or pg_catalog.length(pg_catalog.btrim(coalesce(p_name, ''))) not between 2 and 120
-    or pg_catalog.lower(pg_catalog.btrim(coalesce(p_slug, ''))) !~ '^[a-z0-9-]{1,120}
+    or pg_catalog.length(pg_catalog.btrim(coalesce(p_slug, ''))) not between 1 and 120
+    or pg_catalog.lower(pg_catalog.btrim(coalesce(p_slug, ''))) !~ '^[a-z0-9-]+$' then
+    raise exception using errcode = '22023', message = 'INVALID_LOCATION_TEMPLATE_INPUT';
   end if;
 
   perform pg_catalog.pg_advisory_xact_lock(
