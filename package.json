@@ -103,7 +103,8 @@
     "qa:motion-system": "node scripts/qa/motion-system-contracts.mjs",
     "qa:enterprise-commissions": "tsx scripts/qa/enterprise-commissions.ts",
     "qa:changelog-discovery": "node scripts/qa/changelog-discovery.mjs",
-    "qa:enterprise-onboarding": "node scripts/qa/enterprise-onboarding.mjs"
+    "qa:enterprise-onboarding": "node scripts/qa/enterprise-onboarding.mjs",
+    "qa:enterprise-booking-session": "tsx scripts/qa/enterprise-booking-session.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1063.0",
