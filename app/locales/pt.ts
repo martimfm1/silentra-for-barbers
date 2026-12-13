@@ -70,6 +70,8 @@ export const pt = {
     loyalty: 'Fidelização',
     pos: 'Ponto de venda',
     setupTitle: 'Configuração inicial',
+    setupDismissAction: 'Concluir configuração',
+    setupDismissSuccess: 'Configuração inicial concluída.',
     setupSubtitle: 'A tua barbearia já começou. Vamos acabar o essencial.',
     setupProgress: '{completed} de {total} passos concluídos.',
     setupBusinessProfile: 'Completar o perfil da barbearia',
