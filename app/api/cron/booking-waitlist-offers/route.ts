@@ -533,7 +533,7 @@ async function GET__unobserved(request: Request) {
           },
         );
 
-        if (push.configured && push.subscriptions > 0 && push.sent === 0)
+        if (push.configured && (push.subscriptions ?? 0) > 0 && push.sent === 0)
           throw new Error('WAITLIST_PUSH_PROVIDER_DELIVERY_FAILED');
 
         const { data: completedPush, error: completePushError } = await admin.rpc(
