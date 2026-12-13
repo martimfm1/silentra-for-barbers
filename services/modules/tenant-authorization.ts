@@ -109,9 +109,8 @@ export async function requireTenantAuthorization(
         if (locationsError) return { ok: false, status: 403 };
         locationIds = (assignedLocations ?? []).map((location) => location.location_id);
       }
-    } else if (role === 'admin' || role === 'manager') {
-      // A privileged legacy profile without its seeded Enterprise scope must
-      // fail closed rather than silently regain organization-wide access.
+    } else {
+      // Every non-owner staff member must have a seeded Enterprise scope.
       return { ok: false, status: 403 };
     }
   } else {
