@@ -1619,30 +1619,34 @@ const checks = [
   {
     name: 'Customer portal exposes recoverable load and reschedule states without confusing errors with empty results',
     file: 'components/customer-portal/my-bookings-page.tsx',
-    test: (source) => {
+    test: async (source) => {
       const normalized = source.replace(/\s+/g, ' ');
+      const portugueseCatalog = await read('app/locales/pt.ts');
+      const customerBookings = portugueseCatalog.match(
+        /customerBookings:\\s*\\{([\\s\\S]*?)\\n  \\},\\n\\} as const;/,
+      )?.[1] ?? '';
       return (
         normalized.includes('!sessionEmail && loadError ? (') &&
         normalized.includes('role="alert"') &&
-        normalized.includes('Tenta novamente antes de introduzires os teus dados.') &&
+        normalized.includes("copy('sessionErrorDescription', { message: loadError })") &&
         normalized.includes("onClick={() => void load({ showLoading: false })}") &&
         normalized.includes('upcoming.length === 0') &&
-        normalized.includes('Ainda não tens marcações futuras') &&
+        customerBookings.includes('"noUpcomingTitle": "Ainda não tens marcações futuras"') &&
         normalized.includes('availabilityLoading ? (') &&
         normalized.includes('availabilityError ? (') &&
         normalized.includes('role="alert"') &&
-        normalized.includes('onClick={() => void getAvailability(reschedule, date)}') &&
+        normalized.includes("onClick={() => void getAvailability(reschedule, date)}") &&
         normalized.includes('availability?.closedDay') &&
         normalized.includes('availability && availability.availableSlots.length ? (') &&
-        normalized.includes('Não existem horários disponíveis neste dia. Volta atrás e escolhe outra data.') &&
+        customerBookings.includes('"noSlotsAvailable": "Não existem horários disponíveis neste dia. Volta atrás e escolhe outra data."') &&
         normalized.includes('aria-pressed={selectedSlot === slot}') &&
-        normalized.includes('Confirmar nova marcação') &&
+        customerBookings.includes('"confirmNewBooking": "Confirmar nova marcação"') &&
         normalized.includes('sm:rounded-t-3xl') &&
         normalized.includes('aria-labelledby="customer-appointment-details"') &&
         normalized.includes('id="customer-reschedule-title"') &&
         normalized.includes('id="customer-reschedule-description"') &&
-        normalized.includes('toast.success(\'Marcação atualizada. O serviço, barbeiro e horário já estão atualizados.\')') &&
-        normalized.includes('toast.success(\'Marcação cancelada. O estado já foi atualizado.\')')
+        customerBookings.includes('"rescheduleSuccess": "Marcação atualizada. O serviço, profissional e horário já estão atualizados."') &&
+        customerBookings.includes('"cancelSuccess": "Marcação cancelada. O estado já foi atualizado."')
       );
     },
   },

@@ -99,19 +99,20 @@ const customerPortalPage = await readFile(
   'components/customer-portal/my-bookings-page.tsx',
   'utf8',
 );
-assert.match(customerPortalPage, /À espera de confirmação/);
-assert.match(customerPortalPage, /horário só fica confirmado/);
-assert.match(customerPortalPage, /statusDescription\(item\.status\)/);
+const customerBookingsPt = await readFile('app/locales/pt.ts', 'utf8');
+assert.match(customerBookingsPt, /\"pending\": \"À espera de confirmação\"/);
+assert.match(customerBookingsPt, /\"pending\": \"O teu pedido foi recebido[\s\S]*horário só fica confirmado/);
+assert.match(customerPortalPage, /statusDescription\(item\.status,\s*copy\)/);
 assert.match(customerPortalPage, /statusTone\(details\.status\)/);
 assert.match(customerPortalPage, /load\(options: \{ showLoading\?: boolean; silent\?: boolean \}/);
-assert.match(customerPortalPage, /Os últimos dados carregados continuam visíveis/);
-assert.match(customerPortalPage, /Tentar novamente/);
+assert.match(customerBookingsPt, /\"staleDataError\": \"Não foi possível atualizar as marcações\. Os últimos dados carregados continuam visíveis\./);
+assert.match(customerBookingsPt, /\"retry\": \"Tentar novamente\"/);
 assert.match(customerPortalPage, /setUpcoming\(\(items\) =>/);
 assert.match(customerPortalPage, /status: 'cancelled'/);
 assert.match(customerPortalPage, /data\.dateHour/);
 assert.match(customerPortalPage, /void load\(\{ showLoading: false, silent: true \}\)/);
 assert.match(customerPortalPage, /availabilityError/);
-assert.match(customerPortalPage, /Motivo do cancelamento/);
+assert.match(customerBookingsPt, /\"cancellationReason\": \"Motivo do cancelamento\"/);
 assert.match(customerPortalPage, /type ServiceOption/);
 assert.match(customerPortalPage, /type ProfessionalOption/);
 assert.match(customerPortalPage, /\?options=1/);
@@ -119,7 +120,7 @@ assert.match(customerPortalPage, /serviceId: editServiceId/);
 assert.match(customerPortalPage, /professionalId: editProfessionalId/);
 assert.match(customerPortalPage, /setEditServiceId/);
 assert.match(customerPortalPage, /setEditProfessionalId/);
-assert.match(customerPortalPage, /Atualiza os detalhes da marcação/);
+assert.match(customerBookingsPt, /\"updateBookingDescription\": \"Atualiza os detalhes da marcação/);
 assert.match(customerPortalPage, /details\.servicePrice/);
 
 console.log('Customer portal booking state and recovery contracts passed.');
