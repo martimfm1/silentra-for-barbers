@@ -363,6 +363,7 @@ async function GET__unobserved(request: Request) {
               status: 'pending',
               attempts: 0,
               available_at: new Date().toISOString(),
+              email_accepted_at: null,
               locked_at: null,
               sent_at: null,
               last_error: null,
@@ -403,6 +404,22 @@ async function GET__unobserved(request: Request) {
         }
 
         if (completed === true) {
+          // A pending push row is not eligible until the email provider has
+          // accepted this exact offer and the email completion RPC has committed.
+          const { data: acceptedPushRow, error: acceptedPushError } = await admin
+            .from('booking_waitlist_push_deliveries')
+            .update({
+              email_accepted_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            })
+            .eq('vacancy_id', event.vacancy_id)
+            .eq('waitlist_id', event.waitlist_id)
+            .eq('status', 'pending')
+            .select('id')
+            .maybeSingle();
+          if (acceptedPushError || !acceptedPushRow)
+            throw new Error('WAITLIST_PUSH_EMAIL_ACCEPTANCE_STATE_FAILED');
+
           // Push delivery is processed from its own durable outbox below.
           // A retry can never re-enter the email send path.
           sent += 1;
