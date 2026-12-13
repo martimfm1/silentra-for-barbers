@@ -95,7 +95,8 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 - [x] Verify embedded search targets and expand collapsed parent categories before navigation.
 - [x] Apply plan-aware visibility to multi-location and Enterprise integration search results.
 - [ ] Rebuild the settings landing page information architecture and desktop/mobile navigation.
-- [x] Add shared settings page header, section and empty-state primitives.
+- [x] Add shared settings page header, section, toggle-row and empty-state primitives.
+- [x] Standardize the service/professional availability controls on the multi-location settings page.
 - [x] Apply the shared page header to booking integrations, location booking and data export.
 - [x] Apply a consistent empty state to booking integrations.
 - [x] Add one shared route skeleton and reuse it across the settings hub, booking redirect, public-profile redirect, booking integrations, locations and data export.
@@ -136,3 +137,4 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 - `app/dashboard/settings/data-export/page.tsx`
 - `app/dashboard/settings/settings-search.tsx`
 - Reused the same settings route skeleton for the existing hub and redirect loading boundaries as well as the new nested routes.
+- Refactored the location-specific service and professional restriction controls to use the shared touch-friendly toggle row.
