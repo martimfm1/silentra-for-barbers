@@ -59,7 +59,11 @@ export function PlatformMaintenanceBanner() {
         setNow(Date.now());
         if (nextNotice) {
           const key = `silentra:maintenance-dismissed:${nextNotice.endsAt}`;
-          setDismissed(window.localStorage.getItem(key) === '1');
+          try {
+            setDismissed(window.localStorage.getItem(key) === '1');
+          } catch {
+            setDismissed(false);
+          }
         } else {
           setDismissed(false);
         }
@@ -84,7 +88,11 @@ export function PlatformMaintenanceBanner() {
   const target = now < startsAt ? startsAt : endsAt;
   const remaining = target - now;
   const dismiss = () => {
-    window.localStorage.setItem(`silentra:maintenance-dismissed:${notice.endsAt}`, '1');
+    try {
+      window.localStorage.setItem(`silentra:maintenance-dismissed:${notice.endsAt}`, '1');
+    } catch {
+      // Keep dismissal functional for the current page when storage is blocked.
+    }
     setDismissed(true);
   };
 
