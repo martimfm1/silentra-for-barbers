@@ -7,6 +7,22 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { sendBrevoEmail, isBrevoEmailConfigured } from '@/lib/email/brevo';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 
+const TEAM_ROLES = ['owner', 'admin', 'manager', 'barber', 'receptionist', 'staff'] as const;
+type AuthorizedTenant = Extract<Awaited<ReturnType<typeof requireTenantAuthorization>>, { ok: true }>;
+
+async function canManageTeam(tenant: AuthorizedTenant) {
+  if (tenant.role === 'owner') return true;
+  const { data: scope } = await tenant.admin.from('enterprise_member_scopes')
+    .select('role_id').eq('barbershop_id', tenant.barbershopId).eq('user_id', tenant.userId).maybeSingle();
+  if (!scope?.role_id) return false;
+  const { data: role } = await tenant.admin.from('enterprise_roles')
+    .select('permissions').eq('id', scope.role_id).eq('barbershop_id', tenant.barbershopId).maybeSingle();
+  const { data: override } = await tenant.admin.from('enterprise_permission_overrides')
+    .select('allowed').eq('barbershop_id', tenant.barbershopId).eq('user_id', tenant.userId)
+    .is('location_id', null).eq('permission', 'team.manage').maybeSingle();
+  return override?.allowed === true || role?.permissions?.['team.manage'] === true;
+}
+
 async function createRequestClient(request: Request) {
   const authorization = request.headers.get('Authorization');
   if (authorization?.startsWith('Bearer ')) {
@@ -22,8 +38,9 @@ async function createRequestClient(request: Request) {
 }
 
 async function GET__unobserved(request: Request) {
-  const tenant = await requireTenantAuthorization(request, ['owner', 'admin']);
+  const tenant = await requireTenantAuthorization(request, TEAM_ROLES);
   if (!tenant.ok) return NextResponse.json({ error: 'Sem permissões.' }, { status: tenant.status });
+  if (!(await canManageTeam(tenant))) return NextResponse.json({ error: 'Sem permissões.' }, { status: 403 });
   const { data, error } = await tenant.admin.from('enterprise_team_invites')
     .select('id,email,role_id,scope_type,location_ids,invited_by,expires_at,accepted_at,revoked_at,created_at')
     .eq('barbershop_id', tenant.barbershopId).order('created_at', { ascending: false }).limit(50);
@@ -32,8 +49,9 @@ async function GET__unobserved(request: Request) {
 }
 
 async function POST__unobserved(request: Request) {
-  const tenant = await requireTenantAuthorization(request, ['owner']);
-  if (!tenant.ok) return NextResponse.json({ error: 'Apenas o proprietário pode convidar membros.' }, { status: tenant.status });
+  const tenant = await requireTenantAuthorization(request, TEAM_ROLES);
+  if (!tenant.ok) return NextResponse.json({ error: 'Sem permissões para convidar membros.' }, { status: tenant.status });
+  if (!(await canManageTeam(tenant))) return NextResponse.json({ error: 'Sem permissões para convidar membros.' }, { status: 403 });
   const user = await getCurrentUser(request);
   if (!user) return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
   if (!isBrevoEmailConfigured('transactional')) return NextResponse.json({ error: 'O envio de convites por email não está configurado.' }, { status: 503 });
@@ -70,8 +88,9 @@ async function POST__unobserved(request: Request) {
 }
 
 async function DELETE__unobserved(request: Request) {
-  const tenant = await requireTenantAuthorization(request, ['owner']);
-  if (!tenant.ok) return NextResponse.json({ error: 'Apenas o proprietário pode revogar convites.' }, { status: tenant.status });
+  const tenant = await requireTenantAuthorization(request, TEAM_ROLES);
+  if (!tenant.ok) return NextResponse.json({ error: 'Sem permissões para revogar convites.' }, { status: tenant.status });
+  if (!(await canManageTeam(tenant))) return NextResponse.json({ error: 'Sem permissões para revogar convites.' }, { status: 403 });
   const body = await request.json().catch(() => null) as Record<string, unknown> | null;
   if (typeof body?.inviteId !== 'string') return NextResponse.json({ error: 'Convite inválido.' }, { status: 400 });
   const supabase = await createRequestClient(request);
