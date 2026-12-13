@@ -174,7 +174,7 @@ function buildRows(data: Dashboard, supplementary: SupplementaryReports): Report
     });
   }
   for (const product of inventory?.bestSellers ?? []) {
-    rows.push({ section: 'Movimentos de stock · últimos 30 dias', label: safeText(product.name), value: number(product.quantitySold), unit: 'unidades vendidas registadas em stock' });
+    rows.push({ section: 'Produtos mais vendidos · movimentos de stock nos últimos 30 dias', label: safeText(product.name), value: number(product.quantitySold), unit: 'unidades vendidas registadas em stock' });
   }
   const commissionOverview = supplementary.commissions?.metrics?.overview;
   if (commissionOverview) {
