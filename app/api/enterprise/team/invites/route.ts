@@ -74,7 +74,7 @@ async function DELETE__unobserved(request: Request) {
   if (!tenant.ok) return NextResponse.json({ error: 'Apenas o proprietário pode revogar convites.' }, { status: tenant.status });
   const body = await request.json().catch(() => null) as Record<string, unknown> | null;
   if (typeof body?.inviteId !== 'string') return NextResponse.json({ error: 'Convite inválido.' }, { status: 400 });
-  const supabase = await createClient();
+  const supabase = await createRequestClient(request);
   const { error } = await supabase.rpc('enterprise_revoke_team_invite', { p_invite_id: body.inviteId });
   if (error) return NextResponse.json({ error: 'Não foi possível revogar o convite.' }, { status: 400 });
   return NextResponse.json({ success: true });
