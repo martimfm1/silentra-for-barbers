@@ -1395,14 +1395,14 @@ export default function DashboardPage() {
                     ) : (
                       <div
                         className="flex h-full min-h-[250px] min-w-0 flex-col"
-                        role="img"
+                        role="group"
                         aria-label={
                           locale === 'en'
-                            ? 'Weekly booking activity by weekday. The vertical scale shows booking counts and the horizontal labels show weekdays.'
-                            : 'Atividade semanal de marcações por dia da semana. A escala vertical representa o número de marcações e as etiquetas horizontais representam os dias.'
+                            ? 'Weekly booking activity by weekday. Detailed daily values follow the chart.'
+                            : 'Atividade semanal de marcações por dia da semana. Os valores diários detalhados seguem o gráfico.'
                         }
                       >
-                        <div className="relative flex min-h-0 flex-1 gap-3">
+                        <div className="relative flex min-h-0 flex-1 gap-3" aria-hidden="true">
                           <div
                             aria-hidden="true"
                             className="flex w-8 shrink-0 flex-col justify-between pb-8 text-right text-[10px] tabular-nums text-zinc-500"
@@ -1478,6 +1478,15 @@ export default function DashboardPage() {
                           </div>
                         </div>
                         </div>
+                        <ul className="sr-only">
+                          {dynamicChartData.map((point) => (
+                            <li key={point.day}>
+                              {locale === 'en'
+                                ? `${point.day}: ${point.bookings} bookings, ${point.revenue.toFixed(2)} euros completed revenue.`
+                                : `${point.day}: ${point.bookings} marcações, ${point.revenue.toFixed(2).replace('.', ',')} euros de faturação concluída.`}
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     )}
                   </CardContent>
