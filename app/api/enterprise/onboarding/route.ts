@@ -169,6 +169,61 @@ async function PUT__unobserved(request: Request) {
     if (!count) return jsonError('Configura primeiro uma integração de booking ativa.', 409);
   }
 
+  if (completedSteps.includes('professionals')) {
+    const { count, error } = await tenant.admin
+      .from('professionals')
+      .select('id', { count: 'exact', head: true })
+      .eq('barbershop_id', tenant.barbershopId)
+      .eq('active', true);
+    if (error) return jsonError('Não foi possível validar os profissionais.', 503);
+    if (!count) return jsonError('Adiciona pelo menos um profissional ativo antes de concluir esta etapa.', 409);
+  }
+
+  if (completedSteps.includes('assignments')) {
+    const { count, error } = await tenant.admin
+      .from('professional_locations')
+      .select('id', { count: 'exact', head: true })
+      .eq('barbershop_id', tenant.barbershopId)
+      .eq('active', true);
+    if (error) return jsonError('Não foi possível validar as associações de profissionais.', 503);
+    if (!count) return jsonError('Associa pelo menos um profissional a uma localização ativa.', 409);
+  }
+
+  if (completedSteps.includes('services_hours')) {
+    const [services, assignments, locations] = await Promise.all([
+      tenant.admin.from('services').select('id', { count: 'exact', head: true })
+        .eq('barbershop_id', tenant.barbershopId).eq('is_active', true),
+      tenant.admin.from('location_services').select('id', { count: 'exact', head: true })
+        .eq('barbershop_id', tenant.barbershopId).eq('active', true),
+      tenant.admin.from('locations').select('id,weekly_schedule,opening_time,closing_time')
+        .eq('parent_barbershop_id', tenant.barbershopId).eq('active', true),
+    ]);
+    if (services.error || assignments.error || locations.error) {
+      return jsonError('Não foi possível validar serviços e horários.', 503);
+    }
+    const hasSchedule = (locations.data ?? []).some((location) =>
+      location.weekly_schedule !== null ||
+      (location.opening_time !== null && location.closing_time !== null)
+    );
+    if (!services.count || !assignments.count || !hasSchedule) {
+      return jsonError('Confirma pelo menos um serviço ativo, a sua associação a uma localização e os horários de funcionamento.', 409);
+    }
+  }
+
+  if (completedSteps.includes('website_booking')) {
+    const { count, error } = await tenant.admin
+      .from('shops')
+      .select('id', { count: 'exact', head: true })
+      .eq('barbershop_id', tenant.barbershopId);
+    if (error) return jsonError('Não foi possível validar o perfil de booking.', 503);
+    if (!count) return jsonError('Configura primeiro o perfil público e o booking da organização.', 409);
+  }
+
+  if (completedSteps.includes('final_review')) {
+    const missingSteps = STEP_IDS.filter((step) => step !== 'final_review' && !completedSteps.includes(step));
+    if (missingSteps.length) return jsonError('Conclui todas as etapas antes de finalizar o onboarding.', 409);
+  }
+
   const allComplete = STEP_IDS.every((step) => completedSteps.includes(step));
   const now = new Date().toISOString();
   const { error } = await tenant.admin
