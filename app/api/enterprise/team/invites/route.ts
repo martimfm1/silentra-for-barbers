@@ -39,7 +39,7 @@ async function POST__unobserved(request: Request) {
   });
   if (error) return NextResponse.json({ error: error.code === '23505' ? 'Já existe um convite ativo para este email.' : 'Não foi possível criar o convite.' }, { status: error.code === '23505' ? 409 : 400 });
   const origin = new URL(request.url).origin;
-  const inviteUrl = origin + '/dashboard/settings/team-access/accept?token=' + encodeURIComponent(token);
+  const inviteUrl = origin + '/dashboard/settings/team-access/accept#' + encodeURIComponent(token);
   const sent = await sendBrevoEmail({
     to: email, subject: 'Convite para integrar a equipa — Silentra',
     htmlContent: '<h1>Foste convidado para uma equipa Silentra</h1><p>O proprietário de uma organização convidou-te para integrares a equipa.</p><p><a href="' + inviteUrl + '">Aceitar convite</a></p><p>Este convite expira em ' + expiresInHours + ' horas e só pode ser aceite com o email convidado.</p>',
