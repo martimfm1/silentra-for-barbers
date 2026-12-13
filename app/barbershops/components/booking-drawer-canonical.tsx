@@ -595,8 +595,11 @@ export function BookingDrawerCanonical({
     if (integrationKey) bookingQuery.set('integrationKey', integrationKey);
     setLoadingBookingData(true);
     setError('');
+    const bookingDataUrl = integrationKey
+      ? `/api/v1/booking-integrations/${encodeURIComponent(integrationKey)}/availability?${bookingQuery.toString()}`
+      : `/api/shops/${shop.id}/booking-data?${bookingQuery.toString()}`;
     void fetch(
-      `/api/shops/${shop.id}/booking-data?${bookingQuery.toString()}`,
+      bookingDataUrl,
       { signal: controller.signal, cache: 'no-store', ...(integrationToken ? { headers: { 'X-Silentra-Embed-Session': integrationToken } } : {}) },
     )
       .then(async (response) => {
@@ -723,8 +726,11 @@ export function BookingDrawerCanonical({
     setVerifiedDayAvailabilityKey(null);
     setDayAvailabilityError(false);
     setLoadingDayAvailability(true);
+    const availabilityUrl = integrationKey
+      ? `/api/v1/booking-integrations/${encodeURIComponent(integrationKey)}/availability?${query.toString()}`
+      : `/api/shops/${shop.id}/booking-data?${query.toString()}`;
     void fetch(
-      `/api/shops/${shop.id}/booking-data?${query.toString()}`,
+      availabilityUrl,
       { signal: controller.signal, cache: 'no-store', ...(integrationToken ? { headers: { 'X-Silentra-Embed-Session': integrationToken } } : {}) },
     )
       .then(async (response) => {
@@ -831,8 +837,11 @@ export function BookingDrawerCanonical({
     });
     if (selectedLocationId) slotQuery.set('locationId', selectedLocationId);
     if (integrationKey) slotQuery.set('integrationKey', integrationKey);
+    const availabilityUrl = integrationKey
+      ? `/api/v1/booking-integrations/${encodeURIComponent(integrationKey)}/availability?${slotQuery.toString()}`
+      : `/api/shops/${shop.id}/booking-data?${slotQuery.toString()}`;
     void fetch(
-      `/api/shops/${shop.id}/booking-data?date=${encodeURIComponent(currentDay.dateStr)}&professionalId=${encodeURIComponent(professional.id)}&serviceId=${encodeURIComponent(service.id)}${selectedLocationId ? `&locationId=${encodeURIComponent(selectedLocationId)}` : ''}`,
+      availabilityUrl,
       { signal: controller.signal, cache: 'no-store', ...(integrationToken ? { headers: { 'X-Silentra-Embed-Session': integrationToken } } : {}) },
     )
       .then(async (response) => {
@@ -1217,7 +1226,7 @@ export function BookingDrawerCanonical({
         ? {
             serviceId: service.id,
             professionalId: waitlistAnyProfessional ? null : professional?.id ?? null,
-            integrationKey,
+            ...(integrationKey ? {} : { integrationKey }),
             locationId: selectedLocationId,
             date: currentDay.dateStr,
             ...(waitlistTimeWindow !== 'any' ? {
@@ -1230,8 +1239,7 @@ export function BookingDrawerCanonical({
             consent: true,
           }
         : {
-            shopId: shop.id,
-            integrationKey,
+            ...(integrationKey ? {} : { shopId: shop.id, integrationKey }),
             ...(selectedLocationId ? { locationId: selectedLocationId } : {}),
             service: service.id,
             date: currentDay.dateStr,
@@ -1254,7 +1262,9 @@ export function BookingDrawerCanonical({
         bookingHeaders['Idempotency-Key'] = bookingIdempotencyRef.current.key;
       }
       const response = await fetch(
-        waitlistOnly ? `/api/shops/${shop.id}/waitlist` : '/api/bookings',
+        integrationKey
+          ? `/api/v1/booking-integrations/${encodeURIComponent(integrationKey)}/${waitlistOnly ? 'waitlist' : 'bookings'}`
+          : waitlistOnly ? `/api/shops/${shop.id}/waitlist` : '/api/bookings',
         {
           method: 'POST',
           headers: bookingHeaders,
