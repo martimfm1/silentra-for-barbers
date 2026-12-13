@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(38);
+select plan(40);
 
 select has_table('public','enterprise_roles','Enterprise roles table exists.');
 select has_table('public','enterprise_member_scopes','Member role and scope assignments exist.');
@@ -44,6 +44,8 @@ select ok(exists(select 1 from pg_policies where schemaname='public' and tablena
 select ok(exists(select 1 from pg_trigger where tgname='enterprise_scope_locations_sync_memberships' and not tgisinternal),'Enterprise location assignments stay synchronized with location_members.');
 select ok(exists(select 1 from pg_trigger where tgname='users_enterprise_team_cleanup' and not tgisinternal),'Removing a member clears stale Enterprise role and permission assignments.');
 select ok(position('public.location_members' in pg_get_functiondef('private.sync_enterprise_location_memberships()'::regprocedure))>0,'The scope synchronization trigger updates the legacy location membership index.');
+select ok(position('cannot_grant_global_or_admin_access' in pg_get_functiondef('public.enterprise_create_team_invite(text,text,uuid,text,uuid[],integer)'::regprocedure))>0,'Delegated managers cannot invite global administrators.');
+select ok(position('cannot_revoke_unmanaged_invite' in pg_get_functiondef('public.enterprise_revoke_team_invite(uuid)'::regprocedure))>0,'Delegated managers cannot revoke invitations outside their location scope.');
 
 select * from finish();
 rollback;
