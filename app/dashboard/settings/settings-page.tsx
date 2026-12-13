@@ -790,6 +790,11 @@ export default function SettingsPageOrganized() {
                 <h1 className="whitespace-nowrap text-lg font-semibold leading-tight tracking-tight sm:text-2xl">
                   {t('settingsPage.title')}
                 </h1>
+                <p className="mt-1 max-w-xl text-[11px] leading-4 text-zinc-500 sm:text-xs">
+                  {locale === 'en'
+                    ? 'Manage how your barbershop works, looks and accepts bookings.'
+                    : 'Gere como a tua barbearia funciona, se apresenta e recebe marcações.'}
+                </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -832,7 +837,6 @@ export default function SettingsPageOrganized() {
           )}
         </header>
         <div className="mt-5">
-          <p className="mb-3 text-xs leading-5 text-zinc-500">{locale === 'en' ? 'Everything that controls how your barbershop works, looks and accepts bookings.' : 'Tudo o que define como a tua barbearia funciona, se apresenta e recebe marcações.'}</p>
           <SettingsSearch />
           {hasFeature('multi_location') && (
             <Link
