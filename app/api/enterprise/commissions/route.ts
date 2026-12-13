@@ -1,5 +1,6 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
+import { UUID_PATTERN } from '@/lib/validation';
 import { moduleErrorResponse } from '@/services/modules/authorization';
 import { requireCommissionContext, scopedCommissionLocations } from '@/lib/commissions/server';
 
@@ -14,22 +15,36 @@ async function GET__unobserved(request: Request) {
   try {
     const { admin, barbershopId, scope } = await requireCommissionContext(request);
     const params = new URL(request.url).searchParams;
-    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+    const isDateOnly = (value: string | null): value is string => {
+      if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+      const parsed = new Date(value + 'T00:00:00.000Z');
+      return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+    };
     const today = new Date().toISOString().slice(0, 10);
-    const fromCandidate = params.get('from') ?? '';
-    const toCandidate = params.get('to') ?? '';
-    const to = datePattern.test(toCandidate) && !Number.isNaN(Date.parse(toCandidate)) ? toCandidate : today;
-    const from = datePattern.test(fromCandidate) && !Number.isNaN(Date.parse(fromCandidate))
-      ? fromCandidate
-      : new Date(Date.now() - 29 * 86_400_000).toISOString().slice(0, 10);
-    if (from > to) return NextResponse.json({ error: 'Invalid commission date range' }, { status: 400, headers: PRIVATE_HEADERS });
+    const fromParam = params.get('from');
+    const toParam = params.get('to');
+    if ((fromParam && !isDateOnly(fromParam)) || (toParam && !isDateOnly(toParam))) {
+      return NextResponse.json({ error: 'Invalid commission date range' }, { status: 400, headers: PRIVATE_HEADERS });
+    }
+    const to = toParam ?? today;
+    const from = fromParam ?? new Date(Date.now() - 29 * 86_400_000).toISOString().slice(0, 10);
+    const rangeDays = (Date.parse(to + 'T00:00:00.000Z') - Date.parse(from + 'T00:00:00.000Z')) / 86_400_000;
+    if (from > to || rangeDays > 366) {
+      return NextResponse.json({ error: 'Commission date range must be between 1 and 367 days' }, { status: 400, headers: PRIVATE_HEADERS });
+    }
 
     const requestedIds = (params.get('locationIds') ?? '').split(',').map((id) => id.trim()).filter(Boolean);
+    if (requestedIds.some((id) => !UUID_PATTERN.test(id))) {
+      return NextResponse.json({ error: 'Location identifier is invalid' }, { status: 400, headers: PRIVATE_HEADERS });
+    }
     const visibleIds = scopedCommissionLocations(scope, requestedIds);
     if (requestedIds.length && (visibleIds?.length ?? 0) !== new Set(requestedIds).size) {
       return NextResponse.json({ error: 'You do not have access to one or more locations' }, { status: 403, headers: PRIVATE_HEADERS });
     }
     const professionalId = params.get('professionalId');
+    if (professionalId && !UUID_PATTERN.test(professionalId)) {
+      return NextResponse.json({ error: 'Professional identifier is invalid' }, { status: 400, headers: PRIVATE_HEADERS });
+    }
     if (professionalId) {
       const { data: professional, error } = await admin.from('professionals').select('id')
         .eq('id', professionalId).eq('barbershop_id', barbershopId).maybeSingle();
