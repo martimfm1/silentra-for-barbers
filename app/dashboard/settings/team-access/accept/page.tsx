@@ -7,7 +7,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2, ShieldCheck } from 'lucide-react';
 
 export default function AcceptEnterpriseInvitePage() {
-  const router = useRouter();\n  const [status, setStatus] = useState('A validar convite…');\n  const [busy, setBusy] = useState(false);\n  const [token, setToken] = useState('');
+  const router = useRouter();
+  const [status, setStatus] = useState('A validar convite…');
+  const [busy, setBusy] = useState(false);
+  const [token, setToken] = useState('');
   async function accept() {
     setBusy(true);
     try {
