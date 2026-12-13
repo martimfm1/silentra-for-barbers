@@ -15,6 +15,8 @@ const files = [
   'supabase/migrations/20261213164000_scope_client_and_team_reads_by_location.sql',
   'supabase/migrations/20261213165000_sync_enterprise_location_memberships.sql',
   'supabase/migrations/20261213166000_delegate_team_invites_to_scoped_managers.sql',
+  'supabase/migrations/20261213167000_scope_client_spend_aggregation.sql',
+  'supabase/migrations/20261213168000_scope_crm_client_lists_by_location.sql',
   'supabase/tests/enterprise_team_rbac.test.sql',
   'app/api/enterprise/team/access/route.ts',
   'app/api/enterprise/team/invites/route.ts',
@@ -25,15 +27,18 @@ const files = [
   'app/dashboard/settings/team-access/accept/page.tsx',
   'app/team-invite/accept/page.tsx',
   'app/dashboard/settings/settings-search.tsx',
+  'app/api/crm/clients/route.ts',
+  'app/api/crm/clients/[clientId]/route.ts',
+  'app/api/crm/clients/[clientId]/insights/route.ts',
   'services/modules/tenant-authorization.ts',
   'services/modules/authorization.ts',
   'lib/security/tenant-guard.ts',
   'lib/auth/email-confirmation.ts',
 ];
 const contentByFile = await Promise.all(files.map((file) => readFile(file, 'utf8')));
-const sql = contentByFile.slice(0, 13).join('\n');
-const dbTests = contentByFile[13];
-const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, dashboardAcceptUi, publicInviteUi, settingsSearch, tenantAuthorization, moduleAuthorization, tenantGuard, emailRedirect] = contentByFile.slice(14);
+const sql = contentByFile.slice(0, 15).join('\n');
+const dbTests = contentByFile[15];
+const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, dashboardAcceptUi, publicInviteUi, settingsSearch, crmClientsApi, crmClientDetailApi, crmClientInsightsApi, tenantAuthorization, moduleAuthorization, tenantGuard, emailRedirect] = contentByFile.slice(16);
 
 for (const table of [
   'enterprise_roles', 'enterprise_member_scopes', 'enterprise_member_scope_locations',
@@ -49,6 +54,8 @@ assert.match(sql, /cannot_grant_global_or_admin_access/);
 assert.match(sql, /cannot_revoke_unmanaged_invite/);
 assert.match(sql, /cannot_manage_member_outside_scope/);
 assert.match(sql, /cannot_override_member_outside_scope/);
+assert.match(sql, /get_client_completed_total_spent_scoped/);
+assert.match(sql, /get_crm_clients_page_scoped/);
 assert.match(sql, /enterprise_accept_team_invite/);
 assert.match(sql, /email_confirmed_at is not null/);
 assert.match(sql, /verified_email_required/);
@@ -61,13 +68,14 @@ assert.match(sql, /private\.has_barbershop_permission/);
 assert.match(sql, /client_has_location_permission/);
 assert.match(sql, /sync_enterprise_location_memberships/);
 assert.match(sql, /cleanup_enterprise_member_access/);
-assert.match(dbTests, /select plan\(46\)/);
+assert.match(dbTests, /select plan\(48\)/);
 assert.match(dbTests, /cannot_assign_unmanaged_location/);
 assert.match(dbTests, /Location RLS checks the explicit Enterprise location assignments/);
 assert.match(dbTests, /Local managers cannot modify members assigned to other locations/);
 assert.match(dbTests, /Delegated permission overrides are limited to shared locations/);
 assert.match(dbTests, /Location-scoped administrators are downgraded in legacy module route guards/);
 assert.match(dbTests, /Every delegated team RPC fails closed without an Enterprise membership scope/);
+assert.match(dbTests, /CRM client list aggregation rejects unassigned locations/);
 assert.match(accessApi, /enterprise_set_member_access/);
 assert.match(accessApi, /enterprise_set_permission_override/);
 assert.match(inviteApi, /sendBrevoEmail/);
@@ -85,6 +93,9 @@ assert.match(dashboardAcceptUi, /Aceitar convite/);
 assert.match(publicInviteUi, /localStorage/);
 assert.match(publicInviteUi, /\/login\?tab=register/);
 assert.match(settingsSearch, /settings-team-access-link/);
+assert.match(crmClientsApi, /get_crm_clients_page_scoped/);
+assert.match(crmClientDetailApi, /get_client_completed_total_spent_scoped/);
+assert.match(crmClientInsightsApi, /scopeType === 'locations'/);
 assert.match(tenantAuthorization, /hasRequestLocationAccess/);
 assert.match(moduleAuthorization, /hasRequestLocationAccess/);
 assert.match(tenantGuard, /requireScopedTenantAuthorization/);
