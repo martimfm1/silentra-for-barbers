@@ -286,34 +286,14 @@ export const appointmentService = {
       buffer_minutes: capacity.buffer_minutes,
     };
 
-    const variants = [
-      normalizedPayload,
-      {
-        barbershop_id: payload.barbershop_id,
-        date: payload.date_hour,
-        status: payload.status,
-        service_id: payload.service_id,
-        barber_id: payload.professional_id,
-        client_name: payload.manual_name ?? '',
-        client_phone: payload.manual_phone ?? '',
-        manual_email: clientEmail,
-        manual_birth_date: payload.manual_birth_date,
-        duration_minutes: capacity.duration_minutes,
-      },
-    ] as const;
-
-    let lastError: Error | null = null;
-    for (const [index, variant] of variants.entries()) {
-      if (index > 0 && payload.location_id) break;
-      const result = await insertRecord<Appointment>(
-        supabase,
-        'appointments',
-        variant as Partial<Appointment>,
-      );
-      if (!result.error) return result;
-      lastError = result.error;
-    }
-    return { data: null, error: lastError };
+    // The production appointments schema uses professional_id. Do not retry
+    // with the obsolete barber_id/client_name/date shape: that fallback masks
+    // the original database error and can never succeed on the current schema.
+    return insertRecord<Appointment>(
+      supabase,
+      'appointments',
+      normalizedPayload as Partial<Appointment>,
+    );
   },
 
   async createMany(
@@ -372,66 +352,38 @@ export const appointmentService = {
 
     // A single INSERT keeps the whole recurring series atomic: either every
     // occurrence is created or none is, including when a slot conflicts.
-    const variants = [
-      payloads.map((payload) => {
-        const capacity = capacityByService.get(
-          getCapacitySelectionKey(payload.service_id, payload.professional_id),
-        )!;
-        return {
-          ...payload,
-          duration_minutes: capacity.duration_minutes,
-          buffer_minutes: capacity.buffer_minutes,
-          client_id: payload.client_id || null,
-          manual_email: payload.manual_email?.trim().toLowerCase() || null,
-        };
-      }),
-      payloads.map((payload) => ({
-        barbershop_id: payload.barbershop_id,
-        date: payload.date_hour,
-        status: payload.status,
-        service_id: payload.service_id,
-        barber_id: payload.professional_id,
-        client_name: payload.manual_name ?? '',
-        client_phone: payload.manual_phone ?? '',
+    const primaryVariant = payloads.map((payload) => {
+      const capacity = capacityByService.get(
+        getCapacitySelectionKey(payload.service_id, payload.professional_id),
+      )!;
+      return {
+        ...payload,
+        duration_minutes: capacity.duration_minutes,
+        buffer_minutes: capacity.buffer_minutes,
+        client_id: payload.client_id || null,
         manual_email: payload.manual_email?.trim().toLowerCase() || null,
-        manual_birth_date: payload.manual_birth_date,
-        duration_minutes: capacityByService.get(payload.service_id)!.duration_minutes,
-      })),
-    ] as const;
+      };
+    });
 
-    const [primaryVariant, legacyVariant] = variants;
-    const primaryResult = await supabase
+    // Keep recurring inserts aligned with the live schema (professional_id).
+    // Retrying with the removed barber_id column only hides the useful error.
+    const result = await supabase
       .from('appointments')
       .insert(primaryVariant as never[])
       .select();
 
-    if (!primaryResult.error) {
-      return {
-        data: (primaryResult.data ?? []) as Appointment[],
-        error: null,
-      };
+    if (result.error) {
+      const error = Object.assign(new Error(result.error.message), {
+        code: result.error.code,
+      });
+      console.error('[Appointment Series Create Error]:', error.message);
+      return { data: null, error };
     }
 
-    const isSchemaCompatibilityError =
-      primaryResult.error.code === '42703' ||
-      primaryResult.error.code === 'PGRST204';
-
-    const finalError = isSchemaCompatibilityError && !payloads.some((payload) => payload.location_id)
-      ? await supabase
-          .from('appointments')
-          .insert(legacyVariant as never[])
-          .select()
-      : primaryResult;
-
-    if (!finalError.error) {
-      return { data: (finalError.data ?? []) as Appointment[], error: null };
-    }
-
-    const error = Object.assign(new Error(finalError.error.message), {
-      code: finalError.error.code,
-    });
-    console.error('[Appointment Series Create Error]:', error.message);
-    return { data: null, error };
+    return {
+      data: (result.data ?? []) as Appointment[],
+      error: null,
+    };
   },
 
   async getClients(barbershopId: string) {
