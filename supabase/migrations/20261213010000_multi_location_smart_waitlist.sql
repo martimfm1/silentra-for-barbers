@@ -568,6 +568,15 @@ begin
         and (w.status <> 'offered' or w.offer_expires_at <= now())
     );
 
+  update public.booking_waitlist_push_deliveries
+  set status = 'failed', locked_at = null, updated_at = now(),
+      last_error = 'Push retry limit reached after worker interruption'
+  where attempts >= 5
+    and (
+      status = 'pending'
+      or (status = 'processing' and locked_at < now() - interval '10 minutes')
+    );
+
   for v_delivery in
     select d.id
     from public.booking_waitlist_push_deliveries d
