@@ -247,6 +247,8 @@ declare
   v_timezone text;
   v_local_date date;
   v_local_time time;
+  v_day_key text;
+  v_weekly_schedule jsonb;
 begin
   perform public.recover_stale_booking_waitlist_offers();
 
@@ -291,6 +293,39 @@ begin
 
     v_local_date := (v_vacancy.slot_starts_at at time zone v_timezone)::date;
     v_local_time := (v_vacancy.slot_starts_at at time zone v_timezone)::time;
+
+    if v_vacancy.location_id is not null then
+      v_day_key := case extract(isodow from v_local_date)::integer
+        when 1 then 'monday' when 2 then 'tuesday' when 3 then 'wednesday'
+        when 4 then 'thursday' when 5 then 'friday' when 6 then 'saturday'
+        else 'sunday' end;
+      select l.weekly_schedule into v_weekly_schedule
+      from public.locations l
+      where l.id = v_vacancy.location_id
+        and l.parent_barbershop_id = v_vacancy.barbershop_id;
+
+      if v_weekly_schedule is not null and (
+        coalesce((v_weekly_schedule -> v_day_key ->> 'day_off')::boolean, false)
+        or not exists (
+          select 1
+          from jsonb_array_elements(coalesce(v_weekly_schedule -> v_day_key -> 'work_intervals', '[]'::jsonb)) interval_item
+          where (interval_item ->> 'start')::time <= v_local_time
+            and (interval_item ->> 'end')::time >= v_local_time + make_interval(mins => v_vacancy.duration_minutes)
+        )
+        or exists (
+          select 1
+          from jsonb_array_elements(coalesce(v_weekly_schedule -> v_day_key -> 'break_intervals', '[]'::jsonb)) interval_item
+          where v_local_time < (interval_item ->> 'end')::time
+            and v_local_time + make_interval(mins => v_vacancy.duration_minutes) > (interval_item ->> 'start')::time
+        )
+      ) then
+        update public.booking_waitlist_vacancies
+        set status = 'completed', updated_at = now(),
+            last_error = 'Slot is outside location opening hours or overlaps a break'
+        where id = v_vacancy.id;
+        continue;
+      end if;
+    end if;
 
     if v_local_date > (now() at time zone v_timezone)::date + 13 then
       update public.booking_waitlist_vacancies
