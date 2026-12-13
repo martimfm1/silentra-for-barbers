@@ -132,14 +132,14 @@ function buildRows(data: Dashboard, supplementary: SupplementaryReports): Report
       ['Devoluções de produtos', 'refunds', 'EUR'],
       ['Receita líquida de produtos', 'netRevenue', 'EUR'],
     ] as const) {
-      rows.push({ section: 'Vendas de produtos · período selecionado', label, value: number(totals[key]), unit });
+      rows.push({ section: 'Vendas POS de produtos · período selecionado', label, value: number(totals[key]), unit });
     }
   } else {
-    rows.push({ section: 'Vendas de produtos', label: 'Relatório não disponível', value: 'Não foi possível calcular os dados comerciais de produtos' });
+    rows.push({ section: 'Vendas de produtos', label: 'Relatório POS não disponível', value: 'Não foi possível calcular dados de vendas POS de produtos' });
   }
   for (const product of productSales?.products ?? []) {
     rows.push({
-      section: 'Produto por localização · período selecionado',
+      section: 'Produto POS por localização · período selecionado',
       label: safeText(product.name) + ' · ' + safeText(product.locationName),
       value: number(product.netRevenue),
       unit: 'EUR líquidos; unidades=' + number(product.netQuantitySold) +
