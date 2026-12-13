@@ -31,7 +31,7 @@ export async function getOwnedBarbershopForDeletion(userId: string) {
   };
 }
 
-export async function verifyAccountPassword(email: string, password: string) {
+export async function verifyAccountPassword(email: string, password: string, captchaToken: string) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anonKey) throw new Error('SUPABASE_AUTH_NOT_CONFIGURED');
@@ -46,6 +46,10 @@ export async function verifyAccountPassword(email: string, password: string) {
   const { data, error } = await authClient.auth.signInWithPassword({
     email,
     password,
+    options: { captchaToken },
   });
-  return !error && Boolean(data.user?.id);
+  if (!error) return Boolean(data.user?.id);
+  if (error.code === 'invalid_credentials') return false;
+  // Do not misreport CAPTCHA/configuration/network failures as a wrong password.
+  throw new Error(`PASSWORD_VERIFICATION_UNAVAILABLE:${error.code ?? 'unknown'}`);
 }
