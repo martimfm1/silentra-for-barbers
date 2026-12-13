@@ -511,16 +511,30 @@ export default function DashboardPage() {
 
   const metrics = useMemo(() => {
     const totalRevenue = appointments
-      .filter((a) => a.status === 'completed')
-      .reduce((acc, app) => acc + Number(app.services?.price || 0), 0);
-    const activeBookingsCount = appointments.filter(
-      (a) => a.status === 'scheduled',
+      .filter((appointment) => appointment.status === 'completed')
+      .reduce((acc, appointment) => {
+        const price = Number(appointment.services?.price ?? 0);
+        return Number.isFinite(price) ? acc + price : acc;
+      }, 0);
+    const now = Date.now();
+    const activeBookingsCount = appointments.filter((appointment) => {
+      if (
+        appointment.status !== 'scheduled' &&
+        appointment.status !== 'pending'
+      ) {
+        return false;
+      }
+      const timestamp = new Date(appointment.date_hour).getTime();
+      return Number.isFinite(timestamp) && timestamp >= now;
+    }).length;
+    const activeServicesCount = services.filter(
+      (service) => service.is_active !== false,
     ).length;
     const valuesMap: Record<MetricKey, string> = {
       revenue: `${totalRevenue.toFixed(2)} €`,
       appointments: String(activeBookingsCount),
       clients: String(clients.length),
-      services: String(services.length),
+      services: String(activeServicesCount),
     };
     return DASHBOARD_METRIC_DESCRIPTORS.map((descriptor) => ({
       ...descriptor,
