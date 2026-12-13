@@ -83,10 +83,10 @@ function escapeHtml(value: string) {
   );
 }
 
-function formatOfferDate(value: string, language: 'pt' | 'en', timeZone = 'Europe/Lisbon') {
+function formatOfferDate(value: string, language: 'pt' | 'en') {
   return new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'pt-PT', {
     dateStyle: 'full',
-    timeZone,
+    timeZone: 'UTC',
   }).format(new Date(`${value}T12:00:00Z`));
 }
 
@@ -264,7 +264,7 @@ async function GET__unobserved(request: Request) {
           : 'pt';
         const english = language === 'en';
         const locationTimeZone = event.location_timezone || 'Europe/Lisbon';
-        const date = formatOfferDate(event.preferred_date, language, locationTimeZone);
+        const date = formatOfferDate(event.preferred_date, language);
         const time = formatOfferTime(event.offered_time);
         const expiry = formatExpiry(event.offer_expires_at, language, locationTimeZone);
         const shopName = event.location_name?.trim() || event.shop_name?.trim() || profile.name;
