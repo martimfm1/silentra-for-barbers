@@ -150,6 +150,7 @@ export function BookingDrawerCanonical({
   selectedTime = null,
   selectedProfessionalId = null,
   integrationKey = null,
+  integrationToken = null,
   preselectedLocationId = null,
   appearance = 'default',
   requireBirthDate = true,
@@ -598,7 +599,7 @@ export function BookingDrawerCanonical({
     if (integrationKey) bookingQuery.set('integrationKey', integrationKey);
     void fetch(
       `/api/shops/${shop.id}/booking-data?${query.toString()}`,
-      { signal: controller.signal, cache: 'no-store' },
+      { signal: controller.signal, cache: 'no-store', ...(integrationToken ? { headers: { 'X-Silentra-Embed-Session': integrationToken } } : {}) },
     )
       .then(async (response) => {
         const responseData = await response.json().catch(() => ({}));
@@ -726,7 +727,7 @@ export function BookingDrawerCanonical({
     setLoadingDayAvailability(true);
     void fetch(
       `/api/shops/${shop.id}/booking-data?${query.toString()}`,
-      { signal: controller.signal, cache: 'no-store' },
+      { signal: controller.signal, cache: 'no-store', ...(integrationToken ? { headers: { 'X-Silentra-Embed-Session': integrationToken } } : {}) },
     )
       .then(async (response) => {
         const responseData = await response.json().catch(() => ({}));
@@ -834,7 +835,7 @@ export function BookingDrawerCanonical({
     if (integrationKey) slotQuery.set('integrationKey', integrationKey);
     void fetch(
       `/api/shops/${shop.id}/booking-data?date=${encodeURIComponent(currentDay.dateStr)}&professionalId=${encodeURIComponent(professional.id)}&serviceId=${encodeURIComponent(service.id)}${selectedLocationId ? `&locationId=${encodeURIComponent(selectedLocationId)}` : ''}`,
-      { signal: controller.signal, cache: 'no-store' },
+      { signal: controller.signal, cache: 'no-store', ...(integrationToken ? { headers: { 'X-Silentra-Embed-Session': integrationToken } } : {}) },
     )
       .then(async (response) => {
         const responseData = await response.json().catch(() => ({}));
@@ -1247,6 +1248,7 @@ export function BookingDrawerCanonical({
           };
       const serializedBookingPayload = JSON.stringify(bookingPayload);
       const bookingHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (integrationToken) bookingHeaders['X-Silentra-Embed-Session'] = integrationToken;
       if (integrationKey && !waitlistOnly) {
         if (!bookingIdempotencyRef.current || bookingIdempotencyRef.current.fingerprint !== serializedBookingPayload) {
           bookingIdempotencyRef.current = { fingerprint: serializedBookingPayload, key: crypto.randomUUID() };
