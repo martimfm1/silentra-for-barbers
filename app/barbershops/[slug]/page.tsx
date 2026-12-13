@@ -25,6 +25,7 @@ type BarbershopSearchParams = {
   location?: string;
   rebook?: string;
   integration?: string;
+  embedToken?: string;
   embedTheme?: string;
   embedAccent?: string;
   embedRadius?: string;
@@ -295,6 +296,7 @@ export default async function BarbershopPage({
     ? query.integration
     : null;
   const embedMode = Boolean(integrationKey);
+  const integrationToken = embedMode && typeof query.embedToken === 'string' && query.embedToken.length <= 2048 ? query.embedToken : null;
   const embedAppearance = embedMode ? {
     mode: ['light', 'dark', 'auto'].includes(query.embedTheme || '') ? query.embedTheme as 'light' | 'dark' | 'auto' : 'auto' as const,
     accentColor: /^#[0-9a-f]{6}$/i.test(query.embedAccent || '') ? query.embedAccent! : '#10b981',
@@ -453,6 +455,7 @@ export default async function BarbershopPage({
           bookingOffer={bookingOffer}
           bookingDefaults={bookingDefaults}
           integrationKey={integrationKey}
+          integrationToken={integrationToken}
           profile={initialData}
           services={initialData.services}
           openingTime={initialData.opening_time ?? null}
