@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(35);
+select plan(38);
 
 select has_table('public','enterprise_roles','Enterprise roles table exists.');
 select has_table('public','enterprise_member_scopes','Member role and scope assignments exist.');
@@ -41,6 +41,9 @@ select ok(position('enterprise_member_scope_locations' in pg_get_functiondef('pr
 select ok(position('scope_type=''global''' in pg_get_functiondef('private.has_barbershop_permission(uuid,text[])'::regprocedure))>0,'Tenant-wide RLS only grants global-scope Enterprise members.');
 select ok(position('public.appointments' in pg_get_functiondef('private.client_has_location_permission(uuid,uuid,text[])'::regprocedure))>0,'Client visibility is derived from appointments at assigned locations.');
 select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='users' and policyname='users_read_clients_by_location'),'Users RLS includes location-scoped client reads.');
+select ok(exists(select 1 from pg_trigger where tgname='enterprise_scope_locations_sync_memberships' and not tgisinternal),'Enterprise location assignments stay synchronized with location_members.');
+select ok(exists(select 1 from pg_trigger where tgname='users_enterprise_team_cleanup' and not tgisinternal),'Removing a member clears stale Enterprise role and permission assignments.');
+select ok(position('public.location_members' in pg_get_functiondef('private.sync_enterprise_location_memberships()'::regprocedure))>0,'The scope synchronization trigger updates the legacy location membership index.');
 
 select * from finish();
 rollback;
