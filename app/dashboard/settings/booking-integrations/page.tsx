@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Copy, Globe2, MapPin, Plus, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Copy, Globe2, MapPin, Plus, RefreshCw, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { useBarbershop } from '@/context/BarbershopContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { SilentraLoading } from '@/components/ui/silentra-loading';
+import { SettingsPageHeader, SettingsSection } from '@/app/dashboard/settings/_components/settings-primitives';
 
 type Location = { id: string; name: string; active: boolean };
 type Integration = {
@@ -149,26 +150,21 @@ export default function BookingIntegrationsPage() {
 
   return (
     <div className="min-w-0 space-y-5">
-      <div>
-        <Link href="/dashboard/settings" className="mb-3 inline-flex min-h-9 items-center gap-2 text-xs text-zinc-400 hover:text-white"><ArrowLeft className="size-3.5" />{isEnglish ? 'Back to settings' : 'Voltar às definições'}</Link>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-semibold text-white">{isEnglish ? 'Website booking integrations' : 'Integrações de marcação em websites'}</h1>
-            <p className="mt-1 max-w-2xl text-sm text-zinc-400">{isEnglish ? 'Add Silentra bookings to a website you already own. Your website stays as it is.' : 'Adiciona as marcações Silentra a um website que já tens. O teu website mantém-se como está.'}</p>
-          </div>
-          <Button type="button" variant="outline" size="sm" onClick={() => void load()}><RefreshCw className="mr-2 size-4" />{isEnglish ? 'Refresh' : 'Atualizar'}</Button>
-        </div>
-      </div>
+      <SettingsPageHeader
+        title={isEnglish ? 'Website booking integrations' : 'Integrações de marcação em websites'}
+        description={isEnglish ? 'Add Silentra bookings to a website you already own. Your website stays as it is.' : 'Adiciona as marcações Silentra a um website que já tens. O teu website mantém-se como está.'}
+        backLabel={isEnglish ? 'Back to settings' : 'Voltar às definições'}
+        action={<Button type="button" variant="outline" size="sm" onClick={() => void load()}><RefreshCw className="mr-2 size-4" />{isEnglish ? 'Refresh' : 'Atualizar'}</Button>}
+      />
 
-      <Card className="border-white/10 bg-zinc-950/50">
-        <CardHeader><CardTitle className="flex items-center gap-2 text-base text-white"><Plus className="size-4 text-emerald-300" />{isEnglish ? 'Connect a website' : 'Ligar um website'}</CardTitle></CardHeader>
-        <CardContent className="space-y-4">
+      <SettingsSection title={isEnglish ? 'Connect a website' : 'Ligar um website'} contentClassName="space-y-4">
+        <div className="space-y-4">
           <div><label htmlFor="integration-name" className="mb-2 block text-xs font-medium text-zinc-300">{isEnglish ? 'Integration name' : 'Nome da integração'}</label><Input id="integration-name" value={name} onChange={(event) => setName(event.target.value)} placeholder={isEnglish ? 'Main website' : 'Website principal'} className="min-h-11 border-white/10 bg-white/5" /></div>
           <div><label htmlFor="integration-origins" className="mb-2 block text-xs font-medium text-zinc-300">{isEnglish ? 'Allowed website origins' : 'Domínios autorizados'}</label><textarea id="integration-origins" value={originsText} onChange={(event) => setOriginsText(event.target.value)} rows={3} placeholder={'https://barbearia.pt\nhttps://www.barbearia.pt'} className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400" /><p className="mt-1 text-xs leading-5 text-zinc-500">{isEnglish ? 'Use exact HTTPS origins only, one per line. Do not include paths or wildcards.' : 'Usa apenas origens HTTPS exatas, uma por linha. Não incluas caminhos nem wildcards.'}</p></div>
           <div><p className="mb-2 flex items-center gap-2 text-xs font-medium text-zinc-300"><MapPin className="size-3.5" />{isEnglish ? 'Available locations' : 'Localizações disponíveis'}</p><p className="mb-2 text-xs text-zinc-500">{isEnglish ? 'Leave all unchecked to allow every active location.' : 'Deixa tudo desmarcado para permitir todas as localizações ativas.'}</p><div className="grid gap-2 sm:grid-cols-2">{locations.map((location) => <label key={location.id} className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 bg-white/[.02] px-3 text-sm text-zinc-200"><input type="checkbox" checked={locationIds.includes(location.id)} onChange={() => toggleLocation(location.id)} className="size-4 accent-emerald-400" />{location.name}</label>)}</div>{locations.length === 0 && <p className="text-xs text-zinc-500">{isEnglish ? 'No active locations found.' : 'Não foram encontradas localizações ativas.'}</p>}</div>
           <Button type="button" disabled={saving} onClick={() => void createIntegration()} className="min-h-11 w-full sm:w-auto"><Plus className="mr-2 size-4" />{saving ? (isEnglish ? 'Creating…' : 'A criar…') : (isEnglish ? 'Create integration' : 'Criar integração')}</Button>
-        </CardContent>
-      </Card>
+        </div>
+      </SettingsSection>
 
       <div className="space-y-3">
         <h2 className="text-sm font-semibold text-white">{isEnglish ? 'Connected websites' : 'Websites ligados'} <span className="text-zinc-500">({integrations.length})</span></h2>
