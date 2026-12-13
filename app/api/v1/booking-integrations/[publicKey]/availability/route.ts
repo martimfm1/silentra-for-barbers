@@ -1,0 +1,19 @@
+import { NextResponse } from 'next/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { GET as getSharedBookingAvailability } from '@/app/api/shops/[id]/booking-data/route';
+
+export const runtime = 'nodejs';
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export async function GET(request: Request, { params }: { params: Promise<{ publicKey: string }> }) {
+  const { publicKey } = await params;
+  if (!UUID_PATTERN.test(publicKey)) return NextResponse.json({ success: false, code: 'INTEGRATION_NOT_FOUND', error: 'Integration not found.' }, { status: 404 });
+  const admin = createAdminClient();
+  const { data: integration, error } = await admin.from('booking_integrations')
+    .select('shop_id').eq('public_key', publicKey).eq('active', true).maybeSingle();
+  if (error || !integration) return NextResponse.json({ success: false, code: 'INTEGRATION_NOT_FOUND', error: 'Integration not found.' }, { status: 404 });
+  const url = new URL(request.url);
+  url.searchParams.set('integrationKey', publicKey);
+  const forwarded = new Request(url, { method: 'GET', headers: request.headers });
+  return getSharedBookingAvailability(forwarded, { params: Promise.resolve({ id: integration.shop_id }) });
+}
