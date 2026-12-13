@@ -49,6 +49,16 @@ type Adjustment = {
   reason: string; status: string; created_at: string; adjustment_type: string;
   professionals?: { name: string } | null; locations?: { name: string } | null;
 };
+type AuditEvent = {
+  id: string;
+  actor_id: string | null;
+  entity_type: string;
+  entity_id: string;
+  action: string;
+  before_data: Record<string, unknown> | null;
+  after_data: Record<string, unknown> | null;
+  created_at: string;
+};
 type Period = {
   id: string; location_id: string | null; professional_id: string | null;
   period_start: string; period_end: string; status: string; gross_amount: number;
@@ -141,6 +151,7 @@ export default function EnterpriseCommissionsPage() {
   const [commissions, setCommissions] = useState<Commission[]>([]);
   const [adjustments, setAdjustments] = useState<Adjustment[]>([]);
   const [periods, setPeriods] = useState<Period[]>([]);
+  const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
   const [rules, setRules] = useState<Rule[]>([]);
   const [locations, setLocations] = useState<Option[]>([]);
   const [professionals, setProfessionals] = useState<Option[]>([]);
@@ -178,6 +189,7 @@ export default function EnterpriseCommissionsPage() {
       setCommissions(dashboard.commissions ?? []);
       setAdjustments(dashboard.adjustments ?? []);
       setPeriods(periodData.periods ?? []);
+      setAuditEvents(dashboard.auditEvents ?? []);
       setRules(ruleData.rules ?? []);
       setLocations(optionData.locations ?? []);
       setProfessionals(optionData.professionals ?? []);
@@ -512,6 +524,44 @@ export default function EnterpriseCommissionsPage() {
               <div className="flex items-center gap-3"><span className={cn('text-sm font-semibold tabular-nums', Number(item.amount) < 0 ? 'text-rose-300' : 'text-emerald-200')}>{money(item.amount, locale)}</span><span className={cn('rounded-full border px-2 py-1 text-[10px]', statusClass(item.status))}>{statusText(item.status, text)}</span></div>
             </div>)}
             {!adjustments.length ? <p className="py-8 text-sm text-zinc-500">{text('Sem ajustes no período.', 'No adjustments in this period.')}</p> : null}
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-white/[0.08] bg-zinc-950/55">
+          <CardHeader>
+            <CardTitle className="text-sm text-white">{text('Auditoria financeira', 'Financial audit')}</CardTitle>
+            <p className="text-xs text-zinc-500">{text('Registo de alterações a regras, comissões, ajustes e apuramentos. Os dados são preservados para consulta.', 'Recorded changes to rules, commissions, adjustments and settlements. Events are retained for review.')}</p>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {auditEvents.map((event) => (
+              <div key={event.id} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-zinc-200">
+                      {event.entity_type.replaceAll('_', ' ')} · {event.action}
+                    </p>
+                    <p className="mt-1 text-[11px] text-zinc-500">
+                      {formatDate(event.created_at, locale)} · {text('Responsável', 'Actor')} {event.actor_id ? event.actor_id.slice(0, 8) : 'system'}
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-lg border border-white/10 px-2 py-1 text-[10px] text-zinc-500">
+                    {event.entity_id.slice(0, 8)}
+                  </span>
+                </div>
+                {event.before_data || event.after_data ? (
+                  <details className="mt-2">
+                    <summary className="cursor-pointer text-[11px] text-emerald-200/80">
+                      {text('Ver detalhe da alteração', 'View change details')}
+                    </summary>
+                    <div className="mt-2 grid gap-2 md:grid-cols-2">
+                      {event.before_data ? <div className="min-w-0 rounded-lg bg-black/20 p-2"><p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-zinc-500">{text('Antes', 'Before')}</p><pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all text-[10px] leading-5 text-zinc-400">{JSON.stringify(event.before_data, null, 2)}</pre></div> : null}
+                      {event.after_data ? <div className="min-w-0 rounded-lg bg-black/20 p-2"><p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-zinc-500">{text('Depois', 'After')}</p><pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all text-[10px] leading-5 text-zinc-400">{JSON.stringify(event.after_data, null, 2)}</pre></div> : null}
+                    </div>
+                  </details>
+                ) : null}
+              </div>
+            ))}
+            {!auditEvents.length ? <p className="py-8 text-sm text-zinc-500">{text('Ainda não existem alterações registadas neste período.', 'No recorded changes in this period yet.')}</p> : null}
           </CardContent>
         </Card>
 
