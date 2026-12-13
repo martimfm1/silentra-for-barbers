@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(19);
+select plan(20);
 
 select has_column(
   'public', 'booking_waitlist', 'location_id',
@@ -15,6 +15,10 @@ select has_column(
 select has_table(
   'public', 'booking_waitlist_push_deliveries',
   'Push delivery has an independent durable outbox.'
+);
+select has_column(
+  'public', 'booking_waitlist_push_deliveries', 'email_accepted_at',
+  'Push cannot be claimed until email acceptance is persisted.'
 );
 select ok(
   exists (
