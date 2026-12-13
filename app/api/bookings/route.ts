@@ -5,7 +5,7 @@ import { getClientIp } from '@/lib/security/public-rate-limit';
 import { createHmac } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { verifyEnterpriseBookingSessionToken } from '@/lib/bookings/enterprise-integration-session';
+import { getEnterpriseBookingRequestOrigin, verifyEnterpriseBookingSessionToken } from '@/lib/bookings/enterprise-integration-session';
 import { sendBookingConfirmationEmail } from '@/lib/brevo/brevo';
 import { notifyBarbersOfNewBooking } from '@/lib/brevo/barber-booking-notification';
 import { sendBrevoEmail } from '@/lib/email/brevo';
@@ -236,7 +236,7 @@ async function POST__unobserved(request: Request) {
       const { data: effectivePlan, error: planError } = await admin.rpc('get_effective_billing_plan_for_barbershop', { p_barbershop_id: barbershopId });
       if (planError || effectivePlan !== 'enterprise') return NextResponse.json({ success: false, code: 'ENTERPRISE_PLAN_REQUIRED', error: 'Esta integração requer um plano Enterprise ativo.' }, { status: 403 });
       integrationId = integration.id;
-      if (!verifyEnterpriseBookingSessionToken({ token: request.headers.get('x-silentra-embed-session'), integrationId: integration.id, shopId, allowedOrigins: integration.allowed_origins, requestOrigin: request.headers.get('origin'), expectedRequestOrigin: new URL(request.url).origin })) {
+      if (!verifyEnterpriseBookingSessionToken({ token: request.headers.get('x-silentra-embed-session'), integrationId: integration.id, shopId, allowedOrigins: integration.allowed_origins, requestOrigin: getEnterpriseBookingRequestOrigin(request), expectedRequestOrigin: new URL(request.url).origin })) {
         return NextResponse.json({ success: false, code: 'EMBED_SESSION_INVALID', error: 'A sessão desta integração expirou. Atualiza a página e tenta novamente.' }, { status: 403 });
       }
       integrationLocationIds = Array.isArray(integration.location_ids) ? integration.location_ids : [];
