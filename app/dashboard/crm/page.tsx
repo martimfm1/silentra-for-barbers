@@ -50,6 +50,7 @@ export default function CRMPage() {
   const [search, setSearch] = useState('');
   const [clients, setClients] = useState<ClientRow[]>([]);
   const [tags, setTags] = useState<TagRow[]>([]);
+  const [selectedTagId, setSelectedTagId] = useState('');
   const [loading, setLoading] = useState(true);
   const [newTag, setNewTag] = useState('');
   const [newTagColor, setNewTagColor] = useState('#10b981');
@@ -64,18 +65,36 @@ export default function CRMPage() {
     const load = async () => {
       try {
         const headers = await authHeaders();
-        const [clientsRes, tagsRes] = await Promise.all([
+        const [clientsRes, tagsRes, tagAssignmentsRes] = await Promise.all([
           fetch(
             `/api/crm/clients?limit=100&search=${encodeURIComponent(search)}`,
             { headers, cache: 'no-store' },
           ),
           fetch('/api/crm/tags', { headers, cache: 'no-store' }),
+          selectedTagId
+            ? fetch(`/api/crm/tags?tagId=${encodeURIComponent(selectedTagId)}`, {
+                headers,
+                cache: 'no-store',
+              })
+            : Promise.resolve(null),
         ]);
-        if (!clientsRes.ok || !tagsRes.ok) throw new Error(t('crm.loadFailed'));
+        if (!clientsRes.ok || !tagsRes.ok || (tagAssignmentsRes && !tagAssignmentsRes.ok)) {
+          throw new Error(t('crm.loadFailed'));
+        }
         const clientsJson = await clientsRes.json();
         const tagsJson = await tagsRes.json();
+        const tagAssignments = tagAssignmentsRes
+          ? await tagAssignmentsRes.json()
+          : null;
         if (!cancelled) {
-          setClients(clientsJson.clients ?? []);
+          const assignedClientIds = new Set<string>(tagAssignments?.clientIds ?? []);
+          setClients(
+            selectedTagId
+              ? (clientsJson.clients ?? []).filter((client: ClientRow) =>
+                  assignedClientIds.has(client.id),
+                )
+              : clientsJson.clients ?? [],
+          );
           setTags(tagsJson.tags ?? []);
         }
       } catch (error) {
@@ -92,7 +111,7 @@ export default function CRMPage() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [allowed, billingLoading, search, t]);
+  }, [allowed, billingLoading, search, selectedTagId, t]);
 
   async function handleCreateTag(event: React.FormEvent) {
     event.preventDefault();
@@ -179,10 +198,11 @@ export default function CRMPage() {
   }
 
   const hasSearch = search.trim().length > 0;
-  const emptyTitle = hasSearch
+  const hasTagFilter = selectedTagId.length > 0;
+  const emptyTitle = hasSearch || hasTagFilter
     ? t('crm.noCustomerFound')
     : t('crm.baseStartsHere');
-  const emptyDescription = hasSearch
+  const emptyDescription = hasSearch || hasTagFilter
     ? t('crm.trySearch')
     : t('crm.autoPopulate');
   const clientCountLabel = useMemo(
@@ -285,6 +305,22 @@ export default function CRMPage() {
                     {clientCountLabel}
                   </span>
                 </CardTitle>
+              </div>
+              <div className="mt-3">
+                <label htmlFor="crm-tag-filter" className="sr-only">
+                  {locale === 'pt' ? 'Filtrar clientes por etiqueta' : 'Filter customers by tag'}
+                </label>
+                <select
+                  id="crm-tag-filter"
+                  value={selectedTagId}
+                  onChange={(event) => setSelectedTagId(event.target.value)}
+                  className="min-h-11 w-full rounded-lg border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-200"
+                >
+                  <option value="">{locale === 'pt' ? 'Todas as etiquetas' : 'All tags'}</option>
+                  {tags.map((tag) => (
+                    <option key={tag.id} value={tag.id}>{tag.name}</option>
+                  ))}
+                </select>
               </div>
               <div className="relative mt-3">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
