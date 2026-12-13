@@ -675,7 +675,7 @@ const requestValidationChecks = [
     label: 'POS commission professional attribution and server-side validation',
   },
   {
-    file: 'supabase/migrations/20261213000000_commission_pos_attribution.sql',
+    file: 'supabase/migrations/20261213033711_commission_pos_attribution.sql',
     markers: [
       'Professional does not belong to this barbershop or is inactive',
       'Professional is not assigned to this sale location',
