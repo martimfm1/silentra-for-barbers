@@ -526,11 +526,11 @@ begin
         last_contacted_at = now(), updated_at = now()
     where id = v_waitlist_id and status = 'waiting';
 
-    update public.booking_waitlist_vacancies
+    update public.booking_waitlist_vacancies as vacancy
     set status = 'dispatching', waitlist_id = v_waitlist_id,
         offer_expires_at = v_expiry, locked_at = now(),
-        attempts = booking_waitlist_vacancies.attempts + 1, updated_at = now(), last_error = null
-    where id = v_vacancy.id;
+        attempts = vacancy.attempts + 1, updated_at = now(), last_error = null
+    where vacancy.id = v_vacancy.id;
 
     return query
     select v_vacancy.id, w.id, w.shop_id, w.service_id,
@@ -595,13 +595,13 @@ begin
         and (w.status <> 'offered' or w.offer_expires_at <= now())
     );
 
-  update public.booking_waitlist_push_deliveries
+  update public.booking_waitlist_push_deliveries as delivery
   set status = 'failed', locked_at = null, updated_at = now(),
       last_error = 'Push retry limit reached after worker interruption'
-  where attempts >= 5
+  where delivery.attempts >= 5
     and (
-      status = 'pending'
-      or (status = 'processing' and locked_at < now() - interval '10 minutes')
+      delivery.status = 'pending'
+      or (delivery.status = 'processing' and delivery.locked_at < now() - interval '10 minutes')
     );
 
   for v_delivery in
@@ -688,17 +688,17 @@ as $waitlist_push_fail$
 declare
   v_updated integer;
 begin
-  update public.booking_waitlist_push_deliveries
-  set status = case when attempts >= 5 then 'failed' else 'pending' end,
+  update public.booking_waitlist_push_deliveries as delivery
+  set status = case when delivery.attempts >= 5 then 'failed' else 'pending' end,
       available_at = now() + make_interval(
-        secs => least(1800, 60 * power(2, greatest(attempts - 1, 0))::integer)
+        secs => least(1800, 60 * power(2, greatest(delivery.attempts - 1, 0))::integer)
       ),
       locked_at = null,
       last_error = left(coalesce(p_error, 'Push delivery failed'), 500),
       updated_at = now()
-  where id = p_delivery_id
-    and waitlist_id = p_waitlist_id
-    and status = 'processing';
+  where delivery.id = p_delivery_id
+    and delivery.waitlist_id = p_waitlist_id
+    and delivery.status = 'processing';
   get diagnostics v_updated = row_count;
   return v_updated = 1;
 end;
