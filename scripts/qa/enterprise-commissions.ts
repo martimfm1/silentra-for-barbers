@@ -126,7 +126,7 @@ assert.match(ledger, /create table if not exists public\.commission_rules/i);
 assert.match(ledger, /create table if not exists public\.commission_periods/i);
 assert.match(ledger, /create table if not exists public\.commission_adjustments/i);
 assert.match(ledger, /create table if not exists public\.commission_audit_events/i);
-assert.match(ledger, /create unique index if not exists commissions_pos_line_uidx[\\s\\S]*?transaction_item_id/i);
+assert.match(ledger, /create unique index if not exists commissions_pos_line_uidx[\s\S]*?transaction_item_id/i);
 assert.match(ledger, /COMMISSION_SNAPSHOT_IMMUTABLE/i);
 assert.match(ledger, /COMMISSION_ADJUSTMENT_IMMUTABLE/i);
 assert.match(ledger, /COMMISSION_AUDIT_LOG_APPEND_ONLY/i);
@@ -170,7 +170,8 @@ assert.match(periodActionRoute, /commission_approve/);
 assert.match(periodActionRoute, /commission_pay/);
 assert.match(adjustmentRoute, /commission_adjustments/);
 assert.match(exportRoute, /text\/csv/);
-assert.match(exportRoute, /replace/);\nassert.match(exportRoute, /\\^\\[=\\+@/);
+assert.match(exportRoute, /replace/);
+assert.match(exportRoute, /\^\[=+@/);
 assert.match(permissions, /commission_rules: \['commission_rules'\]/);
 assert.match(teamPage, /'commission_approve'/);
 assert.match(posApi, /professionalId/);
@@ -184,4 +185,5 @@ assert.match(page, /Receita após comissões|Revenue after commissions/);
 assert.match(page, /Registar pagamento|Mark as paid/);
 
 console.log('Enterprise commission contracts passed: discounts, fixed/percentage rules, rule snapshots, refunds, idempotency, multi-location authorization, audit and settlement workflow.');
+
 
