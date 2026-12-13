@@ -81,6 +81,7 @@ create table if not exists public.booking_waitlist_push_deliveries (
     check (status in ('pending', 'processing', 'sent', 'failed', 'cancelled')),
   attempts integer not null default 0 check (attempts between 0 and 5),
   available_at timestamptz not null default now(),
+  email_accepted_at timestamptz,
   locked_at timestamptz,
   sent_at timestamptz,
   last_error text,
@@ -610,6 +611,7 @@ begin
     join public.booking_waitlist_vacancies v
       on v.id = d.vacancy_id and v.waitlist_id = d.waitlist_id
     where d.attempts < 5
+      and d.email_accepted_at is not null
       and (
         (d.status = 'pending' and d.available_at <= now())
         or (d.status = 'processing' and d.locked_at < now() - interval '10 minutes')
