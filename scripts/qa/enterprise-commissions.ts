@@ -162,10 +162,10 @@ assert.match(ledger, /add column if not exists paid_by uuid references auth\.use
 assert.match(ledger, /if v_commission < 0 then return null/i);
 assert.match(ledger, /create constraint trigger pos_items_create_commission[\s\S]*?deferrable initially deferred/i);
 assert.match(ledger, /on conflict \(transaction_item_id\)[\s\S]*?do nothing/i);
-assert.match(ledger, /priority desc[\s\S]*?specificity/i);
+assert.match(ledger, /rule\.priority desc[\s\S]*?rule\.item_type <> 'all'/i);
 assert.match(ledger, /v_discount_before/i);
 assert.match(ledger, /fixed commission is discounted proportionally/i);
-assert.match(ledger, /coalesce\\(v_professional\\.commission_percentage, 50\\)/i);
+assert.match(ledger, /coalesce\(v_professional\.commission_percentage, 50\)/i);
 assert.match(ledger, /new.adjustment_type = 'manual' and not exists/i);
 assert.match(ledger, /record_commission_refund_adjustment/i);
 assert.match(ledger, /source_refund_item_id[\s\S]*?on conflict/i);
@@ -230,6 +230,7 @@ assert.match(page, /Registar pagamento|Mark as paid/);
 assert.match(page, /Auditoria financeira|Financial audit/);
 
 console.log('Enterprise commission contracts passed: discounts, fixed/percentage rules, rule snapshots, refunds, idempotency, multi-location authorization, audit and settlement workflow.');
+
 
 
 
