@@ -505,74 +505,19 @@ begin
   ),
   capacity_by_professional as (
     select
-      work.location_id,
-      work.professional_id,
-      coalesce(sum(greatest(
-        0,
-        work.work_end - work.work_start - unavailable.minutes
-      )), 0)::integer as capacity_minutes
-    from work_intervals as work
-    cross join lateral (
-      select coalesce(sum(
-        pg_catalog.upper(segment.value) - pg_catalog.lower(segment.value)
-      ), 0)::integer as minutes
-      from pg_catalog.unnest(
-        private.enterprise_dashboard_unavailable_ranges(
-          work.day_schedule,
-          p_barbershop_id,
-          work.location_id,
-          work.professional_id,
-          work.local_date,
-          work.work_start,
-          work.work_end
-        )
-      ) as segment(value)
-    ) as unavailable
-    group by work.location_id, work.professional_id
+      location_id,
+      professional_id,
+      sum(capacity_minutes)::integer as capacity_minutes
+    from capacity_by_professional_daily
+    group by location_id, professional_id
   ),
   booked_by_professional as (
     select
-      work.location_id,
-      work.professional_id,
-      coalesce(sum(greatest(
-        0,
-        clipped.end_minute - clipped.start_minute - unavailable.minutes
-      )), 0)::integer as booked_minutes
-    from work_intervals as work
-    join current_appointments as appointment
-      on appointment.location_id is not distinct from work.location_id
-      and appointment.local_date = work.local_date
-      and appointment.status <> 'cancelled'
-      and (
-        appointment.professional_id is null
-        or appointment.professional_id = work.professional_id
-      )
-    cross join lateral (
-      select
-        greatest(work.work_start, appointment.local_minute) as start_minute,
-        least(
-          work.work_end,
-          appointment.local_minute + appointment.reserved_minutes
-        ) as end_minute
-    ) as clipped
-    cross join lateral (
-      select coalesce(sum(
-        pg_catalog.upper(segment.value) - pg_catalog.lower(segment.value)
-      ), 0)::integer as minutes
-      from pg_catalog.unnest(
-        private.enterprise_dashboard_unavailable_ranges(
-          work.day_schedule,
-          p_barbershop_id,
-          work.location_id,
-          work.professional_id,
-          work.local_date,
-          clipped.start_minute,
-          clipped.end_minute
-        )
-      ) as segment(value)
-    ) as unavailable
-    where clipped.end_minute > clipped.start_minute
-    group by work.location_id, work.professional_id
+      location_id,
+      professional_id,
+      sum(booked_minutes)::integer as booked_minutes
+    from booked_by_professional_daily
+    group by location_id, professional_id
   ),
   capacity_by_professional_daily as (
     select
