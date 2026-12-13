@@ -100,6 +100,7 @@ begin
   for v_item in select value from jsonb_array_elements(p_items) loop
     v_product_id := nullif(v_item->>'productId','')::uuid;
     v_service_id := nullif(v_item->>'serviceId','')::uuid;
+    v_professional_id := nullif(v_item->>'professionalId','')::uuid;
     v_quantity := (v_item->>'quantity')::numeric;
     v_unit_price := (v_item->>'unitPrice')::numeric;
     v_description := left(trim(coalesce(v_item->>'description','')),200);
