@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { getPublicProfileById } from '@/lib/barbershops/public-profile';
 import { sendBrevoEmail } from '@/lib/email/brevo';
+import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export const runtime = 'nodejs';
@@ -358,8 +359,37 @@ async function GET__unobserved(request: Request) {
           continue;
         }
 
-        sent += 1;
-        if (completed !== true) skipped += 1;
+        if (completed === true) {
+          try {
+            const push = await sendWebPushToCustomerEmail(email, {
+              title: english ? 'A waitlist opening is available' : 'Há uma vaga disponível',
+              body: english
+                ? `${serviceName} · ${date} at ${time} · ${shopName}`
+                : `${serviceName} · ${date} às ${time} · ${shopName}`,
+              url: `${bookingUrl.pathname}${bookingUrl.search}`,
+              tag: `waitlist-${event.vacancy_id}`,
+            });
+            console.info('[BOOKING_WAITLIST_PUSH_DELIVERY]', {
+              requestId,
+              vacancyId: event.vacancy_id,
+              sent: push.sent,
+              failed: push.failed,
+              subscriptions: push.subscriptions,
+              configured: push.configured,
+            });
+          } catch (pushError) {
+            // Email is already accepted and the offer is active. Push is
+            // best-effort so a push outage cannot cause a duplicate email.
+            console.error('[BOOKING_WAITLIST_PUSH_FAILED]', {
+              requestId,
+              vacancyId: event.vacancy_id,
+              reason: pushError instanceof Error ? pushError.name : 'UNKNOWN',
+            });
+          }
+          sent += 1;
+        } else {
+          skipped += 1;
+        }
       } catch (error) {
         const rawReason =
           error instanceof Error
