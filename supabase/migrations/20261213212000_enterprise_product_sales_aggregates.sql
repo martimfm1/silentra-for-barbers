@@ -58,8 +58,12 @@ begin
       and location.parent_barbershop_id = p_barbershop_id
     where transaction.barbershop_id = p_barbershop_id
       and transaction.status = 'completed'
-      and (coalesce(cardinality(p_location_ids), 0) = 0
-        or transaction.location_id = any(p_location_ids))
+      and (
+        (coalesce(cardinality(p_location_ids), 0) > 0
+          and transaction.location_id = any(p_location_ids))
+        or (coalesce(cardinality(p_location_ids), 0) = 0
+          and transaction.location_id is null)
+      )
       and (transaction.created_at at time zone coalesce(location.timezone, 'Europe/Lisbon'))::date
         between p_from and p_to
   ),
