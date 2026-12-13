@@ -1097,7 +1097,7 @@ export default function EnterpriseDashboardPage() {
                       </div>
                     </div>
                     {topProducts.length ? topProducts.map((product) => (
-                      <div key={product.productId} className="space-y-1.5">
+                      <div key={product.productId + '-' + (product.locationId ?? 'unassigned')} className="space-y-1.5">
                         <div className="flex items-center justify-between gap-3 text-xs">
                           <span className="min-w-0 truncate text-zinc-300">{product.name}</span>
                           <span className="shrink-0 tabular-nums text-zinc-400">{count(product.netQuantitySold, locale)} · {money(product.netRevenue, locale)}</span>
