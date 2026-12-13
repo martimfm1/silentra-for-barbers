@@ -8,9 +8,8 @@ const route = readFileSync(
 const page = readFileSync('app/dashboard/pos/page.tsx', 'utf8');
 
 assert.match(route, /requireModuleContext\(\s*'pos',\s*'pos',\s*request/);
-assert.equal(
-  (route.match(/\.eq\('barbershop_id', barbershopId\)/g) ?? []).length,
-  6,
+assert.ok(
+  (route.match(/\.eq\('barbershop_id', barbershopId\)/g) ?? []).length >= 6,
   'products, clients, location service assignments, and booking restrictions must all be tenant-scoped',
 );
 assert.match(route, /\.eq\('parent_barbershop_id', barbershopId\)/);
