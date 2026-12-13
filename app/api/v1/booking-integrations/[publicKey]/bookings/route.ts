@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { normalizeVersionedBookingResponse } from '@/lib/bookings/versioned-api-response';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { POST as createSharedBooking } from '@/app/api/bookings/route';
@@ -23,5 +24,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ pub
     headers: request.headers,
     body: JSON.stringify({ ...parsed.value, shopId: integration.shop_id, integrationKey: publicKey }),
   });
-  return createSharedBooking(forwarded);
+  return normalizeVersionedBookingResponse(await createSharedBooking(forwarded));
 }
