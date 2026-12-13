@@ -48,6 +48,7 @@ assert.match(page, /aria-label=\{locale === 'pt' \? 'Pesquisar produtos e servi√
 assert.match(page, /focus-visible:ring-offset-2 focus-visible:ring-offset-background/);
 assert.match(page, /role="status" aria-live="polite"/);
 assert.match(page, /role="status" aria-live="polite"[\s\S]*?loadingCatalog/);
+assert.match(page, /role="status" aria-live="polite"[\s\S]*?emptyCart/);
 
 console.log('POS catalog API QA passed: authenticated tenant-scoped catalog and browser isolation.');
 
