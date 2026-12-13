@@ -108,6 +108,7 @@ export default function ProBookingPage({
       window.parent.postMessage({ type: 'silentra:session-ready' }, window.location.origin);
     };
     window.addEventListener('message', handleSession);
+    window.parent.postMessage({ type: 'silentra:child-ready' }, window.location.origin);
     return () => window.removeEventListener('message', handleSession);
   }, [embedMode]);
   useEffect(() => {
