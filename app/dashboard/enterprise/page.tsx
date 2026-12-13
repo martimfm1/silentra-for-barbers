@@ -517,6 +517,13 @@ export default function EnterpriseDashboardPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
+            href="/dashboard/enterprise/onboarding"
+            className="inline-flex h-9 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.07]"
+          >
+            <MapPin className="size-3.5" />
+            {text('Configurar organização', 'Set up organization')}
+          </Link>
+          <Link
             href="/dashboard/enterprise/commissions"
             className="inline-flex h-9 items-center gap-2 rounded-xl border border-emerald-300/20 bg-emerald-300/[0.08] px-3 text-xs font-medium text-emerald-100 transition hover:bg-emerald-300/[0.14]"
           >

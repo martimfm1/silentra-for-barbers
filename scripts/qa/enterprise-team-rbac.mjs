@@ -24,13 +24,14 @@ const files = [
   'app/dashboard/settings/team-access/accept/page.tsx',
   'app/team-invite/accept/page.tsx',
   'app/dashboard/settings/settings-search.tsx',
+  'services/modules/authorization.ts',
   'services/modules/tenant-authorization.ts',
   'lib/auth/email-confirmation.ts',
 ];
 const contentByFile = await Promise.all(files.map((file) => readFile(file, 'utf8')));
 const sql = contentByFile.slice(0, 12).join('\n');
 const dbTests = contentByFile[12];
-const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, dashboardAcceptUi, publicInviteUi, settingsSearch, tenantAuthorization, emailRedirect] = contentByFile.slice(13);
+const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, dashboardAcceptUi, publicInviteUi, settingsSearch, moduleAuthorization, tenantAuthorization, emailRedirect] = contentByFile.slice(13);
 
 for (const table of [
   'enterprise_roles', 'enterprise_member_scopes', 'enterprise_member_scope_locations',
@@ -74,7 +75,11 @@ assert.match(dashboardAcceptUi, /Aceitar convite/);
 assert.match(publicInviteUi, /localStorage/);
 assert.match(publicInviteUi, /\/login\?tab=register/);
 assert.match(settingsSearch, /settings-team-access-link/);
-assert.match(tenantAuthorization, /enterprise_member_scopes/);
+assert.match(accessApi, /enterprise_member_scopes/);
+assert.match(accessApi, /scope_type/);
+assert.match(moduleAuthorization, /PERMISSION_ALIASES/);
+assert.match(moduleAuthorization, /getAccessPlanForRequest/);
+assert.match(tenantAuthorization, /requireTenantAuthorization/);
 assert.match(emailRedirect, /team-invite\/accept/);
 
 console.log('[ENTERPRISE_TEAM_RBAC_QA] scoped RBAC, invitations, audit and UI contracts passed.');
