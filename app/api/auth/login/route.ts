@@ -12,7 +12,7 @@ async function POST__unobserved(request: Request) {
   try {
     const bodyResult = await readJsonObject(request, {
       maxBytes: 8 * 1024,
-      allowedKeys: ['email', 'password'],
+      allowedKeys: ['email', 'password', 'captchaToken'],
     });
     if (!bodyResult.ok) return bodyResult.response;
     const body = bodyResult.value;
@@ -59,7 +59,7 @@ async function POST__unobserved(request: Request) {
 
     const supabase = await createClient();
     const { data: authData, error: authError } =
-      await supabase.auth.signInWithPassword({ email, password });
+      await supabase.auth.signInWithPassword({ email, password, options: { captchaToken: typeof body.captchaToken === 'string' ? body.captchaToken : undefined } });
 
     if (authError || !authData.user) {
       // Keep unknown accounts and incorrect passwords indistinguishable.
