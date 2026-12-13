@@ -18,7 +18,18 @@ begin
         on r.id=s.role_id and r.barbershop_id=s.barbershop_id
      where s.barbershop_id=v_shop and s.user_id=v_actor;
   end if;
-  if v_actor_role<>'owner' and coalesce((v_actor_permissions->>'team.manage')::boolean,false) is not true then raise exception 'team_management_required' using errcode='42501'; end if;
+  if v_actor_role<>'owner'
+    and coalesce((v_actor_permissions->>'team.manage')::boolean,false) is not true
+    and not exists (
+      select 1 from public.enterprise_permission_overrides permission_override
+      where permission_override.barbershop_id=v_shop
+        and permission_override.user_id=v_actor
+        and permission_override.location_id is null
+        and permission_override.permission='team.manage'
+        and permission_override.allowed=true
+    ) then
+    raise exception 'team_management_required' using errcode='42501';
+  end if;
   select lower(coalesce(u.role::text,'')) into v_target_role from public.users u
    where u.id=p_user_id and u.barbershop_id=v_shop for update;
   if v_target_role is null or v_target_role='owner' then raise exception 'invalid_target_member' using errcode='42501'; end if;
