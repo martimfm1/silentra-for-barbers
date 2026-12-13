@@ -89,7 +89,7 @@ function buildEmail(input: {
   commissionLocations?: Array<Record<string, any>>;
   commissionProfessionals?: Array<Record<string, any>>;
   productSales?: Record<string, any>;
-  unavailableSections?: string[];
+  unavailableSections?: Array<'product_sales' | 'commissions'>;
   dashboardUrl: string;
 }) {
   const english = input.language === 'en';
@@ -167,7 +167,11 @@ function buildEmail(input: {
       (commissionProfessionalRows ? '<h3 style="margin:16px 0 6px;font-size:13px">' + safeHtml(t('Comissões por profissional', 'Commissions by professional')) + '</h3><ul style="padding-left:20px;color:#52525b">' + commissionProfessionalRows + '</ul>' : '')
     : '';
   const unavailable = (input.unavailableSections ?? []).map((section) =>
-    '<li style="margin:4px 0">' + safeHtml(section) + '</li>',
+    '<li style="margin:4px 0">' + safeHtml(
+      section === 'product_sales'
+        ? t('Vendas de produtos não disponíveis', 'Product sales data unavailable')
+        : t('Dados de comissões não disponíveis', 'Commission data unavailable'),
+    ) + '</li>',
   ).join('');
   const unavailableSection = unavailable
     ? '<h2 style="margin:24px 0 8px;font-size:16px">' + safeHtml(t('Dados não disponíveis nesta execução', 'Data unavailable in this run')) +
@@ -335,8 +339,8 @@ async function processSetting(admin: ReturnType<typeof createAdminClient>, setti
         commissionProfessionals: commissionData?.professionals ?? [],
         productSales,
         unavailableSections: [
-          ...(productSalesResult.error ? [t('Vendas de produtos não disponíveis', 'Product sales data unavailable')] : []),
-          ...(commissionResult.error ? [t('Dados de comissões não disponíveis', 'Commission data unavailable')] : []),
+          ...(productSalesResult.error ? ['product_sales' as const] : []),
+          ...(commissionResult.error ? ['commissions' as const] : []),
         ],
         dashboardUrl: dashboardUrl.toString(),
       });
