@@ -863,42 +863,69 @@ begin
       and transaction.created_at::date between p_from and p_to
       and (coalesce(cardinality(p_location_ids), 0) = 0 or transaction.location_id = any(p_location_ids))
   ),
+  professional_commissions as (
+    select professional_id,
+      sum(commission_amount)::numeric as amount,
+      sum(net_amount)::numeric as net_revenue
+    from selected_commissions
+    group by professional_id
+  ),
+  professional_adjustments as (
+    select professional_id, sum(amount)::numeric as amount
+    from selected_adjustments
+    group by professional_id
+  ),
   professional_rows as (
     select
       professional.id,
       professional.name,
-      coalesce(sum(commission.commission_amount), 0)
-        + coalesce(sum(adjustment.amount), 0) as total_commission,
-      coalesce(sum(commission.net_amount), 0) as net_revenue
+      coalesce(commission.amount, 0) + coalesce(adjustment.amount, 0) as total_commission,
+      coalesce(commission.net_revenue, 0) as net_revenue
     from public.professionals professional
-    left join selected_commissions commission
-      on commission.professional_id = professional.id
-    left join selected_adjustments adjustment
-      on adjustment.professional_id = professional.id
+    left join professional_commissions commission on commission.professional_id = professional.id
+    left join professional_adjustments adjustment on adjustment.professional_id = professional.id
     where professional.barbershop_id = p_barbershop_id
       and (p_professional_id is null or professional.id = p_professional_id)
-    group by professional.id, professional.name
+  ),
+  location_commissions as (
+    select location_id, sum(commission_amount)::numeric as amount,
+      sum(net_amount)::numeric as net_revenue
+    from selected_commissions
+    where location_id is not null
+    group by location_id
+  ),
+  location_adjustments as (
+    select location_id, sum(amount)::numeric as amount
+    from selected_adjustments
+    where location_id is not null
+    group by location_id
   ),
   location_rows as (
     select
       location.id,
       location.name,
-      coalesce(sum(commission.commission_amount), 0)
-        + coalesce(sum(adjustment.amount), 0) as total_commission,
-      coalesce(sum(commission.net_amount), 0) as net_revenue
+      coalesce(commission.amount, 0) + coalesce(adjustment.amount, 0) as total_commission,
+      coalesce(commission.net_revenue, 0) as net_revenue
     from public.locations location
-    left join selected_commissions commission on commission.location_id = location.id
-    left join selected_adjustments adjustment on adjustment.location_id = location.id
+    left join location_commissions commission on commission.location_id = location.id
+    left join location_adjustments adjustment on adjustment.location_id = location.id
     where location.parent_barbershop_id = p_barbershop_id
       and (coalesce(cardinality(p_location_ids), 0) = 0 or location.id = any(p_location_ids))
-    group by location.id, location.name
   ),
   month_rows as (
-    select
-      to_char(date_trunc('month', commission.created_at), 'YYYY-MM') as month,
-      sum(commission.commission_amount)::numeric as commission
-    from selected_commissions commission
-    group by date_trunc('month', commission.created_at)
+    select month, sum(amount)::numeric as commission
+    from (
+      select
+        to_char(date_trunc('month', commission.created_at), 'YYYY-MM') as month,
+        commission.commission_amount as amount
+      from selected_commissions commission
+      union all
+      select
+        to_char(date_trunc('month', adjustment.created_at), 'YYYY-MM') as month,
+        adjustment.amount as amount
+      from selected_adjustments adjustment
+    ) monthly_events
+    group by month
   )
   select jsonb_build_object(
     'overview', jsonb_build_object(
