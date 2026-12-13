@@ -211,6 +211,9 @@ export function BookingDrawerCanonical({
 
   const [submitting, setSubmitting] = useState(false);
   const bookingIdempotencyRef = useRef<{ fingerprint: string; key: string } | null>(null);
+  useEffect(() => {
+    if (!isOpen) bookingIdempotencyRef.current = null;
+  }, [isOpen]);
   const [error, setError] = useState('');
   const [retryKey, setRetryKey] = useState(0);
   const [name, setName] = useState('');
