@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useLanguage } from '@/context/LanguageContext';
 import { DEFAULT_BARBERSHOP_BANNER } from '@/lib/barbershops/default-media';
@@ -53,6 +53,7 @@ export type ProBookingPageProps = {
   preselectedLocationId?: string | null;
   /** Render only the booking flow inside the same-origin Enterprise integration wrapper. */
   embedMode?: boolean;
+  embedAppearance?: { mode: 'light' | 'dark' | 'auto'; accentColor: string; borderRadius: string };
   /** Desktop split hero used by the dedicated Agenda do Victor page. */
   agendaHeroLayout?: boolean;
 };
@@ -86,10 +87,29 @@ export default function ProBookingPage({
   minimumBookingNoticeMinutes = 0,
   preselectedLocationId = null,
   embedMode = false,
+  embedAppearance,
   hideClosedDays = false,
   agendaHeroLayout = false,
 }: ProBookingPageProps) {
   const { t, locale } = useLanguage();
+  useEffect(() => {
+    if (!embedMode || !embedAppearance) return;
+    const root = document.documentElement;
+    const applyTheme = (dark: boolean) => root.classList.toggle('dark', dark);
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const update = () => applyTheme(embedAppearance.mode === 'dark' || (embedAppearance.mode === 'auto' && media.matches));
+    root.style.colorScheme = embedAppearance.mode === 'auto' ? 'light dark' : embedAppearance.mode;
+    root.style.accentColor = embedAppearance.accentColor;
+    root.style.setProperty('--radius', embedAppearance.borderRadius);
+    update();
+    if (embedAppearance.mode === 'auto') media.addEventListener('change', update);
+    return () => {
+      media.removeEventListener('change', update);
+      root.style.removeProperty('accent-color');
+      root.style.removeProperty('--radius');
+      root.style.removeProperty('color-scheme');
+    };
+  }, [embedMode, embedAppearance]);
   const [activeBookingOffer, setActiveBookingOffer] = useState(bookingOffer);
   const [activeBookingProfessionalId, setActiveBookingProfessionalId] = useState<string | null>(
     bookingDefaults?.professionalId ?? null,
