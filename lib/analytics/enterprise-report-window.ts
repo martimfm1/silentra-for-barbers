@@ -37,14 +37,6 @@ function monthStart(value: string): string {
   return value.slice(0, 7) + '-01';
 }
 
-function previousMonth(value: string): { start: string; end: string } {
-  const first = new Date(monthStart(value) + 'T00:00:00.000Z');
-  first.setUTCMonth(first.getUTCMonth() - 1);
-  const start = first.toISOString().slice(0, 10);
-  const currentMonthStart = monthStart(value);
-  return { start, end: addDays(currentMonthStart, -1) };
-}
-
 export function getEnterpriseReportWindow(
   now: Date,
   frequency: EnterpriseReportFrequency,
@@ -82,13 +74,17 @@ export function getEnterpriseReportWindow(
     if (today.slice(8, 10) !== '01') return null;
     const currentMonthStart = monthStart(today);
     const period = previousMonth(currentMonthStart);
-    const previous = previousMonth(period.start);
+    const periodDays = Math.floor(
+      (Date.parse(period.end + 'T00:00:00.000Z') - Date.parse(period.start + 'T00:00:00.000Z')) / 86_400_000,
+    ) + 1;
     return {
       frequency,
       periodStart: period.start,
       periodEnd: period.end,
-      previousStart: previous.start,
-      previousEnd: previous.end,
+      // The aggregation contract compares equal-length periods. This is the
+      // immediately preceding window, even when calendar months differ in length.
+      previousStart: addDays(period.start, -periodDays),
+      previousEnd: addDays(period.start, -1),
     };
   }
 
