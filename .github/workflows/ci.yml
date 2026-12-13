@@ -157,6 +157,8 @@ jobs:
 
       - name: Enterprise multi-location booking contracts
         run: pnpm qa:multi-location-booking
+      - name: Multi-location smart waitlist contracts
+        run: pnpm qa:multi-location-waitlist
 
       - name: Multi-location timezone conversion contracts
         run: pnpm qa:multi-location-timezones

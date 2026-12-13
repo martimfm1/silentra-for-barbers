@@ -995,6 +995,544 @@ async function main() {
     assert.ifError(shopAServiceAssignment.error);
     assert.ifError(shopAProfessionalAssignment.error);
 
+    // Smart waitlist database-backed isolation + worker race fixture.
+    // The test uses only the disposable local Supabase created by isolated-e2e.yml.
+    const waitlistLocationB = await createLocationFixture(
+      shopA,
+      'e2e-' + runId + '-waitlist-b',
+      'E2E Waitlist Location B ' + runId,
+      'America/New_York',
+      false,
+    );
+    const waitlistEnabled = await admin
+      .from('locations')
+      .update({ waitlist_enabled: true })
+      .in('id', [shopA.locationId, waitlistLocationB.id]);
+    assert.ifError(waitlistEnabled.error);
+
+    const crossTenantAssignment = await admin.from('location_services').insert({
+      barbershop_id: shopA.id,
+      location_id: singleLocationShopB.id,
+      service_id: shopA.serviceId,
+      active: true,
+    });
+    assert.equal(
+      crossTenantAssignment.error?.code,
+      '23503',
+      'Composite tenant/location foreign keys must reject a service assignment into another tenant.',
+    );
+    report('Database composite constraints reject cross-tenant location assignments.');
+
+    const waitlistDate = nextWorkingDate();
+    const waitlistSlot = '18:00';
+    const waitlistEmails = {
+      wrongLocation: 'waitlist-a-' + runId + '@e2e.invalid',
+      matchingLocation: 'waitlist-b-' + runId + '@e2e.invalid',
+    };
+    const waitlistRows = await admin.from('booking_waitlist').insert([
+      {
+        barbershop_id: shopA.id,
+        shop_id: shopA.shopId,
+        service_id: shopA.serviceId,
+        professional_id: shopA.professionalId,
+        location_id: shopA.locationId,
+        customer_name: 'Waitlist Wrong Location ' + runId,
+        customer_email: waitlistEmails.wrongLocation,
+        customer_phone: '912345678',
+        preferred_date: waitlistDate,
+        consented_at: new Date().toISOString(),
+        status: 'waiting',
+      },
+      {
+        barbershop_id: shopA.id,
+        shop_id: shopA.shopId,
+        service_id: shopA.serviceId,
+        professional_id: shopA.professionalId,
+        location_id: waitlistLocationB.id,
+        customer_name: 'Waitlist Matching Location ' + runId,
+        customer_email: waitlistEmails.matchingLocation,
+        customer_phone: '912345678',
+        preferred_date: waitlistDate,
+        consented_at: new Date().toISOString(),
+        status: 'waiting',
+      },
+    ]).select('id,location_id,customer_email');
+    assert.ifError(waitlistRows.error);
+    assert.equal(waitlistRows.data?.length, 2, 'Both location-scoped waitlist fixtures must persist.');
+    const wrongLocationWaitlist = waitlistRows.data.find((entry) => entry.location_id === shopA.locationId);
+    const matchingLocationWaitlist = waitlistRows.data.find((entry) => entry.location_id === waitlistLocationB.id);
+    assert.ok(wrongLocationWaitlist?.id && matchingLocationWaitlist?.id);
+
+    const cancelledSlotBooking = await createPublicBooking(
+      pageA,
+      shopA,
+      waitlistDate,
+      waitlistSlot,
+      'waitlist-vacancy',
+      false,
+      waitlistLocationB.id,
+    );
+    const cancelResult = await admin
+      .from('appointments')
+      .update({ status: 'cancelled' })
+      .eq('id', cancelledSlotBooking.booking.id)
+      .eq('barbershop_id', shopA.id)
+      .select('id')
+      .single();
+    assert.ifError(cancelResult.error);
+    const { data: waitlistVacancy, error: waitlistVacancyError } = await admin
+      .from('booking_waitlist_vacancies')
+      .select('id,status,location_id,slot_starts_at')
+      .eq('appointment_id', cancelledSlotBooking.booking.id)
+      .single();
+    assert.ifError(waitlistVacancyError);
+    assert.equal(waitlistVacancy.status, 'pending');
+    assert.equal(waitlistVacancy.location_id, waitlistLocationB.id);
+    assert.ok(waitlistVacancy.slot_starts_at);
+
+    // Two independent RPC calls race against PostgreSQL FOR UPDATE SKIP LOCKED.
+    const [workerOne, workerTwo] = await Promise.all([
+      admin.rpc('claim_booking_waitlist_vacancies', { p_batch_size: 1 }),
+      admin.rpc('claim_booking_waitlist_vacancies', { p_batch_size: 1 }),
+    ]);
+    assert.ifError(workerOne.error);
+    assert.ifError(workerTwo.error);
+    const claimedWaitlistOffers = [
+      ...(workerOne.data ?? []),
+      ...(workerTwo.data ?? []),
+    ];
+    assert.equal(
+      claimedWaitlistOffers.length,
+      1,
+      'Two concurrent workers must claim exactly one offer for the same vacancy.',
+    );
+    assert.equal(claimedWaitlistOffers[0].vacancy_id, waitlistVacancy.id);
+    assert.equal(claimedWaitlistOffers[0].location_id, waitlistLocationB.id);
+    assert.equal(
+      claimedWaitlistOffers[0].waitlist_id,
+      matchingLocationWaitlist.id,
+      'A vacancy at location B must never be offered to the waiting customer at location A.',
+    );
+    const [wrongLocationState, matchingLocationState, vacancyState] = await Promise.all([
+      admin.from('booking_waitlist').select('status').eq('id', wrongLocationWaitlist.id).single(),
+      admin.from('booking_waitlist').select('status').eq('id', matchingLocationWaitlist.id).single(),
+      admin.from('booking_waitlist_vacancies').select('status,waitlist_id').eq('id', waitlistVacancy.id).single(),
+    ]);
+    assert.ifError(wrongLocationState.error);
+    assert.ifError(matchingLocationState.error);
+    assert.ifError(vacancyState.error);
+    assert.equal(wrongLocationState.data.status, 'waiting');
+    assert.equal(matchingLocationState.data.status, 'offered');
+    assert.equal(vacancyState.data.status, 'dispatching');
+    assert.equal(vacancyState.data.waitlist_id, matchingLocationWaitlist.id);
+    // Exercise the durable push outbox state machine independently from
+    // email delivery. No external push provider or production credentials are used.
+    const emailAccepted = await admin.rpc('complete_booking_waitlist_offer_delivery', {
+      p_vacancy_id: waitlistVacancy.id,
+      p_waitlist_id: matchingLocationWaitlist.id,
+    });
+    assert.ifError(emailAccepted.error);
+    assert.equal(emailAccepted.data, true, 'The email acceptance transition must activate the offer.');
+
+    const pushQueueInsert = await admin
+      .from('booking_waitlist_push_deliveries')
+      .upsert(
+        {
+          vacancy_id: waitlistVacancy.id,
+          waitlist_id: matchingLocationWaitlist.id,
+          status: 'pending',
+          attempts: 0,
+          available_at: new Date().toISOString(),
+          email_accepted_at: new Date().toISOString(),
+        },
+        { onConflict: 'vacancy_id' },
+      )
+      .select('id')
+      .single();
+    assert.ifError(pushQueueInsert.error);
+    const [pushWorkerOne, pushWorkerTwo] = await Promise.all([
+      admin.rpc('claim_booking_waitlist_push_deliveries', { p_batch_size: 1 }),
+      admin.rpc('claim_booking_waitlist_push_deliveries', { p_batch_size: 1 }),
+    ]);
+    assert.ifError(pushWorkerOne.error);
+    assert.ifError(pushWorkerTwo.error);
+    const pushClaims = [
+      ...(pushWorkerOne.data ?? []),
+      ...(pushWorkerTwo.data ?? []),
+    ];
+    assert.equal(pushClaims.length, 1, 'Concurrent push workers must claim one delivery exactly once.');
+    assert.equal(pushClaims[0].delivery_id, pushQueueInsert.data.id);
+    assert.equal(pushClaims[0].waitlist_id, matchingLocationWaitlist.id);
+
+    const simulateNewOfferOwner = await admin
+      .from('booking_waitlist_push_deliveries')
+      .update({ waitlist_id: wrongLocationWaitlist.id })
+      .eq('id', pushQueueInsert.data.id);
+    assert.ifError(simulateNewOfferOwner.error);
+    const stalePushCompletion = await admin.rpc('complete_booking_waitlist_push_delivery', {
+      p_delivery_id: pushQueueInsert.data.id,
+      p_waitlist_id: matchingLocationWaitlist.id,
+    });
+    assert.ifError(stalePushCompletion.error);
+    assert.equal(
+      stalePushCompletion.data,
+      false,
+      'A stale worker must not complete a delivery that has been reassigned to a newer waitlist offer.',
+    );
+    const restoreOfferOwner = await admin
+      .from('booking_waitlist_push_deliveries')
+      .update({ waitlist_id: matchingLocationWaitlist.id })
+      .eq('id', pushQueueInsert.data.id);
+    assert.ifError(restoreOfferOwner.error);
+
+    const pushFailure = await admin.rpc('fail_booking_waitlist_push_delivery', {
+      p_delivery_id: pushQueueInsert.data.id,
+      p_waitlist_id: matchingLocationWaitlist.id,
+      p_error: 'E2E_PROVIDER_TIMEOUT',
+    });
+    assert.ifError(pushFailure.error);
+    assert.equal(pushFailure.data, true);
+    const { data: retryState, error: retryStateError } = await admin
+      .from('booking_waitlist_push_deliveries')
+      .select('status,attempts,available_at')
+      .eq('id', pushQueueInsert.data.id)
+      .single();
+    assert.ifError(retryStateError);
+    assert.equal(retryState.status, 'pending');
+    assert.equal(retryState.attempts, 1);
+    const makeRetryDue = await admin
+      .from('booking_waitlist_push_deliveries')
+      .update({ available_at: new Date(Date.now() - 1_000).toISOString() })
+      .eq('id', pushQueueInsert.data.id);
+    assert.ifError(makeRetryDue.error);
+
+    const pushRetry = await admin.rpc('claim_booking_waitlist_push_deliveries', {
+      p_batch_size: 1,
+    });
+    assert.ifError(pushRetry.error);
+    assert.equal(pushRetry.data?.length, 1, 'A failed push must be reclaimable after its backoff.');
+    assert.equal(pushRetry.data[0].attempts, 2);
+    const pushCompleted = await admin.rpc('complete_booking_waitlist_push_delivery', {
+      p_delivery_id: pushQueueInsert.data.id,
+      p_waitlist_id: matchingLocationWaitlist.id,
+    });
+    assert.ifError(pushCompleted.error);
+    assert.equal(pushCompleted.data, true);
+    const pushAfterCompletion = await admin.rpc('claim_booking_waitlist_push_deliveries', {
+      p_batch_size: 1,
+    });
+    assert.ifError(pushAfterCompletion.error);
+    assert.equal(pushAfterCompletion.data?.length, 0, 'A completed push must not be delivered again.');
+
+    // Expired priority offers are retired before any worker can reclaim them.
+    const expireOffer = await Promise.all([
+      admin.from('booking_waitlist').update({
+        offer_expires_at: new Date(Date.now() - 1_000).toISOString(),
+      }).eq('id', matchingLocationWaitlist.id),
+      admin.from('booking_waitlist_vacancies').update({
+        offer_expires_at: new Date(Date.now() - 1_000).toISOString(),
+      }).eq('id', waitlistVacancy.id),
+    ]);
+    assert.ifError(expireOffer[0].error);
+    assert.ifError(expireOffer[1].error);
+    const recoveredOffers = await admin.rpc('recover_stale_booking_waitlist_offers');
+    assert.ifError(recoveredOffers.error);
+    const [expiredEntry, expiredVacancy] = await Promise.all([
+      admin.from('booking_waitlist').select('status').eq('id', matchingLocationWaitlist.id).single(),
+      admin.from('booking_waitlist_vacancies').select('status').eq('id', waitlistVacancy.id).single(),
+    ]);
+    assert.ifError(expiredEntry.error);
+    assert.ifError(expiredVacancy.error);
+    assert.equal(expiredEntry.data.status, 'expired');
+    assert.equal(expiredVacancy.data.status, 'pending');
+    report('Waitlist push outbox is idempotent under worker races, retries provider timeouts, and stops after success; expired offers are recovered safely.');
+
+    // The offer is a priority invitation, not a reservation hold. Two public
+    // booking requests still race through the atomic booking path; only one wins.
+    const bookingRacePayload = (label) => ({
+      shopId: shopA.shopId,
+      service: shopA.serviceId,
+      date: waitlistDate,
+      slot: waitlistSlot,
+      professionalId: shopA.professionalId,
+      locationId: waitlistLocationB.id,
+      customerName: 'Concurrent Waitlist Booking ' + label + ' ' + runId,
+      customerPhone: '912345678',
+      customerEmail: 'waitlist-race-' + label + '-' + runId + '@e2e.invalid',
+      customerBirthDate: '1990-02-03',
+    });
+    const bookingRace = await Promise.all([
+      api(pageA, 'POST', '/api/bookings', bookingRacePayload('one')),
+      api(pageB, 'POST', '/api/bookings', bookingRacePayload('two')),
+    ]);
+    const bookingRaceWinners = bookingRace.filter((result) => result.status === 201);
+    assert.equal(
+      bookingRaceWinners.length,
+      1,
+      'Exactly one concurrent public booking request may reserve the offered slot.',
+    );
+    assert.ok(
+      bookingRace.every((result) => result.status === 201 || [400, 409].includes(result.status)),
+      'The losing booking request must receive a normal unavailable-slot response.',
+    );
+    const { data: raceAppointments, error: raceAppointmentsError } = await admin
+      .from('appointments')
+      .select('id')
+      .eq('barbershop_id', shopA.id)
+      .eq('location_id', waitlistLocationB.id)
+      .eq('professional_id', shopA.professionalId)
+      .eq('date_hour', waitlistVacancy.slot_starts_at)
+      .in('status', ['pending', 'scheduled']);
+    assert.ifError(raceAppointmentsError);
+    assert.equal(raceAppointments?.length, 1, 'The database must persist exactly one appointment for the contested slot.');
+    report('Concurrent public booking requests persist exactly one appointment for the same location, professional and instant.');
+
+    const createCancelledWaitlistFixture = async (slot, label) => {
+      const booking = await createPublicBooking(
+        pageA,
+        shopA,
+        waitlistDate,
+        slot,
+        'waitlist-' + label,
+        false,
+        waitlistLocationB.id,
+      );
+      const email = 'waitlist-' + label + '-' + runId + '@e2e.invalid';
+      const { data: entry, error: entryError } = await admin
+        .from('booking_waitlist')
+        .insert({
+          barbershop_id: shopA.id,
+          shop_id: shopA.shopId,
+          service_id: shopA.serviceId,
+          professional_id: shopA.professionalId,
+          location_id: waitlistLocationB.id,
+          customer_name: 'Waitlist ' + label + ' ' + runId,
+          customer_email: email,
+          customer_phone: '912345678',
+          preferred_date: waitlistDate,
+          consented_at: new Date().toISOString(),
+          status: 'waiting',
+        })
+        .select('id')
+        .single();
+      assert.ifError(entryError);
+      const { error: cancelError } = await admin
+        .from('appointments')
+        .update({ status: 'cancelled' })
+        .eq('id', booking.booking.id)
+        .eq('barbershop_id', shopA.id);
+      assert.ifError(cancelError);
+      const { data: vacancy, error: vacancyError } = await admin
+        .from('booking_waitlist_vacancies')
+        .select('id,status')
+        .eq('appointment_id', booking.booking.id)
+        .single();
+      assert.ifError(vacancyError);
+      assert.equal(vacancy.status, 'pending');
+      return { entryId: entry.id, vacancyId: vacancy.id };
+    };
+
+    const blockedFixture = await createCancelledWaitlistFixture('16:00', 'schedule-block');
+    const scheduleBlock = await admin.from('schedule_blocks').insert({
+      barbershop_id: shopA.id,
+      professional_id: shopA.professionalId,
+      location_id: waitlistLocationB.id,
+      date: waitlistDate,
+      start_time: '16:00',
+      end_time: '17:00',
+      reason: 'E2E waitlist availability block',
+    });
+    assert.ifError(scheduleBlock.error);
+    const blockedClaim = await admin.rpc('claim_booking_waitlist_vacancies', {
+      p_batch_size: 5,
+    });
+    assert.ifError(blockedClaim.error);
+    assert.equal(
+      (blockedClaim.data ?? []).some((event) => event.vacancy_id === blockedFixture.vacancyId),
+      false,
+      'A schedule-blocked vacancy must never be offered.',
+    );
+    const blockedState = await admin
+      .from('booking_waitlist_vacancies')
+      .select('status')
+      .eq('id', blockedFixture.vacancyId)
+      .single();
+    assert.ifError(blockedState.error);
+    assert.equal(blockedState.data.status, 'completed');
+
+    const breakFixture = await createCancelledWaitlistFixture('17:00', 'break-interval');
+    const { data: locationBeforeBreak, error: locationBeforeBreakError } = await admin
+      .from('locations')
+      .select('weekly_schedule')
+      .eq('id', waitlistLocationB.id)
+      .single();
+    assert.ifError(locationBeforeBreakError);
+    const weekdayKeys = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    const breakDayKey = weekdayKeys[new Date(waitlistDate + 'T12:00:00.000Z').getUTCDay()];
+    const scheduleWithBreak = {
+      ...locationBeforeBreak.weekly_schedule,
+      [breakDayKey]: {
+        ...locationBeforeBreak.weekly_schedule[breakDayKey],
+        break_intervals: [{ start: '17:00', end: '17:30' }],
+      },
+    };
+    const addBreak = await admin
+      .from('locations')
+      .update({ weekly_schedule: scheduleWithBreak })
+      .eq('id', waitlistLocationB.id);
+    assert.ifError(addBreak.error);
+    const breakClaim = await admin.rpc('claim_booking_waitlist_vacancies', {
+      p_batch_size: 5,
+    });
+    assert.ifError(breakClaim.error);
+    assert.equal(
+      (breakClaim.data ?? []).some((event) => event.vacancy_id === breakFixture.vacancyId),
+      false,
+      'A vacancy overlapping a location break must not be offered.',
+    );
+    const breakState = await admin
+      .from('booking_waitlist_vacancies')
+      .select('status')
+      .eq('id', breakFixture.vacancyId)
+      .single();
+    assert.ifError(breakState.error);
+    assert.equal(breakState.data.status, 'completed');
+    const restoreBreaks = await admin
+      .from('locations')
+      .update({ weekly_schedule: locationBeforeBreak.weekly_schedule })
+      .eq('id', waitlistLocationB.id);
+    assert.ifError(restoreBreaks.error);
+
+    const inactiveLocationFixture = await createCancelledWaitlistFixture('13:00', 'inactive-location');
+    const deactivateLocation = await admin
+      .from('locations')
+      .update({ active: false })
+      .eq('id', waitlistLocationB.id);
+    assert.ifError(deactivateLocation.error);
+    const inactiveLocationClaim = await admin.rpc('claim_booking_waitlist_vacancies', {
+      p_batch_size: 5,
+    });
+    assert.ifError(inactiveLocationClaim.error);
+    assert.equal(
+      (inactiveLocationClaim.data ?? []).some((event) => event.vacancy_id === inactiveLocationFixture.vacancyId),
+      false,
+      'An inactive location must not produce a waitlist offer.',
+    );
+    const inactiveLocationState = await admin
+      .from('booking_waitlist_vacancies')
+      .select('status')
+      .eq('id', inactiveLocationFixture.vacancyId)
+      .single();
+    assert.ifError(inactiveLocationState.error);
+    assert.equal(inactiveLocationState.data.status, 'pending');
+    const reactivateLocation = await admin
+      .from('locations')
+      .update({ active: true })
+      .eq('id', waitlistLocationB.id);
+    assert.ifError(reactivateLocation.error);
+    const retireInactiveLocationVacancy = await admin
+      .from('booking_waitlist_vacancies')
+      .update({ status: 'completed', last_error: 'E2E inactive-location assertion complete' })
+      .eq('id', inactiveLocationFixture.vacancyId);
+    assert.ifError(retireInactiveLocationVacancy.error);
+
+    const unassignedProfessionalFixture = await createCancelledWaitlistFixture('12:00', 'unassigned-professional');
+    const unassignProfessional = await admin
+      .from('professional_locations')
+      .update({ active: false })
+      .eq('barbershop_id', shopA.id)
+      .eq('location_id', waitlistLocationB.id)
+      .eq('professional_id', shopA.professionalId);
+    assert.ifError(unassignProfessional.error);
+    const unassignedProfessionalClaim = await admin.rpc('claim_booking_waitlist_vacancies', {
+      p_batch_size: 5,
+    });
+    assert.ifError(unassignedProfessionalClaim.error);
+    assert.equal(
+      (unassignedProfessionalClaim.data ?? []).some((event) => event.vacancy_id === unassignedProfessionalFixture.vacancyId),
+      false,
+      'A professional no longer assigned to the vacancy location must not receive an offer.',
+    );
+    const unassignedProfessionalState = await admin
+      .from('booking_waitlist_vacancies')
+      .select('status')
+      .eq('id', unassignedProfessionalFixture.vacancyId)
+      .single();
+    assert.ifError(unassignedProfessionalState.error);
+    assert.equal(unassignedProfessionalState.data.status, 'no_match');
+    const reassignProfessional = await admin
+      .from('professional_locations')
+      .update({ active: true })
+      .eq('barbershop_id', shopA.id)
+      .eq('location_id', waitlistLocationB.id)
+      .eq('professional_id', shopA.professionalId);
+    assert.ifError(reassignProfessional.error);
+
+    const disabledFixture = await createCancelledWaitlistFixture('15:00', 'booking-disabled');
+    const disableLocation = await admin
+      .from('locations')
+      .update({ booking_enabled: false })
+      .eq('id', waitlistLocationB.id);
+    assert.ifError(disableLocation.error);
+    const disabledClaim = await admin.rpc('claim_booking_waitlist_vacancies', {
+      p_batch_size: 5,
+    });
+    assert.ifError(disabledClaim.error);
+    assert.equal(
+      (disabledClaim.data ?? []).some((event) => event.vacancy_id === disabledFixture.vacancyId),
+      false,
+      'A booking-disabled location must not produce a waitlist offer.',
+    );
+    const disabledState = await admin
+      .from('booking_waitlist_vacancies')
+      .select('status')
+      .eq('id', disabledFixture.vacancyId)
+      .single();
+    assert.ifError(disabledState.error);
+    assert.equal(disabledState.data.status, 'pending');
+    const restoreLocation = await admin
+      .from('locations')
+      .update({ booking_enabled: true })
+      .eq('id', waitlistLocationB.id);
+    assert.ifError(restoreLocation.error);
+    const retireDisabledVacancy = await admin
+      .from('booking_waitlist_vacancies')
+      .update({ status: 'completed', last_error: 'E2E disabled-location assertion complete' })
+      .eq('id', disabledFixture.vacancyId);
+    assert.ifError(retireDisabledVacancy.error);
+
+    const inactiveServiceFixture = await createCancelledWaitlistFixture('14:00', 'inactive-service');
+    const disableService = await admin
+      .from('services')
+      .update({ is_active: false })
+      .eq('id', shopA.serviceId)
+      .eq('barbershop_id', shopA.id);
+    assert.ifError(disableService.error);
+    const inactiveServiceClaim = await admin.rpc('claim_booking_waitlist_vacancies', {
+      p_batch_size: 5,
+    });
+    assert.ifError(inactiveServiceClaim.error);
+    assert.equal(
+      (inactiveServiceClaim.data ?? []).some((event) => event.vacancy_id === inactiveServiceFixture.vacancyId),
+      false,
+      'A vacancy for an inactive service must not produce an offer.',
+    );
+    const inactiveServiceState = await admin
+      .from('booking_waitlist_vacancies')
+      .select('status')
+      .eq('id', inactiveServiceFixture.vacancyId)
+      .single();
+    assert.ifError(inactiveServiceState.error);
+    assert.equal(inactiveServiceState.data.status, 'no_match');
+    const restoreService = await admin
+      .from('services')
+      .update({ is_active: true })
+      .eq('id', shopA.serviceId)
+      .eq('barbershop_id', shopA.id);
+    assert.ifError(restoreService.error);
+    report('Database worker rejects schedule-blocked, booking-disabled and inactive-service vacancies.');
+
+
     await verifyDocumentCsp('/', 'Homepage');
     await verifyDocumentCsp('/login', 'Login page', { noFraming: true });
     await verifyDocumentCsp(
@@ -2093,11 +2631,11 @@ async function main() {
     }
     report('Persisted public page renders without horizontal overflow at 320, 375, 390, 430px and landscape.');
 
-    const waitlistDate = nextWorkingDate();
+    const publicWaitlistDate = nextWorkingDate();
     const waitlistPayload = {
       serviceId: shopB.serviceId,
       professionalId: shopB.professionalId,
-      date: waitlistDate,
+      date: publicWaitlistDate,
       preferredTimeStart: '10:00',
       preferredTimeEnd: '12:00',
       customerName: 'Cliente E2E Waitlist ' + runId,
@@ -2128,7 +2666,7 @@ async function main() {
       id: waitlistResult.entry.id,
       status: 'cancelled',
     });
-    assertStatus(crossTenantWaitlistUpdate, 409, 'Cross-tenant waitlist update');
+    assert.ok([403, 404].includes(crossTenantWaitlistUpdate.status), 'Cross-tenant waitlist update must be denied without revealing another tenant\'s entry.');
     const cancelledWaitlist = assertStatus(
       await api(pageB, 'PATCH', '/api/dashboard/waitlist', {
         id: waitlistResult.entry.id,

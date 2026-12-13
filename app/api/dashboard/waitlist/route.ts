@@ -5,6 +5,7 @@ import { UUID_PATTERN } from '@/lib/validation';
 import { hasPlanFeature } from '@/lib/billing/plan-features';
 import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
+import { canAccessLocation, resolveLocationAccessScope } from '@/services/modules/location-authorization';
 
 const ROLES = [
   'owner',
@@ -90,7 +91,18 @@ async function GET__unobserved(request: Request) {
     const access = await authorize(request);
     if ('response' in access) return access.response;
     const { searchParams } = new URL(request.url);
+    const locationScope = await resolveLocationAccessScope(
+      access.tenant.admin,
+      access.tenant.barbershopId,
+      access.tenant.userId,
+      access.tenant.role,
+    );
     const status = searchParams.get('status');
+    const locationId = searchParams.get('locationId');
+    if (locationId && !UUID_PATTERN.test(locationId))
+      return NextResponse.json({ success: false, error: 'Localização inválida.' }, { status: 400 });
+    if (locationId && !canAccessLocation(locationScope, locationId))
+      return NextResponse.json({ success: false, error: 'Sem acesso a esta localização.' }, { status: 403 });
     const allowedStatuses = [
       'waiting',
       'offered',
@@ -103,19 +115,32 @@ async function GET__unobserved(request: Request) {
         { success: false, error: 'Estado inválido.' },
         { status: 400 },
       );
-    let query = access.tenant.admin
+    let query = (access.tenant.admin as any)
       .from('booking_waitlist')
       .select(
-        'id,customer_name,customer_email,customer_phone,preferred_date,preferred_time_start,preferred_time_end,offered_date,offered_time,status,created_at,last_contacted_at,offer_expires_at,services(name),professionals(name)',
+        'id,location_id,customer_name,customer_email,customer_phone,preferred_date,preferred_time_start,preferred_time_end,offered_date,offered_time,status,created_at,updated_at,last_contacted_at,offer_expires_at,services(name),professionals(name),locations(name)',
       )
       .eq('barbershop_id', access.tenant.barbershopId)
       .order('created_at', { ascending: true })
-      .limit(200);
+      .limit(1000);
+    if (locationId) query = query.eq('location_id', locationId);
+    else if (locationScope.hasLocations && !locationScope.isOwner)
+      query = locationScope.locationIds.length
+        ? query.in('location_id', locationScope.locationIds)
+        : query.limit(0);
     if (status) query = query.eq('status', status);
     const { data, error } = await query;
     if (error) throw new Error('WAITLIST_LIST_FAILED');
+    const entries = (data ?? []) as Array<{ status: string; created_at: string; updated_at: string }>;
+    const booked = entries.filter((entry) => entry.status === 'booked');
+    const completedWaitMinutes = booked
+      .map((entry) => (new Date(entry.updated_at).getTime() - new Date(entry.created_at).getTime()) / 60000)
+      .filter((minutes: number) => Number.isFinite(minutes) && minutes >= 0);
+    const averageWaitMinutes = completedWaitMinutes.length
+      ? Math.round(completedWaitMinutes.reduce((sum: number, minutes: number) => sum + minutes, 0) / completedWaitMinutes.length)
+      : null;
     return NextResponse.json(
-      { success: true, entries: data ?? [] },
+      { success: true, entries, metrics: { total: entries.length, booked: booked.length, conversionRate: entries.length ? Math.round((booked.length / entries.length) * 1000) / 10 : 0, averageWaitMinutes } },
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (error) {
@@ -150,6 +175,18 @@ async function PATCH__unobserved(request: Request) {
         { success: false, error: 'Dados inválidos.' },
         { status: 400 },
       );
+    const { data: currentEntry, error: currentEntryError } = await (access.tenant.admin as any)
+      .from('booking_waitlist')
+      .select('location_id')
+      .eq('id', id)
+      .eq('barbershop_id', access.tenant.barbershopId)
+      .maybeSingle();
+    if (currentEntryError) throw new Error('WAITLIST_ENTRY_SCOPE_LOOKUP_FAILED');
+    if (!currentEntry || !canAccessLocation(
+      await resolveLocationAccessScope(access.tenant.admin, access.tenant.barbershopId, access.tenant.userId, access.tenant.role),
+      currentEntry.location_id ?? null,
+    ))
+      return NextResponse.json({ success: false, error: 'Sem acesso a este pedido.' }, { status: 403 });
     const { data, error } = await access.tenant.admin
       .from('booking_waitlist')
       .update({ status, updated_at: new Date().toISOString() })

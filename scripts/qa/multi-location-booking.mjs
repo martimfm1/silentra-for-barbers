@@ -204,7 +204,7 @@ assert.match(drawer, /const \[selectedLocationId, setSelectedLocationId\]/);
 assert.match(drawer, /locationId/);
 assert.match(drawer, /setSelectedLocationId/);
 assert.match(drawer, /previousPreselectedLocationIdRef/);
-assert.match(drawer, /Location-specific waitlists are not available yet/);
+assert.match(drawer, /waitlistAnyProfessional/);
 assert.match(publicProfile, /query\.location/);
 assert.match(publicProfile, /preselectedLocationId/);
 assert.match(hostedSite, /from\('locations'\)/);

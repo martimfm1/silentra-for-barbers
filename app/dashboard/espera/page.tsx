@@ -24,6 +24,8 @@ import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 
 type WaitlistEntry = {
   id: string;
+  location_id?: string | null;
+  locations?: { name?: string | null } | Array<{ name?: string | null }> | null;
   customer_name: string;
   customer_email: string;
   customer_phone: string;
@@ -72,6 +74,9 @@ export default function WaitlistPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('active');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [locations, setLocations] = useState<Array<{ id: string; name: string }>>([]);
+  const [selectedLocationId, setSelectedLocationId] = useState('');
+  const [metrics, setMetrics] = useState<{ total: number; booked: number; conversionRate: number; averageWaitMinutes: number | null } | null>(null);
 
   const load = useCallback(
     async (silent = false) => {
@@ -85,9 +90,18 @@ export default function WaitlistPage() {
       else setLoading(true);
       setLoadError(null);
       try {
-        const response = await fetch('/api/dashboard/waitlist', {
-          cache: 'no-store',
-        });
+        const waitlistUrl = new URL('/api/dashboard/waitlist', window.location.origin);
+        if (selectedLocationId) waitlistUrl.searchParams.set('locationId', selectedLocationId);
+        const [response, locationsResponse] = await Promise.all([
+          fetch(waitlistUrl.toString(), { cache: 'no-store' }),
+          fetch('/api/enterprise/locations', { cache: 'no-store' }).catch(() => null),
+        ]);
+        if (locationsResponse?.ok) {
+          const locationPayload = await locationsResponse.json().catch(() => null);
+          setLocations(Array.isArray(locationPayload?.locations)
+            ? locationPayload.locations.filter((location: any) => location?.active === true).map((location: any) => ({ id: String(location.id), name: String(location.name) }))
+            : []);
+        }
         const payload = await response.json().catch(() => null);
         if (
           !response.ok ||
@@ -97,6 +111,7 @@ export default function WaitlistPage() {
           throw new Error(payload?.error || 'WAITLIST_LOAD_FAILED');
         }
         setEntries(payload.entries);
+        setMetrics(payload.metrics ?? null);
         setHasLoadedEntries(true);
         setLoadError(null);
       } catch {
@@ -110,7 +125,7 @@ export default function WaitlistPage() {
         setRefreshing(false);
       }
     },
-    [canAccessWaitlist, en, planLoading],
+    [canAccessWaitlist, en, planLoading, selectedLocationId],
   );
 
   useEffect(() => {
@@ -282,8 +297,36 @@ export default function WaitlistPage() {
           </div>
         </header>
 
+        {metrics && (
+          <div className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[
+              [en ? 'Requests' : 'Pedidos', String(metrics.total)],
+              [en ? 'Bookings' : 'Conversões', String(metrics.booked)],
+              [en ? 'Conversion' : 'Conversão', `${metrics.conversionRate}%`],
+              [en ? 'Average wait' : 'Espera média', metrics.averageWaitMinutes === null ? '—' : `${Math.floor(metrics.averageWaitMinutes / 60)}h ${metrics.averageWaitMinutes % 60}m`],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-xl border border-white/[0.07] bg-white/[0.025] px-4 py-3">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">{label}</p>
+                <p className="mt-1 text-lg font-semibold tabular-nums text-zinc-100">{value}</p>
+              </div>
+            ))}
+          </div>
+        )}
         <section className="rounded-2xl border border-white/[0.075] bg-black/20 p-3 backdrop-blur-xl sm:p-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            {locations.length > 1 && (
+              <label className="min-w-0 lg:w-56">
+                <span className="sr-only">{en ? 'Filter by location' : 'Filtrar por localização'}</span>
+                <select
+                  value={selectedLocationId}
+                  onChange={(event) => setSelectedLocationId(event.target.value)}
+                  className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-100 outline-none focus:border-emerald-400/30"
+                >
+                  <option value="">{en ? 'All locations' : 'Todas as localizações'}</option>
+                  {locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}
+                </select>
+              </label>
+            )}
             <label className="relative min-w-0 flex-1">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600"
