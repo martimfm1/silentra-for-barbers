@@ -41,7 +41,8 @@ export function verifyEnterpriseBookingSessionToken(input: {
   integrationId: string;
   shopId: string;
   allowedOrigins: unknown;
-  expectedOrigin: string | null;
+  requestOrigin: string | null;
+  expectedRequestOrigin: string;
 }): boolean {
   if (typeof input.token !== 'string' || input.token.length > 2048) return false;
   const [payload, signature, extra] = input.token.split('.');
