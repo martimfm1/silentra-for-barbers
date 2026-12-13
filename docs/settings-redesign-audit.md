@@ -149,3 +149,4 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 
 
 - Standardized the two data-export actions on the shared settings section primitive while retaining the existing explicit data-safety confirmation, endpoint and export formats.
+- Standardized daily, weekly and monthly automatic-summary preferences on the shared touch-friendly settings toggle row without changing their values or save behaviour.
