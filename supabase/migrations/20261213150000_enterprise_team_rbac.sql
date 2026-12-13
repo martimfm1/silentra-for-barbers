@@ -105,6 +105,10 @@ revoke all on public.enterprise_roles, public.enterprise_member_scopes,
   public.enterprise_team_invites, public.enterprise_team_audit
 from anon, authenticated;
 
+grant all on public.enterprise_roles, public.enterprise_member_scopes,
+  public.enterprise_member_scope_locations, public.enterprise_permission_overrides,
+  public.enterprise_team_invites, public.enterprise_team_audit to service_role;
+
 create or replace function private.enterprise_has_permission(
   p_barbershop_id uuid,
   p_permission text,
