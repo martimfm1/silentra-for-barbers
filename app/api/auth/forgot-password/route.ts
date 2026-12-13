@@ -71,7 +71,7 @@ async function POST__unobserved(request: Request) {
       typeof body === 'object' && body !== null && 'captchaToken' in body
         ? (body as { captchaToken?: unknown }).captchaToken
         : undefined;
-    const captchaFailure = await verifyHCaptchaToken(rawCaptchaToken, request);
+    const captchaFailure = await verifyHCaptchaToken(rawCaptchaToken);
     if (captchaFailure) return captchaFailure;
 
     const rawEmail =
