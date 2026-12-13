@@ -197,7 +197,7 @@ export function MyBookingsPage({
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
   const [upcoming, setUpcoming] = useState<Appointment[]>([]);
-  const [bookingTab, setBookingTab] = useState<'upcoming' | 'past'>('upcoming');
+  const [bookingTab, setBookingTab] = useState<'upcoming' | 'pending' | 'completed' | 'cancelled'>('upcoming');
   const [past, setPast] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -234,6 +234,30 @@ export function MyBookingsPage({
   const totalCount = upcoming.length + past.length;
   const completedCount = past.filter((item) => item.status === 'completed').length;
   const cancelledCount = past.filter((item) => item.status === 'cancelled').length;
+  const confirmedBookings = upcoming
+    .filter((item) => item.status !== 'pending')
+    .slice()
+    .sort((a, b) => new Date(a.dateHour).getTime() - new Date(b.dateHour).getTime());
+  const pendingBookings = upcoming
+    .filter((item) => item.status === 'pending')
+    .slice()
+    .sort((a, b) => new Date(a.dateHour).getTime() - new Date(b.dateHour).getTime());
+  const completedBookings = past
+    .filter((item) => item.status === 'completed')
+    .slice()
+    .sort((a, b) => new Date(b.dateHour).getTime() - new Date(a.dateHour).getTime());
+  const cancelledBookings = past
+    .filter((item) => item.status === 'cancelled')
+    .slice()
+    .sort((a, b) => new Date(b.dateHour).getTime() - new Date(a.dateHour).getTime());
+  const visibleBookings =
+    bookingTab === 'upcoming'
+      ? confirmedBookings
+      : bookingTab === 'pending'
+        ? pendingBookings
+        : bookingTab === 'completed'
+          ? completedBookings
+          : cancelledBookings;
 
   async function load(options: { showLoading?: boolean; silent?: boolean } = {}) {
     const showLoading = options.showLoading ?? true;
@@ -563,28 +587,36 @@ export function MyBookingsPage({
   }
 
   return (
-    <div className="min-h-screen overflow-x-clip text-zinc-100 antialiased">
+    <div className="customer-bookings-page min-h-screen overflow-x-clip text-zinc-100 antialiased">
       <main className="mx-auto w-full max-w-6xl px-4 pb-10 pt-2 sm:px-6 sm:pt-4 lg:px-8 lg:pt-6 [&_button:focus-visible]:outline-none [&_button:focus-visible]:ring-4 [&_button:focus-visible]:ring-emerald-300/50 [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-4 [&_a:focus-visible]:ring-emerald-300/50 [&_input:focus-visible]:outline-none [&_input:focus-visible]:ring-4 [&_input:focus-visible]:ring-emerald-300/30">
-        <header className="mb-7 flex flex-col gap-5 border-b border-white/[0.08] pb-7 sm:flex-row sm:items-end sm:justify-between">
-          <div className="min-w-0 max-w-3xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-emerald-300">{copy('brandLabel')}</p>
-            <h1
-              ref={bookingsHeadingRef}
-              tabIndex={-1}
-              className="mt-3 max-w-2xl text-4xl font-semibold leading-[1.02] tracking-[-0.045em] text-white outline-none focus-visible:ring-2 focus-visible:ring-white/30 sm:text-5xl"
-            >
-              {copy('pageTitle')}
-            </h1>
-            <p className="mt-3 max-w-2xl text-base leading-6 text-zinc-400 sm:text-lg">
-              {copy('pageDescription')}
-            </p>
+        <header className="mb-8 flex flex-col gap-5 border-b border-white/[0.06] pb-7 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex min-w-0 items-start gap-4">
+            <div className="hidden size-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:flex">
+              <CalendarDays className="size-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 max-w-3xl">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80 sm:text-[11px]">
+                {locale === 'en' ? 'CUSTOMER SPACE' : 'ESPAÇO DO CLIENTE'}
+              </p>
+              <h1
+                ref={bookingsHeadingRef}
+                tabIndex={-1}
+                className="mt-2 text-[2rem] font-semibold leading-[1.08] tracking-[-0.045em] text-white outline-none focus-visible:ring-2 focus-visible:ring-white/30 sm:text-4xl"
+              >
+                {copy('pageTitle')}
+              </h1>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400 sm:text-[15px]">
+                {copy('pageDescription')}
+              </p>
+            </div>
           </div>
           <Link
             href="/barbershops"
-            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-5 text-sm font-bold text-zinc-950 shadow-[0_8px_24px_rgba(16,185,129,0.12)] transition-colors hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/40"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-zinc-950 shadow-[0_8px_24px_rgba(16,185,129,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/40"
           >
             <CalendarPlus className="size-4" aria-hidden="true" />
             {copy('newBooking')}
+            <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </header>
 
@@ -777,27 +809,40 @@ export function MyBookingsPage({
               </div>
             ) : null}
 
-            <section aria-labelledby="customer-bookings-title" className="space-y-5">
-              <div className="grid grid-cols-3 gap-2 sm:gap-3" aria-label={copy('bookingSummary')}>
-                <article className="rounded-2xl border border-white/[0.08] bg-white/[0.025] px-3 py-4 sm:px-5">
-                  <p className="text-xs font-medium text-zinc-400 sm:text-sm">{copy('summaryTotal')}</p>
-                  <p className="mt-2 text-2xl font-semibold tabular-nums text-white sm:text-3xl">{loading ? '—' : totalCount}</p>
+            <section aria-labelledby="customer-bookings-title" className="space-y-6">
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+                <article className="rounded-2xl border border-white/[0.055] bg-white/[0.018] p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.025)] backdrop-blur-xl sm:p-5">
+                  <div className="flex items-center gap-2 text-zinc-400">
+                    <CalendarDays className="size-4 text-emerald-300" aria-hidden="true" />
+                    <p className="text-[11px] font-medium sm:text-sm">{copy('summaryTotal')}</p>
+                  </div>
+                  <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-white sm:text-3xl">{loading ? '—' : totalCount}</p>
+                  <p className="mt-1 hidden text-xs text-zinc-500 sm:block">{locale === 'en' ? 'All your appointments' : 'Todas as tuas marcações'}</p>
                 </article>
-                <article className="rounded-2xl border border-white/[0.08] bg-white/[0.025] px-3 py-4 sm:px-5">
-                  <p className="text-xs font-medium text-zinc-400 sm:text-sm">{copy('summaryCompleted')}</p>
-                  <p className="mt-2 text-2xl font-semibold tabular-nums text-white sm:text-3xl">{loading ? '—' : completedCount}</p>
+                <article className="rounded-2xl border border-white/[0.055] bg-white/[0.018] p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.025)] backdrop-blur-xl sm:p-5">
+                  <div className="flex items-center gap-2 text-zinc-400">
+                    <CheckCircle2 className="size-4 text-emerald-300" aria-hidden="true" />
+                    <p className="text-[11px] font-medium sm:text-sm">{copy('summaryCompleted')}</p>
+                  </div>
+                  <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-white sm:text-3xl">{loading ? '—' : completedCount}</p>
+                  <p className="mt-1 hidden text-xs text-zinc-500 sm:block">{locale === 'en' ? 'Visits completed' : 'Visitas realizadas'}</p>
                 </article>
-                <article className="rounded-2xl border border-white/[0.08] bg-white/[0.025] px-3 py-4 sm:px-5">
-                  <p className="text-xs font-medium text-zinc-400 sm:text-sm">{copy('summaryCancelled')}</p>
-                  <p className="mt-2 text-2xl font-semibold tabular-nums text-white sm:text-3xl">{loading ? '—' : cancelledCount}</p>
+                <article className="rounded-2xl border border-white/[0.055] bg-white/[0.018] p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.025)] backdrop-blur-xl sm:p-5">
+                  <div className="flex items-center gap-2 text-zinc-400">
+                    <History className="size-4 text-zinc-400" aria-hidden="true" />
+                    <p className="text-[11px] font-medium sm:text-sm">{copy('summaryCancelled')}</p>
+                  </div>
+                  <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-white sm:text-3xl">{loading ? '—' : cancelledCount}</p>
+                  <p className="mt-1 hidden text-xs text-zinc-500 sm:block">{locale === 'en' ? 'Appointments cancelled' : 'Marcações canceladas'}</p>
                 </article>
               </div>
 
               {nextAppointment ? (
-                <article className="overflow-hidden rounded-3xl border border-emerald-300/20 bg-[linear-gradient(115deg,rgba(16,185,129,0.10),rgba(17,24,39,0.18)_54%,rgba(255,255,255,0.02))] p-4 shadow-[0_20px_60px_rgba(0,0,0,0.16)] sm:p-6">
+                <article className="relative isolate overflow-hidden rounded-3xl border border-emerald-300/15 bg-[linear-gradient(115deg,rgba(16,185,129,0.09),rgba(17,24,39,0.16)_48%,rgba(255,255,255,0.018))] p-4 shadow-[0_20px_55px_rgba(0,0,0,0.14)] backdrop-blur-2xl sm:p-6">
+                  <div className="pointer-events-none absolute -right-14 -top-20 -z-10 size-64 rounded-full bg-emerald-300/[0.07] blur-3xl" />
                   <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex min-w-0 items-start gap-4 sm:gap-5">
-                      <div className="flex size-[4.5rem] shrink-0 flex-col items-center justify-center rounded-2xl border border-emerald-200/20 bg-emerald-200/[0.08] text-center">
+                    <div className="flex min-w-0 items-start gap-4">
+                      <div className="flex size-[4.25rem] shrink-0 flex-col items-center justify-center rounded-2xl border border-emerald-200/15 bg-emerald-200/[0.07] text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
                         <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-200">
                           {new Intl.DateTimeFormat(dateLocale, { month: 'short' }).format(new Date(nextAppointment.dateHour)).replace('.', '')}
                         </span>
@@ -807,14 +852,14 @@ export function MyBookingsPage({
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-200">{copy('nextAppointment')}</p>
-                          <span className={`inline-flex min-h-7 items-center rounded-full border px-2.5 text-xs font-semibold ${statusTone(nextAppointment.status)}`}>
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-200/85">{copy('nextAppointment')}</p>
+                          <span className={\`inline-flex min-h-6 items-center rounded-full border px-2.5 text-[11px] font-semibold \${statusTone(nextAppointment.status)}\`}>
                             {statusLabel(nextAppointment.status, copy)}
                           </span>
                         </div>
-                        <h3 className="mt-2 text-xl font-semibold tracking-tight text-white sm:text-2xl">{nextAppointment.serviceName}</h3>
+                        <h2 className="mt-2 text-xl font-semibold tracking-[-0.035em] text-white sm:text-2xl">{nextAppointment.serviceName}</h2>
                         <p className="mt-1 truncate text-sm text-zinc-300">{nextAppointment.barbershopName}</p>
-                        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-zinc-300">
+                        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-zinc-300 sm:text-sm">
                           <span className="inline-flex items-center gap-2 tabular-nums">
                             <CalendarDays className="size-4 text-emerald-200" aria-hidden="true" />
                             {formatShortDate(nextAppointment.dateHour, locale)}
@@ -832,12 +877,12 @@ export function MyBookingsPage({
                         </div>
                       </div>
                     </div>
-                    <div className="grid shrink-0 grid-cols-2 gap-2 sm:w-44 sm:grid-cols-1">
+                    <div className="grid shrink-0 grid-cols-2 gap-2 sm:w-40 sm:grid-cols-1">
                       <button
                         type="button"
                         onClick={() => setDetails(nextAppointment)}
                         disabled={actionId === nextAppointment.id}
-                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.035] px-3 text-sm font-semibold text-white transition-colors hover:bg-white/[0.08] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/30"
+                        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.025] px-3 text-xs font-semibold text-zinc-100 transition-colors hover:bg-white/[0.07] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/40"
                       >
                         <Eye className="size-4" aria-hidden="true" />
                         {copy('viewDetails')}
@@ -846,202 +891,184 @@ export function MyBookingsPage({
                         type="button"
                         onClick={() => void openReschedule(nextAppointment)}
                         disabled={actionId === nextAppointment.id || nextAppointment.customerReschedulesRemaining === 0}
-                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-200 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/30"
+                        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-3 text-xs font-semibold text-zinc-950 transition-colors hover:bg-emerald-200 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200/40"
                       >
                         <CalendarDays className="size-4" aria-hidden="true" />
                         {copy('reschedule')}
                       </button>
                     </div>
                   </div>
-                  <p className="mt-4 border-t border-white/[0.07] pt-3 text-xs leading-5 text-zinc-400">{copy('nextAppointmentHint')}</p>
+                  <p className="mt-4 border-t border-white/[0.055] pt-3 text-xs leading-5 text-zinc-500">{copy('nextAppointmentHint')}</p>
                 </article>
               ) : null}
 
-              <div className="rounded-3xl border border-white/[0.08] bg-[#111715]/85 p-4 sm:p-5">
-                <div className="flex flex-col gap-4 border-b border-white/[0.07] pb-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <h2 id="customer-bookings-title" className="text-xl font-semibold tracking-tight text-white">{copy('bookingListTitle')}</h2>
-                    <p className="mt-1 text-sm text-zinc-400">{copy('bookingListDescription')}</p>
+              <div className="overflow-hidden rounded-3xl border border-white/[0.055] bg-white/[0.012] shadow-[0_18px_50px_rgba(0,0,0,0.10)] backdrop-blur-2xl">
+                <div className="border-b border-white/[0.055] px-4 py-5 sm:px-5">
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center gap-2">
+                      <h2 id="customer-bookings-title" className="text-lg font-semibold tracking-[-0.03em] text-white sm:text-xl">{copy('bookingListTitle')}</h2>
+                      {refreshing ? <RefreshCw className="size-3.5 animate-spin text-emerald-300" aria-hidden="true" /> : null}
+                    </div>
+                    <p className="text-xs leading-5 text-zinc-500 sm:text-sm">{copy('bookingListDescription')}</p>
                   </div>
-                  <div className="grid grid-cols-2 gap-1 rounded-xl border border-white/[0.08] bg-black/20 p-1" role="group" aria-label={copy('filterBookings')}>
+                  <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-white/[0.045] bg-black/20 p-1.5 sm:grid-cols-4" role="group" aria-label={copy('filterBookings')}>
                     <CustomerBookingTabButton
                       active={bookingTab === 'upcoming'}
-                      count={upcoming.length}
+                      count={confirmedBookings.length}
                       icon={CalendarCheck2}
                       label={copy('upcoming')}
                       tone="emerald"
                       onSelect={() => setBookingTab('upcoming')}
                     />
                     <CustomerBookingTabButton
-                      active={bookingTab === 'past'}
-                      count={past.length}
-                      icon={History}
-                      label={copy('past')}
+                      active={bookingTab === 'pending'}
+                      count={pendingBookings.length}
+                      icon={Clock3}
+                      label={locale === 'en' ? 'Pending' : 'A aguardar'}
                       tone="emerald"
-                      onSelect={() => setBookingTab('past')}
+                      onSelect={() => setBookingTab('pending')}
+                    />
+                    <CustomerBookingTabButton
+                      active={bookingTab === 'completed'}
+                      count={completedBookings.length}
+                      icon={CheckCircle2}
+                      label={copy('status.completed')}
+                      tone="sky"
+                      onSelect={() => setBookingTab('completed')}
+                    />
+                    <CustomerBookingTabButton
+                      active={bookingTab === 'cancelled'}
+                      count={cancelledBookings.length}
+                      icon={History}
+                      label={copy('status.cancelled')}
+                      tone="sky"
+                      onSelect={() => setBookingTab('cancelled')}
                     />
                   </div>
                 </div>
 
                 {loading ? (
-                  <div className="mt-5 grid gap-3" role="status" aria-live="polite" aria-label={copy('loadingBookings')}>
-                    {Array.from({ length: 2 }).map((_, index) => (
-                      <div key={index} className="motion-safe:animate-pulse rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 sm:p-5">
-                        <div className="flex items-center justify-between gap-4">
-                          <div className="h-3 w-32 rounded-full bg-white/10" />
-                          <div className="h-7 w-24 rounded-full bg-white/10" />
-                        </div>
-                        <div className="mt-5 h-6 w-2/3 rounded-lg bg-white/10" />
-                        <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                          <div className="h-14 rounded-xl bg-white/[0.06]" />
-                          <div className="h-14 rounded-xl bg-white/[0.06]" />
-                        </div>
-                        <div className="mt-4 flex gap-2">
-                          <div className="h-11 flex-1 rounded-xl bg-white/[0.08]" />
-                          <div className="h-11 flex-1 rounded-xl bg-white/[0.06]" />
+                  <div className="grid gap-3 p-4 sm:p-5" role="status" aria-live="polite" aria-label={copy('loadingBookings')}>
+                    {Array.from({ length: 3 }).map((_, index) => (
+                      <div key={index} className="rounded-2xl border border-white/[0.045] bg-white/[0.018] p-4 sm:p-5">
+                        <div className="flex items-center gap-3">
+                          <div className="size-14 animate-pulse rounded-2xl bg-white/[0.07]" />
+                          <div className="min-w-0 flex-1 space-y-2">
+                            <div className="h-3 w-28 animate-pulse rounded-full bg-white/[0.07]" />
+                            <div className="h-5 w-2/3 animate-pulse rounded-lg bg-white/[0.07]" />
+                            <div className="h-3 w-1/2 animate-pulse rounded-full bg-white/[0.05]" />
+                          </div>
+                          <div className="hidden h-10 w-24 animate-pulse rounded-xl bg-white/[0.06] sm:block" />
                         </div>
                       </div>
                     ))}
                   </div>
-                ) : bookingTab === 'upcoming' ? (
-                  upcoming.length === 0 ? (
-                    <div className="mt-5 rounded-2xl border border-dashed border-white/[0.12] bg-white/[0.02] px-5 py-10 text-center">
-                      <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-emerald-200/10 text-emerald-100">
-                        <Calendar className="size-7" aria-hidden="true" />
-                      </span>
-                      <h4 className="mt-4 text-xl font-bold text-white">{copy('noUpcomingTitle')}</h4>
-                      <p className="mx-auto mt-2 max-w-md text-base leading-6 text-zinc-300">
-                        {copy('noUpcomingDescription')}
-                      </p>
+                ) : visibleBookings.length === 0 ? (
+                  <div className="px-5 py-12 text-center sm:px-8">
+                    <span className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-white/[0.06] bg-white/[0.025] text-emerald-200">
+                      {bookingTab === 'upcoming' ? <Calendar className="size-6" aria-hidden="true" /> : bookingTab === 'pending' ? <Clock3 className="size-6" aria-hidden="true" /> : bookingTab === 'completed' ? <CheckCircle2 className="size-6" aria-hidden="true" /> : <History className="size-6" aria-hidden="true" />}
+                    </span>
+                    <h3 className="mt-4 text-base font-semibold text-white">
+                      {bookingTab === 'upcoming' || bookingTab === 'pending' ? copy('noUpcomingTitle') : copy('noPastTitle')}
+                    </h3>
+                    <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-500">
+                      {bookingTab === 'upcoming' || bookingTab === 'pending' ? copy('noUpcomingDescription') : copy('noPastDescription')}
+                    </p>
+                    {(bookingTab === 'upcoming' || bookingTab === 'pending') ? (
                       <Link
                         href="/barbershops"
-                        className="mt-5 inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-emerald-200 px-5 text-lg font-bold text-zinc-950 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/40"
+                        className="mt-5 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200/40"
                       >
-                        <CalendarPlus className="size-5" aria-hidden="true" />
+                        <CalendarPlus className="size-4" aria-hidden="true" />
                         {copy('findBarbershop')}
+                        <ArrowRight className="size-4" aria-hidden="true" />
                       </Link>
-                    </div>
-                  ) : (
-                    <div className="mt-5 grid gap-3">
-                      {upcoming.map((item) => (
+                    ) : null}
+                  </div>
+                ) : (
+                  <div className="divide-y divide-white/[0.045]">
+                    {visibleBookings.map((item) => {
+                      const isActive = bookingTab === 'upcoming' || bookingTab === 'pending';
+                      const appointmentDate = new Date(item.dateHour);
+                      return (
                         <CustomerBookingArticle
                           key={item.id}
-                          className="group overflow-hidden rounded-2xl border border-white/[0.09] bg-[#111715]/90 p-4 transition-colors hover:border-white/[0.15] sm:p-5"
+                          className="group px-4 py-4 transition-colors duration-200 hover:bg-white/[0.018] sm:px-5 sm:py-5"
                         >
-                          <div className="flex flex-wrap items-center justify-between gap-3">
-                            <span className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-400">{item.barbershopName}</span>
-                            <span className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3 py-1 text-sm font-bold ${statusTone(item.status)}`}>
-                              {item.status === 'scheduled' ? <CheckCircle2 className="size-4" aria-hidden="true" /> : item.status === 'pending' ? <Clock3 className="size-4" aria-hidden="true" /> : <Info className="size-4" aria-hidden="true" />}
-                              {statusLabel(item.status, copy)}
-                            </span>
-                          </div>
-                          <h4 className="mt-3 text-2xl font-bold leading-tight text-white">{item.serviceName}</h4>
-                          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                            <div className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] p-3">
-                              <CalendarDays className="size-5 shrink-0 text-emerald-200" aria-hidden="true" />
-                              <div>
-                                <p className="text-sm font-medium text-zinc-400">{copy('dateAndTime')}</p>
-                                <p className="text-base font-bold text-white">{formatShortDate(item.dateHour, locale)}</p>
-                              </div>
+                          <div className="grid gap-4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:items-center">
+                            <div className="flex size-14 flex-col items-center justify-center rounded-2xl border border-white/[0.06] bg-white/[0.025]">
+                              <span className="text-[9px] font-semibold uppercase tracking-wider text-zinc-500">
+                                {new Intl.DateTimeFormat(dateLocale, { month: 'short' }).format(appointmentDate).replace('.', '')}
+                              </span>
+                              <span className="mt-0.5 text-2xl font-semibold leading-none tabular-nums text-white">
+                                {new Intl.DateTimeFormat(dateLocale, { day: '2-digit' }).format(appointmentDate)}
+                              </span>
                             </div>
-                            <div className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] p-3">
-                              <Clock3 className="size-5 shrink-0 text-emerald-200" aria-hidden="true" />
-                              <div>
-                                <p className="text-sm font-medium text-zinc-400">{copy('durationAndBarber')}</p>
-                                <p className="text-base font-bold text-white">{copy('minutesShort', { count: item.durationMinutes })} · {item.professionalName || copy('anyBarber')}</p>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <p className="max-w-full truncate text-[11px] font-medium text-zinc-500">{item.barbershopName}</p>
+                                <span className={\`inline-flex min-h-6 items-center gap-1.5 rounded-full border px-2.5 text-[10px] font-semibold \${statusTone(item.status)}\`}>
+                                  {item.status === 'scheduled' ? <CheckCircle2 className="size-3" aria-hidden="true" /> : item.status === 'pending' ? <Clock3 className="size-3" aria-hidden="true" /> : item.status === 'cancelled' ? <X className="size-3" aria-hidden="true" /> : <CheckCircle2 className="size-3" aria-hidden="true" />}
+                                  {statusLabel(item.status, copy)}
+                                </span>
                               </div>
+                              <h3 className="mt-1.5 truncate text-base font-semibold tracking-[-0.02em] text-zinc-100 sm:text-lg">{item.serviceName}</h3>
+                              <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-zinc-400">
+                                <span className="inline-flex items-center gap-1.5 tabular-nums">
+                                  <Clock3 className="size-3.5 text-zinc-500" aria-hidden="true" />
+                                  {formatShortDate(item.dateHour, locale)}
+                                </span>
+                                <span className="inline-flex items-center gap-1.5">
+                                  <CalendarDays className="size-3.5 text-zinc-500" aria-hidden="true" />
+                                  {copy('minutesShort', { count: item.durationMinutes })} · {item.professionalName || copy('anyBarber')}
+                                </span>
+                                {item.barbershopAddress ? (
+                                  <span className="inline-flex min-w-0 items-center gap-1.5">
+                                    <MapPin className="size-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
+                                    <span className="truncate">{item.barbershopAddress}</span>
+                                  </span>
+                                ) : null}
+                              </div>
+                              <p className="mt-2 text-xs leading-5 text-zinc-500">{statusDescription(item.status, copy)}</p>
                             </div>
-                            {item.barbershopAddress ? (
-                              <div className="flex items-start gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] p-3 sm:col-span-2">
-                                <MapPin className="mt-0.5 size-5 shrink-0 text-emerald-200" aria-hidden="true" />
-                                <div>
-                                  <p className="text-sm font-medium text-zinc-400">{copy('address')}</p>
-                                  <p className="text-base font-bold text-white">{item.barbershopAddress}</p>
-                                </div>
-                              </div>
-                            ) : null}
-                          </div>
-                          <p className="mt-4 rounded-xl border border-white/10 bg-white/[0.04] p-3 text-base leading-6 text-zinc-200">
-                            {statusDescription(item.status, copy)}
-                          </p>
-                          <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                            {item.customerReschedulesRemaining === 0 ? (
-                              <p className="rounded-xl border border-amber-300/20 bg-amber-300/[0.06] px-3 py-3 text-sm leading-5 text-amber-100 sm:col-span-2" role="status">
-                                {copy('rescheduleLimitReached')}
-                              </p>
-                            ) : (
-                              <div className="min-w-0">
+                            <div className="flex flex-wrap gap-2 sm:justify-end">
+                              {isActive && item.customerReschedulesRemaining !== 0 ? (
                                 <button
                                   type="button"
                                   disabled={actionId === item.id}
-                                  onClick={() => openReschedule(item)}
-                                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-sm font-bold text-zinc-950 transition-colors hover:bg-emerald-200 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/40"
+                                  onClick={() => void openReschedule(item)}
+                                  className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-3 text-xs font-semibold text-zinc-950 transition-colors hover:bg-emerald-200 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200/40 sm:flex-none"
                                 >
-                                  <CalendarDays className="size-5" aria-hidden="true" />
+                                  <CalendarDays className="size-3.5" aria-hidden="true" />
                                   {copy('changeAppointment')}
                                 </button>
-                                {typeof item.customerReschedulesRemaining === 'number' ? (
-                                  <p className="mt-1 text-xs text-zinc-400">
-                                    {item.customerReschedulesRemaining === 1
-                                      ? copy('remainingOne')
-                                      : copy('remainingMany', { count: item.customerReschedulesRemaining })}
-                                  </p>
-                                ) : null}
-                              </div>
-                            )}
-                            <button
-                              type="button"
-                              disabled={actionId === item.id}
-                              onClick={() => setDetails(item)}
-                              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/15 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/[0.06] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/30"
-                            >
-                              <Eye className="size-5" aria-hidden="true" />
-                              {copy('viewDetails')}
-                            </button>
+                              ) : null}
+                              {!isActive && item.bookingUrl ? (
+                                <Link
+                                  href={item.bookingUrl}
+                                  className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-3 text-xs font-semibold text-zinc-950 transition-colors hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200/40 sm:flex-none"
+                                >
+                                  <CalendarPlus className="size-3.5" aria-hidden="true" />
+                                  {copy('bookAgain')}
+                                </Link>
+                              ) : null}
+                              <button
+                                type="button"
+                                disabled={actionId === item.id}
+                                onClick={() => setDetails(item)}
+                                className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 text-xs font-semibold text-zinc-200 transition-colors hover:bg-white/[0.07] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200/30 sm:flex-none"
+                              >
+                                <Eye className="size-3.5" aria-hidden="true" />
+                                {copy('viewDetails')}
+                              </button>
+                            </div>
                           </div>
-                        </CustomerBookingArticle>
-                      ))}
-                    </div>
-                  )
-                ) : past.length === 0 ? (
-                  <div className="mt-5 rounded-2xl border border-dashed border-white/[0.12] bg-white/[0.02] px-5 py-10 text-center">
-                    <History className="mx-auto size-10 text-sky-100" aria-hidden="true" />
-                    <h4 className="mt-3 text-xl font-bold text-white">{copy('noPastTitle')}</h4>
-                    <p className="mt-2 text-base text-zinc-300">{copy('noPastDescription')}</p>
-                  </div>
-                ) : (
-                  <div className="mt-5 grid gap-3">
-                    {[...past].sort((a, b) => new Date(b.dateHour).getTime() - new Date(a.dateHour).getTime()).map((item) => (
-                      <CustomerBookingArticle
-                        key={item.id}
-                        className="flex flex-col gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 transition-colors hover:bg-white/[0.04] sm:flex-row sm:items-center sm:justify-between"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-base font-bold text-white">{item.serviceName}</p>
-                          <p className="mt-1 text-base text-zinc-300">{item.barbershopName} · {formatShortDate(item.dateHour, locale)}</p>
-                        </div>
-                        <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
-                          <span className={`rounded-full border px-3 py-1 text-sm font-bold ${statusTone(item.status)}`}>{statusLabel(item.status, copy)}</span>
-                          {item.bookingUrl ? (
-                            <Link
-                              href={item.bookingUrl}
-                              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-200 px-4 text-base font-bold text-zinc-950 transition hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/40"
-                            >
-                              <CalendarPlus className="size-5" aria-hidden="true" />
-                              {copy('bookAgain')}
-                            </Link>
+                          {isActive && item.customerReschedulesRemaining === 0 ? (
+                            <p className="mt-3 text-[11px] leading-5 text-amber-200/80">{copy('rescheduleLimitReached')}</p>
                           ) : null}
-                          <button
-                            type="button"
-                            onClick={() => setDetails(item)}
-                            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/15 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/30"
-                          >
-                            <Eye className="size-5" aria-hidden="true" />
-                            {copy('viewDetails')}
-                          </button>
-                        </div>
-                      </CustomerBookingArticle>
-                    ))}
+                        </CustomerBookingArticle>
+                      );
+                    })}
                   </div>
                 )}
               </div>
