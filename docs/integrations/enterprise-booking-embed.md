@@ -207,9 +207,9 @@ O loader/iframe não constitui ainda uma API pública genérica. A escrita conti
 
 ## Idempotência de marcações
 
-O loader oficial usa o endpoint de booking já existente e envia um `Idempotency-Key` UUID em cada submissão de uma integração externa. O cliente mantém a mesma chave quando repete exatamente o mesmo pedido após uma falha de rede; se os dados forem alterados, cria uma chave nova.
+O loader oficial usa os endpoints v1 existentes e envia um `Idempotency-Key` UUID em cada submissão externa de marcação ou lista de espera. O cliente mantém a mesma chave quando repete exatamente o mesmo pedido após uma falha de rede ou reload do iframe; se os dados forem alterados, cria uma chave nova.
 
-A API calcula uma impressão digital HMAC do pedido normalizado (sem guardar os dados pessoais no registo de idempotência). A RPC `create_booking_for_integration_idempotent_atomic` serializa pedidos concorrentes com um advisory transaction lock e grava a referência da marcação na mesma transação que cria a reserva. Repetições com a mesma chave e os mesmos dados devolvem a marcação existente com HTTP 200 e `Idempotency-Replayed: true`; reutilizar a chave com dados diferentes devolve HTTP 409 / `IDEMPOTENCY_KEY_CONFLICT`.
+A API calcula uma impressão digital HMAC do pedido normalizado (sem guardar os dados pessoais no registo de idempotência). A RPC `create_booking_for_integration_idempotent_atomic` serializa pedidos concorrentes com um advisory transaction lock e grava a referência da marcação na mesma transação que cria a reserva. A lista de espera guarda a chave e a impressão digital na própria linha da entrada, protegidas por um índice único por integração, para recuperar o mesmo registo em retries concorrentes. Repetições com a mesma chave e os mesmos dados devolvem a marcação existente com HTTP 200 e `Idempotency-Replayed: true`; reutilizar a chave com dados diferentes devolve HTTP 409 / `IDEMPOTENCY_KEY_CONFLICT`. A mesma regra aplica-se às submissões da lista de espera.
 
 A chave é scoped à integração e não é uma credencial. A reserva continua a ser criada pelas RPCs oficiais `create_booking_for_location_atomic` ou `create_booking_atomic`; não existe um motor de reservas paralelo.
 
