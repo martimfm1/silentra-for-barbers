@@ -27,7 +27,7 @@ async function POST__unobserved(request: Request) {
       typeof parsed.value.captchaToken === 'string' ? parsed.value.captchaToken : '';
     const code =
       typeof parsed.value.code === 'string' ? parsed.value.code.trim() : '';
-    if (!password || password.length > 128 || !/^\d{6}$/.test(code)) {
+    if (!password || password.length > 128 || !captchaToken || captchaToken.length > 8192 || !/^\d{6}$/.test(code)) {
       return NextResponse.json(
         { error: 'Confirma a palavra-passe e introduz o código de 6 dígitos.' },
         { status: 400 },
