@@ -5,7 +5,7 @@ const read = (path) => readFile(path, 'utf8');
 const [component, route, migration, sidebar, dashboard, notifications, publisher] = await Promise.all([
   read('app/dashboard/_components/ChangelogDiscovery.tsx'),
   read('app/api/dashboard/changelog-preferences/route.ts'),
-  read('supabase/migrations/20261213040600_user_changelog_preferences.sql'),
+  read('supabase/migrations/20261213041111_user_changelog_preferences.sql'),
   read('app/dashboard/_components/DashboardSidebar.tsx'),
   read('app/dashboard/page.tsx'),
   read('app/dashboard/_components/DashboardNotificationsProvider.tsx'),
