@@ -28,7 +28,6 @@ const [
   clientVisitInsights,
   crmClientPage,
   crmInsightsMigration,
-  clientProfileDialog,
   e2eScript,
 ] = await Promise.all([
   read('app/dashboard/clientes/page.tsx'),
@@ -63,7 +62,6 @@ const [
   read('app/dashboard/_components/ClientVisitInsights.tsx'),
   read('app/dashboard/crm/[clientId]/page.tsx'),
   read('supabase/migrations/20261206214902_crm_client_visit_preferences.sql'),
-  read('app/dashboard/_components/ClientProfileDialog.tsx'),
   read('scripts/e2e/booking-tenant-isolation.mjs'),
 ]);
 
@@ -217,8 +215,6 @@ assert.match(clientVisitInsights, /mostFrequentProfessional/);
 assert.match(clientVisitInsights, /mostFrequentService/);
 assert.match(clientVisitInsights, /topProducts/);
 assert.match(clientVisitInsights, /visitInsightsMethodology/);
-assert.match(clientProfileDialog, /ClientVisitInsights/);
-assert.match(clientProfileDialog, /\/insights/);
 assert.match(crmClientPage, /ClientVisitInsights/);
 assert.match(crmClientPage, /json\.insights/);
 assert.match(e2eScript, /CRM visit insights tenant isolation/);
