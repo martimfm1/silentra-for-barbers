@@ -22,12 +22,12 @@ type Data = { roles: Role[]; locations: Location[]; members: Member[]; scopes: S
 
 const PERMISSIONS = [
   ['appointments.read', 'Ver agenda'], ['appointments.create', 'Criar marcações'],
-  ['appointments.manage', 'Alterar marcações'], ['staff.read', 'Ver profissionais'],
-  ['staff.manage', 'Gerir profissionais'], ['services.manage', 'Gerir serviços'],
+  ['appointments.manage', 'Alterar marcações'], ['appointments.manage_own', 'Alterar próprias marcações'], ['staff.read', 'Ver profissionais'],
+  ['staff.manage', 'Gerir profissionais'], ['services.read', 'Ver serviços'], ['services.manage', 'Gerir serviços'],
   ['clients.read', 'Ver clientes'], ['clients.manage', 'Gerir clientes'],
   ['reports.read', 'Consultar relatórios'], ['pos.manage', 'Gerir POS'],
-  ['inventory.manage', 'Gerir inventário'], ['commissions.manage', 'Gerir comissões'],
-  ['team.manage', 'Gerir membros e permissões'],
+  ['inventory.manage', 'Gerir inventário'], ['commissions.read', 'Consultar comissões'], ['commissions.manage', 'Gerir comissões'],
+  ['team.manage', 'Gerir membros e permissões'], ['team.audit', 'Consultar auditoria'],
 ] as const;
 
 export default function EnterpriseTeamAccessPage() {
