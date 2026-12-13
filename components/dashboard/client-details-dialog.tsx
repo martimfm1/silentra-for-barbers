@@ -7,7 +7,6 @@ import {
   Mail,
   Phone,
   Scissors,
-  StickyNote,
   UserRound,
   Tag,
 } from 'lucide-react';
@@ -15,9 +14,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useLanguage } from '@/context/LanguageContext';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
 import { ClientPlansManager } from '@/components/dashboard/client-plans-manager';
-import { Spinner } from '@/components/ui/spinner';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Dialog,
@@ -57,14 +54,6 @@ type ClientTag = {
   color?: string | null;
 };
 
-type ClientNote = {
-  id: string;
-  content: string;
-  author_id?: string | null;
-  created_at: string;
-  updated_at?: string | null;
-};
-
 type MarketingPreference = {
   active: boolean;
   consentedAt: string | null;
@@ -77,7 +66,6 @@ type ClientDetails = {
   appointments: Appointment[];
   upcomingAppointments: Appointment[];
   totalSpent: number;
-  notes: ClientNote[];
   tags: ClientTag[];
 };
 
@@ -156,12 +144,10 @@ export function ClientDetailsDialog({
 }: ClientDetailsDialogProps) {
   const { t, locale } = useLanguage();
   const [details, setDetails] = useState<ClientDetails | null>(null);
-  const [noteDraft, setNoteDraft] = useState('');
   const [availableTags, setAvailableTags] = useState<ClientTag[]>([]);
   const [selectedTagId, setSelectedTagId] = useState('');
   const [savingTag, setSavingTag] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [savingNote, setSavingNote] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loadRetryKey, setLoadRetryKey] = useState(0);
   const [marketingPreference, setMarketingPreference] =
@@ -178,7 +164,6 @@ export function ClientDetailsDialog({
     setLoading(true);
     setError(null);
     setDetails(null);
-    setNoteDraft('');
     setAvailableTags([]);
     setSelectedTagId('');
     setMarketingPreference(null);
@@ -208,7 +193,6 @@ export function ClientDetailsDialog({
               ? json.upcomingAppointments
               : [],
             totalSpent: Number(json.totalSpent) || 0,
-            notes: Array.isArray(json.notes) ? json.notes : [],
             tags: Array.isArray(json.tags) ? json.tags : [],
           });
           // Render the essential profile immediately; secondary CRM panels hydrate below.
@@ -362,46 +346,9 @@ export function ClientDetailsDialog({
     }
   }
 
-  async function addNote(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const content = noteDraft.trim();
-    if (!clientId || !content || savingNote) return;
-
-    setSavingNote(true);
-    try {
-      const response = await fetch(`/api/crm/clients/${clientId}/notes`, {
-        method: 'POST',
-        headers: await authHeaders(true, t('crm.sessionExpired')),
-        body: JSON.stringify({ content }),
-      });
-      const json = await response.json();
-
-      if (!response.ok || !json.note) {
-        throw new Error(json.error ?? t('crmDetail.saveNoteFailed'));
-      }
-
-      setDetails((current) =>
-        current
-          ? { ...current, notes: [json.note as ClientNote, ...current.notes] }
-          : current,
-      );
-      setNoteDraft('');
-      toast.success(t('crmDetail.noteSaved'));
-    } catch (saveError) {
-      toast.error(
-        saveError instanceof Error
-          ? saveError.message
-          : t('crmDetail.saveNoteError'),
-      );
-    } finally {
-      setSavingNote(false);
-    }
-  }
-
   const client = details?.client;
   const appointments = details?.appointments ?? [];
   const upcomingAppointments = details?.upcomingAppointments ?? [];
-  const notes = details?.notes ?? [];
   const tags = details?.tags ?? [];
   const completedAppointments = appointments.filter(
     (appointment) => appointment.status === 'completed',
@@ -920,56 +867,7 @@ export function ClientDetailsDialog({
                   ) : null}
                 </CardContent>
               </Card>
-              <Card className="border-white/[0.09] bg-gradient-to-br from-white/[0.045] via-white/[0.025] to-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]">
-                <CardHeader className="pb-3">
-                  <CardTitle className="flex items-center gap-2 text-base">
-                    <StickyNote className="size-5 text-emerald-300" />
-                    {t('crmDetail.internalNotes')}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <form onSubmit={addNote} className="space-y-2.5">
-                    <Textarea
-                      value={noteDraft}
-                      onChange={(event) => setNoteDraft(event.target.value)}
-                      maxLength={5000}
-                      rows={3}
-                      placeholder={t('crmDetail.notePlaceholder')}
-                      disabled={savingNote}
-                    />
-                    <Button
-                      type="submit"
-                      disabled={savingNote || !noteDraft.trim()}
-                      className="min-h-10 w-full"
-                    >
-                      {savingNote ? <Spinner className="mr-2 size-4" /> : null}
-                      {t('crmDetail.saveNote')}
-                    </Button>
-                  </form>
 
-                  <div className="mt-4 space-y-2.5">
-                    {notes.length === 0 ? (
-                      <p className="rounded-lg border border-dashed border-white/10 p-3 text-xs text-zinc-500">
-                        {t('crmDetail.noNotes')}
-                      </p>
-                    ) : (
-                      notes.map((item) => (
-                        <article
-                          key={item.id}
-                          className="rounded-xl border border-white/[0.08] bg-black/20 transition-colors duration-200 hover:border-emerald-400/20 hover:bg-white/[0.035] p-3"
-                        >
-                          <p className="whitespace-pre-wrap break-words text-sm text-zinc-200">
-                            {item.content}
-                          </p>
-                          <p className="mt-2 text-[11px] text-zinc-500">
-                            {formatDate(item.created_at, locale)}
-                          </p>
-                        </article>
-                      ))
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
             </aside>
           </div>
         ) : null}
