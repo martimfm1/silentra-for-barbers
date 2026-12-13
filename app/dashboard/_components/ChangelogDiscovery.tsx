@@ -231,7 +231,12 @@ export function ChangelogDiscovery() {
                   </div>
                   <div className="mt-2 flex items-start gap-2">
                     <h3 className="min-w-0 flex-1 text-sm font-medium leading-5 text-zinc-100 group-hover:text-white">{isEnglish ? entry.title_en || entry.title_pt : entry.title_pt}</h3>
-                    {unread ? <span className="mt-1 size-2 shrink-0 rounded-full bg-emerald-300" aria-label={isEnglish ? 'Unread update' : 'Novidade por consultar'} /> : null}
+                    {unread ? (
+                      <>
+                        <span className="mt-1 size-2 shrink-0 rounded-full bg-emerald-300" aria-hidden="true" />
+                        <span className="sr-only">{isEnglish ? 'Unread update' : 'Novidade por consultar'}</span>
+                      </>
+                    ) : null}
                   </div>
                   <p className="mt-1 line-clamp-2 text-xs leading-5 text-zinc-400">{isEnglish ? entry.excerpt_en || entry.excerpt_pt : entry.excerpt_pt}</p>
                   <span className="sr-only">{isEnglish ? 'Read full update' : 'Consultar atualização completa'}</span>
