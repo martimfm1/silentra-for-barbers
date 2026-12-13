@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Check, Megaphone, Sparkles, X } from 'lucide-react';
+import { ArrowUpRight, Megaphone, Sparkles, X } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useDashboardNotifications } from '@/app/dashboard/_components/DashboardNotificationsProvider';
 
