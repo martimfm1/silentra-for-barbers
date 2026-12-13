@@ -819,7 +819,7 @@ assert.ok(law13GrowthApi.includes('barbershop_growth_recommendation_completions'
 assert.ok(law13GrowthApi.includes('onConflict:'));
 assert.ok(law13GrowthMigration.includes('enable row level security'));
 assert.ok(law13GrowthMigration.includes('revoke all on public.barbershop_growth_recommendation_completions'));
-assert.ok(!law13GrowthDashboard.includes('localStorage.setItem'));
+assert.match(law13GrowthDashboard, /localStorage\\.setItem\\([\\s\\S]*?silentra:dashboard-setup-dismissed:/);\nassert.doesNotMatch(law13GrowthDashboard, /silentra:growth-recommendation-completions/);
 for (const key of [
   'growthEyebrow',
   'growthPanelTitle',
