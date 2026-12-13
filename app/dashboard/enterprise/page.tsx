@@ -31,6 +31,7 @@ import {
   isValidDateOnly,
 } from '@/lib/enterprise/dashboard-date';
 import { cn } from '@/lib/utils';
+import { EnterpriseReportDelivery } from '@/components/dashboard/enterprise-report-delivery';
 
 type Overview = {
   revenue: number;
@@ -556,7 +557,9 @@ export default function EnterpriseDashboardPage() {
         </div>
       </header>
 
-      <Card className={cn(SURFACE, 'rounded-2xl')}>
+      <EnterpriseReportDelivery />
+
+      <Card className={cn(SURFACE, 'rounded-2xl')}
         <CardContent className="space-y-4 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-white">
