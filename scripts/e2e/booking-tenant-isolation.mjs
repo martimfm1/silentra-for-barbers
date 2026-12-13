@@ -1564,6 +1564,28 @@ async function main() {
       p_service_ids: [specialistService.id],
     });
     assert.ifError(capabilityAssignment.error);
+
+    const { data: capabilityRows, error: capabilityRowsError } = await admin
+      .from('professional_service_assignments')
+      .select('barbershop_id,professional_id,service_id')
+      .eq('barbershop_id', shopA.id)
+      .eq('professional_id', shopA.professionalId);
+    assert.ifError(capabilityRowsError);
+    assert.deepEqual(
+      (capabilityRows ?? []).map((row) => row.service_id),
+      [specialistService.id],
+      'The professional must have exactly the selected specialist service assignment.',
+    );
+    const { data: locationCapabilityRows, error: locationCapabilityRowsError } = await admin
+      .from('professional_locations')
+      .select('location_id,professional_id,active')
+      .eq('barbershop_id', shopA.id)
+      .eq('location_id', shopA.locationId)
+      .eq('professional_id', shopA.professionalId)
+      .eq('active', true);
+    assert.ifError(locationCapabilityRowsError);
+    assert.equal(locationCapabilityRows?.length, 1, 'The same professional must be actively assigned to the selected test location.');
+
     const specialistLocationAssignment = await admin
       .from('location_services')
       .upsert({
@@ -1588,7 +1610,7 @@ async function main() {
     );
     const publicSupportedService = assertStatus(
       await api(pageA, 'GET', '/api/shops/' + shopA.shopId + '/booking-data?date=' +
-        encodeURIComponent(capabilityDate) + '&serviceId=' + encodeURIComponent(specialistService.id)),
+        encodeURIComponent(capabilityDate) + '&serviceId=' + encodeURIComponent(specialistService.id) + '&locationId=' + encodeURIComponent(shopA.locationId)),
       200,
       'Public availability with an assigned service',
     );
