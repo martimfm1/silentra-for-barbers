@@ -18,10 +18,13 @@ begin
       from public.enterprise_member_scopes s join public.enterprise_roles r
         on r.id=s.role_id and r.barbershop_id=s.barbershop_id
      where s.barbershop_id=v_shop and s.user_id=v_actor;
-    if coalesce((v_actor_permissions->>'team.manage')::boolean,false) is not true
-      and not exists(select 1 from public.enterprise_permission_overrides o
+    if coalesce(
+      (select o.allowed from public.enterprise_permission_overrides o
         where o.barbershop_id=v_shop and o.user_id=v_actor and o.location_id is null
-          and o.permission='team.manage' and o.allowed=true) then
+          and o.permission='team.manage' limit 1),
+      (v_actor_permissions->>'team.manage')::boolean,
+      false
+    ) is not true then
       raise exception 'team_management_required' using errcode='42501';
     end if;
   end if;
@@ -80,14 +83,17 @@ begin
     from public.users u where u.id=v_actor;
   if v_shop is null then raise exception 'team_management_required' using errcode='42501'; end if;
   if v_actor_role<>'owner' then
-    select s.id,r.role_key,r.permissions into v_actor_scope_id,v_actor_role,v_actor_permissions
+    select s.id,s.scope_type,r.role_key,r.permissions into v_actor_scope_id,v_actor_scope_type,v_actor_role,v_actor_permissions
       from public.enterprise_member_scopes s join public.enterprise_roles r
         on r.id=s.role_id and r.barbershop_id=s.barbershop_id
      where s.barbershop_id=v_shop and s.user_id=v_actor;
-    if coalesce((v_actor_permissions->>'team.manage')::boolean,false) is not true
-      and not exists(select 1 from public.enterprise_permission_overrides o
+    if coalesce(
+      (select o.allowed from public.enterprise_permission_overrides o
         where o.barbershop_id=v_shop and o.user_id=v_actor and o.location_id is null
-          and o.permission='team.manage' and o.allowed=true) then
+          and o.permission='team.manage' limit 1),
+      (v_actor_permissions->>'team.manage')::boolean,
+      false
+    ) is not true then
       raise exception 'team_management_required' using errcode='42501';
     end if;
   end if;
