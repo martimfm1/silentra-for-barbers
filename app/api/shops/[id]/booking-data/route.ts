@@ -1,6 +1,7 @@
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { verifyEnterpriseBookingSessionToken } from '@/lib/bookings/enterprise-integration-session';
 import { isValidDate, UUID_PATTERN } from '@/lib/validation';
 import { isBeforeMinimumBookingNotice } from '@/lib/bookings/minimum-notice';
 import { getReservedAppointmentMinutes } from '@/lib/bookings/appointment-capacity';
@@ -149,10 +150,12 @@ async function GET__unobserved(
     let integrationLocationIds: string[] | null = null;
     if (integrationKey !== null) {
       const { data: integration, error: integrationError } = await admin.from('booking_integrations')
-        .select('location_ids').eq('public_key', integrationKey).eq('shop_id', shopId)
+        .select('id,location_ids,allowed_origins').eq('public_key', integrationKey).eq('shop_id', shopId)
         .eq('barbershop_id', barbershopId).eq('active', true).maybeSingle();
       if (integrationError || !integration)
         return NextResponse.json({ error: 'Integração indisponível.' }, { status: 404 });
+      if (!verifyEnterpriseBookingSessionToken({ token: request.headers.get('x-silentra-embed-session'), integrationId: integration.id, shopId, allowedOrigins: integration.allowed_origins }))
+        return NextResponse.json({ code: 'EMBED_SESSION_INVALID', error: 'A sessão desta integração expirou. Atualiza a página.' }, { status: 403 });
       integrationLocationIds = Array.isArray(integration.location_ids) ? integration.location_ids : [];
     }
 
