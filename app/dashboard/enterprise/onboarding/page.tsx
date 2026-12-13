@@ -441,7 +441,7 @@ export default function EnterpriseOnboardingPage() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 p-4 pb-12 sm:p-6">
+    <div className="mx-auto max-w-6xl space-y-6 p-4 pb-12 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <Link href="/dashboard/enterprise" className="mb-3 inline-flex items-center gap-2 text-xs text-zinc-400 transition hover:text-white"><ArrowLeft className="size-3.5" />{pt ? 'Painel Enterprise' : 'Enterprise dashboard'}</Link>
@@ -535,6 +535,6 @@ export default function EnterpriseOnboardingPage() {
           </CardContent>
         </Card>
       </div>
-    </main>
+    </div>
   );
 }
