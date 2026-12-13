@@ -49,6 +49,18 @@ const ENTRIES: Record<'pt' | 'en', SearchEntry[]> = {
   ],
 };
 
+function HighlightMatch({ text, query }: { text: string; query: string }) {
+  const index = text.toLocaleLowerCase().indexOf(query.toLocaleLowerCase());
+  if (index < 0 || !query) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, index)}
+      <mark className="rounded-sm bg-emerald-300/20 text-emerald-100">{text.slice(index, index + query.length)}</mark>
+      {text.slice(index + query.length)}
+    </>
+  );
+}
+
 export function SettingsSearch() {
   const { locale } = useLanguage();
   const [query, setQuery] = useState('');
@@ -96,8 +108,8 @@ export function SettingsSearch() {
               {results.filter((entry) => entry.group === group).map((entry) => (
                 <Link key={entry.id} href={entry.href ?? `#${entry.id}`} onClick={() => setQuery('')} className="flex min-h-14 items-center gap-3 px-4 py-2 transition hover:bg-white/[.05] focus-visible:bg-white/[.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400">
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-zinc-100">{entry.title}</span>
-                    <span className="mt-0.5 block text-xs text-zinc-500">{entry.description}</span>
+                    <span className="block text-sm font-medium text-zinc-100"><HighlightMatch text={entry.title} query={query.trim()} /></span>
+                    <span className="mt-0.5 block text-xs text-zinc-500"><HighlightMatch text={entry.description} query={query.trim()} /></span>
                   </span>
                   <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-zinc-500" />
                 </Link>
