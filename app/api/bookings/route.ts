@@ -233,6 +233,8 @@ async function POST__unobserved(request: Request) {
       if (integrationError || !integration) {
         return NextResponse.json({ success: false, error: 'Esta integração de marcação já não está disponível.' }, { status: 404 });
       }
+      const { data: effectivePlan, error: planError } = await admin.rpc('get_effective_billing_plan_for_barbershop', { p_barbershop_id: barbershopId });
+      if (planError || effectivePlan !== 'enterprise') return NextResponse.json({ success: false, code: 'ENTERPRISE_PLAN_REQUIRED', error: 'Esta integração requer um plano Enterprise ativo.' }, { status: 403 });
       integrationId = integration.id;
       if (!verifyEnterpriseBookingSessionToken({ token: request.headers.get('x-silentra-embed-session'), integrationId: integration.id, shopId, allowedOrigins: integration.allowed_origins, requestOrigin: request.headers.get('origin'), expectedRequestOrigin: new URL(request.url).origin })) {
         return NextResponse.json({ success: false, code: 'EMBED_SESSION_INVALID', error: 'A sessão desta integração expirou. Atualiza a página e tenta novamente.' }, { status: 403 });
