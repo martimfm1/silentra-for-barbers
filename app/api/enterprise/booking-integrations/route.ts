@@ -93,6 +93,7 @@ async function POST__unobserved(request: Request) {
       location_ids: locationIds, appearance, created_by: userId,
     }).select('id,public_key,name,allowed_origins,location_ids,appearance,active,created_at').single();
     if (error) throw error;
+    await admin.from('booking_integration_events').insert({ integration_id: data.id, event_type: 'integration.enabled', outcome: 'success' });
     return NextResponse.json({ integration: data }, { status: 201, headers: PRIVATE_HEADERS });
   } catch (error) {
     return moduleErrorResponse(error) ?? NextResponse.json({ error: 'Unable to create website integration' }, { status: 500 });
@@ -144,6 +145,8 @@ async function PATCH__unobserved(request: Request) {
       .select('id,public_key,name,allowed_origins,location_ids,appearance,active,updated_at').maybeSingle();
     if (error) throw error;
     if (!data) return NextResponse.json({ error: 'Integration not found' }, { status: 404 });
+    const eventType = body.active === false ? 'integration.disabled' : body.active === true ? 'integration.enabled' : 'integration.updated';
+    await admin.from('booking_integration_events').insert({ integration_id: data.id, event_type: eventType, outcome: 'success', metadata: { changedFields: Object.keys(updates).filter((key) => key !== 'updated_at') } });
     return NextResponse.json({ integration: data }, { headers: PRIVATE_HEADERS });
   } catch (error) {
     return moduleErrorResponse(error) ?? NextResponse.json({ error: 'Unable to update website integration' }, { status: 500 });
