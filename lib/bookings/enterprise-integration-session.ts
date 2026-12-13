@@ -36,6 +36,27 @@ export function createEnterpriseBookingSessionToken(input: {
   return `${payload}.${signature}`;
 }
 
+
+/**
+ * Same-origin GET requests may omit the Origin header. Prefer Origin when
+ * present; otherwise accept only browser metadata or a same-origin Referer.
+ */
+export function getEnterpriseBookingRequestOrigin(request: Request): string | null {
+  const expectedOrigin = new URL(request.url).origin;
+  const origin = request.headers.get('origin');
+  if (origin) return origin;
+  if (request.headers.get('sec-fetch-site') === 'same-origin') return expectedOrigin;
+  const referer = request.headers.get('referer');
+  if (referer) {
+    try {
+      return new URL(referer).origin === expectedOrigin ? expectedOrigin : null;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
 export function verifyEnterpriseBookingSessionToken(input: {
   token: string | null | undefined;
   integrationId: string;
