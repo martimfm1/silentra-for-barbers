@@ -138,7 +138,7 @@ export default function EnterpriseTeamAccessPage() {
             const selectedLocations = assignedLocationIds(scope?.id);
             return <Card key={member.id} className="border-white/10 bg-zinc-950/60"><CardContent className="space-y-4 p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-semibold text-white">{member.name_complete || member.email || 'Membro'}</p><p className="text-xs text-zinc-500">{member.email ?? 'Sem email associado'} · {role?.name ?? member.role}</p></div>{isOwner ? <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-xs text-emerald-300">Proprietário · acesso total</span> : <span className="text-xs text-zinc-500">{scope?.scope_type === 'global' ? 'Acesso global' : selectedLocations.length + ' localizações'}</span>}</div>
-              {!isOwner && <><AccessEditor member={member} roles={data.roles.filter((item) => data.assignableRoleIds.includes(item.id))} locations={data.locations} initialRole={scope?.role_id ?? ''} initialScope={scope?.scope_type ?? 'locations'} initialLocations={selectedLocations} canGrantGlobalAccess={data.canManageGlobalAccess} saving={saving} onSave={saveAccess} /><MemberOverrides member={member} role={role} locations={data.locations} overrides={data.overrides.filter((item) => item.user_id === member.id)} onSave={saveOverride} /></>}
+              {!isOwner && <><AccessEditor member={member} roles={data.roles.filter((item) => data.assignableRoleIds.includes(item.id))} locations={data.locations} initialRole={scope?.role_id ?? ''} initialScope={scope?.scope_type ?? 'locations'} initialLocations={selectedLocations} canGrantGlobalAccess={data.canManageGlobalAccess} saving={saving} onSave={saveAccess} /><MemberOverrides member={member} role={role} locations={data.locations} canGrantGlobalAccess={data.canManageGlobalAccess} overrides={data.overrides.filter((item) => item.user_id === member.id)} onSave={saveOverride} /></>}
             </CardContent></Card>;
           })}
         </div>}
@@ -160,14 +160,15 @@ export default function EnterpriseTeamAccessPage() {
   </div>;
 }
 
-function MemberOverrides({ member, role, locations, overrides, onSave }: {
+function MemberOverrides({ member, role, locations, canGrantGlobalAccess, overrides, onSave }: {
   member: Member;
   role?: Role;
   locations: Location[];
+  canGrantGlobalAccess: boolean;
   overrides: { permission: string; allowed: boolean; location_id: string | null }[];
   onSave: (userId: string, permission: string, allowed: boolean, locationId: string | null) => Promise<void>;
 }) {
-  const [locationId, setLocationId] = useState('organization');
+  const [locationId, setLocationId] = useState(canGrantGlobalAccess ? 'organization' : (locations[0]?.id ?? 'organization'));
   const scopedOverrides = overrides.filter((item) =>
     locationId === 'organization' ? item.location_id === null : item.location_id === locationId
   );
@@ -177,7 +178,7 @@ function MemberOverrides({ member, role, locations, overrides, onSave }: {
       <Select value={locationId} onValueChange={setLocationId}>
         <SelectTrigger><SelectValue placeholder="Âmbito da exceção" /></SelectTrigger>
         <SelectContent>
-          <SelectItem value="organization">Toda a organização</SelectItem>
+          {canGrantGlobalAccess && <SelectItem value="organization">Toda a organização</SelectItem>}
           {locations.map((location) => <SelectItem key={location.id} value={location.id}>{location.name}</SelectItem>)}
         </SelectContent>
       </Select>
