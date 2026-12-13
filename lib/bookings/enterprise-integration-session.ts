@@ -62,6 +62,8 @@ export function verifyEnterpriseBookingSessionToken(input: {
     return claims.v === 1 &&
       claims.integrationId === input.integrationId &&
       claims.shopId === input.shopId &&
+      input.requestOrigin !== null &&
+      input.requestOrigin === input.expectedRequestOrigin &&
       typeof claims.origin === 'string' &&
       allowedOrigins.includes(claims.origin) &&
       typeof claims.expiresAt === 'number' &&
