@@ -20,7 +20,7 @@ async function canManageTeam(tenant: AuthorizedTenant) {
   const { data: override } = await tenant.admin.from('enterprise_permission_overrides')
     .select('allowed').eq('barbershop_id', tenant.barbershopId).eq('user_id', tenant.userId)
     .is('location_id', null).eq('permission', 'team.manage').maybeSingle();
-  return override?.allowed === true || role?.permissions?.['team.manage'] === true;
+  return override ? override.allowed === true : role?.permissions?.['team.manage'] === true;
 }
 
 async function createRequestClient(request: Request) {
