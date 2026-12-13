@@ -1125,7 +1125,103 @@ async function main() {
     assert.equal(matchingLocationState.data.status, 'offered');
     assert.equal(vacancyState.data.status, 'dispatching');
     assert.equal(vacancyState.data.waitlist_id, matchingLocationWaitlist.id);
-    report('PostgreSQL waitlist matching isolates two branches and concurrent workers produce exactly one offer.');
+    // Exercise the durable push outbox state machine independently from
+    // email delivery. No external push provider or production credentials are used.
+    const emailAccepted = await admin.rpc('complete_booking_waitlist_offer_delivery', {
+      p_vacancy_id: waitlistVacancy.id,
+      p_waitlist_id: matchingLocationWaitlist.id,
+    });
+    assert.ifError(emailAccepted.error);
+    assert.equal(emailAccepted.data, true, 'The email acceptance transition must activate the offer.');
+
+    const pushQueueInsert = await admin
+      .from('booking_waitlist_push_deliveries')
+      .upsert(
+        {
+          vacancy_id: waitlistVacancy.id,
+          waitlist_id: matchingLocationWaitlist.id,
+          status: 'pending',
+          attempts: 0,
+          available_at: new Date().toISOString(),
+        },
+        { onConflict: 'vacancy_id' },
+      )
+      .select('id')
+      .single();
+    assert.ifError(pushQueueInsert.error);
+    const [pushWorkerOne, pushWorkerTwo] = await Promise.all([
+      admin.rpc('claim_booking_waitlist_push_deliveries', { p_batch_size: 1 }),
+      admin.rpc('claim_booking_waitlist_push_deliveries', { p_batch_size: 1 }),
+    ]);
+    assert.ifError(pushWorkerOne.error);
+    assert.ifError(pushWorkerTwo.error);
+    const pushClaims = [
+      ...(pushWorkerOne.data ?? []),
+      ...(pushWorkerTwo.data ?? []),
+    ];
+    assert.equal(pushClaims.length, 1, 'Concurrent push workers must claim one delivery exactly once.');
+    assert.equal(pushClaims[0].delivery_id, pushQueueInsert.data.id);
+    assert.equal(pushClaims[0].waitlist_id, matchingLocationWaitlist.id);
+
+    const pushFailure = await admin.rpc('fail_booking_waitlist_push_delivery', {
+      p_delivery_id: pushQueueInsert.data.id,
+      p_error: 'E2E_PROVIDER_TIMEOUT',
+    });
+    assert.ifError(pushFailure.error);
+    assert.equal(pushFailure.data, true);
+    const { data: retryState, error: retryStateError } = await admin
+      .from('booking_waitlist_push_deliveries')
+      .select('status,attempts,available_at')
+      .eq('id', pushQueueInsert.data.id)
+      .single();
+    assert.ifError(retryStateError);
+    assert.equal(retryState.status, 'pending');
+    assert.equal(retryState.attempts, 1);
+    const makeRetryDue = await admin
+      .from('booking_waitlist_push_deliveries')
+      .update({ available_at: new Date(Date.now() - 1_000).toISOString() })
+      .eq('id', pushQueueInsert.data.id);
+    assert.ifError(makeRetryDue.error);
+
+    const pushRetry = await admin.rpc('claim_booking_waitlist_push_deliveries', {
+      p_batch_size: 1,
+    });
+    assert.ifError(pushRetry.error);
+    assert.equal(pushRetry.data?.length, 1, 'A failed push must be reclaimable after its backoff.');
+    assert.equal(pushRetry.data[0].attempts, 2);
+    const pushCompleted = await admin.rpc('complete_booking_waitlist_push_delivery', {
+      p_delivery_id: pushQueueInsert.data.id,
+    });
+    assert.ifError(pushCompleted.error);
+    assert.equal(pushCompleted.data, true);
+    const pushAfterCompletion = await admin.rpc('claim_booking_waitlist_push_deliveries', {
+      p_batch_size: 1,
+    });
+    assert.ifError(pushAfterCompletion.error);
+    assert.equal(pushAfterCompletion.data?.length, 0, 'A completed push must not be delivered again.');
+
+    // Expired priority offers are retired before any worker can reclaim them.
+    const expireOffer = await Promise.all([
+      admin.from('booking_waitlist').update({
+        offer_expires_at: new Date(Date.now() - 1_000).toISOString(),
+      }).eq('id', matchingLocationWaitlist.id),
+      admin.from('booking_waitlist_vacancies').update({
+        offer_expires_at: new Date(Date.now() - 1_000).toISOString(),
+      }).eq('id', waitlistVacancy.id),
+    ]);
+    assert.ifError(expireOffer[0].error);
+    assert.ifError(expireOffer[1].error);
+    const recoveredOffers = await admin.rpc('recover_stale_booking_waitlist_offers');
+    assert.ifError(recoveredOffers.error);
+    const [expiredEntry, expiredVacancy] = await Promise.all([
+      admin.from('booking_waitlist').select('status').eq('id', matchingLocationWaitlist.id).single(),
+      admin.from('booking_waitlist_vacancies').select('status').eq('id', waitlistVacancy.id).single(),
+    ]);
+    assert.ifError(expiredEntry.error);
+    assert.ifError(expiredVacancy.error);
+    assert.equal(expiredEntry.data.status, 'expired');
+    assert.equal(expiredVacancy.data.status, 'pending');
+    report('Waitlist push outbox is idempotent under worker races, retries provider timeouts, and stops after success; expired offers are recovered safely.');
 
     // The offer is a priority invitation, not a reservation hold. Two public
     // booking requests still race through the atomic booking path; only one wins.
