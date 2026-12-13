@@ -14,6 +14,7 @@ type Dashboard = {
   trend: Array<Record<string, string | number | null>>;
   monthlyTrend: Array<Record<string, string | number | null>>;
   annualTrend: Array<Record<string, string | number | null>>;
+  occupancyTrend: Array<{ date: string; capacityMinutes: number; bookedMinutes: number; occupancyRate: number | null }>;
   hourlyDemand: Array<Record<string, string | number | null>>;
   filters: { from: string; to: string; locationIds: string[]; previousFrom: string; previousTo: string };
 };
@@ -101,6 +102,30 @@ function buildRows(data: Dashboard, supplementary: SupplementaryReports): Report
     value: number(item.revenue),
     unit: 'EUR; marcações=' + number(item.appointments),
   });
+  for (const item of data.occupancyTrend ?? []) rows.push({
+    section: 'Ocupação diária',
+    label: safeText(item.date),
+    value: item.occupancyRate === null ? 'n/d' : number(item.occupancyRate),
+    unit: '%; reservado=' + number(item.bookedMinutes) + ' min; capacidade=' + number(item.capacityMinutes) + ' min',
+  });
+  for (const grouping of ['month', 'year'] as const) {
+    const grouped = new Map<string, { capacityMinutes: number; bookedMinutes: number }>();
+    for (const item of data.occupancyTrend ?? []) {
+      const period = grouping === 'month' ? item.date.slice(0, 7) : item.date.slice(0, 4);
+      const current = grouped.get(period) ?? { capacityMinutes: 0, bookedMinutes: 0 };
+      current.capacityMinutes += number(item.capacityMinutes);
+      current.bookedMinutes += number(item.bookedMinutes);
+      grouped.set(period, current);
+    }
+    for (const [period, totals] of grouped) rows.push({
+      section: grouping === 'month' ? 'Ocupação mensal ponderada' : 'Ocupação anual ponderada',
+      label: period,
+      value: totals.capacityMinutes > 0
+        ? Math.min(100, Math.round((totals.bookedMinutes / totals.capacityMinutes) * 1000) / 10)
+        : 'n/d',
+      unit: '%; reservado=' + totals.bookedMinutes + ' min; capacidade=' + totals.capacityMinutes + ' min',
+    });
+  }
   for (const item of data.hourlyDemand) rows.push({
     section: 'Procura por hora',
     label: String(item.hour).padStart(2, '0') + ':00',
