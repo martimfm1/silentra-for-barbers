@@ -222,7 +222,13 @@ export default function EnterpriseOnboardingPage() {
       if (nextIntegrations.length) nextCompleted.push('external_integration');
       const uniqueCompleted = [...new Set(nextCompleted)];
       setCompletedSteps(uniqueCompleted);
-      setDraft((progress?.draft ?? {}) as Draft);
+      const restoredDraft = (progress?.draft ?? {}) as Draft;
+      setDraft(restoredDraft);
+      setLocationName(restoredDraft.firstLocation?.name ?? '');
+      setLocationSlug(restoredDraft.firstLocation?.slug ?? '');
+      setLocationAddress(restoredDraft.firstLocation?.address ?? '');
+      setLocationPhone(restoredDraft.firstLocation?.phone ?? '');
+      setTimezone(restoredDraft.firstLocation?.timezone ?? 'Europe/Lisbon');
       setLocations(nextLocations);
       setIntegrations(nextIntegrations);
       const restored = progress?.draft?.lastVisitedStep;
@@ -306,16 +312,25 @@ export default function EnterpriseOnboardingPage() {
     try {
       const headers = await authHeaders();
       const weeklySchedule = createDefaultWeeklySchedule();
+      weeklySchedule.sunday = { day_off: true, work_intervals: [], break_intervals: [] };
+      weeklySchedule.saturday = {
+        day_off: false,
+        work_intervals: [{ start: '09:00', end: template === 'extended' ? '21:00' : '14:00' }],
+        break_intervals: [],
+      };
       if (template === 'extended') {
-        for (const day of Object.keys(weeklySchedule) as Array<keyof typeof weeklySchedule>) {
-          if (day !== 'sunday') {
-            weeklySchedule[day] = {
-              day_off: false,
-              work_intervals: [{ start: '08:00', end: '21:00' }],
-              break_intervals: [],
-            };
-          }
+        for (const day of ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'] as const) {
+          weeklySchedule[day] = {
+            day_off: false,
+            work_intervals: [{ start: '08:00', end: '21:00' }],
+            break_intervals: [],
+          };
         }
+        weeklySchedule.sunday = {
+          day_off: false,
+          work_intervals: [{ start: '10:00', end: '16:00' }],
+          break_intervals: [],
+        };
       }
       const response = await fetch('/api/enterprise/locations', {
         method: 'POST',
@@ -425,10 +440,10 @@ export default function EnterpriseOnboardingPage() {
               {locations.length > 0 ? <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] p-4 text-sm text-emerald-200"><CheckCircle2 className="mr-2 inline size-4" />{t.firstExists} {locations[0].name}</div> : <>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2"><Label className="text-xs text-zinc-300">{t.locationName}</Label><Input value={locationName} onChange={(event) => { setLocationName(event.target.value); if (!locationSlug) setLocationSlug(event.target.value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')); }} className="border-white/10 bg-white/[0.04] text-white" placeholder={pt ? 'Ex.: Loja de Braga' : 'e.g. Braga store'} /></div>
-                  <div className="space-y-2"><Label className="text-xs text-zinc-300">{t.slug}</Label><Input value={locationSlug} onChange={(event) => setLocationSlug(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))} className="border-white/10 bg-white/[0.04] text-white" placeholder="loja-braga" /></div>
-                  <div className="space-y-2 sm:col-span-2"><Label className="text-xs text-zinc-300">{t.address}</Label><Input value={locationAddress} onChange={(event) => setLocationAddress(event.target.value)} className="border-white/10 bg-white/[0.04] text-white" /></div>
-                  <div className="space-y-2"><Label className="text-xs text-zinc-300">{t.phone}</Label><Input value={locationPhone} onChange={(event) => setLocationPhone(event.target.value)} className="border-white/10 bg-white/[0.04] text-white" /></div>
-                  <div className="space-y-2"><Label className="text-xs text-zinc-300">{t.timezone}</Label><Input value={timezone} onChange={(event) => setTimezone(event.target.value)} className="border-white/10 bg-white/[0.04] text-white" /></div>
+                  <div className="space-y-2"><Label className="text-xs text-zinc-300">{t.slug}</Label><Input value={locationSlug} onChange={(event) => { const value = event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'); setLocationSlug(value); setDraft((current) => ({ ...current, firstLocation: { ...current.firstLocation, slug: value } })); }} className="border-white/10 bg-white/[0.04] text-white" placeholder="loja-braga" /></div>
+                  <div className="space-y-2 sm:col-span-2"><Label className="text-xs text-zinc-300">{t.address}</Label><Input value={locationAddress} onChange={(event) => { const value = event.target.value; setLocationAddress(value); setDraft((current) => ({ ...current, firstLocation: { ...current.firstLocation, address: value } })); }} className="border-white/10 bg-white/[0.04] text-white" /></div>
+                  <div className="space-y-2"><Label className="text-xs text-zinc-300">{t.phone}</Label><Input value={locationPhone} onChange={(event) => { const value = event.target.value; setLocationPhone(value); setDraft((current) => ({ ...current, firstLocation: { ...current.firstLocation, phone: value } })); }} className="border-white/10 bg-white/[0.04] text-white" /></div>
+                  <div className="space-y-2"><Label className="text-xs text-zinc-300">{t.timezone}</Label><Input value={timezone} onChange={(event) => { const value = event.target.value; setTimezone(value); setDraft((current) => ({ ...current, firstLocation: { ...current.firstLocation, timezone: value } })); }} className="border-white/10 bg-white/[0.04] text-white" /></div>
                 </div>
                 <div className="space-y-2"><Label className="text-xs text-zinc-300">{t.template}</Label><div className="grid gap-2 sm:grid-cols-2"><button type="button" onClick={() => setTemplate('standard')} className={`rounded-xl border p-3 text-left text-sm ${template === 'standard' ? 'border-emerald-400/40 bg-emerald-400/[0.08] text-white' : 'border-white/10 bg-white/[0.02] text-zinc-400'}`}>{t.standard}</button><button type="button" onClick={() => setTemplate('extended')} className={`rounded-xl border p-3 text-left text-sm ${template === 'extended' ? 'border-emerald-400/40 bg-emerald-400/[0.08] text-white' : 'border-white/10 bg-white/[0.02] text-zinc-400'}`}>{t.extended}</button></div><p className="text-xs text-zinc-500">{t.templateHint}</p></div>
                 <p className="text-xs leading-5 text-zinc-500">{t.createHint}</p>
