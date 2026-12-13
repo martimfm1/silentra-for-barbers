@@ -463,10 +463,24 @@ export default function DashboardPage() {
       t('dashboard.daySun'),
     ];
     const values = days.map((day) => ({ day, revenue: 0, bookings: 0 }));
+    const today = new Date();
+    const weekStart = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate(),
+    );
+    weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekEnd.getDate() + 7);
 
     for (const appointment of appointments) {
       const date = new Date(appointment.date_hour);
-      if (!Number.isFinite(date.getTime())) continue;
+      const timestamp = date.getTime();
+      if (
+        !Number.isFinite(timestamp) ||
+        timestamp < weekStart.getTime() ||
+        timestamp >= weekEnd.getTime()
+      ) continue;
 
       const dayIndex = (date.getDay() + 6) % 7;
       const point = values[dayIndex];
