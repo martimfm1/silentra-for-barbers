@@ -20,6 +20,7 @@ const supabaseConfig = read('supabase/config.toml');
 const otpMigration = read('supabase/migrations/20261128150403_harden_customer_portal_otp_attempts.sql');
 const supabaseProxy = read('lib/supabase/proxy.ts');
 const tenantGuard = read('lib/security/tenant-guard.ts');
+const tenantAuthorization = read('services/modules/tenant-authorization.ts');
 const supabaseServer = read('lib/supabase/server.ts');
 
 assert.match(loginRoute, /EMAIL_NOT_CONFIRMED/);
@@ -79,7 +80,9 @@ assert.match(otpMigration, /for update/);
 assert.match(otpMigration, /set search_path = ''/);
 assert.match(otpMigration, /consumed_at = now\(\)/);
 assert.match(supabaseProxy, /profile\?\.role === 'client'/);
-assert.match(tenantGuard, /profile\.role === 'client'/);
+assert.match(tenantGuard, /requireScopedTenantAuthorization/);
+assert.match(tenantAuthorization, /enterprise_member_scopes/);
+assert.match(tenantAuthorization, /Every non-owner staff member must have a seeded Enterprise scope/);
 
 const authService = read('app/dashboard/_services/auth.service.ts');
 const authLogoutRoute = read('app/api/auth/logout/route.ts');

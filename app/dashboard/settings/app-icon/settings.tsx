@@ -78,7 +78,7 @@ export function AppIconSettings() {
   const currentPlan = preference?.plan ?? 'free';
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6 sm:px-6">
+    <section className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6 sm:px-6">
       <div className="flex items-center gap-3">
         <Button asChild variant="ghost" size="icon" aria-label={isEnglish ? 'Back to settings' : 'Voltar às definições'}>
           <Link href="/dashboard/settings"><ArrowLeft className="size-4" /></Link>
@@ -116,6 +116,6 @@ export function AppIconSettings() {
           <p className="text-xs text-zinc-500">{isEnglish ? 'Current plan:' : 'Plano atual:'} <span className="font-medium capitalize text-zinc-300">{currentPlan}</span></p>
         </CardContent>
       </Card>
-    </main>
+    </section>
   );
 }

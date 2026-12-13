@@ -86,6 +86,26 @@ const specializedGuards = [
       'Cache-Control',
     ],
   },
+
+  {
+    pattern: /\/pwa\/icon-preference\/route\.ts$/,
+    markers: [
+      'resolvePwaBrandAccess(request)',
+      'assertSameOrigin(request)',
+      'normalizePwaBrand',
+      'httpOnly: true',
+      'private, no-store',
+    ],
+  },
+  {
+    pattern: /\/pwa\/manifest\/route\.ts$/,
+    markers: [
+      'resolvePwaBrandAccess(request)',
+      'normalizePwaBrand',
+      "Vary: 'Cookie'",
+      'private, no-store, max-age=0',
+    ],
+  },
 ];
 
 const routeSecurityChecks = [
