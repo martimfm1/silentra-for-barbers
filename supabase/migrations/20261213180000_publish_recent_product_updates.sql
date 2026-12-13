@@ -166,4 +166,20 @@ insert into public.platform_changelog_entries (
 )
 on conflict (slug) do nothing;
 
+
+insert into public.platform_changelog_entries (
+  slug, title_pt, title_en, excerpt_pt, excerpt_en, content_pt, content_en,
+  category, status, featured, published_at
+) values (
+  'appearance-settings-and-barbershop-directory',
+  'Aparência e diretório de barbearias renovados',
+  'Refreshed appearance settings and barbershop directory',
+  'As definições de aparência e a descoberta de barbearias recebem uma experiência mais clara em desktop e telemóvel.',
+  'Appearance settings and barbershop discovery receive a clearer experience on desktop and mobile.',
+  'As definições de aparência receberam uma atualização visual para tornar a personalização mais simples de explorar. O diretório público de barbearias também foi melhorado em desktop e mobile, com uma navegação mais clara e uma experiência de descoberta mais consistente.',
+  'Appearance settings received a visual refresh to make customization easier to explore. The public barbershop directory has also been improved on desktop and mobile, with clearer navigation and a more consistent discovery experience.',
+  'improvement', 'published', false, now()
+)
+on conflict (slug) do nothing;
+
 commit;
