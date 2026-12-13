@@ -47,15 +47,19 @@ async function POST__unobserved(request: Request) {
     if (!bodyResult.ok) return bodyResult.response;
     const body = bodyResult.value;
     const name = typeof body.name === 'string' ? body.name.trim() : '';
+    const color = typeof body.color === 'string' ? body.color : null;
     if (name.length < 1 || name.length > 80) {
       return NextResponse.json({ error: 'Invalid tag name' }, { status: 400 });
+    }
+    if (color !== null && !/^#[0-9a-fA-F]{6}$/.test(color)) {
+      return NextResponse.json({ error: 'Invalid tag color' }, { status: 400 });
     }
     const { data, error } = await admin
       .from('customer_tags')
       .insert({
         barbershop_id: barbershopId,
         name,
-        color: typeof body?.color === 'string' ? body.color.slice(0, 32) : null,
+        color,
       })
       .select('id,name,color,created_at')
       .single();
