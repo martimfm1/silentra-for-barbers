@@ -1620,6 +1620,18 @@ async function main() {
       'The public booking flow must retain professionals assigned to the selected service.',
     );
 
+    const publicSupportedServiceDefaultLocation = assertStatus(
+      await api(pageA, 'GET', '/api/shops/' + shopA.shopId + '/booking-data?date=' +
+        encodeURIComponent(capabilityDate) + '&serviceId=' + encodeURIComponent(specialistService.id)),
+      200,
+      'Public availability with the default single location selected implicitly',
+    );
+    assert.equal(
+      publicSupportedServiceDefaultLocation.professionals.some((item) => item.id === shopA.professionalId),
+      true,
+      'The public booking flow must retain assigned professionals when the single default location is inferred.',
+    );
+
     const bypassedCapabilityBooking = await api(pageA, 'POST', '/api/bookings', {
       shopId: shopA.shopId,
       service: shopA.serviceId,
