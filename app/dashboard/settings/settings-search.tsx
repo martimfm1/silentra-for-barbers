@@ -51,7 +51,7 @@ const ENTRIES: Record<'pt' | 'en', SearchEntry[]> = {
 };
 
 function HighlightMatch({ text, query }: { text: string; query: string }) {
-  const index = text.toLocaleLowerCase().indexOf(query.toLocaleLowerCase());
+  const index = normalizeSearchText(text, 'pt-PT').indexOf(normalizeSearchText(query, 'pt-PT'));
   if (index < 0 || !query) return <>{text}</>;
   return (
     <>
@@ -62,27 +62,32 @@ function HighlightMatch({ text, query }: { text: string; query: string }) {
   );
 }
 
+function normalizeSearchText(value: string, locale: string) {
+  return value
+    .toLocaleLowerCase(locale)
+    .normalize('NFD')
+    .replace(/[\\u0300-\\u036f]/g, '');
+}
+
 export function SettingsSearch() {
   const { locale } = useLanguage();
   const { plan, hasFeature } = useFeatureAccess();
   const [query, setQuery] = useState('');
   const isEnglish = locale === 'en';
   const allEntries = ENTRIES[isEnglish ? 'en' : 'pt'];
-  const entries = allEntries.filter((entry) => {
+  const searchLocale = isEnglish ? 'en' : 'pt-PT';
+  const entries = useMemo(() => allEntries.filter((entry) => {
     if (entry.id === 'settings-locations-link') return hasFeature('multi_location');
     if (entry.id === 'settings-integrations-link') return plan === 'enterprise';
     return true;
-  });
-  const normalized = query.trim().toLocaleLowerCase(isEnglish ? 'en' : 'pt-PT');
+  }), [allEntries, hasFeature, plan]);
+  const normalized = normalizeSearchText(query.trim(), searchLocale);
   const results = useMemo(() => {
     if (!normalized) return [];
     return entries.filter((entry) =>
-      [entry.title, entry.description, ...entry.keywords, entry.group]
-        .join(' ')
-        .toLocaleLowerCase(isEnglish ? 'en' : 'pt-PT')
-        .includes(normalized),
+      normalizeSearchText([entry.title, entry.description, ...entry.keywords, entry.group].join(' '), searchLocale).includes(normalized),
     );
-  }, [entries, isEnglish, normalized]);
+  }, [entries, normalized, searchLocale]);
   const groups = [...new Set(results.map((entry) => entry.group))];
 
   return (
