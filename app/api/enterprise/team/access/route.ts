@@ -56,18 +56,20 @@ async function GET__unobserved(request: Request) {
     tenant.admin.from('enterprise_team_invites').select('id,email,role_id,scope_type,expires_at,accepted_at,revoked_at,created_at').eq('barbershop_id', tenant.barbershopId).order('created_at', { ascending: false }).limit(50),
     tenant.admin.from('enterprise_member_scopes').select('role_id').eq('barbershop_id', tenant.barbershopId).eq('user_id', tenant.userId).maybeSingle(),
   ]);
-  const failed = [roles, scopes, scopeLocations, overrides, locations, audit, members, invites].find((item) => item.error);
+  const failed = [roles, scopes, scopeLocations, overrides, locations, audit, members, invites, actorScope].find((item) => item.error);
   if (failed?.error) return NextResponse.json({ error: 'Não foi possível carregar as permissões.' }, { status: 500 });
 
   const actorRole = actorScope.data?.role_id ? roles.data?.find((item) => item.id === actorScope.data?.role_id) : null;
-  const canViewAudit = tenant.role === 'owner' || actorRole?.permissions?.['team.audit'] === true;
+  const auditOverride = overrides.data?.find((item) => item.user_id === tenant.userId && item.location_id === null && item.permission === 'team.audit');
+  const canViewAudit = tenant.role === 'owner' || (auditOverride ? auditOverride.allowed : actorRole?.permissions?.['team.audit'] === true);
   return NextResponse.json({
     roles: roles.data ?? [],
     scopes: scopes.data ?? [],
     scopeLocations: scopeLocations.data ?? [],
     overrides: overrides.data ?? [],
     locations: locations.data ?? [],
-    audit: canViewAudit ? (audit.data ?? []) : [],\n    canViewAudit,
+    audit: canViewAudit ? (audit.data ?? []) : [],
+    canViewAudit,
     members: members.data ?? [],
     invites: invites.data ?? [],
     canManageInvites: tenant.role === 'owner',
