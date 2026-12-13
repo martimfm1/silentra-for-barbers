@@ -9,21 +9,26 @@ const PRIVATE_HEADERS = { 'Cache-Control': 'private, no-store', 'X-Content-Type-
 async function GET__unobserved(request: Request) {
   try {
     const { admin, barbershopId, scope } = await requireCommissionContext(request);
-    const [locationsResult, professionalsResult, servicesResult, productsResult] = await Promise.all([
+    const [locationsResult, professionalsResult, servicesResult, productsResult, professionalAssignmentsResult] = await Promise.all([
       admin.from('locations').select('id,name,timezone').eq('parent_barbershop_id', barbershopId).eq('active', true).order('name'),
       admin.from('professionals').select('id,name').eq('barbershop_id', barbershopId).eq('active', true).order('name'),
       admin.from('services').select('id,name,price').eq('barbershop_id', barbershopId).eq('is_active', true).order('name'),
       admin.from('inventory_products').select('id,name,sku,unit_price,location_id').eq('barbershop_id', barbershopId).eq('active', true).order('name').limit(500),
+      scope.hasLocations && !scope.isOwner && scope.historicalLocationIds.length
+        ? admin.from('professional_locations').select('professional_id').eq('barbershop_id', barbershopId).eq('active', true).in('location_id', scope.historicalLocationIds).limit(5000)
+        : Promise.resolve({ data: [], error: null }),
     ]);
     if (locationsResult.error) throw locationsResult.error;
     if (professionalsResult.error) throw professionalsResult.error;
     if (servicesResult.error) throw servicesResult.error;
     if (productsResult.error) throw productsResult.error;
+    if (professionalAssignmentsResult.error) throw professionalAssignmentsResult.error;
     const visibleLocations = (locationsResult.data ?? []).filter((item) => canReadCommissionLocation(scope, item.id));
     const visibleIds = new Set(visibleLocations.map((item) => item.id));
+    const assignedProfessionalIds = new Set((professionalAssignmentsResult.data ?? []).map((assignment) => assignment.professional_id));
     const professionals = (professionalsResult.data ?? []).filter((item) => {
       if (!scope.hasLocations || scope.isOwner) return true;
-      return visibleIds.size > 0;
+      return assignedProfessionalIds.has(item.id);
     });
     const products = (productsResult.data ?? []).filter((item) => {
       if (!scope.hasLocations || scope.isOwner) return true;
