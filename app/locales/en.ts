@@ -1167,8 +1167,6 @@ export const en = {
   crmDetail: {
     loadFailed: 'Could not load the customer.',
     loadError: 'Error loading customer.',
-    saveNoteFailed: 'Could not save the note.',
-    saveNoteError: 'Error saving note.',
     title: 'Advanced CRM',
     planRequired: 'This area is available on the Pro plan.',
     viewPlans: 'View plans',
