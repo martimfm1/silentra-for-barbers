@@ -1,6 +1,6 @@
 # Integração de marcações Silentra — Enterprise
 
-Estado: registo de integrações, configuração no dashboard, wrapper iframe por chave pública e loader versionado estão implementados. A aparência é guardada no registo, mas a aplicação visual completa e a validação E2E/staging continuam pendentes. Não ativar em produção antes de CI, E2E e staging.
+Estado: registo Enterprise, configuração básica, wrapper iframe com CSP dinâmica, loader v1 e eventos de ciclo de vida estão implementados. A aplicação integral do tema no booking drawer, idempotência da escrita, painel de eventos/erros e validação E2E em browsers reais continuam como gates de produção.
 
 ## Decisão de arquitetura
 
@@ -106,3 +106,100 @@ A chave pública identifica a configuração; não concede permissões de leitur
 6. Para suspender temporariamente a integração, usa Desativar no dashboard. A rota embed deixa de ser servida.
 
 A interface atual permite criar, copiar o snippet e ativar/desativar. A edição posterior dos domínios, localizações e aparência está disponível na API de gestão, mas ainda não na UI. A personalização visual guardada será aplicada numa fase seguinte.
+
+
+## Loader v1 — modos e eventos
+
+O loader suporta dois modos:
+
+- **Inline** (predefinido): monta a agenda no elemento indicado por `data-target`.
+- **Modal**: abre uma janela acessível acionada por botão; suporta Escape e botão de fecho.
+
+Exemplo inline:
+
+```html
+<div id="booking"></div>
+<script async src="https://barbers.silentra.me/embed/v1.js"
+  data-integration="PUBLIC_KEY"
+  data-target="#booking"></script>
+```
+
+Exemplo modal:
+
+```html
+<div id="booking-modal"></div>
+<script async src="https://barbers.silentra.me/embed/v1.js"
+  data-integration="PUBLIC_KEY"
+  data-target="#booking-modal"
+  data-mode="modal"
+  data-label="Marcar agora"></script>
+```
+
+Eventos DOM emitidos no elemento alvo:
+
+- `silentra:ready`: iframe pronto; `event.detail.version` identifica a versão do protocolo.
+- `silentra:resize`: reservado para evolução do protocolo; a altura é aplicada internamente pelo loader.
+- `silentra:booking-completed`: reserva concluída; `event.detail.slug` identifica o perfil público, sem dados pessoais.
+- `silentra:error`: falha técnica com código não sensível, por exemplo `embed_timeout` ou `iframe_load_failed`.
+
+O host pode subscrever os eventos com JavaScript:
+
+```js
+const booking = document.querySelector('#booking');
+booking?.addEventListener('silentra:ready', () => {
+  console.info('Silentra booking ready');
+});
+booking?.addEventListener('silentra:booking-completed', () => {
+  window.dataLayer?.push({ event: 'silentra_booking_completed' });
+});
+booking?.addEventListener('silentra:error', (event) => {
+  console.error('Silentra embed error:', event.detail?.code);
+});
+```
+
+## Exemplo React
+
+```tsx
+import { useEffect, useRef } from 'react';
+
+export function SilentraBooking({ integrationKey }: { integrationKey: string }) {
+  const target = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = target.current;
+    if (!element) return;
+    const script = document.createElement('script');
+    script.src = 'https://barbers.silentra.me/embed/v1.js';
+    script.async = true;
+    script.dataset.integration = integrationKey;
+    script.dataset.target = '#silentra-booking-react';
+    element.appendChild(script);
+    const onComplete = () => {
+      // Atualiza apenas o estado da aplicação hospedeira.
+    };
+    element.addEventListener('silentra:booking-completed', onComplete);
+    return () => {
+      element.removeEventListener('silentra:booking-completed', onComplete);
+      script.remove();
+      element.replaceChildren();
+    };
+  }, [integrationKey]);
+
+  return <div id="silentra-booking-react" ref={target} />;
+}
+```
+
+## Troubleshooting
+
+| Sintoma | Verificação |
+| --- | --- |
+| Integração indisponível | Confirma se está ativa e se o plano Enterprise continua elegível. |
+| Erro de origem | Regista a origem HTTPS exata, incluindo porta e variante com/sem `www`. |
+| Iframe não aparece | Confirma `data-target`, CSP do website (`script-src` e `frame-src`) e bloqueadores de conteúdo. |
+| Altura cortada | Atualiza para o loader v1 e confirma que o site não aplica `height` ou `overflow` ao iframe. |
+| Modal não abre | Confirma `data-mode="modal"` e que o alvo existe quando o script é executado. |
+| iOS Safari não conclui | Testa sem bloqueadores, confirma cookies/privacidade e verifica que o domínio Silentra não está bloqueado por política de conteúdo. |
+
+## Limites de lançamento
+
+O loader/iframe não constitui ainda uma API pública genérica. A escrita continua a passar pelo fluxo de booking existente e respetiva RPC atómica. Não publicar credenciais de serviço nem expor endpoints internos como API para terceiros. A chave pública é um identificador de configuração e a allowlist/CSP é aplicada pelo servidor; nunca deve ser tratada como segredo.
