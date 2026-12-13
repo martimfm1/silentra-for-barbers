@@ -353,6 +353,13 @@ assert.ok(
   'Dashboard upcoming appointments must exclude past scheduled and pending bookings.',
 );
 assert.ok(
+  dashboardPage.includes("appointment.status !== 'scheduled'") &&
+    dashboardPage.includes("appointment.status !== 'pending'") &&
+    dashboardPage.includes('const activeServicesCount = services.filter(') &&
+    dashboardPage.includes('String(activeServicesCount)'),
+  'Dashboard appointment and service KPIs must count only future active bookings and active services.',
+);
+assert.ok(
   analyticsPage.includes('HorizontalAxisScale') &&
     !analyticsPage.includes('Eixo Y · Faturação (€)') &&
     !analyticsPage.includes('Eixo X · Período') &&
