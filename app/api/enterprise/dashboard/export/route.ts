@@ -17,16 +17,22 @@ type Dashboard = {
 };
 
 type ReportRow = { section: string; label: string; value: string | number; unit?: string };
+type SupplementaryReports = {
+  inventory?: { summary?: Record<string, number>; bestSellers?: Array<{ name: string; quantitySold: number }> };
+  commissions?: { metrics?: { overview?: Record<string, number> } };
+  unavailable: string[];
+};
 
 const number = (value: unknown) => Number.isFinite(Number(value)) ? Number(value) : 0;
 const safeText = (value: unknown) => String(value ?? '').replace(/[\r\n\t]/g, ' ').trim();
 
 function csvCell(value: unknown) {
-  const text = safeText(value);
+  let text = safeText(value);
+  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 }
 
-function buildRows(data: Dashboard): ReportRow[] {
+function buildRows(data: Dashboard, supplementary: SupplementaryReports): ReportRow[] {
   const rows: ReportRow[] = [];
   const metrics: Array<[string, string, unknown, string]> = [
     ['Resumo', 'Receita', data.overview.revenue, 'EUR'],
@@ -76,6 +82,41 @@ function buildRows(data: Dashboard): ReportRow[] {
     value: number(item.appointments),
     unit: 'marcações',
   });
+  const inventory = supplementary.inventory;
+  if (inventory?.summary) {
+    for (const [label, key, unit] of [
+      ['Valor de custo do stock atual', 'costValue', 'EUR'],
+      ['Valor de venda do stock atual', 'retailValue', 'EUR'],
+      ['Produtos com stock baixo', 'lowStockCount', 'produtos'],
+      ['Unidades perdidas/danificadas nos últimos 30 dias', 'lossQuantity', 'unidades'],
+    ] as const) {
+      rows.push({ section: 'Inventário · fotografia atual', label, value: number(inventory.summary[key]), unit });
+    }
+  } else {
+    rows.push({ section: 'Inventário', label: 'Relatório não disponível', value: 'Não autorizado ou módulo indisponível' });
+  }
+  for (const product of inventory?.bestSellers ?? []) {
+    rows.push({ section: 'Produtos mais vendidos · últimos 30 dias', label: safeText(product.name), value: number(product.quantitySold), unit: 'unidades' });
+  }
+  const commissionOverview = supplementary.commissions?.metrics?.overview;
+  if (commissionOverview) {
+    for (const [label, key, unit] of [
+      ['Volume bruto comissionável', 'grossAmount', 'EUR'],
+      ['Descontos', 'discountAmount', 'EUR'],
+      ['Comissões calculadas', 'commissionAmount', 'EUR'],
+      ['Comissões pendentes', 'pending', 'EUR'],
+      ['Comissões aprovadas', 'approved', 'EUR'],
+      ['Comissões pagas', 'paid', 'EUR'],
+      ['Receita líquida após comissões', 'netRevenue', 'EUR'],
+    ] as const) {
+      rows.push({ section: 'Comissões', label, value: number(commissionOverview[key]), unit });
+    }
+  } else {
+    rows.push({ section: 'Comissões', label: 'Relatório não disponível', value: 'Não autorizado ou módulo indisponível' });
+  }
+  for (const unavailable of supplementary.unavailable) {
+    rows.push({ section: 'Disponibilidade', label: unavailable, value: 'Não foi possível obter dados neste pedido' });
+  }
   return rows;
 }
 
@@ -172,7 +213,33 @@ async function GET__unobserved(request: Request) {
     const dashboardData = await dashboardResponse.json();
     if (!dashboardResponse.ok) return NextResponse.json(dashboardData, { status: dashboardResponse.status });
     const data = dashboardData as Dashboard;
-    const rows = buildRows(data);
+
+    const forwardedHeaders = new Headers();
+    const cookie = request.headers.get('cookie');
+    const authorization = request.headers.get('authorization');
+    if (cookie) forwardedHeaders.set('cookie', cookie);
+    if (authorization) forwardedHeaders.set('authorization', authorization);
+    const internalGet = async (path: string, query: URLSearchParams) => {
+      const target = new URL(path, url.origin);
+      target.search = query.toString();
+      const response = await fetch(target, { headers: forwardedHeaders, cache: 'no-store', redirect: 'manual' });
+      return { ok: response.ok, status: response.status, payload: await response.json().catch(() => null) };
+    };
+    const scopeQuery = new URLSearchParams({ from: data.filters.from, to: data.filters.to });
+    if (data.filters.locationIds.length) scopeQuery.set('locationIds', data.filters.locationIds.join(','));
+    const [inventoryResult, commissionResult] = await Promise.all([
+      internalGet('/api/enterprise/inventory/reports', new URLSearchParams(scopeQuery)),
+      internalGet('/api/enterprise/commissions', new URLSearchParams(scopeQuery)),
+    ]);
+    const supplementary: SupplementaryReports = {
+      inventory: inventoryResult.ok ? inventoryResult.payload : undefined,
+      commissions: commissionResult.ok ? commissionResult.payload : undefined,
+      unavailable: [
+        ...(!inventoryResult.ok ? ['Inventário (HTTP ' + inventoryResult.status + ')'] : []),
+        ...(!commissionResult.ok ? ['Comissões (HTTP ' + commissionResult.status + ')'] : []),
+      ],
+    };
+    const rows = buildRows(data, supplementary);
     const filenameBase = 'silentra-enterprise-' + data.filters.from + '-' + data.filters.to;
     let body: string;
     let contentType: string;
