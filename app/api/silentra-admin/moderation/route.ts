@@ -98,7 +98,7 @@ async function POST__unobserved(request: Request) {
       );
     }
     const message = error instanceof Error ? error.message : '';
-    if (message.includes('CSRF_VALIDATION_FAILED')) {
+    if (message.includes('CSRF_VALIDATION_FAILED') || (typeof error === 'object' && error !== null && 'code' in error && error.code === 'CSRF_VALIDATION_FAILED')) {
       return NextResponse.json(
         { ok: false, error: 'Pedido de origem não autorizado.' },
         { status: 403, headers: { 'Cache-Control': 'no-store' } },
