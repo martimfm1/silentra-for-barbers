@@ -102,6 +102,10 @@
     if (!ready) emit('error', { code: 'embed_timeout', message: 'A agenda demorou demasiado tempo a responder.' });
   }, 20000);
 
+  frame.addEventListener('load', function () {
+    if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'silentra:handshake' }, base.origin);
+  });
+
   window.addEventListener('message', function (event) {
     if (event.origin !== base.origin || event.source !== frame.contentWindow) return;
     if (!event.data || typeof event.data.type !== 'string') return;
