@@ -27,6 +27,7 @@ const [
   clientInsightsApi,
   clientVisitInsights,
   crmClientPage,
+  crmManagementPage,
   crmInsightsMigration,
   e2eScript,
 ] = await Promise.all([
@@ -61,6 +62,7 @@ const [
   read('app/api/crm/clients/[clientId]/insights/route.ts'),
   read('app/dashboard/_components/ClientVisitInsights.tsx'),
   read('app/dashboard/crm/[clientId]/page.tsx'),
+  read('app/dashboard/crm/page.tsx'),
   read('supabase/migrations/20261206214902_crm_client_visit_preferences.sql'),
   read('scripts/e2e/booking-tenant-isolation.mjs'),
 ]);
@@ -172,6 +174,12 @@ assert.match(
 assert.match(clientTagsApi, /customer_tag_assignments/);
 assert.match(clientTagsApi, /customer_tags/);
 assert.match(crmTagsApi, /customer_tags/);
+assert.match(crmTagsApi, /async function PATCH__unobserved/);
+assert.match(crmTagsApi, /async function DELETE__unobserved/);
+assert.match(crmTagsApi, /customer_tag_assignments/);
+assert.match(crmManagementPage, /crm-tag-filter/);
+assert.match(crmManagementPage, /method: 'PATCH'/);
+assert.match(crmManagementPage, /method: 'DELETE'/);
 assert.match(crmMetricsMigration, /get_client_crm_metrics/);
 assert.match(crmMetricsMigration, /p_barbershop_id/);
 assert.match(crmMetricsMigration, /a\.barbershop_id = p_barbershop_id/);
@@ -225,7 +233,7 @@ assert.match(e2eScript, /medianIntervalDays, null/);
 assert.match(clientsService, /style_notes\?: string/);
 assert.match(clientsHook, /style_notes: editingClient\.style_notes/);
 
-// The migration restores staff-only access to internal notes and enables RLS.
+// Legacy note rows remain tenant-scoped for retention/export; the active CRM has no notes UI or write endpoint.
 assert.match(migration, /create table if not exists public\.client_notes/i);
 assert.match(
   migration,
