@@ -129,8 +129,7 @@ begin
   end loop;
   return v_transaction;
 end;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.create_pos_transaction_with_cash_session_and_payments_atomic(p_barbershop_id uuid, p_location_id uuid, p_client_id uuid, p_appointment_id uuid, p_payment_method text, p_discount numeric, p_created_by uuid, p_items jsonb, p_cash_session_id uuid, p_idempotency_key uuid, p_payment_allocations jsonb)
  RETURNS pos_transactions
@@ -334,8 +333,7 @@ begin
   end if;
   return v_transaction;
 end;
-$function$
-
+$function$;
 
 create or replace function public.prevent_commission_audit_mutation()
 returns trigger
