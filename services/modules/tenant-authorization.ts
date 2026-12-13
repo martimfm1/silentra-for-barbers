@@ -21,7 +21,8 @@ export async function hasRequestLocationAccess(
   const pathname = url.pathname;
   if (
     pathname.startsWith('/api/enterprise/team/access') ||
-    pathname.startsWith('/api/enterprise/team/invites')
+    pathname.startsWith('/api/enterprise/team/invites') ||
+    pathname === '/api/modules/access'
   ) {
     return true;
   }
