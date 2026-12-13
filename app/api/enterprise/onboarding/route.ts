@@ -232,7 +232,7 @@ async function PUT__unobserved(request: Request) {
     const activeLocations = locations.data ?? [];
     const activeLocationIds = activeLocations.map((location) => location.id);
     const hasSchedule = activeLocations.some((location) =>
-      location.weekly_schedule !== null ||
+      (isPlainObject(location.weekly_schedule) && Object.keys(location.weekly_schedule).length > 0) ||
       (location.opening_time !== null && location.closing_time !== null)
     );
     const assignments = activeLocationIds.length
