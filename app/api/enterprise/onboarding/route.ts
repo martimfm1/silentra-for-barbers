@@ -88,6 +88,24 @@ function normalizeDraft(value: unknown): Record<string, unknown> | null {
   return normalized;
 }
 
+async function authorizeOnboarding(request: Request) {
+  try {
+    const tenant = await requireModuleContext('multi_location', 'team', request);
+    if (tenant.plan !== 'enterprise') {
+      return { response: jsonError('O onboarding está disponível apenas no plano Enterprise.', 403) };
+    }
+    if (!['owner', 'admin'].includes(tenant.role)) {
+      return { response: jsonError('Apenas o proprietário ou um administrador pode gerir o onboarding Enterprise.', 403) };
+    }
+    return { tenant };
+  } catch (error) {
+    return {
+      response: moduleErrorResponse(error) ??
+        jsonError('Não foi possível autorizar o onboarding Enterprise.', 500),
+    };
+  }
+}
+
 async function GET__unobserved(request: Request) {
   const access = await authorizeOnboarding(request);
   if ('response' in access) return access.response;
