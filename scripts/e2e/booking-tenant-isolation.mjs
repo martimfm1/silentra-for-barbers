@@ -1143,6 +1143,7 @@ async function main() {
           status: 'pending',
           attempts: 0,
           available_at: new Date().toISOString(),
+          email_accepted_at: new Date().toISOString(),
         },
         { onConflict: 'vacancy_id' },
       )
