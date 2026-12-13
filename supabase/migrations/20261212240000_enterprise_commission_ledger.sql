@@ -342,10 +342,11 @@ as $function$
 declare
   v_tenant uuid;
   v_created_by uuid;
+  v_location_id uuid;
   v_appointment_professional uuid;
 begin
-  select tx.barbershop_id, tx.created_by, appointment.professional_id
-    into v_tenant, v_created_by, v_appointment_professional
+  select tx.barbershop_id, tx.created_by, tx.location_id, appointment.professional_id
+    into v_tenant, v_created_by, v_location_id, v_appointment_professional
   from public.pos_transactions tx
   left join public.appointments appointment
     on appointment.id = tx.appointment_id
@@ -369,6 +370,15 @@ begin
       and professional.barbershop_id = v_tenant
   ) then
     raise exception using errcode = '23514', message = 'POS_ITEM_PROFESSIONAL_TENANT_MISMATCH';
+  end if;
+  if new.professional_id is not null and v_location_id is not null and not exists (
+    select 1 from public.professional_locations assignment
+    where assignment.barbershop_id = v_tenant
+      and assignment.professional_id = new.professional_id
+      and assignment.location_id = v_location_id
+      and assignment.active = true
+  ) then
+    raise exception using errcode = '42501', message = 'Professional is not assigned to this sale location';
   end if;
   return new;
 end;
