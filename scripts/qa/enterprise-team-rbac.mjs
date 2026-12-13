@@ -19,11 +19,12 @@ const files = [
   'app/dashboard/settings/team-access/page.tsx',
   'app/dashboard/settings/team-access/accept/page.tsx',
   'app/dashboard/settings/settings-search.tsx',
+  'services/modules/tenant-authorization.ts',
 ];
 const contentByFile = await Promise.all(files.map((file) => readFile(file, 'utf8')));
 const sql = contentByFile.slice(0, 8).join('\n');
 const dbTests = contentByFile[8];
-const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, acceptUi, settingsSearch] = contentByFile.slice(9);
+const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, acceptUi, settingsSearch, tenantAuthorization] = contentByFile.slice(9);
 
 for (const table of [
   'enterprise_roles', 'enterprise_member_scopes', 'enterprise_member_scope_locations',
@@ -41,9 +42,10 @@ assert.match(sql, /verified_email_required/);
 assert.match(sql, /invite_invalid_expired_or_email_mismatch/);
 assert.match(sql, /token_hash text not null unique/);
 assert.match(sql, /get_module_access_context/);
+assert.match(sql, /enterprise_scope\.role_key='admin'/);
 assert.match(sql, /enterprise_member_scopes/);
 assert.match(sql, /enterprise_permission_overrides/);
-assert.match(dbTests, /select plan\(30\)/);
+assert.match(dbTests, /select plan\(31\)/);
 assert.match(dbTests, /cannot_assign_unmanaged_location/);
 assert.match(dbTests, /Central module authorization resolves Enterprise role assignments/);
 assert.match(accessApi, /enterprise_set_member_access/);
@@ -57,9 +59,10 @@ assert.match(legacyApi, /enterprise_set_permission_override/);
 assert.doesNotMatch(legacyApi, /\.upsert\(/);
 assert.match(ui, /Matriz de permissões/);
 assert.match(ui, /Criar papel personalizado/);
-assert.match(ui, /Exceções individuais/);
+assert.match(ui, /Exceções individuais e por localização/);
 assert.match(ui, /Convites recentes/);
 assert.match(acceptUi, /Aceitar convite/);
 assert.match(settingsSearch, /settings-team-access-link/);
+assert.match(tenantAuthorization, /enterprise_member_scopes/);
 
 console.log('[ENTERPRISE_TEAM_RBAC_QA] scoped RBAC, invitations, audit and UI contracts passed.');
