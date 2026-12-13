@@ -19,7 +19,7 @@ async function GET__unobserved(request: Request) {
       .find((part) => part.startsWith('silentra-pwa-brand='))
       ?.slice('silentra-pwa-brand='.length);
     const requested = normalizePwaBrand(
-      cookieBrand ? decodeURIComponent(cookieBrand) : 'barbers',
+      cookieBrand ?? 'barbers',
     );
     const brand = access.canChoose ? requested : 'barbers';
 
