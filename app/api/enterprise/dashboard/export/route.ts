@@ -12,6 +12,8 @@ type Dashboard = {
   topServices: Array<Record<string, string | number | null>>;
   professionals: Array<Record<string, string | number | null>>;
   trend: Array<Record<string, string | number | null>>;
+  monthlyTrend: Array<Record<string, string | number | null>>;
+  annualTrend: Array<Record<string, string | number | null>>;
   hourlyDemand: Array<Record<string, string | number | null>>;
   filters: { from: string; to: string; locationIds: string[]; previousFrom: string; previousTo: string };
 };
@@ -73,6 +75,18 @@ function buildRows(data: Dashboard, supplementary: SupplementaryReports): Report
   for (const item of data.trend) rows.push({
     section: 'Evolução diária',
     label: safeText(item.date),
+    value: number(item.revenue),
+    unit: 'EUR; marcações=' + number(item.appointments),
+  });
+  for (const item of data.monthlyTrend ?? []) rows.push({
+    section: 'Evolução mensal',
+    label: safeText(item.period),
+    value: number(item.revenue),
+    unit: 'EUR; marcações=' + number(item.appointments),
+  });
+  for (const item of data.annualTrend ?? []) rows.push({
+    section: 'Evolução anual',
+    label: safeText(item.period),
     value: number(item.revenue),
     unit: 'EUR; marcações=' + number(item.appointments),
   });
