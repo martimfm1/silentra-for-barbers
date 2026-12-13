@@ -98,7 +98,7 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 - [x] Add shared settings page header, section and empty-state primitives.
 - [x] Apply the shared page header to booking integrations, location booking and data export.
 - [x] Apply a consistent empty state to booking integrations.
-- [x] Add shared route skeletons for booking integrations, locations and data export.
+- [x] Add one shared route skeleton and reuse it across the settings hub, booking redirect, public-profile redirect, booking integrations, locations and data export.
 - [ ] Refactor all hub sections to shared settings primitives.
 - [ ] Redesign all nested settings pages and their dialogs/forms/loading/empty/error states (only the first layout pass is complete).
 - [ ] Audit every persistence path, API contract, plan gate and RLS policy.
@@ -135,3 +135,4 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 - `app/dashboard/settings/data-export/DataExportPanel.tsx`
 - `app/dashboard/settings/data-export/page.tsx`
 - `app/dashboard/settings/settings-search.tsx`
+- Reused the same settings route skeleton for the existing hub and redirect loading boundaries as well as the new nested routes.
