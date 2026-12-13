@@ -1,0 +1,223 @@
+import { NextResponse } from 'next/server';
+import { withApiObservability } from '@/lib/observability/api';
+import { moduleErrorResponse, requireModuleContext } from '@/services/modules/authorization';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+type Dashboard = {
+  overview: Record<string, number | null>;
+  previousOverview: Record<string, number | null>;
+  locations: Array<Record<string, string | number | null>>;
+  topServices: Array<Record<string, string | number | null>>;
+  professionals: Array<Record<string, string | number | null>>;
+  trend: Array<Record<string, string | number | null>>;
+  hourlyDemand: Array<Record<string, string | number | null>>;
+  filters: { from: string; to: string; locationIds: string[]; previousFrom: string; previousTo: string };
+};
+
+type ReportRow = { section: string; label: string; value: string | number; unit?: string };
+
+const number = (value: unknown) => Number.isFinite(Number(value)) ? Number(value) : 0;
+const money = (value: unknown) => (number(value) / 100).toFixed(2);
+const safeText = (value: unknown) => String(value ?? '').replace(/[\r\n\t]/g, ' ').trim();
+
+function csvCell(value: unknown) {
+  const text = safeText(value);
+  return '"' + text.replace(/"/g, '""') + '"';
+}
+
+function buildRows(data: Dashboard): ReportRow[] {
+  const rows: ReportRow[] = [];
+  const metrics: Array<[string, string, unknown, string]> = [
+    ['Resumo', 'Receita', data.overview.revenue, 'EUR'],
+    ['Resumo', 'Marcações', data.overview.appointments, 'count'],
+    ['Resumo', 'Marcações concluídas', data.overview.completedAppointments, 'count'],
+    ['Resumo', 'Cancelamentos', data.overview.cancelledAppointments, 'count'],
+    ['Resumo', 'Faltas', data.overview.noShows, 'count'],
+    ['Resumo', 'Clientes', data.overview.clients, 'count'],
+    ['Resumo', 'Clientes novos', data.overview.newClients, 'count'],
+    ['Resumo', 'Clientes recorrentes', data.overview.returningClients, 'count'],
+    ['Resumo', 'Ocupação', data.overview.occupancyRate, '%'],
+    ['Resumo', 'Capacidade (minutos)', data.overview.capacityMinutes, 'minutes'],
+    ['Resumo', 'Tempo reservado (minutos)', data.overview.bookedMinutes, 'minutes'],
+    ['Comparação', 'Receita período anterior', data.previousOverview.revenue, 'EUR'],
+    ['Comparação', 'Marcações período anterior', data.previousOverview.appointments, 'count'],
+  ];
+  for (const [section, label, value, unit] of metrics) {
+    if (value !== null && value !== undefined) rows.push({ section, label, value: number(value), unit });
+  }
+  for (const item of data.locations) rows.push({
+    section: 'Localizações',
+    label: safeText(item.name),
+    value: number(item.revenue),
+    unit: 'EUR; marcações=' + number(item.appointments) + '; ocupação=' + (item.occupancyRate ?? 'n/d') + '%',
+  });
+  for (const item of data.topServices) rows.push({
+    section: 'Serviços',
+    label: safeText(item.name),
+    value: number(item.revenue),
+    unit: 'EUR; marcações=' + number(item.bookings),
+  });
+  for (const item of data.professionals) rows.push({
+    section: 'Profissionais',
+    label: safeText(item.name),
+    value: number(item.revenue),
+    unit: 'EUR; marcações=' + number(item.appointments) + '; ocupação=' + (item.occupancyRate ?? 'n/d') + '%',
+  });
+  for (const item of data.trend) rows.push({
+    section: 'Evolução diária',
+    label: safeText(item.date),
+    value: number(item.revenue),
+    unit: 'EUR; marcações=' + number(item.appointments),
+  });
+  for (const item of data.hourlyDemand) rows.push({
+    section: 'Procura por hora',
+    label: String(item.hour).padStart(2, '0') + ':00',
+    value: number(item.appointments),
+    unit: 'marcações',
+  });
+  return rows;
+}
+
+function makeCsv(data: Dashboard, rows: ReportRow[]) {
+  const lines = [
+    ['Relatório Enterprise Silentra for Barbers'],
+    ['Período', data.filters.from, data.filters.to],
+    ['Comparação', data.filters.previousFrom, data.filters.previousTo],
+    ['Nota', 'Métricas observadas e calculadas a partir de dados registados; não inclui previsões.'],
+    [],
+    ['Secção', 'Métrica', 'Valor', 'Unidade'],
+    ...rows.map(row => [row.section, row.label, row.value, row.unit ?? '']),
+  ];
+  return '\uFEFF' + lines.map(line => line.map(csvCell).join(';')).join('\r\n');
+}
+
+function makeExcel(data: Dashboard, rows: ReportRow[]) {
+  const cells = (values: unknown[]) => '<Row>' + values.map(value =>
+    '<Cell><Data ss:Type="' + (typeof value === 'number' ? 'Number' : 'String') + '">' +
+    safeText(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') +
+    '</Data></Cell>').join('') + '</Row>';
+  const content = [
+    cells(['Relatório Enterprise Silentra for Barbers']),
+    cells(['Período', data.filters.from, data.filters.to]),
+    cells(['Comparação', data.filters.previousFrom, data.filters.previousTo]),
+    cells(['Nota', 'Métricas observadas e calculadas; sem previsões.']),
+    cells(['Secção', 'Métrica', 'Valor', 'Unidade']),
+    ...rows.map(row => cells([row.section, row.label, row.value, row.unit ?? ''])),
+  ].join('');
+  return '<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Relatório"><Table>' + content + '</Table></Worksheet></Workbook>';
+}
+
+function pdfEscape(value: string) {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7E]/g, '?').replace(/([\\()])/g, '\\$1');
+}
+
+function makePdf(data: Dashboard, rows: ReportRow[]) {
+  const lines = [
+    'SILENTRA FOR BARBERS - RELATORIO ENTERPRISE',
+    'Periodo: ' + data.filters.from + ' a ' + data.filters.to,
+    'Comparacao: ' + data.filters.previousFrom + ' a ' + data.filters.previousTo,
+    'Metricas observadas e calculadas a partir de dados registados. Sem previsoes.',
+    '',
+    ...rows.map(row => row.section + ' | ' + row.label + ' | ' + row.value + ' ' + (row.unit ?? '')),
+  ];
+  const pages: string[][] = [];
+  for (let i = 0; i < lines.length; i += 44) pages.push(lines.slice(i, i + 44));
+  const objects: string[] = [];
+  const pageIds: number[] = [];
+  objects.push('<< /Type /Catalog /Pages 2 0 R >>');
+  objects.push('<< /Type /Pages /Kids [' + pages.map((_, i) => (4 + i * 2) + ' 0 R').join(' ') + '] /Count ' + pages.length + ' >>');
+  objects.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+  pages.forEach((page, index) => {
+    const pageId = 4 + index * 2;
+    const streamId = pageId + 1;
+    pageIds.push(pageId);
+    const commands = ['BT', '/F1 9 Tf', '42 800 Td', '12 TL', ...page.flatMap((line, lineIndex) => [
+      (lineIndex === 0 ? '' : 'T* ') + '(' + pdfEscape(line.slice(0, 150)) + ') Tj',
+    ]), 'ET'].join('\n');
+    objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ' + streamId + ' 0 R >>');
+    objects.push('<< /Length ' + commands.length + ' >>\nstream\n' + commands + '\nendstream');
+  });
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  objects.forEach((object, index) => {
+    offsets.push(pdf.length);
+    pdf += (index + 1) + ' 0 obj\n' + object + '\nendobj\n';
+  });
+  const xref = pdf.length;
+  pdf += 'xref\n0 ' + (objects.length + 1) + '\n0000000000 65535 f \n';
+  for (const offset of offsets.slice(1)) pdf += String(offset).padStart(10, '0') + ' 00000 n \n';
+  pdf += 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+  return pdf;
+}
+
+async function GET__unobserved(request: Request) {
+  try {
+    const context = await requireModuleContext('enterprise_reports', 'analytics', request);
+    const url = new URL(request.url);
+    const format = (url.searchParams.get('format') ?? 'csv').toLowerCase();
+    if (!['csv', 'xlsx', 'pdf'].includes(format)) {
+      return NextResponse.json({ error: 'Formato de exportação inválido.' }, { status: 400 });
+    }
+    const dashboardUrl = new URL('/api/enterprise/dashboard', url.origin);
+    for (const key of ['from', 'to', 'locationIds', 'professionalId', 'serviceId']) {
+      const value = url.searchParams.get(key);
+      if (value !== null) dashboardUrl.searchParams.set(key, value);
+    }
+    const dashboardResponse = await fetch(dashboardUrl, {
+      headers: { cookie: request.headers.get('cookie') ?? '', authorization: request.headers.get('authorization') ?? '' },
+      cache: 'no-store',
+    });
+    const dashboardData = await dashboardResponse.json();
+    if (!dashboardResponse.ok) return NextResponse.json(dashboardData, { status: dashboardResponse.status });
+    const data = dashboardData as Dashboard;
+    const rows = buildRows(data);
+    const filenameBase = 'silentra-enterprise-' + data.filters.from + '-' + data.filters.to;
+    let body: string;
+    let contentType: string;
+    let filename: string;
+    let auditFormat: string;
+    if (format === 'xlsx') {
+      body = makeExcel(data, rows);
+      contentType = 'application/vnd.ms-excel; charset=utf-8';
+      filename = filenameBase + '.xls';
+      auditFormat = 'xls';
+    } else if (format === 'pdf') {
+      body = makePdf(data, rows);
+      contentType = 'application/pdf';
+      filename = filenameBase + '.pdf';
+      auditFormat = 'pdf';
+    } else {
+      body = makeCsv(data, rows);
+      contentType = 'text/csv; charset=utf-8';
+      filename = filenameBase + '.csv';
+      auditFormat = 'csv';
+    }
+    const size = new TextEncoder().encode(body).byteLength;
+    const { error: auditError } = await context.admin.from('barbershop_data_exports').insert({
+      barbershop_id: context.barbershopId,
+      actor_user_id: context.userId,
+      export_format: auditFormat,
+      resource: 'enterprise_dashboard',
+      record_count: rows.length,
+      file_size_bytes: size,
+    });
+    if (auditError) throw auditError;
+    return new NextResponse(body, {
+      headers: {
+        'Content-Type': contentType,
+        'Content-Disposition': 'attachment; filename="' + filename + '"',
+        'Cache-Control': 'private, no-store',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  } catch (error) {
+    const response = moduleErrorResponse(error);
+    if (response) return response;
+    console.error('[ENTERPRISE_REPORT_EXPORT]', error);
+    return NextResponse.json({ error: 'Não foi possível exportar o relatório Enterprise.' }, { status: 500 });
+  }
+}
+
+export const GET = withApiObservability('/api/enterprise/dashboard/export', GET__unobserved);
