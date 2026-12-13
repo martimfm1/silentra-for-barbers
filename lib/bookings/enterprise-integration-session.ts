@@ -1,0 +1,73 @@
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+
+type EnterpriseBookingSessionClaims = {
+  v: 1;
+  integrationId: string;
+  shopId: string;
+  origin: string;
+  expiresAt: number;
+  nonce: string;
+};
+
+function getSecret(): string {
+  const secret = process.env.RATE_LIMIT_SECRET;
+  if (!secret || secret.length < 32) throw new Error('Enterprise booking session secret is unavailable.');
+  return secret;
+}
+
+export function createEnterpriseBookingSessionToken(input: {
+  integrationId: string;
+  shopId: string;
+  origin: string;
+  ttlSeconds?: number;
+}): string {
+  const now = Math.floor(Date.now() / 1000);
+  const ttlSeconds = Math.max(60, Math.min(3600, input.ttlSeconds ?? 1800));
+  const claims: EnterpriseBookingSessionClaims = {
+    v: 1,
+    integrationId: input.integrationId,
+    shopId: input.shopId,
+    origin: input.origin,
+    expiresAt: now + ttlSeconds,
+    nonce: randomBytes(16).toString('base64url'),
+  };
+  const payload = Buffer.from(JSON.stringify(claims)).toString('base64url');
+  const signature = createHmac('sha256', getSecret()).update(payload).digest('base64url');
+  return `${payload}.${signature}`;
+}
+
+export function verifyEnterpriseBookingSessionToken(input: {
+  token: string | null | undefined;
+  integrationId: string;
+  shopId: string;
+  allowedOrigins: unknown;
+}): boolean {
+  if (typeof input.token !== 'string' || input.token.length > 2048) return false;
+  const [payload, signature, extra] = input.token.split('.');
+  if (!payload || !signature || extra !== undefined) return false;
+  let expected: Buffer;
+  try {
+    expected = Buffer.from(createHmac('sha256', getSecret()).update(payload).digest('base64url'));
+  } catch {
+    return false;
+  }
+  const supplied = Buffer.from(signature);
+  if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return false;
+  try {
+    const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as Partial<EnterpriseBookingSessionClaims>;
+    const now = Math.floor(Date.now() / 1000);
+    const allowedOrigins = Array.isArray(input.allowedOrigins) ? input.allowedOrigins : [];
+    return claims.v === 1 &&
+      claims.integrationId === input.integrationId &&
+      claims.shopId === input.shopId &&
+      typeof claims.origin === 'string' &&
+      allowedOrigins.includes(claims.origin) &&
+      typeof claims.expiresAt === 'number' &&
+      claims.expiresAt >= now &&
+      claims.expiresAt <= now + 3600 &&
+      typeof claims.nonce === 'string' &&
+      claims.nonce.length >= 16;
+  } catch {
+    return false;
+  }
+}
