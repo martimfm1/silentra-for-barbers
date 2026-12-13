@@ -43,6 +43,7 @@ export function ChangelogDiscovery() {
   const isEnglish = locale === 'en';
   const { notifications, markAsRead } = useDashboardNotifications();
   const [entries, setEntries] = useState<ChangelogEntry[]>([]);
+  const [dashboardEnabled, setDashboardEnabled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [dismissedCampaignId, setDismissedCampaignId] = useState<string | null>(null);
   const [preferenceReady, setPreferenceReady] = useState(false);
@@ -53,40 +54,26 @@ export function ChangelogDiscovery() {
     let active = true;
     const controller = new AbortController();
 
-    void Promise.allSettled([
-      fetch('/api/changelog?limit=3', {
-        cache: 'force-cache',
-        signal: controller.signal,
-      }).then(async (response) => {
-        if (!response.ok) throw new Error('CHANGELOG_FEED_FAILED');
-        return response.json() as Promise<FeedPayload>;
-      }),
-      fetch('/api/dashboard/changelog-preferences', {
-        credentials: 'same-origin',
-        cache: 'no-store',
-        signal: controller.signal,
-      }).then(async (response) => {
-        if (!response.ok) throw new Error('CHANGELOG_PREFERENCES_FAILED');
-        return response.json() as Promise<{ dismissedCampaignId?: string | null }>;
-      }),
-    ]).then(([feedResult, preferencesResult]) => {
+    void fetch('/api/dashboard/changelog-preferences', {
+      credentials: 'same-origin', cache: 'no-store', signal: controller.signal,
+    }).then(async (response) => {
+      if (!response.ok) throw new Error('CHANGELOG_PREFERENCES_FAILED');
+      return response.json() as Promise<{ dashboardEnabled?: boolean; dismissedCampaignId?: string | null }>;
+    }).then(async (preferences) => {
       if (!active) return;
-      if (feedResult.status === 'fulfilled') {
-        setEntries(Array.isArray(feedResult.value.entries) ? feedResult.value.entries.slice(0, 3) : []);
-      } else {
-        setFeedError(true);
-      }
-      if (preferencesResult.status === 'fulfilled') {
-        setDismissedCampaignId(preferencesResult.value.dismissedCampaignId ?? null);
-      } else {
-        // Fail open for discovery if the preference endpoint is temporarily unavailable.
-        setDismissedCampaignId(null);
-      }
+      const enabled = preferences.dashboardEnabled === true;
+      setDashboardEnabled(enabled);
+      setDismissedCampaignId(preferences.dismissedCampaignId ?? null);
+      if (!enabled) return;
+      const response = await fetch('/api/changelog?limit=3', { cache: 'force-cache', signal: controller.signal });
+      if (!response.ok) throw new Error('CHANGELOG_FEED_FAILED');
+      const feed = await response.json() as FeedPayload;
+      if (active) setEntries(Array.isArray(feed.entries) ? feed.entries.slice(0, 3) : []);
+    }).catch(() => {
+      // Fail closed: dashboard discovery is opt-in and remains hidden if preferences cannot load.
+      if (active) setFeedError(true);
     }).finally(() => {
-      if (active) {
-        setLoading(false);
-        setPreferenceReady(true);
-      }
+      if (active) { setLoading(false); setPreferenceReady(true); }
     });
 
     return () => {
@@ -130,7 +117,9 @@ export function ChangelogDiscovery() {
     if (notification) void markAsRead(notification.id);
   }, [markAsRead, notifications]);
 
-  const showBanner = preferenceReady && dismissedCampaignId !== CAMPAIGN_ID;
+  const showBanner = dashboardEnabled && preferenceReady && dismissedCampaignId !== CAMPAIGN_ID;
+
+  if (!preferenceReady || !dashboardEnabled) return null;
 
   return (
     <section className="mb-6 space-y-4" aria-label={isEnglish ? 'Silentra updates' : 'Novidades da Silentra'}>

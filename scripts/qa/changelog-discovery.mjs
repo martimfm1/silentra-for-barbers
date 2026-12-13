@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(path, 'utf8');
-const [component, route, migration, dedupeMigration, sidebar, dashboard, notifications, publisher] = await Promise.all([
+const [component, route, migration, dedupeMigration, sidebar, dashboard, notifications, publisher, preference, optInMigration] = await Promise.all([
   read('app/dashboard/_components/ChangelogDiscovery.tsx'),
   read('app/api/dashboard/changelog-preferences/route.ts'),
   read('supabase/migrations/20261213041111_user_changelog_preferences.sql'),
@@ -11,9 +11,13 @@ const [component, route, migration, dedupeMigration, sidebar, dashboard, notific
   read('app/dashboard/page.tsx'),
   read('app/dashboard/_components/DashboardNotificationsProvider.tsx'),
   read('services/changelog/publish-notifications.ts'),
+  read('app/dashboard/settings/changelog-dashboard-preference.tsx'),
+  read('supabase/migrations/20261213053000_changelog_dashboard_opt_in.sql'),
 ]);
 
 assert.match(component, /\/api\/changelog\?limit=3/);
+assert.match(component, /preferences\.dashboardEnabled === true/);
+assert.match(component, /if \(!preferenceReady \|\| !dashboardEnabled\) return null/);
 assert.match(component, /Explorar novidades/);
 assert.match(component, /O que há de novo\?/);
 assert.match(component, /Ver todas as atualizações/);
@@ -27,7 +31,12 @@ assert.match(route, /assertSameOrigin\(request\)/);
 assert.match(route, /readJsonObject\(request/);
 assert.match(route, /maxBytes: 1024/);
 assert.match(route, /\.eq\('user_id', user\.id\)/);
-assert.match(route, /upsert\(/);
+assert.match(route, /dashboard_enabled/);
+assert.match(route, /\.update\(update\)/);
+assert.match(preference, /useState\(false\)/);
+assert.match(preference, /dashboardEnabled: next/);
+assert.match(preference, /Desativado por defeito/);
+assert.match(optInMigration, /dashboard_enabled boolean not null default false/);
 assert.match(migration, /enable row level security/);
 assert.match(migration, /user_id = \(select auth\.uid\(\)\)/);
 assert.match(migration, /with check \(user_id = \(select auth\.uid\(\)\)\)/);
