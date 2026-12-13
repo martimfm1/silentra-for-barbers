@@ -978,8 +978,16 @@ export default function AnalyticsPage() {
                       <span className="text-muted-foreground">{t('analyticsPage.completionRate')}</span>
                       <span className="font-semibold tabular-nums">{completionRate.toFixed(1)}%</span>
                     </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-muted/70">
-                      <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: Math.min(100, Math.max(0, completionRate)) + '%' }} />
+                    <div
+                      role="progressbar"
+                      aria-label={t('analyticsPage.completionRate')}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.min(100, Math.max(0, completionRate))}
+                      aria-valuetext={completionRate.toFixed(1) + '%'}
+                      className="h-2 overflow-hidden rounded-full bg-muted/70"
+                    >
+                      <div aria-hidden="true" className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: Math.min(100, Math.max(0, completionRate)) + '%' }} />
                     </div>
                   </div>
                 </CardContent>
@@ -1010,8 +1018,16 @@ export default function AnalyticsPage() {
                         <span className="text-muted-foreground">{copy(locale, 'Clientes com nova marcação futura', 'Customers with a future booking')}</span>
                         <span className="font-semibold tabular-nums">{(data.overview.rebookingRate ?? 0).toFixed(1)}%</span>
                       </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-muted/70">
-                        <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: Math.min(100, Math.max(0, data.overview.rebookingRate ?? 0)) + '%' }} />
+                      <div
+                        role="progressbar"
+                        aria-label={copy(locale, 'Clientes com nova marcação futura', 'Customers with a future booking')}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.min(100, Math.max(0, data.overview.rebookingRate ?? 0))}
+                        aria-valuetext={(data.overview.rebookingRate ?? 0).toFixed(1) + '%'}
+                        className="h-2 overflow-hidden rounded-full bg-muted/70"
+                      >
+                        <div aria-hidden="true" className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: Math.min(100, Math.max(0, data.overview.rebookingRate ?? 0)) + '%' }} />
                       </div>
                       {clientsWithoutFutureBooking > 0 ? (
                         <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -1058,8 +1074,16 @@ export default function AnalyticsPage() {
                         </span>
                         <span className="shrink-0 font-semibold tabular-nums">{money(item.revenue, locale)}</span>
                       </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-muted/70">
-                        <div className="h-full rounded-full bg-primary/85 transition-[width] duration-300" style={{ width: Math.max((item.revenue / maxServiceRevenue) * 100, 2) + '%' }} />
+                      <div
+                        role="progressbar"
+                        aria-label={copy(locale, 'Faturação do serviço', 'Service revenue') + ': ' + item.name}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.min(100, Math.max(0, (item.revenue / maxServiceRevenue) * 100))}
+                        aria-valuetext={money(item.revenue, locale)}
+                        className="h-2 overflow-hidden rounded-full bg-muted/70"
+                      >
+                        <div aria-hidden="true" className="h-full rounded-full bg-primary/85 transition-[width] duration-300" style={{ width: Math.max((item.revenue / maxServiceRevenue) * 100, 2) + '%' }} />
                       </div>
                       <p className="mt-1.5 text-xs text-muted-foreground">
                         {t('analyticsPage.bookingCount', { count: item.count })}
@@ -1097,8 +1121,16 @@ export default function AnalyticsPage() {
                         </span>
                         <span className="shrink-0 font-semibold tabular-nums">{money(item.revenue, locale)}</span>
                       </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-muted/70">
-                        <div className="h-full rounded-full bg-primary/85 transition-[width] duration-300" style={{ width: Math.max((item.revenue / maxProfessionalRevenue) * 100, 2) + '%' }} />
+                      <div
+                        role="progressbar"
+                        aria-label={copy(locale, 'Faturação do profissional', 'Professional revenue') + ': ' + item.name}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.min(100, Math.max(0, (item.revenue / maxProfessionalRevenue) * 100))}
+                        aria-valuetext={money(item.revenue, locale)}
+                        className="h-2 overflow-hidden rounded-full bg-muted/70"
+                      >
+                        <div aria-hidden="true" className="h-full rounded-full bg-primary/85 transition-[width] duration-300" style={{ width: Math.max((item.revenue / maxProfessionalRevenue) * 100, 2) + '%' }} />
                       </div>
                       <p className="mt-1.5 text-xs text-muted-foreground">
                         {t('analyticsPage.completedBookings', { count: item.appointments })}
@@ -1147,8 +1179,16 @@ export default function AnalyticsPage() {
                           <span className="truncate font-medium">{paymentLabel(item.name, locale)}</span>
                           <span className="shrink-0 font-semibold tabular-nums">{money(item.revenue, locale)}</span>
                         </div>
-                        <div className="h-2 overflow-hidden rounded-full bg-muted/70">
-                          <div className="h-full rounded-full bg-primary/85" style={{ width: Math.max((item.revenue / maxPaymentRevenue) * 100, 2) + '%' }} />
+                        <div
+                          role="progressbar"
+                          aria-label={copy(locale, 'Faturação por método de pagamento', 'Revenue by payment method') + ': ' + paymentLabel(item.name, locale)}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={Math.min(100, Math.max(0, (item.revenue / maxPaymentRevenue) * 100))}
+                          aria-valuetext={money(item.revenue, locale)}
+                          className="h-2 overflow-hidden rounded-full bg-muted/70"
+                        >
+                          <div aria-hidden="true" className="h-full rounded-full bg-primary/85" style={{ width: Math.max((item.revenue / maxPaymentRevenue) * 100, 2) + '%' }} />
                         </div>
                         <p className="mt-1 text-xs text-muted-foreground">{item.transactions + ' ' + copy(locale, 'marcações', 'bookings')}</p>
                       </div>
@@ -1172,8 +1212,16 @@ export default function AnalyticsPage() {
                       {data.clientAgeGroups.map((item) => (
                         <div key={item.label} className="grid grid-cols-[5rem_1fr_2rem] items-center gap-2 text-xs">
                           <span className="text-muted-foreground">{ageLabel(item.label, locale)}</span>
-                          <div className="h-2 overflow-hidden rounded-full bg-muted/70">
-                            <div className="h-full rounded-full bg-primary/75" style={{ width: Math.max((item.count / maxAgeGroup) * 100, 2) + '%' }} />
+                          <div
+                            role="progressbar"
+                            aria-label={copy(locale, 'Clientes por faixa etária', 'Customers by age group') + ': ' + ageLabel(item.label, locale)}
+                            aria-valuemin={0}
+                            aria-valuemax={maxAgeGroup}
+                            aria-valuenow={item.count}
+                            aria-valuetext={formatAxisCount(item.count, locale)}
+                            className="h-2 overflow-hidden rounded-full bg-muted/70"
+                          >
+                            <div aria-hidden="true" className="h-full rounded-full bg-primary/75" style={{ width: Math.max((item.count / maxAgeGroup) * 100, 2) + '%' }} />
                           </div>
                           <span className="text-right font-semibold tabular-nums">{item.count}</span>
                         </div>
