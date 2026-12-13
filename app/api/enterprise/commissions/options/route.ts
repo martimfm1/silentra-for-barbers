@@ -14,8 +14,8 @@ async function GET__unobserved(request: Request) {
       admin.from('professionals').select('id,name').eq('barbershop_id', barbershopId).eq('active', true).order('name'),
       admin.from('services').select('id,name,price').eq('barbershop_id', barbershopId).eq('is_active', true).order('name'),
       admin.from('inventory_products').select('id,name,sku,unit_price,location_id').eq('barbershop_id', barbershopId).eq('active', true).order('name').limit(500),
-      scope.hasLocations && !scope.isOwner && scope.historicalLocationIds.length
-        ? admin.from('professional_locations').select('professional_id').eq('barbershop_id', barbershopId).eq('active', true).in('location_id', scope.historicalLocationIds).limit(5000)
+      scope.hasLocations
+        ? admin.from('professional_locations').select('professional_id,location_id').eq('barbershop_id', barbershopId).eq('active', true).limit(5000)
         : Promise.resolve({ data: [], error: null }),
     ]);
     if (locationsResult.error) throw locationsResult.error;
@@ -25,7 +25,9 @@ async function GET__unobserved(request: Request) {
     if (professionalAssignmentsResult.error) throw professionalAssignmentsResult.error;
     const visibleLocations = (locationsResult.data ?? []).filter((item) => canReadCommissionLocation(scope, item.id));
     const visibleIds = new Set(visibleLocations.map((item) => item.id));
-    const assignedProfessionalIds = new Set((professionalAssignmentsResult.data ?? []).map((assignment) => assignment.professional_id));
+    const professionalAssignments = (professionalAssignmentsResult.data ?? [])
+      .filter((assignment) => visibleIds.has(assignment.location_id));
+    const assignedProfessionalIds = new Set(professionalAssignments.map((assignment) => assignment.professional_id));
     const professionals = (professionalsResult.data ?? []).filter((item) => {
       if (!scope.hasLocations || scope.isOwner) return true;
       return assignedProfessionalIds.has(item.id);
@@ -39,6 +41,7 @@ async function GET__unobserved(request: Request) {
       professionals,
       services: servicesResult.data ?? [],
       products,
+      professionalAssignments,
       canManageGlobalRules: scope.isOwner || !scope.hasLocations,
     }, { headers: PRIVATE_HEADERS });
   } catch (error) {
