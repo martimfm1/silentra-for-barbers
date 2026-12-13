@@ -369,7 +369,7 @@ function AddServiceForm({
             htmlFor="new-service-name"
             className="text-xs font-medium text-zinc-400"
           >
-            Nome
+            {locale === 'pt' ? 'Nome' : 'Name'}
           </label>
           <Input
             id="new-service-name"
