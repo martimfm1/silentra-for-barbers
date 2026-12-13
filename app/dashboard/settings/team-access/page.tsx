@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ShieldCheck, Users, MailPlus, MapPin, History, RefreshCw, Loader2, LockKeyhole } from 'lucide-react';
+import { ShieldCheck, Users, MailPlus, MapPin, History, RefreshCw, Loader2, LockKeyhole, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useDashboardConfirm } from '@/components/dashboard/dashboard-confirm-provider';
 
 type Role = { id: string; role_key: string; name: string; description: string | null; permissions: Record<string, boolean>; is_system: boolean };
 type Location = { id: string; name: string };
@@ -31,10 +32,12 @@ const PERMISSIONS = [
 
 export default function EnterpriseTeamAccessPage() {
   const { locale } = useLanguage();
+  const confirm = useDashboardConfirm();
   const isEnglish = locale === 'en';
   const [data, setData] = useState<Data | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [removingMemberId, setRemovingMemberId] = useState<string | null>(null);
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState('');
   const [inviteLocations, setInviteLocations] = useState<string[]>([]);
@@ -103,6 +106,33 @@ export default function EnterpriseTeamAccessPage() {
     await load();
   }
 
+  async function removeMember(member: Member) {
+    const confirmed = await confirm({
+      title: 'Remover membro da organização?',
+      description: `A conta de ${member.name_complete || member.email || 'este membro'} deixará de ter acesso à organização. O histórico de marcações será preservado.`,
+      confirmLabel: 'Remover membro',
+      cancelLabel: 'Cancelar',
+      destructive: true,
+    });
+    if (!confirmed) return;
+    setRemovingMemberId(member.id);
+    try {
+      const response = await fetch('/api/team/members', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: member.id }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? 'Não foi possível remover o membro.');
+      toast.success('Membro removido da organização.');
+      await load();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Erro ao remover membro.');
+    } finally {
+      setRemovingMemberId(null);
+    }
+  }
+
   async function revokeInvite(inviteId: string) {
     const response = await fetch('/api/enterprise/team/invites', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ inviteId }) });
     const result = await response.json();
@@ -137,7 +167,7 @@ export default function EnterpriseTeamAccessPage() {
             const isOwner = member.role === 'owner';
             const selectedLocations = assignedLocationIds(scope?.id);
             return <Card key={member.id} className="border-white/10 bg-zinc-950/60"><CardContent className="space-y-4 p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-semibold text-white">{member.name_complete || member.email || 'Membro'}</p><p className="text-xs text-zinc-500">{member.email ?? 'Sem email associado'} · {role?.name ?? member.role}</p></div>{isOwner ? <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-xs text-emerald-300">Proprietário · acesso total</span> : <span className="text-xs text-zinc-500">{scope?.scope_type === 'global' ? 'Acesso global' : selectedLocations.length + ' localizações'}</span>}</div>
+              <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-semibold text-white">{member.name_complete || member.email || 'Membro'}</p><p className="text-xs text-zinc-500">{member.email ?? 'Sem email associado'} · {role?.name ?? member.role}</p></div>{isOwner ? <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-xs text-emerald-300">Proprietário · acesso total</span> : <div className="flex items-center gap-2"><span className="text-xs text-zinc-500">{scope?.scope_type === 'global' ? 'Acesso global' : selectedLocations.length + ' localizações'}</span>{data.canManageRoles && <Button size="sm" variant="destructive" onClick={() => void removeMember(member)} disabled={removingMemberId === member.id}><Trash2 className="mr-1 size-3.5" />{removingMemberId === member.id ? 'A remover…' : 'Remover'}</Button>}</div>}</div>
               {!isOwner && <><AccessEditor member={member} roles={data.roles.filter((item) => data.assignableRoleIds.includes(item.id))} locations={data.locations} initialRole={scope?.role_id ?? ''} initialScope={scope?.scope_type ?? 'locations'} initialLocations={selectedLocations} canGrantGlobalAccess={data.canManageGlobalAccess} saving={saving} onSave={saveAccess} /><MemberOverrides member={member} role={role} locations={data.locations} defaultLocationId={selectedLocations[0]} canGrantGlobalAccess={data.canManageGlobalAccess} overrides={data.overrides.filter((item) => item.user_id === member.id)} onSave={saveOverride} /></>}
             </CardContent></Card>;
           })}
