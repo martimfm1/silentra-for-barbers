@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(13);
+select plan(19);
 
 select has_column(
   'public', 'booking_waitlist', 'location_id',
@@ -37,6 +37,36 @@ select ok(
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.booking_waitlist_push_deliveries'::regclass),
   'Push delivery outbox must have RLS enabled.'
+);
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.booking_waitlist'::regclass),
+  'Customer waitlist requests must have RLS enabled.'
+);
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.booking_waitlist_vacancies'::regclass),
+  'Waitlist vacancies must have RLS enabled.'
+);
+select ok(
+  not has_function_privilege('anon', 'public.claim_booking_waitlist_vacancies(integer)', 'EXECUTE'),
+  'Anonymous clients cannot claim waitlist vacancies.'
+);
+select ok(
+  not has_function_privilege('authenticated', 'public.claim_booking_waitlist_vacancies(integer)', 'EXECUTE'),
+  'Authenticated clients cannot claim waitlist vacancies.'
+);
+select ok(
+  has_function_privilege('service_role', 'public.claim_booking_waitlist_vacancies(integer)', 'EXECUTE'),
+  'Only the service role can claim waitlist vacancies.'
+);
+select ok(
+  exists (
+    select 1 from pg_indexes
+    where schemaname = 'public'
+      and tablename = 'booking_waitlist_push_deliveries'
+      and indexdef ilike 'create unique index%'
+      and indexdef ilike '%(vacancy_id)%'
+  ),
+  'Push outbox vacancy uniqueness provides a database idempotency key.'
 );
 select ok(
   not has_function_privilege('anon', 'public.claim_booking_waitlist_push_deliveries(integer)', 'EXECUTE'),
