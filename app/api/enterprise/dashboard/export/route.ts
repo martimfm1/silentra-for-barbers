@@ -234,7 +234,7 @@ async function GET__unobserved(request: Request) {
     if (cookie) forwardedHeaders.set('cookie', cookie);
     if (authorization) forwardedHeaders.set('authorization', authorization);
     const internalGet = async (path: string, query: URLSearchParams) => {
-      const target = new URL(path, url.origin);
+      const target = new URL(path, internalOrigin);
       target.search = query.toString();
       const response = await fetch(target, { headers: forwardedHeaders, cache: 'no-store', redirect: 'manual' });
       return { ok: response.ok, status: response.status, payload: await response.json().catch(() => null) };
