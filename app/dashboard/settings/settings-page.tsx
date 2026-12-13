@@ -657,6 +657,8 @@ export default function SettingsPageOrganized() {
           : t('barbershopDeletion.requestFailed'),
       );
     } finally {
+      setDeleteCaptchaToken(null);
+      setDeleteCaptchaResetKey((value) => value + 1);
       setDeleteLoading(false);
     }
   }
@@ -689,6 +691,8 @@ export default function SettingsPageOrganized() {
           : t('barbershopDeletion.deleteFailed'),
       );
     } finally {
+      setDeleteCaptchaToken(null);
+      setDeleteCaptchaResetKey((value) => value + 1);
       setDeleteLoading(false);
     }
   }
