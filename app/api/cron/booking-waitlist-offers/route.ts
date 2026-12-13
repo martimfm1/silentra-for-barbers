@@ -11,6 +11,28 @@ export const dynamic = 'force-dynamic';
 
 const BATCH_SIZE = 10;
 
+type WaitlistPushDeliveryEvent = {
+  delivery_id: string;
+  vacancy_id: string;
+  waitlist_id: string;
+  shop_id: string;
+  location_id: string | null;
+  location_name: string | null;
+  location_timezone: string | null;
+  service_id: string;
+  professional_id: string | null;
+  preferred_date: string;
+  offered_time: string;
+  offer_expires_at: string;
+  customer_name: string;
+  customer_email: string;
+  service_name: string;
+  professional_name: string | null;
+  shop_name: string;
+  default_language: string | null;
+  attempts: number;
+};
+
 type WaitlistOfferEvent = {
   vacancy_id: string;
   waitlist_id: string;
@@ -329,6 +351,27 @@ async function GET__unobserved(request: Request) {
           continue;
         }
 
+        // Create the independent push outbox before sending the email. The
+        // push claimer only processes rows after the email RPC marks the offer
+        // active, so email remains the authoritative delivery channel.
+        const { error: pushQueueError } = await admin
+          .from('booking_waitlist_push_deliveries')
+          .upsert(
+            {
+              vacancy_id: event.vacancy_id,
+              waitlist_id: event.waitlist_id,
+              status: 'pending',
+              attempts: 0,
+              available_at: new Date().toISOString(),
+              locked_at: null,
+              sent_at: null,
+              last_error: null,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: 'vacancy_id' },
+          );
+        if (pushQueueError) throw new Error('WAITLIST_PUSH_QUEUE_CREATE_FAILED');
+
         const result = await sendBrevoEmail({
           to: email,
           toName: event.customer_name,
@@ -360,32 +403,8 @@ async function GET__unobserved(request: Request) {
         }
 
         if (completed === true) {
-          try {
-            const push = await sendWebPushToCustomerEmail(email, {
-              title: english ? 'A waitlist opening is available' : 'Há uma vaga disponível',
-              body: english
-                ? `${serviceName} · ${date} at ${time} · ${shopName}`
-                : `${serviceName} · ${date} às ${time} · ${shopName}`,
-              url: `${bookingUrl.pathname}${bookingUrl.search}`,
-              tag: `waitlist-${event.vacancy_id}`,
-            });
-            console.info('[BOOKING_WAITLIST_PUSH_DELIVERY]', {
-              requestId,
-              vacancyId: event.vacancy_id,
-              sent: push.sent,
-              failed: push.failed,
-              subscriptions: push.subscriptions,
-              configured: push.configured,
-            });
-          } catch (pushError) {
-            // Email is already accepted and the offer is active. Push is
-            // best-effort so a push outage cannot cause a duplicate email.
-            console.error('[BOOKING_WAITLIST_PUSH_FAILED]', {
-              requestId,
-              vacancyId: event.vacancy_id,
-              reason: pushError instanceof Error ? pushError.name : 'UNKNOWN',
-            });
-          }
+          // Push delivery is processed from its own durable outbox below.
+          // A retry can never re-enter the email send path.
           sent += 1;
         } else {
           skipped += 1;
@@ -404,6 +423,24 @@ async function GET__unobserved(request: Request) {
             event,
             'WAITLIST_OFFER_DELIVERY_FAILED',
           );
+          const { error: pushCancelError } = await admin
+            .from('booking_waitlist_push_deliveries')
+            .update({
+              status: 'cancelled',
+              locked_at: null,
+              last_error: 'Email offer was not accepted',
+              updated_at: new Date().toISOString(),
+            })
+            .eq('vacancy_id', event.vacancy_id)
+            .eq('waitlist_id', event.waitlist_id)
+            .in('status', ['pending', 'processing']);
+          if (pushCancelError) {
+            console.error('[BOOKING_WAITLIST_PUSH_CANCEL_FAILED]', {
+              requestId,
+              vacancyId: event.vacancy_id,
+              code: pushCancelError.code ?? 'UNKNOWN',
+            });
+          }
         }
         failed += 1;
         console.error('[BOOKING_WAITLIST_OFFER_FAILED]', {
@@ -414,11 +451,148 @@ async function GET__unobserved(request: Request) {
       }
     }
 
+    let pushSent = 0;
+    let pushFailed = 0;
+    const { data: pushEvents, error: pushClaimError } = await admin.rpc(
+      'claim_booking_waitlist_push_deliveries',
+      { p_batch_size: BATCH_SIZE },
+    );
+    if (pushClaimError) throw pushClaimError;
+
+    for (const pushEvent of (pushEvents ?? []) as WaitlistPushDeliveryEvent[]) {
+      try {
+        const now = new Date().toISOString();
+        const [vacancy, entry] = await Promise.all([
+          admin
+            .from('booking_waitlist_vacancies')
+            .select('id')
+            .eq('id', pushEvent.vacancy_id)
+            .eq('waitlist_id', pushEvent.waitlist_id)
+            .eq('status', 'offered')
+            .gt('offer_expires_at', now)
+            .maybeSingle(),
+          admin
+            .from('booking_waitlist')
+            .select('id')
+            .eq('id', pushEvent.waitlist_id)
+            .eq('shop_id', pushEvent.shop_id)
+            .eq('status', 'offered')
+            .gt('offer_expires_at', now)
+            .maybeSingle(),
+        ]);
+        if (vacancy.error || entry.error)
+          throw new Error('WAITLIST_PUSH_OFFER_REVALIDATION_FAILED');
+
+        if (!vacancy.data || !entry.data) {
+          const { error: cancelError } = await admin
+            .from('booking_waitlist_push_deliveries')
+            .update({
+              status: 'cancelled',
+              locked_at: null,
+              last_error: 'Waitlist offer expired before push delivery',
+              updated_at: now,
+            })
+            .eq('id', pushEvent.delivery_id)
+            .eq('status', 'processing');
+          if (cancelError) throw new Error('WAITLIST_PUSH_CANCEL_FAILED');
+          continue;
+        }
+
+        const profile = await getPublicProfileById(pushEvent.shop_id);
+        if (!profile) throw new Error('WAITLIST_PUSH_PUBLIC_PROFILE_UNAVAILABLE');
+        const siteUrl = (
+          process.env.NEXT_PUBLIC_APP_URL ??
+          process.env.NEXT_PUBLIC_SITE_URL ??
+          'https://barbers.silentra.me'
+        ).replace(/\/$/, '');
+        const bookingUrl = new URL(
+          `/barbershops/${encodeURIComponent(profile.slug)}`,
+          siteUrl,
+        );
+        bookingUrl.searchParams.set('booking', '1');
+        if (pushEvent.location_id)
+          bookingUrl.searchParams.set('location', pushEvent.location_id);
+        bookingUrl.searchParams.set('service', pushEvent.service_id);
+        bookingUrl.searchParams.set('date', pushEvent.preferred_date);
+        bookingUrl.searchParams.set('time', formatOfferTime(pushEvent.offered_time));
+        if (pushEvent.professional_id)
+          bookingUrl.searchParams.set('professional', pushEvent.professional_id);
+
+        const english = String(pushEvent.default_language ?? '')
+          .toLowerCase()
+          .startsWith('en');
+        const push = await sendWebPushToCustomerEmail(
+          pushEvent.customer_email.trim().toLowerCase(),
+          {
+            title: english ? 'A waitlist opening is available' : 'Há uma vaga disponível',
+            body: english
+              ? `${pushEvent.service_name} · ${pushEvent.preferred_date} at ${formatOfferTime(pushEvent.offered_time)} · ${pushEvent.location_name || pushEvent.shop_name}`
+              : `${pushEvent.service_name} · ${pushEvent.preferred_date} às ${formatOfferTime(pushEvent.offered_time)} · ${pushEvent.location_name || pushEvent.shop_name}`,
+            url: `${bookingUrl.pathname}${bookingUrl.search}`,
+            tag: `waitlist-${pushEvent.vacancy_id}`,
+          },
+        );
+
+        if (push.configured && push.subscriptions > 0 && push.sent === 0)
+          throw new Error('WAITLIST_PUSH_PROVIDER_DELIVERY_FAILED');
+
+        const { data: completedPush, error: completePushError } = await admin.rpc(
+          'complete_booking_waitlist_push_delivery',
+          { p_delivery_id: pushEvent.delivery_id },
+        );
+        if (completePushError || completedPush !== true)
+          throw new Error('WAITLIST_PUSH_DELIVERY_STATE_FAILED');
+
+        pushSent += push.sent;
+        console.info('[BOOKING_WAITLIST_PUSH_DELIVERY]', {
+          requestId,
+          vacancyId: pushEvent.vacancy_id,
+          sent: push.sent,
+          failed: push.failed,
+          subscriptions: push.subscriptions,
+          configured: push.configured,
+          attempt: pushEvent.attempts,
+        });
+      } catch (pushError) {
+        const reason = pushError instanceof Error
+          ? pushError.message
+          : 'WAITLIST_PUSH_DELIVERY_FAILED';
+        const { error: retryError } = await admin.rpc(
+          'fail_booking_waitlist_push_delivery',
+          {
+            p_delivery_id: pushEvent.delivery_id,
+            p_error: /^[A-Z0-9_]{1,80}$/.test(reason)
+              ? reason
+              : 'WAITLIST_PUSH_DELIVERY_FAILED',
+          },
+        );
+        if (retryError) {
+          console.error('[BOOKING_WAITLIST_PUSH_RETRY_STATE_FAILED]', {
+            requestId,
+            vacancyId: pushEvent.vacancy_id,
+            code: retryError.code ?? 'UNKNOWN',
+          });
+        }
+        pushFailed += 1;
+        failed += 1;
+        console.error('[BOOKING_WAITLIST_PUSH_FAILED]', {
+          requestId,
+          vacancyId: pushEvent.vacancy_id,
+          attempt: pushEvent.attempts,
+          reason: /^[A-Z0-9_]{1,80}$/.test(reason)
+            ? reason
+            : 'WAITLIST_PUSH_DELIVERY_FAILED',
+        });
+      }
+    }
+
     const result = {
       ok: failed === 0,
       requestId,
       claimed: events?.length ?? 0,
       sent,
+      pushSent,
+      pushFailed,
       skipped,
       failed,
       durationMs: Date.now() - startedAt,
