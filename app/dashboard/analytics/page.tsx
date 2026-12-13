@@ -890,9 +890,6 @@ export default function AnalyticsPage() {
                     >
                       <div className="mt-1 flex min-w-0 gap-3">
                         <div className="flex w-14 shrink-0 flex-col">
-                          <span className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                            {copy(locale, 'Eixo Y · Faturação (€)', 'Y axis · Revenue (€)')}
-                          </span>
                           <div className="flex h-40 flex-col justify-between text-right text-[10px] tabular-nums text-muted-foreground sm:h-52">
                             {revenueAxisTicks.map((tick, index) => (
                               <span key={index}>{formatAxisMoney(tick, locale)}</span>
@@ -925,9 +922,6 @@ export default function AnalyticsPage() {
                             {revenueSeries.length > 2 ? <span>{revenueSeries[Math.floor(revenueSeries.length / 2)]?.label}</span> : null}
                             <span>{revenueSeries[revenueSeries.length - 1]?.label}</span>
                           </div>
-                          <p className="mt-2 text-center text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                            {copy(locale, 'Eixo X · Período', 'X axis · Period')}
-                          </p>
                           <ul className="sr-only">
                             {revenueSeries.map((item) => (
                               <li key={item.key}>{item.fullLabel}: {money(item.value, locale)}</li>
