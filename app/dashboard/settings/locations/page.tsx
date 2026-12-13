@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { SilentraLoading } from '@/components/ui/silentra-loading';
 import { Switch } from '@/components/ui/switch';
+import { SettingsPageHeader, SettingsSection } from '@/app/dashboard/settings/_components/settings-primitives';
 
 type Location = { id: string; name: string; slug: string; active: boolean };
 type Service = { id: string; name: string; price: number; duration: number };
@@ -234,21 +235,13 @@ export default function LocationBookingAvailabilityPage() {
               {isEnglish ? 'Back to Enterprise dashboard' : 'Voltar ao dashboard Enterprise'}
             </Link>
           ) : null}
-          <Link
-            href="/dashboard/settings"
-            className="mb-3 inline-flex min-h-9 items-center gap-2 text-xs text-zinc-400 transition hover:text-white"
-          >
-            <ArrowLeft className="size-3.5" />
-            {isEnglish ? 'Back to settings' : 'Voltar às definições'}
-          </Link>
-          <h1 className="text-xl font-semibold text-white">
-            {isEnglish ? 'Booking by location' : 'Marcações por localização'}
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm text-zinc-400">
-            {isEnglish
+          <SettingsPageHeader
+            title={isEnglish ? 'Booking by location' : 'Marcações por localização'}
+            description={isEnglish
               ? 'Choose which services and professionals can receive bookings at each location.'
               : 'Escolhe que serviços e profissionais podem receber marcações em cada localização.'}
-          </p>
+            backLabel={isEnglish ? 'Back to settings' : 'Voltar às definições'}
+          />
         </div>
         <Button
           type="button"
