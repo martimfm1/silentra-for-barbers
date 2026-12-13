@@ -7,7 +7,7 @@ create or replace function public.enterprise_create_team_invite(
 as $$
 declare
   v_actor uuid:=auth.uid(); v_shop uuid; v_actor_role text; v_actor_scope_id uuid;
-  v_actor_permissions jsonb; v_role_key text; v_target_permissions jsonb; v_id uuid;
+  v_actor_permissions jsonb; v_actor_scope_type text; v_role_key text; v_target_permissions jsonb; v_id uuid;
 begin
   if v_actor is null then raise exception 'authentication_required' using errcode='42501'; end if;
   select u.barbershop_id,lower(coalesce(u.role::text,'')) into v_shop,v_actor_role
