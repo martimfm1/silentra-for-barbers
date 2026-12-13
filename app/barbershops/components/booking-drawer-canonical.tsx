@@ -230,6 +230,8 @@ export function BookingDrawerCanonical({
   const [prepaymentPreviewStatus, setPrepaymentPreviewStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [waitlistOnly, setWaitlistOnly] = useState(false);
   const [waitlistConsent, setWaitlistConsent] = useState(false);
+  const [waitlistAnyProfessional, setWaitlistAnyProfessional] = useState(false);
+  const [waitlistTimeWindow, setWaitlistTimeWindow] = useState<'any' | 'morning' | 'afternoon' | 'evening'>('any');
   const [paymentInstructions, setPaymentInstructions] =
     useState<ManualPrepaymentInstructions | null>(null);
   const [bookingReceipt, setBookingReceipt] =
@@ -1176,7 +1178,7 @@ export function BookingDrawerCanonical({
   async function submit() {
     if (
       !shop ||
-      !professional ||
+      (!professional && !(waitlistOnly && waitlistAnyProfessional)) ||
       !service ||
       !currentDay ||
       (!waitlistOnly && !selectedSlot)
@@ -1217,10 +1219,14 @@ export function BookingDrawerCanonical({
             waitlistOnly
               ? {
                   serviceId: service.id,
-                  professionalId: professional.id,
+                  professionalId: waitlistAnyProfessional ? null : professional?.id ?? null,
                   integrationKey,
                   locationId: selectedLocationId,
                   date: currentDay.dateStr,
+                  ...(waitlistTimeWindow !== 'any' ? {
+                    preferredTimeStart: waitlistTimeWindow === 'morning' ? '08:00' : waitlistTimeWindow === 'afternoon' ? '12:00' : '17:00',
+                    preferredTimeEnd: waitlistTimeWindow === 'morning' ? '12:00' : waitlistTimeWindow === 'afternoon' ? '17:00' : '22:00',
+                  } : {}),
                   customerName: name.trim(),
                   customerPhone: phone.trim(),
                   customerEmail: email.trim(),
@@ -2217,6 +2223,32 @@ export function BookingDrawerCanonical({
                   </label>
                 )}
 
+                {waitlistOnly && (
+                  <div className="grid gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3">
+                    <label className="grid gap-1.5 text-xs text-zinc-300">
+                      <span>{locale === 'en' ? 'Preferred time window' : 'Preferência horária'}</span>
+                      <select
+                        value={waitlistTimeWindow}
+                        onChange={(event) => setWaitlistTimeWindow(event.target.value as typeof waitlistTimeWindow)}
+                        className="min-h-10 rounded-lg border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-100"
+                      >
+                        <option value="any">{locale === 'en' ? 'Any time' : 'Qualquer horário'}</option>
+                        <option value="morning">{locale === 'en' ? 'Morning (08:00–12:00)' : 'Manhã (08:00–12:00)'}</option>
+                        <option value="afternoon">{locale === 'en' ? 'Afternoon (12:00–17:00)' : 'Tarde (12:00–17:00)'}</option>
+                        <option value="evening">{locale === 'en' ? 'Evening (17:00–22:00)' : 'Fim do dia (17:00–22:00)'}</option>
+                      </select>
+                    </label>
+                    <label className="flex cursor-pointer items-start gap-3 text-xs leading-5 text-zinc-300">
+                      <input
+                        type="checkbox"
+                        checked={waitlistAnyProfessional}
+                        onChange={(event) => setWaitlistAnyProfessional(event.target.checked)}
+                        className="mt-0.5 size-4 shrink-0 accent-emerald-400"
+                      />
+                      <span>{locale === 'en' ? 'Notify me if any professional is available' : 'Aceito qualquer profissional disponível'}</span>
+                    </label>
+                  </div>
+                )}
                 {waitlistOnly && (
                   <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.035] p-3 text-xs leading-5 text-zinc-300">
                     <input
