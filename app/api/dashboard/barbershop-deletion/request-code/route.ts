@@ -21,12 +21,14 @@ async function POST__unobserved(request: Request) {
   try {
     const parsed = await readJsonObject(request, {
       maxBytes: 4 * 1024,
-      allowedKeys: ['password'],
+      allowedKeys: ['password', 'captchaToken'],
     });
     if (!parsed.ok) return parsed.response;
     const password =
       typeof parsed.value.password === 'string' ? parsed.value.password : '';
-    if (!password || password.length > 128) {
+    const captchaToken =
+      typeof parsed.value.captchaToken === 'string' ? parsed.value.captchaToken : '';
+    if (!password || password.length > 128 || !captchaToken || captchaToken.length > 8192) {
       return NextResponse.json(
         { error: 'Introduz a palavra-passe da conta.' },
         { status: 400 },
@@ -56,7 +58,7 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    const passwordValid = await verifyAccountPassword(user.email, password);
+    const passwordValid = await verifyAccountPassword(user.email, password, captchaToken);
     if (!passwordValid) {
       return NextResponse.json(
         { error: 'A palavra-passe está incorreta.' },
@@ -124,6 +126,12 @@ async function POST__unobserved(request: Request) {
     );
   } catch (error) {
     const code = error instanceof Error ? error.message : '';
+    if (code.startsWith('PASSWORD_VERIFICATION_UNAVAILABLE:')) {
+      return NextResponse.json(
+        { error: 'Não foi possível validar a autenticação de segurança. Atualiza o CAPTCHA e tenta novamente.' },
+        { status: 503 },
+      );
+    }
     if (code === 'BARBERSHOP_OWNER_REQUIRED') {
       return NextResponse.json(
         { error: 'Só o proprietário pode apagar a barbearia.' },
