@@ -36,6 +36,10 @@ const locationBreakdownsMigration = readFileSync(
   'supabase/migrations/20261212194003_enterprise_dashboard_location_breakdowns.sql',
   'utf8',
 );
+const occupancyTrendMigration = readFileSync(
+  'supabase/migrations/20261213213000_enterprise_dashboard_occupancy_trends.sql',
+  'utf8',
+);
 
 const api = readFileSync('app/api/enterprise/dashboard/route.ts', 'utf8');
 const page = readFileSync('app/dashboard/enterprise/page.tsx', 'utf8');
@@ -85,6 +89,12 @@ assert.match(locationBreakdownsMigration, /date_trunc\('week'/i);
 assert.match(locationBreakdownsMigration, /transaction\.appointment_id in/i);
 assert.match(locationBreakdownsMigration, /revoke all on function public\.get_enterprise_dashboard_location_breakdowns/i);
 assert.match(locationBreakdownsMigration, /to service_role/i);
+assert.match(occupancyTrendMigration, /capacity_by_professional_daily as/i);
+assert.match(occupancyTrendMigration, /booked_by_professional_daily as/i);
+assert.match(occupancyTrendMigration, /enterprise_dashboard_unavailable_ranges/i);
+assert.match(occupancyTrendMigration, /appointment\.status <> 'cancelled'/i);
+assert.match(occupancyTrendMigration, /'occupancyTrend'/i);
+assert.match(occupancyTrendMigration, /occupancy_rate/i);
 
 // Session-derived tenant and location membership must gate every aggregate call.
 assert.match(api, /requireModuleContext\(\s*'enterprise_reports',\s*'analytics'/);
@@ -96,6 +106,8 @@ assert.match(api, /in\('location_id', selectedLocationIds\)/);
 assert.match(api, /assignedProfessionalIds/);
 assert.match(api, /assignedServiceIds/);
 assert.match(api, /get_enterprise_dashboard_aggregates/);
+assert.match(page, /occupancyTrend/);
+assert.match(page, /Ocupação mensal ponderada|Occupancy trend/);
 assert.match(api, /get_enterprise_dashboard_location_breakdowns/);
 assert.match(api, /locationBreakdowns,/);
 assert.match(api, /requested\.length > 200/);
