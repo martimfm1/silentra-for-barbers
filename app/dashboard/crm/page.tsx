@@ -24,6 +24,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
+import { useDashboardConfirm } from '@/components/dashboard/dashboard-confirm-provider';
 
 type ClientRow = {
   id: string;
@@ -45,6 +46,7 @@ async function authHeaders(): Promise<Record<string, string>> {
 
 export default function CRMPage() {
   const { t, locale } = useLanguage();
+  const confirm = useDashboardConfirm();
   const { hasFeature, loading: billingLoading } = useFeatureAccess();
   const allowed = hasFeature('advanced_crm');
   const [search, setSearch] = useState('');
@@ -176,11 +178,16 @@ export default function CRMPage() {
   }
 
   async function handleDeleteTag(tag: TagRow) {
-    const confirmed = window.confirm(
-      locale === 'pt'
-        ? `Eliminar “${tag.name}” também remove esta etiqueta dos clientes associados. Continuar?`
-        : `Deleting “${tag.name}” also removes it from assigned customers. Continue?`,
-    );
+    const confirmed = await confirm({
+      title: locale === 'pt' ? 'Eliminar etiqueta?' : 'Delete tag?',
+      description:
+        locale === 'pt'
+          ? `Eliminar “${tag.name}” também remove esta etiqueta dos clientes associados.`
+          : `Deleting “${tag.name}” also removes it from assigned customers.`,
+      confirmLabel: locale === 'pt' ? 'Eliminar' : 'Delete',
+      cancelLabel: t('common.cancel'),
+      destructive: true,
+    });
     if (!confirmed) return;
     try {
       const headers = await authHeaders();
