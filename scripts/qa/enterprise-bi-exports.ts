@@ -8,7 +8,7 @@ const auditScopeMigration = readFileSync('supabase/migrations/20261213215000_ent
 const inventoryApi = readFileSync('app/api/enterprise/inventory/reports/route.ts', 'utf8');
 const productMigration = readFileSync('supabase/migrations/20261213212000_enterprise_product_sales_aggregates.sql', 'utf8');
 const professionalProductMigration = readFileSync('supabase/migrations/20261213214000_enterprise_product_sales_professional_scope.sql', 'utf8');
-const professionalDiscountMigration = readFileSync('supabase/migrations/20261213220000_enterprise_product_sales_professional_discount_scope.sql', 'utf8');
+const professionalDiscountMigration = readFileSync('supabase/migrations/20261213221000_enterprise_product_sales_professional_discount_scope.sql', 'utf8');
 const dashboardApi = readFileSync('app/api/enterprise/dashboard/route.ts', 'utf8');
 const occupancyMigration = readFileSync('supabase/migrations/20261213213000_enterprise_dashboard_occupancy_trends.sql', 'utf8');
 
