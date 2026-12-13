@@ -37,7 +37,8 @@ assert.ok(bookingRoute.includes("prepayment_enabled,prepayment_scope,prepayment_
 assert.ok(bookingRoute.includes("selectedService.prepayment_scope ?? 'all'"));
 assert.ok(bookingRoute.includes("selectedService.prepayment_enabled === true"));
 assert.ok(bookingRoute.includes("selectedService.prepayment_scope"));
-assert.ok(bookingRoute.includes("p_status: isPrepayment ? 'prepayment_pending' : 'pending'"));
+assert.ok(bookingRoute.includes("const bookingStatus = isPrepayment ? 'prepayment_pending' : 'pending'"));
+assert.ok(bookingRoute.includes('p_status: bookingStatus'));
 assert.ok(bookingRoute.includes("createError?.message === 'BOOKING_PREPAYMENT_REQUIRED'"));
 assert.ok(bookingRoute.includes('expectedPrepaymentAmountCents'));
 assert.ok(bookingRoute.includes('paymentAmountChanged'));

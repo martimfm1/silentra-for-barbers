@@ -150,6 +150,7 @@ export function BookingDrawerCanonical({
   selectedTime = null,
   selectedProfessionalId = null,
   integrationKey = null,
+  integrationToken = null,
   preselectedLocationId = null,
   appearance = 'default',
   requireBirthDate = true,
@@ -210,6 +211,10 @@ export function BookingDrawerCanonical({
 
 
   const [submitting, setSubmitting] = useState(false);
+  const bookingIdempotencyRef = useRef<{ fingerprint: string; key: string } | null>(null);
+  useEffect(() => {
+    if (!isOpen) bookingIdempotencyRef.current = null;
+  }, [isOpen]);
   const [error, setError] = useState('');
   const [retryKey, setRetryKey] = useState(0);
   const [name, setName] = useState('');
@@ -585,16 +590,17 @@ export function BookingDrawerCanonical({
   useEffect(() => {
     if (!isOpen || !shop || !days[0]) return;
     const controller = new AbortController();
-    const query = new URLSearchParams({ date: days[0].dateStr });
-    if (selectedLocationId) query.set('locationId', selectedLocationId);
-    setLoadingBookingData(true);
-    setError('');
     const bookingQuery = new URLSearchParams({ date: days[0].dateStr });
     if (selectedLocationId) bookingQuery.set('locationId', selectedLocationId);
     if (integrationKey) bookingQuery.set('integrationKey', integrationKey);
+    setLoadingBookingData(true);
+    setError('');
+    const bookingDataUrl = integrationKey
+      ? `/api/v1/booking-integrations/${encodeURIComponent(integrationKey)}/availability?${bookingQuery.toString()}`
+      : `/api/shops/${shop.id}/booking-data?${bookingQuery.toString()}`;
     void fetch(
-      `/api/shops/${shop.id}/booking-data?${query.toString()}`,
-      { signal: controller.signal, cache: 'no-store' },
+      bookingDataUrl,
+      { signal: controller.signal, cache: 'no-store', ...(integrationToken ? { headers: { 'X-Silentra-Embed-Session': integrationToken } } : {}) },
     )
       .then(async (response) => {
         const responseData = await response.json().catch(() => ({}));
@@ -720,9 +726,12 @@ export function BookingDrawerCanonical({
     setVerifiedDayAvailabilityKey(null);
     setDayAvailabilityError(false);
     setLoadingDayAvailability(true);
+    const availabilityUrl = integrationKey
+      ? `/api/v1/booking-integrations/${encodeURIComponent(integrationKey)}/availability?${query.toString()}`
+      : `/api/shops/${shop.id}/booking-data?${query.toString()}`;
     void fetch(
-      `/api/shops/${shop.id}/booking-data?${query.toString()}`,
-      { signal: controller.signal, cache: 'no-store' },
+      availabilityUrl,
+      { signal: controller.signal, cache: 'no-store', ...(integrationToken ? { headers: { 'X-Silentra-Embed-Session': integrationToken } } : {}) },
     )
       .then(async (response) => {
         const responseData = await response.json().catch(() => ({}));
@@ -828,9 +837,12 @@ export function BookingDrawerCanonical({
     });
     if (selectedLocationId) slotQuery.set('locationId', selectedLocationId);
     if (integrationKey) slotQuery.set('integrationKey', integrationKey);
+    const availabilityUrl = integrationKey
+      ? `/api/v1/booking-integrations/${encodeURIComponent(integrationKey)}/availability?${slotQuery.toString()}`
+      : `/api/shops/${shop.id}/booking-data?${slotQuery.toString()}`;
     void fetch(
-      `/api/shops/${shop.id}/booking-data?date=${encodeURIComponent(currentDay.dateStr)}&professionalId=${encodeURIComponent(professional.id)}&serviceId=${encodeURIComponent(service.id)}${selectedLocationId ? `&locationId=${encodeURIComponent(selectedLocationId)}` : ''}`,
-      { signal: controller.signal, cache: 'no-store' },
+      availabilityUrl,
+      { signal: controller.signal, cache: 'no-store', ...(integrationToken ? { headers: { 'X-Silentra-Embed-Session': integrationToken } } : {}) },
     )
       .then(async (response) => {
         const responseData = await response.json().catch(() => ({}));
@@ -1210,50 +1222,89 @@ export function BookingDrawerCanonical({
     setSubmitting(true);
     setError('');
     try {
+      const bookingPayload = waitlistOnly
+        ? {
+            serviceId: service.id,
+            professionalId: waitlistAnyProfessional ? null : professional?.id ?? null,
+            ...(integrationKey ? {} : { integrationKey }),
+            locationId: selectedLocationId,
+            date: currentDay.dateStr,
+            ...(waitlistTimeWindow !== 'any' ? {
+              preferredTimeStart: waitlistTimeWindow === 'morning' ? '08:00' : waitlistTimeWindow === 'afternoon' ? '12:00' : '17:00',
+              preferredTimeEnd: waitlistTimeWindow === 'morning' ? '12:00' : waitlistTimeWindow === 'afternoon' ? '17:00' : '22:00',
+            } : {}),
+            customerName: name.trim(),
+            customerPhone: phone.trim(),
+            customerEmail: email.trim(),
+            consent: true,
+          }
+        : {
+            ...(integrationKey ? {} : { shopId: shop.id, integrationKey }),
+            ...(selectedLocationId ? { locationId: selectedLocationId } : {}),
+            service: service.id,
+            date: currentDay.dateStr,
+            slot: selectedSlot,
+            professionalId: professional?.id ?? null,
+            customerName: name.trim(),
+            customerPhone: phone.trim(),
+            customerEmail: email.trim(),
+            ...(birthDateIso ? { customerBirthDate: birthDateIso } : {}),
+            customerMarketingEmailConsent: marketingEmailConsent,
+            prepayment: prepaymentActionSelected,
+          };
+      const serializedBookingPayload = JSON.stringify(bookingPayload);
+      const bookingHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+      let idempotencyStorageKey: string | null = null;
+      if (integrationToken) bookingHeaders['X-Silentra-Embed-Session'] = integrationToken;
+      if (integrationKey) {
+        let fingerprint = serializedBookingPayload;
+        let persistFingerprint = false;
+        try {
+          const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(serializedBookingPayload));
+          fingerprint = Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, '0')).join('');
+          persistFingerprint = true;
+        } catch {
+          // The in-memory fingerprint remains a safe fallback if Web Crypto is unavailable.
+        }
+        idempotencyStorageKey = `silentra:booking-idempotency:${integrationKey}:${waitlistOnly ? 'waitlist' : 'booking'}`;
+        let savedKey: string | null = null;
+        try {
+          const saved = persistFingerprint ? JSON.parse(sessionStorage.getItem(idempotencyStorageKey) ?? 'null') as { fingerprint?: string; key?: string } | null : null;
+          if (saved?.fingerprint === fingerprint && typeof saved.key === 'string' &&
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(saved.key)) {
+            savedKey = saved.key;
+          }
+        } catch {
+          // Storage may be disabled in private browsing; keep the retry key in memory.
+        }
+        if (!bookingIdempotencyRef.current || bookingIdempotencyRef.current.fingerprint !== fingerprint) {
+          bookingIdempotencyRef.current = { fingerprint, key: savedKey ?? crypto.randomUUID() };
+        }
+        try {
+          if (persistFingerprint) sessionStorage.setItem(idempotencyStorageKey, JSON.stringify(bookingIdempotencyRef.current));
+        } catch {
+          // Idempotency still works for retries during this page session.
+        }
+        bookingHeaders['Idempotency-Key'] = bookingIdempotencyRef.current.key;
+      }
       const response = await fetch(
-        waitlistOnly ? `/api/shops/${shop.id}/waitlist` : '/api/bookings',
+        integrationKey
+          ? `/api/v1/booking-integrations/${encodeURIComponent(integrationKey)}/${waitlistOnly ? 'waitlist' : 'bookings'}`
+          : waitlistOnly ? `/api/shops/${shop.id}/waitlist` : '/api/bookings',
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(
-            waitlistOnly
-              ? {
-                  serviceId: service.id,
-                  professionalId: waitlistAnyProfessional ? null : professional?.id ?? null,
-                  integrationKey,
-                  locationId: selectedLocationId,
-                  date: currentDay.dateStr,
-                  ...(waitlistTimeWindow !== 'any' ? {
-                    preferredTimeStart: waitlistTimeWindow === 'morning' ? '08:00' : waitlistTimeWindow === 'afternoon' ? '12:00' : '17:00',
-                    preferredTimeEnd: waitlistTimeWindow === 'morning' ? '12:00' : waitlistTimeWindow === 'afternoon' ? '17:00' : '22:00',
-                  } : {}),
-                  customerName: name.trim(),
-                  customerPhone: phone.trim(),
-                  customerEmail: email.trim(),
-                  consent: true,
-                }
-              : {
-                  shopId: shop.id,
-                  integrationKey,
-                  ...(selectedLocationId ? { locationId: selectedLocationId } : {}),
-                  service: service.id,
-                  date: currentDay.dateStr,
-                  slot: selectedSlot,
-                  professionalId: professional?.id ?? null,
-                  customerName: name.trim(),
-                  customerPhone: phone.trim(),
-                  customerEmail: email.trim(),
-                  ...(birthDateIso ? { customerBirthDate: birthDateIso } : {}),
-                  customerMarketingEmailConsent: marketingEmailConsent,
-                  prepayment: prepaymentActionSelected,
-                },
-          ),
+          headers: bookingHeaders,
+          body: serializedBookingPayload,
         },
       );
       const responseData = await response.json().catch(() => ({}));
       if (!response.ok || !responseData.success)
         throw new Error(responseData?.error || t('bookingDrawer.bookingError'));
       cacheRef.current.clear();
+      if (integrationKey) {
+        bookingIdempotencyRef.current = null;
+        try { if (idempotencyStorageKey) sessionStorage.removeItem(idempotencyStorageKey); } catch { /* Storage is optional. */ }
+      }
       if (waitlistOnly) {
         trackWaitlistJoined(appearance);
         setPaymentInstructions(null);

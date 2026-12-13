@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
+import { createHmac } from 'node:crypto';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
 import { withApiObservability } from '@/lib/observability/api';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { getEnterpriseBookingRequestOrigin, verifyEnterpriseBookingSessionToken } from '@/lib/bookings/enterprise-integration-session';
 import { SubscriptionService } from '@/services/billing/subscription.service';
 import {
   isSafePublicBookingDate,
@@ -160,13 +162,24 @@ async function POST__unobserved(
       );
 
     let integrationLocationIds: string[] | null = null;
+    let integrationId: string | null = null;
+    let integrationIdempotencyKey: string | null = null;
     if (typeof body.integrationKey === 'string' && body.integrationKey) {
       const { data: integration, error: integrationError } = await admin.from('booking_integrations')
-        .select('location_ids').eq('public_key', body.integrationKey).eq('shop_id', shopId)
+        .select('id,location_ids,allowed_origins').eq('public_key', body.integrationKey).eq('shop_id', shopId)
         .eq('barbershop_id', shop.barbershop_id).eq('active', true).maybeSingle();
       if (integrationError || !integration) return NextResponse.json(
         { success: false, error: 'Esta integração de marcação já não está disponível.' }, { status: 404 },
       );
+      const { data: effectivePlan, error: planError } = await admin.rpc('get_effective_billing_plan_for_barbershop', { p_barbershop_id: shop.barbershop_id });
+      if (planError || effectivePlan !== 'enterprise') return NextResponse.json({ success: false, code: 'ENTERPRISE_PLAN_REQUIRED', error: 'Esta integração requer um plano Enterprise ativo.' }, { status: 403 });
+      if (!verifyEnterpriseBookingSessionToken({ token: request.headers.get('x-silentra-embed-session'), integrationId: integration.id, shopId, allowedOrigins: integration.allowed_origins, requestOrigin: getEnterpriseBookingRequestOrigin(request), expectedRequestOrigin: new URL(request.url).origin })) return NextResponse.json(
+        { success: false, code: 'EMBED_SESSION_INVALID', error: 'A sessão desta integração expirou. Atualiza a página.' }, { status: 403 },
+      );
+      const headerKey = request.headers.get('idempotency-key')?.trim() ?? '';
+      if (!UUID_PATTERN.test(headerKey)) return NextResponse.json({ success: false, code: 'IDEMPOTENCY_KEY_REQUIRED', error: 'Atualiza a integração e tenta novamente.' }, { status: 400 });
+      integrationId = integration.id;
+      integrationIdempotencyKey = headerKey;
       integrationLocationIds = Array.isArray(integration.location_ids) ? integration.location_ids : [];
     }
 
@@ -358,6 +371,26 @@ async function POST__unobserved(
         );
     }
 
+    let integrationRequestHash: string | null = null;
+    if (integrationId && integrationIdempotencyKey) {
+      const rateLimitSecret = process.env.RATE_LIMIT_SECRET;
+      if (!rateLimitSecret || rateLimitSecret.length < 32) return NextResponse.json({ success: false, code: 'IDEMPOTENCY_UNAVAILABLE', error: 'O serviço de lista de espera está temporariamente indisponível.' }, { status: 503 });
+      integrationRequestHash = createHmac('sha256', rateLimitSecret).update(JSON.stringify({
+        shopId, serviceId, professionalId, locationId: resolvedLocationId, date,
+        timeStart, timeEnd, customerName: name, customerEmail: email, customerPhone: phone,
+      })).digest('hex');
+      const { data: replayedEntry, error: replayLookupError } = await admin.from('booking_waitlist')
+        .select('id,status,integration_request_hash')
+        .eq('integration_id', integrationId)
+        .eq('integration_idempotency_key', integrationIdempotencyKey)
+        .maybeSingle();
+      if (replayLookupError) throw new Error('WAITLIST_IDEMPOTENCY_LOOKUP_FAILED');
+      if (replayedEntry) {
+        if (replayedEntry.integration_request_hash !== integrationRequestHash) return NextResponse.json({ success: false, code: 'IDEMPOTENCY_KEY_CONFLICT', error: 'Esta tentativa de lista de espera já foi utilizada com dados diferentes.' }, { status: 409 });
+        return NextResponse.json({ success: true, replayed: true, entry: { id: replayedEntry.id, status: replayedEntry.status } }, { status: 200, headers: { 'Cache-Control': 'no-store', 'Idempotency-Replayed': 'true' } });
+      }
+    }
+
     let duplicateQuery = admin
       .from('booking_waitlist')
       .select('id')
@@ -400,23 +433,30 @@ async function POST__unobserved(
         preferred_time_end: timeEnd,
         status: 'waiting',
         consented_at: new Date().toISOString(),
+        ...(integrationId && integrationIdempotencyKey && integrationRequestHash ? { integration_id: integrationId, integration_idempotency_key: integrationIdempotencyKey, integration_request_hash: integrationRequestHash } : {}),
       })
       .select('id,status')
       .single();
     if (insertError) {
-      if (insertError.code === '23505')
-        return NextResponse.json(
-          {
-            success: false,
-            error: 'Já estás na lista de espera para este serviço e dia.',
-          },
-          { status: 409 },
-        );
+      if (insertError.code === '23505') {
+        if (integrationId && integrationIdempotencyKey && integrationRequestHash) {
+          const { data: concurrentEntry } = await admin.from('booking_waitlist')
+            .select('id,status,integration_request_hash')
+            .eq('integration_id', integrationId)
+            .eq('integration_idempotency_key', integrationIdempotencyKey)
+            .maybeSingle();
+          if (concurrentEntry) {
+            if (concurrentEntry.integration_request_hash !== integrationRequestHash) return NextResponse.json({ success: false, code: 'IDEMPOTENCY_KEY_CONFLICT', error: 'Esta tentativa de lista de espera já foi utilizada com dados diferentes.' }, { status: 409 });
+            return NextResponse.json({ success: true, replayed: true, entry: { id: concurrentEntry.id, status: concurrentEntry.status } }, { status: 200, headers: { 'Cache-Control': 'no-store', 'Idempotency-Replayed': 'true' } });
+          }
+        }
+        return NextResponse.json({ success: false, code: 'WAITLIST_DUPLICATE', error: 'Já estás na lista de espera para este serviço e dia.' }, { status: 409 });
+      }
       throw new Error('WAITLIST_INSERT_FAILED');
     }
 
     return NextResponse.json(
-      { success: true, entry: { id: entry.id, status: entry.status } },
+      { success: true, replayed: false, entry: { id: entry.id, status: entry.status } },
       { status: 201, headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (error) {

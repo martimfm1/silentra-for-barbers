@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useLanguage } from '@/context/LanguageContext';
 import { DEFAULT_BARBERSHOP_BANNER } from '@/lib/barbershops/default-media';
@@ -53,6 +53,7 @@ export type ProBookingPageProps = {
   preselectedLocationId?: string | null;
   /** Render only the booking flow inside the same-origin Enterprise integration wrapper. */
   embedMode?: boolean;
+  embedAppearance?: { mode: 'light' | 'dark' | 'auto'; accentColor: string; borderRadius: string };
   /** Desktop split hero used by the dedicated Agenda do Victor page. */
   agendaHeroLayout?: boolean;
 };
@@ -86,10 +87,62 @@ export default function ProBookingPage({
   minimumBookingNoticeMinutes = 0,
   preselectedLocationId = null,
   embedMode = false,
+  embedAppearance,
   hideClosedDays = false,
   agendaHeroLayout = false,
 }: ProBookingPageProps) {
   const { t, locale } = useLanguage();
+  const [integrationToken, setIntegrationToken] = useState<string | null>(null);
+  const [embedSessionReady, setEmbedSessionReady] = useState(!embedMode);
+  useEffect(() => {
+    if (!embedMode) {
+      setEmbedSessionReady(true);
+      return;
+    }
+    const handleSession = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== window.parent ||
+        !event.data || event.data.type !== 'silentra:session' ||
+        typeof event.data.token !== 'string' || event.data.token.length > 2048) return;
+      setIntegrationToken(event.data.token);
+      setEmbedSessionReady(true);
+      window.parent.postMessage({ type: 'silentra:session-ready' }, window.location.origin);
+    };
+    window.addEventListener('message', handleSession);
+    window.parent.postMessage({ type: 'silentra:child-ready' }, window.location.origin);
+    return () => window.removeEventListener('message', handleSession);
+  }, [embedMode]);
+  useEffect(() => {
+    if (!embedMode || !embedAppearance) return;
+    const root = document.documentElement;
+    const applyTheme = (dark: boolean) => root.classList.toggle('dark', dark);
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const hadDarkClass = root.classList.contains('dark');
+    const update = () => applyTheme(embedAppearance.mode === 'dark' || (embedAppearance.mode === 'auto' && media.matches));
+    root.style.colorScheme = embedAppearance.mode === 'auto' ? 'light dark' : embedAppearance.mode;
+    root.style.accentColor = embedAppearance.accentColor;
+    const rgb = embedAppearance.accentColor.match(/[0-9a-f]{2}/gi)?.map((part) => parseInt(part, 16) / 255) ?? [0.06, 0.62, 0.42];
+    const linear = rgb.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+    const luminance = 0.2126 * (linear[0] ?? 0) + 0.7152 * (linear[1] ?? 0) + 0.0722 * (linear[2] ?? 0);
+    const foreground = luminance > 0.48 ? '#111827' : '#ffffff';
+    root.style.setProperty('--primary', embedAppearance.accentColor);
+    root.style.setProperty('--accent', embedAppearance.accentColor);
+    root.style.setProperty('--primary-foreground', foreground);
+    root.style.setProperty('--accent-foreground', foreground);
+    root.style.setProperty('--radius', embedAppearance.borderRadius);
+    update();
+    if (embedAppearance.mode === 'auto') media.addEventListener('change', update);
+    return () => {
+      media.removeEventListener('change', update);
+      root.classList.toggle('dark', hadDarkClass);
+      root.style.removeProperty('accent-color');
+      root.style.removeProperty('--primary');
+      root.style.removeProperty('--accent');
+      root.style.removeProperty('--primary-foreground');
+      root.style.removeProperty('--accent-foreground');
+      root.style.removeProperty('--radius');
+      root.style.removeProperty('color-scheme');
+    };
+  }, [embedMode, embedAppearance]);
   const [activeBookingOffer, setActiveBookingOffer] = useState(bookingOffer);
   const [activeBookingProfessionalId, setActiveBookingProfessionalId] = useState<string | null>(
     bookingDefaults?.professionalId ?? null,
@@ -148,7 +201,7 @@ export default function ProBookingPage({
       <main className="min-h-dvh overflow-x-hidden bg-transparent text-foreground">
         <BookingDrawer
           shop={bookingShop}
-          isOpen={bookingOpen}
+          isOpen={bookingOpen && embedSessionReady}
           onClose={() => setBookingOpen(false)}
           selectedServiceId={selectedServiceId}
           selectedDate={activeBookingOffer?.date}
@@ -156,6 +209,7 @@ export default function ProBookingPage({
           selectedProfessionalId={activeBookingOffer?.professionalId ?? activeBookingProfessionalId}
           preselectedLocationId={preselectedLocationId}
           integrationKey={integrationKey}
+          integrationToken={integrationToken}
           appearance="agenda"
           hideClosedDays={hideClosedDays}
           requireBirthDate={requireBirthDate}
@@ -540,7 +594,7 @@ export default function ProBookingPage({
 
       <BookingDrawer
         shop={bookingShop}
-        isOpen={bookingOpen}
+        isOpen={bookingOpen && embedSessionReady}
         onClose={() => {
           setBookingOpen(false);
           setSelectedServiceId(null);
@@ -552,6 +606,7 @@ export default function ProBookingPage({
         selectedTime={activeBookingOffer?.time}
         selectedProfessionalId={activeBookingOffer?.professionalId ?? activeBookingProfessionalId}
         integrationKey={integrationKey}
+        integrationToken={integrationToken}
         preselectedLocationId={preselectedLocationId}
         appearance="agenda"
         hideClosedDays={hideClosedDays}
