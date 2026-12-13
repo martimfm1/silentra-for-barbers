@@ -492,7 +492,7 @@ begin
     v_commission := round(v_net * v_rate / 100, 2);
   end if;
 
-  if v_commission <= 0 then return null; end if;
+  if v_commission < 0 then return null; end if;
 
   v_snapshot := jsonb_build_object(
     'version', 1,
