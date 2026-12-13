@@ -165,6 +165,8 @@ assert.match(ledger, /on conflict \(transaction_item_id\)[\s\S]*?do nothing/i);
 assert.match(ledger, /priority desc[\s\S]*?specificity/i);
 assert.match(ledger, /v_discount_before/i);
 assert.match(ledger, /fixed commission is discounted proportionally/i);
+assert.match(ledger, /coalesce\\(v_professional\\.commission_percentage, 50\\)/i);
+assert.match(ledger, /new.adjustment_type = 'manual' and not exists/i);
 assert.match(ledger, /record_commission_refund_adjustment/i);
 assert.match(ledger, /source_refund_item_id[\s\S]*?on conflict/i);
 assert.match(ledger, /refund\.created_by/i);
