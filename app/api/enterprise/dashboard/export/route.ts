@@ -19,7 +19,6 @@ type Dashboard = {
 type ReportRow = { section: string; label: string; value: string | number; unit?: string };
 
 const number = (value: unknown) => Number.isFinite(Number(value)) ? Number(value) : 0;
-const money = (value: unknown) => (number(value) / 100).toFixed(2);
 const safeText = (value: unknown) => String(value ?? '').replace(/[\r\n\t]/g, ' ').trim();
 
 function csvCell(value: unknown) {
@@ -157,7 +156,7 @@ async function GET__unobserved(request: Request) {
     const context = await requireModuleContext('enterprise_reports', 'analytics', request);
     const url = new URL(request.url);
     const format = (url.searchParams.get('format') ?? 'csv').toLowerCase();
-    if (!['csv', 'xlsx', 'pdf'].includes(format)) {
+    if (!['csv', 'xls', 'pdf'].includes(format)) {
       return NextResponse.json({ error: 'Formato de exportação inválido.' }, { status: 400 });
     }
     const dashboardUrl = new URL('/api/enterprise/dashboard', url.origin);
@@ -178,7 +177,7 @@ async function GET__unobserved(request: Request) {
     let contentType: string;
     let filename: string;
     let auditFormat: string;
-    if (format === 'xlsx') {
+    if (format === 'xls') {
       body = makeExcel(data, rows);
       contentType = 'application/vnd.ms-excel; charset=utf-8';
       filename = filenameBase + '.xls';
