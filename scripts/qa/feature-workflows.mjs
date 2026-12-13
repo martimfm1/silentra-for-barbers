@@ -346,6 +346,13 @@ assert.ok(
     !dashboardPage.includes('maxRevenue'),
   'Dashboard overview must render a labeled single-metric weekday booking chart with an empty state.',
 );
+const analyticsPage = read('app/dashboard/analytics/page.tsx');
+assert.equal((analyticsPage.match(/role="progressbar"/g) || []).length, 6);
+assert.equal((analyticsPage.match(/aria-valuemin=\{0\}/g) || []).length, 6);
+assert.equal((analyticsPage.match(/aria-valuetext=/g) || []).length, 6);
+assert.ok(analyticsPage.includes("aria-label={t('analyticsPage.completionRate')}"));
+assert.ok(analyticsPage.includes("copy(locale, 'Faturação do profissional', 'Professional revenue')"));
+assert.ok(analyticsPage.includes("copy(locale, 'Clientes por faixa etária', 'Customers by age group')"));
 assert.ok(
   dashboardPage.includes('const now = Date.now();') &&
     dashboardPage.includes('timestamp >= now') &&
