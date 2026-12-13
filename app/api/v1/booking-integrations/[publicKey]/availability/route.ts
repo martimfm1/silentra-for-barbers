@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
 import { GET as getSharedBookingAvailability } from '@/app/api/shops/[id]/booking-data/route';
 
 export const runtime = 'nodejs';
@@ -12,6 +13,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ publ
   const { data: integration, error } = await admin.from('booking_integrations')
     .select('shop_id').eq('public_key', publicKey).eq('active', true).maybeSingle();
   if (error || !integration) return NextResponse.json({ success: false, code: 'INTEGRATION_NOT_FOUND', error: 'Integration not found.' }, { status: 404 });
+  try {
+    const allowed = await consumePublicRateLimit(request, 'enterprise-booking-availability-v1', publicKey, 120, 600);
+    if (!allowed) return NextResponse.json({ success: false, code: 'RATE_LIMITED', error: 'Too many availability requests.' }, { status: 429, headers: { 'Retry-After': '600', 'Cache-Control': 'no-store' } });
+  } catch {
+    return NextResponse.json({ success: false, code: 'RATE_LIMIT_UNAVAILABLE', error: 'Booking availability is temporarily unavailable.' }, { status: 503 });
+  }
   const url = new URL(request.url);
   url.searchParams.set('integrationKey', publicKey);
   const forwarded = new Request(url, { method: 'GET', headers: request.headers });
