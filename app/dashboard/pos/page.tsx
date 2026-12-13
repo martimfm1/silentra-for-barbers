@@ -2833,7 +2833,7 @@ export default function POSPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               {cart.length === 0 ? (
-                <p className="py-6 text-center text-muted-foreground">
+                <p role="status" aria-live="polite" className="py-6 text-center text-muted-foreground">
                   {t('posPage.emptyCart')}
                 </p>
               ) : (
