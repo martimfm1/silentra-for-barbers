@@ -103,6 +103,7 @@ type DashboardAggregate = {
     occupancyRate: number | null;
   }>;
   trend: Array<{ date: string; revenue: number; appointments: number }>;
+  occupancyTrend: Array<{ date: string; capacityMinutes: number; bookedMinutes: number; occupancyRate: number | null }>;
   hourlyDemand: Array<{ hour: number; appointments: number }>;
 };
 
