@@ -25,10 +25,9 @@ alter table public.commissions
   add column if not exists source_type text not null default 'legacy'
     check (source_type in ('legacy', 'pos_sale'));
 
--- Commission rule snapshots support fractional percentages, including in clean database rebuilds.
-alter table public.commissions
-  alter column commission_percentage type numeric(7,4)
-  using commission_percentage::numeric;
+-- Keep the legacy percentage column type: commission_amount is a stored generated column
+-- derived from it, and PostgreSQL does not permit altering its type while that dependency exists.
+-- numeric(5,2) preserves percentage precision to 0.01%, sufficient for the commission ledger.
 
 create unique index if not exists commissions_pos_line_uidx
   on public.commissions (transaction_item_id)
