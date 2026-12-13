@@ -27,10 +27,16 @@ function authorized(request: Request) {
   const secret = (process.env.ENTERPRISE_REPORTS_CRON_SECRET ?? process.env.CRON_SECRET)?.trim();
   if (!secret) return false;
   const authorization = request.headers.get('authorization') ?? '';
+  const bearerToken = authorization.startsWith('Bearer ') ? authorization.slice(7) : '';
   const supplied = request.headers.get('x-cron-secret') ?? '';
   const expected = Buffer.from(secret);
-  const candidate = Buffer.from(authorization === 'Bearer ' + secret ? secret : supplied);
-  return candidate.length === expected.length && timingSafeEqual(candidate, expected);
+  const matches = (value: string) => {
+    const candidate = Buffer.from(value);
+    return candidate.length === expected.length && timingSafeEqual(candidate, expected);
+  };
+  const bearerMatches = matches(bearerToken);
+  const headerMatches = matches(supplied);
+  return bearerMatches || headerMatches;
 }
 
 function safeHtml(value: unknown) {
