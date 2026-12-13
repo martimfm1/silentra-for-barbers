@@ -43,7 +43,10 @@ async function GET__unobserved(req: Request) {
     const locationFilter = requestedLocationId && tenant.locationIds.includes(requestedLocationId)
       ? requestedLocationId
       : null;
-    if ((requestedLocationId && !locationFilter) || (tenant.scopeType === 'locations' && !locationFilter)) {
+    const scopedLocationIds = tenant.scopeType === 'locations'
+      ? tenant.locationIds
+      : locationFilter ? [locationFilter] : null;
+    if ((requestedLocationId && !locationFilter) || (tenant.scopeType === 'locations' && !scopedLocationIds?.length)) {
       return NextResponse.json({ error: 'Localização não autorizada.' }, { status: 403 });
     }
 
@@ -52,11 +55,11 @@ async function GET__unobserved(req: Request) {
     let countError: { code?: string } | null = null;
     let error: { code?: string } | null = null;
 
-    if (locationFilter) {
+    if (scopedLocationIds) {
       const [countResult, pageResult] = await Promise.all([
         tenant.admin.rpc('get_crm_clients_count_scoped', {
           p_barbershop_id: tenant.barbershopId,
-          p_location_id: locationFilter,
+          p_location_ids: scopedLocationIds,
           p_actor_user_id: tenant.userId,
           p_search: normalizedSearch,
         }),
