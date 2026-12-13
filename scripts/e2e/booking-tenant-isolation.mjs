@@ -1841,7 +1841,25 @@ async function main() {
     });
     assert.equal(rejectedEmbedOrigin.status, 404, 'Unlisted partner origins must not receive the embed page.');
     const missingEmbedReferer = await fetch(new URL(embedPathA, baseUrl));
-    assert.equal(missingEmbedReferer.status, 404, 'Requests without Referer must not receive the embed page.');
+    assert.equal(
+      missingEmbedReferer.status,
+      200,
+      'Privacy-focused browsers may omit Referer; the registered frame-ancestors policy remains authoritative.',
+    );
+    const missingRefererPolicy = missingEmbedReferer.headers.get('content-security-policy') ?? '';
+    const missingRefererAncestors = missingRefererPolicy
+      .split(';')
+      .map((directive) => directive.trim())
+      .find((directive) => directive.startsWith('frame-ancestors '));
+    assert.deepEqual(
+      missingRefererAncestors?.split(/\\s+/).slice(1) ?? [],
+      [allowedOriginA],
+      'A request without Referer must still receive a CSP limited to its registered parent origin.',
+    );
+    assert.ok(
+      (missingEmbedReferer.headers.get('vary') ?? '').toLowerCase().split(',').map((value) => value.trim()).includes('referer'),
+      'Referer-optional embed responses must still vary on Referer.',
+    );
 
     const crossTenantEmbed = await fetch(new URL(embedPathB, baseUrl), {
       headers: { Referer: allowedOriginA + '/widget' },
