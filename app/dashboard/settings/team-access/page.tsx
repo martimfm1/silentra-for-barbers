@@ -81,8 +81,8 @@ export default function EnterpriseTeamAccessPage() {
     finally { setSaving(false); }
   }
 
-  async function saveOverride(userId: string, permission: string, allowed: boolean) {
-    const response = await fetch('/api/enterprise/team/access', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'override', userId, permission, allowed, locationId: null }) });
+  async function saveOverride(userId: string, permission: string, allowed: boolean, locationId: string | null) {
+    const response = await fetch('/api/enterprise/team/access', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'override', userId, permission, allowed, locationId }) });
     const result = await response.json();
     if (!response.ok) { toast.error(result.error ?? 'Não foi possível guardar a exceção.'); return; }
     toast.success('Exceção de permissão guardada.');
@@ -132,7 +132,7 @@ export default function EnterpriseTeamAccessPage() {
             const selectedLocations = assignedLocationIds(scope?.id);
             return <Card key={member.id} className="border-white/10 bg-zinc-950/60"><CardContent className="space-y-4 p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-semibold text-white">{member.name_complete || member.email || 'Membro'}</p><p className="text-xs text-zinc-500">{member.email ?? 'Sem email associado'} · {role?.name ?? member.role}</p></div>{isOwner ? <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-xs text-emerald-300">Proprietário · acesso total</span> : <span className="text-xs text-zinc-500">{scope?.scope_type === 'global' ? 'Acesso global' : selectedLocations.length + ' localizações'}</span>}</div>
-              {!isOwner && <><AccessEditor member={member} roles={data.roles.filter((item) => item.role_key !== 'owner')} locations={data.locations} initialRole={scope?.role_id ?? ''} initialScope={scope?.scope_type ?? 'locations'} initialLocations={selectedLocations} saving={saving} onSave={saveAccess} /><MemberOverrides member={member} role={role} overrides={data.overrides.filter((item) => item.user_id === member.id && item.location_id === null)} onSave={saveOverride} /></>}
+              {!isOwner && <><AccessEditor member={member} roles={data.roles.filter((item) => item.role_key !== 'owner')} locations={data.locations} initialRole={scope?.role_id ?? ''} initialScope={scope?.scope_type ?? 'locations'} initialLocations={selectedLocations} saving={saving} onSave={saveAccess} /><MemberOverrides member={member} role={role} locations={data.locations} overrides={data.overrides.filter((item) => item.user_id === member.id)} onSave={saveOverride} /></>}
             </CardContent></Card>;
           })}
         </TabsContent>
