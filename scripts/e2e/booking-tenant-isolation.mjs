@@ -995,6 +995,178 @@ async function main() {
     assert.ifError(shopAServiceAssignment.error);
     assert.ifError(shopAProfessionalAssignment.error);
 
+    // Smart waitlist database-backed isolation + worker race fixture.
+    // The test uses only the disposable local Supabase created by isolated-e2e.yml.
+    const waitlistLocationB = await createLocationFixture(
+      shopA,
+      'e2e-' + runId + '-waitlist-b',
+      'E2E Waitlist Location B ' + runId,
+      'America/New_York',
+      false,
+    );
+    const waitlistEnabled = await admin
+      .from('locations')
+      .update({ waitlist_enabled: true })
+      .in('id', [shopA.locationId, waitlistLocationB.id]);
+    assert.ifError(waitlistEnabled.error);
+
+    const crossTenantAssignment = await admin.from('location_services').insert({
+      barbershop_id: shopA.id,
+      location_id: singleLocationShopB.id,
+      service_id: shopA.serviceId,
+      active: true,
+    });
+    assert.equal(
+      crossTenantAssignment.error?.code,
+      '23503',
+      'Composite tenant/location foreign keys must reject a service assignment into another tenant.',
+    );
+    report('Database composite constraints reject cross-tenant location assignments.');
+
+    const waitlistDate = nextWorkingDate();
+    const waitlistSlot = '18:00';
+    const waitlistEmails = {
+      wrongLocation: 'waitlist-a-' + runId + '@e2e.invalid',
+      matchingLocation: 'waitlist-b-' + runId + '@e2e.invalid',
+    };
+    const waitlistRows = await admin.from('booking_waitlist').insert([
+      {
+        barbershop_id: shopA.id,
+        shop_id: shopA.shopId,
+        service_id: shopA.serviceId,
+        professional_id: shopA.professionalId,
+        location_id: shopA.locationId,
+        customer_name: 'Waitlist Wrong Location ' + runId,
+        customer_email: waitlistEmails.wrongLocation,
+        customer_phone: '912345678',
+        preferred_date: waitlistDate,
+        consented_at: new Date().toISOString(),
+        status: 'waiting',
+      },
+      {
+        barbershop_id: shopA.id,
+        shop_id: shopA.shopId,
+        service_id: shopA.serviceId,
+        professional_id: shopA.professionalId,
+        location_id: waitlistLocationB.id,
+        customer_name: 'Waitlist Matching Location ' + runId,
+        customer_email: waitlistEmails.matchingLocation,
+        customer_phone: '912345678',
+        preferred_date: waitlistDate,
+        consented_at: new Date().toISOString(),
+        status: 'waiting',
+      },
+    ]).select('id,location_id,customer_email');
+    assert.ifError(waitlistRows.error);
+    assert.equal(waitlistRows.data?.length, 2, 'Both location-scoped waitlist fixtures must persist.');
+    const wrongLocationWaitlist = waitlistRows.data.find((entry) => entry.location_id === shopA.locationId);
+    const matchingLocationWaitlist = waitlistRows.data.find((entry) => entry.location_id === waitlistLocationB.id);
+    assert.ok(wrongLocationWaitlist?.id && matchingLocationWaitlist?.id);
+
+    const cancelledSlotBooking = await createPublicBooking(
+      pageA,
+      shopA,
+      waitlistDate,
+      waitlistSlot,
+      'waitlist-vacancy',
+      false,
+      waitlistLocationB.id,
+    );
+    const cancelResult = await admin
+      .from('appointments')
+      .update({ status: 'cancelled' })
+      .eq('id', cancelledSlotBooking.booking.id)
+      .eq('barbershop_id', shopA.id)
+      .select('id')
+      .single();
+    assert.ifError(cancelResult.error);
+    const { data: waitlistVacancy, error: waitlistVacancyError } = await admin
+      .from('booking_waitlist_vacancies')
+      .select('id,status,location_id,slot_starts_at')
+      .eq('appointment_id', cancelledSlotBooking.booking.id)
+      .single();
+    assert.ifError(waitlistVacancyError);
+    assert.equal(waitlistVacancy.status, 'pending');
+    assert.equal(waitlistVacancy.location_id, waitlistLocationB.id);
+    assert.ok(waitlistVacancy.slot_starts_at);
+
+    // Two independent RPC calls race against PostgreSQL FOR UPDATE SKIP LOCKED.
+    const [workerOne, workerTwo] = await Promise.all([
+      admin.rpc('claim_booking_waitlist_vacancies', { p_batch_size: 1 }),
+      admin.rpc('claim_booking_waitlist_vacancies', { p_batch_size: 1 }),
+    ]);
+    assert.ifError(workerOne.error);
+    assert.ifError(workerTwo.error);
+    const claimedWaitlistOffers = [
+      ...(workerOne.data ?? []),
+      ...(workerTwo.data ?? []),
+    ];
+    assert.equal(
+      claimedWaitlistOffers.length,
+      1,
+      'Two concurrent workers must claim exactly one offer for the same vacancy.',
+    );
+    assert.equal(claimedWaitlistOffers[0].vacancy_id, waitlistVacancy.id);
+    assert.equal(claimedWaitlistOffers[0].location_id, waitlistLocationB.id);
+    assert.equal(
+      claimedWaitlistOffers[0].waitlist_id,
+      matchingLocationWaitlist.id,
+      'A vacancy at location B must never be offered to the waiting customer at location A.',
+    );
+    const [wrongLocationState, matchingLocationState, vacancyState] = await Promise.all([
+      admin.from('booking_waitlist').select('status').eq('id', wrongLocationWaitlist.id).single(),
+      admin.from('booking_waitlist').select('status').eq('id', matchingLocationWaitlist.id).single(),
+      admin.from('booking_waitlist_vacancies').select('status,waitlist_id').eq('id', waitlistVacancy.id).single(),
+    ]);
+    assert.ifError(wrongLocationState.error);
+    assert.ifError(matchingLocationState.error);
+    assert.ifError(vacancyState.error);
+    assert.equal(wrongLocationState.data.status, 'waiting');
+    assert.equal(matchingLocationState.data.status, 'offered');
+    assert.equal(vacancyState.data.status, 'dispatching');
+    assert.equal(vacancyState.data.waitlist_id, matchingLocationWaitlist.id);
+    report('PostgreSQL waitlist matching isolates two branches and concurrent workers produce exactly one offer.');
+
+    // The offer is a priority invitation, not a reservation hold. Two public
+    // booking requests still race through the atomic booking path; only one wins.
+    const bookingRacePayload = (label) => ({
+      shopId: shopA.shopId,
+      service: shopA.serviceId,
+      date: waitlistDate,
+      slot: waitlistSlot,
+      professionalId: shopA.professionalId,
+      locationId: waitlistLocationB.id,
+      customerName: 'Concurrent Waitlist Booking ' + label + ' ' + runId,
+      customerPhone: '912345678',
+      customerEmail: 'waitlist-race-' + label + '-' + runId + '@e2e.invalid',
+      customerBirthDate: '1990-02-03',
+    });
+    const bookingRace = await Promise.all([
+      api(pageA, 'POST', '/api/bookings', bookingRacePayload('one')),
+      api(pageB, 'POST', '/api/bookings', bookingRacePayload('two')),
+    ]);
+    const bookingRaceWinners = bookingRace.filter((result) => result.status === 201);
+    assert.equal(
+      bookingRaceWinners.length,
+      1,
+      'Exactly one concurrent public booking request may reserve the offered slot.',
+    );
+    assert.ok(
+      bookingRace.every((result) => result.status === 201 || [400, 409].includes(result.status)),
+      'The losing booking request must receive a normal unavailable-slot response.',
+    );
+    const { data: raceAppointments, error: raceAppointmentsError } = await admin
+      .from('appointments')
+      .select('id')
+      .eq('barbershop_id', shopA.id)
+      .eq('location_id', waitlistLocationB.id)
+      .eq('professional_id', shopA.professionalId)
+      .eq('date_hour', waitlistVacancy.slot_starts_at)
+      .in('status', ['pending', 'scheduled']);
+    assert.ifError(raceAppointmentsError);
+    assert.equal(raceAppointments?.length, 1, 'The database must persist exactly one appointment for the contested slot.');
+    report('Concurrent public booking requests persist exactly one appointment for the same location, professional and instant.');
+
     await verifyDocumentCsp('/', 'Homepage');
     await verifyDocumentCsp('/login', 'Login page', { noFraming: true });
     await verifyDocumentCsp(
