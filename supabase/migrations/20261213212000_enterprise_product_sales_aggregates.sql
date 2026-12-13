@@ -8,6 +8,10 @@ create index if not exists pos_transaction_items_transaction_product_idx
   on public.pos_transaction_items (transaction_id, product_id)
   include (quantity, total, description);
 
+create index if not exists pos_transaction_refund_items_tenant_item_idx
+  on public.pos_transaction_refund_items (barbershop_id, transaction_item_id)
+  include (quantity, amount);
+
 create or replace function public.get_enterprise_product_sales_metrics(
   p_barbershop_id uuid,
   p_location_ids uuid[],
@@ -124,6 +128,8 @@ begin
     join public.pos_transaction_refunds refund
       on refund.id = refund_item.refund_id
       and refund.barbershop_id = refund_item.barbershop_id
+    join sale_lines line
+      on line.item_id = refund_item.transaction_item_id
     where refund.barbershop_id = p_barbershop_id
       and refund.status = 'completed'
     group by refund_item.transaction_item_id
