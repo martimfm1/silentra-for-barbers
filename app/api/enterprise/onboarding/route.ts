@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
-import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { assertWithinLimit } from '@/lib/billing/entitlements';
 import { moduleErrorResponse, requireModuleContext } from '@/services/modules/authorization';
@@ -90,8 +89,9 @@ function normalizeDraft(value: unknown): Record<string, unknown> | null {
 }
 
 async function GET__unobserved(request: Request) {
-  const tenant = await requireTenantAuthorization(request, ['owner', 'admin']);
-  if (!tenant.ok) return jsonError('Apenas o proprietário ou um administrador pode gerir o onboarding Enterprise.', tenant.status);
+  const access = await authorizeOnboarding(request);
+  if ('response' in access) return access.response;
+  const { tenant } = access;
 
   const { data, error } = await tenant.admin
     .from('enterprise_onboarding_progress')
@@ -118,8 +118,9 @@ async function GET__unobserved(request: Request) {
 }
 
 async function PUT__unobserved(request: Request) {
-  const tenant = await requireTenantAuthorization(request, ['owner', 'admin']);
-  if (!tenant.ok) return jsonError('Apenas o proprietário ou um administrador pode gerir o onboarding Enterprise.', tenant.status);
+  const access = await authorizeOnboarding(request);
+  if ('response' in access) return access.response;
+  const { tenant } = access;
 
   const parsed = await readJsonObject(request, {
     maxBytes: 32 * 1024,
@@ -261,6 +262,7 @@ async function PUT__unobserved(request: Request) {
 async function POST__unobserved(request: Request) {
   try {
     const tenant = await requireModuleContext('multi_location', 'team', request);
+    if (tenant.plan !== 'enterprise') return jsonError('O onboarding está disponível apenas no plano Enterprise.', 403);
     if (tenant.role !== 'owner') {
       return jsonError('Apenas o proprietário pode copiar configurações entre localizações.', 403);
     }
