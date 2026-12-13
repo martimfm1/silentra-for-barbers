@@ -61,7 +61,7 @@ async function GET__unobserved(request: Request) {
 
   const actorRole = actorScope.data?.role_id ? roles.data?.find((item) => item.id === actorScope.data?.role_id) : null;
   const auditOverride = overrides.data?.find((item) => item.user_id === tenant.userId && item.location_id === null && item.permission === 'team.audit');
-  const canViewAudit = tenant.role === 'owner' || (auditOverride ? auditOverride.allowed : actorRole?.permissions?.['team.audit'] === true);
+  const canViewAudit = tenant.role === 'owner' || (actorScope.data?.scope_type === 'global' && (auditOverride ? auditOverride.allowed : actorRole?.permissions?.['team.audit'] === true));
   return NextResponse.json({
     roles: roles.data ?? [],
     scopes: scopes.data ?? [],
