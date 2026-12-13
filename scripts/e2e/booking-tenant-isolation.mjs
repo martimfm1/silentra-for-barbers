@@ -2141,21 +2141,40 @@ async function main() {
     assert.ifError(retainedAppointmentError);
     assert.equal(retainedAppointment.location_id, newYorkLocation.id, 'Archived location history must remain attached.');
 
-    // The onboarding fixture created an earlier default location. Archive it
-    // too so Lisbon is genuinely the final active location for this assertion.
-    const archiveInitialLocation = await admin.rpc('update_location_atomic', {
-      p_parent_barbershop_id: shopA.id,
-      p_location_id: shopALocation.id,
-      p_payload: { active: false },
-    });
-    assert.ifError(archiveInitialLocation.error);
-    const { data: archivedInitialLocation, error: archivedInitialLocationError } = await admin
+    // Other scenarios created additional synthetic locations (including the
+    // waitlist branch). Archive every remaining branch except Lisbon so this
+    // assertion really targets the last active location, not merely the
+    // original onboarding default.
+    const { data: activeLocationsBeforeFinalArchive, error: activeLocationsBeforeFinalArchiveError } = await admin
       .from('locations')
-      .select('active')
-      .eq('id', shopALocation.id)
-      .single();
-    assert.ifError(archivedInitialLocationError);
-    assert.equal(archivedInitialLocation.active, false);
+      .select('id')
+      .eq('parent_barbershop_id', shopA.id)
+      .eq('active', true);
+    assert.ifError(activeLocationsBeforeFinalArchiveError);
+    assert.ok(
+      activeLocationsBeforeFinalArchive?.some((location) => location.id === lisbonLocation.id),
+      'Lisbon must still be active before the final-location archive check.',
+    );
+    for (const location of activeLocationsBeforeFinalArchive ?? []) {
+      if (location.id === lisbonLocation.id) continue;
+      const archiveOtherLocation = await admin.rpc('update_location_atomic', {
+        p_parent_barbershop_id: shopA.id,
+        p_location_id: location.id,
+        p_payload: { active: false },
+      });
+      assert.ifError(archiveOtherLocation.error);
+    }
+    const { data: remainingActiveLocations, error: remainingActiveLocationsError } = await admin
+      .from('locations')
+      .select('id')
+      .eq('parent_barbershop_id', shopA.id)
+      .eq('active', true);
+    assert.ifError(remainingActiveLocationsError);
+    assert.deepEqual(
+      (remainingActiveLocations ?? []).map((location) => location.id),
+      [lisbonLocation.id],
+      'The final-location archive scenario must have exactly one active location.',
+    );
 
     const lastLocationArchive = await admin.rpc('update_location_atomic', {
       p_parent_barbershop_id: shopA.id,
