@@ -7,14 +7,14 @@ as $$
 declare
   v_actor uuid:=auth.uid(); v_shop uuid; v_actor_role text; v_target_role text;
   v_role_key text; v_scope_id uuid; v_actor_scope_id uuid;
-  v_actor_permissions jsonb; v_target_permissions jsonb;
+  v_actor_permissions jsonb; v_target_permissions jsonb; v_actor_scope_type text;
   v_target_scope_id uuid; v_target_scope_type text; v_target_enterprise_role text;
 begin
   if v_actor is null then raise exception 'authentication_required' using errcode='42501'; end if;
   select u.barbershop_id,lower(coalesce(u.role::text,'')) into v_shop,v_actor_role from public.users u where u.id=v_actor;
   if v_shop is null then raise exception 'team_management_required' using errcode='42501'; end if;
   if v_actor_role<>'owner' then
-    select s.id,r.role_key,r.permissions into v_actor_scope_id,v_actor_role,v_actor_permissions
+    select s.id,s.scope_type,r.role_key,r.permissions into v_actor_scope_id,v_actor_scope_type,v_actor_role,v_actor_permissions
       from public.enterprise_member_scopes s join public.enterprise_roles r
         on r.id=s.role_id and r.barbershop_id=s.barbershop_id
      where s.barbershop_id=v_shop and s.user_id=v_actor;
@@ -45,6 +45,12 @@ begin
   if v_actor_role<>'owner' and (v_target_scope_type='global' or v_target_enterprise_role='admin' or v_target_role='admin') then
     raise exception 'cannot_manage_global_member' using errcode='42501';
   end if;
+  if v_actor_role<>'owner' and v_actor_scope_type<>'global' and exists(
+    select 1 from public.enterprise_member_scope_locations target_location
+    where target_location.membership_scope_id=v_target_scope_id
+      and not exists(select 1 from public.enterprise_member_scope_locations actor_location
+        where actor_location.membership_scope_id=v_actor_scope_id and actor_location.location_id=target_location.location_id)
+  ) then raise exception 'cannot_manage_member_outside_scope' using errcode='42501'; end if;
   select r.role_key,r.permissions into v_role_key,v_target_permissions
     from public.enterprise_roles r where r.id=p_role_id and r.barbershop_id=v_shop;
   if v_role_key is null or v_role_key='owner' then raise exception 'invalid_role' using errcode='22023'; end if;
@@ -66,7 +72,7 @@ begin
   if exists(select 1 from unnest(coalesce(p_location_ids,'{}'::uuid[])) x where not exists(
     select 1 from public.locations l where l.id=x and l.parent_barbershop_id=v_shop and l.active=true
   )) then raise exception 'invalid_location_scope' using errcode='22023'; end if;
-  if v_actor_role<>'owner' and exists(
+  if v_actor_role<>'owner' and v_actor_scope_type<>'global' and exists(
     select 1 from unnest(p_location_ids) x where not exists(
       select 1 from public.enterprise_member_scope_locations sl
        where sl.membership_scope_id=v_actor_scope_id and sl.location_id=x and sl.barbershop_id=v_shop
@@ -118,7 +124,7 @@ begin
   if p_location_id is not null and not exists(select 1 from public.locations l where l.id=p_location_id and l.parent_barbershop_id=v_shop and l.active=true) then
     raise exception 'invalid_location_scope' using errcode='22023';
   end if;
-  if v_actor_role<>'owner' and p_location_id is not null and not exists(
+  if v_actor_role<>'owner' and v_actor_scope_type<>'global' and p_location_id is not null and not exists(
     select 1 from public.enterprise_member_scope_locations sl
     where sl.membership_scope_id=v_actor_scope_id and sl.location_id=p_location_id and sl.barbershop_id=v_shop
   ) then raise exception 'cannot_manage_unassigned_location' using errcode='42501'; end if;
