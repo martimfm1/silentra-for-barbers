@@ -42,6 +42,7 @@ export type ProBookingPageProps = {
     professionalId: string | null;
   } | null;
   integrationKey?: string | null;
+  integrationToken?: string | null;
   services: ProBookingService[];
   openingTime: string | null;
   closingTime: string | null;
@@ -78,6 +79,7 @@ export default function ProBookingPage({
   bookingOffer = null,
   bookingDefaults = null,
   integrationKey = null,
+  integrationToken = null,
   services,
   openingTime,
   closingTime,
@@ -92,6 +94,13 @@ export default function ProBookingPage({
   agendaHeroLayout = false,
 }: ProBookingPageProps) {
   const { t, locale } = useLanguage();
+  useEffect(() => {
+    if (!embedMode || typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has('embedToken')) return;
+    url.searchParams.delete('embedToken');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [embedMode]);
   useEffect(() => {
     if (!embedMode || !embedAppearance) return;
     const root = document.documentElement;
@@ -190,6 +199,7 @@ export default function ProBookingPage({
           selectedProfessionalId={activeBookingOffer?.professionalId ?? activeBookingProfessionalId}
           preselectedLocationId={preselectedLocationId}
           integrationKey={integrationKey}
+          integrationToken={integrationToken}
           appearance="agenda"
           hideClosedDays={hideClosedDays}
           requireBirthDate={requireBirthDate}
@@ -586,6 +596,7 @@ export default function ProBookingPage({
         selectedTime={activeBookingOffer?.time}
         selectedProfessionalId={activeBookingOffer?.professionalId ?? activeBookingProfessionalId}
         integrationKey={integrationKey}
+        integrationToken={integrationToken}
         preselectedLocationId={preselectedLocationId}
         appearance="agenda"
         hideClosedDays={hideClosedDays}
