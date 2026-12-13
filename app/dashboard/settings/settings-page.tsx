@@ -61,6 +61,7 @@ import { SettingsPushNotificationsPanel } from '@/components/dashboard/settings-
 import { ChangelogDashboardPreference } from '@/app/dashboard/settings/changelog-dashboard-preference';
 import { MobileNavigationSettings } from '@/app/dashboard/settings/mobile-navigation-settings';
 import { SettingsSearch } from '@/app/dashboard/settings/settings-search';
+import { SettingsRouteSkeleton } from '@/app/dashboard/settings/_components/settings-route-skeleton';
 import { AccountSecuritySettings } from '@/components/account/account-security-settings';
 import {
   AgendaViewSettings,
@@ -712,38 +713,7 @@ export default function SettingsPageOrganized() {
     barbershopId && origin
       ? `${origin}/storage/v1/object/public/banner/${barbershopId}/banner.webp?t=${bannerTick}`
       : null;
-  if (loading || planLoading)
-    return (
-      <div
-        role="status"
-        className="settings-page min-h-screen bg-transparent px-4 py-6 text-zinc-50"
-        aria-busy="true"
-        aria-label={t('settingsPage.title')}
-      >
-        <div className="mx-auto max-w-7xl space-y-6 sm:px-2">
-          <div className="flex items-center justify-between border-b border-white/10 pb-5">
-            <div className="space-y-2">
-              <div className="h-6 w-36 animate-pulse rounded-lg bg-white/10" />
-              <div className="h-3 w-52 animate-pulse rounded bg-white/[.06]" />
-            </div>
-            <div className="h-10 w-10 animate-pulse rounded-xl bg-white/10" />
-          </div>
-          <div className="grid gap-5 lg:grid-cols-2">
-            {Array.from({ length: 6 }, (_, index) => (
-              <div
-                key={index}
-                className="space-y-4 border-b border-white/[.07] pb-5"
-              >
-                <div className="h-5 w-32 animate-pulse rounded bg-white/10" />
-                <div className="h-10 w-full animate-pulse rounded-xl bg-white/[.06]" />
-                <div className="h-10 w-4/5 animate-pulse rounded-xl bg-white/[.06]" />
-                <div className="h-10 w-3/5 animate-pulse rounded-xl bg-white/[.06]" />
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
+  if (loading || planLoading) return <SettingsRouteSkeleton />;
   if (loadError && !initial && !loading && !planLoading)
     return (
       <div className="settings-page min-h-screen bg-transparent px-4 py-8 text-zinc-50">
