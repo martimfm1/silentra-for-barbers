@@ -124,14 +124,12 @@ function makePdf(data: Dashboard, rows: ReportRow[]) {
   const pages: string[][] = [];
   for (let i = 0; i < lines.length; i += 44) pages.push(lines.slice(i, i + 44));
   const objects: string[] = [];
-  const pageIds: number[] = [];
   objects.push('<< /Type /Catalog /Pages 2 0 R >>');
   objects.push('<< /Type /Pages /Kids [' + pages.map((_, i) => (4 + i * 2) + ' 0 R').join(' ') + '] /Count ' + pages.length + ' >>');
   objects.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
   pages.forEach((page, index) => {
     const pageId = 4 + index * 2;
     const streamId = pageId + 1;
-    pageIds.push(pageId);
     const commands = ['BT', '/F1 9 Tf', '42 800 Td', '12 TL', ...page.flatMap((line, lineIndex) => [
       (lineIndex === 0 ? '' : 'T* ') + '(' + pdfEscape(line.slice(0, 150)) + ') Tj',
     ]), 'ET'].join('\n');
@@ -159,7 +157,10 @@ async function GET__unobserved(request: Request) {
     if (!['csv', 'xls', 'pdf'].includes(format)) {
       return NextResponse.json({ error: 'Formato de exportação inválido.' }, { status: 400 });
     }
-    const dashboardUrl = new URL('/api/enterprise/dashboard', url.origin);
+    const internalOrigin = process.env.VERCEL_URL
+      ? 'https://' + process.env.VERCEL_URL
+      : 'http://localhost:' + (process.env.PORT ?? '3000');
+    const dashboardUrl = new URL('/api/enterprise/dashboard', internalOrigin);
     for (const key of ['from', 'to', 'locationIds', 'professionalId', 'serviceId']) {
       const value = url.searchParams.get(key);
       if (value !== null) dashboardUrl.searchParams.set(key, value);
