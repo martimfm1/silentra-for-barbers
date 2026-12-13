@@ -62,6 +62,15 @@ async function GET__unobserved(request: Request) {
   const actorRole = actorScope.data?.role_id ? roles.data?.find((item) => item.id === actorScope.data?.role_id) : null;
   const auditOverride = overrides.data?.find((item) => item.user_id === tenant.userId && item.location_id === null && item.permission === 'team.audit');
   const canViewAudit = tenant.role === 'owner' || (actorScope.data?.scope_type === 'global' && (auditOverride ? auditOverride.allowed : actorRole?.permissions?.['team.audit'] === true));
+  const assignableRoleIds = (roles.data ?? []).filter((candidate) =>
+    candidate.role_key !== 'owner' &&
+    (tenant.role === 'owner' || (
+      candidate.role_key !== 'admin' &&
+      Object.entries(candidate.permissions ?? {}).every(([permission, allowed]) =>
+        allowed !== true || actorRole?.permissions?.[permission] === true
+      )
+    ))
+  ).map((candidate) => candidate.id);
   return NextResponse.json({
     roles: roles.data ?? [],
     scopes: scopes.data ?? [],
@@ -74,7 +83,7 @@ async function GET__unobserved(request: Request) {
     invites: invites.data ?? [],
     canManageInvites: await canManageEnterpriseTeam(tenant),
     canManageRoles: tenant.role === 'owner',
-    canManageGlobalAccess: tenant.role === 'owner',
+    canManageGlobalAccess: tenant.role === 'owner',\n    assignableRoleIds,
   }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
