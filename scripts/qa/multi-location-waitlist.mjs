@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const migration = read('supabase/migrations/20261213010000_multi_location_smart_waitlist.sql');
+const pushClaimTypeFix = read('supabase/migrations/20261213180000_fix_waitlist_push_claim_text_return_types.sql');
 const publicApi = read('app/api/shops/[id]/waitlist/route.ts');
 const worker = read('app/api/cron/booking-waitlist-offers/route.ts');
 const dashboardApi = read('app/api/dashboard/waitlist/route.ts');
@@ -25,6 +26,10 @@ assert.match(migration, /attempts = vacancy\.attempts \+ 1/i);
 assert.match(migration, /where delivery\.attempts >= 5/i);
 assert.match(migration, /delivery\.attempts - 1/i);
 assert.match(migration, /s\.name::text, p\.name::text, sh\.name::text/i);
+assert.match(pushClaimTypeFix, /s\.name::text, p\.name::text, sh\.name::text/i);
+assert.match(pushClaimTypeFix, /coalesce\(l\.name, ''\)::text/i);
+assert.match(pushClaimTypeFix, /coalesce\(l\.timezone, 'Europe\/Lisbon'\)::text/i);
+assert.match(e2e, /from\('enterprise_team_audit'\)[\s\S]*?delete\(\)[\s\S]*?barbershops/);
 assert.match(e2e, /from\('booking_waitlist_vacancies'\)[\s\S]*?from\('booking_waitlist'\)[\s\S]*?from\('locations'\)/);
 assert.match(migration, /location_id is not distinct from v_vacancy\.location_id/i);
 assert.match(migration, /other\.location_id is not distinct from v_vacancy\.location_id/i);
