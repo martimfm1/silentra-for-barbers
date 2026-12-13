@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Search, ArrowUpRight, X } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
+import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 
 type SearchEntry = {
   id: string;
@@ -63,9 +64,15 @@ function HighlightMatch({ text, query }: { text: string; query: string }) {
 
 export function SettingsSearch() {
   const { locale } = useLanguage();
+  const { plan, hasFeature } = useFeatureAccess();
   const [query, setQuery] = useState('');
   const isEnglish = locale === 'en';
-  const entries = ENTRIES[isEnglish ? 'en' : 'pt'];
+  const allEntries = ENTRIES[isEnglish ? 'en' : 'pt'];
+  const entries = allEntries.filter((entry) => {
+    if (entry.id === 'settings-locations-link') return hasFeature('multi_location');
+    if (entry.id === 'settings-integrations-link') return plan === 'enterprise';
+    return true;
+  });
   const normalized = query.trim().toLocaleLowerCase(isEnglish ? 'en' : 'pt-PT');
   const results = useMemo(() => {
     if (!normalized) return [];
