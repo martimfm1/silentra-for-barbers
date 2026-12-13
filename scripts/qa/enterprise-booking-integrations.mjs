@@ -71,6 +71,8 @@ assert.match(publicBookingPage, /embedAppearance/);
 assert.match(publicBookingPage, /embedTheme/);
 assert.match(proBookingPage, /prefers-color-scheme/);
 assert.match(proBookingPage, /--radius/);
+assert.match(proBookingPage, /--primary-foreground/);
+assert.match(proBookingPage, /prefers-color-scheme/);
 assert.match(settingsUi, /data-integration/);
 assert.ok(settingsPage.includes('/dashboard/settings/booking-integrations'));
 console.log('Enterprise booking integration registry security contracts passed.');
