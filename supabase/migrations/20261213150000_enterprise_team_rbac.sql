@@ -180,6 +180,7 @@ begin
 end;
 $$;
 
+grant usage on schema private to authenticated, service_role;
 revoke all on function private.enterprise_has_permission(uuid,text,uuid) from public, anon;
 grant execute on function private.enterprise_has_permission(uuid,text,uuid) to authenticated, service_role;
 
