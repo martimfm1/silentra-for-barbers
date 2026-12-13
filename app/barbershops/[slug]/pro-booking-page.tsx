@@ -101,6 +101,14 @@ export default function ProBookingPage({
     const update = () => applyTheme(embedAppearance.mode === 'dark' || (embedAppearance.mode === 'auto' && media.matches));
     root.style.colorScheme = embedAppearance.mode === 'auto' ? 'light dark' : embedAppearance.mode;
     root.style.accentColor = embedAppearance.accentColor;
+    const rgb = embedAppearance.accentColor.match(/[0-9a-f]{2}/gi)?.map((part) => parseInt(part, 16) / 255) ?? [0.06, 0.62, 0.42];
+    const linear = rgb.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+    const luminance = 0.2126 * (linear[0] ?? 0) + 0.7152 * (linear[1] ?? 0) + 0.0722 * (linear[2] ?? 0);
+    const foreground = luminance > 0.48 ? '#111827' : '#ffffff';
+    root.style.setProperty('--primary', embedAppearance.accentColor);
+    root.style.setProperty('--accent', embedAppearance.accentColor);
+    root.style.setProperty('--primary-foreground', foreground);
+    root.style.setProperty('--accent-foreground', foreground);
     root.style.setProperty('--radius', embedAppearance.borderRadius);
     update();
     if (embedAppearance.mode === 'auto') media.addEventListener('change', update);
@@ -108,6 +116,10 @@ export default function ProBookingPage({
       media.removeEventListener('change', update);
       root.classList.toggle('dark', hadDarkClass);
       root.style.removeProperty('accent-color');
+      root.style.removeProperty('--primary');
+      root.style.removeProperty('--accent');
+      root.style.removeProperty('--primary-foreground');
+      root.style.removeProperty('--accent-foreground');
       root.style.removeProperty('--radius');
       root.style.removeProperty('color-scheme');
     };
