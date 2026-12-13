@@ -293,29 +293,32 @@ async function processSetting(admin: ReturnType<typeof createAdminClient>, setti
       }
       if (recipientFailures) {
         failed += 1;
-        await admin.from('enterprise_report_email_deliveries').update({
+        const deliveryUpdate = await admin.from('enterprise_report_email_deliveries').update({
           status: 'failed',
           recipient_count: setting.recipient_emails.length,
           last_error: 'one_or_more_email_deliveries_failed',
           updated_at: new Date().toISOString(),
         }).eq('id', deliveryId).eq('status', 'processing');
+        if (deliveryUpdate.error) throw deliveryUpdate.error;
       } else {
         sent += 1;
-        await admin.from('enterprise_report_email_deliveries').update({
+        const deliveryUpdate = await admin.from('enterprise_report_email_deliveries').update({
           status: 'sent',
           recipient_count: setting.recipient_emails.length,
           sent_at: new Date().toISOString(),
           last_error: null,
           updated_at: new Date().toISOString(),
         }).eq('id', deliveryId).eq('status', 'processing');
+        if (deliveryUpdate.error) throw deliveryUpdate.error;
       }
     } catch (error) {
       failed += 1;
-      await admin.from('enterprise_report_email_deliveries').update({
+      const deliveryUpdate = await admin.from('enterprise_report_email_deliveries').update({
         status: 'failed',
         last_error: error instanceof Error && /^[A-Z0-9_]{1,80}$/.test(error.message) ? error.message : 'report_generation_or_delivery_failed',
         updated_at: new Date().toISOString(),
       }).eq('id', deliveryId).eq('status', 'processing');
+      if (deliveryUpdate.error) throw deliveryUpdate.error;
     }
   }
 
