@@ -627,6 +627,7 @@ const onboardingPublicProfileApi = read(
 const onboardingPortuguese = read('app/locales/pt.ts');
 const onboardingEnglish = read('app/locales/en.ts');
 const onboardingTeamPage = read('app/dashboard/equipa/page.tsx');
+const professionalServicesManager = read('app/dashboard/_components/team/ProfessionalServicesManager.tsx');
 const onboardingInviteCard = read('app/dashboard/_components/team/InviteCodeCard.tsx');
 const onboardingInviteApi = read('app/api/team/invite/route.ts');
 const onboardingPublicPageApi = read('app/api/public/barbershops/[slug]/route.ts');
@@ -688,6 +689,13 @@ assert.ok(onboardingTeamPage.includes('currentProfessionalsError && hasCurrentPr
 assert.ok(onboardingTeamPage.includes('setProfessionalsErrorBarbershopId(barbershopId)'));
 assert.ok(onboardingTeamPage.includes('setProfessionals([])'));
 assert.ok(onboardingTeamPage.includes('setEditingProfessional(null)'));
+assert.ok(professionalServicesManager.includes('aria-controls={panelId}'));
+assert.ok(professionalServicesManager.includes('role="region" aria-labelledby={triggerId}'));
+assert.ok(professionalServicesManager.includes('aria-busy={loading || saving}'));
+assert.ok(professionalServicesManager.includes('role="status" aria-live="polite"'));
+assert.ok(professionalServicesManager.includes('No services are available yet.'));
+assert.ok(professionalServicesManager.includes('Ainda não existem serviços disponíveis.'));
+assert.ok(professionalServicesManager.includes("'Saving…' : (isEnglish ? 'Save services'"));
 assert.ok(onboardingInviteCard.includes("fetch('/api/team/invite'"));
 assert.ok(onboardingInviteCard.includes('Active invitations are restored from the server after refresh'));
 assert.ok(onboardingInviteCard.includes('Os convites ativos são recuperados do servidor'));
