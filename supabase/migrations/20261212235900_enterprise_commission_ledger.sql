@@ -923,6 +923,16 @@ begin
     left join professional_adjustments adjustment on adjustment.professional_id = professional.id
     where professional.barbershop_id = p_barbershop_id
       and (p_professional_id is null or professional.id = p_professional_id)
+      and (
+        exists (
+          select 1 from professional_commissions event
+          where event.professional_id = professional.id
+        )
+        or exists (
+          select 1 from professional_adjustments event
+          where event.professional_id = professional.id
+        )
+      )
   ),
   location_commissions as (
     select location_id, sum(commission_amount)::numeric as amount,
