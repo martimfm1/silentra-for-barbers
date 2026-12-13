@@ -303,8 +303,8 @@ export default function EnterpriseOnboardingPage() {
 
   const saveDraft = async (updates: Partial<Draft>) => {
     const nextDraft = { ...draft, ...updates, lastVisitedStep: activeStep };
-    await persist(nextDraft, completedSteps);
-    toast.success(t.saved);
+    const saved = await persist(nextDraft, completedSteps);
+    if (saved) toast.success(t.saved);
   };
 
   const markComplete = async (step: StepId) => {
