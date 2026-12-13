@@ -62,6 +62,17 @@ async function POST__unobserved(request: Request) {
         .eq('id', professionalId).eq('barbershop_id', barbershopId).maybeSingle();
       if (error) throw error;
       if (!professional) return NextResponse.json({ error: 'Professional not found' }, { status: 404, headers: PRIVATE_HEADERS });
+      if (locationId) {
+        const { data: assignment, error: assignmentError } = await admin
+          .from('professional_locations')
+          .select('professional_id')
+          .eq('barbershop_id', barbershopId)
+          .eq('professional_id', professionalId)
+          .eq('location_id', locationId)
+          .maybeSingle();
+        if (assignmentError) throw assignmentError;
+        if (!assignment) return NextResponse.json({ error: 'Professional is not assigned to this location' }, { status: 400, headers: PRIVATE_HEADERS });
+      }
     }
 
     const { data, error } = await admin.rpc('create_commission_period_atomic', {
