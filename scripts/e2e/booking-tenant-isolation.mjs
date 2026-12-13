@@ -2631,11 +2631,11 @@ async function main() {
     }
     report('Persisted public page renders without horizontal overflow at 320, 375, 390, 430px and landscape.');
 
-    const waitlistDate = nextWorkingDate();
+    const publicWaitlistDate = nextWorkingDate();
     const waitlistPayload = {
       serviceId: shopB.serviceId,
       professionalId: shopB.professionalId,
-      date: waitlistDate,
+      date: publicWaitlistDate,
       preferredTimeStart: '10:00',
       preferredTimeEnd: '12:00',
       customerName: 'Cliente E2E Waitlist ' + runId,
