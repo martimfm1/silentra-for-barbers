@@ -5,20 +5,19 @@ import { createClient } from '@/lib/supabase/server';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 
 const TEAM_ROLES = ['owner', 'admin', 'manager', 'barber', 'receptionist', 'staff'] as const;\n\nasync function canManageEnterpriseTeam(tenant: { role: string; userId: string; barbershopId: string; admin: any }) {\n  if (tenant.role === 'owner') return true;\n  const { data: scope } = await tenant.admin.from('enterprise_member_scopes').select('role_id').eq('barbershop_id', tenant.barbershopId).eq('user_id', tenant.userId).maybeSingle();\n  if (!scope?.role_id) return false;\n  const { data: role } = await tenant.admin.from('enterprise_roles').select('role_key').eq('id', scope.role_id).eq('barbershop_id', tenant.barbershopId).maybeSingle();\n  return role?.role_key === 'admin';\n}\n\nasync function GET__unobserved(request: Request) {\n  const tenant = await requireTenantAuthorization(request, TEAM_ROLES);\n  if (!tenant.ok) return NextResponse.json({ error: 'Sem permissões para gerir acessos.' }, { status: tenant.status });\n  if (!(await canManageEnterpriseTeam(tenant))) return NextResponse.json({ error: 'Sem permissões para gerir acessos.' }, { status: 403 });
-  const [roles, scopes, scopeLocations, overrides, locations, audit, members] = await Promise.all([
+  const [roles, scopes, scopeLocations, overrides, locations, audit, members, invites] = await Promise.all([
     tenant.admin.from('enterprise_roles').select('id,role_key,name,description,permissions,is_system').eq('barbershop_id', tenant.barbershopId).order('is_system', { ascending: false }).order('name'),
     tenant.admin.from('enterprise_member_scopes').select('id,user_id,role_id,scope_type,created_at').eq('barbershop_id', tenant.barbershopId),
     tenant.admin.from('enterprise_member_scope_locations').select('membership_scope_id,location_id').eq('barbershop_id', tenant.barbershopId),
     tenant.admin.from('enterprise_permission_overrides').select('id,user_id,location_id,permission,allowed,updated_at').eq('barbershop_id', tenant.barbershopId),
     tenant.admin.from('locations').select('id,name,active').eq('parent_barbershop_id', tenant.barbershopId).eq('active', true).order('name'),
     tenant.admin.from('enterprise_team_audit').select('id,actor_id,target_user_id,invite_id,operation,details,created_at').eq('barbershop_id', tenant.barbershopId).order('created_at', { ascending: false }).limit(50),
-    tenant.admin.from('users').select('id,name_complete,email,role').eq('barbershop_id', tenant.barbershopId).neq('role', 'client'),
-  ]);
-  const failed = [roles, scopes, scopeLocations, overrides, locations, audit, members].find((item) => item.error);
+    tenant.admin.from('users').select('id,name_complete,email,role').eq('barbershop_id', tenant.barbershopId).neq('role', 'client'),\n    tenant.admin.from('enterprise_team_invites').select('id,email,role_id,scope_type,expires_at,accepted_at,revoked_at,created_at').eq('barbershop_id', tenant.barbershopId).order('created_at', { ascending: false }).limit(50),\n  ]);
+  const failed = [roles, scopes, scopeLocations, overrides, locations, audit, members, invites].find((item) => item.error);
   if (failed?.error) return NextResponse.json({ error: 'Não foi possível carregar as permissões.' }, { status: 500 });
   return NextResponse.json({
     roles: roles.data ?? [], scopes: scopes.data ?? [], scopeLocations: scopeLocations.data ?? [],
-    overrides: overrides.data ?? [], locations: locations.data ?? [], audit: audit.data ?? [], members: members.data ?? [],
+    overrides: overrides.data ?? [], locations: locations.data ?? [], audit: audit.data ?? [], members: members.data ?? [], invites: invites.data ?? [],
   }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
