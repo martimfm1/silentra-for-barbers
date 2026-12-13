@@ -766,7 +766,7 @@ export function MyBookingsPage({
           </section>
         ) : (
           <section className="space-y-6">
-            <div className="flex flex-col gap-4 rounded-2xl border border-white/15 bg-zinc-900 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-4 rounded-2xl border border-white/[0.055] bg-white/[0.018] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.025)] backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <div className="min-w-0">
                 <p className="text-base font-semibold uppercase tracking-[0.2em] text-emerald-300">
                   {copy('clientArea')}
@@ -779,7 +779,7 @@ export function MyBookingsPage({
                 type="button"
                 onClick={() => void load({ showLoading: false })}
                 disabled={refreshing}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 px-3 text-base text-zinc-300 hover:bg-white/5 disabled:opacity-50"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/[0.07] disabled:opacity-50"
               >
                 <RefreshCw className={`size-3.5 ${refreshing ? 'animate-spin' : ''}`} />
                 {refreshing ? copy('refreshing') : copy('refresh')}
@@ -1074,81 +1074,90 @@ export function MyBookingsPage({
               </div>
             </section>
 
-            <section className="space-y-3" aria-label={copy('moreOptions')}>
-              <h3 className="text-xl font-bold text-white">{copy('moreOptions')}</h3>
-              <details className="overflow-hidden rounded-2xl border border-emerald-200/25 bg-emerald-200/[0.04]">
-                <summary className="flex min-h-16 cursor-pointer items-center gap-3 px-4 py-3 text-left text-base font-bold text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/40">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-emerald-200/10 text-emerald-100">
-                    <CalendarCheck2 className="size-5" aria-hidden="true" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block">{copy('bookingPreferences')}</span>
-                    <span className="mt-1 block text-sm font-normal text-zinc-300">{copy('bookingPreferencesDescription')}</span>
-                  </span>
-                  <ChevronDown className="size-5 shrink-0 text-emerald-100" aria-hidden="true" />
-                </summary>
-                <div className="border-t border-emerald-200/15 p-3 sm:p-4">
-                  <CustomerBookingPreferences />
-                </div>
-              </details>
-              <details className="overflow-hidden rounded-2xl border border-amber-200/25 bg-amber-200/[0.04]">
-                <summary className="flex min-h-16 cursor-pointer items-center gap-3 px-4 py-3 text-left text-base font-bold text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-200/40">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-200/10 text-amber-100">
-                    <Megaphone className="size-5" aria-hidden="true" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block">{copy('communicationPreferences')}</span>
-                    <span className="mt-1 block text-sm font-normal text-zinc-300">{copy('communicationPreferencesDescription')}</span>
-                  </span>
-                  <ChevronDown className="size-5 shrink-0 text-amber-100" aria-hidden="true" />
-                </summary>
-                <div className="border-t border-amber-200/15 p-3 sm:p-4">
-                  <CustomerCommunicationPreferences />
-                </div>
-              </details>
-              <details className="overflow-hidden rounded-2xl border border-sky-200/25 bg-sky-200/[0.04]">
-                <summary className="flex min-h-16 cursor-pointer items-center gap-3 px-4 py-3 text-left text-base font-bold text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200/40">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-sky-200/10 text-sky-100">
-                    <Bell className="size-5" aria-hidden="true" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block">{copy('remindersPreferences')}</span>
-                    <span className="mt-1 block text-sm font-normal text-zinc-300">{copy('remindersPreferencesDescription')}</span>
-                  </span>
-                  <ChevronDown className="size-5 shrink-0 text-sky-100" aria-hidden="true" />
-                </summary>
-                <div className="border-t border-sky-200/15 p-3 sm:p-4">
-                  <CustomerExperiencePanel />
-                </div>
-              </details>
-              <details className="overflow-hidden rounded-2xl border border-violet-200/25 bg-violet-200/[0.04]">
-                <summary className="flex min-h-16 cursor-pointer items-center gap-3 px-4 py-3 text-left text-base font-bold text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-200/40">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-violet-200/10 text-violet-100">
-                    <ShieldCheck className="size-5" aria-hidden="true" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block">{copy('securityPreferences')}</span>
-                    <span className="mt-1 block text-sm font-normal text-zinc-300">{copy('securityPreferencesDescription')}</span>
-                  </span>
-                  <ChevronDown className="size-5 shrink-0 text-violet-100" aria-hidden="true" />
-                </summary>
-                <div className="border-t border-violet-200/15 p-4">
-                  <p className="mb-3 break-all text-base text-zinc-200">{sessionEmail}</p>
-                  <AccountSecuritySettings
-                    locale={locale}
-                    emailConfirmationNextPath="/my-bookings"
-                    onSecurityChanged={async () => {
-                      const revoke = await fetch('/api/customer-portal/security/revoke-sessions', { method: 'POST', cache: 'no-store' });
-                      const revokeData = await revoke.json().catch(() => ({}));
-                      if (!revoke.ok) throw new Error(revokeData.error || copy('securityRevokeFailed'));
-                      const session = await fetch('/api/customer-portal/session', { method: 'POST', cache: 'no-store' });
-                      const sessionData = await session.json().catch(() => ({}));
-                      if (!session.ok) throw new Error(sessionData.error || copy('sessionRenewFailed'));
-                      await load({ showLoading: false, silent: true });
-                    }}
-                  />
-                </div>
-              </details>
+            <section className="space-y-4" aria-label={copy('moreOptions')}>
+              <div>
+                <h2 className="text-lg font-semibold tracking-[-0.03em] text-white">
+                  {locale === 'en' ? 'Account & preferences' : 'Conta e preferências'}
+                </h2>
+                <p className="mt-1 text-xs leading-5 text-zinc-500 sm:text-sm">
+                  {locale === 'en' ? 'Quick access to your details, communication, reminders and security.' : 'Acede rapidamente aos teus dados, comunicações, lembretes e segurança.'}
+                </p>
+              </div>
+              <div className="grid gap-3 lg:grid-cols-2">
+                <details className="group overflow-hidden rounded-2xl border border-white/[0.055] bg-white/[0.018] transition-colors hover:border-emerald-300/15">
+                  <summary className="flex min-h-[4.5rem] cursor-pointer items-center gap-3 px-4 py-3 text-left text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200/40">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200/10 bg-emerald-200/[0.06] text-emerald-200">
+                      <CalendarCheck2 className="size-[18px]" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block">{copy('bookingPreferences')}</span>
+                      <span className="mt-1 block text-xs font-normal leading-5 text-zinc-500">{copy('bookingPreferencesDescription')}</span>
+                    </span>
+                    <ChevronDown className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <div className="border-t border-white/[0.05] p-3 sm:p-4">
+                    <CustomerBookingPreferences />
+                  </div>
+                </details>
+                <details className="group overflow-hidden rounded-2xl border border-white/[0.055] bg-white/[0.018] transition-colors hover:border-emerald-300/15">
+                  <summary className="flex min-h-[4.5rem] cursor-pointer items-center gap-3 px-4 py-3 text-left text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200/40">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200/10 bg-emerald-200/[0.06] text-emerald-200">
+                      <Megaphone className="size-[18px]" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block">{copy('communicationPreferences')}</span>
+                      <span className="mt-1 block text-xs font-normal leading-5 text-zinc-500">{copy('communicationPreferencesDescription')}</span>
+                    </span>
+                    <ChevronDown className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <div className="border-t border-white/[0.05] p-3 sm:p-4">
+                    <CustomerCommunicationPreferences />
+                  </div>
+                </details>
+                <details className="group overflow-hidden rounded-2xl border border-white/[0.055] bg-white/[0.018] transition-colors hover:border-emerald-300/15">
+                  <summary className="flex min-h-[4.5rem] cursor-pointer items-center gap-3 px-4 py-3 text-left text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200/40">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200/10 bg-emerald-200/[0.06] text-emerald-200">
+                      <Bell className="size-[18px]" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block">{copy('remindersPreferences')}</span>
+                      <span className="mt-1 block text-xs font-normal leading-5 text-zinc-500">{copy('remindersPreferencesDescription')}</span>
+                    </span>
+                    <ChevronDown className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <div className="border-t border-white/[0.05] p-3 sm:p-4">
+                    <CustomerExperiencePanel />
+                  </div>
+                </details>
+                <details className="group overflow-hidden rounded-2xl border border-white/[0.055] bg-white/[0.018] transition-colors hover:border-emerald-300/15">
+                  <summary className="flex min-h-[4.5rem] cursor-pointer items-center gap-3 px-4 py-3 text-left text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200/40">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200/10 bg-emerald-200/[0.06] text-emerald-200">
+                      <ShieldCheck className="size-[18px]" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block">{copy('securityPreferences')}</span>
+                      <span className="mt-1 block text-xs font-normal leading-5 text-zinc-500">{copy('securityPreferencesDescription')}</span>
+                    </span>
+                    <ChevronDown className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <div className="border-t border-white/[0.05] p-4">
+                    <p className="mb-3 break-all text-sm text-zinc-400">{sessionEmail}</p>
+                    <AccountSecuritySettings
+                      locale={locale}
+                      emailConfirmationNextPath="/my-bookings"
+                      onSecurityChanged={async () => {
+                        const revoke = await fetch('/api/customer-portal/security/revoke-sessions', { method: 'POST', cache: 'no-store' });
+                        const revokeData = await revoke.json().catch(() => ({}));
+                        if (!revoke.ok) throw new Error(revokeData.error || copy('securityRevokeFailed'));
+                        const session = await fetch('/api/customer-portal/session', { method: 'POST', cache: 'no-store' });
+                        const sessionData = await session.json().catch(() => ({}));
+                        if (!session.ok) throw new Error(sessionData.error || copy('sessionRenewFailed'));
+                        await load({ showLoading: false, silent: true });
+                      }}
+                    />
+                  </div>
+                </details>
+              </div>
             </section>
 
             <LoyaltySummary />
