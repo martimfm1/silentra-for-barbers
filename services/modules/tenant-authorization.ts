@@ -22,7 +22,8 @@ export async function hasRequestLocationAccess(
   if (
     pathname.startsWith('/api/enterprise/team/access') ||
     pathname.startsWith('/api/enterprise/team/invites') ||
-    pathname === '/api/modules/access'
+    pathname === '/api/modules/access' ||
+    pathname === '/api/enterprise/locations'
   ) {
     return true;
   }
@@ -62,6 +63,19 @@ export async function hasRequestLocationAccess(
     if (locationId && appointment.location_id !== locationId) return false;
     if (locationIds.length > 0 && !locationIds.includes(appointment.location_id)) return false;
     requestedLocationIds.add(appointment.location_id);
+  }
+
+  const clientId = pathname.match(/\/api\/crm\/clients\/([0-9a-f-]{36})(?:\/|$)/i)?.[1];
+  if (clientId) {
+    if (!locationId) return false;
+    const { data: clientAppointments, error } = await admin
+      .from('appointments')
+      .select('id')
+      .eq('barbershop_id', barbershopId)
+      .eq('client_id', clientId)
+      .eq('location_id', locationId)
+      .limit(1);
+    if (error || !clientAppointments?.length) return false;
   }
 
   const professionalId = (
