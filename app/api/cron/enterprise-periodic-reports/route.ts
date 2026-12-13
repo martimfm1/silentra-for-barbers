@@ -256,7 +256,7 @@ async function processSetting(admin: ReturnType<typeof createAdminClient>, setti
     return { status: 'no_locations_selected', barbershopId: setting.barbershop_id };
   }
 
-  let window = getEnterpriseReportWindow(new Date(), setting.frequency, setting.timezone);
+  const window = getEnterpriseReportWindow(new Date(), setting.frequency, setting.timezone);
   const timezone = setting.timezone;
   const today = currentDateInZone(timezone);
   const failedResult = await admin.from('enterprise_report_email_deliveries')
