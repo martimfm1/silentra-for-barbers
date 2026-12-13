@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { assertSameOrigin } from '@/services/billing/http';
+import { readJsonObject } from '@/lib/security/request-validation';
 import { withApiObservability } from '@/lib/observability/api';
 
 export const dynamic = 'force-dynamic';
@@ -40,9 +41,14 @@ async function POST__unobserved(request: Request) {
   const { supabase, user } = await resolveUser();
   if (!user) return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
 
-  const body: unknown = await request.json().catch(() => null);
-  const campaignId = body && typeof body === 'object' && 'campaignId' in body
-    ? body.campaignId
+  const bodyResult = await readJsonObject(request, {
+    maxBytes: 1024,
+    allowedKeys: ['campaignId'],
+  });
+  if (!bodyResult.ok) return bodyResult.response;
+
+  const campaignId = typeof bodyResult.value.campaignId === 'string'
+    ? bodyResult.value.campaignId
     : null;
   if (typeof campaignId !== 'string' || !/^[a-z0-9][a-z0-9-]{2,79}$/.test(campaignId)) {
     return NextResponse.json({ error: 'Campanha inválida.' }, { status: 400 });
