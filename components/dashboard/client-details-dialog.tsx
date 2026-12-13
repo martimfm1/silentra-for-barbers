@@ -211,41 +211,34 @@ export function ClientDetailsDialog({
             notes: Array.isArray(json.notes) ? json.notes : [],
             tags: Array.isArray(json.tags) ? json.tags : [],
           });
-          try {
-            const tagsResponse = await fetch('/api/crm/tags', {
+          // Render the essential profile immediately; secondary CRM panels hydrate below.
+          setLoading(false);
+          const [tagsResult, preferenceResult] = await Promise.allSettled([
+            fetch('/api/crm/tags', {
               headers,
               cache: 'no-store',
               signal: controller.signal,
-            });
-            if (tagsResponse.ok) {
+            }).then(async (tagsResponse) => {
+              if (!tagsResponse.ok) return [];
               const tagsPayload = await tagsResponse.json();
-              setAvailableTags(
-                Array.isArray(tagsPayload.tags) ? tagsPayload.tags : [],
-              );
-            }
-          } catch {
-            if (!controller.signal.aborted) setAvailableTags([]);
-          }
-
-          try {
-            const preferenceResponse = await fetch(
-              '/api/crm/clients/' + clientId + '/marketing-preference',
-              {
-                headers,
-                cache: 'no-store',
-                signal: controller.signal,
-              },
-            );
-            if (preferenceResponse.ok) {
+              return Array.isArray(tagsPayload.tags) ? tagsPayload.tags : [];
+            }),
+            fetch('/api/crm/clients/' + clientId + '/marketing-preference', {
+              headers,
+              cache: 'no-store',
+              signal: controller.signal,
+            }).then(async (preferenceResponse) => {
+              if (!preferenceResponse.ok) return null;
               const preferencePayload = await preferenceResponse.json();
-              if (!controller.signal.aborted) {
-                setMarketingPreference(preferencePayload.preference ?? null);
-              }
-            } else if (!controller.signal.aborted) {
-              setMarketingPreference(null);
-            }
-          } catch {
-            if (!controller.signal.aborted) setMarketingPreference(null);
+              return preferencePayload.preference ?? null;
+            }),
+          ]);
+
+          if (!controller.signal.aborted) {
+            setAvailableTags(tagsResult.status === 'fulfilled' ? tagsResult.value : []);
+            setMarketingPreference(
+              preferenceResult.status === 'fulfilled' ? preferenceResult.value : null,
+            );
           }
         }
       } catch (requestError) {
