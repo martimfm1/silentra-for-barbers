@@ -5,6 +5,7 @@ const read = (path) => readFile(path, 'utf8');
 
 const [
   migration,
+  catalogueCustomizationMigration,
   serviceCard,
   servicePage,
   serviceHook,
@@ -30,6 +31,7 @@ const [
   read(
     'supabase/migrations/20261102114554_service_archiving_and_client_crm_metrics.sql',
   ),
+  read('supabase/migrations/20261213100000_service_catalog_customization.sql'),
   read('app/dashboard/_components/cards/ServicesListCard.tsx'),
   read('app/dashboard/servicos/page.tsx'),
   read('app/state/_hooks/dashboard/useServices.ts'),
@@ -114,6 +116,22 @@ assert.match(serviceHook, /is_active: nextIsActive/);
 assert.match(serviceRepository, /linkedAppointments/);
 assert.match(serviceRepository, /SERVICE_HAS_BOOKINGS/);
 assert.match(serviceTypes, /is_active\?: boolean/);
+assert.match(serviceTypes, /description\?: string \| null/);
+assert.match(serviceTypes, /category\?: string \| null/);
+assert.match(serviceTypes, /color\?: string \| null/);
+assert.match(catalogueCustomizationMigration, /add column if not exists description text/i);
+assert.match(catalogueCustomizationMigration, /add column if not exists category varchar\(80\)/i);
+assert.match(catalogueCustomizationMigration, /services_color_hex_check/);
+assert.match(catalogueCustomizationMigration, /services_description_length_check/);
+assert.match(serviceHook, /description: newServiceData\.description\.trim\(\) \|\| null/);
+assert.match(serviceHook, /category: newServiceData\.category\.trim\(\) \|\| null/);
+assert.match(serviceHook, /color: \/\^#\[0-9A-Fa-f\]\{6\}\$\//);
+assert.match(serviceCard, /new-service-description/);
+assert.match(serviceCard, /new-service-category/);
+assert.match(serviceCard, /new-service-color/);
+assert.match(servicePage, /edit-service-description/);
+assert.match(servicePage, /edit-service-category/);
+assert.match(servicePage, /edit-service-color/);
 assert.match(serviceTypes, /buffer_minutes\?: number/);
 assert.match(serviceRepository, /buffer_minutes/);
 assert.match(serviceHook, /bufferMinutes > 120/);
