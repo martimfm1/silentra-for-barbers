@@ -503,22 +503,6 @@ begin
       and work_interval.value ->> 'start' ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
       and work_interval.value ->> 'end' ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
   ),
-  capacity_by_professional as (
-    select
-      location_id,
-      professional_id,
-      sum(capacity_minutes)::integer as capacity_minutes
-    from capacity_by_professional_daily
-    group by location_id, professional_id
-  ),
-  booked_by_professional as (
-    select
-      location_id,
-      professional_id,
-      sum(booked_minutes)::integer as booked_minutes
-    from booked_by_professional_daily
-    group by location_id, professional_id
-  ),
   capacity_by_professional_daily as (
     select
       work.location_id,
@@ -601,6 +585,22 @@ begin
     select location_id, local_date, sum(booked_minutes)::integer as booked_minutes
     from booked_by_professional_daily
     group by location_id, local_date
+  ),
+  capacity_by_professional as (
+    select
+      location_id,
+      professional_id,
+      sum(capacity_minutes)::integer as capacity_minutes
+    from capacity_by_professional_daily
+    group by location_id, professional_id
+  ),
+  booked_by_professional as (
+    select
+      location_id,
+      professional_id,
+      sum(booked_minutes)::integer as booked_minutes
+    from booked_by_professional_daily
+    group by location_id, professional_id
   ),
   capacity_by_location as (
     select
