@@ -11,6 +11,7 @@ import { MotionConfig } from 'motion/react';
 import { PlatformMaintenanceBanner } from '@/components/platform-maintenance-banner';
 import { ProductionLogGuard } from '@/app/production-log-guard';
 import { PwaRegistration } from '@/components/pwa-registration';
+import { PwaBranding } from '@/components/pwa-branding';
 import { GrowthAttributionCapture } from '@/components/marketing/growth-attribution-capture';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { guestMetadata } from '@/lib/site-metadata';
@@ -158,6 +159,7 @@ export default async function RootLayout({
         <LanguageProvider initialLocale={initialLocale} initialTranslations={initialTranslations}>
           <ProductionLogGuard />
           <PwaRegistration />
+          <PwaBranding />
           <GrowthAttributionCapture enabled={allowMarketing} />
           <PlatformMaintenanceBanner />
           <MotionConfig

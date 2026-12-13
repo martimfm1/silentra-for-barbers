@@ -101,7 +101,7 @@ export const guestMetadata: Metadata = {
     ],
   },
 
-  manifest: '/site.webmanifest',
+  manifest: '/api/pwa/manifest',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
@@ -151,7 +151,7 @@ export const authenticatedMetadata: Metadata = {
   },
 
   icons: guestMetadata.icons,
-  manifest: '/site.webmanifest',
+  manifest: '/api/pwa/manifest',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
