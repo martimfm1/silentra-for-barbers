@@ -37,6 +37,20 @@ assert.match(page, /lastVisitedStep/);
 assert.match(page, /test_booking/);
 assert.match(dashboard, /\/dashboard\/enterprise\/onboarding/);
 
+assert.match(migration, /!~ '\\^\\[a-z0-9-\\]\\{1,120\\}\\
+assert.match(migration, /professional_locations/i);
+assert.match(migration, /location_services/i);
+assert.match(route, /action !== 'copy_location'/);
+assert.match(route, /assertWithinLimit/);
+assert.match(route, /requireModuleContext/);
+assert.match(databaseTests, /has_table_privilege\('authenticated'/);
+assert.match(databaseTests, /create_location_from_template_atomic/);
+
+console.log('Enterprise onboarding contracts passed.');
+ then/i);
+assert.doesNotMatch(migration, /\\{1,120\\}\\s*\\ncommit;/i);
+assert.match(route, /tenant\\.plan !== 'enterprise'/);
+assert.match(route, /authorizeOnboarding/);
 assert.match(migration, /create_location_from_template_atomic/i);
 assert.match(migration, /professional_locations/i);
 assert.match(migration, /location_services/i);
