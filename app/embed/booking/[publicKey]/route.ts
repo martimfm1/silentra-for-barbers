@@ -167,7 +167,7 @@ iframe{display:block;width:100%;height:100vh;min-height:680px;border:0;backgroun
       var heading = innerDocument && innerDocument.querySelector('h1');
       var title = innerDocument && String(innerDocument.title || '').toLowerCase();
       var headingText = heading ? String(heading.textContent || '').toLowerCase() : '';
-      if ((title && /(^|\s)404(\s|$)|page not found/.test(title)) || /(^|\s)404(\s|$)|page not found/.test(headingText)) {
+      if ((title && /\b404\b|page not found/.test(title)) || /\b404\b|page not found/.test(headingText)) {
         postToParent({ type: 'silentra:error', code: 'booking_page_unavailable' });
         return;
       }
