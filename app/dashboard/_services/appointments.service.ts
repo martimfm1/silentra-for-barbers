@@ -8,6 +8,23 @@ import type { Appointment, Client } from '@/types';
 
 const supabase = createClient();
 
+/**
+ * local_date, local_time and time_zone are form/API metadata used by the
+ * location-aware booking endpoint. They are not columns on appointments and
+ * must never be included in direct PostgREST INSERT payloads.
+ */
+function toAppointmentInsertPayload<T extends {
+  local_date?: string;
+  local_time?: string;
+  time_zone?: string;
+}>(payload: T) {
+  const appointmentPayload = { ...payload };
+  delete appointmentPayload.local_date;
+  delete appointmentPayload.local_time;
+  delete appointmentPayload.time_zone;
+  return appointmentPayload;
+}
+
 type AppointmentCapacitySnapshot = {
   duration_minutes: number;
   buffer_minutes: number;
@@ -278,13 +295,13 @@ export const appointmentService = {
         )?.id ?? null;
     }
 
-    const normalizedPayload = {
+    const normalizedPayload = toAppointmentInsertPayload({
       ...payload,
       client_id: resolvedClientId,
       manual_email: clientEmail,
       duration_minutes: capacity.duration_minutes,
       buffer_minutes: capacity.buffer_minutes,
-    };
+    });
 
     // The production appointments schema uses professional_id. Do not retry
     // with the obsolete barber_id/client_name/date shape: that fallback masks
@@ -356,13 +373,13 @@ export const appointmentService = {
       const capacity = capacityByService.get(
         getCapacitySelectionKey(payload.service_id, payload.professional_id),
       )!;
-      return {
+      return toAppointmentInsertPayload({
         ...payload,
         duration_minutes: capacity.duration_minutes,
         buffer_minutes: capacity.buffer_minutes,
         client_id: payload.client_id || null,
         manual_email: payload.manual_email?.trim().toLowerCase() || null,
-      };
+      });
     });
 
     // Keep recurring inserts aligned with the live schema (professional_id).
