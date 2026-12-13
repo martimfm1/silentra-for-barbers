@@ -160,8 +160,8 @@ export default function HighRiskConsole() {
             ? 'Os dados pessoais dos perfis CRM e snapshots de contacto das marcações foram anonimizados.'
             : 'A anonimização dos perfis históricos requer revisão.')
         : 'A barbearia e os respetivos dados operacionais foram removidos.';
-      setSuccess(details);
       await search(recordType, query);
+      setSuccess(details);
     } catch (deleteError) {
       setError(deleteError instanceof Error ? deleteError.message : 'Não foi possível concluir a operação.');
     } finally {
