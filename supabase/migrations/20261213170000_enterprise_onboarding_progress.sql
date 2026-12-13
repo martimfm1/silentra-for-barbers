@@ -77,7 +77,7 @@ begin
     'phone', null,
     'address', null,
     'timezone', v_source.timezone,
-    'weekly_schedule', v_source.weekly_schedule,
+    'weekly_schedule', coalesce(v_source.weekly_schedule, '{}'::jsonb),
     'opening_time', v_source.opening_time,
     'closing_time', v_source.closing_time,
     'lunch_start', v_source.lunch_start,
