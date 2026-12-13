@@ -719,10 +719,6 @@ export default function SalesOverviewPage() {
             </CardHeader>
             <CardContent className="space-y-6">
               <div role="group" aria-label={locale === 'en' ? 'Products and services by share of sales' : 'Produtos e serviços por percentagem da faturação'} className="space-y-1.5">
-                <div className="flex items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  <span>{locale === 'en' ? 'Y axis · Item' : 'Eixo Y · Artigo'}</span>
-                  <span>{locale === 'en' ? 'X axis · Revenue share' : 'Eixo X · Percentagem da faturação'}</span>
-                </div>
                 <div className="grid grid-cols-5 border-t border-border/60 pt-1 text-[10px] tabular-nums text-muted-foreground">
                   {['0%', '25%', '50%', '75%', '100%'].map((tick, index) => (
                     <span key={tick} className={index === 0 ? 'text-left' : index === 4 ? 'text-right' : 'text-center'}>{tick}</span>
