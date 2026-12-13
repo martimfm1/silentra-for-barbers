@@ -65,7 +65,7 @@ begin
       on location.id = transaction.location_id
       and location.parent_barbershop_id = p_barbershop_id
     where transaction.barbershop_id = p_barbershop_id
-      and transaction.status = 'completed'
+      and transaction.status in ('completed', 'refunded')
       and transaction.created_at >= ((p_from::timestamp at time zone 'UTC') - interval '1 day')
       and transaction.created_at < (((p_to + 1)::timestamp at time zone 'UTC') + interval '1 day')
       and (
