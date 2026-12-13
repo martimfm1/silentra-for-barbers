@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { normalizeVersionedBookingResponse } from '@/lib/bookings/versioned-api-response';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
 import { GET as getSharedBookingAvailability } from '@/app/api/shops/[id]/booking-data/route';
@@ -22,5 +23,5 @@ export async function GET(request: Request, { params }: { params: Promise<{ publ
   const url = new URL(request.url);
   url.searchParams.set('integrationKey', publicKey);
   const forwarded = new Request(url, { method: 'GET', headers: request.headers });
-  return getSharedBookingAvailability(forwarded, { params: Promise.resolve({ id: integration.shop_id }) });
+  return normalizeVersionedBookingResponse(await getSharedBookingAvailability(forwarded, { params: Promise.resolve({ id: integration.shop_id }) }));
 }
