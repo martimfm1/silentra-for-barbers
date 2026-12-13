@@ -530,6 +530,18 @@ export default function EnterpriseDashboardPage() {
             <Wallet className="size-3.5" />
             {text('Comissões', 'Commissions')}
           </Link>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(['csv', 'xlsx', 'pdf'] as const).map((format) => (
+              <a
+                key={format}
+                href={'/api/enterprise/dashboard/export?' + queryString + '&format=' + format}
+                aria-label={text('Exportar relatório em ' + format.toUpperCase(), 'Export report as ' + format.toUpperCase())}
+                className="inline-flex h-9 items-center rounded-xl border border-white/10 bg-white/[0.03] px-2.5 text-[11px] font-medium text-zinc-300 transition hover:bg-white/[0.08] hover:text-white"
+              >
+                {format.toUpperCase()}
+              </a>
+            ))}
+          </div>
           <Button
             type="button"
             variant="outline"
