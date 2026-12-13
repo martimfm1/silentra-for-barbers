@@ -55,6 +55,11 @@ const fixedSnapshot = calculateCommissionSnapshot({
 });
 assert.equal(fixedSnapshot.netAmount, 15);
 assert.equal(fixedSnapshot.commissionAmount, 7.5);
+const zeroSnapshot = calculateCommissionSnapshot({
+  grossAmount: 12, discountAmount: 0, quantity: 1,
+  calculationType: 'percentage', percentage: 0,
+});
+assert.equal(zeroSnapshot.commissionAmount, 0);
 
 const partialPercentRefund = calculateRefundCommissionAdjustment({
   snapshot: percentSnapshot,
@@ -95,6 +100,15 @@ const ruleContext = {
   serviceId: 'service-a', productId: null, effectiveAt: '2026-12-13T00:00:00.000Z',
 };
 assert.equal(resolveCommissionRule([globalRule, specificRule], ruleContext)?.id, 'specific');
+const productRule: CommissionRuleLike = {
+  ...globalRule, id: 'product-rule', itemType: 'product', productId: 'product-a',
+  locationId: 'location-a', professionalId: 'professional-a', percentage: 22,
+};
+assert.equal(resolveCommissionRule([globalRule, productRule], {
+  ...ruleContext, itemType: 'product', serviceId: null, productId: 'product-a',
+})?.id, 'product-rule');
+const highPriorityGlobal = { ...globalRule, id: 'urgent-global', priority: 80 };
+assert.equal(resolveCommissionRule([specificRule, highPriorityGlobal], ruleContext)?.id, 'urgent-global');
 assert.equal(resolveCommissionRule([globalRule, specificRule], { ...ruleContext, locationId: 'location-b' })?.id, 'global');
 assert.equal(resolveCommissionRule([{ ...specificRule, effectiveUntil: '2026-12-01T00:00:00.000Z' }], ruleContext), null);
 
@@ -130,6 +144,10 @@ assert.match(ledger, /create unique index if not exists commissions_pos_line_uid
 assert.match(ledger, /COMMISSION_SNAPSHOT_IMMUTABLE/i);
 assert.match(ledger, /COMMISSION_ADJUSTMENT_IMMUTABLE/i);
 assert.match(ledger, /COMMISSION_AUDIT_LOG_APPEND_ONLY/i);
+assert.match(ledger, /add column if not exists created_by uuid references auth\.users/i);
+assert.match(ledger, /add column if not exists approved_by uuid references auth\.users/i);
+assert.match(ledger, /add column if not exists paid_by uuid references auth\.users/i);
+assert.match(ledger, /if v_commission < 0 then return null/i);
 assert.match(ledger, /create constraint trigger pos_items_create_commission[\s\S]*?deferrable initially deferred/i);
 assert.match(ledger, /on conflict \(transaction_item_id\)[\s\S]*?do nothing/i);
 assert.match(ledger, /priority desc[\s\S]*?specificity/i);
@@ -149,6 +167,7 @@ assert.match(ledger, /from public, anon, authenticated/i);
 
 assert.match(attribution, /add column if not exists professional_id uuid/i);
 assert.match(attribution, /Professional does not belong to this barbershop/i);
+assert.match(attribution, /Professional is not assigned to this sale location/i);
 assert.match(attribution, /professional_id,description,quantity,unit_price/i);
 assert.match(attribution, /'professional_id', nullif\(submitted\.item->>'professionalId'/i);
 assert.match(attribution, /prevent_commission_audit_mutation/i);
@@ -183,6 +202,7 @@ assert.match(posPage, /Responsible professional|Profissional responsável/);
 assert.match(page, /Evolução mensal de comissões|Monthly commission trend/);
 assert.match(page, /Receita após comissões|Revenue after commissions/);
 assert.match(page, /Registar pagamento|Mark as paid/);
+assert.match(page, /Auditoria financeira|Financial audit/);
 
 console.log('Enterprise commission contracts passed: discounts, fixed/percentage rules, rule snapshots, refunds, idempotency, multi-location authorization, audit and settlement workflow.');
 
