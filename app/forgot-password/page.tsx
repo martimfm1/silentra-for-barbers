@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useId } from 'react';
+import { HCaptchaWidget } from '@/components/auth/hcaptcha-widget';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Mail, Info, CheckCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -37,6 +38,8 @@ export default function ForgotPasswordPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSent, setIsSent] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
 
   const emailHintId = useId();
 
@@ -52,7 +55,7 @@ export default function ForgotPasswordPage() {
       const response = await fetch('/api/auth/forgot-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: normalizedEmail }),
+        body: JSON.stringify({ email: normalizedEmail, captchaToken }),
       });
 
       if (!response.ok) {
@@ -64,6 +67,8 @@ export default function ForgotPasswordPage() {
       setErrorMsg(t('auth.resendFailed'));
     } finally {
       setIsSubmitting(false);
+      setCaptchaToken(null);
+      setCaptchaResetKey((value) => value + 1);
     }
   };
 
@@ -174,14 +179,20 @@ export default function ForgotPasswordPage() {
                           </FieldGroup>
                         </Field>
 
-                        <Button
+                        <HCaptchaWidget
+                        onTokenChange={setCaptchaToken}
+                        resetKey={captchaResetKey}
+                        language={locale === 'en' ? 'en' : 'pt'}
+                      />
+
+                      <Button
                           aria-label={
                             isSubmitting
                               ? 'A enviar pedido'
                               : 'Enviar instruções de recuperação'
                           }
                           type="submit"
-                          disabled={isSubmitting || !email.trim()}
+                          disabled={isSubmitting || !email.trim() || !captchaToken}
                           className="h-11 w-full rounded-full bg-zinc-50 text-xs font-bold text-zinc-950 hover:bg-white active:scale-[0.98] transition-all shadow-md mt-1 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:opacity-30 disabled:pointer-events-none"
                         >
                           {isSubmitting ? (
