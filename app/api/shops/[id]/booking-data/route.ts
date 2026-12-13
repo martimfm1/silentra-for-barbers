@@ -405,6 +405,11 @@ async function GET__unobserved(
     let assignedProfessionalIds: Set<string> | null = locationProfessionalIds
       ? new Set((locationProfessionalIds.data ?? []).map((assignment: any) => assignment.professional_id))
       : null;
+    // Empty base assignment tables mean "no location-level restriction".
+    // Explicit empty restrictions are represented by restrict_services /
+    // restrict_professionals and the corresponding location_booking_* tables.
+    if (assignedServiceIds?.size === 0) assignedServiceIds = null;
+    if (assignedProfessionalIds?.size === 0) assignedProfessionalIds = null;
     if (bookingSettings?.data?.restrict_services) {
       const restricted = new Set((bookingServices?.data ?? []).map((assignment: any) => assignment.service_id));
       assignedServiceIds = assignedServiceIds
