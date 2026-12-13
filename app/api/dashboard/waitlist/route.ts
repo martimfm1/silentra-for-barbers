@@ -115,7 +115,7 @@ async function GET__unobserved(request: Request) {
         { success: false, error: 'Estado inválido.' },
         { status: 400 },
       );
-    let query = access.tenant.admin
+    let query = (access.tenant.admin as any)
       .from('booking_waitlist')
       .select(
         'id,location_id,customer_name,customer_email,customer_phone,preferred_date,preferred_time_start,preferred_time_end,offered_date,offered_time,status,created_at,updated_at,last_contacted_at,offer_expires_at,services(name),professionals(name),locations(name)',
@@ -175,7 +175,7 @@ async function PATCH__unobserved(request: Request) {
         { success: false, error: 'Dados inválidos.' },
         { status: 400 },
       );
-    const { data: currentEntry, error: currentEntryError } = await access.tenant.admin
+    const { data: currentEntry, error: currentEntryError } = await (access.tenant.admin as any)
       .from('booking_waitlist')
       .select('location_id')
       .eq('id', id)
