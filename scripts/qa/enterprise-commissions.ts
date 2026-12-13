@@ -148,6 +148,7 @@ assert.match(ledger, /COMMISSION_ADJUSTMENT_IMMUTABLE/i);
 assert.match(ledger, /COMMISSION_AUDIT_LOG_APPEND_ONLY/i);
 assert.match(ledger, /add column if not exists created_by uuid references auth\.users/i);
 assert.match(ledger, /add column if not exists approved_by uuid references auth\.users/i);
+assert.match(ledger, /alter column commission_percentage type numeric\(7,4\)/i);
 assert.match(ledger, /add column if not exists paid_by uuid references auth\.users/i);
 assert.match(ledger, /if v_commission < 0 then return null/i);
 assert.match(ledger, /create constraint trigger pos_items_create_commission[\s\S]*?deferrable initially deferred/i);
