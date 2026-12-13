@@ -80,12 +80,12 @@ as $function$
           where coalesce(
             (
               select override.allowed
-              from public.enterprise_permission_overrides override
-              where override.barbershop_id=u.barbershop_id
-                and override.user_id=u.id
-                and override.location_id is null
-                and override.permission in (requested.permission_key,mapped.canonical_key)
-              order by (override.permission=mapped.canonical_key) desc
+              from public.enterprise_permission_overrides permission_override
+              where permission_override.barbershop_id=u.barbershop_id
+                and permission_override.user_id=u.id
+                and permission_override.location_id is null
+                and permission_override.permission in (requested.permission_key,mapped.canonical_key)
+              order by (permission_override.permission=mapped.canonical_key) desc
               limit 1
             ),
             (enterprise_scope.permissions ->> mapped.canonical_key)::boolean,
@@ -110,11 +110,11 @@ as $function$
   from (values (p_user_id)) requested_user(user_id)
   left join public.users u on u.id=requested_user.user_id
   left join lateral (
-    select scope.id as scope_id,scope.role_id,scope.scope_type,role.permissions
-    from public.enterprise_member_scopes scope
-    join public.enterprise_roles role
-      on role.id=scope.role_id and role.barbershop_id=scope.barbershop_id
-    where scope.barbershop_id=u.barbershop_id and scope.user_id=u.id
+    select member_scope.id as scope_id,member_scope.role_id,member_scope.scope_type,role_definition.permissions
+    from public.enterprise_member_scopes member_scope
+    join public.enterprise_roles role_definition
+      on role_definition.id=member_scope.role_id and role_definition.barbershop_id=member_scope.barbershop_id
+    where member_scope.barbershop_id=u.barbershop_id and member_scope.user_id=u.id
     limit 1
   ) enterprise_scope on true
   left join lateral (
