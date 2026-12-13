@@ -38,10 +38,11 @@ async function GET__unobserved(request: Request) {
       cancelledResult,
       assignmentResult,
     ] = await Promise.all([
-      // `barbershops` does not contain an email column; the tenant's contact email is the owner's email.
       admin
         .from('barbershops')
-        .select('id,name,slug,created_at,address,phone')
+        .select(
+          'id,name,slug,created_at,address,phone,allow_online_bookings,is_public_in_directory',
+        )
         .eq('id', barbershopId)
         .maybeSingle(),
       admin
@@ -82,7 +83,7 @@ async function GET__unobserved(request: Request) {
         .from('barbershop_plan_assignments')
         .select('plan,reason,assigned_at,expires_at,assigned_by')
         .eq('barbershop_id', barbershopId)
-        .or(`expires_at.is.null,expires_at.gt.${now.toISOString()}`)
+        .or(\`expires_at.is.null,expires_at.gt.\${now.toISOString()}\`)
         .order('assigned_at', { ascending: false })
         .limit(1)
         .maybeSingle(),
@@ -138,8 +139,8 @@ async function GET__unobserved(request: Request) {
     const assignment = assignmentResult.data;
     const assignmentActive = Boolean(
       assignment &&
-      (!assignment.expires_at ||
-        new Date(assignment.expires_at).getTime() > now.getTime()),
+        (!assignment.expires_at ||
+          new Date(assignment.expires_at).getTime() > now.getTime()),
     );
     const subscriptionOverride =
       subscription?.plan_override &&
