@@ -195,7 +195,7 @@ export default function BookingIntegrationsPage() {
             </label>
             <label className="space-y-1.5 text-xs text-zinc-400">{isEnglish ? 'Corner radius' : 'Arredondamento'}
               <select value={borderRadius} onChange={(event) => setBorderRadius(event.target.value)} className="min-h-10 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white">
-                <option value="0px">0 px</option><option value="8px">8 px</option><option value="12px">12 px</option><option value="16px">16 px</option><option value="20px">20 px</option><option value="24px">24 px</option>
+                <option value="4px">4 px</option><option value="8px">8 px</option><option value="12px">12 px</option><option value="16px">16 px</option><option value="20px">20 px</option><option value="24px">24 px</option>
               </select>
             </label>
           </div>
@@ -216,7 +216,7 @@ export default function BookingIntegrationsPage() {
             </label>
             <label className="space-y-1 text-xs text-zinc-400">{isEnglish ? 'Radius' : 'Arredondamento'}
               <select value={integration.appearance?.borderRadius ?? '16px'} onChange={(event) => void saveAppearance(integration, { ...integration.appearance, borderRadius: event.target.value })} className="min-h-10 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white">
-                <option value="0px">0 px</option><option value="8px">8 px</option><option value="12px">12 px</option><option value="16px">16 px</option><option value="20px">20 px</option><option value="24px">24 px</option>
+                <option value="4px">4 px</option><option value="8px">8 px</option><option value="12px">12 px</option><option value="16px">16 px</option><option value="20px">20 px</option><option value="24px">24 px</option>
               </select>
             </label>
           </div>
