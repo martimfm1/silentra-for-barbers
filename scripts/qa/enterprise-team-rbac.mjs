@@ -10,6 +10,9 @@ const files = [
   'supabase/migrations/20261213155000_migrate_legacy_staff_permission_grants.sql',
   'supabase/migrations/20261213160000_require_verified_email_for_enterprise_invites.sql',
   'supabase/migrations/20261213161000_integrate_enterprise_rbac_module_authorization.sql',
+  'supabase/migrations/20261213162000_integrate_enterprise_rbac_location_rls.sql',
+  'supabase/migrations/20261213163000_integrate_enterprise_rbac_tenant_rls.sql',
+  'supabase/migrations/20261213164000_scope_client_and_team_reads_by_location.sql',
   'supabase/tests/enterprise_team_rbac.test.sql',
   'app/api/enterprise/team/access/route.ts',
   'app/api/enterprise/team/invites/route.ts',
@@ -22,9 +25,9 @@ const files = [
   'services/modules/tenant-authorization.ts',
 ];
 const contentByFile = await Promise.all(files.map((file) => readFile(file, 'utf8')));
-const sql = contentByFile.slice(0, 8).join('\n');
-const dbTests = contentByFile[8];
-const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, acceptUi, settingsSearch, tenantAuthorization] = contentByFile.slice(9);
+const sql = contentByFile.slice(0, 11).join('\n');
+const dbTests = contentByFile[11];
+const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, acceptUi, settingsSearch, tenantAuthorization] = contentByFile.slice(12);
 
 for (const table of [
   'enterprise_roles', 'enterprise_member_scopes', 'enterprise_member_scope_locations',
@@ -43,11 +46,12 @@ assert.match(sql, /invite_invalid_expired_or_email_mismatch/);
 assert.match(sql, /token_hash text not null unique/);
 assert.match(sql, /get_module_access_context/);
 assert.match(sql, /enterprise_scope\.role_key='admin'/);
-assert.match(sql, /enterprise_member_scopes/);
-assert.match(sql, /enterprise_permission_overrides/);
-assert.match(dbTests, /select plan\(31\)/);
+assert.match(sql, /private\.has_location_permission/);
+assert.match(sql, /private\.has_barbershop_permission/);
+assert.match(sql, /client_has_location_permission/);
+assert.match(dbTests, /select plan\(35\)/);
 assert.match(dbTests, /cannot_assign_unmanaged_location/);
-assert.match(dbTests, /Central module authorization resolves Enterprise role assignments/);
+assert.match(dbTests, /Location RLS checks the explicit Enterprise location assignments/);
 assert.match(accessApi, /enterprise_set_member_access/);
 assert.match(accessApi, /enterprise_set_permission_override/);
 assert.match(inviteApi, /sendBrevoEmail/);
