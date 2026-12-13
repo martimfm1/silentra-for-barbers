@@ -230,7 +230,7 @@ O dashboard permite consultar os últimos 50 eventos por integração. São regi
 | 429 | `RATE_LIMITED` | Limite de utilização atingido; respeitar `Retry-After`. |
 | 503 | `IDEMPOTENCY_UNAVAILABLE` | A configuração HMAC do servidor não está disponível. |
 
-O endpoint interno de booking não é uma API pública genérica versionada. Integrações externas devem usar o loader `/embed/v1.js`; qualquer API pública adicional deverá ter autenticação, quotas, versionamento e contratos próprios antes de ser anunciada.
+Os endpoints legados `/api/bookings` e `/api/shops/{id}/booking-data` são internos e não devem ser chamados diretamente por websites externos. O contrato suportado para websites é o loader `/embed/v1.js` e os endpoints embed v1 documentados abaixo; não é uma API server-to-server.
 
 
 ## API pública de embed v1
