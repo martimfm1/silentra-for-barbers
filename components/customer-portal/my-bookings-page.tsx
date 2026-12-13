@@ -952,7 +952,7 @@ export function MyBookingsPage({
                     {Array.from({ length: 3 }).map((_, index) => (
                       <div key={index} className="rounded-2xl border border-white/[0.045] bg-white/[0.018] p-4 sm:p-5">
                         <div className="flex items-center gap-3">
-                          <div className="size-14 animate-pulse rounded-2xl bg-white/[0.07]" />
+                          <div className="size-14 motion-safe:animate-pulse rounded-2xl bg-white/[0.07]" />
                           <div className="min-w-0 flex-1 space-y-2">
                             <div className="h-3 w-28 animate-pulse rounded-full bg-white/[0.07]" />
                             <div className="h-5 w-2/3 animate-pulse rounded-lg bg-white/[0.07]" />
