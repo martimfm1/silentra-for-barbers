@@ -30,6 +30,7 @@ assert.match(loginPage, /Continuar com uma passkey/);
 assert.match(authHandlers, /auth\.signInWithPasskey\(\)/);
 assert.match(authHandlers, /\/api\/auth\/passkey\/session/);
 assert.match(authHandlers, /sanitizeInviteRedirect/);
+assert.match(authHandlers, /result\.user\?\.role === 'client'[\s\S]*'\/my-bookings'/);
 assert.match(sessionRoute, /supabase\.auth\.getUser\(\)/);
 assert.match(sessionRoute, /getAuthenticatorAssuranceLevel\(\)/);
 assert.match(sessionRoute, /mfaRequired/);
