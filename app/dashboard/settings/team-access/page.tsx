@@ -17,7 +17,7 @@ type Member = { id: string; name_complete: string | null; email: string | null; 
 type Scope = { id: string; user_id: string; role_id: string; scope_type: 'global' | 'locations' };
 type Audit = { id: number; actor_id: string | null; target_user_id: string | null; operation: string; details: Record<string, unknown>; created_at: string };
 type Invite = { id: string; email: string; role_id: string; scope_type: string; expires_at: string; accepted_at: string | null; revoked_at: string | null; created_at: string };
-type Data = { roles: Role[]; locations: Location[]; members: Member[]; scopes: Scope[]; scopeLocations: { membership_scope_id: string; location_id: string }[]; overrides: { user_id: string; permission: string; allowed: boolean; location_id: string | null }[]; audit: Audit[]; invites: Invite[]; canManageInvites: boolean; canManageRoles: boolean; canViewAudit: boolean };
+type Data = { roles: Role[]; locations: Location[]; members: Member[]; scopes: Scope[]; scopeLocations: { membership_scope_id: string; location_id: string }[]; overrides: { user_id: string; permission: string; allowed: boolean; location_id: string | null }[]; audit: Audit[]; invites: Invite[]; canManageInvites: boolean; canManageRoles: boolean; canManageGlobalAccess: boolean; canViewAudit: boolean };
 
 const PERMISSIONS = [
   ['appointments.read', 'Ver agenda'], ['appointments.create', 'Criar marcações'],
@@ -138,7 +138,7 @@ export default function EnterpriseTeamAccessPage() {
             const selectedLocations = assignedLocationIds(scope?.id);
             return <Card key={member.id} className="border-white/10 bg-zinc-950/60"><CardContent className="space-y-4 p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-semibold text-white">{member.name_complete || member.email || 'Membro'}</p><p className="text-xs text-zinc-500">{member.email ?? 'Sem email associado'} · {role?.name ?? member.role}</p></div>{isOwner ? <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-xs text-emerald-300">Proprietário · acesso total</span> : <span className="text-xs text-zinc-500">{scope?.scope_type === 'global' ? 'Acesso global' : selectedLocations.length + ' localizações'}</span>}</div>
-              {!isOwner && <><AccessEditor member={member} roles={data.roles.filter((item) => item.role_key !== 'owner')} locations={data.locations} initialRole={scope?.role_id ?? ''} initialScope={scope?.scope_type ?? 'locations'} initialLocations={selectedLocations} saving={saving} onSave={saveAccess} /><MemberOverrides member={member} role={role} locations={data.locations} overrides={data.overrides.filter((item) => item.user_id === member.id)} onSave={saveOverride} /></>}
+              {!isOwner && <><AccessEditor member={member} roles={data.roles.filter((item) => item.role_key !== 'owner')} locations={data.locations} initialRole={scope?.role_id ?? ''} initialScope={scope?.scope_type ?? 'locations'} initialLocations={selectedLocations} canGrantGlobalAccess={data.canManageGlobalAccess} saving={saving} onSave={saveAccess} /><MemberOverrides member={member} role={role} locations={data.locations} overrides={data.overrides.filter((item) => item.user_id === member.id)} onSave={saveOverride} /></>}
             </CardContent></Card>;
           })}
         </div>}
