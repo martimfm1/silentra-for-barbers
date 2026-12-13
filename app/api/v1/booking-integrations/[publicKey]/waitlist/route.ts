@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { normalizeVersionedBookingResponse } from '@/lib/bookings/versioned-api-response';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { POST as joinSharedWaitlist } from '@/app/api/shops/[id]/waitlist/route';
@@ -23,5 +24,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ pub
     headers: request.headers,
     body: JSON.stringify({ ...parsed.value, integrationKey: publicKey }),
   });
-  return joinSharedWaitlist(forwarded, { params: Promise.resolve({ id: integration.shop_id }) });
+  return normalizeVersionedBookingResponse(await joinSharedWaitlist(forwarded, { params: Promise.resolve({ id: integration.shop_id }) }));
 }
