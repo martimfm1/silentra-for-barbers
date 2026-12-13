@@ -148,6 +148,8 @@ export default function EnterpriseCommissionsPage() {
   const [tab, setTab] = useState<Tab>('overview');
   const [from, setFrom] = useState(dateDaysAgo(29));
   const [to, setTo] = useState(today());
+  const [filterLocationId, setFilterLocationId] = useState('');
+  const [filterProfessionalId, setFilterProfessionalId] = useState('');
   const [metrics, setMetrics] = useState<Metrics>(EMPTY_METRICS);
   const [commissions, setCommissions] = useState<Commission[]>([]);
   const [adjustments, setAdjustments] = useState<Adjustment[]>([]);
@@ -174,6 +176,8 @@ export default function EnterpriseCommissionsPage() {
     setError('');
     try {
       const query = new URLSearchParams({ from, to });
+      if (filterLocationId) query.set('locationIds', filterLocationId);
+      if (filterProfessionalId) query.set('professionalId', filterProfessionalId);
       const [dashboardResponse, rulesResponse, periodsResponse, optionsResponse] = await Promise.all([
         fetch('/api/enterprise/commissions?' + query.toString(), { cache: 'no-store' }),
         fetch('/api/enterprise/commissions/rules', { cache: 'no-store' }),
@@ -204,7 +208,7 @@ export default function EnterpriseCommissionsPage() {
     } finally {
       setLoading(false);
     }
-  }, [allowed, from, to, text]);
+  }, [allowed, from, to, filterLocationId, filterProfessionalId, text]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -369,7 +373,12 @@ export default function EnterpriseCommissionsPage() {
           <p className="mt-1 max-w-2xl text-sm text-zinc-400">{text('Regras por profissional, serviço, produto e localização. Cada venda guarda o cálculo aplicado.', 'Rules by professional, service, product and location. Every sale keeps its applied calculation snapshot.')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <a href={'/api/enterprise/commissions/export?from=' + from + '&to=' + to} className="inline-flex h-9 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.07]"><Download className="size-3.5" /> {text('Exportar CSV', 'Export CSV')}</a>
+          <a href={'/api/enterprise/commissions/export?' + new URLSearchParams({
+            from,
+            to,
+            ...(filterLocationId ? { locationIds: filterLocationId } : {}),
+            ...(filterProfessionalId ? { professionalId: filterProfessionalId } : {}),
+          }).toString()} className="inline-flex h-9 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.07]"><Download className="size-3.5" /> {text('Exportar CSV', 'Export CSV')}</a>
           <Button type="button" variant="outline" size="sm" onClick={() => void load()} disabled={loading} className="h-9 border-white/10 bg-white/[0.03] text-zinc-300 hover:bg-white/[0.07] hover:text-white"><RefreshCw className={cn('mr-2 size-3.5', loading && 'animate-spin')} />{text('Atualizar', 'Refresh')}</Button>
         </div>
       </header>
@@ -380,7 +389,19 @@ export default function EnterpriseCommissionsPage() {
         <CardContent className="flex flex-wrap items-end gap-3 p-4 sm:p-5">
           <Field label={text('De', 'From')}><Input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} className={fieldClass} /></Field>
           <Field label={text('Até', 'To')}><Input type="date" value={to} min={from} max={today()} onChange={(e) => setTo(e.target.value)} className={fieldClass} /></Field>
-          <span className="pb-2 text-[11px] text-zinc-500">{text('Os valores são calculados a partir de transações POS concluídas e ajustes registados.', 'Values are calculated from completed POS transactions and recorded adjustments.')}</span>
+          <Field label={text('Localização', 'Location')}>
+            <select value={filterLocationId} onChange={(e) => { setFilterLocationId(e.target.value); setFilterProfessionalId(''); }} className={fieldClass}>
+              <option value="">{text('Todas as localizações', 'All locations')}</option>
+              {locations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>
+          </Field>
+          <Field label={text('Profissional', 'Professional')}>
+            <select value={filterProfessionalId} onChange={(e) => setFilterProfessionalId(e.target.value)} className={fieldClass}>
+              <option value="">{text('Todos os profissionais', 'All professionals')}</option>
+              {professionalsAtLocation(filterLocationId).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>
+          </Field>
+          <span className="pb-2 text-[11px] text-zinc-500">{text('Valores derivados de vendas POS concluídas, descontos e ajustes.', 'Values derived from completed POS sales, discounts and adjustments.')}</span>
         </CardContent>
       </Card>
 
