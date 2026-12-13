@@ -111,7 +111,7 @@ export async function requireModuleContext(
       if (locationsError) throw new ModuleAuthorizationError('FORBIDDEN');
       locationIds = (assigned ?? []).map((location) => location.location_id);
       if (!request || !(await hasRequestLocationAccess(
-        request, admin, access.barbershopId, locationIds, access.userId, acceptedPermissions,
+        request, admin, access.barbershopId, locationIds, access.userId, permission ? [permission] : [],
       ))) {
         throw new ModuleAuthorizationError('PERMISSION_DENIED');
       }
