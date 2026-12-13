@@ -8,6 +8,8 @@ const read = (path) => readFile(join(root, path), 'utf8');
 const [
   manifestSource,
   metadata,
+  dynamicManifest,
+  pwaBrand,
   layout,
   registration,
   worker,
@@ -20,6 +22,8 @@ const [
 ] = await Promise.all([
   read('public/site.webmanifest'),
   read('lib/site-metadata.ts'),
+  read('app/api/pwa/manifest/route.ts'),
+  read('lib/pwa/brand.ts'),
   read('app/layout.tsx'),
   read('components/pwa-registration.tsx'),
   read('public/sw.js'),
@@ -44,7 +48,14 @@ for (const icon of manifest.icons) {
   await access(publicPath);
 }
 
-assert.match(metadata, /manifest:\s*'\/site\.webmanifest'/);
+assert.match(metadata, /manifest:\s*'\/api\/pwa\/manifest'/);
+assert.match(dynamicManifest, /resolvePwaBrandAccess\(request\)/);
+assert.match(dynamicManifest, /canChoose \? requested : 'barbers'/);
+assert.match(dynamicManifest, /'Cache-Control': 'private, no-store, max-age=0'/);
+assert.match(dynamicManifest, /Vary: 'Cookie'/);
+assert.match(pwaBrand, /canChoose: plan === 'pro' \|\| plan === 'enterprise'/);
+assert.match(pwaBrand, /return \{ userId: null, plan: 'free', canChoose: false \}/);
+assert.match(pwaBrand, /image\/webp/);
 assert.match(metadata, /appleWebApp:\s*\{[\s\S]*?capable:\s*true/);
 assert.match(layout, /<PwaRegistration\s*\/>/);
 assert.match(registration, /serviceWorker\s*\.register\('\/sw\.js'/);
