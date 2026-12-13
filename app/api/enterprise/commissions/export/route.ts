@@ -58,6 +58,16 @@ async function GET__unobserved(request: Request) {
     if (requestedIds.some((id) => !UUID_PATTERN.test(id))) {
       return NextResponse.json({ error: 'Location identifier is invalid' }, { status: 400 });
     }
+    const professionalId = params.get('professionalId');
+    if (professionalId && !UUID_PATTERN.test(professionalId)) {
+      return NextResponse.json({ error: 'Professional identifier is invalid' }, { status: 400 });
+    }
+    if (professionalId) {
+      const { data: professional, error } = await admin.from('professionals').select('id')
+        .eq('id', professionalId).eq('barbershop_id', barbershopId).maybeSingle();
+      if (error) throw error;
+      if (!professional) return NextResponse.json({ error: 'Professional not found' }, { status: 404 });
+    }
     const visibleIds = scopedCommissionLocations(scope, requestedIds);
     if (requestedIds.length && (visibleIds?.length ?? 0) !== new Set(requestedIds).size) {
       return NextResponse.json({ error: 'You do not have access to one or more locations' }, { status: 403 });
@@ -76,6 +86,10 @@ async function GET__unobserved(request: Request) {
     if (visibleIds) {
       commissionQuery = commissionQuery.in('location_id', visibleIds);
       adjustmentQuery = adjustmentQuery.in('location_id', visibleIds);
+    }
+    if (professionalId) {
+      commissionQuery = commissionQuery.eq('professional_id', professionalId);
+      adjustmentQuery = adjustmentQuery.eq('professional_id', professionalId);
     }
     const [commissions, adjustments] = await Promise.all([commissionQuery, adjustmentQuery]);
     if (commissions.error) throw commissions.error;
