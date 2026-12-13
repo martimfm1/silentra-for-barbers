@@ -100,6 +100,8 @@ const ruleContext = {
   serviceId: 'service-a', productId: null, effectiveAt: '2026-12-13T00:00:00.000Z',
 };
 assert.equal(resolveCommissionRule([globalRule, specificRule], ruleContext)?.id, 'specific');
+const serviceCategoryRule: CommissionRuleLike = { ...globalRule, id: 'service-category', itemType: 'service', percentage: 35 };
+assert.equal(resolveCommissionRule([globalRule, serviceCategoryRule], ruleContext)?.id, 'service-category');
 const productRule: CommissionRuleLike = {
   ...globalRule, id: 'product-rule', itemType: 'product', productId: 'product-a',
   locationId: 'location-a', professionalId: 'professional-a', percentage: 22,
