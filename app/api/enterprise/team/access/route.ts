@@ -26,7 +26,7 @@ async function canManageEnterpriseTeam(tenant: AuthorizedTenant) {
   if (tenant.role === 'owner') return true;
   const { data: scope } = await tenant.admin
     .from('enterprise_member_scopes')
-    .select('role_id,scope_type')
+    .select('id,role_id,scope_type')
     .eq('barbershop_id', tenant.barbershopId)
     .eq('user_id', tenant.userId)
     .maybeSingle();
@@ -61,7 +61,10 @@ async function GET__unobserved(request: Request) {
 
   const actorRole = actorScope.data?.role_id ? roles.data?.find((item) => item.id === actorScope.data?.role_id) : null;
   const auditOverride = overrides.data?.find((item) => item.user_id === tenant.userId && item.location_id === null && item.permission === 'team.audit');
-  const canViewAudit = tenant.role === 'owner' || (actorScope.data?.scope_type === 'global' && (auditOverride ? auditOverride.allowed : actorRole?.permissions?.['team.audit'] === true));
+  const canViewAudit = tenant.role === 'owner' || (
+    actorScope.data?.scope_type === 'global' &&
+    (auditOverride ? auditOverride.allowed : actorRole?.permissions?.['team.audit'] === true)
+  );
   const assignableRoleIds = (roles.data ?? []).filter((candidate) =>
     candidate.role_key !== 'owner' &&
     (tenant.role === 'owner' || (
@@ -71,16 +74,40 @@ async function GET__unobserved(request: Request) {
       )
     ))
   ).map((candidate) => candidate.id);
+  const isGlobalActor = tenant.role === 'owner' || actorScope.data?.scope_type === 'global';
+  const actorLocationIds = isGlobalActor
+    ? (locations.data ?? []).map((location) => location.id)
+    : (scopeLocations.data ?? [])
+        .filter((item) => item.membership_scope_id === actorScope.data?.id)
+        .map((item) => item.location_id);
+  const visibleScopes = (scopes.data ?? []).filter((scope) => {
+    if (tenant.role === 'owner') return true;
+    if (scope.scope_type !== 'locations') return false;
+    const targetRole = roles.data?.find((item) => item.id === scope.role_id);
+    if (!targetRole || !assignableRoleIds.includes(targetRole.id)) return false;
+    const memberLocations = (scopeLocations.data ?? []).filter((item) => item.membership_scope_id === scope.id);
+    return memberLocations.length > 0 && memberLocations.every((item) => actorLocationIds.includes(item.location_id));
+  });
+  const visibleScopeIds = new Set(visibleScopes.map((scope) => scope.id));
+  const visibleMemberIds = new Set(visibleScopes.map((scope) => scope.user_id));
+  const visibleInvites = tenant.role === 'owner'
+    ? (invites.data ?? [])
+    : (invites.data ?? []).filter((invite) =>
+        invite.scope_type === 'locations' &&
+        (invite.location_ids ?? []).length > 0 &&
+        (invite.location_ids ?? []).every((locationId: string) => actorLocationIds.includes(locationId)) &&
+        assignableRoleIds.includes(invite.role_id)
+      );
   return NextResponse.json({
-    roles: roles.data ?? [],
-    scopes: scopes.data ?? [],
-    scopeLocations: scopeLocations.data ?? [],
-    overrides: overrides.data ?? [],
-    locations: locations.data ?? [],
+    roles: tenant.role === 'owner' ? (roles.data ?? []) : (roles.data ?? []).filter((role) => assignableRoleIds.includes(role.id)),
+    scopes: tenant.role === 'owner' ? (scopes.data ?? []) : visibleScopes,
+    scopeLocations: tenant.role === 'owner' ? (scopeLocations.data ?? []) : (scopeLocations.data ?? []).filter((item) => visibleScopeIds.has(item.membership_scope_id) && actorLocationIds.includes(item.location_id)),
+    overrides: tenant.role === 'owner' ? (overrides.data ?? []) : (overrides.data ?? []).filter((item) => visibleMemberIds.has(item.user_id) && (item.location_id === null || actorLocationIds.includes(item.location_id))),
+    locations: tenant.role === 'owner' ? (locations.data ?? []) : (locations.data ?? []).filter((location) => actorLocationIds.includes(location.id)),
     audit: canViewAudit ? (audit.data ?? []) : [],
     canViewAudit,
-    members: members.data ?? [],
-    invites: invites.data ?? [],
+    members: tenant.role === 'owner' ? (members.data ?? []) : (members.data ?? []).filter((member) => visibleMemberIds.has(member.id)),
+    invites: visibleInvites,
     canManageInvites: await canManageEnterpriseTeam(tenant),
     canManageRoles: tenant.role === 'owner',
     canManageGlobalAccess: tenant.role === 'owner',
