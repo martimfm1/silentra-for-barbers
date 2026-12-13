@@ -95,3 +95,23 @@ export function SettingsEmptyState({
     </div>
   );
 }
+
+export function SettingsToggleRow({
+  title,
+  description,
+  control,
+}: {
+  title: string;
+  description: string;
+  control: ReactNode;
+}) {
+  return (
+    <div className="flex min-w-0 items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[.02] p-3 sm:p-4">
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium text-zinc-100">{title}</p>
+        <p className="mt-1 text-xs leading-5 text-zinc-500">{description}</p>
+      </div>
+      <div className="shrink-0">{control}</div>
+    </div>
+  );
+}
