@@ -433,7 +433,6 @@ function EditClientDialog({
                 onChange={(e) =>
                   onChange({ ...editingClient, style_notes: e.target.value })
                 }
-                placeholder={t('crmDetail.notePlaceholder')}
               />
             </div>
 

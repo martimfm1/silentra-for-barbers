@@ -464,10 +464,24 @@ export default function DashboardPage() {
       t('dashboard.daySun'),
     ];
     const values = days.map((day) => ({ day, revenue: 0, bookings: 0 }));
+    const today = new Date();
+    const weekStart = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate(),
+    );
+    weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekEnd.getDate() + 7);
 
     for (const appointment of appointments) {
       const date = new Date(appointment.date_hour);
-      if (!Number.isFinite(date.getTime())) continue;
+      const timestamp = date.getTime();
+      if (
+        !Number.isFinite(timestamp) ||
+        timestamp < weekStart.getTime() ||
+        timestamp >= weekEnd.getTime()
+      ) continue;
 
       const dayIndex = (date.getDay() + 6) % 7;
       const point = values[dayIndex];
@@ -498,16 +512,30 @@ export default function DashboardPage() {
 
   const metrics = useMemo(() => {
     const totalRevenue = appointments
-      .filter((a) => a.status === 'completed')
-      .reduce((acc, app) => acc + Number(app.services?.price || 0), 0);
-    const activeBookingsCount = appointments.filter(
-      (a) => a.status === 'scheduled',
+      .filter((appointment) => appointment.status === 'completed')
+      .reduce((acc, appointment) => {
+        const price = Number(appointment.services?.price ?? 0);
+        return Number.isFinite(price) ? acc + price : acc;
+      }, 0);
+    const now = Date.now();
+    const activeBookingsCount = appointments.filter((appointment) => {
+      if (
+        appointment.status !== 'scheduled' &&
+        appointment.status !== 'pending'
+      ) {
+        return false;
+      }
+      const timestamp = new Date(appointment.date_hour).getTime();
+      return Number.isFinite(timestamp) && timestamp >= now;
+    }).length;
+    const activeServicesCount = services.filter(
+      (service) => service.is_active !== false,
     ).length;
     const valuesMap: Record<MetricKey, string> = {
       revenue: `${totalRevenue.toFixed(2)} €`,
       appointments: String(activeBookingsCount),
       clients: String(clients.length),
-      services: String(services.length),
+      services: String(activeServicesCount),
     };
     return DASHBOARD_METRIC_DESCRIPTORS.map((descriptor) => ({
       ...descriptor,
@@ -520,17 +548,22 @@ export default function DashboardPage() {
     customization.config.visibleMetrics.includes(metric.key),
   );
 
-  const upcomingAppointments = useMemo(
-    () =>
-      appointments
-        .filter((a) => a.status === 'scheduled' || a.status === 'pending')
-        .sort(
-          (a, b) =>
-            new Date(a.date_hour).getTime() - new Date(b.date_hour).getTime(),
-        )
-        .slice(0, 5),
-    [appointments],
-  );
+  const upcomingAppointments = useMemo(() => {
+    const now = Date.now();
+    return appointments
+      .filter((appointment) => {
+        if (appointment.status !== 'scheduled' && appointment.status !== 'pending') {
+          return false;
+        }
+        const timestamp = new Date(appointment.date_hour).getTime();
+        return Number.isFinite(timestamp) && timestamp >= now;
+      })
+      .sort(
+        (a, b) =>
+          new Date(a.date_hour).getTime() - new Date(b.date_hour).getTime(),
+      )
+      .slice(0, 5);
+  }, [appointments]);
 
   const nextAppointment = upcomingAppointments[0];
   const setupSteps = [
@@ -932,7 +965,7 @@ export default function DashboardPage() {
         }
       >
         {barbershopId ? <DashboardClosingReports barbershopId={barbershopId} /> : null}
-        <div className="relative px-3 pb-5 pt-8 sm:px-5 md:px-8 md:pb-12">
+        <div className="relative px-3 pb-5 pt-4 sm:px-5 sm:pt-8 md:px-8 md:pb-12">
           <section
             className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
             aria-labelledby="dashboard-greeting"
@@ -1397,17 +1430,14 @@ export default function DashboardPage() {
                     ) : (
                       <div
                         className="flex h-full min-h-[250px] min-w-0 flex-col"
-                        role="img"
+                        role="group"
                         aria-label={
                           locale === 'en'
-                            ? 'Bookings by weekday. Y-axis: number of bookings. X-axis: weekday.'
-                            : 'Marcações por dia da semana. Eixo Y: número de marcações. Eixo X: dia da semana.'
+                            ? 'Weekly booking activity by weekday. Detailed daily values follow the chart.'
+                            : 'Atividade semanal de marcações por dia da semana. Os valores diários detalhados seguem o gráfico.'
                         }
                       >
-                        <div className="mb-2 pl-11 text-[10px] font-medium uppercase tracking-[0.12em] text-zinc-500">
-                          {locale === 'en' ? 'Y axis · Bookings' : 'Eixo Y · Marcações'}
-                        </div>
-                        <div className="relative flex min-h-0 flex-1 gap-3">
+                        <div className="relative flex min-h-0 flex-1 gap-3" aria-hidden="true">
                           <div
                             aria-hidden="true"
                             className="flex w-8 shrink-0 flex-col justify-between pb-8 text-right text-[10px] tabular-nums text-zinc-500"
@@ -1483,9 +1513,15 @@ export default function DashboardPage() {
                           </div>
                         </div>
                         </div>
-                        <div className="ml-11 mt-2 text-center text-[10px] font-medium uppercase tracking-[0.12em] text-zinc-500">
-                          {locale === 'en' ? 'X axis · Weekday' : 'Eixo X · Dia da semana'}
-                        </div>
+                        <ul className="sr-only">
+                          {dynamicChartData.map((point) => (
+                            <li key={point.day}>
+                              {locale === 'en'
+                                ? `${point.day}: ${point.bookings} bookings, ${point.revenue.toFixed(2)} euros completed revenue.`
+                                : `${point.day}: ${point.bookings} marcações, ${point.revenue.toFixed(2).replace('.', ',')} euros de faturação concluída.`}
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     )}
                   </CardContent>

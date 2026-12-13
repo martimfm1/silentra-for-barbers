@@ -25,7 +25,6 @@ async function GET__unobserved(req: Request, { params }: Params) {
       { data: client, error: clientError },
       { data: appointments, error: appointmentError },
       { data: upcomingAppointments, error: upcomingAppointmentError },
-      { data: notes },
       { data: tags },
       completedAppointmentsTotalResult,
       clientInsightsResult,
@@ -60,12 +59,6 @@ async function GET__unobserved(req: Request, { params }: Params) {
         .gte('date_hour', new Date().toISOString())
         .order('date_hour', { ascending: true })
         .limit(20),
-      t.admin
-        .from('client_notes')
-        .select('id, content, author_id, created_at, updated_at')
-        .eq('barbershop_id', t.barbershopId)
-        .eq('client_id', clientId)
-        .order('created_at', { ascending: false }),
       t.admin
         .from('customer_tag_assignments')
         .select('tag_id, customer_tags(id, name, color)')
@@ -126,7 +119,6 @@ async function GET__unobserved(req: Request, { params }: Params) {
         totalSpent: Math.round(completedAppointmentsTotal * 100) / 100,
         insights: clientInsightsResult.data ?? null,
         insightsAvailable,
-        notes: notes ?? [],
         tags: (tags ?? [])
           .map((assignment) => assignment.customer_tags)
           .filter(Boolean),

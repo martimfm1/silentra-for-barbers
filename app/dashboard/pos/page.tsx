@@ -1233,9 +1233,13 @@ export default function POSPage() {
   }, [products, repeatedTransactionId, services, transactions, t]);
 
   function changeCartProfessional(key: string, professionalId: string) {
-    setCart((current) => current.map((item) =>
-      item.key === key ? { ...item, professionalId: professionalId || null } : item,
-    ));
+    setCart((current) =>
+      current.map((item) =>
+        item.key === key
+          ? { ...item, professionalId: professionalId || null }
+          : item,
+      ),
+    );
     checkoutIdempotencyRef.current = null;
   }
 
@@ -2733,6 +2737,8 @@ export default function POSPage() {
                 <Search className="h-5 w-5" /> {t('posPage.catalog')}
               </CardTitle>
               <Input
+                id="pos-catalog-search"
+                aria-label={locale === 'pt' ? 'Pesquisar produtos e serviços' : 'Search products and services'}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(event) => {
@@ -2784,7 +2790,7 @@ export default function POSPage() {
             </CardHeader>
             <CardContent>
               {loading ? (
-                <p className="py-10 text-center text-muted-foreground">
+                <p role="status" aria-live="polite" className="py-10 text-center text-muted-foreground">
                   {t('posPage.loadingCatalog')}
                 </p>
               ) : (
@@ -2794,7 +2800,7 @@ export default function POSPage() {
                       key={p.id}
                       type="button"
                       onClick={() => addProduct(p)}
-                      className="rounded-xl border border-white/10 p-4 text-left transition hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="rounded-xl border border-white/10 p-4 text-left transition hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                       <p className="font-medium">{p.name}</p>
                       {p.sku ? (
@@ -2831,7 +2837,7 @@ export default function POSPage() {
                     </button>
                   ))}
                   {!visibleProducts.length && !visibleServices.length && (
-                    <p className="col-span-full py-10 text-center text-muted-foreground">
+                    <p role="status" aria-live="polite" className="col-span-full py-10 text-center text-muted-foreground">
                       {t('posPage.noResults')}
                     </p>
                   )}
@@ -2848,7 +2854,7 @@ export default function POSPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               {cart.length === 0 ? (
-                <p className="py-6 text-center text-muted-foreground">
+                <p role="status" aria-live="polite" className="py-6 text-center text-muted-foreground">
                   {t('posPage.emptyCart')}
                 </p>
               ) : (
@@ -2864,7 +2870,7 @@ export default function POSPage() {
                           <p className="text-sm text-muted-foreground">
                             {money(item.unitPrice, locale)} {t('posPage.each')}
                           </p>
-                          <label className="mt-2 block text-[11px] text-muted-foreground">
+                          <label className="mt-2 block text-xs text-muted-foreground">
                             {locale === 'pt' ? 'Profissional responsável' : 'Responsible professional'}
                             <select
                               value={item.professionalId ?? ''}

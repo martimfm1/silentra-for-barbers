@@ -641,18 +641,6 @@ const requestValidationChecks = [
     label: 'Enterprise location creation, updates, deactivation guard, tenant binding and quota',
   },
   {
-    file: 'app/api/enterprise/commissions/rules/route.ts',
-    markers: [
-      'readJsonObject(request',
-      "requireCommissionContext(request, 'commission_rules')",
-      'canReadCommissionLocation',
-      'barbershop_id: barbershopId',
-      'updated_by: userId',
-      "'Invalid commission rule'",
-    ],
-    label: 'Commission rule validation, authorisation and tenant/location binding',
-  },
-  {
     file: 'app/api/enterprise/commissions/route.ts',
     markers: [
       'requireCommissionContext(request)',
@@ -794,22 +782,7 @@ const routeSecurityChecks = [
     label:
       'Client details and history are tenant-scoped and protected by plan/module permission',
   },
-  {
-    file: 'app/api/crm/clients/[clientId]/notes/route.ts',
-    markers: [
-      "requireModuleContext('clients', 'clients', req)",
-      "allowedKeys: ['content']",
-      'maxBytes: 24 * 1024',
-      'UUID_PATTERN.test(clientId)',
-      ".eq('barbershop_id', tenant.barbershopId)",
-      ".eq('role', 'client')",
-      'content.length > 5000',
-      'author_id: tenant.userId',
-      'Cache-Control',
-    ],
-    label:
-      'CRM note creation validates request, plan/module permissions and tenant before writing',
-  },
+
   {
     file: 'lib/marketing/brevo-webhook.ts',
     markers: [
@@ -905,7 +878,14 @@ const routeSecurityChecks = [
   },
   {
     file: 'app/api/crm/tags/route.ts',
-    markers: ["async function GET__unobserved(request: Request)", "async function POST__unobserved(request: Request)", "requireModuleContext(", "request,"],
+    markers: [
+      "async function GET__unobserved(request: Request)",
+      "async function POST__unobserved(request: Request)",
+      "async function PATCH__unobserved(request: Request)",
+      "async function DELETE__unobserved(request: Request)",
+      "requireModuleContext(",
+      "request,",
+    ],
     label: 'CRM tags API passes request context through the MFA-aware module guard',
   },
   {
@@ -1109,6 +1089,18 @@ const routeSecurityChecks = [
       'to service_role;',
     ],
     label: 'Public rate-limit RPC service-role permission',
+  },
+  {
+    file: 'app/api/enterprise/commissions/rules/route.ts',
+    markers: [
+      'readJsonObject(request',
+      "requireCommissionContext(request, 'commission_rules')",
+      'canReadCommissionLocation',
+      'barbershop_id: barbershopId',
+      'updated_by: userId',
+      "'Invalid commission rule'",
+    ],
+    label: 'Commission rule validation, authorisation and tenant/location binding',
   },
   {
     file: 'supabase/migrations/20261013141420_harden_public_security_definer_privileges.sql',

@@ -5,6 +5,9 @@ const supabase = createClient();
 
 export interface CreateServicePayload {
   name: string;
+  description?: string | null;
+  category?: string | null;
+  color?: string | null;
   price: number;
   duration: number;
   buffer_minutes: number;
@@ -13,6 +16,9 @@ export interface CreateServicePayload {
 
 export interface UpdateServicePayload {
   name?: string;
+  description?: string | null;
+  category?: string | null;
+  color?: string | null;
   price?: number;
   duration?: number;
   buffer_minutes?: number;

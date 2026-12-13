@@ -99,6 +99,9 @@ export interface ServicesListCardProps {
   setShowAddServiceForm: (value: boolean) => void;
   newServiceData: {
     name: string;
+    description: string;
+    category: string;
+    color: string;
     price: string | number;
     duration: string | number;
     bufferMinutes: string | number;
@@ -106,6 +109,9 @@ export interface ServicesListCardProps {
   setNewServiceData: Dispatch<
     SetStateAction<{
       name: string;
+      description: string;
+      category: string;
+      color: string;
       price: string | number;
       duration: string | number;
       bufferMinutes: string | number;

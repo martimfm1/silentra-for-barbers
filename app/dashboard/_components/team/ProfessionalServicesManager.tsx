@@ -19,6 +19,8 @@ function ProfessionalServiceCard({ professional }: { professional: Professional 
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const panelId = `professional-services-${professional.id}`;
+  const triggerId = `professional-services-trigger-${professional.id}`;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -70,7 +72,7 @@ function ProfessionalServiceCard({ professional }: { professional: Professional 
 
   return (
     <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025]">
-      <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3 text-left">
+      <button id={triggerId} type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls={panelId} className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400">
         <span className="flex min-w-0 items-center gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300"><Scissors className="size-4" aria-hidden="true" /></span>
           <span className="min-w-0">
@@ -78,11 +80,13 @@ function ProfessionalServiceCard({ professional }: { professional: Professional 
             <span className="block text-xs text-zinc-500">{restricted ? (isEnglish ? `${selectedIds.length} assigned services` : `${selectedIds.length} serviços atribuídos`) : (isEnglish ? 'All services' : 'Todos os serviços')}</span>
           </span>
         </span>
-        {open ? <ChevronUp className="size-4 shrink-0 text-zinc-500" /> : <ChevronDown className="size-4 shrink-0 text-zinc-500" />}
+        {open ? <ChevronUp aria-hidden="true" className="size-4 shrink-0 text-zinc-500" /> : <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-zinc-500" />}
       </button>
       {open ? (
-        <div className="space-y-3 border-t border-white/[0.07] p-4">
-          {loading ? <div className="flex items-center gap-2 py-3 text-xs text-zinc-500"><Loader2 className="size-4 animate-spin" />{isEnglish ? 'Loading services…' : 'A carregar serviços…'}</div> : (
+        <div id={panelId} role="region" aria-labelledby={triggerId} aria-busy={loading || saving} className="space-y-3 border-t border-white/[0.07] p-4">
+          {loading ? <div role="status" aria-live="polite" className="flex items-center gap-2 py-3 text-xs text-zinc-500"><Loader2 aria-hidden="true" className="size-4 animate-spin" />{isEnglish ? 'Loading services…' : 'A carregar serviços…'}</div> : services.length === 0 ? (
+            <p role="status" className="rounded-xl border border-dashed border-white/10 px-3 py-4 text-sm leading-5 text-zinc-400">{isEnglish ? 'No services are available yet. Add an active service before configuring this professional.' : 'Ainda não existem serviços disponíveis. Adiciona um serviço ativo antes de configurar este profissional.'}</p>
+          ) : (
             <>
               <label className="flex min-h-11 items-center gap-3 rounded-xl border border-white/[0.07] px-3 text-sm text-zinc-200">
                 <input type="checkbox" checked={restricted} onChange={(event) => {
@@ -105,8 +109,8 @@ function ProfessionalServiceCard({ professional }: { professional: Professional 
               ) : <p className="text-xs leading-5 text-zinc-500">{isEnglish ? 'No restriction: this professional can receive any active service.' : 'Sem restrições: este profissional pode receber qualquer serviço ativo.'}</p>}
               <div className="flex justify-end pt-1">
                 <Button type="button" onClick={() => void save()} disabled={saving || loading || services.length === 0} className="min-h-10 bg-emerald-600 text-white hover:bg-emerald-500">
-                  {saving ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
-                  {isEnglish ? 'Save services' : 'Guardar serviços'}
+                  {saving ? <Loader2 aria-hidden="true" className="mr-2 size-4 animate-spin" /> : null}
+                  {saving ? (isEnglish ? 'Saving…' : 'A guardar…') : (isEnglish ? 'Save services' : 'Guardar serviços')}
                 </Button>
               </div>
             </>

@@ -14,6 +14,8 @@ import {
   Sparkles,
   ArrowRight,
   X,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
@@ -22,6 +24,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
+import { useDashboardConfirm } from '@/components/dashboard/dashboard-confirm-provider';
 
 type ClientRow = {
   id: string;
@@ -29,7 +32,7 @@ type ClientRow = {
   email?: string | null;
   num_phone?: string | null;
 };
-type TagRow = { id: string; name: string };
+type TagRow = { id: string; name: string; color?: string | null };
 
 async function authHeaders(): Promise<Record<string, string>> {
   const supabase = createClient();
@@ -42,14 +45,20 @@ async function authHeaders(): Promise<Record<string, string>> {
 }
 
 export default function CRMPage() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const confirm = useDashboardConfirm();
   const { hasFeature, loading: billingLoading } = useFeatureAccess();
   const allowed = hasFeature('advanced_crm');
   const [search, setSearch] = useState('');
   const [clients, setClients] = useState<ClientRow[]>([]);
   const [tags, setTags] = useState<TagRow[]>([]);
+  const [selectedTagId, setSelectedTagId] = useState('');
   const [loading, setLoading] = useState(true);
   const [newTag, setNewTag] = useState('');
+  const [newTagColor, setNewTagColor] = useState('#10b981');
+  const [editingTagId, setEditingTagId] = useState<string | null>(null);
+  const [editingTagName, setEditingTagName] = useState('');
+  const [editingTagColor, setEditingTagColor] = useState('#10b981');
   const [creatingTag, setCreatingTag] = useState(false);
 
   useEffect(() => {
@@ -58,18 +67,36 @@ export default function CRMPage() {
     const load = async () => {
       try {
         const headers = await authHeaders();
-        const [clientsRes, tagsRes] = await Promise.all([
+        const [clientsRes, tagsRes, tagAssignmentsRes] = await Promise.all([
           fetch(
             `/api/crm/clients?limit=100&search=${encodeURIComponent(search)}`,
             { headers, cache: 'no-store' },
           ),
           fetch('/api/crm/tags', { headers, cache: 'no-store' }),
+          selectedTagId
+            ? fetch(`/api/crm/tags?tagId=${encodeURIComponent(selectedTagId)}`, {
+                headers,
+                cache: 'no-store',
+              })
+            : Promise.resolve(null),
         ]);
-        if (!clientsRes.ok || !tagsRes.ok) throw new Error(t('crm.loadFailed'));
+        if (!clientsRes.ok || !tagsRes.ok || (tagAssignmentsRes && !tagAssignmentsRes.ok)) {
+          throw new Error(t('crm.loadFailed'));
+        }
         const clientsJson = await clientsRes.json();
         const tagsJson = await tagsRes.json();
+        const tagAssignments = tagAssignmentsRes
+          ? await tagAssignmentsRes.json()
+          : null;
         if (!cancelled) {
-          setClients(clientsJson.clients ?? []);
+          const assignedClientIds = new Set<string>(tagAssignments?.clientIds ?? []);
+          setClients(
+            selectedTagId
+              ? (clientsJson.clients ?? []).filter((client: ClientRow) =>
+                  assignedClientIds.has(client.id),
+                )
+              : clientsJson.clients ?? [],
+          );
           setTags(tagsJson.tags ?? []);
         }
       } catch (error) {
@@ -86,7 +113,7 @@ export default function CRMPage() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [allowed, billingLoading, search, t]);
+  }, [allowed, billingLoading, search, selectedTagId, t]);
 
   async function handleCreateTag(event: React.FormEvent) {
     event.preventDefault();
@@ -100,7 +127,7 @@ export default function CRMPage() {
       const response = await fetch('/api/crm/tags', {
         method: 'POST',
         headers,
-        body: JSON.stringify({ name: newTag.trim() }),
+        body: JSON.stringify({ name: newTag.trim(), color: newTagColor }),
       });
       const json = await response.json();
       if (!response.ok) throw new Error(json.error ?? t('crm.tagCreateFailed'));
@@ -108,6 +135,7 @@ export default function CRMPage() {
         [...current, json.tag].sort((a, b) => a.name.localeCompare(b.name)),
       );
       setNewTag('');
+      setNewTagColor('#10b981');
       toast.success(t('crm.tagCreated'));
     } catch (error) {
       toast.error(
@@ -118,11 +146,71 @@ export default function CRMPage() {
     }
   }
 
+  async function handleUpdateTag(event: React.FormEvent) {
+    event.preventDefault();
+    if (!editingTagId || !editingTagName.trim()) return;
+    try {
+      const headers = {
+        ...(await authHeaders()),
+        'Content-Type': 'application/json',
+      };
+      const response = await fetch('/api/crm/tags', {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({
+          id: editingTagId,
+          name: editingTagName.trim(),
+          color: editingTagColor,
+        }),
+      });
+      const json = await response.json();
+      if (!response.ok) throw new Error(json.error ?? t('crm.tagCreateFailed'));
+      setTags((current) =>
+        current
+          .map((tag) => (tag.id === editingTagId ? json.tag : tag))
+          .sort((a, b) => a.name.localeCompare(b.name)),
+      );
+      setEditingTagId(null);
+      toast.success(locale === 'pt' ? 'Etiqueta atualizada.' : 'Tag updated.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t('crm.tagCreateFailed'));
+    }
+  }
+
+  async function handleDeleteTag(tag: TagRow) {
+    const confirmed = await confirm({
+      title: locale === 'pt' ? 'Eliminar etiqueta?' : 'Delete tag?',
+      description:
+        locale === 'pt'
+          ? `Eliminar “${tag.name}” também remove esta etiqueta dos clientes associados.`
+          : `Deleting “${tag.name}” also removes it from assigned customers.`,
+      confirmLabel: locale === 'pt' ? 'Eliminar' : 'Delete',
+      cancelLabel: t('common.cancel'),
+      destructive: true,
+    });
+    if (!confirmed) return;
+    try {
+      const headers = await authHeaders();
+      const response = await fetch(
+        `/api/crm/tags?tagId=${encodeURIComponent(tag.id)}`,
+        { method: 'DELETE', headers },
+      );
+      const json = await response.json();
+      if (!response.ok) throw new Error(json.error ?? t('crm.tagCreateFailed'));
+      setTags((current) => current.filter((item) => item.id !== tag.id));
+      if (selectedTagId === tag.id) setSelectedTagId('');
+      toast.success(locale === 'pt' ? 'Etiqueta eliminada.' : 'Tag deleted.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t('crm.tagCreateFailed'));
+    }
+  }
+
   const hasSearch = search.trim().length > 0;
-  const emptyTitle = hasSearch
+  const hasTagFilter = selectedTagId.length > 0;
+  const emptyTitle = hasSearch || hasTagFilter
     ? t('crm.noCustomerFound')
     : t('crm.baseStartsHere');
-  const emptyDescription = hasSearch
+  const emptyDescription = hasSearch || hasTagFilter
     ? t('crm.trySearch')
     : t('crm.autoPopulate');
   const clientCountLabel = useMemo(
@@ -226,6 +314,22 @@ export default function CRMPage() {
                   </span>
                 </CardTitle>
               </div>
+              <div className="mt-3">
+                <label htmlFor="crm-tag-filter" className="sr-only">
+                  {locale === 'pt' ? 'Filtrar clientes por etiqueta' : 'Filter customers by tag'}
+                </label>
+                <select
+                  id="crm-tag-filter"
+                  value={selectedTagId}
+                  onChange={(event) => setSelectedTagId(event.target.value)}
+                  className="min-h-11 w-full rounded-lg border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-200"
+                >
+                  <option value="">{locale === 'pt' ? 'Todas as etiquetas' : 'All tags'}</option>
+                  {tags.map((tag) => (
+                    <option key={tag.id} value={tag.id}>{tag.name}</option>
+                  ))}
+                </select>
+              </div>
               <div className="relative mt-3">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
@@ -313,32 +417,94 @@ export default function CRMPage() {
               </p>
             </CardHeader>
             <CardContent>
-              <form onSubmit={handleCreateTag} className="flex gap-2">
-                <Input
-                  value={newTag}
-                  onChange={(e) => setNewTag(e.target.value)}
-                  maxLength={50}
-                  placeholder={t('crm.tagPlaceholder')}
-                  aria-label={t('crm.newTagName')}
-                  className="min-h-[44px]"
-                />
-                <Button
-                  type="submit"
-                  disabled={creatingTag || !newTag.trim()}
-                  className="min-h-[44px] shrink-0"
-                >
-                  {creatingTag ? t('crm.creating') : t('crm.add')}
-                </Button>
+              <form onSubmit={handleCreateTag} className="flex flex-col gap-2">
+                <div className="flex min-w-0 gap-2">
+                  <Input
+                    value={newTag}
+                    onChange={(e) => setNewTag(e.target.value)}
+                    maxLength={80}
+                    placeholder={t('crm.tagPlaceholder')}
+                    aria-label={t('crm.newTagName')}
+                    className="min-h-[44px] min-w-0 flex-1"
+                  />
+                  <input
+                    type="color"
+                    value={newTagColor}
+                    onChange={(event) => setNewTagColor(event.target.value)}
+                    aria-label={locale === 'pt' ? 'Cor da nova etiqueta' : 'New tag color'}
+                    className="h-11 w-11 shrink-0 cursor-pointer rounded-lg border border-white/10 bg-zinc-950 p-1"
+                  />
+                  <Button
+                    type="submit"
+                    disabled={creatingTag || !newTag.trim()}
+                    className="min-h-[44px] shrink-0"
+                  >
+                    {creatingTag ? t('crm.creating') : t('crm.add')}
+                  </Button>
+                </div>
               </form>
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-4 space-y-2">
                 {tags.length ? (
                   tags.map((tag) => (
-                    <span
-                      key={tag.id}
-                      className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs"
-                    >
-                      {tag.name}
-                    </span>
+                    <div key={tag.id} className="flex min-w-0 items-center gap-2">
+                      {editingTagId === tag.id ? (
+                        <form onSubmit={handleUpdateTag} className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                          <Input
+                            value={editingTagName}
+                            onChange={(event) => setEditingTagName(event.target.value)}
+                            maxLength={80}
+                            aria-label={locale === 'pt' ? 'Nome da etiqueta' : 'Tag name'}
+                            className="min-h-10 min-w-0 flex-1"
+                          />
+                          <input
+                            type="color"
+                            value={editingTagColor}
+                            onChange={(event) => setEditingTagColor(event.target.value)}
+                            aria-label={locale === 'pt' ? 'Cor da etiqueta' : 'Tag color'}
+                            className="h-10 w-10 cursor-pointer rounded-lg border border-white/10 bg-zinc-950 p-1"
+                          />
+                          <Button type="submit" size="sm" disabled={!editingTagName.trim()}>{t('common.save')}</Button>
+                          <Button type="button" size="sm" variant="outline" onClick={() => setEditingTagId(null)}>{t('common.cancel')}</Button>
+                        </form>
+                      ) : (
+                        <>
+                          <span
+                            className="min-w-0 flex-1 truncate rounded-full border px-3 py-2 text-xs"
+                            style={{
+                              color: tag.color || undefined,
+                              borderColor: tag.color || 'rgba(255,255,255,0.12)',
+                              backgroundColor: tag.color ? `${tag.color}18` : 'rgba(255,255,255,0.04)',
+                            }}
+                          >
+                            {tag.name}
+                          </span>
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            className="size-10 shrink-0"
+                            aria-label={locale === 'pt' ? `Editar etiqueta ${tag.name}` : `Edit tag ${tag.name}`}
+                            onClick={() => {
+                              setEditingTagId(tag.id);
+                              setEditingTagName(tag.name);
+                              setEditingTagColor(tag.color || '#10b981');
+                            }}
+                          >
+                            <Pencil className="size-4" aria-hidden="true" />
+                          </Button>
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            className="size-10 shrink-0 text-red-300 hover:text-red-200"
+                            aria-label={locale === 'pt' ? `Eliminar etiqueta ${tag.name}` : `Delete tag ${tag.name}`}
+                            onClick={() => void handleDeleteTag(tag)}
+                          >
+                            <Trash2 className="size-4" aria-hidden="true" />
+                          </Button>
+                        </>
+                      )}
+                    </div>
                   ))
                 ) : (
                   <p className="text-xs leading-5 text-muted-foreground">

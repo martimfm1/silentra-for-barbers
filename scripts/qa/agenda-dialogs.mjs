@@ -5,13 +5,11 @@ const read = (path) => fs.readFileSync(path, 'utf8').replace(/\r\n?/g, '\n');
 const agenda = read('app/dashboard/agenda/page.tsx');
 const agendaLayout = read('app/dashboard/agenda/layout.tsx');
 const hook = read('app/state/_hooks/dashboard/useAppointments.ts');
+const appointmentsService = read('app/dashboard/_services/appointments.service.ts');
 
 const bookingForm = read('app/dashboard/_components/cards/BookingFormCard.tsx');
 const manualBookingAvailability = read(
   'app/api/barbershops/[barbershopId]/booking-availability/route.ts',
-);
-const appointmentsService = read(
-  'app/dashboard/_services/appointments.service.ts',
 );
 const blockForm = read('app/dashboard/_components/cards/BlockFormCard.tsx');
 const popover = read('components/ui/popover.tsx');
@@ -434,6 +432,10 @@ assert.ok(
   appointmentsService.includes('manual_birth_date: string | null;') &&
     appointmentsService.includes('...payload'),
   'Manual customer birth dates must remain part of the typed booking payload.',
+);
+assert.ok(
+  hook.includes('manual_birth_date: birthDate || null'),
+  'Manual client birth date must be included in the appointment creation payload.',
 );
 assert.doesNotMatch(
   agenda,

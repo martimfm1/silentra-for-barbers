@@ -5,7 +5,6 @@ import path from 'node:path';
 const read = (file) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 const dashboardPage = read('app/dashboard/page.tsx');
-const analyticsPage = read('app/dashboard/analytics/page.tsx');
 const posOverviewPage = read('app/dashboard/pos/overview/page.tsx');
 const automationPage = read('app/dashboard/automations/page.tsx');
 const automationSidebar = read(
@@ -328,26 +327,53 @@ assert.ok(
 );
 assert.ok(
   dashboardPage.includes("t('dashboard.weeklyActivity')") &&
-    dashboardPage.includes('role="img"') &&
+    dashboardPage.includes('role="group"') &&
+    dashboardPage.includes('dynamicChartData.map((point) =>') &&
+    dashboardPage.includes('<ul className="sr-only">') &&
     dashboardPage.includes('grid h-full min-w-0 grid-cols-7') &&
     dashboardPage.includes('hasChartActivity') &&
     dashboardPage.includes("appointment.status !== 'cancelled'") &&
     dashboardPage.includes('point.bookings / maxBookings') &&
     dashboardPage.includes('bookingAxisTicks') &&
-    dashboardPage.includes('Eixo Y · Marcações') &&
-    dashboardPage.includes('Eixo X · Dia da semana') &&
+    dashboardPage.includes('const weekStart = new Date(') &&
+    dashboardPage.includes('const weekEnd = new Date(weekStart)') &&
+    dashboardPage.includes('timestamp < weekStart.getTime()') &&
+    dashboardPage.includes('timestamp >= weekEnd.getTime()') &&
+    !dashboardPage.includes('Eixo Y · Marcações') &&
+    !dashboardPage.includes('Eixo X · Dia da semana') &&
+    dashboardPage.includes('Weekly booking activity by weekday') &&
     !dashboardPage.includes('maxRevenue'),
   'Dashboard overview must render a labeled single-metric weekday booking chart with an empty state.',
 );
+const analyticsPage = read('app/dashboard/analytics/page.tsx');
+assert.equal((analyticsPage.match(/role="progressbar"/g) || []).length, 6);
+assert.equal((analyticsPage.match(/aria-valuemin=\{0\}/g) || []).length, 6);
+assert.equal((analyticsPage.match(/aria-valuetext=/g) || []).length, 6);
+assert.ok(analyticsPage.includes("aria-label={t('analyticsPage.completionRate')}"));
+assert.ok(analyticsPage.includes("copy(locale, 'Faturação do profissional', 'Professional revenue')"));
+assert.ok(analyticsPage.includes("copy(locale, 'Clientes por faixa etária', 'Customers by age group')"));
+assert.ok(
+  dashboardPage.includes('const now = Date.now();') &&
+    dashboardPage.includes('timestamp >= now') &&
+    dashboardPage.includes('return Number.isFinite(timestamp) && timestamp >= now;'),
+  'Dashboard upcoming appointments must exclude past scheduled and pending bookings.',
+);
+assert.ok(
+  dashboardPage.includes("appointment.status !== 'scheduled'") &&
+    dashboardPage.includes("appointment.status !== 'pending'") &&
+    dashboardPage.includes('const activeServicesCount = services.filter(') &&
+    dashboardPage.includes('String(activeServicesCount)'),
+  'Dashboard appointment and service KPIs must count only future active bookings and active services.',
+);
 assert.ok(
   analyticsPage.includes('HorizontalAxisScale') &&
-    analyticsPage.includes('Eixo Y · Faturação (€)') &&
-    analyticsPage.includes('Eixo X · Período') &&
+    !analyticsPage.includes('Eixo Y · Faturação (€)') &&
+    !analyticsPage.includes('Eixo X · Período') &&
     analyticsPage.includes('Faixa etária') &&
     analyticsPage.includes('Faturação (€)') &&
-    posOverviewPage.includes('Eixo Y · Artigo') &&
-    posOverviewPage.includes('Eixo X · Percentagem da faturação'),
-  'Analytics and POS charts must expose labeled X/Y axes and readable value scales.',
+    !posOverviewPage.includes('Eixo Y · Artigo') &&
+    !posOverviewPage.includes('Eixo X · Percentagem da faturação'),
+  'Analytics and POS charts must keep readable value scales, textual alternatives and no redundant visible axis headings.',
 );
 assert.ok(
   automationPage.includes('MarketingWorkspace initialView="automation"') &&
@@ -624,6 +650,7 @@ const onboardingPublicProfileApi = read(
 const onboardingPortuguese = read('app/locales/pt.ts');
 const onboardingEnglish = read('app/locales/en.ts');
 const onboardingTeamPage = read('app/dashboard/equipa/page.tsx');
+const professionalServicesManager = read('app/dashboard/_components/team/ProfessionalServicesManager.tsx');
 const onboardingInviteCard = read('app/dashboard/_components/team/InviteCodeCard.tsx');
 const onboardingInviteApi = read('app/api/team/invite/route.ts');
 const onboardingPublicPageApi = read('app/api/public/barbershops/[slug]/route.ts');
@@ -685,6 +712,14 @@ assert.ok(onboardingTeamPage.includes('currentProfessionalsError && hasCurrentPr
 assert.ok(onboardingTeamPage.includes('setProfessionalsErrorBarbershopId(barbershopId)'));
 assert.ok(onboardingTeamPage.includes('setProfessionals([])'));
 assert.ok(onboardingTeamPage.includes('setEditingProfessional(null)'));
+assert.ok(professionalServicesManager.includes('aria-controls={panelId}'));
+assert.ok(professionalServicesManager.includes('role="region" aria-labelledby={triggerId}'));
+assert.ok(professionalServicesManager.includes('aria-busy={loading || saving}'));
+assert.ok(professionalServicesManager.includes('role="status" aria-live="polite"'));
+assert.ok(professionalServicesManager.includes('No services are available yet.'));
+assert.ok(professionalServicesManager.includes('Ainda não existem serviços disponíveis.'));
+assert.ok(professionalServicesManager.includes("isEnglish ? 'Saving…' : 'A guardar…'"));
+assert.ok(professionalServicesManager.includes("isEnglish ? 'Save services' : 'Guardar serviços'"));
 assert.ok(onboardingInviteCard.includes("fetch('/api/team/invite'"));
 assert.ok(onboardingInviteCard.includes('Active invitations are restored from the server after refresh'));
 assert.ok(onboardingInviteCard.includes('Os convites ativos são recuperados do servidor'));

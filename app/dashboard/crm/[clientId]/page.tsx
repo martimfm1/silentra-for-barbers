@@ -8,14 +8,12 @@ import {
   ArrowLeft,
   CalendarDays,
   Lock,
-  Plus,
   Tag,
   UserRound,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
@@ -39,13 +37,12 @@ type Appointment = {
   payment_method?: string | null;
   value_products?: number | null;
 };
-type Note = { id: string; content: string; created_at: string };
 type Tag = {
   tag_id: string;
   client_tags?: { id: string; name: string } | null;
 };
 
-async function authHeaders(contentType = false) {
+async function authHeaders() {
   const supabase = createClient();
   const {
     data: { session },
@@ -54,7 +51,6 @@ async function authHeaders(contentType = false) {
     throw new Error('Your session expired. Please sign in again.');
   return {
     Authorization: `Bearer ${session.access_token}`,
-    ...(contentType ? { 'Content-Type': 'application/json' } : {}),
   };
 }
 
@@ -67,10 +63,7 @@ export default function CRMClientPage({ params }: Props) {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [insights, setInsights] = useState<CRMClientInsights | null>(null);
   const [insightsAvailable, setInsightsAvailable] = useState(true);
-  const [notes, setNotes] = useState<Note[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
-  const [note, setNote] = useState('');
-  const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -95,7 +88,6 @@ export default function CRMClientPage({ params }: Props) {
           setAppointments(json.appointments ?? []);
           setInsights((json.insights ?? null) as CRMClientInsights | null);
           setInsightsAvailable(json.insightsAvailable !== false);
-          setNotes(json.notes ?? []);
           setTags(json.tags ?? []);
         }
       } catch (error) {
@@ -111,31 +103,6 @@ export default function CRMClientPage({ params }: Props) {
       cancelled = true;
     };
   }, [allowed, billingLoading, clientId, t]);
-
-  async function addNote(event: React.FormEvent) {
-    event.preventDefault();
-    if (!clientId || !note.trim()) return;
-    setSaving(true);
-    try {
-      const response = await fetch(`/api/crm/clients/${clientId}/notes`, {
-        method: 'POST',
-        headers: await authHeaders(true),
-        body: JSON.stringify({ content: note.trim() }),
-      });
-      const json = await response.json();
-      if (!response.ok)
-        throw new Error(json.error ?? t('crmDetail.saveNoteFailed'));
-      setNotes((current) => [json.note, ...current]);
-      setNote('');
-      toast.success(t('crmDetail.noteSaved'));
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : t('crmDetail.saveNoteError'),
-      );
-    } finally {
-      setSaving(false);
-    }
-  }
 
   if (billingLoading) return <div className="min-h-screen bg-background" />;
   if (!allowed)
@@ -242,40 +209,7 @@ export default function CRMClientPage({ params }: Props) {
             </Card>
             <ClientVisitInsights insights={insights} unavailable={!insightsAvailable} />
             <ClientReferencePhotos clientId={client.id} />
-            <Card className="border-white/10 bg-white/[0.03]">
-              <CardHeader>
-                <CardTitle>{t('crmDetail.internalNotes')}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={addNote} className="space-y-3">
-                  <Textarea
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    maxLength={5000}
-                    placeholder={t('crmDetail.notePlaceholder')}
-                  />
-                  <Button type="submit" disabled={saving || !note.trim()}>
-                    <Plus className="mr-2 h-4 w-4" />
-                    {t('crmDetail.saveNote')}
-                  </Button>
-                </form>
-                <div className="mt-6 space-y-3">
-                  {notes.map((item) => (
-                    <div
-                      key={item.id}
-                      className="rounded-xl border border-white/10 bg-black/10 p-4"
-                    >
-                      <p className="whitespace-pre-wrap text-sm">
-                        {item.content}
-                      </p>
-                      <p className="mt-2 text-xs text-muted-foreground">
-                        {new Date(item.created_at).toLocaleString('pt-PT')}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+
           </div>
           <Card className="h-fit border-white/10 bg-white/[0.03]">
             <CardHeader>

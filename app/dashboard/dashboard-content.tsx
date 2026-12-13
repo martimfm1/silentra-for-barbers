@@ -28,9 +28,6 @@ function DashboardRealtimeBridge() {
     let disposed = false;
     let realtimeConnected = false;
     let refreshTimer: ReturnType<typeof setTimeout> | null = null;
-    const publishRealtimeStatus = (state: 'connecting' | 'connected' | 'reconnecting' | 'offline') => {
-      window.dispatchEvent(new CustomEvent('silentra:realtime-status', { detail: { state } }));
-    };
     const scheduleAgendaRefresh = () => {
       if (disposed) return;
       if (refreshTimer) clearTimeout(refreshTimer);
@@ -40,7 +37,6 @@ function DashboardRealtimeBridge() {
       }, 160);
     };
 
-    publishRealtimeStatus(navigator.onLine ? 'connecting' : 'offline');
     const subscription = subscribeToBarbershopAppointmentChanges({
       barbershopId,
       onEvent: scheduleAgendaRefresh,
@@ -48,17 +44,14 @@ function DashboardRealtimeBridge() {
         if (disposed) return;
         if (status === 'SUBSCRIBED') {
           realtimeConnected = true;
-          publishRealtimeStatus('connected');
           // Refetch after every join/rejoin: events sent while disconnected are not replayed.
           scheduleAgendaRefresh();
           return;
         }
         if (status === 'CLOSED') {
           realtimeConnected = false;
-          publishRealtimeStatus(navigator.onLine ? 'reconnecting' : 'offline');
         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
           realtimeConnected = false;
-          publishRealtimeStatus(navigator.onLine ? 'reconnecting' : 'offline');
         }
         if (error || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
           console.warn('[DASHBOARD_REALTIME_STATUS]', { status, message: error?.message });
@@ -79,12 +72,10 @@ function DashboardRealtimeBridge() {
     };
     const handleOnline = () => {
       realtimeConnected = false;
-      publishRealtimeStatus('reconnecting');
       scheduleAgendaRefresh();
     };
     const handleOffline = () => {
       realtimeConnected = false;
-      publishRealtimeStatus('offline');
     };
 
     document.addEventListener('visibilitychange', handleVisibility);

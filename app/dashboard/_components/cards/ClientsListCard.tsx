@@ -142,25 +142,6 @@ export function ClientsListCard({
       </CardHeader>
 
       <CardContent className="p-5 sm:p-6">
-        {filteredClients.length > 1 && (
-          <div className="mb-4 flex justify-end">
-            <select
-              aria-label={locale === 'pt' ? 'Ordenar clientes' : 'Sort clients'}
-              value={sortBy}
-              onChange={(event) =>
-                setSortBy(event.target.value as typeof sortBy)
-              }
-              className="min-h-11 max-w-full rounded-lg border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-200"
-            >
-              <option value="recent">
-                {locale === 'pt' ? 'Mais recentes' : 'Most recent'}
-              </option>
-              <option value="name">
-                {locale === 'pt' ? 'Nome (A–Z)' : 'Name (A–Z)'}
-              </option>
-            </select>
-          </div>
-        )}
         <Dialog open={showAddClientForm} onOpenChange={setShowAddClientForm}>
           <DialogContent className="border-white/10 bg-zinc-950 text-zinc-100 sm:max-w-2xl">
             <DialogHeader>

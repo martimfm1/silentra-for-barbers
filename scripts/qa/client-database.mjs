@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 
 const read = (file) => readFile(file, 'utf8');
@@ -9,7 +10,6 @@ const [
   clientProfile,
   clientsListApi,
   clientDetailApi,
-  clientNotesApi,
   clientsService,
   clientsHook,
   migration,
@@ -28,8 +28,8 @@ const [
   clientInsightsApi,
   clientVisitInsights,
   crmClientPage,
+  crmManagementPage,
   crmInsightsMigration,
-  clientProfileDialog,
   e2eScript,
 ] = await Promise.all([
   read('app/dashboard/clientes/page.tsx'),
@@ -37,7 +37,6 @@ const [
   read('components/dashboard/client-details-dialog.tsx'),
   read('app/api/crm/clients/route.ts'),
   read('app/api/crm/clients/[clientId]/route.ts'),
-  read('app/api/crm/clients/[clientId]/notes/route.ts'),
   read('app/dashboard/_services/clients.service.ts'),
   read('app/state/_hooks/dashboard/useClients.ts'),
   read(
@@ -64,8 +63,8 @@ const [
   read('app/api/crm/clients/[clientId]/insights/route.ts'),
   read('app/dashboard/_components/ClientVisitInsights.tsx'),
   read('app/dashboard/crm/[clientId]/page.tsx'),
+  read('app/dashboard/crm/page.tsx'),
   read('supabase/migrations/20261206214902_crm_client_visit_preferences.sql'),
-  read('app/dashboard/_components/ClientProfileDialog.tsx'),
   read('scripts/e2e/booking-tenant-isolation.mjs'),
 ]);
 
@@ -105,10 +104,10 @@ assert.match(clientsCard, /min-h-11/);
 assert.match(clientsCard, /common\.edit/);
 assert.match(clientsCard, /common\.delete/);
 
-// Profile shows customer data, booking history, summary metrics and staff notes.
+// Profile shows customer data, booking history, summary metrics and preferences.
 assert.doesNotMatch(clientProfile, /<DialogContent className="relative /);
 assert.match(clientProfile, /appointmentHistory/);
-assert.match(clientProfile, /internalNotes/);
+assert.doesNotMatch(clientProfile, /internalNotes|notePlaceholder|saveNote|addNote/);
 assert.match(clientProfile, /completedAppointments/);
 assert.match(clientProfile, /totalSpent/);
 assert.match(clientProfile, /client\.style_notes/);
@@ -132,10 +131,9 @@ assert.ok(
     clientProfile.includes('Tentar novamente'),
   'Client profile errors must expose accessible retry copy in pt-PT and en-GB.',
 );
-assert.match(clientProfile, /async function addNote/);
 assert.match(clientProfile, /\/api\/crm\/clients/);
 
-// Search, profile and notes endpoints are scoped to the authenticated tenant.
+// Search and profile APIs are scoped to the authenticated tenant.
 assert.match(
   clientsListApi,
   /requireModuleContext\('clients', 'clients', req\)/,
@@ -152,6 +150,11 @@ assert.match(clientsListApi, /appointment_count/);
 assert.match(clientsListApi, /total_spent/);
 assert.match(clientsCard, /value="visits"/);
 assert.match(clientsCard, /value="spent"/);
+assert.equal(
+  [...clientsCard.matchAll(/aria-label=\{locale === 'pt' \? 'Ordenar clientes' : 'Sort clients'\}/g)].length,
+  1,
+  'The CRM must expose one complete client sort control, not duplicate selectors with incomplete options.',
+);
 assert.doesNotMatch(clientsCard, /wa\.me|tel:|mailto:/);
 assert.match(clientsCard, /dashboard\/agenda\?clientId/);
 assert.doesNotMatch(clientsCard, /navigator\.clipboard\.writeText/);
@@ -164,8 +167,12 @@ assert.match(
 assert.match(clientDetailApi, /\.eq\('barbershop_id', t\.barbershopId\)/);
 assert.match(clientDetailApi, /\.eq\('client_id', clientId\)/);
 assert.match(clientDetailApi, /\.from\('appointments'\)/);
-assert.match(clientDetailApi, /\.from\('client_notes'\)/);
 assert.match(clientDetailApi, /customer_tag_assignments/);
+assert.equal(
+  existsSync('app/api/crm/clients/[clientId]/notes/route.ts'),
+  false,
+  'The retired internal customer-notes API must not be present.',
+);
 assert.match(clientDetailApi, /customer_tags/);
 assert.match(clientProfile, /updateClientTag/);
 assert.match(clientProfile, /completedAppointments\[0\]/);
@@ -176,6 +183,12 @@ assert.match(
 assert.match(clientTagsApi, /customer_tag_assignments/);
 assert.match(clientTagsApi, /customer_tags/);
 assert.match(crmTagsApi, /customer_tags/);
+assert.match(crmTagsApi, /async function PATCH__unobserved/);
+assert.match(crmTagsApi, /async function DELETE__unobserved/);
+assert.match(crmTagsApi, /customer_tag_assignments/);
+assert.match(crmManagementPage, /crm-tag-filter/);
+assert.match(crmManagementPage, /method: 'PATCH'/);
+assert.match(crmManagementPage, /method: 'DELETE'/);
 assert.match(crmMetricsMigration, /get_client_crm_metrics/);
 assert.match(crmMetricsMigration, /p_barbershop_id/);
 assert.match(crmMetricsMigration, /a\.barbershop_id = p_barbershop_id/);
@@ -199,13 +212,7 @@ assert.match(
   posClientHistoryMigration,
   /booking_automation_outbox_client_id_fkey[\s\S]*?on delete restrict/i,
 );
-assert.match(
-  clientNotesApi,
-  /requireModuleContext\('clients', 'clients', req\)/,
-);
-assert.match(clientNotesApi, /author_id: tenant\.userId/);
-assert.match(clientNotesApi, /\.eq\('barbershop_id', tenant\.barbershopId\)/);
-assert.match(clientNotesApi, /allowedKeys: \['content'\]/);
+assert.doesNotMatch(clientDetailApi, /\.from\('client_notes'\)/);
 assert.match(clientDetailApi, /get_client_crm_insights/);
 assert.match(clientDetailApi, /insights: clientInsightsResult\.data/);
 assert.match(clientInsightsApi, /requireModuleContext\('clients', 'clients', req\)/);
@@ -225,8 +232,6 @@ assert.match(clientVisitInsights, /mostFrequentProfessional/);
 assert.match(clientVisitInsights, /mostFrequentService/);
 assert.match(clientVisitInsights, /topProducts/);
 assert.match(clientVisitInsights, /visitInsightsMethodology/);
-assert.match(clientProfileDialog, /ClientVisitInsights/);
-assert.match(clientProfileDialog, /\/insights/);
 assert.match(crmClientPage, /ClientVisitInsights/);
 assert.match(crmClientPage, /json\.insights/);
 assert.match(e2eScript, /CRM visit insights tenant isolation/);
@@ -237,7 +242,7 @@ assert.match(e2eScript, /medianIntervalDays, null/);
 assert.match(clientsService, /style_notes\?: string/);
 assert.match(clientsHook, /style_notes: editingClient\.style_notes/);
 
-// The migration restores staff-only access to internal notes and enables RLS.
+// Legacy note rows remain tenant-scoped for retention/export; the active CRM has no notes UI or write endpoint.
 assert.match(migration, /create table if not exists public\.client_notes/i);
 assert.match(
   migration,
@@ -259,5 +264,5 @@ assert.match(
 );
 
 console.log(
-  '[CLIENT_DATABASE_QA] client search, profile history, tenant-scoped notes and close controls passed',
+  '[CLIENT_DATABASE_QA] client search, profile history, tenant-scoped CRM data and close controls passed',
 );
