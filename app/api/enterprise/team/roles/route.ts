@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { randomUUID } from 'node:crypto';\nimport { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 
@@ -22,7 +22,7 @@ async function POST__unobserved(request: Request) {
     Object.entries(permissions).some(([key, value]) => !PERMISSIONS.has(key) || typeof value !== 'boolean')) {
     return NextResponse.json({ error: 'Nome ou matriz de permissões inválida.' }, { status: 400 });
   }
-  const key = 'custom_' + name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 25) + '_' + crypto.randomUUID().slice(0, 8);
+  const key = 'custom_' + name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 25) + '_' + randomUUID().slice(0, 8);
   const { data, error } = await tenant.admin.from('enterprise_roles').insert({
     barbershop_id: tenant.barbershopId, role_key: key, name, description,
     permissions, is_system: false, created_by: tenant.userId,
