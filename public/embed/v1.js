@@ -5,6 +5,8 @@
   var key = (script.getAttribute('data-integration') || '').trim();
   var targetSelector = (script.getAttribute('data-target') || '').trim();
   var mode = script.getAttribute('data-mode') === 'modal' ? 'modal' : 'inline';
+  var initialHeight = Number(script.getAttribute('data-height') || 860);
+  if (!Number.isFinite(initialHeight) || initialHeight < 480 || initialHeight > 1600) initialHeight = 860;
   var minHeight = 620;
   var maxHeight = 2400;
   var base;
@@ -39,7 +41,7 @@
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
   frame.allow = 'payment';
   frame.style.width = '100%';
-  frame.style.height = '860px';
+  frame.style.height = Math.max(minHeight, initialHeight) + 'px';
   frame.style.minHeight = minHeight + 'px';
   frame.style.border = '0';
   frame.style.display = 'block';
