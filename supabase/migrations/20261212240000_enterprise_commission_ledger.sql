@@ -17,6 +17,11 @@ alter table public.commissions
   add column if not exists rule_id uuid,
   add column if not exists rule_snapshot jsonb not null default '{}'::jsonb,
   add column if not exists period_id uuid,
+  add column if not exists created_by uuid references auth.users(id) on delete set null,
+  add column if not exists approved_by uuid references auth.users(id) on delete set null,
+  add column if not exists approved_at timestamptz,
+  add column if not exists paid_by uuid references auth.users(id) on delete set null,
+  add column if not exists paid_at timestamptz,
   add column if not exists source_type text not null default 'legacy'
     check (source_type in ('legacy', 'pos_sale'));
 
@@ -226,13 +231,13 @@ begin
     new.commission_percentage, new.commission_amount, new.transaction_id,
     new.transaction_item_id, new.location_id, new.service_id, new.product_id,
     new.gross_discount, new.net_amount, new.fixed_amount, new.rule_id,
-    new.rule_snapshot, new.source_type
+    new.rule_snapshot, new.created_by, new.source_type
   ) is distinct from row(
     old.barbershop_id, old.professional_id, old.appointment_id, old.gross_amount,
     old.commission_percentage, old.commission_amount, old.transaction_id,
     old.transaction_item_id, old.location_id, old.service_id, old.product_id,
     old.gross_discount, old.net_amount, old.fixed_amount, old.rule_id,
-    old.rule_snapshot, old.source_type
+    old.rule_snapshot, old.created_by, old.source_type
   ) then
     raise exception using errcode = '55000', message = 'COMMISSION_SNAPSHOT_IMMUTABLE';
   end if;
@@ -517,12 +522,12 @@ begin
     transaction_item_id, location_id, service_id, product_id,
     gross_amount, commission_percentage, commission_amount,
     gross_discount, net_amount, fixed_amount, rule_id, rule_snapshot,
-    source_type, status
+    created_by, source_type, status
   ) values (
     v_transaction.barbershop_id, new.professional_id, v_transaction.appointment_id,
     v_transaction.id, new.id, v_transaction.location_id, new.service_id, new.product_id,
     v_gross, v_rate, v_commission, v_allocated_discount, v_net,
-    v_fixed, v_rule_id, v_snapshot, 'pos_sale', 'pending'
+    v_fixed, v_rule_id, v_snapshot, v_transaction.created_by, 'pos_sale', 'pending'
   )
   on conflict (transaction_item_id) where transaction_item_id is not null do nothing;
 
