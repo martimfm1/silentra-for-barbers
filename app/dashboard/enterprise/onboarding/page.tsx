@@ -1,0 +1,460 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import {
+  ArrowLeft, ArrowRight, Check, CheckCircle2, Circle, ClipboardCheck,
+  ExternalLink, Globe2, MapPin, Plus, RefreshCw, ShieldCheck, Sparkles,
+  Users, Building2, CalendarCheck, Scissors, Clock3,
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useBarbershop } from '@/context/BarbershopContext';
+import { useLanguage } from '@/context/LanguageContext';
+import { useFeatureAccess } from '@/hooks/useFeatureAccess';
+import { createClient } from '@/lib/supabase/client';
+import { createDefaultWeeklySchedule } from '@/lib/scheduling/weekly-schedule';
+
+type StepId =
+  | 'organization' | 'business_profile' | 'first_location' | 'more_locations'
+  | 'professionals' | 'assignments' | 'services_hours' | 'team_permissions'
+  | 'website_booking' | 'external_integration' | 'test_booking' | 'final_review';
+
+type Location = { id: string; name: string; slug: string; active: boolean };
+type Integration = { id: string; active: boolean };
+
+type Draft = {
+  organizationName?: string;
+  legalName?: string;
+  taxNumber?: string;
+  businessEmail?: string;
+  businessPhone?: string;
+  website?: string;
+  selectedTemplate?: string;
+  lastVisitedStep?: StepId;
+  firstLocation?: { name?: string; slug?: string; address?: string; phone?: string; timezone?: string };
+};
+
+const STEP_IDS: StepId[] = [
+  'organization', 'business_profile', 'first_location', 'more_locations',
+  'professionals', 'assignments', 'services_hours', 'team_permissions',
+  'website_booking', 'external_integration', 'test_booking', 'final_review',
+];
+
+const COPY = {
+  pt: {
+    title: 'Configurar organização Enterprise',
+    subtitle: 'Prepara todas as localizações, a equipa e o booking num único fluxo. Podes guardar e continuar mais tarde.',
+    loading: 'A carregar configuração…',
+    unavailable: 'Esta área está disponível para organizações com o plano Enterprise.',
+    upgrade: 'Ver opções de plano',
+    progress: 'Progresso',
+    completed: 'concluídas',
+    save: 'Guardar progresso',
+    saved: 'Progresso guardado.',
+    continue: 'Continuar',
+    finish: 'Concluir revisão',
+    complete: 'Marcar como concluído',
+    open: 'Abrir configuração',
+    refresh: 'Atualizar',
+    firstLocation: 'Primeira localização',
+    createLocation: 'Criar localização',
+    locationName: 'Nome da localização',
+    slug: 'Identificador público',
+    address: 'Morada',
+    phone: 'Contacto telefónico',
+    timezone: 'Fuso horário IANA',
+    createHint: 'A primeira localização será definida como localização principal. Podes alterar horários e disponibilidade depois.',
+    template: 'Modelo de horários',
+    standard: 'Horário standard',
+    extended: 'Horário alargado',
+    templateHint: 'O modelo aplica-se à primeira localização. Ajusta os horários posteriormente nas definições.',
+    steps: 'Etapas de configuração',
+    suggestions: 'Sugestão',
+    optional: 'Opcional',
+    required: 'Obrigatório',
+    noLocations: 'Ainda não existe uma localização ativa.',
+    noIntegrations: 'Ainda não existe uma integração externa ativa.',
+    createFirst: 'Cria a primeira localização para desbloquear as restantes etapas.',
+    testHint: 'Abre o booking público, faz uma marcação real de teste e regressa aqui para confirmar. Cancela-a depois, se necessário.',
+    testConfirm: 'Confirmei uma marcação de teste',
+    finalHint: 'Revê as etapas anteriores. Quando tudo estiver pronto, conclui o onboarding.',
+    locationCreated: 'Localização criada.',
+    error: 'Não foi possível guardar a configuração.',
+    org: 'Organização',
+    profile: 'Dados empresariais',
+    first: 'Primeira localização',
+    more: 'Localizações adicionais',
+    team: 'Profissionais',
+    assign: 'Associar profissionais a localizações',
+    services: 'Serviços e disponibilidade',
+    permissions: 'Permissões e equipa',
+    website: 'Website e booking',
+    integration: 'Integração com website externo',
+    test: 'Marcação de teste',
+    review: 'Checklist final',
+    orgDesc: 'A organização é criada através do registo atual. O onboarding não cria uma conta nem uma organização paralela.',
+    profileDesc: 'Confirma o nome público, dados empresariais e contactos da organização.',
+    firstDesc: 'Define a primeira localização, a morada, o contacto e o fuso horário.',
+    moreDesc: 'Adiciona outras localizações e mantém cada uma isolada dentro da mesma organização.',
+    teamDesc: 'Adiciona os profissionais que vão trabalhar nas localizações.',
+    assignDesc: 'Define em que localizações cada profissional pode receber marcações.',
+    servicesDesc: 'Confirma o catálogo, os horários e a disponibilidade por localização.',
+    permissionsDesc: 'Define administradores, gestores e permissões da equipa.',
+    websiteDesc: 'Configura a presença pública e as opções de marcação online.',
+    integrationDesc: 'Autoriza os domínios externos e instala o widget de booking.',
+    testDesc: 'Valida o percurso de marcação antes de abrir ao público.',
+    reviewDesc: 'Confirma que a organização está pronta para operar.',
+    businessName: 'Nome comercial',
+    legalName: 'Denominação social',
+    taxNumber: 'NIF',
+    email: 'Email empresarial',
+    businessPhone: 'Telefone empresarial',
+    websiteUrl: 'Website',
+    saveBusiness: 'Guardar dados empresariais',
+    businessSaved: 'Dados guardados no progresso. Atualiza os dados oficiais nas definições do perfil.',
+    existingOrg: 'Organização Enterprise ativa',
+    firstExists: 'Já existe uma localização ativa.',
+    copyTip: 'Para acelerar a configuração, usa o mesmo modelo de horários e replica os serviços e profissionais através das definições de disponibilidade de cada localização.',
+    empty: 'Sem dados',
+  },
+  en: {
+    title: 'Set up your Enterprise organization',
+    subtitle: 'Prepare locations, staff and booking in one guided flow. Save your progress and return later.',
+    loading: 'Loading setup…', unavailable: 'This area is available to Enterprise organizations.',
+    upgrade: 'View plan options', progress: 'Progress', completed: 'completed',
+    save: 'Save progress', saved: 'Progress saved.', continue: 'Continue',
+    finish: 'Finish review', complete: 'Mark as complete', open: 'Open setup',
+    refresh: 'Refresh', firstLocation: 'First location', createLocation: 'Create location',
+    locationName: 'Location name', slug: 'Public identifier', address: 'Address',
+    phone: 'Phone contact', timezone: 'IANA time zone',
+    createHint: 'The first location becomes the primary location. You can adjust hours and availability later.',
+    template: 'Schedule template', standard: 'Standard hours', extended: 'Extended hours',
+    templateHint: 'The template applies to the first location. Adjust exact hours later in settings.',
+    steps: 'Setup steps', suggestions: 'Suggestion', optional: 'Optional', required: 'Required',
+    noLocations: 'There is no active location yet.', noIntegrations: 'There is no active external integration yet.',
+    createFirst: 'Create the first location to unlock the remaining steps.',
+    testHint: 'Open public booking, create a real test appointment and return here to confirm. Cancel it afterwards if needed.',
+    testConfirm: 'I completed a test booking', finalHint: 'Review the previous steps and finish onboarding when everything is ready.',
+    locationCreated: 'Location created.', error: 'Could not save setup.',
+    org: 'Organization', profile: 'Business details', first: 'First location',
+    more: 'Additional locations', team: 'Professionals', assign: 'Assign professionals to locations',
+    services: 'Services and availability', permissions: 'Team and permissions',
+    website: 'Website and booking', integration: 'External website integration',
+    test: 'Test booking', review: 'Final checklist',
+    orgDesc: 'Your organization is created through the existing registration flow. This wizard never creates a parallel account.',
+    profileDesc: 'Confirm the public name, business details and organization contacts.',
+    firstDesc: 'Set up the first location, address, contact and time zone.',
+    moreDesc: 'Add other locations while keeping them isolated inside the same organization.',
+    teamDesc: 'Add the professionals who will work across your locations.',
+    assignDesc: 'Choose which locations each professional can receive bookings at.',
+    servicesDesc: 'Confirm your catalog, opening hours and availability per location.',
+    permissionsDesc: 'Set up administrators, managers and team permissions.',
+    websiteDesc: 'Configure your public presence and online booking options.',
+    integrationDesc: 'Authorize external domains and install the booking widget.',
+    testDesc: 'Validate the booking journey before opening to customers.',
+    reviewDesc: 'Confirm the organization is ready to operate.',
+    businessName: 'Trading name', legalName: 'Legal name', taxNumber: 'Tax number',
+    email: 'Business email', businessPhone: 'Business phone', websiteUrl: 'Website',
+    saveBusiness: 'Save business details', businessSaved: 'Details saved to progress. Update official profile details in settings.',
+    existingOrg: 'Active Enterprise organization', firstExists: 'An active location already exists.',
+    copyTip: 'Speed up setup by reusing the schedule template and replicating services and professionals in each location availability settings.',
+    empty: 'No data',
+  },
+} as const;
+
+export default function EnterpriseOnboardingPage() {
+  const { barbershopId } = useBarbershop();
+  const { locale } = useLanguage();
+  const { plan, loading: planLoading } = useFeatureAccess();
+  const t = COPY[locale === 'en' ? 'en' : 'pt'];
+  const pt = locale !== 'en';
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [activeStep, setActiveStep] = useState<StepId>('organization');
+  const [completedSteps, setCompletedSteps] = useState<StepId[]>([]);
+  const [draft, setDraft] = useState<Draft>({});
+  const [locations, setLocations] = useState<Location[]>([]);
+  const [integrations, setIntegrations] = useState<Integration[]>([]);
+  const [locationName, setLocationName] = useState('');
+  const [locationSlug, setLocationSlug] = useState('');
+  const [locationAddress, setLocationAddress] = useState('');
+  const [locationPhone, setLocationPhone] = useState('');
+  const [timezone, setTimezone] = useState('Europe/Lisbon');
+  const [template, setTemplate] = useState<'standard' | 'extended'>('standard');
+
+  const authHeaders = useCallback(async () => {
+    const supabase = createClient();
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.access_token) throw new Error(pt ? 'A sessão expirou. Inicia sessão novamente.' : 'Session expired. Sign in again.');
+    return { Authorization: `Bearer ${session.access_token}` };
+  }, [pt]);
+
+  const load = useCallback(async () => {
+    if (!barbershopId) return;
+    setLoading(true);
+    try {
+      const headers = await authHeaders();
+      const [progressResponse, locationsResponse, integrationsResponse] = await Promise.all([
+        fetch('/api/enterprise/onboarding', { headers, cache: 'no-store' }),
+        fetch('/api/enterprise/locations', { headers, cache: 'no-store' }),
+        fetch('/api/enterprise/booking-integrations', { headers, cache: 'no-store' }),
+      ]);
+      const [progressJson, locationsJson, integrationsJson] = await Promise.all([
+        progressResponse.json(), locationsResponse.json(), integrationsResponse.json(),
+      ]);
+      if (!progressResponse.ok) throw new Error(progressJson.error ?? t.error);
+      if (!locationsResponse.ok) throw new Error(locationsJson.error ?? t.error);
+      if (!integrationsResponse.ok) throw new Error(integrationsJson.error ?? t.error);
+
+      const nextLocations = ((locationsJson.locations ?? []) as Location[]).filter((item) => item.active);
+      const nextIntegrations = ((integrationsJson.integrations ?? []) as Integration[]).filter((item) => item.active);
+      const progress = progressJson.progress;
+      const nextCompleted = Array.isArray(progress?.completedSteps)
+        ? progress.completedSteps.filter((step: unknown): step is StepId => typeof step === 'string' && STEP_IDS.includes(step as StepId))
+        : [];
+      if (plan === 'enterprise') nextCompleted.push('organization');
+      if (nextLocations.length) nextCompleted.push('first_location');
+      if (nextIntegrations.length) nextCompleted.push('external_integration');
+      const uniqueCompleted = [...new Set(nextCompleted)];
+      setCompletedSteps(uniqueCompleted);
+      setDraft((progress?.draft ?? {}) as Draft);
+      setLocations(nextLocations);
+      setIntegrations(nextIntegrations);
+      const restored = progress?.draft?.lastVisitedStep;
+      if (typeof restored === 'string' && STEP_IDS.includes(restored as StepId)) setActiveStep(restored as StepId);
+      else {
+        const firstPending = STEP_IDS.find((step) => !uniqueCompleted.includes(step));
+        setActiveStep(firstPending ?? 'final_review');
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t.error);
+    } finally {
+      setLoading(false);
+    }
+  }, [authHeaders, barbershopId, plan, t.error]);
+
+  useEffect(() => {
+    if (!planLoading && plan === 'enterprise' && barbershopId) void load();
+    else if (!planLoading && plan !== 'enterprise') setLoading(false);
+  }, [barbershopId, load, plan, planLoading]);
+
+  const completedCount = completedSteps.filter((step) => step !== 'final_review').length;
+  const progress = Math.round((completedCount / (STEP_IDS.length - 1)) * 100);
+  const isComplete = completedSteps.includes('final_review');
+
+  const persist = useCallback(async (nextDraft: Draft, nextSteps: StepId[]) => {
+    setSaving(true);
+    try {
+      const headers = await authHeaders();
+      const response = await fetch('/api/enterprise/onboarding', {
+        method: 'PUT',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ draft: nextDraft, completedSteps: [...new Set(nextSteps)] }),
+      });
+      const json = await response.json();
+      if (!response.ok) throw new Error(json.error ?? t.error);
+      setDraft(nextDraft);
+      setCompletedSteps([...new Set(nextSteps)]);
+      return true;
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t.error);
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  }, [authHeaders, t.error]);
+
+  const saveDraft = async (updates: Partial<Draft>) => {
+    const nextDraft = { ...draft, ...updates, lastVisitedStep: activeStep };
+    await persist(nextDraft, completedSteps);
+    toast.success(t.saved);
+  };
+
+  const markComplete = async (step: StepId) => {
+    if (step === 'first_location' && locations.length === 0) {
+      toast.error(t.createFirst);
+      return;
+    }
+    if (step === 'external_integration' && integrations.length === 0) {
+      toast.error(t.noIntegrations);
+      return;
+    }
+    if (step === 'final_review') {
+      const missing = STEP_IDS.filter((item) => item !== 'final_review' && !completedSteps.includes(item));
+      if (missing.length) {
+        toast.error(pt ? 'Conclui primeiro todas as etapas anteriores.' : 'Complete all previous steps first.');
+        return;
+      }
+    }
+    const next = [...new Set([...completedSteps, step])];
+    const ok = await persist({ ...draft, lastVisitedStep: activeStep }, next);
+    if (ok) toast.success(pt ? 'Etapa concluída.' : 'Step completed.');
+  };
+
+  const createFirstLocation = async () => {
+    const name = locationName.trim();
+    const slug = (locationSlug || name).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (name.length < 2 || !slug || !locationAddress.trim()) {
+      toast.error(pt ? 'Indica o nome, identificador e morada da localização.' : 'Enter a location name, identifier and address.');
+      return;
+    }
+    setSaving(true);
+    try {
+      const headers = await authHeaders();
+      const weeklySchedule = createDefaultWeeklySchedule();
+      if (template === 'extended') {
+        for (const day of Object.keys(weeklySchedule) as Array<keyof typeof weeklySchedule>) {
+          if (day !== 'sunday') {
+            weeklySchedule[day] = {
+              day_off: false,
+              work_intervals: [{ start: '08:00', end: '21:00' }],
+              break_intervals: [],
+            };
+          }
+        }
+      }
+      const response = await fetch('/api/enterprise/locations', {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name, slug, address: locationAddress.trim(), phone: locationPhone.trim() || null,
+          timezone, weekly_schedule: weeklySchedule, is_default: true, booking_enabled: true,
+          public_visibility: true,
+        }),
+      });
+      const json = await response.json();
+      if (!response.ok) throw new Error(json.error ?? t.error);
+      setLocationName('');
+      setLocationSlug('');
+      toast.success(t.locationCreated);
+      await load();
+      await markComplete('first_location');
+      setActiveStep('more_locations');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t.error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const stepMeta = useMemo(() => [
+    { id: 'organization' as const, title: t.org, description: t.orgDesc, icon: Building2, href: '/dashboard/settings/billing' },
+    { id: 'business_profile' as const, title: t.profile, description: t.profileDesc, icon: ClipboardCheck, href: '/dashboard/settings/public-profile' },
+    { id: 'first_location' as const, title: t.first, description: t.firstDesc, icon: MapPin, href: null },
+    { id: 'more_locations' as const, title: t.more, description: t.moreDesc, icon: MapPin, href: '/dashboard/settings/locations' },
+    { id: 'professionals' as const, title: t.team, description: t.teamDesc, icon: Users, href: '/dashboard/equipa' },
+    { id: 'assignments' as const, title: t.assign, description: t.assignDesc, icon: Users, href: '/dashboard/settings/locations' },
+    { id: 'services_hours' as const, title: t.services, description: t.servicesDesc, icon: Scissors, href: '/dashboard/servicos' },
+    { id: 'team_permissions' as const, title: t.permissions, description: t.permissionsDesc, icon: ShieldCheck, href: '/dashboard/settings/team-access' },
+    { id: 'website_booking' as const, title: t.website, description: t.websiteDesc, icon: Globe2, href: '/dashboard/website' },
+    { id: 'external_integration' as const, title: t.integration, description: t.integrationDesc, icon: ExternalLink, href: '/dashboard/settings/booking-integrations' },
+    { id: 'test_booking' as const, title: t.test, description: t.testDesc, icon: CalendarCheck, href: '/dashboard/settings/public-profile' },
+    { id: 'final_review' as const, title: t.review, description: t.reviewDesc, icon: ClipboardCheck, href: null },
+  ], [t]);
+
+  const activeMeta = stepMeta.find((item) => item.id === activeStep) ?? stepMeta[0];
+  const activeIndex = STEP_IDS.indexOf(activeStep);
+  const previousStep = activeIndex > 0 ? STEP_IDS[activeIndex - 1] : null;
+  const nextStep = activeIndex < STEP_IDS.length - 1 ? STEP_IDS[activeIndex + 1] : null;
+
+  if (planLoading || loading) {
+    return <div className="mx-auto max-w-5xl space-y-5 p-4 sm:p-6"><Skeleton className="h-10 w-72" /><Skeleton className="h-3 w-full" /><div className="grid gap-4 md:grid-cols-[280px_1fr]"><Skeleton className="h-[480px]" /><Skeleton className="h-[480px]" /></div></div>;
+  }
+
+  if (plan !== 'enterprise' || !barbershopId) {
+    return <div className="mx-auto max-w-2xl p-6"><Card className="border-white/10 bg-zinc-950/60"><CardContent className="space-y-4 p-6"><Building2 className="size-8 text-emerald-400" /><h1 className="text-xl font-semibold text-white">{t.title}</h1><p className="text-sm text-zinc-400">{t.unavailable}</p><Button asChild><Link href="/dashboard/settings/billing">{t.upgrade}</Link></Button></CardContent></Card></div>;
+  }
+
+  return (
+    <main className="mx-auto max-w-6xl space-y-6 p-4 pb-12 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <Link href="/dashboard/enterprise" className="mb-3 inline-flex items-center gap-2 text-xs text-zinc-400 transition hover:text-white"><ArrowLeft className="size-3.5" />{pt ? 'Painel Enterprise' : 'Enterprise dashboard'}</Link>
+          <div className="flex items-center gap-2"><Sparkles className="size-5 text-emerald-400" /><h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{t.title}</h1></div>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">{t.subtitle}</p>
+        </div>
+        <Button variant="outline" className="border-white/10 bg-white/[0.03]" onClick={() => void load()} disabled={saving}><RefreshCw className="mr-2 size-4" />{t.refresh}</Button>
+      </div>
+
+      <Card className="overflow-hidden border-emerald-400/15 bg-gradient-to-br from-emerald-500/[0.10] via-zinc-950/80 to-zinc-950/90">
+        <CardContent className="space-y-3 p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-4"><div><p className="text-xs font-medium uppercase tracking-[0.16em] text-emerald-300">{t.progress}</p><p className="mt-1 text-2xl font-semibold tabular-nums text-white">{progress}%</p></div><div className="text-right text-xs text-zinc-400">{completedCount}/{STEP_IDS.length - 1} {t.completed}</div></div>
+          <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-emerald-400 transition-[width] duration-300" style={{ width: progress + '%' }} /></div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400"><span>{isComplete ? (pt ? 'Configuração concluída' : 'Setup complete') : (pt ? 'O progresso é guardado automaticamente quando concluis uma etapa.' : 'Progress is saved when you complete a step.')}</span><span>{saving ? (pt ? 'A guardar…' : 'Saving…') : t.saved}</span></div>
+        </CardContent>
+      </Card>
+
+      <div className="grid items-start gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
+        <Card className="border-white/[0.08] bg-zinc-950/55">
+          <CardHeader className="pb-3"><CardTitle className="text-sm text-white">{t.steps}</CardTitle></CardHeader>
+          <CardContent className="space-y-1 p-2 pt-0">
+            {stepMeta.map((step, index) => {
+              const done = completedSteps.includes(step.id);
+              const active = activeStep === step.id;
+              const Icon = step.icon;
+              return <button key={step.id} type="button" onClick={() => { setActiveStep(step.id); void persist({ ...draft, lastVisitedStep: step.id }, completedSteps); }} className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${active ? 'bg-emerald-400/10 text-white ring-1 ring-emerald-400/20' : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'}`}>
+                <span className={`flex size-7 shrink-0 items-center justify-center rounded-full ${done ? 'bg-emerald-400/15 text-emerald-300' : 'bg-white/[0.05] text-zinc-500'}`}>{done ? <Check className="size-4" /> : <span className="text-[11px] tabular-nums">{index + 1}</span>}</span>
+                <span className="min-w-0 flex-1 truncate text-xs font-medium">{step.title}</span>
+                {active && <span className="size-1.5 rounded-full bg-emerald-400" />}
+              </button>;
+            })}
+          </CardContent>
+        </Card>
+
+        <Card className="min-w-0 border-white/[0.08] bg-zinc-950/55">
+          <CardHeader className="space-y-2 border-b border-white/[0.06] pb-5">
+            <div className="flex items-center justify-between gap-3"><span className="text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-300">{pt ? `Etapa ${activeIndex + 1} de 12` : `Step ${activeIndex + 1} of 12`}</span>{completedSteps.includes(activeStep) && <span className="inline-flex items-center gap-1.5 text-xs text-emerald-300"><CheckCircle2 className="size-4" />{pt ? 'Concluída' : 'Completed'}</span>}</div>
+            <CardTitle className="text-xl text-white">{activeMeta.title}</CardTitle>
+            <p className="text-sm leading-6 text-zinc-400">{activeMeta.description}</p>
+          </CardHeader>
+          <CardContent className="space-y-5 p-5 sm:p-6">
+            {activeStep === 'organization' && <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] p-4"><div className="flex items-center gap-2 text-sm font-medium text-emerald-200"><CheckCircle2 className="size-4" />{t.existingOrg}</div><p className="mt-2 text-xs leading-5 text-zinc-400">{t.orgDesc}</p></div>}
+
+            {activeStep === 'business_profile' && <div className="grid gap-4 sm:grid-cols-2">
+              {([
+                ['organizationName', t.businessName], ['legalName', t.legalName], ['taxNumber', t.taxNumber],
+                ['businessEmail', t.email], ['businessPhone', t.businessPhone], ['website', t.websiteUrl],
+              ] as const).map(([key, label]) => <div key={key} className="space-y-2"><Label className="text-xs text-zinc-300">{label}</Label><Input value={String(draft[key] ?? '')} onChange={(event) => setDraft((current) => ({ ...current, [key]: event.target.value }))} className="border-white/10 bg-white/[0.04] text-white" /></div>)}
+              <div className="sm:col-span-2"><Button onClick={() => void saveDraft({})} disabled={saving}>{t.saveBusiness}</Button><p className="mt-2 text-xs text-zinc-500">{t.businessSaved}</p></div>
+            </div>}
+
+            {activeStep === 'first_location' && <div className="space-y-4">
+              {locations.length > 0 ? <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] p-4 text-sm text-emerald-200"><CheckCircle2 className="mr-2 inline size-4" />{t.firstExists} {locations[0].name}</div> : <>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2"><Label className="text-xs text-zinc-300">{t.locationName}</Label><Input value={locationName} onChange={(event) => { setLocationName(event.target.value); if (!locationSlug) setLocationSlug(event.target.value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')); }} className="border-white/10 bg-white/[0.04] text-white" placeholder={pt ? 'Ex.: Loja de Braga' : 'e.g. Braga store'} /></div>
+                  <div className="space-y-2"><Label className="text-xs text-zinc-300">{t.slug}</Label><Input value={locationSlug} onChange={(event) => setLocationSlug(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))} className="border-white/10 bg-white/[0.04] text-white" placeholder="loja-braga" /></div>
+                  <div className="space-y-2 sm:col-span-2"><Label className="text-xs text-zinc-300">{t.address}</Label><Input value={locationAddress} onChange={(event) => setLocationAddress(event.target.value)} className="border-white/10 bg-white/[0.04] text-white" /></div>
+                  <div className="space-y-2"><Label className="text-xs text-zinc-300">{t.phone}</Label><Input value={locationPhone} onChange={(event) => setLocationPhone(event.target.value)} className="border-white/10 bg-white/[0.04] text-white" /></div>
+                  <div className="space-y-2"><Label className="text-xs text-zinc-300">{t.timezone}</Label><Input value={timezone} onChange={(event) => setTimezone(event.target.value)} className="border-white/10 bg-white/[0.04] text-white" /></div>
+                </div>
+                <div className="space-y-2"><Label className="text-xs text-zinc-300">{t.template}</Label><div className="grid gap-2 sm:grid-cols-2"><button type="button" onClick={() => setTemplate('standard')} className={`rounded-xl border p-3 text-left text-sm ${template === 'standard' ? 'border-emerald-400/40 bg-emerald-400/[0.08] text-white' : 'border-white/10 bg-white/[0.02] text-zinc-400'}`}>{t.standard}</button><button type="button" onClick={() => setTemplate('extended')} className={`rounded-xl border p-3 text-left text-sm ${template === 'extended' ? 'border-emerald-400/40 bg-emerald-400/[0.08] text-white' : 'border-white/10 bg-white/[0.02] text-zinc-400'}`}>{t.extended}</button></div><p className="text-xs text-zinc-500">{t.templateHint}</p></div>
+                <p className="text-xs leading-5 text-zinc-500">{t.createHint}</p>
+                <Button onClick={() => void createFirstLocation()} disabled={saving} className="w-full sm:w-auto"><Plus className="mr-2 size-4" />{t.createLocation}</Button>
+              </>}
+            </div>}
+
+            {activeStep === 'more_locations' && <div className="space-y-4"><p className="text-sm text-zinc-300">{locations.length} {pt ? 'localização(ões) ativa(s)' : 'active location(s)'}</p><p className="text-xs leading-5 text-zinc-500">{t.copyTip}</p><Button asChild><Link href="/dashboard/settings/locations">{t.open}<ArrowRight className="ml-2 size-4" /></Link></Button></div>}
+
+            {activeStep === 'external_integration' && <div className="space-y-3"><p className="text-sm text-zinc-300">{integrations.length} {pt ? 'integração(ões) ativa(s)' : 'active integration(s)'}</p>{integrations.length === 0 && <p className="text-xs text-zinc-500">{t.noIntegrations}</p>}<Button asChild><Link href="/dashboard/settings/booking-integrations">{t.open}<ArrowRight className="ml-2 size-4" /></Link></Button></div>}
+
+            {activeStep === 'test_booking' && <div className="space-y-4"><p className="text-sm leading-6 text-zinc-300">{t.testHint}</p><Button variant="outline" asChild className="border-white/10"><Link href="/dashboard/settings/public-profile">{pt ? 'Abrir perfil público' : 'Open public profile'}<ExternalLink className="ml-2 size-4" /></Link></Button><label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm text-zinc-200"><input type="checkbox" checked={completedSteps.includes('test_booking')} onChange={(event) => { if (event.target.checked) void markComplete('test_booking'); else void persist(draft, completedSteps.filter((step) => step !== 'test_booking')); }} className="mt-0.5 size-4 accent-emerald-400" />{t.testConfirm}</label></div>}
+
+            {activeStep === 'final_review' && <div className="space-y-4"><p className="text-sm text-zinc-400">{t.finalHint}</p><div className="space-y-2">{stepMeta.filter((item) => item.id !== 'final_review').map((item) => <div key={item.id} className="flex items-center gap-3 rounded-lg border border-white/[0.06] px-3 py-2.5"><CheckCircle2 className={`size-4 ${completedSteps.includes(item.id) ? 'text-emerald-400' : 'text-zinc-600'}`} /><span className="flex-1 text-xs text-zinc-300">{item.title}</span><span className="text-[10px] text-zinc-500">{completedSteps.includes(item.id) ? (pt ? 'Concluído' : 'Done') : (pt ? 'Pendente' : 'Pending')}</span></div>)}</div><Button onClick={() => void markComplete('final_review')} disabled={saving || completedSteps.filter((step) => step !== 'final_review').length !== STEP_IDS.length - 1}>{t.finish}<Check className="ml-2 size-4" /></Button></div>}
+
+            {!['organization','business_profile','first_location','more_locations','external_integration','test_booking','final_review'].includes(activeStep) && <div className="space-y-4"><div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4"><p className="text-xs font-medium text-zinc-200">{t.suggestions}</p><p className="mt-1 text-xs leading-5 text-zinc-500">{activeStep === 'assignments' ? t.copyTip : activeMeta.description}</p></div>{activeMeta.href && <Button asChild><Link href={activeMeta.href}>{t.open}<ArrowRight className="ml-2 size-4" /></Link></Button>}</div>}
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-4">
+              <Button variant="ghost" className="text-zinc-400 hover:text-white" disabled={!previousStep || saving} onClick={() => previousStep && setActiveStep(previousStep)}>{pt ? 'Anterior' : 'Previous'}</Button>
+              <div className="flex flex-wrap gap-2"><Button variant="outline" className="border-white/10" onClick={() => void saveDraft({})} disabled={saving}>{t.save}</Button>{activeStep !== 'first_location' && activeStep !== 'test_booking' && activeStep !== 'final_review' && <Button onClick={() => void markComplete(activeStep)} disabled={saving || completedSteps.includes(activeStep)}>{completedSteps.includes(activeStep) ? <Check className="mr-2 size-4" /> : null}{t.complete}</Button>}{nextStep && <Button variant="secondary" onClick={() => { setActiveStep(nextStep); void persist({ ...draft, lastVisitedStep: nextStep }, completedSteps); }} disabled={saving}>{t.continue}<ArrowRight className="ml-2 size-4" /></Button>}</div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </main>
+  );
+}
