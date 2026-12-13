@@ -19,9 +19,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ pub
   const { data: integration, error } = await admin.from('booking_integrations')
     .select('shop_id').eq('public_key', publicKey).eq('active', true).maybeSingle();
   if (error || !integration) return NextResponse.json({ success: false, code: 'INTEGRATION_NOT_FOUND', error: 'Integration not found.' }, { status: 404 });
+  const forwardedHeaders = new Headers(request.headers);
+  forwardedHeaders.delete('content-length');
+  forwardedHeaders.delete('host');
   const forwarded = new Request(request.url, {
     method: 'POST',
-    headers: request.headers,
+    headers: forwardedHeaders,
     body: JSON.stringify({ ...parsed.value, shopId: integration.shop_id, integrationKey: publicKey }),
   });
   return normalizeVersionedBookingResponse(await createSharedBooking(forwarded));
