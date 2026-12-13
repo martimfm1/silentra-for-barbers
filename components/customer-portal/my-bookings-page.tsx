@@ -853,7 +853,7 @@ export function MyBookingsPage({
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-200/85">{copy('nextAppointment')}</p>
-                          <span className={\`inline-flex min-h-6 items-center rounded-full border px-2.5 text-[11px] font-semibold \${statusTone(nextAppointment.status)}\`}>
+                          <span className={`inline-flex min-h-6 items-center rounded-full border px-2.5 text-[11px] font-semibold ${statusTone(nextAppointment.status)}`}>
                             {statusLabel(nextAppointment.status, copy)}
                           </span>
                         </div>
@@ -1007,7 +1007,7 @@ export function MyBookingsPage({
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
                                 <p className="max-w-full truncate text-[11px] font-medium text-zinc-500">{item.barbershopName}</p>
-                                <span className={\`inline-flex min-h-6 items-center gap-1.5 rounded-full border px-2.5 text-[10px] font-semibold \${statusTone(item.status)}\`}>
+                                <span className={`inline-flex min-h-6 items-center gap-1.5 rounded-full border px-2.5 text-[10px] font-semibold ${statusTone(item.status)}`}>
                                   {item.status === 'scheduled' ? <CheckCircle2 className="size-3" aria-hidden="true" /> : item.status === 'pending' ? <Clock3 className="size-3" aria-hidden="true" /> : item.status === 'cancelled' ? <X className="size-3" aria-hidden="true" /> : <CheckCircle2 className="size-3" aria-hidden="true" />}
                                   {statusLabel(item.status, copy)}
                                 </span>
