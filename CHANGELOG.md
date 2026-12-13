@@ -50,6 +50,7 @@
 - Suportados ícones e imagens de identidade em formato WebP.
 - Renovada a navegação flutuante da dashboard mobile e melhorados os estados de carregamento com skeletons contextuais.
 - Melhorada a experiência mobile do POS, autenticação e diretório público de barbearias.
+- Renovadas visualmente as definições de aparência e melhorada a descoberta de barbearias no diretório público.
 
 ### Segurança, privacidade e comunicação
 
