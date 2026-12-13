@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 
 export async function verifyHCaptchaToken(
   token: unknown,
-  request: Request,
 ): Promise<NextResponse | null> {
   const secret = process.env.HCAPTCHA_SECRET_KEY;
   if (!secret) {
@@ -22,10 +21,6 @@ export async function verifyHCaptchaToken(
 
   try {
     const body = new URLSearchParams({ secret, response: token });
-    const forwardedFor = request.headers.get('x-forwarded-for');
-    const clientIp = forwardedFor?.split(',')[0]?.trim();
-    if (clientIp) body.set('remoteip', clientIp);
-
     const response = await fetch('https://api.hcaptcha.com/siteverify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
