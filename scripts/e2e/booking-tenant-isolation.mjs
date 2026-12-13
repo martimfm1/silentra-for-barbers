@@ -1359,6 +1359,114 @@ async function main() {
     assert.ifError(blockedState.error);
     assert.equal(blockedState.data.status, 'completed');
 
+    const breakFixture = await createCancelledWaitlistFixture('17:00', 'break-interval');
+    const { data: locationBeforeBreak, error: locationBeforeBreakError } = await admin
+      .from('locations')
+      .select('weekly_schedule')
+      .eq('id', waitlistLocationB.id)
+      .single();
+    assert.ifError(locationBeforeBreakError);
+    const weekdayKeys = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    const breakDayKey = weekdayKeys[new Date(waitlistDate + 'T12:00:00.000Z').getUTCDay()];
+    const scheduleWithBreak = {
+      ...locationBeforeBreak.weekly_schedule,
+      [breakDayKey]: {
+        ...locationBeforeBreak.weekly_schedule[breakDayKey],
+        break_intervals: [{ start: '17:00', end: '17:30' }],
+      },
+    };
+    const addBreak = await admin
+      .from('locations')
+      .update({ weekly_schedule: scheduleWithBreak })
+      .eq('id', waitlistLocationB.id);
+    assert.ifError(addBreak.error);
+    const breakClaim = await admin.rpc('claim_booking_waitlist_vacancies', {
+      p_batch_size: 5,
+    });
+    assert.ifError(breakClaim.error);
+    assert.equal(
+      (breakClaim.data ?? []).some((event) => event.vacancy_id === breakFixture.vacancyId),
+      false,
+      'A vacancy overlapping a location break must not be offered.',
+    );
+    const breakState = await admin
+      .from('booking_waitlist_vacancies')
+      .select('status')
+      .eq('id', breakFixture.vacancyId)
+      .single();
+    assert.ifError(breakState.error);
+    assert.equal(breakState.data.status, 'completed');
+    const restoreBreaks = await admin
+      .from('locations')
+      .update({ weekly_schedule: locationBeforeBreak.weekly_schedule })
+      .eq('id', waitlistLocationB.id);
+    assert.ifError(restoreBreaks.error);
+
+    const inactiveLocationFixture = await createCancelledWaitlistFixture('13:00', 'inactive-location');
+    const deactivateLocation = await admin
+      .from('locations')
+      .update({ active: false })
+      .eq('id', waitlistLocationB.id);
+    assert.ifError(deactivateLocation.error);
+    const inactiveLocationClaim = await admin.rpc('claim_booking_waitlist_vacancies', {
+      p_batch_size: 5,
+    });
+    assert.ifError(inactiveLocationClaim.error);
+    assert.equal(
+      (inactiveLocationClaim.data ?? []).some((event) => event.vacancy_id === inactiveLocationFixture.vacancyId),
+      false,
+      'An inactive location must not produce a waitlist offer.',
+    );
+    const inactiveLocationState = await admin
+      .from('booking_waitlist_vacancies')
+      .select('status')
+      .eq('id', inactiveLocationFixture.vacancyId)
+      .single();
+    assert.ifError(inactiveLocationState.error);
+    assert.equal(inactiveLocationState.data.status, 'pending');
+    const reactivateLocation = await admin
+      .from('locations')
+      .update({ active: true })
+      .eq('id', waitlistLocationB.id);
+    assert.ifError(reactivateLocation.error);
+    const retireInactiveLocationVacancy = await admin
+      .from('booking_waitlist_vacancies')
+      .update({ status: 'completed', last_error: 'E2E inactive-location assertion complete' })
+      .eq('id', inactiveLocationFixture.vacancyId);
+    assert.ifError(retireInactiveLocationVacancy.error);
+
+    const unassignedProfessionalFixture = await createCancelledWaitlistFixture('12:00', 'unassigned-professional');
+    const unassignProfessional = await admin
+      .from('professional_locations')
+      .update({ active: false })
+      .eq('barbershop_id', shopA.id)
+      .eq('location_id', waitlistLocationB.id)
+      .eq('professional_id', shopA.professionalId);
+    assert.ifError(unassignProfessional.error);
+    const unassignedProfessionalClaim = await admin.rpc('claim_booking_waitlist_vacancies', {
+      p_batch_size: 5,
+    });
+    assert.ifError(unassignedProfessionalClaim.error);
+    assert.equal(
+      (unassignedProfessionalClaim.data ?? []).some((event) => event.vacancy_id === unassignedProfessionalFixture.vacancyId),
+      false,
+      'A professional no longer assigned to the vacancy location must not receive an offer.',
+    );
+    const unassignedProfessionalState = await admin
+      .from('booking_waitlist_vacancies')
+      .select('status')
+      .eq('id', unassignedProfessionalFixture.vacancyId)
+      .single();
+    assert.ifError(unassignedProfessionalState.error);
+    assert.equal(unassignedProfessionalState.data.status, 'no_match');
+    const reassignProfessional = await admin
+      .from('professional_locations')
+      .update({ active: true })
+      .eq('barbershop_id', shopA.id)
+      .eq('location_id', waitlistLocationB.id)
+      .eq('professional_id', shopA.professionalId);
+    assert.ifError(reassignProfessional.error);
+
     const disabledFixture = await createCancelledWaitlistFixture('15:00', 'booking-disabled');
     const disableLocation = await admin
       .from('locations')
