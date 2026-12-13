@@ -9,7 +9,7 @@ import {
   type CommissionRuleLike,
 } from '../../lib/commissions/financial-rules';
 
-const ledger = readFileSync('supabase/migrations/20261212240000_enterprise_commission_ledger.sql', 'utf8');
+const ledger = readFileSync('supabase/migrations/20261212235900_enterprise_commission_ledger.sql', 'utf8');
 const attribution = readFileSync('supabase/migrations/20261213000000_commission_pos_attribution.sql', 'utf8');
 const commissionRoute = readFileSync('app/api/enterprise/commissions/route.ts', 'utf8');
 const rulesRoute = readFileSync('app/api/enterprise/commissions/rules/route.ts', 'utf8');
