@@ -18,6 +18,9 @@ assert.match(migration, /b\.location_id is not distinct from v_vacancy\.location
 assert.match(migration, /slot_starts_at timestamptz/i);
 assert.match(migration, /at time zone v_timezone/i);
 assert.match(migration, /l\.waitlist_enabled = true/i);
+assert.match(migration, /enabled_scope\.parent_barbershop_id = v\.barbershop_id/i);
+assert.match(migration, /enabled_scope\.parent_barbershop_id = v_vacancy\.barbershop_id/i);
+assert.match(migration, /count\(\*\)[\s\S]*?<= 1/i);
 assert.match(migration, /location_services/i);
 assert.match(migration, /professional_locations/i);
 assert.match(migration, /drop function if exists public\.claim_booking_waitlist_vacancies/i);
