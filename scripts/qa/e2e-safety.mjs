@@ -101,7 +101,7 @@ assert.match(runner, /Continuar com convite/, 'E2E must accept invitations in th
 assert.match(runner, /\/api\/auth\/login/, 'E2E must verify the real authenticated login API response.');
 assert.match(runner, /form\[data-testid="login-form"\]\[data-login-ready="true"\]/, 'E2E must wait for login form hydration before submitting credentials.');
 assert.match(loginPage, /data-login-ready=\{isClientReady \? 'true' : 'false'\}/, 'Login form must expose its hydration readiness state.');
-assert.match(loginPage, /disabled=\{isSubmitting \|\| !isClientReady\}/, 'Login submission must remain disabled until the client event handlers are hydrated.');
+assert.match(loginPage, /disabled=\{isSubmitting \|\| !isClientReady/, 'Login submission must remain disabled until the client event handlers are hydrated.');
 assert.match(siteNavbar, /nav\.myBookings[\s\S]*?href: '\/my-bookings'/, 'Guests must have a direct customer bookings entry in the public navigation.');
 assert.match(siteNavbar, /nav\.professionalAccess[\s\S]*?href: '\/login'/, 'Professional access must be labelled and lead to the professional sign-in page.');
 assert.match(loginPage, /href="\/my-bookings"/, 'The professional login and registration page must offer a customer bookings route.');
