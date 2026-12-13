@@ -134,7 +134,18 @@ export function SettingsSearch() {
             <div key={group}>
               <p className="px-4 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[.14em] text-zinc-500">{group}</p>
               {results.filter((entry) => entry.group === group).map((entry) => (
-                <Link key={entry.id} href={entry.href ?? `#${entry.id}`} onClick={() => setQuery('')} className="flex min-h-14 items-center gap-3 px-4 py-2 transition hover:bg-white/[.05] focus-visible:bg-white/[.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400">
+                <Link
+                  key={entry.id}
+                  href={entry.href ?? `#${entry.id}`}
+                  onClick={() => {
+                    if (!entry.href) {
+                      const target = document.getElementById(entry.id);
+                      target?.closest('details')?.setAttribute('open', '');
+                    }
+                    setQuery('');
+                  }}
+                  className="flex min-h-14 items-center gap-3 px-4 py-2 transition hover:bg-white/[.05] focus-visible:bg-white/[.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400"
+                >
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium text-zinc-100"><HighlightMatch text={entry.title} query={query.trim()} /></span>
                     <span className="mt-0.5 block text-xs text-zinc-500"><HighlightMatch text={entry.description} query={query.trim()} /></span>
