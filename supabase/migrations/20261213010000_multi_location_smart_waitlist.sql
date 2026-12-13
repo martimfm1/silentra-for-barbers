@@ -655,7 +655,7 @@ begin
 end;
 $;
 
-create or replace function public.complete_booking_waitlist_push_delivery(p_delivery_id uuid)
+create or replace function public.complete_booking_waitlist_push_delivery(p_delivery_id uuid, p_waitlist_id uuid)
 returns boolean
 language plpgsql
 security definer
@@ -667,7 +667,7 @@ begin
   update public.booking_waitlist_push_deliveries
   set status = 'sent', sent_at = now(), locked_at = null,
       last_error = null, updated_at = now()
-  where id = p_delivery_id and status = 'processing';
+  where id = p_delivery_id and waitlist_id = p_waitlist_id and status = 'processing';
   get diagnostics v_updated = row_count;
   return v_updated = 1;
 end;
@@ -675,6 +675,7 @@ $;
 
 create or replace function public.fail_booking_waitlist_push_delivery(
   p_delivery_id uuid,
+  p_waitlist_id uuid,
   p_error text default null
 )
 returns boolean
@@ -693,15 +694,17 @@ begin
       locked_at = null,
       last_error = left(coalesce(p_error, 'Push delivery failed'), 500),
       updated_at = now()
-  where id = p_delivery_id and status = 'processing';
+  where id = p_delivery_id
+    and waitlist_id = p_waitlist_id
+    and status = 'processing';
   get diagnostics v_updated = row_count;
   return v_updated = 1;
 end;
 $;
 
 revoke all on function public.claim_booking_waitlist_push_deliveries(integer) from public, anon, authenticated;
-revoke all on function public.complete_booking_waitlist_push_delivery(uuid) from public, anon, authenticated;
-revoke all on function public.fail_booking_waitlist_push_delivery(uuid, text) from public, anon, authenticated;
+revoke all on function public.complete_booking_waitlist_push_delivery(uuid, uuid) from public, anon, authenticated;
+revoke all on function public.fail_booking_waitlist_push_delivery(uuid, uuid, text) from public, anon, authenticated;
 grant execute on function public.claim_booking_waitlist_push_deliveries(integer) to service_role;
 grant execute on function public.complete_booking_waitlist_push_delivery(uuid) to service_role;
 grant execute on function public.fail_booking_waitlist_push_delivery(uuid, text) to service_role;
