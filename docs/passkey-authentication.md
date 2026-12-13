@@ -29,6 +29,7 @@ The hosted project's settings are not changed by committing `supabase/config.tom
 - The login page offers a separate passkey action.
 - Signed-in users can register, list, rename and delete passkeys in Account security.
 - MFA remains enforced: after passkey authentication, the app checks the current Supabase Auth assurance level and sends users through the existing MFA challenge when AAL2 is required.
+- When MFA is enabled on an account, passkey registration and deletion require an AAL2 session. The settings UI checks the assurance level and sends the user through the existing MFA challenge before retrying the action.
 - The browser stores and uses the private key through its platform authenticator or password manager. Silentra and Supabase only retain the public credential material.
 
 ## Compatibility and operational notes
