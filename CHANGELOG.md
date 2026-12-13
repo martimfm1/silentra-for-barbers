@@ -40,6 +40,8 @@
 
 - Adicionada a lista de espera inteligente com contexto de localização, preferências de horário e profissional, métricas por unidade e notificações push; a ativação multi-localização é gradual e controlada.
 - Melhoradas as preferências de marcação e a possibilidade de repetir reservas no portal de clientes.
+- Redesenhado o portal «As minhas marcações», com resumo das reservas, separação entre próximas e anteriores, estados mais claros e detalhes de marcação mais fáceis de consultar.
+- Adicionado um percurso guiado para reagendar, permitindo escolher profissional, serviço, dia e horário disponível, com uma experiência adaptada a telemóveis e computadores.
 - Adicionados bloqueios excecionais na agenda, confirmação de conflitos e ajustes de intervalos por profissional.
 - Melhoradas as estimativas de espera no atendimento sem marcação e a identificação da localização nos cartões da agenda mobile.
 - A agenda, a disponibilidade pública e o centro de notificações passaram a sincronizar alterações em tempo real, com recuperação automática da ligação.
