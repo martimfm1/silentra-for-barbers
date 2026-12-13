@@ -362,13 +362,20 @@ async function GET__unobserved(request: Request) {
   const startedAt = Date.now();
   const requestId = crypto.randomUUID();
   try {
-    const { data, error } = await admin.from('enterprise_report_email_settings')
-      .select('barbershop_id,enabled,frequency,recipient_emails,location_ids,timezone,updated_by')
-      .eq('enabled', true)
-      .order('updated_at', { ascending: true })
-      .limit(BATCH_SIZE);
-    if (error) throw error;
-    const settings = (data ?? []) as Settings[];
+    const settings: Settings[] = [];
+    for (let page = 0; page < 100; page += 1) {
+      const start = page * BATCH_SIZE;
+      const { data, error } = await admin.from('enterprise_report_email_settings')
+        .select('barbershop_id,enabled,frequency,recipient_emails,location_ids,timezone,updated_by')
+        .eq('enabled', true)
+        .order('updated_at', { ascending: true })
+        .order('barbershop_id', { ascending: true })
+        .range(start, start + BATCH_SIZE - 1);
+      if (error) throw error;
+      const batch = (data ?? []) as Settings[];
+      settings.push(...batch);
+      if (batch.length < BATCH_SIZE) break;
+    }
     const results: Array<Record<string, unknown>> = [];
     for (let offset = 0; offset < settings.length; offset += 5) {
       const batch = await Promise.all(settings.slice(offset, offset + 5).map(async (setting) => {
