@@ -115,7 +115,7 @@ assert.match(integrationTestRoute, /getPublicProfileById/);
 assert.match(settingsUi, /draftLocationIds/);
 assert.match(embed, /ORIGIN_NOT_ALLOWED/);
 assert.match(embed, /createEnterpriseBookingSessionToken/);
-assert.match(embed, /embedToken=/);
+assert.doesNotMatch(embed, /embedToken=/);
 assert.match(embed, /referrerpolicy=\"strict-origin-when-cross-origin\"/);
 assert.match(sessionHelper, /createHmac/);
 assert.match(sessionHelper, /timingSafeEqual/);
