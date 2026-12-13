@@ -1,10 +1,10 @@
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 type EnterpriseBookingSessionClaims = {
   v: 1;
   integrationId: string;
   shopId: string;
-  allowedOrigins: string[];
+  allowlistHash: string;
   expiresAt: number;
   nonce: string;
 };
@@ -27,7 +27,7 @@ export function createEnterpriseBookingSessionToken(input: {
     v: 1,
     integrationId: input.integrationId,
     shopId: input.shopId,
-    allowedOrigins: [...new Set(input.allowedOrigins)],
+    allowlistHash: createHash('sha256').update([...new Set(input.allowedOrigins)].sort().join('\n')).digest('hex'),
     expiresAt: now + ttlSeconds,
     nonce: randomBytes(16).toString('base64url'),
   };
@@ -85,9 +85,8 @@ export function verifyEnterpriseBookingSessionToken(input: {
       claims.shopId === input.shopId &&
       input.requestOrigin !== null &&
       input.requestOrigin === input.expectedRequestOrigin &&
-      Array.isArray(claims.allowedOrigins) &&
-      claims.allowedOrigins.length > 0 &&
-      claims.allowedOrigins.every((origin) => typeof origin === 'string' && allowedOrigins.includes(origin)) &&
+      typeof claims.allowlistHash === 'string' &&
+      claims.allowlistHash === createHash('sha256').update(allowedOrigins.filter((origin): origin is string => typeof origin === 'string').sort().join('\n')).digest('hex') &&
       typeof claims.expiresAt === 'number' &&
       claims.expiresAt >= now &&
       claims.expiresAt <= now + 3600 &&
