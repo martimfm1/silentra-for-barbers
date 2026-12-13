@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { assertSameOrigin } from '@/lib/security/csrf';
+import { assertSameOrigin } from '@/services/billing/http';
 import { withApiObservability } from '@/lib/observability/api';
 
 export const dynamic = 'force-dynamic';
@@ -33,7 +33,7 @@ async function GET__unobserved() {
 }
 
 async function POST__unobserved(request: Request) {
-  if (!assertSameOrigin(request)) {
+  try { assertSameOrigin(request); } catch {
     return NextResponse.json({ error: 'Pedido inválido.' }, { status: 403 });
   }
 
