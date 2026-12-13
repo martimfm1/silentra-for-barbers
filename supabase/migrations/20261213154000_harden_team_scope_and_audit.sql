@@ -82,7 +82,7 @@ begin
   values(v_shop,p_user_id,p_role_id,p_scope_type,v_actor)
   on conflict(barbershop_id,user_id) do update set role_id=excluded.role_id,scope_type=excluded.scope_type,created_by=v_actor
   returning id into v_scope_id;
-  if v_actor_role='owner' then
+  if v_actor_role='owner' or v_actor_scope_type='global' then
     delete from public.enterprise_member_scope_locations where membership_scope_id=v_scope_id;
   else
     delete from public.enterprise_member_scope_locations target_location
