@@ -20,7 +20,7 @@ const [
   readFile('app/api/silentra-admin/high-risk/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/moderation/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/shop/route.ts', 'utf8'),
-  readFile('supabase/migrations/20261213220000_silentra_admin_control_plane.sql', 'utf8'),
+  readFile('supabase/migrations/20261213221000_silentra_admin_control_plane.sql', 'utf8'),
 ]);
 
 assert.match(page, /getPlatformAdminContext/);
