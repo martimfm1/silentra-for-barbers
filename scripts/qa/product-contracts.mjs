@@ -1530,7 +1530,7 @@ const checks = [
     file: 'app/api/dashboard/barbershop-deletion/request-code/route.ts',
     test: (source) =>
       source.includes('getCurrentUser(request)') &&
-      source.includes('verifyAccountPassword(user.email, password') &&
+      source.includes('verifyAccountPassword(user.email, password, captchaToken)') &&
       source.includes('consumePublicRateLimit') &&
       source.includes('sendBarbershopDeletionCodeEmail') &&
       source.includes('expiresInSeconds: 600'),
@@ -1545,6 +1545,15 @@ const checks = [
       source.includes("storage.from('avatar').remove") &&
       source.includes("storage.from('banner').remove"),
   },
+  {
+    name: 'Barbershop deletion password reauthentication forwards hCaptcha and distinguishes auth failures',
+    file: 'lib/security/barbershop-deletion-auth.ts',
+    test: (source) =>
+      source.includes('options: { captchaToken }') &&
+      source.includes("error.code === 'invalid_credentials'") &&
+      source.includes('PASSWORD_VERIFICATION_UNAVAILABLE'),
+  },
+
   {
     name: 'Barbershop deletion migration detaches user profiles and restricts verification RPCs to service role',
     file: 'supabase/migrations/20261103010515_secure_barbershop_deletion.sql',
