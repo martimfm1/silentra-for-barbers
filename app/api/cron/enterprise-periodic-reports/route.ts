@@ -221,16 +221,27 @@ async function processSetting(admin: ReturnType<typeof createAdminClient>, setti
     return { status: 'invalid_settings', barbershopId: setting.barbershop_id };
   }
 
-  const [actorResult, planResult, shopResult] = await Promise.all([
-    admin.from('users').select('id,barbershop_id,role').eq('id', setting.updated_by).maybeSingle(),
+  const [actorAccessResult, planResult, shopResult] = await Promise.all([
+    admin.rpc('get_module_access_context', {
+      p_user_id: setting.updated_by,
+      p_permission_keys: ['analytics'],
+    }),
     admin.rpc('get_effective_billing_plan_for_barbershop', { p_barbershop_id: setting.barbershop_id }),
     admin.from('barbershops').select('id,name,default_language').eq('id', setting.barbershop_id).maybeSingle(),
   ]);
-  if (actorResult.error || planResult.error || shopResult.error) throw actorResult.error ?? planResult.error ?? shopResult.error;
-  const actor = actorResult.data;
+  if (actorAccessResult.error || planResult.error || shopResult.error) {
+    throw actorAccessResult.error ?? planResult.error ?? shopResult.error;
+  }
+  const actorAccess = Array.isArray(actorAccessResult.data)
+    ? actorAccessResult.data[0]
+    : actorAccessResult.data;
   const shop = shopResult.data;
-  if (!actor || actor.barbershop_id !== setting.barbershop_id ||
-    !['owner', 'admin'].includes(String(actor.role ?? '').toLowerCase())) {
+  if (
+    !actorAccess ||
+    actorAccess.barbershop_id !== setting.barbershop_id ||
+    actorAccess.permission_granted !== true ||
+    !['owner', 'admin'].includes(String(actorAccess.role ?? '').toLowerCase())
+  ) {
     return { status: 'configuration_owner_no_longer_authorized', barbershopId: setting.barbershop_id };
   }
   if (String(planResult.data ?? '').toLowerCase() !== 'enterprise') {
@@ -238,7 +249,12 @@ async function processSetting(admin: ReturnType<typeof createAdminClient>, setti
   }
   if (!shop) return { status: 'barbershop_not_found', barbershopId: setting.barbershop_id };
 
-  const scope = await resolveLocationAccessScope(admin, setting.barbershop_id, actor.id, actor.role);
+  const scope = await resolveLocationAccessScope(
+    admin,
+    setting.barbershop_id,
+    setting.updated_by,
+    String(actorAccess.role),
+  );
   const activeLocationsResult = await admin.from('locations')
     .select('id')
     .eq('parent_barbershop_id', setting.barbershop_id)
