@@ -94,6 +94,12 @@ export async function GET(
     }
   }
   if (!refererOrigin || !allowedOrigins.includes(refererOrigin)) {
+    await admin.from('booking_integration_events').insert({
+      integration_id: integration.id,
+      event_type: 'security.rejected',
+      outcome: 'warning',
+      error_code: 'ORIGIN_NOT_ALLOWED',
+    });
     return new NextResponse('Integration origin not allowed', {
       status: 404,
       headers: NO_STORE_REFERER_HEADERS,
