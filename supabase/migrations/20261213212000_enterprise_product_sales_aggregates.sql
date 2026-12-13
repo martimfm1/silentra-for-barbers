@@ -101,7 +101,7 @@ begin
     join public.pos_transaction_items item
       on item.transaction_id = transaction.id
       and item.product_id is not null
-    left join public.inventory_products product
+    join public.inventory_products product
       on product.id = item.product_id
       and product.barbershop_id = p_barbershop_id
   ),
