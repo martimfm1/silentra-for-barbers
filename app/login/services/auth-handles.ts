@@ -160,17 +160,27 @@ interface PasskeyLoginParams {
   setIsSubmitting: (loading: boolean) => void;
   setErrorMsg: (msg: string | null) => void;
   router: RouterLike;
+  captchaToken: string | null;
+  onCaptchaReset?: () => void;
 }
 
 export async function handlePasskeyLogin({
   setIsSubmitting,
   setErrorMsg,
   router,
+  captchaToken,
+  onCaptchaReset,
 }: PasskeyLoginParams) {
   setIsSubmitting(true);
   setErrorMsg(null);
 
   try {
+    if (!captchaToken) {
+      throw new Error(
+        'Conclui a verificação de segurança antes de continuar com a passkey.',
+      );
+    }
+
     if (
       typeof window === 'undefined' ||
       !window.isSecureContext ||
@@ -183,7 +193,9 @@ export async function handlePasskeyLogin({
     }
 
     const supabase = createClient();
-    const { error: passkeyError } = await supabase.auth.signInWithPasskey();
+    const { error: passkeyError } = await supabase.auth.signInWithPasskey({
+      options: { captchaToken },
+    });
     if (passkeyError) throw passkeyError;
 
     const response = await fetch('/api/auth/passkey/session', {
@@ -235,6 +247,7 @@ export async function handlePasskeyLogin({
     setErrorMsg(message);
   } finally {
     setIsSubmitting(false);
+    onCaptchaReset?.();
   }
 }
 
