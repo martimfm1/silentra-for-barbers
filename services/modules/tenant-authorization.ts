@@ -236,7 +236,7 @@ export async function requireTenantAuthorization(
     locationIds = (locations ?? []).map((location) => location.id);
   }
 
-  if (scopeType === 'locations' && (!request || !(await hasRequestLocationAccess(request, admin, profile.barbershop_id, locationIds, user.id))) {
+  if (scopeType === 'locations' && (!request || !(await hasRequestLocationAccess(request, admin, profile.barbershop_id, locationIds, user.id)))) {
     return { ok: false, status: 403 };
   }
 
