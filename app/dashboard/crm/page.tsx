@@ -191,6 +191,7 @@ export default function CRMPage() {
       const json = await response.json();
       if (!response.ok) throw new Error(json.error ?? t('crm.tagCreateFailed'));
       setTags((current) => current.filter((item) => item.id !== tag.id));
+      if (selectedTagId === tag.id) setSelectedTagId('');
       toast.success(locale === 'pt' ? 'Etiqueta eliminada.' : 'Tag deleted.');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t('crm.tagCreateFailed'));
