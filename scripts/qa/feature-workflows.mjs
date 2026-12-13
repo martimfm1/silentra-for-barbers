@@ -328,7 +328,9 @@ assert.ok(
 );
 assert.ok(
   dashboardPage.includes("t('dashboard.weeklyActivity')") &&
-    dashboardPage.includes('role="img"') &&
+    dashboardPage.includes('role="group"') &&
+    dashboardPage.includes('dynamicChartData.map((point) =>') &&
+    dashboardPage.includes('<ul className="sr-only">') &&
     dashboardPage.includes('grid h-full min-w-0 grid-cols-7') &&
     dashboardPage.includes('hasChartActivity') &&
     dashboardPage.includes("appointment.status !== 'cancelled'") &&
@@ -348,7 +350,7 @@ assert.ok(
     analyticsPage.includes('Faturação (€)') &&
     !posOverviewPage.includes('Eixo Y · Artigo') &&
     !posOverviewPage.includes('Eixo X · Percentagem da faturação'),
-  'Analytics and POS charts must keep readable value scales without redundant visible axis headings.',
+  'Analytics and POS charts must keep readable value scales, textual alternatives and no redundant visible axis headings.',
 );
 assert.ok(
   automationPage.includes('MarketingWorkspace initialView="automation"') &&
