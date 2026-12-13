@@ -20,6 +20,7 @@ assert.match(worker, /claim_booking_waitlist_push_deliveries/);
 assert.match(worker, /booking_waitlist_push_deliveries/);
 assert.match(worker, /fail_booking_waitlist_push_delivery/);
 assert.match(migration, /for update skip locked/i);
+assert.match(migration, /attempts = booking_waitlist_vacancies\.attempts \+ 1/i);
 assert.match(migration, /location_id is not distinct from v_vacancy\.location_id/i);
 assert.match(migration, /other\.location_id is not distinct from v_vacancy\.location_id/i);
 assert.match(migration, /a\.location_id is not distinct from v_vacancy\.location_id/i);
