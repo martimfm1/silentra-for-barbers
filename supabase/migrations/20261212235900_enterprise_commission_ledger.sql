@@ -610,7 +610,7 @@ begin
     v_rule_priority := v_rule.priority;
   else
     v_calculation_type := 'percentage';
-    v_rate := coalesce(v_professional.commission_percentage, 0);
+    v_rate := coalesce(v_professional.commission_percentage, 50);
     v_fixed := null;
     v_rule_id := null;
     v_rule_name := 'Legacy professional default';
