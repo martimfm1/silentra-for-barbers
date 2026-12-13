@@ -210,6 +210,7 @@ export function BookingDrawerCanonical({
 
 
   const [submitting, setSubmitting] = useState(false);
+  const bookingIdempotencyRef = useRef<{ fingerprint: string; key: string } | null>(null);
   const [error, setError] = useState('');
   const [retryKey, setRetryKey] = useState(0);
   const [name, setName] = useState('');
@@ -1210,50 +1211,58 @@ export function BookingDrawerCanonical({
     setSubmitting(true);
     setError('');
     try {
+      const bookingPayload = waitlistOnly
+        ? {
+            serviceId: service.id,
+            professionalId: waitlistAnyProfessional ? null : professional?.id ?? null,
+            integrationKey,
+            locationId: selectedLocationId,
+            date: currentDay.dateStr,
+            ...(waitlistTimeWindow !== 'any' ? {
+              preferredTimeStart: waitlistTimeWindow === 'morning' ? '08:00' : waitlistTimeWindow === 'afternoon' ? '12:00' : '17:00',
+              preferredTimeEnd: waitlistTimeWindow === 'morning' ? '12:00' : waitlistTimeWindow === 'afternoon' ? '17:00' : '22:00',
+            } : {}),
+            customerName: name.trim(),
+            customerPhone: phone.trim(),
+            customerEmail: email.trim(),
+            consent: true,
+          }
+        : {
+            shopId: shop.id,
+            integrationKey,
+            ...(selectedLocationId ? { locationId: selectedLocationId } : {}),
+            service: service.id,
+            date: currentDay.dateStr,
+            slot: selectedSlot,
+            professionalId: professional?.id ?? null,
+            customerName: name.trim(),
+            customerPhone: phone.trim(),
+            customerEmail: email.trim(),
+            ...(birthDateIso ? { customerBirthDate: birthDateIso } : {}),
+            customerMarketingEmailConsent: marketingEmailConsent,
+            prepayment: prepaymentActionSelected,
+          };
+      const serializedBookingPayload = JSON.stringify(bookingPayload);
+      const bookingHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (integrationKey && !waitlistOnly) {
+        if (!bookingIdempotencyRef.current || bookingIdempotencyRef.current.fingerprint !== serializedBookingPayload) {
+          bookingIdempotencyRef.current = { fingerprint: serializedBookingPayload, key: crypto.randomUUID() };
+        }
+        bookingHeaders['Idempotency-Key'] = bookingIdempotencyRef.current.key;
+      }
       const response = await fetch(
         waitlistOnly ? `/api/shops/${shop.id}/waitlist` : '/api/bookings',
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(
-            waitlistOnly
-              ? {
-                  serviceId: service.id,
-                  professionalId: waitlistAnyProfessional ? null : professional?.id ?? null,
-                  integrationKey,
-                  locationId: selectedLocationId,
-                  date: currentDay.dateStr,
-                  ...(waitlistTimeWindow !== 'any' ? {
-                    preferredTimeStart: waitlistTimeWindow === 'morning' ? '08:00' : waitlistTimeWindow === 'afternoon' ? '12:00' : '17:00',
-                    preferredTimeEnd: waitlistTimeWindow === 'morning' ? '12:00' : waitlistTimeWindow === 'afternoon' ? '17:00' : '22:00',
-                  } : {}),
-                  customerName: name.trim(),
-                  customerPhone: phone.trim(),
-                  customerEmail: email.trim(),
-                  consent: true,
-                }
-              : {
-                  shopId: shop.id,
-                  integrationKey,
-                  ...(selectedLocationId ? { locationId: selectedLocationId } : {}),
-                  service: service.id,
-                  date: currentDay.dateStr,
-                  slot: selectedSlot,
-                  professionalId: professional?.id ?? null,
-                  customerName: name.trim(),
-                  customerPhone: phone.trim(),
-                  customerEmail: email.trim(),
-                  ...(birthDateIso ? { customerBirthDate: birthDateIso } : {}),
-                  customerMarketingEmailConsent: marketingEmailConsent,
-                  prepayment: prepaymentActionSelected,
-                },
-          ),
+          headers: bookingHeaders,
+          body: serializedBookingPayload,
         },
       );
       const responseData = await response.json().catch(() => ({}));
       if (!response.ok || !responseData.success)
         throw new Error(responseData?.error || t('bookingDrawer.bookingError'));
       cacheRef.current.clear();
+      if (integrationKey && !waitlistOnly) bookingIdempotencyRef.current = null;
       if (waitlistOnly) {
         trackWaitlistJoined(appearance);
         setPaymentInstructions(null);
