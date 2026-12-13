@@ -52,7 +52,6 @@ function DashboardRealtimeBridge() {
           realtimeConnected = false;
         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
           realtimeConnected = false;
-          publishRealtimeStatus(navigator.onLine ? 'reconnecting' : 'offline');
         }
         if (error || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
           console.warn('[DASHBOARD_REALTIME_STATUS]', { status, message: error?.message });
