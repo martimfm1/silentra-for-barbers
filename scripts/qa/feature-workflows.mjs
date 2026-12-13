@@ -336,6 +336,10 @@ assert.ok(
     dashboardPage.includes("appointment.status !== 'cancelled'") &&
     dashboardPage.includes('point.bookings / maxBookings') &&
     dashboardPage.includes('bookingAxisTicks') &&
+    dashboardPage.includes('const weekStart = new Date(') &&
+    dashboardPage.includes('const weekEnd = new Date(weekStart)') &&
+    dashboardPage.includes('timestamp < weekStart.getTime()') &&
+    dashboardPage.includes('timestamp >= weekEnd.getTime()') &&
     !dashboardPage.includes('Eixo Y · Marcações') &&
     !dashboardPage.includes('Eixo X · Dia da semana') &&
     dashboardPage.includes('Weekly booking activity by weekday') &&
