@@ -1,5 +1,6 @@
 import { withApiObservability } from '@/lib/observability/api';
-import { NextResponse } from 'next/server';\nimport { createClient } from '@/lib/supabase/server';
+import { NextResponse } from 'next/server';
+import { createClient } from '@/lib/supabase/server';
 import {
   moduleErrorResponse,
   requireModuleContext,
