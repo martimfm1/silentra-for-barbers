@@ -535,10 +535,10 @@ begin
     return query
     select v_vacancy.id, w.id, w.shop_id, w.service_id,
       v_vacancy.professional_id, w.barbershop_id, w.location_id,
-      coalesce(l.name, ''), coalesce(l.timezone, 'UTC'),
+      coalesce(l.name, '')::text, coalesce(l.timezone, 'UTC')::text,
       w.offered_date, w.offered_time, w.offer_expires_at,
-      w.customer_name, w.customer_email, w.customer_phone,
-      s.name, p.name, sh.name, coalesce(b.default_language, 'pt'),
+      w.customer_name::text, w.customer_email::text, w.customer_phone::text,
+      s.name::text, p.name::text, sh.name::text, coalesce(b.default_language, 'pt')::text,
       v_vacancy.attempts + 1
     from public.booking_waitlist w
     join public.services s on s.id = w.service_id
