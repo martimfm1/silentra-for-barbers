@@ -31,6 +31,7 @@ import { cn } from '@/lib/utils';
 type Tab = 'overview' | 'rules' | 'periods' | 'history';
 type Option = { id: string; name: string };
 type ProfessionalAssignment = { professional_id: string; location_id: string };
+type ProductOption = Option & { location_id: string | null };
 type Rule = {
   id: string; name: string; location_id: string | null; professional_id: string | null;
   item_type: 'all' | 'service' | 'product'; service_id: string | null; product_id: string | null;
@@ -160,7 +161,7 @@ export default function EnterpriseCommissionsPage() {
   const [professionals, setProfessionals] = useState<Option[]>([]);
   const [professionalAssignments, setProfessionalAssignments] = useState<ProfessionalAssignment[]>([]);
   const [services, setServices] = useState<Option[]>([]);
-  const [products, setProducts] = useState<Option[]>([]);
+  const [products, setProducts] = useState<ProductOption[]>([]);
   const [canManageGlobalRules, setCanManageGlobalRules] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -221,6 +222,9 @@ export default function EnterpriseCommissionsPage() {
     );
     return professionals.filter((professional) => assignedIds.has(professional.id));
   };
+
+  const productsAtLocation = (locationId: string) =>
+    locationId ? products.filter((product) => product.location_id === null || product.location_id === locationId) : products;
 
   const monthMax = Math.max(1, ...metrics.monthly.map((item) => Math.abs(Number(item.commissionAmount) || 0)));
 
@@ -482,7 +486,7 @@ export default function EnterpriseCommissionsPage() {
                 <Field label={text('Aplicar a', 'Applies to')}><select value={ruleForm.itemType} onChange={(e) => setRuleForm((v) => ({ ...v, itemType: e.target.value as typeof emptyRule.itemType, serviceId: '', productId: '' }))} className={fieldClass}><option value="all">{text('Todos os artigos', 'All items')}</option><option value="service">{text('Serviços', 'Services')}</option><option value="product">{text('Produtos', 'Products')}</option></select></Field>
                 <Field label={text('Tipo de comissão', 'Commission type')}><select value={ruleForm.calculationType} onChange={(e) => setRuleForm((v) => ({ ...v, calculationType: e.target.value as typeof emptyRule.calculationType }))} className={fieldClass}><option value="percentage">{text('Percentagem', 'Percentage')}</option><option value="fixed">{text('Valor fixo por unidade', 'Fixed amount per unit')}</option></select></Field>
                 {ruleForm.itemType === 'service' ? <Field label={text('Serviço', 'Service')}><select value={ruleForm.serviceId} onChange={(e) => setRuleForm((v) => ({ ...v, serviceId: e.target.value }))} className={fieldClass}><option value="">{text('Todos os serviços', 'All services')}</option>{services.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field> : null}
-                {ruleForm.itemType === 'product' ? <Field label={text('Produto', 'Product')}><select value={ruleForm.productId} onChange={(e) => setRuleForm((v) => ({ ...v, productId: e.target.value }))} className={fieldClass}><option value="">{text('Todos os produtos', 'All products')}</option>{products.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field> : null}
+                {ruleForm.itemType === 'product' ? <Field label={text('Produto', 'Product')}><select value={ruleForm.productId} onChange={(e) => setRuleForm((v) => ({ ...v, productId: e.target.value }))} className={fieldClass}><option value="">{text('Todos os produtos', 'All products')}</option>{productsAtLocation(ruleForm.locationId).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field> : null}
                 {ruleForm.calculationType === 'percentage' ? <Field label={text('Percentagem (%)', 'Percentage (%)')}><Input type="number" min="0" max="100" step="0.01" value={ruleForm.percentage} onChange={(e) => setRuleForm((v) => ({ ...v, percentage: e.target.value }))} className={fieldClass} /></Field> : <Field label={text('Valor por unidade (€)', 'Per-unit amount (€)')}><Input type="number" min="0" step="0.01" value={ruleForm.fixedAmount} onChange={(e) => setRuleForm((v) => ({ ...v, fixedAmount: e.target.value }))} className={fieldClass} /></Field>}
                 <Field label={text('Prioridade', 'Priority')}><Input type="number" min="-10000" max="10000" step="1" value={ruleForm.priority} onChange={(e) => setRuleForm((v) => ({ ...v, priority: e.target.value }))} className={fieldClass} /></Field>
               </div>
