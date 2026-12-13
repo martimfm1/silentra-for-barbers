@@ -24,6 +24,7 @@ export function canReadCommissionLocation(
   scope: Awaited<ReturnType<typeof resolveLocationAccessScope>>,
   locationId: string | null,
 ) {
+  if (locationId === null) return scope.isOwner || !scope.hasLocations;
   return canAccessHistoricalLocation(scope, locationId);
 }
 
