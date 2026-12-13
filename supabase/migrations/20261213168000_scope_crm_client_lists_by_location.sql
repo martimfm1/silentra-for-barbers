@@ -83,7 +83,7 @@ $function$;
 
 create or replace function public.get_crm_clients_count_scoped(
   p_barbershop_id uuid,
-  p_location_id uuid,
+  p_location_ids uuid[],
   p_actor_user_id uuid,
   p_search text default ''
 )
@@ -101,19 +101,21 @@ begin
   select s.id,s.scope_type into v_scope_id,v_scope_type
   from public.enterprise_member_scopes s
   where s.barbershop_id=p_barbershop_id and s.user_id=p_actor_user_id;
-  if v_scope_id is null then raise exception 'team_scope_required' using errcode='42501'; end if;
-  if not exists(select 1 from public.locations l where l.id=p_location_id and l.parent_barbershop_id=p_barbershop_id and l.active=true) then
-    raise exception 'invalid_location_scope' using errcode='42501';
-  end if;
-  if v_scope_type='locations' and not exists(
-    select 1 from public.enterprise_member_scope_locations sl
-    where sl.membership_scope_id=v_scope_id and sl.barbershop_id=p_barbershop_id and sl.location_id=p_location_id
+  if v_scope_id is null or coalesce(cardinality(p_location_ids),0)=0 then raise exception 'team_scope_required' using errcode='42501'; end if;
+  if exists(select 1 from unnest(p_location_ids) requested(location_id) where not exists(
+    select 1 from public.locations l where l.id=requested.location_id and l.parent_barbershop_id=p_barbershop_id and l.active=true
+  )) then raise exception 'invalid_location_scope' using errcode='42501'; end if;
+  if v_scope_type='locations' and exists(
+    select 1 from unnest(p_location_ids) requested(location_id) where not exists(
+      select 1 from public.enterprise_member_scope_locations sl
+      where sl.membership_scope_id=v_scope_id and sl.barbershop_id=p_barbershop_id and sl.location_id=requested.location_id
+    )
   ) then raise exception 'cannot_access_unassigned_location' using errcode='42501'; end if;
 
   select count(*)::bigint into v_count
   from public.users u
   where u.barbershop_id=p_barbershop_id and u.role='client'
-    and exists(select 1 from public.appointments a where a.barbershop_id=p_barbershop_id and a.client_id=u.id and a.location_id=p_location_id)
+    and exists(select 1 from public.appointments a where a.barbershop_id=p_barbershop_id and a.client_id=u.id and a.location_id=any(p_location_ids))
     and (
       coalesce(trim(p_search),'')=''
       or position(lower(trim(p_search)) in lower(concat_ws(' ',u.name_complete,u.name,u.email,u.num_phone)))>0
@@ -123,9 +125,9 @@ end;
 $function$;
 
 revoke all on function public.get_crm_clients_page_scoped(uuid,uuid[],uuid,text,text,integer,integer) from public,anon,authenticated;
-grant execute on function public.get_crm_clients_page_scoped(uuid,uuid,uuid,text,text,integer,integer) to service_role;
+grant execute on function public.get_crm_clients_page_scoped(uuid,uuid[],uuid,text,text,integer,integer) to service_role;
 revoke all on function public.get_crm_clients_count_scoped(uuid,uuid[],uuid,text) from public,anon,authenticated;
-grant execute on function public.get_crm_clients_count_scoped(uuid,uuid,uuid,text) to service_role;
+grant execute on function public.get_crm_clients_count_scoped(uuid,uuid[],uuid,text) to service_role;
 
 notify pgrst,'reload schema';
 commit;
