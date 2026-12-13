@@ -95,6 +95,8 @@ assert.match(occupancyTrendMigration, /enterprise_dashboard_unavailable_ranges/i
 assert.match(occupancyTrendMigration, /appointment\.status <> 'cancelled'/i);
 assert.match(occupancyTrendMigration, /'occupancyTrend'/i);
 assert.match(occupancyTrendMigration, /occupancy_rate/i);
+assert.match(occupancyTrendMigration, /from capacity_by_professional_daily/i);
+assert.match(occupancyTrendMigration, /from booked_by_professional_daily/i);
 
 // Session-derived tenant and location membership must gate every aggregate call.
 assert.match(api, /requireModuleContext\(\s*'enterprise_reports',\s*'analytics'/);
