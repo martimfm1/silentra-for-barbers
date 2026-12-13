@@ -73,14 +73,15 @@ export function getEnterpriseReportWindow(
   if (frequency === 'monthly') {
     if (today.slice(8, 10) !== '01') return null;
     const currentMonthStart = monthStart(today);
-    const period = previousMonth(currentMonthStart);
+    const periodEnd = addDays(currentMonthStart, -1);
+    const periodStart = monthStart(periodEnd);
     const periodDays = Math.floor(
-      (Date.parse(period.end + 'T00:00:00.000Z') - Date.parse(period.start + 'T00:00:00.000Z')) / 86_400_000,
+      (Date.parse(periodEnd + 'T00:00:00.000Z') - Date.parse(periodStart + 'T00:00:00.000Z')) / 86_400_000,
     ) + 1;
     return {
       frequency,
-      periodStart: period.start,
-      periodEnd: period.end,
+      periodStart,
+      periodEnd,
       // The aggregation contract compares equal-length periods. This is the
       // immediately preceding window, even when calendar months differ in length.
       previousStart: addDays(period.start, -periodDays),
