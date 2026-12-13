@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(45);
+select plan(46);
 
 select has_table('public','enterprise_roles','Enterprise roles table exists.');
 select has_table('public','enterprise_member_scopes','Member role and scope assignments exist.');
@@ -51,6 +51,13 @@ select ok(position('v_actor_scope_type=''global''' in pg_get_functiondef('public
 select ok(position('cannot_override_member_outside_scope' in pg_get_functiondef('public.enterprise_set_permission_override(uuid,text,boolean,uuid)'::regprocedure))>0,'Delegated permission overrides are limited to shared locations.');
 select ok(position('cannot_grant_or_change_global_permission' in pg_get_functiondef('public.enterprise_set_permission_override(uuid,text,boolean,uuid)'::regprocedure))>0,'Only owners can grant or change organization-wide permission overrides.');
 select ok(position('enterprise_scope.role_key=''admin'' and enterprise_scope.scope_type=''global''' in pg_get_functiondef('public.get_module_access_context(uuid,text[])'::regprocedure))>0,'Location-scoped administrators are downgraded in legacy module route guards.');
+select ok(
+  position('v_actor_scope_id is null' in pg_get_functiondef('public.enterprise_set_member_access(uuid,uuid,text,uuid[])'::regprocedure))>0
+  and position('v_actor_scope_id is null' in pg_get_functiondef('public.enterprise_set_permission_override(uuid,text,boolean,uuid)'::regprocedure))>0
+  and position('v_actor_scope_id is null' in pg_get_functiondef('public.enterprise_create_team_invite(text,text,uuid,text,uuid[],integer)'::regprocedure))>0
+  and position('v_actor_scope_id is null' in pg_get_functiondef('public.enterprise_revoke_team_invite(uuid)'::regprocedure))>0,
+  'Every delegated team RPC fails closed without an Enterprise membership scope.'
+);
 
 select * from finish();
 rollback;
