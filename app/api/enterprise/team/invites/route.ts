@@ -59,7 +59,7 @@ async function POST__unobserved(request: Request) {
   const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
   const roleId = typeof body?.roleId === 'string' ? body.roleId : '';
   const scopeType = body?.scopeType === 'global' ? 'global' : 'locations';
-  const locationIds = Array.isArray(body?.locationIds) ? body.locationIds.filter((id): id is string => typeof id === 'string') : [];
+  const locationIds = scopeType === 'locations' && Array.isArray(body?.locationIds) ? [...new Set(body.locationIds.filter((id): id is string => typeof id === 'string'))] : [];
   const expiresInHours = [24, 72, 168, 336].includes(Number(body?.expiresInHours)) ? Number(body?.expiresInHours) : 168;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !roleId || (scopeType === 'locations' && !locationIds.length))
     return NextResponse.json({ error: 'Email, papel e localizações são obrigatórios.' }, { status: 400 });
@@ -70,7 +70,7 @@ async function POST__unobserved(request: Request) {
     p_email: email, p_token_hash: tokenHash, p_role_id: roleId,
     p_scope_type: scopeType, p_location_ids: locationIds, p_expires_in_hours: expiresInHours,
   });
-  if (error) return NextResponse.json({ error: error.code === '23505' ? 'Já existe um convite ativo para este email.' : 'Não foi possível criar o convite.' }, { status: error.code === '23505' ? 409 : 400 });
+  if (error) return NextResponse.json({ error: error.message === 'member_already_assigned_to_an_organization' ? 'Este email já pertence a outra organização.' : error.code === '23505' ? 'Já existe um convite ativo para este email.' : 'Não foi possível criar o convite.' }, { status: error.code === '23505' ? 409 : 400 });
   const origin = new URL(request.url).origin;
   const inviteUrl = origin + '/team-invite/accept#' + encodeURIComponent(token);
   const sent = await sendBrevoEmail({
