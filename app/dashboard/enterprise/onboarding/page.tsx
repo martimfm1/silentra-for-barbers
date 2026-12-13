@@ -219,7 +219,7 @@ export default function EnterpriseOnboardingPage() {
       const nextLocations = ((locationsJson.locations ?? []) as Location[]).filter((item) => item.active);
       const nextIntegrations = ((integrationsJson.integrations ?? []) as Integration[]).filter((item) => item.active);
       const progress = progressJson.progress;
-      const nextCompleted = Array.isArray(progress?.completedSteps)
+      const nextCompleted: StepId[] = Array.isArray(progress?.completedSteps)
         ? progress.completedSteps.filter((step: unknown): step is StepId => typeof step === 'string' && STEP_IDS.includes(step as StepId))
         : [];
       if (plan === 'enterprise') nextCompleted.push('organization');
@@ -253,7 +253,7 @@ export default function EnterpriseOnboardingPage() {
 
   useEffect(() => {
     if (!planLoading && plan === 'enterprise' && barbershopId) void load();
-    else if (!planLoading && plan !== 'enterprise') setLoading(false);
+    else if (!planLoading && (plan !== 'enterprise' || !barbershopId)) setLoading(false);
   }, [barbershopId, load, plan, planLoading]);
 
   useEffect(() => {
@@ -276,6 +276,7 @@ export default function EnterpriseOnboardingPage() {
     return () => window.clearTimeout(timeout);
   }, [authHeaders, barbershopId, draft, loading, plan, planLoading, pt]);
 
+  const isComplete = completedSteps.includes('final_review');
   const completedCount = completedSteps.filter((step) => step !== 'final_review').length;
   const progress = Math.round((completedCount / (STEP_IDS.length - 1)) * 100);
 
