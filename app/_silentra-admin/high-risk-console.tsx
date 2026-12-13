@@ -27,6 +27,7 @@ type HighRiskRecord = {
   slug: string | null;
   createdAt: string | null;
   profileCount?: number;
+  roles?: string[];
   eligible: boolean;
   blockReason: string | null;
 };
@@ -156,7 +157,7 @@ export default function HighRiskConsole() {
       setReason('');
       const details = selected.type === 'account'
         ? 'A identidade foi removida. ' + (payload.anonymized
-            ? 'Os dados pessoais dos perfis históricos foram anonimizados.'
+            ? 'Os dados pessoais dos perfis CRM e snapshots de contacto das marcações foram anonimizados.'
             : 'A anonimização dos perfis históricos requer revisão.')
         : 'A barbearia e os respetivos dados operacionais foram removidos.';
       setSuccess(details);
@@ -215,7 +216,7 @@ export default function HighRiskConsole() {
                 <Building2 className="size-4" />Barbearias
               </button>
               <button type="button" onClick={() => chooseType('account')} aria-pressed={recordType === 'account'} className={'flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-colors ' + (recordType === 'account' ? 'border-rose-300/25 bg-rose-300/[0.08] text-rose-100' : 'border-white/[0.07] bg-black/15 text-zinc-500 hover:bg-white/[0.04]')}>
-                <CircleUserRound className="size-4" />Contas de clientes
+                <CircleUserRound className="size-4" />Contas e identidades
               </button>
             </div>
             <form onSubmit={(event) => { event.preventDefault(); void search(recordType, query); }} className="mt-4 flex gap-2">
@@ -271,7 +272,7 @@ export default function HighRiskConsole() {
                   <div className="flex items-start gap-3">
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-rose-300/10 text-rose-200">{selected.type === 'barbershop' ? <Building2 className="size-4" /> : <CircleUserRound className="size-4" />}</span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-rose-200/60">{selected.type === 'barbershop' ? 'Barbearia selecionada' : 'Conta de cliente selecionada'}</p>
+                      <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-rose-200/60">{selected.type === 'barbershop' ? 'Barbearia selecionada' : 'Identidade selecionada'}</p>
                       <p className="mt-1 break-words text-sm font-semibold text-white">{selected.name}</p>
                       <p className="mt-1 break-all font-mono text-[10px] text-zinc-600">{selected.type === 'barbershop' ? selected.id : selected.email ?? selected.id}</p>
                     </div>
@@ -293,9 +294,9 @@ export default function HighRiskConsole() {
                   <div className="space-y-2 rounded-2xl border border-white/[0.06] bg-black/15 p-4">
                     <p className="text-xs font-semibold text-zinc-200">Consequências da eliminação</p>
                     {[
-                      'Apaga a identidade de autenticação do cliente e as sessões associadas.',
-                      'Anonimiza os perfis CRM ligados a esta identidade.',
-                      'Preserva marcações, histórico, notas, fidelização e relações financeiras através de registos anonimizados.',
+                      'Apaga a identidade de autenticação e as sessões associadas.',
+                      'Anonimiza os campos pessoais dos perfis CRM ligados a esta identidade.',
+                      'Preserva as relações e os registos operacionais para não quebrar o histórico.',
                       'A operação é bloqueada se a identidade também pertencer a um proprietário ou membro da equipa.',
                     ].map((item) => <p key={item} className="flex gap-2 text-[10px] leading-5 text-zinc-500"><span className="mt-1 size-1 shrink-0 rounded-full bg-rose-300/70" />{item}</p>)}
                   </div>
