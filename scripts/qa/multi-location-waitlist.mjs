@@ -6,6 +6,7 @@ const migration = read('supabase/migrations/20261213010000_multi_location_smart_
 const publicApi = read('app/api/shops/[id]/waitlist/route.ts');
 const worker = read('app/api/cron/booking-waitlist-offers/route.ts');
 const dashboardApi = read('app/api/dashboard/waitlist/route.ts');
+const dashboardPage = read('app/dashboard/espera/page.tsx');
 const drawer = read('app/barbershops/components/booking-drawer-canonical.tsx');
 
 assert.match(migration, /waitlist_enabled boolean not null default false/i);
@@ -28,8 +29,17 @@ assert.doesNotMatch(drawer, /Location-specific waitlists are not available yet/)
 assert.match(worker, /location_timezone/);
 assert.match(worker, /searchParams\.set\('location'/);
 assert.match(worker, /locationTimeZone/);
+assert.match(worker, /sendWebPushToCustomerEmail/);
+assert.match(worker, /BOOKING_WAITLIST_PUSH_DELIVERY/);
 assert.match(dashboardApi, /locationId/);
 assert.match(dashboardApi, /conversionRate/);
 assert.match(dashboardApi, /averageWaitMinutes/);
+assert.match(dashboardApi, /resolveLocationAccessScope/);
+assert.match(dashboardApi, /canAccessLocation/);
+assert.match(dashboardPage, /api\\/enterprise\\/locations/);
+assert.match(dashboardPage, /All locations|Todas as localizações/);
+assert.match(dashboardPage, /averageWaitMinutes/);
+assert.match(drawer, /waitlistAnyProfessional/);
+assert.match(drawer, /waitlistTimeWindow/);
 
 console.log('Multi-location waitlist static contracts passed.');
