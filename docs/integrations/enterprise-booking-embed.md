@@ -238,7 +238,7 @@ A API v1 é uma interface de browser destinada à integração através do ifram
 X-Silentra-Embed-Session: <short-lived-signed-token>
 ```
 
-O token tem validade limitada, está associado à integração, ao perfil e a uma origem HTTPS autorizada, e é validado no servidor. As chamadas API executadas dentro do iframe também têm de corresponder à origem da própria aplicação Silentra; esta verificação é distinta da origem do website hospedeiro. O loader não o expõe à página hospedeira nem o coloca no URL. O wrapper só entrega o token à aplicação de booking depois de validar a origem do website hospedeiro e receber o sinal de hidratação da aplicação interna. A navegação interna usa `no-referrer`.
+O token tem validade limitada, está associado à integração, ao perfil e a uma origem HTTPS autorizada, e é validado no servidor. As chamadas API executadas dentro do iframe também têm de corresponder à origem da própria aplicação Silentra; esta verificação é distinta da origem do website hospedeiro. O loader não o expõe à página hospedeira nem o coloca no URL. O wrapper só entrega o token à aplicação de booking depois de validar a origem do website hospedeiro e receber o sinal de hidratação da aplicação interna. A navegação interna usa `strict-origin-when-cross-origin`; como o token nunca está no URL, o referrer não transporta credenciais.
 
 | Método | Endpoint | Função |
 | --- | --- | --- |
