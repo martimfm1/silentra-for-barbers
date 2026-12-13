@@ -43,6 +43,10 @@ assert.match(page, /setCatalogFilter/);
 assert.match(page, /aria-pressed=\{catalogFilter/);
 assert.match(page, /filteredClients/);
 assert.match(page, /Search by name or phone/);
+assert.match(page, /id="pos-catalog-search"/);
+assert.match(page, /aria-label=\{locale === 'pt' \? 'Pesquisar produtos e serviços'/);
+assert.match(page, /focus-visible:ring-offset-2 focus-visible:ring-offset-background/);
+assert.match(page, /role="status" aria-live="polite"/);
 
 console.log('POS catalog API QA passed: authenticated tenant-scoped catalog and browser isolation.');
 
