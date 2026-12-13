@@ -4,6 +4,10 @@
 
 begin;
 
+-- Rollout gate: branch waitlists remain disabled until isolation/concurrency QA passes.
+alter table public.locations
+  add column if not exists waitlist_enabled boolean not null default false;
+
 alter table public.booking_waitlist_vacancies
   add column if not exists location_id uuid,
   add column if not exists slot_starts_at timestamptz;
@@ -258,7 +262,7 @@ begin
           select 1 from public.locations l
           where l.id = v.location_id
             and l.parent_barbershop_id = v.barbershop_id
-            and l.active = true and l.booking_enabled = true
+            and l.active = true and l.booking_enabled = true and l.waitlist_enabled = true
         ))
         or (v.location_id is null and not exists (
           select 1 from public.locations l
@@ -275,7 +279,7 @@ begin
       from public.locations l
       where l.id = v_vacancy.location_id
         and l.parent_barbershop_id = v_vacancy.barbershop_id
-        and l.active = true and l.booking_enabled = true;
+        and l.active = true and l.booking_enabled = true and l.waitlist_enabled = true;
       if not found then
         update public.booking_waitlist_vacancies
         set status = 'completed', updated_at = now(),
@@ -377,7 +381,7 @@ begin
           exists (select 1 from public.locations l
             where l.id = v_vacancy.location_id
               and l.parent_barbershop_id = v_vacancy.barbershop_id
-              and l.active = true and l.booking_enabled = true)
+              and l.active = true and l.booking_enabled = true and l.waitlist_enabled = true)
           and exists (select 1 from public.location_services ls
             where ls.barbershop_id = w.barbershop_id
               and ls.location_id = w.location_id
