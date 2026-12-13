@@ -78,6 +78,7 @@ async function GET__unobserved(request: Request) {
       { data: bookingServiceAssignments, error: bookingServiceAssignmentsError },
       { data: clients, error: clientsError },
       { data: locations, error: locationsError },
+      { data: professionalAssignments, error: professionalAssignmentsError },
     ] = await Promise.all([
       (() => {
         let productsQuery = admin
@@ -122,6 +123,11 @@ async function GET__unobserved(request: Request) {
         .order('name_complete')
         .limit(500),
       buildLocationsQuery(),
+      locationId
+        ? admin.from('professional_locations').select('professional_id')
+            .eq('barbershop_id', barbershopId).eq('location_id', locationId)
+            .eq('active', true).limit(500)
+        : Promise.resolve({ data: [] as Array<{ professional_id: string }>, error: null }),
     ]);
 
     if (
@@ -130,7 +136,8 @@ async function GET__unobserved(request: Request) {
       bookingSettingsError ||
       bookingServiceAssignmentsError ||
       clientsError ||
-      locationsError
+      locationsError ||
+      professionalAssignmentsError
     ) {
       throw (
         productsError ??
@@ -138,7 +145,8 @@ async function GET__unobserved(request: Request) {
         bookingSettingsError ??
         bookingServiceAssignmentsError ??
         clientsError ??
-        locationsError
+        locationsError ??
+        professionalAssignmentsError
       );
     }
     let assignedServiceIds = [...new Set((serviceAssignments ?? []).map((item) => item.service_id))];
@@ -157,6 +165,15 @@ async function GET__unobserved(request: Request) {
       ? { data: [] as Array<{ id: string; name: string; price: number; duration: number }>, error: null }
       : await (locationId ? servicesQuery.in('id', assignedServiceIds) : servicesQuery);
     if (servicesError) throw servicesError;
+
+    const assignedProfessionalIds = [...new Set((professionalAssignments ?? []).map((item) => item.professional_id))];
+    const professionalsQuery = admin.from('professionals')
+      .select('id,name').eq('barbershop_id', barbershopId).eq('active', true)
+      .order('name').limit(500);
+    const { data: professionals, error: professionalsError } = locationId && assignedProfessionalIds.length === 0
+      ? { data: [] as Array<{ id: string; name: string }>, error: null }
+      : await (locationId ? professionalsQuery.in('id', assignedProfessionalIds) : professionalsQuery);
+    if (professionalsError) throw professionalsError;
 
     const productRows = (products ?? []) as Array<{
       id: string;
@@ -187,6 +204,7 @@ async function GET__unobserved(request: Request) {
         products: sellableProducts,
         services: services ?? [],
         clients: clients ?? [],
+        professionals: professionals ?? [],
         locations: locations ?? [],
         selectedLocationId: locationId,
         limits: {
