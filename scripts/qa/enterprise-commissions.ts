@@ -193,12 +193,19 @@ for (const [source, path] of [
 }
 assert.match(commissionRoute, /commission_audit_events/);
 assert.match(commissionRoute, /historicalLocationIds\.includes\(locationId\)/);
+assert.match(commissionRoute, /rangeDays > 366/);
+assert.match(exportRoute, /rangeDays > 366/);
+assert.match(optionsRoute, /professionalAssignments/);
+assert.match(rulesRoute, /canAccessLocation/);
+assert.match(page, /filterLocationId/);
+assert.match(page, /professionalsAtLocation/);
 assert.match(page, /auditEvents\.map/);
 assert.match(periodActionRoute, /commission_approve/);
 assert.match(periodActionRoute, /commission_pay/);
 assert.match(adjustmentRoute, /commission_adjustments/);
 assert.match(exportRoute, /text\/csv/);
-assert.match(exportRoute, /replace/);\nassert.doesNotMatch(exportRoute, /\(item: any\)/);
+assert.match(exportRoute, /replace/);
+assert.doesNotMatch(exportRoute, /\(item: any\)/);
 assert.match(exportRoute, /\^\[=+@/);
 assert.match(permissions, /commission_rules: \['commission_rules'\]/);
 assert.match(teamPage, /'commission_approve'/);
@@ -214,5 +221,6 @@ assert.match(page, /Registar pagamento|Mark as paid/);
 assert.match(page, /Auditoria financeira|Financial audit/);
 
 console.log('Enterprise commission contracts passed: discounts, fixed/percentage rules, rule snapshots, refunds, idempotency, multi-location authorization, audit and settlement workflow.');
+
 
 
