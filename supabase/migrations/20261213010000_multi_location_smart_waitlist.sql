@@ -15,7 +15,7 @@ alter table public.booking_waitlist
 create unique index if not exists locations_parent_barbershop_id_id_uidx
   on public.locations (parent_barbershop_id, id);
 
-do $
+do $waitlist_location$
 begin
   if not exists (
     select 1 from pg_constraint
@@ -29,7 +29,7 @@ begin
       on delete restrict;
   end if;
 end;
-$;
+$waitlist_location$;
 
 create index if not exists booking_waitlist_location_queue_idx
   on public.booking_waitlist (barbershop_id, location_id, status, preferred_date, created_at);
@@ -579,7 +579,7 @@ returns table (
 language plpgsql
 security definer
 set search_path = public
-as $
+as $waitlist_push_claim$
 declare
   v_delivery record;
 begin
@@ -655,14 +655,14 @@ begin
     where d.id = v_delivery.id;
   end loop;
 end;
-$;
+$waitlist_push_claim$;
 
 create or replace function public.complete_booking_waitlist_push_delivery(p_delivery_id uuid, p_waitlist_id uuid)
 returns boolean
 language plpgsql
 security definer
 set search_path = public
-as $
+as $waitlist_push_complete$
 declare
   v_updated integer;
 begin
@@ -673,7 +673,7 @@ begin
   get diagnostics v_updated = row_count;
   return v_updated = 1;
 end;
-$;
+$waitlist_push_complete$;
 
 create or replace function public.fail_booking_waitlist_push_delivery(
   p_delivery_id uuid,
@@ -684,7 +684,7 @@ returns boolean
 language plpgsql
 security definer
 set search_path = public
-as $
+as $waitlist_push_fail$
 declare
   v_updated integer;
 begin
@@ -702,7 +702,7 @@ begin
   get diagnostics v_updated = row_count;
   return v_updated = 1;
 end;
-$;
+$waitlist_push_fail$;
 
 revoke all on function public.claim_booking_waitlist_push_deliveries(integer) from public, anon, authenticated;
 revoke all on function public.complete_booking_waitlist_push_delivery(uuid, uuid) from public, anon, authenticated;
