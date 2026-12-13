@@ -181,7 +181,7 @@ begin
     ) then
       raise exception using errcode = '23514', message = 'COMMISSION_ADJUSTMENT_LOCATION_TENANT_MISMATCH';
     end if;
-    if not exists (
+    if new.adjustment_type = 'manual' and not exists (
       select 1 from public.professional_locations assignment
       where assignment.barbershop_id = new.barbershop_id
         and assignment.location_id = new.location_id
