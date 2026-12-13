@@ -15,7 +15,7 @@ function optionalId(value: unknown): string | null | undefined {
   return typeof value === 'string' && UUID_PATTERN.test(value) ? value : undefined;
 }
 
-function normalizeRule(value: Record<string, unknown>, previous?: Record<string, any>) {
+function normalizeRule(value: Record<string, unknown>, previous?: Record<string, unknown>) {
   const merged = { ...(previous ?? {}), ...value };
   const locationId = optionalId(merged.locationId);
   const professionalId = optionalId(merged.professionalId);
