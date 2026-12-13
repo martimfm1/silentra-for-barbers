@@ -183,10 +183,8 @@ assert.match(
   locationBookingMigration,
   /v_appointment := public\.create_booking_atomic\(/,
 );
-assert.match(
-  bookingApi,
-  /p_status: isPrepayment \? 'prepayment_pending' : 'pending'/,
-);
+assert.match(bookingApi, /const bookingStatus = isPrepayment \? 'prepayment_pending' : 'pending'/);
+assert.match(bookingApi, /p_status: bookingStatus/);
 assert.match(bookingApi, /appointment\.status === 'scheduled'/);
 assert.match(
   mbwayMigration,
