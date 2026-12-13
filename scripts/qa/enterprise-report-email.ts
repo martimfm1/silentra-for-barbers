@@ -24,6 +24,8 @@ assert.match(cron, /sendBrevoEmail/);
 assert.match(cron, /claim_enterprise_report_email_recipient/);
 assert.match(cron, /get_enterprise_product_sales_metrics/);
 assert.match(cron, /commissionLocations/);
+assert.match(cron, /occupancySection/);
+assert.match(cron, /Daily occupancy trend|Evolução diária da ocupação/);
 assert.match(cron, /previous comparable-period revenue|Receita do período comparável anterior/);
 assert.match(cron, /unavailableSections/);
 assert.match(cron, /POS product sales|Vendas POS de produtos/);
