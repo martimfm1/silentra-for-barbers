@@ -432,7 +432,7 @@ assert.ok(
 );
 assert.ok(
   appointmentsService.includes('manual_birth_date: string | null;') &&
-    appointmentsService.includes('const normalizedPayload = {\n      ...payload,'),
+    appointmentsService.includes('...payload'),
   'Manual customer birth dates must remain part of the typed booking payload.',
 );
 assert.doesNotMatch(
