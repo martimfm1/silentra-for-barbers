@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { getCurrentUser } from '@/lib/auth';
-import { createClient } from '@/lib/supabase/server';\nimport { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { createClient } from '@/lib/supabase/server';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { requireTenantAuthorization, type TenantRole } from '@/services/modules/tenant-authorization';
 
 const TEAM_ROLES: readonly TenantRole[] = ['owner', 'admin', 'manager', 'barber', 'receptionist', 'staff'];
