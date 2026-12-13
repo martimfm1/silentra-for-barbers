@@ -526,8 +526,8 @@ assert.match(overviewPage, /maxBookings/);
 assert.doesNotMatch(overviewPage, /maxRevenue/);
 assert.match(overviewPage, /point.bookings > 0/);
 assert.match(overviewPage, /bookingAxisTicks/);
-assert.match(overviewPage, /Eixo Y · Marcações/);
-assert.match(overviewPage, /Eixo X · Dia da semana/);
+assert.doesNotMatch(overviewPage, /Eixo [XY] ·|[XY] axis ·/);
+assert.match(overviewPage, /aria-label=/);
 assert.doesNotMatch(overviewPage, /dashboard.chartLegend/);
 for (const source of confirmationTargets) {
   assert.match(source, /useDashboardConfirm/);
