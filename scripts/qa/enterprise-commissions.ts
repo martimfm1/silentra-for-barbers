@@ -177,6 +177,8 @@ assert.match(ledger, /status = 'approved'[\s\S]*?status = 'paid'/i);
 assert.match(ledger, /pg_advisory_xact_lock/i);
 assert.match(ledger, /get_commission_dashboard_metrics/i);
 assert.match(ledger, /enable row level security/i);
+assert.match(ledger, /drop policy if exists commissions_staff_read on public\.commissions/i);
+assert.match(ledger, /private\.has_location_permission\(location_id, array\['commissions'\]/i);
 assert.match(ledger, /from public, anon, authenticated/i);
 
 assert.match(attribution, /add column if not exists professional_id uuid/i);
