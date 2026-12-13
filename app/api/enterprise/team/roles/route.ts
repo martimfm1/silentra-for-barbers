@@ -1,4 +1,5 @@
-import { randomUUID } from 'node:crypto';\nimport { NextResponse } from 'next/server';
+import { randomUUID } from 'node:crypto';
+import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 
