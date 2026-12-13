@@ -16,7 +16,20 @@ type Dashboard = {
   annualTrend: Array<Record<string, string | number | null>>;
   occupancyTrend: Array<{ date: string; capacityMinutes: number; bookedMinutes: number; occupancyRate: number | null }>;
   hourlyDemand: Array<Record<string, string | number | null>>;
-  filters: { from: string; to: string; locationIds: string[]; previousFrom: string; previousTo: string };
+  filters: {
+    from: string;
+    to: string;
+    locationIds: string[];
+    professionalId: string | null;
+    serviceId: string | null;
+    previousFrom: string;
+    previousTo: string;
+  };
+  productSales: {
+    available: boolean;
+    totals: Record<string, number> | null;
+    products: Array<Record<string, string | number | null>>;
+  };
 };
 
 type ReportRow = { section: string; label: string; value: string | number; unit?: string };
@@ -329,24 +342,20 @@ async function GET__unobserved(request: Request) {
     };
     const scopeQuery = new URLSearchParams({ from: data.filters.from, to: data.filters.to });
     if (data.filters.locationIds.length) scopeQuery.set('locationIds', data.filters.locationIds.join(','));
-    const [inventoryResult, commissionResult, productSalesResult] = await Promise.all([
+    if (data.filters.professionalId) {
+      scopeQuery.set('professionalId', data.filters.professionalId);
+    }
+    const [inventoryResult, commissionResult] = await Promise.all([
       internalGet('/api/enterprise/inventory/reports', new URLSearchParams(scopeQuery)),
       internalGet('/api/enterprise/commissions', new URLSearchParams(scopeQuery)),
-      context.admin.rpc('get_enterprise_product_sales_metrics', {
-        p_barbershop_id: context.barbershopId,
-        p_location_ids: data.filters.locationIds,
-        p_from: data.filters.from,
-        p_to: data.filters.to,
-        p_professional_id: url.searchParams.get('professionalId') || null,
-      }),
     ]);
     const supplementary: SupplementaryReports = {
       inventory: inventoryResult.ok ? inventoryResult.payload : undefined,
-      productSales: productSalesResult.error ? undefined : productSalesResult.data,
+      productSales: data.productSales?.available ? data.productSales : undefined,
       commissions: commissionResult.ok ? commissionResult.payload : undefined,
       unavailable: [
         ...(!inventoryResult.ok ? ['Inventário atual (HTTP ' + inventoryResult.status + ')'] : []),
-        ...(productSalesResult.error ? ['Vendas de produtos (agregação indisponível)'] : []),
+        ...(!data.productSales?.available ? ['Vendas POS de produtos (agregação indisponível)'] : []),
         ...(!commissionResult.ok ? ['Comissões (HTTP ' + commissionResult.status + ')'] : []),
       ],
     };
