@@ -1239,7 +1239,7 @@ export function BookingDrawerCanonical({
                   service: service.id,
                   date: currentDay.dateStr,
                   slot: selectedSlot,
-                  professionalId: professional.id,
+                  professionalId: professional?.id ?? null,
                   customerName: name.trim(),
                   customerPhone: phone.trim(),
                   customerEmail: email.trim(),
