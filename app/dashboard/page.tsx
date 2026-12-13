@@ -533,17 +533,22 @@ export default function DashboardPage() {
     customization.config.visibleMetrics.includes(metric.key),
   );
 
-  const upcomingAppointments = useMemo(
-    () =>
-      appointments
-        .filter((a) => a.status === 'scheduled' || a.status === 'pending')
-        .sort(
-          (a, b) =>
-            new Date(a.date_hour).getTime() - new Date(b.date_hour).getTime(),
-        )
-        .slice(0, 5),
-    [appointments],
-  );
+  const upcomingAppointments = useMemo(() => {
+    const now = Date.now();
+    return appointments
+      .filter((appointment) => {
+        if (appointment.status !== 'scheduled' && appointment.status !== 'pending') {
+          return false;
+        }
+        const timestamp = new Date(appointment.date_hour).getTime();
+        return Number.isFinite(timestamp) && timestamp >= now;
+      })
+      .sort(
+        (a, b) =>
+          new Date(a.date_hour).getTime() - new Date(b.date_hour).getTime(),
+      )
+      .slice(0, 5);
+  }, [appointments]);
 
   const nextAppointment = upcomingAppointments[0];
   const setupSteps = [
