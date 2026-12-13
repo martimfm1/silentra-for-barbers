@@ -27,6 +27,9 @@ const [
   loyaltyApi,
   marketingApi,
   salesPage,
+  enterpriseLandingPage,
+  publicBarbershopPage,
+  publicBarbershopApi,
 ] = await Promise.all([
   read(
     'supabase/migrations/20261102114554_service_archiving_and_client_crm_metrics.sql',
@@ -59,6 +62,9 @@ const [
   read('app/api/loyalty/earning-rules/route.ts'),
   read('app/api/marketing/campaigns/automation/route.ts'),
   read('app/barbershops/[slug]/vendas/page.tsx'),
+  read('app/site/[slug]/page.tsx'),
+  read('app/barbershops/[slug]/page.tsx'),
+  read('app/api/public/barbershops/[slug]/route.ts'),
 ]);
 
 assert.match(
@@ -132,6 +138,11 @@ assert.match(serviceCard, /new-service-color/);
 assert.match(servicePage, /edit-service-description/);
 assert.match(servicePage, /edit-service-category/);
 assert.match(servicePage, /edit-service-color/);
+assert.match(enterpriseLandingPage, /service\.description/);
+assert.match(enterpriseLandingPage, /service\.category/);
+assert.match(enterpriseLandingPage, /description, category, color, price, duration, popular/);
+assert.match(publicBarbershopPage, /description, category, color, price, duration, popular/);
+assert.match(publicBarbershopApi, /description, category, color, price, duration, popular/);
 assert.match(serviceTypes, /buffer_minutes\?: number/);
 assert.match(serviceRepository, /buffer_minutes/);
 assert.match(serviceHook, /bufferMinutes > 120/);
