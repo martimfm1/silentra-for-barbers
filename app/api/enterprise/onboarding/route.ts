@@ -229,7 +229,7 @@ async function POST__unobserved(request: Request) {
       return jsonError(error instanceof Error ? error.message : 'Limite de localizações atingido.', 403);
     }
 
-    const { data, error } = await tenant.admin.rpc('create_location_from_template_atomic', {
+    const { data, error } = await (tenant.admin as any).rpc('create_location_from_template_atomic', {
       p_parent_barbershop_id: tenant.barbershopId,
       p_source_location_id: body.sourceLocationId,
       p_name: body.name.trim(),
