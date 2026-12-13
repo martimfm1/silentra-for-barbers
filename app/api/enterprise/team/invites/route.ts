@@ -3,8 +3,23 @@ import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { getCurrentUser } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { sendBrevoEmail, isBrevoEmailConfigured } from '@/lib/email/brevo';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
+
+async function createRequestClient(request: Request) {
+  const authorization = request.headers.get('Authorization');
+  if (authorization?.startsWith('Bearer ')) {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!supabaseUrl || !supabaseAnonKey) throw new Error('Supabase server configuration is incomplete.');
+    return createSupabaseClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authorization } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+  }
+  return createClient();
+}
 
 async function GET__unobserved(request: Request) {
   const tenant = await requireTenantAuthorization(request, ['owner', 'admin']);
@@ -32,7 +47,7 @@ async function POST__unobserved(request: Request) {
     return NextResponse.json({ error: 'Email, papel e localizações são obrigatórios.' }, { status: 400 });
   const token = randomBytes(32).toString('hex');
   const tokenHash = createHash('sha256').update(token).digest('hex');
-  const supabase = await createClient();
+  const supabase = await createRequestClient(request);
   const { data: inviteId, error } = await supabase.rpc('enterprise_create_team_invite', {
     p_email: email, p_token_hash: tokenHash, p_role_id: roleId,
     p_scope_type: scopeType, p_location_ids: locationIds, p_expires_in_hours: expiresInHours,
