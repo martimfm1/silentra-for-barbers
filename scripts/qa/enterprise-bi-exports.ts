@@ -5,6 +5,7 @@ const route = readFileSync('app/api/enterprise/dashboard/export/route.ts', 'utf8
 const page = readFileSync('app/dashboard/enterprise/page.tsx', 'utf8');
 const migration = readFileSync('supabase/migrations/20261213210000_enterprise_dashboard_exports.sql', 'utf8');
 const inventoryApi = readFileSync('app/api/enterprise/inventory/reports/route.ts', 'utf8');
+const productMigration = readFileSync('supabase/migrations/20261213212000_enterprise_product_sales_aggregates.sql', 'utf8');
 const dashboardApi = readFileSync('app/api/enterprise/dashboard/route.ts', 'utf8');
 
 assert.match(route, /requireModuleContext\('enterprise_reports', 'analytics', request\)/);
@@ -17,6 +18,14 @@ assert.ok(route.includes('export_format: auditFormat'));
 assert.ok(route.includes('makeCsv') && route.includes('makeExcel') && route.includes('makePdf'));
 assert.ok(route.includes('Produtos mais vendidos'));
 assert.ok(route.includes('Comissões calculadas'));
+assert.ok(route.includes('get_enterprise_product_sales_metrics'));
+assert.ok(route.includes('Vendas líquidas de produtos') || route.includes('Receita líquida de produtos'));
+assert.ok(route.includes('Comissões por localização'));
+assert.ok(route.includes('Comissões por profissional'));
+assert.ok(productMigration.includes('pos_transaction_refund_items'));
+assert.ok(productMigration.includes('discount_before_cents'));
+assert.ok(productMigration.includes('net_revenue_cents'));
+assert.ok(productMigration.includes('p_location_ids'));
 assert.ok(route.includes("typeof value === 'string'"));
 assert.ok(route.includes("if (typeof value === 'string'"));
 assert.ok(inventoryApi.includes('rawLocationIds'));
