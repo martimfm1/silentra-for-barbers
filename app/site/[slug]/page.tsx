@@ -1062,7 +1062,7 @@ export default async function EnterpriseBarbershopLandingPage({
                       <h3 className="break-words text-base font-semibold">
                         {service.name}
                       </h3>
-                      {service.category ? <p className="mt-1 text-[11px] font-medium uppercase tracking-wide" style={{ color: service.color ?? palette.accent }}>{service.category}</p> : null}
+                      {service.category ? <p className="mt-1 flex items-center gap-2 text-[11px] font-medium uppercase tracking-wide" style={mutedStyle}><span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: service.color ?? palette.accent }} />{service.category}</p> : null}
                       {service.popular && (
                         <span
                           className="mt-2 inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide"
