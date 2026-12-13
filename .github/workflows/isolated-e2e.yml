@@ -120,7 +120,7 @@ jobs:
       - name: Install Playwright with pnpm for isolated browser tests
         run: |
           pnpm add --save-dev playwright@1.56.1
-          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright install chromium
 
       - name: Build application against local Supabase
         shell: bash
