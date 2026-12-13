@@ -572,6 +572,7 @@ export function MyBookingsPage({
   async function logout() {
     await fetch('/api/customer-portal/logout', { method: 'POST' });
     setSessionEmail(null);
+    setBookingTab('upcoming');
     setUpcoming([]);
     setPast([]);
     setStep('email');
@@ -810,7 +811,7 @@ export function MyBookingsPage({
             ) : null}
 
             <section aria-labelledby="customer-bookings-title" className="space-y-6">
-              <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-3" aria-label={copy('bookingSummary')}>
                 <article className="rounded-2xl border border-white/[0.055] bg-white/[0.018] p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.025)] backdrop-blur-xl sm:p-5">
                   <div className="flex items-center gap-2 text-zinc-400">
                     <CalendarDays className="size-4 text-emerald-300" aria-hidden="true" />
