@@ -35,7 +35,7 @@ export default function EnterpriseTeamAccessPage() {
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState('');
   const [inviteLocations, setInviteLocations] = useState<string[]>([]);
-  const [inviteScope, setInviteScope] = useState<'global' | 'locations'>('locations');
+  const [inviteScope, setInviteScope] = useState<'global' | 'locations'>('locations');\n  const [customRoleName, setCustomRoleName] = useState('');\n  const [customPermissions, setCustomPermissions] = useState<Record<string, boolean>>({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -78,6 +78,25 @@ export default function EnterpriseTeamAccessPage() {
     finally { setSaving(false); }
   }
 
+  async function saveOverride(userId: string, permission: string, allowed: boolean) {
+    const response = await fetch('/api/enterprise/team/access', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'override', userId, permission, allowed, locationId: null }) });
+    const result = await response.json();
+    if (!response.ok) { toast.error(result.error ?? 'Não foi possível guardar a exceção.'); return; }
+    toast.success('Exceção de permissão guardada.');
+    await load();
+  }
+
+  async function createCustomRole() {
+    const permissions = Object.fromEntries(PERMISSIONS.map(([key]) => [key, Boolean(customPermissions[key])]));
+    const response = await fetch('/api/enterprise/team/roles', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: customRoleName, permissions }) });
+    const result = await response.json();
+    if (!response.ok) { toast.error(result.error ?? 'Não foi possível criar o papel.'); return; }
+    toast.success('Papel personalizado criado.');
+    setCustomRoleName('');
+    setCustomPermissions({});
+    await load();
+  }
+
   async function revokeInvite(inviteId: string) {
     const response = await fetch('/api/enterprise/team/invites', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ inviteId }) });
     const result = await response.json();
@@ -110,7 +129,7 @@ export default function EnterpriseTeamAccessPage() {
             const selectedLocations = assignedLocationIds(scope?.id);
             return <Card key={member.id} className="border-white/10 bg-zinc-950/60"><CardContent className="space-y-4 p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-semibold text-white">{member.name_complete || member.email || 'Membro'}</p><p className="text-xs text-zinc-500">{member.email ?? 'Sem email associado'} · {role?.name ?? member.role}</p></div>{isOwner ? <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-xs text-emerald-300">Proprietário · acesso total</span> : <span className="text-xs text-zinc-500">{scope?.scope_type === 'global' ? 'Acesso global' : selectedLocations.length + ' localizações'}</span>}</div>
-              {!isOwner && <AccessEditor member={member} roles={data.roles.filter((item) => item.role_key !== 'owner')} locations={data.locations} initialRole={scope?.role_id ?? ''} initialScope={scope?.scope_type ?? 'locations'} initialLocations={selectedLocations} saving={saving} onSave={saveAccess} />}
+              {!isOwner && <><AccessEditor member={member} roles={data.roles.filter((item) => item.role_key !== 'owner')} locations={data.locations} initialRole={scope?.role_id ?? ''} initialScope={scope?.scope_type ?? 'locations'} initialLocations={selectedLocations} saving={saving} onSave={saveAccess} /><MemberOverrides member={member} role={role} overrides={data.overrides.filter((item) => item.user_id === member.id && item.location_id === null)} onSave={saveOverride} /></>}
             </CardContent></Card>;
           })}
         </TabsContent>
@@ -127,6 +146,7 @@ export default function EnterpriseTeamAccessPage() {
         <TabsContent value="audit" className="space-y-2">{data.audit.map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-zinc-950/50 p-3"><div className="flex items-center gap-2"><History className="size-4 text-emerald-300" /><div><p className="text-sm text-white">{item.operation}</p><p className="text-[11px] text-zinc-500">Ator: {item.actor_id ?? 'Sistema'} · Alvo: {item.target_user_id ?? '—'}</p></div></div><time className="text-xs text-zinc-500">{new Date(item.created_at).toLocaleString('pt-PT')}</time></div>)}</TabsContent>
       </Tabs>
       <Card className="border-white/10 bg-zinc-950/50"><CardHeader><CardTitle className="text-base text-white">Matriz de permissões por papel</CardTitle></CardHeader><CardContent className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-xs"><thead><tr className="border-b border-white/10 text-zinc-500"><th className="py-2 pr-3">Permissão</th>{data.roles.filter((role) => role.role_key !== 'owner').map((role) => <th key={role.id} className="px-2 py-2">{role.name}</th>)}</tr></thead><tbody>{PERMISSIONS.map(([key,label]) => <tr key={key} className="border-b border-white/5"><td className="py-3 pr-3 text-zinc-300">{label}</td>{data.roles.filter((role) => role.role_key !== 'owner').map((role) => <td key={role.id} className="px-2 py-3 text-center">{role.permissions[key] ? <span className="text-emerald-300">●</span> : <span className="text-zinc-700">—</span>}</td>)}</tr>)}</tbody></table><p className="mt-3 text-xs text-zinc-500">A matriz apresenta as permissões base dos papéis. As exceções individuais e por localização são aplicadas adicionalmente no servidor.</p></CardContent></Card>
+      <Card className="border-white/10 bg-zinc-950/50"><CardHeader><CardTitle className="text-base text-white">Criar papel personalizado</CardTitle></CardHeader><CardContent className="space-y-4"><Input value={customRoleName} onChange={(event) => setCustomRoleName(event.target.value)} placeholder="Ex.: Coordenador de operações" maxLength={80} /><div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{PERMISSIONS.map(([key,label]) => <label key={key} className="flex items-center gap-2 rounded-lg border border-white/10 p-2 text-xs text-zinc-300"><Checkbox checked={Boolean(customPermissions[key])} onCheckedChange={(checked) => setCustomPermissions((current) => ({ ...current, [key]: Boolean(checked) }))} />{label}</label>)}</div><Button onClick={() => void createCustomRole()} disabled={customRoleName.trim().length < 2}>Criar papel</Button></CardContent></Card>
     </>}
   </div>;
 }
