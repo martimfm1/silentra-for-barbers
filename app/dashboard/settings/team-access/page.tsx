@@ -195,9 +195,9 @@ function MemberOverrides({ member, role, locations, overrides, onSave }: {
   </details>;
 }
 
-function AccessEditor({ member, roles, locations, initialRole, initialScope, initialLocations, saving, onSave }: {
+function AccessEditor({ member, roles, locations, initialRole, initialScope, initialLocations, canGrantGlobalAccess, saving, onSave }: {
   member: Member; roles: Role[]; locations: Location[]; initialRole: string;
-  initialScope: 'global' | 'locations'; initialLocations: string[]; saving: boolean;
+  initialScope: 'global' | 'locations'; initialLocations: string[]; canGrantGlobalAccess: boolean; saving: boolean;
   onSave: (userId: string, roleId: string, scope: 'global' | 'locations', locations: string[]) => Promise<void>;
 }) {
   const [roleId, setRoleId] = useState(initialRole);
@@ -205,7 +205,7 @@ function AccessEditor({ member, roles, locations, initialRole, initialScope, ini
   const [locationIds, setLocationIds] = useState(initialLocations);
   useEffect(() => { setRoleId(initialRole); setScope(initialScope); setLocationIds(initialLocations); }, [initialRole, initialScope, initialLocations.join('|')]);
   return <div className="space-y-3 border-t border-white/10 pt-4">
-    <div className="grid gap-3 sm:grid-cols-2"><div className="space-y-1"><Label>Papel</Label><Select value={roleId} onValueChange={setRoleId}><SelectTrigger><SelectValue placeholder="Selecionar papel" /></SelectTrigger><SelectContent>{roles.map((role) => <SelectItem key={role.id} value={role.id}>{role.name}</SelectItem>)}</SelectContent></Select></div><div className="space-y-1"><Label>Âmbito</Label><Select value={scope} onValueChange={(value) => setScope(value as 'global' | 'locations')}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="locations">Localizações atribuídas</SelectItem><SelectItem value="global">Global</SelectItem></SelectContent></Select></div></div>
+    <div className="grid gap-3 sm:grid-cols-2"><div className="space-y-1"><Label>Papel</Label><Select value={roleId} onValueChange={setRoleId}><SelectTrigger><SelectValue placeholder="Selecionar papel" /></SelectTrigger><SelectContent>{roles.map((role) => <SelectItem key={role.id} value={role.id}>{role.name}</SelectItem>)}</SelectContent></Select></div><div className="space-y-1"><Label>Âmbito</Label><Select value={scope} onValueChange={(value) => setScope(value as 'global' | 'locations')}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="locations">Localizações atribuídas</SelectItem>{canGrantGlobalAccess && <SelectItem value="global">Global</SelectItem>}</SelectContent></Select></div></div>
     {scope === 'locations' && <div className="grid gap-2 sm:grid-cols-2">{locations.map((location) => <label key={location.id} className="flex items-center gap-2 rounded-lg border border-white/10 p-2 text-xs text-zinc-300"><Checkbox checked={locationIds.includes(location.id)} onCheckedChange={(checked) => setLocationIds((current) => checked ? [...current, location.id] : current.filter((id) => id !== location.id))} />{location.name}</label>)}</div>}
     <div className="flex justify-end"><Button size="sm" onClick={() => void onSave(member.id, roleId, scope, locationIds)} disabled={saving || !roleId || (scope === 'locations' && !locationIds.length)}>{saving ? <Loader2 className="mr-2 size-4 animate-spin" /> : <ShieldCheck className="mr-2 size-4" />}Guardar acesso</Button></div>
   </div>;
