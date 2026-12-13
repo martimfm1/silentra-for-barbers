@@ -28,7 +28,7 @@ export async function GET(
   const admin = createAdminClient();
   const { data: integration, error } = await admin
     .from('booking_integrations')
-    .select('id,barbershop_id,shop_id,allowed_origins,active')
+    .select('id,barbershop_id,shop_id,allowed_origins,active,appearance')
     .eq('public_key', publicKey)
     .maybeSingle();
 
@@ -103,7 +103,17 @@ export async function GET(
   const nonce = randomBytes(18).toString('base64');
   const allowedOriginsJson = JSON.stringify(allowedOrigins).replace(/</g, '\\u003c');
   const safeProfileSlug = JSON.stringify(profile.slug).replace(/</g, '\\u003c');
-  const bookingUrl = `/barbershops/${encodeURIComponent(profile.slug)}?booking=1&integration=${encodeURIComponent(publicKey)}`;
+  const appearance = integration.appearance && typeof integration.appearance === 'object'
+    ? integration.appearance as Record<string, unknown>
+    : {};
+  const theme = ['light', 'dark', 'auto'].includes(String(appearance.mode)) ? String(appearance.mode) : 'auto';
+  const accentColor = typeof appearance.accentColor === 'string' && /^#[0-9a-f]{6}$/i.test(appearance.accentColor)
+    ? appearance.accentColor
+    : '#10b981';
+  const borderRadius = typeof appearance.borderRadius === 'string' && /^(0|[4-9]|1[0-9]|2[0-4])px$/.test(appearance.borderRadius)
+    ? appearance.borderRadius
+    : '16px';
+  const bookingUrl = `/barbershops/${encodeURIComponent(profile.slug)}?booking=1&integration=${encodeURIComponent(publicKey)}&embedTheme=${theme}&embedAccent=${encodeURIComponent(accentColor)}&embedRadius=${encodeURIComponent(borderRadius)}`;
   const html = `<!doctype html>
 <html lang="pt-PT">
 <head>
@@ -124,13 +134,41 @@ iframe{display:block;width:100%;height:100vh;min-height:680px;border:0;backgroun
   var bookingFrame = document.getElementById('silentra-booking-frame');
   var allowedOrigins = ${allowedOriginsJson};
   var expectedSlug = ${safeProfileSlug};
-  window.addEventListener('message', function (event) {
-    if (event.origin !== window.location.origin || event.source !== bookingFrame.contentWindow) return;
-    if (!event.data || event.data.type !== 'silentra:booking-completed' || event.data.slug !== expectedSlug) return;
-    var message = { type: 'silentra:booking-completed', slug: expectedSlug };
+  var lastHeight = 0;
+  function postToParent(message) {
     allowedOrigins.forEach(function (origin) {
       window.parent.postMessage(message, origin);
     });
+  }
+  function reportHeight() {
+    try {
+      var doc = bookingFrame.contentDocument;
+      if (!doc) return;
+      var height = Math.max(
+        doc.documentElement ? doc.documentElement.scrollHeight : 0,
+        doc.body ? doc.body.scrollHeight : 0
+      );
+      if (!Number.isFinite(height) || height < 1 || Math.abs(height - lastHeight) < 8) return;
+      lastHeight = height;
+      postToParent({ type: 'silentra:resize', height: Math.min(2400, Math.max(620, height)) });
+    } catch (_) { /* Keep the fixed-height fallback if the nested document is unavailable. */ }
+  }
+  bookingFrame.addEventListener('load', function () {
+    postToParent({ type: 'silentra:ready', version: '1' });
+    reportHeight();
+    if (window.ResizeObserver && bookingFrame.contentDocument) {
+      try {
+        var observer = new ResizeObserver(reportHeight);
+        observer.observe(bookingFrame.contentDocument.documentElement);
+        if (bookingFrame.contentDocument.body) observer.observe(bookingFrame.contentDocument.body);
+      } catch (_) { /* ResizeObserver is progressive enhancement. */ }
+    }
+    window.setInterval(reportHeight, 1000);
+  });
+  window.addEventListener('message', function (event) {
+    if (event.origin !== window.location.origin || event.source !== bookingFrame.contentWindow) return;
+    if (!event.data || event.data.type !== 'silentra:booking-completed' || event.data.slug !== expectedSlug) return;
+    postToParent({ type: 'silentra:booking-completed', slug: expectedSlug });
   });
 })();
 </script>
