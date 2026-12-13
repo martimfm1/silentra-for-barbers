@@ -34,6 +34,9 @@ export default function BookingIntegrationsPage() {
   const [name, setName] = useState('');
   const [originsText, setOriginsText] = useState('');
   const [locationIds, setLocationIds] = useState<string[]>([]);
+  const [appearanceMode, setAppearanceMode] = useState<'auto' | 'light' | 'dark'>('auto');
+  const [accentColor, setAccentColor] = useState('#10b981');
+  const [borderRadius, setBorderRadius] = useState('16px');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -93,7 +96,7 @@ export default function BookingIntegrationsPage() {
           name: name.trim(),
           origins,
           locationIds,
-          appearance: { mode: 'auto', accentColor: '#10b981', borderRadius: '16px' },
+          appearance: { mode: appearanceMode, accentColor, borderRadius },
         }),
       });
       const json = await response.json();
@@ -101,12 +104,32 @@ export default function BookingIntegrationsPage() {
       setName('');
       setOriginsText('');
       setLocationIds([]);
+      setAppearanceMode('auto');
+      setAccentColor('#10b981');
+      setBorderRadius('16px');
       toast.success(isEnglish ? 'Website integration created.' : 'Integração criada.');
       await load();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : (isEnglish ? 'Could not create integration.' : 'Não foi possível criar a integração.'));
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function saveAppearance(integration: Integration, appearance: Integration['appearance']) {
+    try {
+      const headers = await authHeaders();
+      const response = await fetch('/api/enterprise/booking-integrations', {
+        method: 'PATCH',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ integrationId: integration.id, appearance }),
+      });
+      const json = await response.json();
+      if (!response.ok) throw new Error(json.error ?? 'Unable to update appearance');
+      setIntegrations((current) => current.map((item) => item.id === integration.id ? json.integration : item));
+      toast.success(isEnglish ? 'Appearance saved.' : 'Aspeto guardado.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : (isEnglish ? 'Could not save appearance.' : 'Não foi possível guardar o aspeto.'));
     }
   }
 
@@ -161,13 +184,43 @@ export default function BookingIntegrationsPage() {
           <div><label htmlFor="integration-name" className="mb-2 block text-xs font-medium text-zinc-300">{isEnglish ? 'Integration name' : 'Nome da integração'}</label><Input id="integration-name" value={name} onChange={(event) => setName(event.target.value)} placeholder={isEnglish ? 'Main website' : 'Website principal'} className="min-h-11 border-white/10 bg-white/5" /></div>
           <div><label htmlFor="integration-origins" className="mb-2 block text-xs font-medium text-zinc-300">{isEnglish ? 'Allowed website origins' : 'Domínios autorizados'}</label><textarea id="integration-origins" value={originsText} onChange={(event) => setOriginsText(event.target.value)} rows={3} placeholder={'https://barbearia.pt\nhttps://www.barbearia.pt'} className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400" /><p className="mt-1 text-xs leading-5 text-zinc-500">{isEnglish ? 'Use exact HTTPS origins only, one per line. Do not include paths or wildcards.' : 'Usa apenas origens HTTPS exatas, uma por linha. Não incluas caminhos nem wildcards.'}</p></div>
           <div><p className="mb-2 flex items-center gap-2 text-xs font-medium text-zinc-300"><MapPin className="size-3.5" />{isEnglish ? 'Available locations' : 'Localizações disponíveis'}</p><p className="mb-2 text-xs text-zinc-500">{isEnglish ? 'Leave all unchecked to allow every active location.' : 'Deixa tudo desmarcado para permitir todas as localizações ativas.'}</p><div className="grid gap-2 sm:grid-cols-2">{locations.map((location) => <label key={location.id} className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 bg-white/[.02] px-3 text-sm text-zinc-200"><input type="checkbox" checked={locationIds.includes(location.id)} onChange={() => toggleLocation(location.id)} className="size-4 accent-emerald-400" />{location.name}</label>)}</div>{locations.length === 0 && <p className="text-xs text-zinc-500">{isEnglish ? 'No active locations found.' : 'Não foram encontradas localizações ativas.'}</p>}</div>
+          <div className="grid gap-3 rounded-xl border border-white/10 bg-white/[.02] p-3 sm:grid-cols-3">
+            <label className="space-y-1.5 text-xs text-zinc-400">{isEnglish ? 'Theme' : 'Tema'}
+              <select value={appearanceMode} onChange={(event) => setAppearanceMode(event.target.value as 'auto' | 'light' | 'dark')} className="min-h-10 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white">
+                <option value="auto">{isEnglish ? 'System' : 'Automático'}</option><option value="light">{isEnglish ? 'Light' : 'Claro'}</option><option value="dark">{isEnglish ? 'Dark' : 'Escuro'}</option>
+              </select>
+            </label>
+            <label className="space-y-1.5 text-xs text-zinc-400">{isEnglish ? 'Accent colour' : 'Cor de destaque'}
+              <input type="color" value={accentColor} onChange={(event) => setAccentColor(event.target.value)} className="h-10 w-full cursor-pointer rounded-lg border border-white/10 bg-zinc-900 p-1" />
+            </label>
+            <label className="space-y-1.5 text-xs text-zinc-400">{isEnglish ? 'Corner radius' : 'Arredondamento'}
+              <select value={borderRadius} onChange={(event) => setBorderRadius(event.target.value)} className="min-h-10 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white">
+                <option value="0px">0 px</option><option value="8px">8 px</option><option value="12px">12 px</option><option value="16px">16 px</option><option value="20px">20 px</option><option value="24px">24 px</option>
+              </select>
+            </label>
+          </div>
           <Button type="button" disabled={saving} onClick={() => void createIntegration()} className="min-h-11 w-full sm:w-auto"><Plus className="mr-2 size-4" />{saving ? (isEnglish ? 'Creating…' : 'A criar…') : (isEnglish ? 'Create integration' : 'Criar integração')}</Button>
         </div>
       </SettingsSection>
 
       <div className="space-y-3">
         <h2 className="text-sm font-semibold text-white">{isEnglish ? 'Connected websites' : 'Websites ligados'} <span className="text-zinc-500">({integrations.length})</span></h2>
-        {integrations.length === 0 ? <SettingsEmptyState title={isEnglish ? 'No websites connected' : 'Ainda não existem websites ligados'} description={isEnglish ? 'Create your first integration above to add Silentra bookings to your website.' : 'Cria a tua primeira integração acima para adicionares as marcações Silentra ao teu website.'} /> : integrations.map((integration) => <Card key={integration.id} className="border-white/10 bg-zinc-950/50"><CardContent className="space-y-3 p-4 sm:p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><div className="flex items-center gap-2"><Globe2 className="size-4 text-emerald-300" /><h3 className="break-words text-sm font-semibold text-white">{integration.name}</h3><span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${integration.active ? 'bg-emerald-400/10 text-emerald-300' : 'bg-white/10 text-zinc-400'}`}>{integration.active ? (isEnglish ? 'Active' : 'Ativa') : (isEnglish ? 'Disabled' : 'Desativada')}</span></div><p className="mt-1 break-all text-xs text-zinc-500">{integration.allowed_origins.join(' · ')}</p><p className="mt-1 text-xs text-zinc-500">{integration.location_ids.length ? (isEnglish ? `${integration.location_ids.length} restricted locations` : `${integration.location_ids.length} localizações selecionadas`) : (isEnglish ? 'All active locations' : 'Todas as localizações ativas')}</p></div><Button type="button" size="sm" variant="outline" onClick={() => void toggleActive(integration)}>{integration.active ? (isEnglish ? 'Disable' : 'Desativar') : (isEnglish ? 'Enable' : 'Ativar')}</Button></div><div className="flex flex-wrap gap-2"><Button type="button" size="sm" onClick={() => void copySnippet(integration.public_key)} disabled={!integration.active}><Copy className="mr-2 size-3.5" />{isEnglish ? 'Copy embed code' : 'Copiar código'}</Button><span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500"><ShieldCheck className="size-3.5" />{isEnglish ? 'Origin restricted' : 'Domínio protegido'}</span></div></CardContent></Card>)}
+        {integrations.length === 0 ? <SettingsEmptyState title={isEnglish ? 'No websites connected' : 'Ainda não existem websites ligados'} description={isEnglish ? 'Create your first integration above to add Silentra bookings to your website.' : 'Cria a tua primeira integração acima para adicionares as marcações Silentra ao teu website.'} /> : integrations.map((integration) => <Card key={integration.id} className="border-white/10 bg-zinc-950/50"><CardContent className="space-y-3 p-4 sm:p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><div className="flex items-center gap-2"><Globe2 className="size-4 text-emerald-300" /><h3 className="break-words text-sm font-semibold text-white">{integration.name}</h3><span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${integration.active ? 'bg-emerald-400/10 text-emerald-300' : 'bg-white/10 text-zinc-400'}`}>{integration.active ? (isEnglish ? 'Active' : 'Ativa') : (isEnglish ? 'Disabled' : 'Desativada')}</span></div><p className="mt-1 break-all text-xs text-zinc-500">{integration.allowed_origins.join(' · ')}</p><p className="mt-1 text-xs text-zinc-500">{integration.location_ids.length ? (isEnglish ? `${integration.location_ids.length} restricted locations` : `${integration.location_ids.length} localizações selecionadas`) : (isEnglish ? 'All active locations' : 'Todas as localizações ativas')}</p></div><Button type="button" size="sm" variant="outline" onClick={() => void toggleActive(integration)}>{integration.active ? (isEnglish ? 'Disable' : 'Desativar') : (isEnglish ? 'Enable' : 'Ativar')}</Button></div><div className="grid gap-2 rounded-xl border border-white/10 bg-white/[.02] p-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+            <label className="space-y-1 text-xs text-zinc-400">{isEnglish ? 'Theme' : 'Tema'}
+              <select value={integration.appearance?.mode ?? 'auto'} onChange={(event) => void saveAppearance(integration, { ...integration.appearance, mode: event.target.value as 'auto' | 'light' | 'dark' })} className="min-h-10 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white">
+                <option value="auto">{isEnglish ? 'System' : 'Automático'}</option><option value="light">{isEnglish ? 'Light' : 'Claro'}</option><option value="dark">{isEnglish ? 'Dark' : 'Escuro'}</option>
+              </select>
+            </label>
+            <label className="space-y-1 text-xs text-zinc-400">{isEnglish ? 'Accent colour' : 'Cor de destaque'}
+              <input type="color" aria-label={isEnglish ? 'Accent colour' : 'Cor de destaque'} value={integration.appearance?.accentColor ?? '#10b981'} onChange={(event) => void saveAppearance(integration, { ...integration.appearance, accentColor: event.target.value })} className="h-10 w-full cursor-pointer rounded-lg border border-white/10 bg-zinc-900 p-1" />
+            </label>
+            <label className="space-y-1 text-xs text-zinc-400">{isEnglish ? 'Radius' : 'Arredondamento'}
+              <select value={integration.appearance?.borderRadius ?? '16px'} onChange={(event) => void saveAppearance(integration, { ...integration.appearance, borderRadius: event.target.value })} className="min-h-10 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white">
+                <option value="0px">0 px</option><option value="8px">8 px</option><option value="12px">12 px</option><option value="16px">16 px</option><option value="20px">20 px</option><option value="24px">24 px</option>
+              </select>
+            </label>
+          </div>
+          <div className="flex flex-wrap gap-2"><Button type="button" size="sm" onClick={() => void copySnippet(integration.public_key)} disabled={!integration.active}><Copy className="mr-2 size-3.5" />{isEnglish ? 'Copy embed code' : 'Copiar código'}</Button><span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500"><ShieldCheck className="size-3.5" />{isEnglish ? 'Origin restricted' : 'Domínio protegido'}</span></div></CardContent></Card>)}
       </div>
     </div>
   );
