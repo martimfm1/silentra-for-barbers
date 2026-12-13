@@ -25,8 +25,8 @@ function normalizeRule(value: Record<string, unknown>, previous?: Record<string,
   const itemType = typeof merged.itemType === 'string' ? merged.itemType : 'all';
   const calculationType = typeof merged.calculationType === 'string' ? merged.calculationType : '';
   const priority = merged.priority === undefined ? 0 : merged.priority;
-  const percentage = merged.percentage === null ? null : Number(merged.percentage);
-  const fixedAmount = merged.fixedAmount === null ? null : Number(merged.fixedAmount);
+  const percentage = merged.percentage === null || merged.percentage === undefined ? null : Number(merged.percentage);
+  const fixedAmount = merged.fixedAmount === null || merged.fixedAmount === undefined ? null : Number(merged.fixedAmount);
   const effectiveFrom = merged.effectiveFrom ?? new Date().toISOString();
   const effectiveUntil = merged.effectiveUntil ?? null;
   const active = merged.active === undefined ? true : merged.active;
