@@ -205,6 +205,9 @@ jobs:
       - name: Enterprise global dashboard date, tenant isolation and navigation contracts
         run: pnpm qa:enterprise-dashboard
 
+      - name: Enterprise team RBAC security and UI contracts
+        run: pnpm qa:enterprise-team-rbac
+
       - name: Button accessible-name audit
         run: pnpm qa:buttons
 
