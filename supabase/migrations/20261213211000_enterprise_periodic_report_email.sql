@@ -87,7 +87,13 @@ begin
     attempts = public.enterprise_report_email_deliveries.attempts + 1,
     last_error = null,
     updated_at = now()
-  where public.enterprise_report_email_deliveries.status = 'failed'
+  where (
+      public.enterprise_report_email_deliveries.status = 'failed'
+      or (
+        public.enterprise_report_email_deliveries.status = 'processing'
+        and public.enterprise_report_email_deliveries.updated_at < now() - interval '20 minutes'
+      )
+    )
     and public.enterprise_report_email_deliveries.attempts < 20
   returning id into v_id;
 
