@@ -36,4 +36,11 @@ assert.match(page, /lastVisitedStep/);
 assert.match(page, /test_booking/);
 assert.match(dashboard, /\/dashboard\/enterprise\/onboarding/);
 
+assert.match(migration, /create_location_from_template_atomic/i);
+assert.match(migration, /professional_locations/i);
+assert.match(migration, /location_services/i);
+assert.match(route, /action !== 'copy_location'/);
+assert.match(route, /assertWithinLimit/);
+assert.match(route, /requireModuleContext/);
+
 console.log('Enterprise onboarding contracts passed.');
