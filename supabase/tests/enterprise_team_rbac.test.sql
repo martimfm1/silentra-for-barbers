@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(26);
+select plan(28);
 
 select has_table('public','enterprise_roles','Enterprise roles table exists.');
 select has_table('public','enterprise_member_scopes','Member role and scope assignments exist.');
