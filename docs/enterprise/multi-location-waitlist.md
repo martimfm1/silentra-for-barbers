@@ -66,10 +66,14 @@ Never use a broad update across all tenants as a rollout shortcut.
 
 The database claim path and email invitation are location-aware. The booking
 submission still relies on the existing atomic availability validation; the
-invitation is a time-limited priority, not a reservation hold. Dashboard API
-supports location filtering and returns conversion/average-wait aggregates.
+invitation is a time-limited priority, not a reservation hold. Dashboard API and dashboard UI support location filtering, assigned-location
+scoping, conversion rate and average wait-time aggregates. The public drawer
+supports any-professional matching and broad local-time windows (any time,
+morning, afternoon or evening). Email offers are followed by best-effort Web Push
+through the existing provider; email delivery remains the authoritative offer
+channel and push failures are logged without retrying the email.
 
-Before general availability, finish and validate the dashboard location selector,
-customer-facing flexibility controls, push delivery through the existing
-notification provider, and end-to-end tests described above. These are not
-enabled by the rollout flag and must not be represented as complete.
+Before general availability, finish and validate persistent push-delivery
+idempotency/retry semantics and all database-backed end-to-end tests described
+above. These are not enabled by the rollout flag and must not be represented as
+complete.
