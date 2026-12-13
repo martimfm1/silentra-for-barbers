@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   Activity, AlertCircle, ArrowRight, ArrowUpRight, BarChart3, Bell,
   Building2, CheckCircle2, ChevronRight, CircleDollarSign, Clock3,
@@ -67,7 +67,7 @@ const shortDate = (value: string | null | undefined) => value ? new Intl.DateTim
 const dateTime = (value: string | null | undefined) => value ? new Intl.DateTimeFormat('pt-PT', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : '—';
 const planName = (plan: string) => plan === 'enterprise' ? 'Enterprise' : plan === 'pro' ? 'Pro' : 'Free';
 
-function Panel({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+function Panel({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <section className={'rounded-[24px] border border-white/[0.075] bg-[#111715]/90 shadow-[0_16px_60px_rgba(0,0,0,0.18)] ' + className}>{children}</section>;
 }
 function Metric({ label, value, note, icon: Icon, tone = 'default' }: { label: string; value: string; note: string; icon: typeof Activity; tone?: 'default' | 'good' | 'warning' | 'danger' }) {
@@ -80,7 +80,7 @@ function Status({ value }: { value: Observability['overall'] }) {
   const dot = value === 'healthy' ? 'bg-emerald-300' : value === 'unhealthy' ? 'bg-rose-300' : 'bg-amber-300';
   return <span className={'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold ' + styles}><span className={'size-1.5 rounded-full ' + dot} />{text}</span>;
 }
-function Heading({ eyebrow, title, description, action }: { eyebrow: string; title: string; description: string; action?: React.ReactNode }) {
+function Heading({ eyebrow, title, description, action }: { eyebrow: string; title: string; description: string; action?: ReactNode }) {
   return <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300/70">{eyebrow}</p><h2 className="mt-1 text-xl font-semibold tracking-tight text-white sm:text-2xl">{title}</h2><p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-500">{description}</p></div>{action}</div>;
 }
 
