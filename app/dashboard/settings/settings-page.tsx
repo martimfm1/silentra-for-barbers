@@ -64,6 +64,7 @@ import { SettingsSearch } from '@/app/dashboard/settings/settings-search';
 import { SettingsToggleRow } from '@/app/dashboard/settings/_components/settings-primitives';
 import { SettingsRouteSkeleton } from '@/app/dashboard/settings/_components/settings-route-skeleton';
 import { AccountSecuritySettings } from '@/components/account/account-security-settings';
+import { HCaptchaWidget } from '@/components/auth/hcaptcha-widget';
 import {
   AgendaViewSettings,
   readAgendaViewPreference,
@@ -204,6 +205,8 @@ export default function SettingsPageOrganized() {
   const [logoutLoading, setLogoutLoading] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState('');
+  const [deleteCaptchaToken, setDeleteCaptchaToken] = useState<string | null>(null);
+  const [deleteCaptchaResetKey, setDeleteCaptchaResetKey] = useState(0);
   const [deleteCode, setDeleteCode] = useState('');
   const [deleteCodeSent, setDeleteCodeSent] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
@@ -621,8 +624,12 @@ export default function SettingsPageOrganized() {
     }
   }
 
+  const handleDeleteCaptchaToken = useCallback((token: string | null) => {
+    setDeleteCaptchaToken(token);
+  }, []);
+
   async function requestBarbershopDeletionCode() {
-    if (!deletePassword || deleteLoading) return;
+    if (!deletePassword || !deleteCaptchaToken || deleteLoading) return;
     setDeleteLoading(true);
     try {
       const response = await fetch(
@@ -633,13 +640,15 @@ export default function SettingsPageOrganized() {
             'Content-Type': 'application/json',
             Accept: 'application/json',
           },
-          body: JSON.stringify({ password: deletePassword }),
+          body: JSON.stringify({ password: deletePassword, captchaToken: deleteCaptchaToken }),
         },
       );
       const result = await response.json().catch(() => ({}));
       if (!response.ok)
         throw new Error(result.error || t('barbershopDeletion.requestFailed'));
       setDeleteCodeSent(true);
+      setDeleteCaptchaToken(null);
+      setDeleteCaptchaResetKey((value) => value + 1);
       toast.success(t('barbershopDeletion.codeSent'));
     } catch (error) {
       toast.error(
@@ -648,12 +657,14 @@ export default function SettingsPageOrganized() {
           : t('barbershopDeletion.requestFailed'),
       );
     } finally {
+      setDeleteCaptchaToken(null);
+      setDeleteCaptchaResetKey((value) => value + 1);
       setDeleteLoading(false);
     }
   }
 
   async function confirmBarbershopDeletion() {
-    if (!deletePassword || !/^\d{6}$/.test(deleteCode) || deleteLoading) return;
+    if (!deletePassword || !deleteCaptchaToken || !/^\d{6}$/.test(deleteCode) || deleteLoading) return;
     setDeleteLoading(true);
     try {
       const response = await fetch(
@@ -664,7 +675,7 @@ export default function SettingsPageOrganized() {
             'Content-Type': 'application/json',
             Accept: 'application/json',
           },
-          body: JSON.stringify({ password: deletePassword, code: deleteCode }),
+          body: JSON.stringify({ password: deletePassword, code: deleteCode, captchaToken: deleteCaptchaToken }),
         },
       );
       const result = await response.json().catch(() => ({}));
@@ -680,6 +691,8 @@ export default function SettingsPageOrganized() {
           : t('barbershopDeletion.deleteFailed'),
       );
     } finally {
+      setDeleteCaptchaToken(null);
+      setDeleteCaptchaResetKey((value) => value + 1);
       setDeleteLoading(false);
     }
   }
@@ -689,6 +702,8 @@ export default function SettingsPageOrganized() {
     setDeleteDialogOpen(open);
     if (!open) {
       setDeletePassword('');
+      setDeleteCaptchaToken(null);
+      setDeleteCaptchaResetKey((value) => value + 1);
       setDeleteCode('');
       setDeleteCodeSent(false);
     }
@@ -1895,6 +1910,12 @@ export default function SettingsPageOrganized() {
                 disabled={deleteLoading}
               />
             </div>
+            <HCaptchaWidget
+              key={deleteCaptchaResetKey}
+              resetKey={deleteCaptchaResetKey}
+              language={locale === 'en' ? 'en' : 'pt'}
+              onTokenChange={handleDeleteCaptchaToken}
+            />
             {deleteCodeSent && (
               <div className="space-y-2">
                 <label
@@ -1937,7 +1958,7 @@ export default function SettingsPageOrganized() {
                 type="button"
                 variant="destructive"
                 onClick={() => void requestBarbershopDeletionCode()}
-                disabled={deleteLoading || !deletePassword}
+                disabled={deleteLoading || !deletePassword || !deleteCaptchaToken}
               >
                 {deleteLoading ? <Spinner className="mr-2 size-4" /> : null}
                 {deleteLoading
@@ -1950,7 +1971,7 @@ export default function SettingsPageOrganized() {
                 variant="destructive"
                 onClick={() => void confirmBarbershopDeletion()}
                 disabled={
-                  deleteLoading || !deletePassword || deleteCode.length !== 6
+                  deleteLoading || !deletePassword || !deleteCaptchaToken || deleteCode.length !== 6
                 }
               >
                 {deleteLoading ? (
