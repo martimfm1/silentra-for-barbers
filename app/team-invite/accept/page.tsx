@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Loader2, MailCheck, ShieldCheck } from 'lucide-react';
@@ -17,7 +17,7 @@ export default function PublicTeamInviteAcceptancePage() {
   const router = useRouter();
   const [token, setToken] = useState('');
   const [authenticated, setAuthenticated] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false);\n  const processing = useRef(false);
   const [status, setStatus] = useState(isEnglish ? 'Checking your invitation…' : 'A validar o convite…');
 
   useEffect(() => {
@@ -43,9 +43,9 @@ export default function PublicTeamInviteAcceptancePage() {
   }, [isEnglish]);
 
   useEffect(() => {
-    if (!token || !authenticated || busy) return;
+    if (!token || !authenticated || processing.current) return;
     let cancelled = false;
-    setBusy(true);
+    processing.current = true;\n    setBusy(true);
     void fetch('/api/enterprise/team/invites/accept', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -60,10 +60,10 @@ export default function PublicTeamInviteAcceptancePage() {
     }).catch((error: unknown) => {
       if (cancelled) return;
       setStatus(error instanceof Error ? error.message : (isEnglish ? 'Could not accept invitation.' : 'Não foi possível aceitar o convite.'));
-      setBusy(false);
+      processing.current = false;\n      setBusy(false);
     });
     return () => { cancelled = true; };
-  }, [token, authenticated, busy, isEnglish, router]);
+  }, [token, authenticated, isEnglish, router]);
 
   const redirect = encodeURIComponent('/team-invite/accept');
   return <main className="mx-auto flex min-h-dvh max-w-lg items-center px-4 py-10">
