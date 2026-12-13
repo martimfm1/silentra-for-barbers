@@ -146,9 +146,9 @@ function buildEmail(input: {
     '<td style="padding:8px 10px;text-align:right">' + safeHtml(product.netQuantitySold ?? 0) + '</td>' +
     '<td style="padding:8px 10px;text-align:right">' + safeHtml(formatMoney(product.netRevenue, input.language)) + '</td></tr>').join('');
   const productSection = input.productSales
-    ? '<h2 style="margin:24px 0 8px;font-size:16px">' + safeHtml(t('Vendas de produtos', 'Product sales')) + '</h2>' +
+    ? '<h2 style="margin:24px 0 8px;font-size:16px">' + safeHtml(t('Vendas POS de produtos', 'POS product sales')) + '</h2>' +
       '<p style="margin:0 0 10px;color:#52525b">' +
-      safeHtml(t('Receita líquida após descontos e devoluções:', 'Net revenue after discounts and returns:')) +
+      safeHtml(t('Receita líquida POS após descontos e devoluções:', 'Net POS sales after discounts and refunds:')) +
       ' <strong>' + safeHtml(formatMoney(productTotals.netRevenue, input.language)) + '</strong> · ' +
       safeHtml(t('Descontos:', 'Discounts:')) + ' ' + safeHtml(formatMoney(productTotals.discounts, input.language)) + ' · ' +
       safeHtml(t('Devoluções:', 'Returns:')) + ' ' + safeHtml(formatMoney(productTotals.refunds, input.language)) + '</p>' +
@@ -175,7 +175,7 @@ function buildEmail(input: {
   const unavailable = (input.unavailableSections ?? []).map((section) =>
     '<li style="margin:4px 0">' + safeHtml(
       section === 'product_sales'
-        ? t('Vendas de produtos não disponíveis', 'Product sales data unavailable')
+        ? t('Vendas POS de produtos não disponíveis', 'POS product sales data unavailable')
         : t('Dados de comissões não disponíveis', 'Commission data unavailable'),
     ) + '</li>',
   ).join('');
