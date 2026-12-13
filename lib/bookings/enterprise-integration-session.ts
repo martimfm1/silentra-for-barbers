@@ -4,7 +4,7 @@ type EnterpriseBookingSessionClaims = {
   v: 1;
   integrationId: string;
   shopId: string;
-  origin: string;
+  allowedOrigins: string[];
   expiresAt: number;
   nonce: string;
 };
@@ -18,7 +18,7 @@ function getSecret(): string {
 export function createEnterpriseBookingSessionToken(input: {
   integrationId: string;
   shopId: string;
-  origin: string;
+  allowedOrigins: string[];
   ttlSeconds?: number;
 }): string {
   const now = Math.floor(Date.now() / 1000);
@@ -27,7 +27,7 @@ export function createEnterpriseBookingSessionToken(input: {
     v: 1,
     integrationId: input.integrationId,
     shopId: input.shopId,
-    origin: input.origin,
+    allowedOrigins: [...new Set(input.allowedOrigins)],
     expiresAt: now + ttlSeconds,
     nonce: randomBytes(16).toString('base64url'),
   };
@@ -85,8 +85,9 @@ export function verifyEnterpriseBookingSessionToken(input: {
       claims.shopId === input.shopId &&
       input.requestOrigin !== null &&
       input.requestOrigin === input.expectedRequestOrigin &&
-      typeof claims.origin === 'string' &&
-      allowedOrigins.includes(claims.origin) &&
+      Array.isArray(claims.allowedOrigins) &&
+      claims.allowedOrigins.length > 0 &&
+      claims.allowedOrigins.every((origin) => typeof origin === 'string' && allowedOrigins.includes(origin)) &&
       typeof claims.expiresAt === 'number' &&
       claims.expiresAt >= now &&
       claims.expiresAt <= now + 3600 &&
