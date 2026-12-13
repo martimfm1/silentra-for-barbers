@@ -112,7 +112,7 @@ begin
   select u.barbershop_id,lower(coalesce(u.role::text,'')) into v_shop,v_actor_role from public.users u where u.id=v_actor;
   if v_shop is null then raise exception 'team_management_required' using errcode='42501'; end if;
   if v_actor_role<>'owner' then
-    select s.id,r.role_key,r.permissions into v_actor_scope_id,v_actor_role,v_actor_permissions from public.enterprise_member_scopes s
+    select s.id,s.scope_type,r.role_key,r.permissions into v_actor_scope_id,v_actor_scope_type,v_actor_role,v_actor_permissions from public.enterprise_member_scopes s
       join public.enterprise_roles r on r.id=s.role_id and r.barbershop_id=s.barbershop_id
      where s.barbershop_id=v_shop and s.user_id=v_actor;
   end if;
