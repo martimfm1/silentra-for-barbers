@@ -334,20 +334,21 @@ assert.ok(
     dashboardPage.includes("appointment.status !== 'cancelled'") &&
     dashboardPage.includes('point.bookings / maxBookings') &&
     dashboardPage.includes('bookingAxisTicks') &&
-    dashboardPage.includes('Eixo Y · Marcações') &&
-    dashboardPage.includes('Eixo X · Dia da semana') &&
+    !dashboardPage.includes('Eixo Y · Marcações') &&
+    !dashboardPage.includes('Eixo X · Dia da semana') &&
+    dashboardPage.includes('Weekly booking activity by weekday') &&
     !dashboardPage.includes('maxRevenue'),
   'Dashboard overview must render a labeled single-metric weekday booking chart with an empty state.',
 );
 assert.ok(
   analyticsPage.includes('HorizontalAxisScale') &&
-    analyticsPage.includes('Eixo Y · Faturação (€)') &&
-    analyticsPage.includes('Eixo X · Período') &&
+    !analyticsPage.includes('Eixo Y · Faturação (€)') &&
+    !analyticsPage.includes('Eixo X · Período') &&
     analyticsPage.includes('Faixa etária') &&
     analyticsPage.includes('Faturação (€)') &&
-    posOverviewPage.includes('Eixo Y · Artigo') &&
-    posOverviewPage.includes('Eixo X · Percentagem da faturação'),
-  'Analytics and POS charts must expose labeled X/Y axes and readable value scales.',
+    !posOverviewPage.includes('Eixo Y · Artigo') &&
+    !posOverviewPage.includes('Eixo X · Percentagem da faturação'),
+  'Analytics and POS charts must keep readable value scales without redundant visible axis headings.',
 );
 assert.ok(
   automationPage.includes('MarketingWorkspace initialView="automation"') &&
