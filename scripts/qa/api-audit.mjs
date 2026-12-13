@@ -110,7 +110,7 @@ const specializedGuards = [
 
 const routeSecurityChecks = [
   {
-    pattern: /\\/api\\/v1\\/booking-integrations\\/\\[publicKey\\]\\/availability\\/route\\.ts$/,
+    pattern: /\/api\/v1\/booking-integrations\/\[publicKey\]\/availability\/route\.ts$/,
     markers: [
       'createAdminClient',
       "from('booking_integrations')",
@@ -121,7 +121,7 @@ const routeSecurityChecks = [
     ],
   },
   {
-    pattern: /\\/api\\/v1\\/booking-integrations\\/\\[publicKey\\]\\/waitlist\\/route\\.ts$/,
+    pattern: /\/api\/v1\/booking-integrations\/\[publicKey\]\/waitlist\/route\.ts$/,
     markers: [
       'createAdminClient',
       "from('booking_integrations')",
