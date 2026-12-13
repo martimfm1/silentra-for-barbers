@@ -18,6 +18,27 @@ alter table public.booking_integration_idempotency enable row level security;
 revoke all on table public.booking_integration_idempotency from public, anon, authenticated, service_role;
 grant select, insert, delete on table public.booking_integration_idempotency to service_role;
 
+
+create table if not exists public.booking_integration_events (
+  id uuid primary key default gen_random_uuid(),
+  integration_id uuid not null references public.booking_integrations(id) on delete cascade,
+  event_type text not null,
+  outcome text not null default 'success',
+  error_code text,
+  location_id uuid,
+  appointment_id uuid,
+  metadata jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  constraint booking_integration_events_type_check check (event_type in ('booking.created','booking.replayed','integration.updated','integration.disabled','integration.enabled','security.rejected')),
+  constraint booking_integration_events_outcome_check check (outcome in ('success','warning','error')),
+  constraint booking_integration_events_metadata_object check (jsonb_typeof(metadata) = 'object')
+);
+create index if not exists booking_integration_events_tenant_recent_idx
+  on public.booking_integration_events (integration_id, created_at desc);
+alter table public.booking_integration_events enable row level security;
+revoke all on table public.booking_integration_events from public, anon, authenticated, service_role;
+grant select, insert on table public.booking_integration_events to service_role;
+
 create or replace function public.create_booking_for_integration_idempotent_atomic(
   p_integration_id uuid, p_idempotency_key uuid, p_request_hash text,
   p_barbershop_id uuid, p_shop_id uuid, p_location_id uuid, p_service_id uuid,
@@ -53,6 +74,8 @@ begin
     select * into v_appointment from public.appointments
     where id = v_existing.appointment_id and barbershop_id = p_barbershop_id;
     if not found then raise exception using errcode = '22023', message = 'IDEMPOTENT_BOOKING_NO_LONGER_AVAILABLE'; end if;
+    insert into public.booking_integration_events(integration_id,event_type,outcome,location_id,appointment_id)
+    values(p_integration_id,'booking.replayed','success',v_appointment.location_id,v_appointment.id);
     return pg_catalog.jsonb_build_object('appointment', pg_catalog.to_jsonb(v_appointment), 'replayed', true);
   end if;
 
@@ -70,6 +93,8 @@ begin
 
   insert into public.booking_integration_idempotency(integration_id,idempotency_key,request_hash,barbershop_id,appointment_id)
   values(p_integration_id,p_idempotency_key,p_request_hash,p_barbershop_id,v_appointment.id);
+  insert into public.booking_integration_events(integration_id,event_type,outcome,location_id,appointment_id)
+  values(p_integration_id,'booking.created','success',v_appointment.location_id,v_appointment.id);
   return pg_catalog.jsonb_build_object('appointment', pg_catalog.to_jsonb(v_appointment), 'replayed', false);
 end;
 $function$;
