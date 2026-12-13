@@ -1,11 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowDownToLine, FileJson, FileSpreadsheet, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { SettingsPageHeader } from '@/app/dashboard/settings/_components/settings-primitives';
 
 const RESOURCES = [
   'business_profile',
@@ -84,26 +84,13 @@ export function DataExportPanel() {
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6">
-      <div>
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/dashboard/settings">
-            {isEnglish ? 'Back to settings' : 'Voltar às definições'}
-          </Link>
-        </Button>
-      </div>
-      <div className="space-y-2">
-        <p className="text-sm font-medium uppercase tracking-[0.16em] text-primary">
-          {isEnglish ? 'Privacy and portability' : 'Privacidade e portabilidade'}
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {isEnglish ? 'Export barbershop data' : 'Exportar dados da barbearia'}
-        </h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          {isEnglish
-            ? 'Download business records in JSON or export individual datasets as CSV. Only barbershop owners and administrators can create exports.'
-            : 'Descarrega os registos da barbearia em JSON ou exporta conjuntos individuais em CSV. Apenas o proprietário e os administradores podem criar exportações.'}
-        </p>
-      </div>
+      <SettingsPageHeader
+        title={isEnglish ? 'Export barbershop data' : 'Exportar dados da barbearia'}
+        description={isEnglish
+          ? 'Download business records in JSON or export individual datasets as CSV. Only barbershop owners and administrators can create exports.'
+          : 'Descarrega os registos da barbearia em JSON ou exporta conjuntos individuais em CSV. Apenas o proprietário e os administradores podem criar exportações.'}
+        backLabel={isEnglish ? 'Back to settings' : 'Voltar às definições'}
+      />
 
       <Card className="border-white/10 bg-white/[0.03]">
         <CardHeader>
