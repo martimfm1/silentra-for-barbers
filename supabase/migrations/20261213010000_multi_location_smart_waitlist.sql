@@ -529,7 +529,7 @@ begin
     update public.booking_waitlist_vacancies
     set status = 'dispatching', waitlist_id = v_waitlist_id,
         offer_expires_at = v_expiry, locked_at = now(),
-        attempts = attempts + 1, updated_at = now(), last_error = null
+        attempts = booking_waitlist_vacancies.attempts + 1, updated_at = now(), last_error = null
     where id = v_vacancy.id;
 
     return query
