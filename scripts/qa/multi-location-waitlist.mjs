@@ -8,6 +8,7 @@ const worker = read('app/api/cron/booking-waitlist-offers/route.ts');
 const dashboardApi = read('app/api/dashboard/waitlist/route.ts');
 const dashboardPage = read('app/dashboard/espera/page.tsx');
 const drawer = read('app/barbershops/components/booking-drawer-canonical.tsx');
+const e2e = read('scripts/e2e/booking-tenant-isolation.mjs');
 
 assert.match(migration, /waitlist_enabled boolean not null default false/i);
 assert.match(migration, /alter table public\.booking_waitlist[\s\S]*?add column if not exists location_id uuid/i);
@@ -20,6 +21,8 @@ assert.match(worker, /claim_booking_waitlist_push_deliveries/);
 assert.match(worker, /booking_waitlist_push_deliveries/);
 assert.match(worker, /fail_booking_waitlist_push_delivery/);
 assert.match(migration, /for update skip locked/i);
+assert.match(migration, /attempts = booking_waitlist_vacancies\.attempts \+ 1/i);
+assert.match(e2e, /from\('booking_waitlist_vacancies'\)[\s\S]*?from\('booking_waitlist'\)[\s\S]*?from\('locations'\)/);
 assert.match(migration, /location_id is not distinct from v_vacancy\.location_id/i);
 assert.match(migration, /other\.location_id is not distinct from v_vacancy\.location_id/i);
 assert.match(migration, /a\.location_id is not distinct from v_vacancy\.location_id/i);
