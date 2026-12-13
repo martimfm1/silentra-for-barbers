@@ -463,12 +463,9 @@ export default function EnterpriseOnboardingPage() {
           <CardContent className="space-y-5 p-5 sm:p-6">
             {activeStep === 'organization' && <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] p-4"><div className="flex items-center gap-2 text-sm font-medium text-emerald-200"><CheckCircle2 className="size-4" />{t.existingOrg}</div><p className="mt-2 text-xs leading-5 text-zinc-400">{t.orgDesc}</p></div>}
 
-            {activeStep === 'business_profile' && <div className="grid gap-4 sm:grid-cols-2">
-              {([
-                ['organizationName', t.businessName], ['legalName', t.legalName], ['taxNumber', t.taxNumber],
-                ['businessEmail', t.email], ['businessPhone', t.businessPhone], ['website', t.websiteUrl],
-              ] as const).map(([key, label]) => <div key={key} className="space-y-2"><Label className="text-xs text-zinc-300">{label}</Label><Input value={String(draft[key] ?? '')} onChange={(event) => setDraft((current) => ({ ...current, [key]: event.target.value }))} className="border-white/10 bg-white/[0.04] text-white" /></div>)}
-              <div className="sm:col-span-2"><Button onClick={() => void saveDraft({})} disabled={saving}>{t.saveBusiness}</Button><p className="mt-2 text-xs text-zinc-500">{t.businessSaved}</p></div>
+            {activeStep === 'business_profile' && <div className="space-y-4">
+              <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4"><p className="text-sm font-medium text-zinc-200">{pt ? 'Atualiza os dados oficiais da organização nas definições do perfil público.' : 'Update the organization’s official details in public profile settings.'}</p><p className="mt-2 text-xs leading-5 text-zinc-500">{pt ? 'Confirma o nome comercial, contactos, morada e presença online antes de avançares. O onboarding não mantém uma cópia paralela destes dados.' : 'Confirm your trading name, contacts, address and online presence before continuing. Onboarding does not keep a separate copy of this information.'}</p></div>
+              <Button asChild><Link href="/dashboard/settings/public-profile">{pt ? 'Abrir dados empresariais' : 'Open business details'}<ArrowRight className="ml-2 size-4" /></Link></Button>
             </div>}
 
             {activeStep === 'first_location' && <div className="space-y-4">
