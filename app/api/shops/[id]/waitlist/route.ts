@@ -178,7 +178,7 @@ async function POST__unobserved(
       .order('name')
       .limit(100);
     if (locationsError) throw new Error('WAITLIST_LOCATION_LOOKUP_FAILED');
-    const activeLocationRows = activeLocations ?? [];
+    const activeLocationRows = (activeLocations ?? []) as Array<{ id: string; waitlist_enabled: boolean | null }>;
     const isMultiLocation = activeLocationRows.length > 1;
     const availableLocationIds = activeLocationRows
       .filter((item) => !isMultiLocation || item.waitlist_enabled === true)
