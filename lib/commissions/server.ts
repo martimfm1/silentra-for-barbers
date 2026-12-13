@@ -33,7 +33,7 @@ export function scopedCommissionLocations(
   requested: string[],
 ): string[] | null {
   if (requested.length) {
-    return requested.filter((id) => canAccessHistoricalLocation(scope, id));
+    return [...new Set(requested)].filter((id) => canAccessHistoricalLocation(scope, id));
   }
   if (scope.isOwner || !scope.hasLocations) return null;
   return scope.historicalLocationIds;
