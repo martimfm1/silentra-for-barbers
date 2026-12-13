@@ -25,7 +25,14 @@ type SupplementaryReports = {
     totals?: Record<string, number>;
     products?: Array<Record<string, string | number | null>>;
   };
-  commissions?: { metrics?: { overview?: Record<string, number> } };
+  commissions?: {
+    metrics?: {
+      overview?: Record<string, number>;
+      professionals?: Array<Record<string, string | number | null>>;
+      locations?: Array<Record<string, string | number | null>>;
+      monthly?: Array<Record<string, string | number | null>>;
+    };
+  };
   unavailable: string[];
 };
 
@@ -155,6 +162,30 @@ function buildRows(data: Dashboard, supplementary: SupplementaryReports): Report
       ['Receita líquida após comissões', 'netRevenue', 'EUR'],
     ] as const) {
       rows.push({ section: 'Comissões', label, value: number(commissionOverview[key]), unit });
+    }
+    for (const location of supplementary.commissions?.metrics?.locations ?? []) {
+      rows.push({
+        section: 'Comissões por localização',
+        label: safeText(location.name),
+        value: number(location.commissionAmount),
+        unit: 'EUR; receita líquida=' + number(location.netRevenue) + ' EUR',
+      });
+    }
+    for (const professional of supplementary.commissions?.metrics?.professionals ?? []) {
+      rows.push({
+        section: 'Comissões por profissional',
+        label: safeText(professional.name),
+        value: number(professional.commissionAmount),
+        unit: 'EUR; receita líquida=' + number(professional.netRevenue) + ' EUR',
+      });
+    }
+    for (const month of supplementary.commissions?.metrics?.monthly ?? []) {
+      rows.push({
+        section: 'Evolução mensal de comissões',
+        label: safeText(month.month),
+        value: number(month.commissionAmount),
+        unit: 'EUR',
+      });
     }
   } else {
     rows.push({ section: 'Comissões', label: 'Relatório não disponível', value: 'Não autorizado ou módulo indisponível' });
