@@ -207,6 +207,7 @@ assert.match(optionsRoute, /professionalAssignments/);
 assert.match(rulesRoute, /canAccessLocation/);
 assert.match(page, /filterLocationId/);
 assert.match(page, /professionalsAtLocation/);
+assert.match(page, /productsAtLocation/);
 assert.match(page, /auditEvents\.map/);
 assert.match(periodActionRoute, /commission_approve/);
 assert.match(periodActionRoute, /commission_pay/);
