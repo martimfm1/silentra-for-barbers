@@ -3419,11 +3419,46 @@ async function main() {
         admin.from('schedule_blocks').delete().eq('barbershop_id', barbershopId),
       ]);
       if (appointmentsCleanup.error || blocksCleanup.error) {
+        const cleanupError = appointmentsCleanup.error || blocksCleanup.error;
         console.error('E2E cleanup failed for synthetic booking records (' +
-          (appointmentsCleanup.error?.code || blocksCleanup.error?.code || 'unknown') + ').');
+          (cleanupError.code || 'unknown') + ': ' + (cleanupError.message || 'unknown') + ').');
+      }
+      const waitlistVacanciesCleanup = await admin
+        .from('booking_waitlist_vacancies')
+        .delete()
+        .eq('barbershop_id', barbershopId);
+      const waitlistCleanup = await admin
+        .from('booking_waitlist')
+        .delete()
+        .eq('barbershop_id', barbershopId);
+      if (waitlistVacanciesCleanup.error || waitlistCleanup.error) {
+        const cleanupError = waitlistVacanciesCleanup.error || waitlistCleanup.error;
+        console.error('E2E cleanup failed for synthetic waitlist records (' +
+          (cleanupError.code || 'unknown') + ': ' + (cleanupError.message || 'unknown') + ').');
+      }
+      const locationsCleanup = await admin
+        .from('locations')
+        .delete()
+        .eq('parent_barbershop_id', barbershopId);
+      if (locationsCleanup.error) {
+        console.error('E2E cleanup failed for synthetic locations (' +
+          (locationsCleanup.error.code || 'unknown') + ': ' +
+          (locationsCleanup.error.message || 'unknown') + ').');
+      }
+      // Audit records intentionally retain tenant ownership and therefore
+      // must be removed before deleting the synthetic parent fixture.
+      const auditCleanup = await admin
+        .from('enterprise_team_audit')
+        .delete()
+        .eq('barbershop_id', barbershopId);
+      if (auditCleanup.error) {
+        console.error('E2E cleanup failed for synthetic Enterprise audit records (' +
+          (auditCleanup.error.code || 'unknown') + ': ' +
+          (auditCleanup.error.message || 'unknown') + ').');
       }
       const { error } = await admin.from('barbershops').delete().eq('id', barbershopId);
-      if (error) console.error('E2E cleanup failed for synthetic barbershop (' + (error.code || 'unknown') + ').');
+      if (error) console.error('E2E cleanup failed for synthetic barbershop (' +
+        (error.code || 'unknown') + ': ' + (error.message || 'unknown') + ').');
     }
     for (const userId of userIds) {
       const { error } = await admin.auth.admin.deleteUser(userId);
