@@ -6,6 +6,30 @@ import { requireCommissionContext, scopedCommissionLocations } from '@/lib/commi
 
 export const runtime = 'nodejs';
 
+type CommissionExportRow = {
+  created_at: string;
+  professionals: { name: string } | null;
+  locations: { name: string } | null;
+  pos_transaction_items: { description: string } | null;
+  rule_snapshot: { ruleName?: string } | null;
+  gross_amount: number;
+  gross_discount: number;
+  commission_amount: number;
+  status: string;
+  transaction_id: string | null;
+};
+type AdjustmentExportRow = {
+  created_at: string;
+  professionals: { name: string } | null;
+  locations: { name: string } | null;
+  reason: string;
+  amount: number;
+  status: string;
+  transaction_id: string | null;
+  commission_id: string | null;
+  id: string;
+};
+
 function csvCell(value: unknown) {
   let text = value === null || value === undefined ? '' : String(value);
   if (/^[=+@\\-]/.test(text)) text = "'" + text;
@@ -56,14 +80,16 @@ async function GET__unobserved(request: Request) {
     const [commissions, adjustments] = await Promise.all([commissionQuery, adjustmentQuery]);
     if (commissions.error) throw commissions.error;
     if (adjustments.error) throw adjustments.error;
+    const commissionRows = (commissions.data ?? []) as unknown as CommissionExportRow[];
+    const adjustmentRows = (adjustments.data ?? []) as unknown as AdjustmentExportRow[];
     const rows = [
       ['Tipo','Data','Profissional','Localização','Descrição','Valor bruto','Desconto','Comissão','Estado','Referência'],
-      ...(commissions.data ?? []).map((item: any) => [
+      ...commissionRows.map((item) => [
         'Comissão', item.created_at, item.professionals?.name, item.locations?.name,
         item.pos_transaction_items?.description ?? item.rule_snapshot?.ruleName ?? 'Venda POS',
         item.gross_amount, item.gross_discount, item.commission_amount, item.status, item.transaction_id,
       ]),
-      ...(adjustments.data ?? []).map((item: any) => [
+      ...adjustmentRows.map((item) => [
         'Ajuste', item.created_at, item.professionals?.name, item.locations?.name,
         item.reason, '', '', item.amount, item.status, item.transaction_id ?? item.commission_id ?? item.id,
       ]),
