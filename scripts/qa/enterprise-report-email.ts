@@ -5,6 +5,7 @@ const settingsApi = readFileSync('app/api/enterprise/report-delivery/route.ts', 
 const cron = readFileSync('app/api/cron/enterprise-periodic-reports/route.ts', 'utf8');
 const migration = readFileSync('supabase/migrations/20261213211000_enterprise_periodic_report_email.sql', 'utf8');
 const ui = readFileSync('components/dashboard/enterprise-report-delivery.tsx', 'utf8');
+const productMigration = readFileSync('supabase/migrations/20261213212000_enterprise_product_sales_aggregates.sql', 'utf8');
 const vercel = JSON.parse(readFileSync('vercel.json', 'utf8'));
 
 assert.match(settingsApi, /requireModuleContext\('enterprise_reports', 'analytics', request\)/);
@@ -20,6 +21,10 @@ assert.match(cron, /idempotencyKey\(recipientDeliveryId, recipient\)/);
 assert.match(cron, /claim_enterprise_report_email_recipient/);
 assert.match(cron, /enterprise_report_email_recipient_deliveries/);
 assert.match(cron, /sendBrevoEmail/);
+assert.match(cron, /claim_enterprise_report_email_recipient/);
+assert.match(cron, /get_enterprise_product_sales_metrics/);
+assert.match(cron, /commissionLocations/);
+assert.match(cron, /Product sales|Vendas de produtos/);
 assert.match(cron, /Observed or calculated metrics based on recorded data/);
 assert.match(migration, /enable row level security/i);
 assert.match(migration, /revoke all on public\.enterprise_report_email_settings from public, anon, authenticated/i);
