@@ -30,6 +30,8 @@ assert.match(page, /\/api\/enterprise\/onboarding/);
 assert.match(page, /\/api\/enterprise\/locations/);
 assert.match(page, /\/api\/enterprise\/booking-integrations/);
 assert.match(page, /createDefaultWeeklySchedule/);
+assert.match(page, /copy_location/);
+assert.match(page, /copyTip/);
 assert.match(page, /lastVisitedStep/);
 assert.match(page, /test_booking/);
 assert.match(dashboard, /\/dashboard\/enterprise\/onboarding/);
