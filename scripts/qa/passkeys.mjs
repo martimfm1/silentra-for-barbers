@@ -21,6 +21,8 @@ assert.match(settings, /auth\.passkey\.list\(\)/);
 assert.match(settings, /auth\.passkey\.update\(/);
 assert.match(settings, /auth\.passkey\.delete\(/);
 assert.match(settings, /passkey_disabled/);
+assert.match(settings, /getAuthenticatorAssuranceLevel\(\)/);
+assert.match(settings, /auth\/mfa\?next=/);
 assert.match(settings, /settings-auth-passkeys/);
 assert.match(accountSecurity, /PasskeySettings locale=\{locale\}/);
 assert.match(loginPage, /handlePasskeyLogin/);
