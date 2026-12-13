@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(30);
+select plan(31);
 
 select has_table('public','enterprise_roles','Enterprise roles table exists.');
 select has_table('public','enterprise_member_scopes','Member role and scope assignments exist.');
@@ -36,6 +36,7 @@ select ok(position('member.permission.overridden' in pg_get_functiondef('public.
 select ok(position('invite.accepted' in pg_get_functiondef('public.enterprise_accept_team_invite(text)'::regprocedure))>0,'Invitation acceptance is audited.');
 select ok(position('enterprise_member_scopes' in pg_get_functiondef('public.get_module_access_context(uuid,text[])'::regprocedure))>0,'Central module authorization resolves Enterprise role assignments.');
 select ok(position('enterprise_permission_overrides' in pg_get_functiondef('public.get_module_access_context(uuid,text[])'::regprocedure))>0,'Central module authorization applies individual overrides.');
+select ok(position('enterprise_scope.role_key=''admin''' in pg_get_functiondef('public.get_module_access_context(uuid,text[])'::regprocedure))>0,'Central module authorization exposes Enterprise admin roles to route guards.');
 
 select * from finish();
 rollback;
