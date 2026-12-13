@@ -1258,16 +1258,18 @@ export function BookingDrawerCanonical({
       if (integrationToken) bookingHeaders['X-Silentra-Embed-Session'] = integrationToken;
       if (integrationKey && !waitlistOnly) {
         let fingerprint = serializedBookingPayload;
+        let persistFingerprint = false;
         try {
           const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(serializedBookingPayload));
           fingerprint = Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, '0')).join('');
+          persistFingerprint = true;
         } catch {
           // The in-memory fingerprint remains a safe fallback if Web Crypto is unavailable.
         }
         idempotencyStorageKey = `silentra:booking-idempotency:${integrationKey}`;
         let savedKey: string | null = null;
         try {
-          const saved = JSON.parse(sessionStorage.getItem(idempotencyStorageKey) ?? 'null') as { fingerprint?: string; key?: string } | null;
+          const saved = persistFingerprint ? JSON.parse(sessionStorage.getItem(idempotencyStorageKey) ?? 'null') as { fingerprint?: string; key?: string } | null : null;
           if (saved?.fingerprint === fingerprint && typeof saved.key === 'string' &&
             /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(saved.key)) {
             savedKey = saved.key;
@@ -1279,7 +1281,7 @@ export function BookingDrawerCanonical({
           bookingIdempotencyRef.current = { fingerprint, key: savedKey ?? crypto.randomUUID() };
         }
         try {
-          sessionStorage.setItem(idempotencyStorageKey, JSON.stringify(bookingIdempotencyRef.current));
+          if (persistFingerprint) sessionStorage.setItem(idempotencyStorageKey, JSON.stringify(bookingIdempotencyRef.current));
         } catch {
           // Idempotency still works for retries during this page session.
         }
