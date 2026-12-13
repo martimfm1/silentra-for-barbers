@@ -491,7 +491,8 @@ export default function EnterpriseDashboardPage() {
 
   const trendItems = !data ? [] : trendGrouping === 'day'
     ? data.trend.map((item) => ({ period: item.date, revenue: item.revenue, appointments: item.appointments }))
-    : trendGrouping === 'month' ? data.monthlyTrend : data.annualTrend;
+    : trendGrouping === 'month' ? data.monthlyTrend
+      : trendGrouping === 'year' ? data.annualTrend : [];
   const occupancyTrendItems = (() => {
     const grouped = new Map<string, { period: string; capacityMinutes: number; bookedMinutes: number }>();
     for (const item of data?.occupancyTrend ?? []) {
