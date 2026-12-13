@@ -706,8 +706,8 @@ revoke all on function public.claim_booking_waitlist_push_deliveries(integer) fr
 revoke all on function public.complete_booking_waitlist_push_delivery(uuid, uuid) from public, anon, authenticated;
 revoke all on function public.fail_booking_waitlist_push_delivery(uuid, uuid, text) from public, anon, authenticated;
 grant execute on function public.claim_booking_waitlist_push_deliveries(integer) to service_role;
-grant execute on function public.complete_booking_waitlist_push_delivery(uuid) to service_role;
-grant execute on function public.fail_booking_waitlist_push_delivery(uuid, text) to service_role;
+grant execute on function public.complete_booking_waitlist_push_delivery(uuid, uuid) to service_role;
+grant execute on function public.fail_booking_waitlist_push_delivery(uuid, uuid, text) to service_role;
 
 revoke all on function public.enqueue_booking_waitlist_vacancy() from public, anon, authenticated;
 revoke all on function public.sync_booking_waitlist_vacancies() from public, anon, authenticated;
