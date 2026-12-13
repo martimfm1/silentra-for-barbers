@@ -18,6 +18,7 @@ begin
       from public.enterprise_member_scopes s join public.enterprise_roles r
         on r.id=s.role_id and r.barbershop_id=s.barbershop_id
      where s.barbershop_id=v_shop and s.user_id=v_actor;
+    if v_actor_scope_id is null then raise exception 'team_management_required' using errcode='42501'; end if;
     if coalesce(
       (select o.allowed from public.enterprise_permission_overrides o
         where o.barbershop_id=v_shop and o.user_id=v_actor and o.location_id is null
@@ -87,6 +88,7 @@ begin
       from public.enterprise_member_scopes s join public.enterprise_roles r
         on r.id=s.role_id and r.barbershop_id=s.barbershop_id
      where s.barbershop_id=v_shop and s.user_id=v_actor;
+    if v_actor_scope_id is null then raise exception 'team_management_required' using errcode='42501'; end if;
     if coalesce(
       (select o.allowed from public.enterprise_permission_overrides o
         where o.barbershop_id=v_shop and o.user_id=v_actor and o.location_id is null
