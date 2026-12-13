@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {
   createEnterpriseBookingSessionToken,
+  getEnterpriseBookingRequestOrigin,
   verifyEnterpriseBookingSessionToken,
 } from '../../lib/bookings/enterprise-integration-session';
 
@@ -27,6 +28,12 @@ const base = {
 };
 
 assert.equal(verifyEnterpriseBookingSessionToken(base), true, 'valid signed session should pass');
+
+assert.equal(getEnterpriseBookingRequestOrigin(new Request('https://barbers.silentra.me/api/availability', { headers: { 'sec-fetch-site': 'same-origin' } })), appOrigin, 'same-origin GET without Origin should pass browser metadata');
+assert.equal(getEnterpriseBookingRequestOrigin(new Request('https://barbers.silentra.me/api/availability', { headers: { referer: 'https://barbers.silentra.me/barbershops/demo' } })), appOrigin, 'same-origin GET may use a same-origin Referer fallback');
+assert.equal(getEnterpriseBookingRequestOrigin(new Request('https://barbers.silentra.me/api/availability', { headers: { referer: 'https://attacker.example/' } })), null, 'cross-origin Referer must not be trusted');
+assert.equal(getEnterpriseBookingRequestOrigin(new Request('https://barbers.silentra.me/api/availability')), null, 'missing browser origin metadata must fail closed');
+
 assert.equal(verifyEnterpriseBookingSessionToken({ ...base, integrationId: '4a1f2c3d-4e5f-6789-a012-3456789abcde' }), false, 'session must be scoped to its integration');
 assert.equal(verifyEnterpriseBookingSessionToken({ ...base, shopId: '4a1f2c3d-4e5f-6789-a012-3456789abcde' }), false, 'session must be scoped to its shop');
 assert.equal(verifyEnterpriseBookingSessionToken({ ...base, allowedOrigins: ['https://attacker.example'] }), false, 'parent origin must remain allowlisted');
