@@ -378,6 +378,14 @@ async function GET__unobserved(request: Request) {
       resource: 'enterprise_dashboard',
       record_count: rows.length,
       file_size_bytes: size,
+      scope: {
+        from: data.filters.from,
+        to: data.filters.to,
+        locationIds: data.filters.locationIds,
+        professionalId: url.searchParams.get('professionalId'),
+        serviceId: url.searchParams.get('serviceId'),
+        includes: ['appointments', 'occupancy', 'inventory_snapshot', 'pos_product_sales', 'commissions'],
+      },
     });
     if (auditError) throw auditError;
     return new NextResponse(body, {
