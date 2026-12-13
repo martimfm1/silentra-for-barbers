@@ -118,6 +118,8 @@ assert.match(sessionHelper, /timingSafeEqual/);
 assert.match(sessionHelper, /expiresAt/);
 assert.match(sessionHelper, /allowedOrigins\.includes\(claims\.origin\)/);
 assert.match(sessionHelper, /requestOrigin === input\.expectedRequestOrigin/);
+assert.match(sessionHelper, /getEnterpriseBookingRequestOrigin/);
+assert.match(sessionHelper, /sec-fetch-site/);
 assert.match(idempotencyMigration, /'booking\.failed'/);
 assert.match(bookingCreate, /event_type: 'booking\.failed'/);
 assert.match(bookingCreate, /verifyEnterpriseBookingSessionToken/);
