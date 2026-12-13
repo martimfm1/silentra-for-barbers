@@ -863,7 +863,14 @@ const routeSecurityChecks = [
   },
   {
     file: 'app/api/crm/tags/route.ts',
-    markers: ["async function GET__unobserved(request: Request)", "async function POST__unobserved(request: Request)", "requireModuleContext(", "request,"],
+    markers: [
+      "async function GET__unobserved(request: Request)",
+      "async function POST__unobserved(request: Request)",
+      "async function PATCH__unobserved(request: Request)",
+      "async function DELETE__unobserved(request: Request)",
+      "requireModuleContext(",
+      "request,",
+    ],
     label: 'CRM tags API passes request context through the MFA-aware module guard',
   },
   {
