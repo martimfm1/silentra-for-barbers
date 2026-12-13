@@ -5,6 +5,7 @@ const route = readFileSync('app/api/enterprise/dashboard/export/route.ts', 'utf8
 const page = readFileSync('app/dashboard/enterprise/page.tsx', 'utf8');
 const migration = readFileSync('supabase/migrations/20261213210000_enterprise_dashboard_exports.sql', 'utf8');
 const inventoryApi = readFileSync('app/api/enterprise/inventory/reports/route.ts', 'utf8');
+const dashboardApi = readFileSync('app/api/enterprise/dashboard/route.ts', 'utf8');
 
 assert.match(route, /requireModuleContext\('enterprise_reports', 'analytics', request\)/);
 assert.ok(route.includes('api/enterprise/dashboard'));
@@ -22,6 +23,12 @@ assert.ok(inventoryApi.includes('rawLocationIds'));
 assert.ok(inventoryApi.includes('canAccessLocation(scope, id)'));
 assert.ok(route.includes('private, no-store'));
 assert.ok(route.includes('Sem previsoes'));
+assert.ok(route.includes('Evolução mensal'));
+assert.ok(route.includes('Evolução anual'));
+assert.ok(dashboardApi.includes('groupTrend(aggregate.trend, 7)'));
+assert.ok(dashboardApi.includes('groupTrend(aggregate.trend, 4)'));
+assert.ok(page.includes("trendGrouping === 'month'"));
+assert.ok(page.includes("trendGrouping === 'year'"));
 assert.ok(page.includes('/api/enterprise/dashboard/export'));
 assert.ok(page.includes("'csv', 'xls', 'pdf'"));
 assert.ok(migration.includes("'json', 'csv', 'xls', 'pdf'"));
