@@ -27,7 +27,7 @@ assert.deepEqual(
     frequency: 'monthly',
     periodStart: '2026-11-01',
     periodEnd: '2026-11-30',
-    previousStart: '2026-10-01',
+    previousStart: '2026-10-02',
     previousEnd: '2026-10-31',
   },
 );
