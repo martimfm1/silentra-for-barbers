@@ -121,7 +121,8 @@ export async function GET(
     ? appearance.borderRadius
     : '16px';
   const embedSessionToken = createEnterpriseBookingSessionToken({ integrationId: integration.id, shopId: integration.shop_id, origin: refererOrigin, ttlSeconds: 1800 });
-  const bookingUrl = `/barbershops/${encodeURIComponent(profile.slug)}?booking=1&integration=${encodeURIComponent(publicKey)}&embedToken=${encodeURIComponent(embedSessionToken)}&embedTheme=${theme}&embedAccent=${encodeURIComponent(accentColor)}&embedRadius=${encodeURIComponent(borderRadius)}`;
+  const safeSessionToken = JSON.stringify(embedSessionToken).replace(/</g, '\\u003c');
+  const bookingUrl = `/barbershops/${encodeURIComponent(profile.slug)}?booking=1&integration=${encodeURIComponent(publicKey)}&embedTheme=${theme}&embedAccent=${encodeURIComponent(accentColor)}&embedRadius=${encodeURIComponent(borderRadius)}`;
   const html = `<!doctype html>
 <html lang="pt-PT">
 <head>
@@ -142,7 +143,16 @@ iframe{display:block;width:100%;height:100vh;min-height:680px;border:0;backgroun
   var bookingFrame = document.getElementById('silentra-booking-frame');
   var allowedOrigins = ${allowedOriginsJson};
   var expectedSlug = ${safeProfileSlug};
+  var sessionToken = ${safeSessionToken};
+  var parentHandshakeAccepted = false;
+  var innerFrameLoaded = false;
+  var sessionSent = false;
   var lastHeight = 0;
+  function deliverSession() {
+    if (!parentHandshakeAccepted || !innerFrameLoaded || sessionSent || !bookingFrame.contentWindow) return;
+    sessionSent = true;
+    bookingFrame.contentWindow.postMessage({ type: 'silentra:session', token: sessionToken }, window.location.origin);
+  }
   function postToParent(message) {
     allowedOrigins.forEach(function (origin) {
       window.parent.postMessage(message, origin);
@@ -175,7 +185,8 @@ iframe{display:block;width:100%;height:100vh;min-height:680px;border:0;backgroun
       postToParent({ type: 'silentra:error', code: 'booking_page_unavailable' });
       return;
     }
-    postToParent({ type: 'silentra:ready', version: '1' });
+    innerFrameLoaded = true;
+    deliverSession();
     reportHeight();
     if (window.ResizeObserver && bookingFrame.contentDocument) {
       try {
@@ -187,9 +198,20 @@ iframe{display:block;width:100%;height:100vh;min-height:680px;border:0;backgroun
     window.setInterval(reportHeight, 1000);
   });
   window.addEventListener('message', function (event) {
+    if (!event.data || typeof event.data.type !== 'string') return;
+    if (event.source === window.parent && allowedOrigins.indexOf(event.origin) !== -1 && event.data.type === 'silentra:handshake') {
+      parentHandshakeAccepted = true;
+      deliverSession();
+      return;
+    }
     if (event.origin !== window.location.origin || event.source !== bookingFrame.contentWindow) return;
-    if (!event.data || event.data.type !== 'silentra:booking-completed' || event.data.slug !== expectedSlug) return;
-    postToParent({ type: 'silentra:booking-completed', slug: expectedSlug });
+    if (event.data.type === 'silentra:session-ready' && parentHandshakeAccepted) {
+      postToParent({ type: 'silentra:ready', version: '1' });
+      return;
+    }
+    if (event.data.type === 'silentra:booking-completed' && event.data.slug === expectedSlug) {
+      postToParent({ type: 'silentra:booking-completed', slug: expectedSlug });
+    }
   });
 })();
 </script>
