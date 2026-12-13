@@ -38,6 +38,7 @@ assert.match(route, /parent_barbershop_id/);
 assert.doesNotMatch(route, /NEXT_PUBLIC_SUPABASE|SERVICE_ROLE_KEY/);
 assert.ok(embed.includes('frame-ancestors ${frameAncestors}'));
 assert.match(embed, /request\.headers\.get\('referer'\)/);
+assert.match(embed, /if \(referer\) \{/);
 assert.match(embed, /allowedOrigins\.includes\(refererOrigin\)/);
 assert.ok(embed.includes("Vary: 'Referer'"));
 assert.ok(loader.includes('event.source !== frame.contentWindow'));
