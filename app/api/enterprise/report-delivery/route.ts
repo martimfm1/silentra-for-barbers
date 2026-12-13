@@ -58,7 +58,7 @@ async function GET__unobserved(request: Request) {
         enabled: settings?.enabled ?? false,
         frequency: settings?.frequency ?? 'weekly',
         recipients: settings?.recipient_emails ?? [],
-        locationIds: settings?.location_ids ?? accessibleIds,
+        locationIds: (settings?.location_ids ?? accessibleIds).filter((id: string) => accessibleIds.includes(id)),
         timezone: settings?.timezone ?? 'Europe/Lisbon',
         updatedAt: settings?.updated_at ?? null,
       },
