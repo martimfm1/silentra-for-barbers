@@ -14,21 +14,34 @@ async function GET__unobserved(request: Request) {
     const scope = await resolveLocationAccessScope(admin, barbershopId, userId, role);
     const url = new URL(request.url);
     const rawLocationId = url.searchParams.get('locationId');
+    const rawLocationIds = url.searchParams.get('locationIds');
+    if (rawLocationId && rawLocationIds) return json({ error: 'Use locationId or locationIds, not both' }, 400);
     const locationId = rawLocationId?.trim() || null;
-    if (locationId && (!UUID_PATTERN.test(locationId) || !canAccessLocation(scope, locationId))) return json({ error: 'Invalid or unauthorized location' }, 403);
+    const requestedLocationIds = rawLocationIds === null
+      ? null
+      : rawLocationIds.split(',').map((value) => value.trim()).filter(Boolean);
+    if (
+      (locationId && (!UUID_PATTERN.test(locationId) || !canAccessLocation(scope, locationId))) ||
+      (requestedLocationIds && (
+        requestedLocationIds.length > 200 ||
+        new Set(requestedLocationIds).size !== requestedLocationIds.length ||
+        requestedLocationIds.some((id) => !UUID_PATTERN.test(id) || !canAccessLocation(scope, id))
+      ))
+    ) return json({ error: 'Invalid or unauthorized location' }, 403);
+    const selectedLocationIds = locationId ? [locationId] : requestedLocationIds;
     if (scope.hasLocations && !scope.isOwner && scope.locationIds.length === 0) {
       return json({ summary: { onHand: 0, reserved: 0, available: 0, costValue: 0, retailValue: 0, lowStockCount: 0, lossQuantity: 0 }, lowStockProducts: [], bestSellers: [], locationBreakdown: [] });
     }
     let productQuery = admin.from('inventory_products')
       .select('id,location_id,name,sku,unit_price,cost_price,stock_quantity,reserved_stock_quantity,low_stock_threshold,track_stock,parent_product_id,variant_label,location:locations!inventory_products_location_id_fkey(name)')
       .eq('barbershop_id', barbershopId).eq('active', true).limit(3000);
-    if (locationId) productQuery = productQuery.eq('location_id', locationId);
+    if (selectedLocationIds) productQuery = productQuery.in('location_id', selectedLocationIds);
     else if (scope.hasLocations && !scope.isOwner) productQuery = productQuery.in('location_id', scope.locationIds);
     const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
     let movementQuery = admin.from('inventory_movements')
       .select('product_id,location_id,quantity,reason,created_at')
       .eq('barbershop_id', barbershopId).gte('created_at', since).limit(10000);
-    if (locationId) movementQuery = movementQuery.eq('location_id', locationId);
+    if (selectedLocationIds) movementQuery = movementQuery.in('location_id', selectedLocationIds);
     else if (scope.hasLocations && !scope.isOwner) movementQuery = movementQuery.in('location_id', scope.locationIds);
     const [{ data: products, error: productError }, { data: movements, error: movementError }] = await Promise.all([productQuery, movementQuery]);
     if (productError) throw productError;
