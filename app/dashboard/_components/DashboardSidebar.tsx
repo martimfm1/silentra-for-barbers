@@ -34,6 +34,7 @@ import { cn } from '@/lib/utils';
 import { SILENTRA_MOTION } from '@/lib/motion/tokens';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { useDashboardCustomization } from '@/app/dashboard/_components/DashboardCustomization';
+import { useDashboardNotifications } from '@/app/dashboard/_components/DashboardNotificationsProvider';
 import type { FeatureKey } from '@/lib/billing/plan-features';
 import { useBarbershop } from '@/context/BarbershopContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -130,6 +131,7 @@ const secondaryItems: SidebarItem[] = [
   { href: '/dashboard/suporte', label: 'Suporte Silentra', icon: Headset },
   { href: '/dashboard/billing', label: 'Plano e pagamentos', icon: CreditCard },
   { href: '/dashboard/settings', label: 'Definições', icon: Settings },
+  { href: '/changelog', label: 'Novidades', icon: Sparkles },
 ];
 
 // One information architecture powers desktop navigation and the mobile More sheet.
@@ -188,6 +190,7 @@ const englishLabels: Record<string, string> = {
   'Suporte Silentra': 'Silentra Support',
   'Plano e pagamentos': 'Plan and billing',
   Definições: 'Settings',
+  Novidades: 'Updates',
 };
 
 function localizeNavLabel(label: string, locale: string) {
@@ -225,6 +228,11 @@ export function DashboardSidebar() {
   const { config: dashboardCustomization } = useDashboardCustomization();
   const { barbershopAvatarUrl } = useBarbershop();
   const { locale } = useLanguage();
+  const { notifications } = useDashboardNotifications();
+  const hasUnreadChangelog = notifications.some((item) =>
+    item.type === 'platform.announcement' && item.read_at === null
+      && item.metadata.announcementKind === 'product_update',
+  );
   const [moreOpen, setMoreOpen] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
   const moreTriggerRef = useRef<HTMLButtonElement>(null);
@@ -492,6 +500,8 @@ export function DashboardSidebar() {
           aria-hidden="true"
         />
         <span className="min-w-0 flex-1 truncate">{label}</span>
+        {item.href === '/changelog' && hasUnreadChangelog ? <span className="size-2 shrink-0 rounded-full bg-emerald-300" aria-hidden="true" /> : null}
+        {item.href === '/changelog' && hasUnreadChangelog ? <span className="sr-only">{locale === 'en' ? 'Unread updates' : 'Novidades por consultar'}</span> : null}
         {active ? (
           <span
             className="size-1.5 shrink-0 rounded-full bg-emerald-400"
@@ -545,6 +555,7 @@ export function DashboardSidebar() {
             >
               {icon}
               {visibleLabel}
+              {item.href === '/changelog' && hasUnreadChangelog ? <span className="absolute right-2 top-1.5 size-1.5 rounded-full bg-emerald-300" aria-hidden="true" /> : null}
             </button>
           ) : (
             <Link
