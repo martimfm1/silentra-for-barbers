@@ -138,3 +138,11 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 - `app/dashboard/settings/settings-search.tsx`
 - Reused the same settings route skeleton for the existing hub and redirect loading boundaries as well as the new nested routes.
 - Refactored the location-specific service and professional restriction controls to use the shared touch-friendly toggle row.
+
+
+## Progress update — third implementation pass
+
+- Replaced the settings hub's bespoke loading markup with the shared settings route skeleton, so the primary page and nested settings routes now use the same loading language.
+- Reworked the mobile navigation editor: added an ordered preview of the actual mobile destinations, accessible move-up/move-down controls, clearer grouping, stronger touch targets and a full-width reset action on narrow screens.
+- The mobile navigation editor keeps the existing option registry, selection limits, minimum-one-item rule and save/persistence flow. No navigation destinations or plan permissions were changed.
+- CI was green before this pass; the new commits require a fresh CI run before the branch can be considered validated.
