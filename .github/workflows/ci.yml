@@ -240,6 +240,8 @@ jobs:
         run: pnpm qa:admin-communications
       - name: Public changelog and editorial workflow contracts
         run: pnpm qa:changelog
+      - name: In-app changelog discovery contracts
+        run: pnpm qa:changelog-discovery
 
       - name: Manual promotion contracts
         run: pnpm qa:manual-promotions
