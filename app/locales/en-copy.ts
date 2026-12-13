@@ -379,11 +379,8 @@ export const enCopy = {
       'There are no bookings in this customer’s history yet.',
     unknownService: 'Unknown service',
     noProfessional: 'No professional assigned',
-    internalNotes: 'Internal notes',
-    notePlaceholder:
       'Record preferences, observations or important information...',
     addNote: 'Add note',
-    noNotes: 'There are no notes for this customer yet.',
     clientDetails: 'Customer details',
     email: 'Email',
     clientSince: 'Customer since',
