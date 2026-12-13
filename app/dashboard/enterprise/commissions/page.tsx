@@ -30,6 +30,7 @@ import { cn } from '@/lib/utils';
 
 type Tab = 'overview' | 'rules' | 'periods' | 'history';
 type Option = { id: string; name: string };
+type ProfessionalAssignment = { professional_id: string; location_id: string };
 type Rule = {
   id: string; name: string; location_id: string | null; professional_id: string | null;
   item_type: 'all' | 'service' | 'product'; service_id: string | null; product_id: string | null;
@@ -155,6 +156,7 @@ export default function EnterpriseCommissionsPage() {
   const [rules, setRules] = useState<Rule[]>([]);
   const [locations, setLocations] = useState<Option[]>([]);
   const [professionals, setProfessionals] = useState<Option[]>([]);
+  const [professionalAssignments, setProfessionalAssignments] = useState<ProfessionalAssignment[]>([]);
   const [services, setServices] = useState<Option[]>([]);
   const [products, setProducts] = useState<Option[]>([]);
   const [canManageGlobalRules, setCanManageGlobalRules] = useState(false);
@@ -193,6 +195,7 @@ export default function EnterpriseCommissionsPage() {
       setRules(ruleData.rules ?? []);
       setLocations(optionData.locations ?? []);
       setProfessionals(optionData.professionals ?? []);
+      setProfessionalAssignments(optionData.professionalAssignments ?? []);
       setServices(optionData.services ?? []);
       setProducts(optionData.products ?? []);
       setCanManageGlobalRules(optionData.canManageGlobalRules === true);
@@ -204,6 +207,16 @@ export default function EnterpriseCommissionsPage() {
   }, [allowed, from, to, text]);
 
   useEffect(() => { void load(); }, [load]);
+
+  const professionalsAtLocation = (locationId: string) => {
+    if (!locationId) return professionals;
+    const assignedIds = new Set(
+      professionalAssignments
+        .filter((assignment) => assignment.location_id === locationId)
+        .map((assignment) => assignment.professional_id),
+    );
+    return professionals.filter((professional) => assignedIds.has(professional.id));
+  };
 
   const monthMax = Math.max(1, ...metrics.monthly.map((item) => Math.abs(Number(item.commissionAmount) || 0)));
 
@@ -443,8 +456,8 @@ export default function EnterpriseCommissionsPage() {
             <form onSubmit={saveRule} className="space-y-3">
               <Field label={text('Nome da regra', 'Rule name')}><Input required minLength={2} maxLength={100} value={ruleForm.name} onChange={(e) => setRuleForm((v) => ({ ...v, name: e.target.value }))} placeholder={text('Ex.: Comissão base', 'e.g. Base commission')} className={fieldClass} /></Field>
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label={text('Localização', 'Location')}><select value={ruleForm.locationId} onChange={(e) => setRuleForm((v) => ({ ...v, locationId: e.target.value }))} className={fieldClass}><option value="">{canManageGlobalRules ? text('Todas as localizações', 'All locations') : text('Selecionar localização', 'Select location')}</option>{locations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
-                <Field label={text('Profissional', 'Professional')}><select value={ruleForm.professionalId} onChange={(e) => setRuleForm((v) => ({ ...v, professionalId: e.target.value }))} className={fieldClass}><option value="">{text('Todos os profissionais', 'All professionals')}</option>{professionals.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
+                <Field label={text('Localização', 'Location')}><select value={ruleForm.locationId} onChange={(e) => setRuleForm((v) => ({ ...v, locationId: e.target.value, professionalId: '' }))} className={fieldClass}><option value="">{canManageGlobalRules ? text('Todas as localizações', 'All locations') : text('Selecionar localização', 'Select location')}</option>{locations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
+                <Field label={text('Profissional', 'Professional')}><select value={ruleForm.professionalId} onChange={(e) => setRuleForm((v) => ({ ...v, professionalId: e.target.value }))} className={fieldClass}><option value="">{text('Todos os profissionais', 'All professionals')}</option>{professionalsAtLocation(ruleForm.locationId).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
                 <Field label={text('Aplicar a', 'Applies to')}><select value={ruleForm.itemType} onChange={(e) => setRuleForm((v) => ({ ...v, itemType: e.target.value as typeof emptyRule.itemType, serviceId: '', productId: '' }))} className={fieldClass}><option value="all">{text('Todos os artigos', 'All items')}</option><option value="service">{text('Serviços', 'Services')}</option><option value="product">{text('Produtos', 'Products')}</option></select></Field>
                 <Field label={text('Tipo de comissão', 'Commission type')}><select value={ruleForm.calculationType} onChange={(e) => setRuleForm((v) => ({ ...v, calculationType: e.target.value as typeof emptyRule.calculationType }))} className={fieldClass}><option value="percentage">{text('Percentagem', 'Percentage')}</option><option value="fixed">{text('Valor fixo por unidade', 'Fixed amount per unit')}</option></select></Field>
                 {ruleForm.itemType === 'service' ? <Field label={text('Serviço', 'Service')}><select value={ruleForm.serviceId} onChange={(e) => setRuleForm((v) => ({ ...v, serviceId: e.target.value }))} className={fieldClass}><option value="">{text('Todos os serviços', 'All services')}</option>{services.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field> : null}
@@ -485,8 +498,8 @@ export default function EnterpriseCommissionsPage() {
           <CardContent><form onSubmit={createPeriod} className="space-y-3">
             <Field label={text('Data inicial', 'Start date')}><Input required type="date" value={periodForm.periodStart} max={periodForm.periodEnd} onChange={(e) => setPeriodForm((v) => ({ ...v, periodStart: e.target.value }))} className={fieldClass} /></Field>
             <Field label={text('Data final', 'End date')}><Input required type="date" value={periodForm.periodEnd} min={periodForm.periodStart} onChange={(e) => setPeriodForm((v) => ({ ...v, periodEnd: e.target.value }))} className={fieldClass} /></Field>
-            <Field label={text('Localização', 'Location')}><select required={!canManageGlobalRules} value={periodForm.locationId} onChange={(e) => setPeriodForm((v) => ({ ...v, locationId: e.target.value }))} className={fieldClass}><option value="">{text('Todas as localizações', 'All locations')}</option>{locations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
-            <Field label={text('Profissional', 'Professional')}><select value={periodForm.professionalId} onChange={(e) => setPeriodForm((v) => ({ ...v, professionalId: e.target.value }))} className={fieldClass}><option value="">{text('Todos os profissionais', 'All professionals')}</option>{professionals.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
+            <Field label={text('Localização', 'Location')}><select required={!canManageGlobalRules} value={periodForm.locationId} onChange={(e) => setPeriodForm((v) => ({ ...v, locationId: e.target.value, professionalId: '' }))} className={fieldClass}><option value="">{text('Todas as localizações', 'All locations')}</option>{locations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
+            <Field label={text('Profissional', 'Professional')}><select value={periodForm.professionalId} onChange={(e) => setPeriodForm((v) => ({ ...v, professionalId: e.target.value }))} className={fieldClass}><option value="">{text('Todos os profissionais', 'All professionals')}</option>{professionalsAtLocation(periodForm.locationId).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
             <Button type="submit" disabled={saving || !periodForm.periodStart || !periodForm.periodEnd} className="h-10 w-full bg-emerald-300 text-zinc-950 hover:bg-emerald-200"><CalendarDays className="mr-2 size-4" />{text('Apurar período', 'Close period')}</Button>
           </form></CardContent>
         </Card>
@@ -575,8 +588,8 @@ export default function EnterpriseCommissionsPage() {
         <Card className="rounded-2xl border-white/[0.08] bg-zinc-950/55">
           <CardHeader><CardTitle className="text-sm text-white">{text('Registar ajuste autorizado', 'Record an authorised adjustment')}</CardTitle><p className="text-xs text-zinc-500">{text('Usa valores positivos para créditos e negativos para deduções. O ajuste começa pendente e entra no próximo apuramento.', 'Use positive values for credits and negative values for deductions. Adjustments start pending and are included in the next settlement.')}</p></CardHeader>
           <CardContent><form onSubmit={createAdjustment} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Field label={text('Profissional', 'Professional')}><select required value={adjustmentForm.professionalId} onChange={(e) => setAdjustmentForm((v) => ({ ...v, professionalId: e.target.value }))} className={fieldClass}><option value="">{text('Selecionar', 'Select')}</option>{professionals.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
-            <Field label={text('Localização', 'Location')}><select required={!canManageGlobalRules} value={adjustmentForm.locationId} onChange={(e) => setAdjustmentForm((v) => ({ ...v, locationId: e.target.value }))} className={fieldClass}><option value="">{text('Todas', 'All')}</option>{locations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
+            <Field label={text('Profissional', 'Professional')}><select required value={adjustmentForm.professionalId} onChange={(e) => setAdjustmentForm((v) => ({ ...v, professionalId: e.target.value }))} className={fieldClass}><option value="">{text('Selecionar', 'Select')}</option>{professionalsAtLocation(adjustmentForm.locationId).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
+            <Field label={text('Localização', 'Location')}><select required={!canManageGlobalRules} value={adjustmentForm.locationId} onChange={(e) => setAdjustmentForm((v) => ({ ...v, locationId: e.target.value, professionalId: '' }))} className={fieldClass}><option value="">{text('Todas', 'All')}</option>{locations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
             <Field label={text('Valor (€)', 'Amount (€)')}><Input required type="number" step="0.01" min="-1000000" max="1000000" value={adjustmentForm.amount} onChange={(e) => setAdjustmentForm((v) => ({ ...v, amount: e.target.value }))} className={fieldClass} /></Field>
             <Field label={text('Motivo', 'Reason')}><Input required minLength={3} maxLength={300} value={adjustmentForm.reason} onChange={(e) => setAdjustmentForm((v) => ({ ...v, reason: e.target.value }))} className={fieldClass} /></Field>
             <div className="sm:col-span-2 lg:col-span-4"><Button type="submit" disabled={saving || !adjustmentForm.professionalId || !adjustmentForm.amount || !adjustmentForm.reason.trim()} className="h-10 bg-emerald-300 text-zinc-950 hover:bg-emerald-200"><Plus className="mr-2 size-4" />{text('Registar ajuste', 'Record adjustment')}</Button></div>
