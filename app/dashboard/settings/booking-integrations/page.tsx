@@ -46,6 +46,8 @@ export default function BookingIntegrationsPage() {
   const [editingIntegrationId, setEditingIntegrationId] = useState<string | null>(null);
   const [draftOrigins, setDraftOrigins] = useState('');
   const [draftLocationIds, setDraftLocationIds] = useState<string[]>([]);
+  const [testingIntegrationId, setTestingIntegrationId] = useState<string | null>(null);
+  const [testResults, setTestResults] = useState<Record<string, { ready: boolean; checks: Array<{ id: string; ok: boolean; message: string }> }>>({});
 
   const authHeaders = useCallback(async () => {
     const supabase = createClient();
@@ -186,6 +188,28 @@ export default function BookingIntegrationsPage() {
     }
   }
 
+  async function testIntegration(integration: Integration) {
+    if (testingIntegrationId) return;
+    setTestingIntegrationId(integration.id);
+    try {
+      const headers = await authHeaders();
+      const response = await fetch('/api/enterprise/booking-integrations/test', {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ integrationId: integration.id }),
+      });
+      const json = await response.json();
+      if (!response.ok) throw new Error(json.error ?? 'Unable to test integration');
+      setTestResults((current) => ({ ...current, [integration.id]: { ready: json.ready === true, checks: json.checks ?? [] } }));
+      if (json.ready) toast.success(isEnglish ? 'Integration configuration is ready.' : 'Configuração da integração válida.');
+      else toast.error(isEnglish ? 'Some integration checks need attention.' : 'A configuração precisa de atenção.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : (isEnglish ? 'Could not test integration.' : 'Não foi possível testar a integração.'));
+    } finally {
+      setTestingIntegrationId(null);
+    }
+  }
+
   async function toggleEvents(integration: Integration) {
     if (eventsFor === integration.id) {
       setEventsFor(null);
@@ -285,7 +309,8 @@ export default function BookingIntegrationsPage() {
               </select>
             </label>
           </div>
-          <div className="flex flex-wrap gap-2"><Button type="button" size="sm" onClick={() => void copySnippet(integration.public_key)} disabled={!integration.active}><Copy className="mr-2 size-3.5" />{isEnglish ? 'Copy embed code' : 'Copiar código'}</Button><Button type="button" size="sm" variant="outline" onClick={() => void toggleEvents(integration)}><RefreshCw className="mr-2 size-3.5" />{eventsFor === integration.id ? (isEnglish ? 'Hide activity' : 'Ocultar atividade') : (isEnglish ? 'Activity' : 'Atividade')}</Button><span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500"><ShieldCheck className="size-3.5" />{isEnglish ? 'Origin restricted' : 'Domínio protegido'}</span></div>
+          <div className="flex flex-wrap gap-2"><Button type="button" size="sm" variant="outline" onClick={() => void testIntegration(integration)} disabled={testingIntegrationId !== null}><ShieldCheck className="mr-2 size-3.5" />{testingIntegrationId === integration.id ? (isEnglish ? 'Testing…' : 'A testar…') : (isEnglish ? 'Test setup' : 'Testar configuração')}</Button><Button type="button" size="sm" onClick={() => void copySnippet(integration.public_key)} disabled={!integration.active}><Copy className="mr-2 size-3.5" />{isEnglish ? 'Copy embed code' : 'Copiar código'}</Button><Button type="button" size="sm" variant="outline" onClick={() => void toggleEvents(integration)}><RefreshCw className="mr-2 size-3.5" />{eventsFor === integration.id ? (isEnglish ? 'Hide activity' : 'Ocultar atividade') : (isEnglish ? 'Activity' : 'Atividade')}</Button><span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500"><ShieldCheck className="size-3.5" />{isEnglish ? 'Origin restricted' : 'Domínio protegido'}</span></div>
+          {testResults[integration.id] && <div className="rounded-xl border border-white/10 bg-black/20 p-3"><p className="mb-2 text-xs font-semibold text-zinc-200">{isEnglish ? 'Configuration test' : 'Teste de configuração'} · {testResults[integration.id].ready ? (isEnglish ? 'Ready' : 'Pronta') : (isEnglish ? 'Needs attention' : 'Requer atenção')}</p><ul className="space-y-1.5">{testResults[integration.id].checks.map((check) => <li key={check.id} className="flex items-start gap-2 text-xs"><span className={check.ok ? 'text-emerald-300' : 'text-rose-300'}>{check.ok ? '✓' : '!'}</span><span className="text-zinc-400">{check.message}</span></li>)}</ul><p className="mt-2 text-[10px] text-zinc-500">{isEnglish ? 'This checks server-side configuration; it does not replace a real external-browser test.' : 'Valida a configuração no servidor; não substitui um teste num browser externo real.'}</p></div>}
           {eventsFor === integration.id && <div className="rounded-xl border border-white/10 bg-black/20 p-3"><h4 className="mb-2 text-xs font-semibold text-zinc-200">{isEnglish ? 'Recent activity' : 'Atividade recente'}</h4>{eventsLoading ? <p className="text-xs text-zinc-500">{isEnglish ? 'Loading activity…' : 'A carregar atividade…'}</p> : events.length === 0 ? <p className="text-xs text-zinc-500">{isEnglish ? 'No events recorded yet.' : 'Ainda não existem eventos registados.'}</p> : <ul className="space-y-2">{events.map((event) => <li key={event.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 pb-2 last:border-0 last:pb-0"><span className="text-xs text-zinc-300">{event.event_type === 'booking.created' ? (isEnglish ? 'Booking created' : 'Marcação criada') : event.event_type === 'booking.replayed' ? (isEnglish ? 'Booking retry replayed' : 'Repetição de marcação recuperada') : event.event_type === 'booking.failed' ? (isEnglish ? 'Booking failed' : 'Falha na marcação') : event.event_type}</span><span className="text-[10px] text-zinc-500">{new Date(event.created_at).toLocaleString(isEnglish ? 'en-GB' : 'pt-PT')}</span>{event.error_code && <span className="w-full text-[10px] text-rose-300">{event.error_code}</span>}</li>)}</ul>}</div>}
           </CardContent></Card>)}
       </div>
