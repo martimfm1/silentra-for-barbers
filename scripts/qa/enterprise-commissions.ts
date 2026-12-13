@@ -185,6 +185,9 @@ for (const [source, path] of [
   assert.match(source, /withApiObservability/, path + ' observability');
   assert.match(source, /private, no-store|Cache-Control/, path + ' private response');
 }
+assert.match(commissionRoute, /commission_audit_events/);
+assert.match(commissionRoute, /historicalLocationIds\.includes\(locationId\)/);
+assert.match(page, /auditEvents\.map/);
 assert.match(periodActionRoute, /commission_approve/);
 assert.match(periodActionRoute, /commission_pay/);
 assert.match(adjustmentRoute, /commission_adjustments/);
