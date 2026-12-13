@@ -296,7 +296,7 @@ export default function HighRiskConsole() {
                     {[
                       'Apaga a identidade de autenticação e as sessões associadas.',
                       'Anonimiza os campos pessoais dos perfis CRM ligados a esta identidade.',
-                      'Preserva as relações e os registos operacionais para não quebrar o histórico.',
+                      'Bloqueia a operação se ainda existirem marcações futuras pendentes; revoga tokens de gestão e preserva o histórico fechado.',
                       'A operação é bloqueada se a identidade também pertencer a um proprietário ou membro da equipa.',
                     ].map((item) => <p key={item} className="flex gap-2 text-[10px] leading-5 text-zinc-500"><span className="mt-1 size-1 shrink-0 rounded-full bg-rose-300/70" />{item}</p>)}
                   </div>
