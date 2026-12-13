@@ -421,6 +421,13 @@ begin
             where ls.barbershop_id = w.barbershop_id
               and ls.location_id = w.location_id
               and ls.service_id = w.service_id and ls.active = true)
+          and (v_vacancy.professional_id is null or exists (
+            select 1 from public.professional_locations pl
+            where pl.barbershop_id = w.barbershop_id
+              and pl.location_id = w.location_id
+              and pl.professional_id = v_vacancy.professional_id
+              and pl.active = true
+          ))
           and (w.professional_id is null or exists (
             select 1 from public.professional_locations pl
             where pl.barbershop_id = w.barbershop_id
