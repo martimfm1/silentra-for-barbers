@@ -117,6 +117,24 @@ function percentageChange(current: number, previous: number): number | null {
   return Math.round(((current - previous) / previous) * 1000) / 10;
 }
 
+function groupTrend(
+  trend: DashboardAggregate['trend'],
+  periodLength: 4 | 7,
+) {
+  const groups = new Map<string, { period: string; revenue: number; appointments: number }>();
+  for (const item of trend) {
+    const period = item.date.slice(0, periodLength);
+    const current = groups.get(period) ?? { period, revenue: 0, appointments: 0 };
+    current.revenue += Number(item.revenue ?? 0);
+    current.appointments += Number(item.appointments ?? 0);
+    groups.set(period, current);
+  }
+  return [...groups.values()].sort((left, right) => left.period.localeCompare(right.period)).map((item) => ({
+    ...item,
+    revenue: Math.round(item.revenue * 100) / 100,
+  }));
+}
+
 function buildAlerts(data: DashboardAggregate) {
   const alerts: Array<{
     id: string;
@@ -450,6 +468,8 @@ async function GET__unobserved(request: Request) {
           : 0,
       },
       previousOverview: aggregate.previousOverview,
+      monthlyTrend: groupTrend(aggregate.trend, 7),
+      annualTrend: groupTrend(aggregate.trend, 4),
       locationBreakdowns,
       alerts: buildAlerts(aggregate),
       filters: {
