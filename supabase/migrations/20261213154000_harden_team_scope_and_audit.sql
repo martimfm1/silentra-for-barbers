@@ -44,6 +44,12 @@ begin
     end if;
   end if;
   if p_scope_type not in ('global','locations') then raise exception 'invalid_scope' using errcode='22023'; end if;
+  if p_scope_type='global' and coalesce(cardinality(p_location_ids),0)>0 then
+    raise exception 'global_scope_cannot_include_location_ids' using errcode='22023';
+  end if;
+  if coalesce(cardinality(p_location_ids),0) <> (
+    select count(distinct location_id) from unnest(coalesce(p_location_ids,'{}'::uuid[])) location_id
+  ) then raise exception 'duplicate_location_ids' using errcode='22023'; end if;
   if p_scope_type='locations' and coalesce(cardinality(p_location_ids),0)=0 then raise exception 'location_scope_required' using errcode='22023'; end if;
   if exists(select 1 from unnest(coalesce(p_location_ids,'{}'::uuid[])) x where not exists(
     select 1 from public.locations l where l.id=x and l.parent_barbershop_id=v_shop and l.active=true
