@@ -53,6 +53,8 @@ assert.ok(productMigration.includes('gross_before_cents'));
 assert.ok(productMigration.includes('discount_after_cents'));
 assert.ok(productMigration.includes('pos_transactions_enterprise_product_sales_idx'));
 assert.ok(productMigration.includes('pos_transaction_items_transaction_product_idx'));
+assert.ok(productMigration.includes('pos_transaction_refund_items_tenant_item_idx'));
+assert.ok(productMigration.includes('join sale_lines line'));
 assert.ok(productMigration.includes("transaction.location_id is null"));
 assert.ok(route.includes("typeof value === 'string'"));
 assert.ok(route.includes("if (typeof value === 'string'"));
