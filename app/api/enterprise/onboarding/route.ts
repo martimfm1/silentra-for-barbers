@@ -1,0 +1,198 @@
+import { NextResponse } from 'next/server';
+import { withApiObservability } from '@/lib/observability/api';
+import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
+import { readJsonObject } from '@/lib/security/request-validation';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const STEP_IDS = [
+  'organization',
+  'business_profile',
+  'first_location',
+  'more_locations',
+  'professionals',
+  'assignments',
+  'services_hours',
+  'team_permissions',
+  'website_booking',
+  'external_integration',
+  'test_booking',
+  'final_review',
+] as const;
+
+type StepId = (typeof STEP_IDS)[number];
+const DRAFT_KEYS = new Set([
+  'organizationName',
+  'legalName',
+  'taxNumber',
+  'businessEmail',
+  'businessPhone',
+  'website',
+  'firstLocation',
+  'selectedTemplate',
+  'lastVisitedStep',
+]);
+
+function jsonError(error: string, status: number) {
+  return NextResponse.json({ error }, {
+    status,
+    headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' },
+  });
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function normalizeDraft(value: unknown): Record<string, unknown> | null {
+  if (!isPlainObject(value) || Object.keys(value).some((key) => !DRAFT_KEYS.has(key))) return null;
+  let serialized: string;
+  try {
+    serialized = JSON.stringify(value);
+  } catch {
+    return null;
+  }
+  if (serialized.length > 24_000) return null;
+
+  const normalized: Record<string, unknown> = {};
+  for (const key of ['organizationName', 'legalName', 'taxNumber', 'businessEmail', 'businessPhone', 'website', 'selectedTemplate'] as const) {
+    const field = value[key];
+    if (field !== undefined) {
+      if (typeof field !== 'string' || field.length > 500) return null;
+      normalized[key] = field.trim();
+    }
+  }
+
+  if (value.lastVisitedStep !== undefined) {
+    if (typeof value.lastVisitedStep !== 'string' || !STEP_IDS.includes(value.lastVisitedStep as StepId)) return null;
+    normalized.lastVisitedStep = value.lastVisitedStep;
+  }
+
+  if (value.firstLocation !== undefined) {
+    if (!isPlainObject(value.firstLocation)) return null;
+    const allowed = new Set(['name', 'slug', 'address', 'phone', 'timezone']);
+    if (Object.keys(value.firstLocation).some((key) => !allowed.has(key))) return null;
+    const firstLocation: Record<string, string> = {};
+    for (const key of allowed) {
+      const field = value.firstLocation[key];
+      if (field !== undefined) {
+        if (typeof field !== 'string' || field.length > 500) return null;
+        firstLocation[key] = field.trim();
+      }
+    }
+    normalized.firstLocation = firstLocation;
+  }
+
+  return normalized;
+}
+
+async function GET__unobserved(request: Request) {
+  const tenant = await requireTenantAuthorization(request, ['owner', 'admin']);
+  if (!tenant.ok) return jsonError('Apenas o proprietário ou um administrador pode gerir o onboarding Enterprise.', tenant.status);
+
+  const { data, error } = await tenant.admin
+    .from('enterprise_onboarding_progress')
+    .select('draft,completed_steps,completed_at,created_at,updated_at')
+    .eq('barbershop_id', tenant.barbershopId)
+    .maybeSingle();
+
+  if (error) {
+    console.error('[ENTERPRISE_ONBOARDING_READ_FAILED]', error.code ?? 'UNKNOWN');
+    return jsonError('Não foi possível carregar o progresso do onboarding.', 503);
+  }
+
+  return NextResponse.json({
+    success: true,
+    progress: data ? {
+      draft: data.draft ?? {},
+      completedSteps: data.completed_steps ?? [],
+      completedAt: data.completed_at,
+      createdAt: data.created_at,
+      updatedAt: data.updated_at,
+    } : null,
+    steps: STEP_IDS,
+  }, { headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
+}
+
+async function PUT__unobserved(request: Request) {
+  const tenant = await requireTenantAuthorization(request, ['owner', 'admin']);
+  if (!tenant.ok) return jsonError('Apenas o proprietário ou um administrador pode gerir o onboarding Enterprise.', tenant.status);
+
+  const parsed = await readJsonObject(request, {
+    maxBytes: 32 * 1024,
+    allowedKeys: ['draft', 'completedSteps'],
+  });
+  if (!parsed.ok) return parsed.response;
+
+  const existing = await tenant.admin
+    .from('enterprise_onboarding_progress')
+    .select('draft,completed_steps,created_by')
+    .eq('barbershop_id', tenant.barbershopId)
+    .maybeSingle();
+  if (existing.error) return jsonError('Não foi possível guardar o progresso.', 503);
+
+  const draft = parsed.value.draft === undefined
+    ? (existing.data?.draft ?? {})
+    : normalizeDraft(parsed.value.draft);
+  if (!draft) return jsonError('Os dados do rascunho são inválidos.', 400);
+
+  const completedSteps = parsed.value.completedSteps === undefined
+    ? (existing.data?.completed_steps ?? [])
+    : parsed.value.completedSteps;
+
+  if (!Array.isArray(completedSteps) || completedSteps.length > STEP_IDS.length ||
+      completedSteps.some((step) => typeof step !== 'string' || !STEP_IDS.includes(step as StepId)) ||
+      new Set(completedSteps).size !== completedSteps.length) {
+    return jsonError('A lista de etapas concluídas é inválida.', 400);
+  }
+
+  if (completedSteps.includes('first_location')) {
+    const { count, error } = await tenant.admin
+      .from('locations')
+      .select('id', { count: 'exact', head: true })
+      .eq('parent_barbershop_id', tenant.barbershopId)
+      .eq('active', true);
+    if (error) return jsonError('Não foi possível validar a primeira localização.', 503);
+    if (!count) return jsonError('Cria primeiro uma localização ativa antes de concluir esta etapa.', 409);
+  }
+
+  if (completedSteps.includes('external_integration')) {
+    const { count, error } = await tenant.admin
+      .from('booking_integrations')
+      .select('id', { count: 'exact', head: true })
+      .eq('barbershop_id', tenant.barbershopId)
+      .eq('active', true);
+    if (error) return jsonError('Não foi possível validar a integração externa.', 503);
+    if (!count) return jsonError('Configura primeiro uma integração de booking ativa.', 409);
+  }
+
+  const allComplete = STEP_IDS.every((step) => completedSteps.includes(step));
+  const now = new Date().toISOString();
+  const { error } = await tenant.admin
+    .from('enterprise_onboarding_progress')
+    .upsert({
+      barbershop_id: tenant.barbershopId,
+      created_by: existing.data?.created_by ?? tenant.userId,
+      updated_by: tenant.userId,
+      draft,
+      completed_steps: completedSteps,
+      completed_at: allComplete ? (now) : null,
+      updated_at: now,
+    }, { onConflict: 'barbershop_id' });
+
+  if (error) {
+    console.error('[ENTERPRISE_ONBOARDING_WRITE_FAILED]', error.code ?? 'UNKNOWN');
+    return jsonError('Não foi possível guardar o progresso do onboarding.', 503);
+  }
+
+  return NextResponse.json({
+    success: true,
+    completedSteps,
+    completedAt: allComplete ? now : null,
+    updatedAt: now,
+  }, { headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
+}
+
+export const GET = withApiObservability('/api/enterprise/onboarding', GET__unobserved);
+export const PUT = withApiObservability('/api/enterprise/onboarding', PUT__unobserved);
