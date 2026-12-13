@@ -42,7 +42,6 @@ export type ProBookingPageProps = {
     professionalId: string | null;
   } | null;
   integrationKey?: string | null;
-  integrationToken?: string | null;
   services: ProBookingService[];
   openingTime: string | null;
   closingTime: string | null;
@@ -79,7 +78,6 @@ export default function ProBookingPage({
   bookingOffer = null,
   bookingDefaults = null,
   integrationKey = null,
-  integrationToken = null,
   services,
   openingTime,
   closingTime,
@@ -94,12 +92,23 @@ export default function ProBookingPage({
   agendaHeroLayout = false,
 }: ProBookingPageProps) {
   const { t, locale } = useLanguage();
+  const [integrationToken, setIntegrationToken] = useState<string | null>(null);
+  const [embedSessionReady, setEmbedSessionReady] = useState(!embedMode);
   useEffect(() => {
-    if (!embedMode || typeof window === 'undefined') return;
-    const url = new URL(window.location.href);
-    if (!url.searchParams.has('embedToken')) return;
-    url.searchParams.delete('embedToken');
-    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+    if (!embedMode) {
+      setEmbedSessionReady(true);
+      return;
+    }
+    const handleSession = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== window.parent ||
+        !event.data || event.data.type !== 'silentra:session' ||
+        typeof event.data.token !== 'string' || event.data.token.length > 2048) return;
+      setIntegrationToken(event.data.token);
+      setEmbedSessionReady(true);
+      window.parent.postMessage({ type: 'silentra:session-ready' }, window.location.origin);
+    };
+    window.addEventListener('message', handleSession);
+    return () => window.removeEventListener('message', handleSession);
   }, [embedMode]);
   useEffect(() => {
     if (!embedMode || !embedAppearance) return;
@@ -191,7 +200,7 @@ export default function ProBookingPage({
       <main className="min-h-dvh overflow-x-hidden bg-transparent text-foreground">
         <BookingDrawer
           shop={bookingShop}
-          isOpen={bookingOpen}
+          isOpen={bookingOpen && embedSessionReady}
           onClose={() => setBookingOpen(false)}
           selectedServiceId={selectedServiceId}
           selectedDate={activeBookingOffer?.date}
@@ -584,7 +593,7 @@ export default function ProBookingPage({
 
       <BookingDrawer
         shop={bookingShop}
-        isOpen={bookingOpen}
+        isOpen={bookingOpen && embedSessionReady}
         onClose={() => {
           setBookingOpen(false);
           setSelectedServiceId(null);
