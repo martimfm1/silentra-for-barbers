@@ -79,12 +79,12 @@ export async function GET(
     return new NextResponse('Integration unavailable', { status: 404, headers: NO_STORE_REFERER_HEADERS });
   }
 
-  // The iframe navigation must originate from one of the exact HTTPS origins
-  // registered for this integration. The browser sends the origin (and may
-  // include a path) in Referer under strict-origin-when-cross-origin.
+  // Referrer may be omitted by privacy-focused browsers. When present, reject
+  // a mismatched origin; the browser-enforced frame-ancestors policy and the
+  // parent postMessage handshake provide the authoritative embedding checks.
   const referer = request.headers.get('referer');
-  let refererOrigin: string | null = null;
   if (referer) {
+    let refererOrigin: string | null = null;
     try {
       const parsedReferer = new URL(referer);
       if (parsedReferer.protocol === 'https:' && !parsedReferer.username && !parsedReferer.password) {
@@ -93,18 +93,18 @@ export async function GET(
     } catch {
       refererOrigin = null;
     }
-  }
-  if (!refererOrigin || !allowedOrigins.includes(refererOrigin)) {
-    await admin.from('booking_integration_events').insert({
-      integration_id: integration.id,
-      event_type: 'security.rejected',
-      outcome: 'warning',
-      error_code: 'ORIGIN_NOT_ALLOWED',
-    });
-    return new NextResponse('Integration origin not allowed', {
-      status: 404,
-      headers: NO_STORE_REFERER_HEADERS,
-    });
+    if (!refererOrigin || !allowedOrigins.includes(refererOrigin)) {
+      await admin.from('booking_integration_events').insert({
+        integration_id: integration.id,
+        event_type: 'security.rejected',
+        outcome: 'warning',
+        error_code: 'ORIGIN_NOT_ALLOWED',
+      });
+      return new NextResponse('Integration origin not allowed', {
+        status: 404,
+        headers: NO_STORE_REFERER_HEADERS,
+      });
+    }
   }
 
   const nonce = randomBytes(18).toString('base64');
@@ -120,7 +120,7 @@ export async function GET(
   const borderRadius = typeof appearance.borderRadius === 'string' && /^(0|[4-9]|1[0-9]|2[0-4])px$/.test(appearance.borderRadius)
     ? appearance.borderRadius
     : '16px';
-  const embedSessionToken = createEnterpriseBookingSessionToken({ integrationId: integration.id, shopId: integration.shop_id, origin: refererOrigin, ttlSeconds: 1800 });
+  const embedSessionToken = createEnterpriseBookingSessionToken({ integrationId: integration.id, shopId: integration.shop_id, allowedOrigins, ttlSeconds: 1800 });
   const safeSessionToken = JSON.stringify(embedSessionToken).replace(/</g, '\\u003c');
   const bookingUrl = `/barbershops/${encodeURIComponent(profile.slug)}?booking=1&integration=${encodeURIComponent(publicKey)}&embedTheme=${theme}&embedAccent=${encodeURIComponent(accentColor)}&embedRadius=${encodeURIComponent(borderRadius)}`;
   const html = `<!doctype html>
