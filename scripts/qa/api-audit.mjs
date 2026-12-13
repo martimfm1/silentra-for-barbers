@@ -32,6 +32,7 @@ const aliasRoutes = [
 
 const requiredGuards = [
   'requireModuleContext',
+  'requireCommissionContext',
   'requireTenantAuthorization',
   'getCurrentUser',
   'requirePlatformAdmin',

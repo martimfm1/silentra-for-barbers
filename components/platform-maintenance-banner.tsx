@@ -101,7 +101,7 @@ export function PlatformMaintenanceBanner() {
       role="status"
       aria-live="polite"
       aria-label="Aviso de manutenção programada"
-      className="relative z-[90] border-b border-emerald-400/15 bg-[#111816] px-4 py-3 text-zinc-100 shadow-[0_8px_30px_rgba(0,0,0,0.18)] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-300"
+      className="sticky top-0 z-[2147483647] border-b border-emerald-400/15 bg-[#111816] px-4 py-3 text-zinc-100 shadow-[0_8px_30px_rgba(0,0,0,0.18)] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-300"
     >
       <div className="mx-auto flex max-w-7xl items-start gap-3 sm:gap-4">
         <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border border-emerald-400/15 bg-emerald-400/10 text-emerald-300">

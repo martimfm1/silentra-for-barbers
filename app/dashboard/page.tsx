@@ -57,6 +57,7 @@ import {
 import { PLAN_NAMES } from '@/lib/billing/plan-features';
 import { useDashboardCustomization } from '@/app/dashboard/_components/DashboardCustomization';
 import { DashboardClosingReports } from '@/components/dashboard/periodic-business-reports';
+import { ChangelogDiscovery } from '@/app/dashboard/_components/ChangelogDiscovery';
 
 type GrowthRecommendationKey =
   | 'online-booking'
@@ -1010,6 +1011,7 @@ export default function DashboardPage() {
               </Link>
             </div>
           </section>
+          <ChangelogDiscovery />
 
           {dashboardLoadError && (
             <section

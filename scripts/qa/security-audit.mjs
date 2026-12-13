@@ -643,18 +643,33 @@ const requestValidationChecks = [
   {
     file: 'app/api/enterprise/commissions/route.ts',
     markers: [
-      'readJsonObject(request',
-      "'commissionPercentage',",
+      'requireCommissionContext(request)',
+      'scopedCommissionLocations(scope, requestedIds)',
       ".eq('barbershop_id', barbershopId)",
-      'grossAmount > 1_000_000_000',
-      'professional.commission_percentage',
-      'Number(service.price)',
-      "appointment.status !== 'completed'",
-      'existingCommission',
-      ".eq('professional_id', professionalId)",
-      ".eq('barbershop_id', barbershopId)",
+      "get_commission_dashboard_metrics",
+      "commission_audit_events",
+      'historicalLocationIds.includes(locationId)',
     ],
-    label: 'Enterprise commission request validation and tenant binding',
+    label: 'Commission ledger reporting, location scoping and audit access',
+  },
+  {
+    file: 'app/api/enterprise/pos/route.ts',
+    markers: [
+      'professionalId',
+      'optionalUuid(item.professionalId)',
+      'normalized.push({',
+      "admin.rpc(\n      'create_pos_transaction_with_cash_session_and_payments_atomic'",
+    ],
+    label: 'POS commission professional attribution and server-side validation',
+  },
+  {
+    file: 'supabase/migrations/20261213033711_commission_pos_attribution.sql',
+    markers: [
+      'Professional does not belong to this barbershop or is inactive',
+      'Professional is not assigned to this sale location',
+      "'professional_id', nullif(submitted.item->>'professionalId'",
+    ],
+    label: 'Database-enforced commission attribution and location integrity',
   },
 
   {
@@ -1074,6 +1089,18 @@ const routeSecurityChecks = [
       'to service_role;',
     ],
     label: 'Public rate-limit RPC service-role permission',
+  },
+  {
+    file: 'app/api/enterprise/commissions/rules/route.ts',
+    markers: [
+      'readJsonObject(request',
+      "requireCommissionContext(request, 'commission_rules')",
+      'canReadCommissionLocation',
+      'barbershop_id: barbershopId',
+      'updated_by: userId',
+      "'Invalid commission rule'",
+    ],
+    label: 'Commission rule validation, authorisation and tenant/location binding',
   },
   {
     file: 'supabase/migrations/20261013141420_harden_public_security_definer_privileges.sql',

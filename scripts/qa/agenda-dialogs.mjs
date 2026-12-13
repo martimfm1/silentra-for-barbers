@@ -429,6 +429,11 @@ assert.ok(
   hook.includes('!manualName?.trim()') && hook.includes('!manualPhone?.trim()'),
 );
 assert.ok(
+  appointmentsService.includes('manual_birth_date: string | null;') &&
+    appointmentsService.includes('...payload'),
+  'Manual customer birth dates must remain part of the typed booking payload.',
+);
+assert.ok(
   hook.includes('manual_birth_date: birthDate || null'),
   'Manual client birth date must be included in the appointment creation payload.',
 );

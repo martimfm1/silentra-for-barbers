@@ -16,6 +16,11 @@ const PERMISSIONS = [
   'inventory',
   'pos',
   'commissions',
+  'commission_rules',
+  'commission_periods',
+  'commission_adjustments',
+  'commission_approve',
+  'commission_pay',
   'billing',
   'team',
 ] as const;

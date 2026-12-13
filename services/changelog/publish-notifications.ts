@@ -43,9 +43,12 @@ export async function notifyPublishedChangelog(
   let inserted = 0;
   for (let offset = 0; offset < rows.length; offset += 500) {
     const batch = rows.slice(offset, offset + 500);
-    const { error } = await admin.from('dashboard_notifications').insert(batch);
+    const { data, error } = await admin
+      .from('dashboard_notifications')
+      .upsert(batch, { ignoreDuplicates: true })
+      .select('id');
     if (error) throw error;
-    inserted += batch.length;
+    inserted += data?.length ?? 0;
   }
   return inserted;
 }
