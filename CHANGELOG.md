@@ -1,5 +1,22 @@
 # Changelog
 
+## Releases — 2026-12-13
+
+### Dashboard, clientes e serviços
+
+- Simplificada a experiência da dashboard em dispositivos móveis e removidos rótulos redundantes dos gráficos, mantendo os valores e escalas.
+- Adicionadas alternativas textuais aos gráficos da dashboard e do POS.
+- Melhorado o carregamento progressivo das fichas de clientes.
+- Introduzidas etiquetas de clientes personalizáveis por nome e cor, com associação a vários clientes e filtros dedicados.
+- Adicionada personalização persistente da descrição, categoria e cor dos serviços.
+- Melhorados os estados de carregamento, resultados vazios, pesquisa e feedback acessível nos fluxos de equipa e POS.
+
+### Novidades dentro da plataforma
+
+- Adicionada a página pública de Novidades à navegação da plataforma, com notificações individuais para acompanhar novas publicações.
+- A pré-visualização e o banner de novidades na dashboard passaram a ser opcionais e ficam desligados por defeito.
+- A preferência pode ser alterada em Definições → Personalização da dashboard; a página pública de Novidades continua disponível.
+
 ## Unreleased — 2026-12-12
 
 ### Marcações manuais por localização
