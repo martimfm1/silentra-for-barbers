@@ -224,7 +224,10 @@ O dashboard permite consultar os últimos 50 eventos por integração. São regi
 | 400 | `IDEMPOTENCY_KEY_REQUIRED` | Falta uma chave UUID para a submissão do embed. |
 | 409 | `IDEMPOTENCY_KEY_CONFLICT` | A chave já foi utilizada com dados diferentes. |
 | 409 | `IDEMPOTENT_BOOKING_UNAVAILABLE` | A referência da marcação original já não está disponível. |
-| 429 | — | Limite de utilização atingido; respeitar `Retry-After`. |
+| 409 | `WAITLIST_DUPLICATE` | Já existe uma entrada ativa equivalente na lista de espera. |
+| 403 | `EMBED_SESSION_INVALID` | A sessão assinada expirou ou não corresponde ao contexto interno. |
+| 403 | `ENTERPRISE_PLAN_REQUIRED` | A organização deixou de ter entitlement Enterprise ativo. |
+| 429 | `RATE_LIMITED` | Limite de utilização atingido; respeitar `Retry-After`. |
 | 503 | `IDEMPOTENCY_UNAVAILABLE` | A configuração HMAC do servidor não está disponível. |
 
 O endpoint interno de booking não é uma API pública genérica versionada. Integrações externas devem usar o loader `/embed/v1.js`; qualquer API pública adicional deverá ter autenticação, quotas, versionamento e contratos próprios antes de ser anunciada.
