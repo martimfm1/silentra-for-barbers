@@ -20,7 +20,7 @@ const [
   readFile('app/api/silentra-admin/high-risk/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/moderation/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/shop/route.ts', 'utf8'),
-  readFile('supabase/migrations/20261213221000_silentra_admin_control_plane.sql', 'utf8'),
+  readFile('supabase/migrations/20261213224000_silentra_admin_control_plane.sql', 'utf8'),
 ]);
 
 assert.match(page, /getPlatformAdminContext/);
@@ -75,6 +75,11 @@ for (const requirement of [
   'GRANT EXECUTE',
   'audit_logs',
   'platform_admin_action',
+  "set_config('app.allow_tenant_purge', 'on', true)",
+  'pos_transaction_refunds',
+  'commission_adjustments',
+  'inventory_purchase_items',
+  'inventory_stock_transfers',
 ]) {
   assert.ok(migration.toLowerCase().includes(requirement.toLowerCase()), 'Missing database safeguard: ' + requirement);
 }
