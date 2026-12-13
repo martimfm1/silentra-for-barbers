@@ -22,6 +22,7 @@ assert.match(worker, /booking_waitlist_push_deliveries/);
 assert.match(worker, /fail_booking_waitlist_push_delivery/);
 assert.match(migration, /for update skip locked/i);
 assert.match(migration, /attempts = booking_waitlist_vacancies\.attempts \+ 1/i);
+assert.match(migration, /s\.name::text, p\.name::text, sh\.name::text/i);
 assert.match(e2e, /from\('booking_waitlist_vacancies'\)[\s\S]*?from\('booking_waitlist'\)[\s\S]*?from\('locations'\)/);
 assert.match(migration, /location_id is not distinct from v_vacancy\.location_id/i);
 assert.match(migration, /other\.location_id is not distinct from v_vacancy\.location_id/i);
