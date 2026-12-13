@@ -177,7 +177,7 @@ async function getInitialPublicDetails(
   ] = await Promise.all([
     database
       .from('services')
-      .select('id, name, price, duration, popular')
+      .select('id, name, description, category, color, price, duration, popular')
       .eq('barbershop_id', barbershopId)
       .eq('is_active', true)
       .order('popular', { ascending: false })
