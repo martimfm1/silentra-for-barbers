@@ -98,7 +98,7 @@ async function PUT__unobserved(request: Request) {
       p_user_id: body.userId,
       p_role_id: body.roleId,
       p_scope_type: body.scopeType,
-      p_location_ids: (body.locationIds as string[] | undefined) ?? [],
+      p_location_ids: body.scopeType === 'locations' ? [...new Set((body.locationIds as string[] | undefined) ?? [])] : [],
     });
     if (error) return NextResponse.json({ error: error.code === '42501' ? 'Não tens autorização para atribuir este acesso.' : 'Não foi possível atualizar o acesso.' }, { status: error.code === '42501' ? 403 : 400 });
     return NextResponse.json({ success: true });
