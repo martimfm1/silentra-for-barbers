@@ -60,13 +60,42 @@ async function POST__unobserved(request: Request) {
   }
 
   const now = new Date().toISOString();
-  const update: Record<string, unknown> = { user_id: user.id, updated_at: now };
+  const update: Record<string, unknown> = { updated_at: now };
   if (campaignId !== null) {
     update.dismissed_campaign_id = campaignId;
     update.dismissed_at = now;
   }
   if (typeof dashboardEnabled === 'boolean') update.dashboard_enabled = dashboardEnabled;
-  const { error } = await supabase.from('user_changelog_preferences').upsert(update, { onConflict: 'user_id' });
+
+  // Update only the submitted columns so dismissing the banner never resets opt-in.
+  const { data: updated, error: updateError } = await supabase
+    .from('user_changelog_preferences')
+    .update(update)
+    .eq('user_id', user.id)
+    .select('user_id')
+    .maybeSingle();
+
+  let error = updateError;
+  if (!error && !updated) {
+    const { error: insertError } = await supabase
+      .from('user_changelog_preferences')
+      .insert({
+        user_id: user.id,
+        dismissed_campaign_id: campaignId,
+        dismissed_at: campaignId !== null ? now : null,
+        dashboard_enabled: typeof dashboardEnabled === 'boolean' ? dashboardEnabled : false,
+        updated_at: now,
+      });
+    error = insertError;
+    // A concurrent first write may have inserted the row; retry as a scoped update.
+    if (error?.code === '23505') {
+      const { error: retryError } = await supabase
+        .from('user_changelog_preferences')
+        .update(update)
+        .eq('user_id', user.id);
+      error = retryError;
+    }
+  }
 
   if (error) {
     console.error('[CHANGELOG_PREFERENCES_POST]', error.message);
