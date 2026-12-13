@@ -7,7 +7,8 @@ const files = [
   'supabase/migrations/20261213152000_harden_enterprise_team_rbac_scope.sql',
   'supabase/migrations/20261213153000_harden_enterprise_invite_and_override.sql',
   'supabase/migrations/20261213154000_harden_team_scope_and_audit.sql',
-  'supabase/migrations/20261213155000_migrate_legacy_staff_permission_grants.sql',\n  'supabase/migrations/20261213160000_require_verified_email_for_enterprise_invites.sql',
+  'supabase/migrations/20261213155000_migrate_legacy_staff_permission_grants.sql',
+  'supabase/migrations/20261213160000_require_verified_email_for_enterprise_invites.sql',
   'app/api/enterprise/team/access/route.ts',
   'app/api/enterprise/team/invites/route.ts',
   'app/api/enterprise/team/invites/accept/route.ts',
@@ -32,7 +33,8 @@ assert.match(sql, /private\.enterprise_has_permission/);
 assert.match(sql, /cannot_assign_unmanaged_location/);
 assert.match(sql, /cannot_grant_unheld_permission/);
 assert.match(sql, /enterprise_accept_team_invite/);
-assert.match(sql, /email_confirmed_at is not null/);\nassert.match(sql, /verified_email_required/);
+assert.match(sql, /email_confirmed_at is not null/);
+assert.match(sql, /verified_email_required/);
 assert.match(sql, /invite_invalid_expired_or_email_mismatch/);
 assert.match(sql, /token_hash text not null unique/);
 assert.match(sql, /enterprise_team_audit/);
