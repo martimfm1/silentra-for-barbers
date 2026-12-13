@@ -5,6 +5,7 @@ import { UUID_PATTERN } from '@/lib/validation';
 import { hasPlanFeature } from '@/lib/billing/plan-features';
 import { resolveAccessPlanForUser } from '@/services/billing/plan-access.guard';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
+import { canAccessLocation, resolveLocationAccessScope } from '@/services/modules/location-authorization';
 
 const ROLES = [
   'owner',
@@ -90,10 +91,18 @@ async function GET__unobserved(request: Request) {
     const access = await authorize(request);
     if ('response' in access) return access.response;
     const { searchParams } = new URL(request.url);
+    const locationScope = await resolveLocationAccessScope(
+      access.tenant.admin,
+      access.tenant.barbershopId,
+      access.tenant.userId,
+      access.tenant.role,
+    );
     const status = searchParams.get('status');
     const locationId = searchParams.get('locationId');
     if (locationId && !UUID_PATTERN.test(locationId))
       return NextResponse.json({ success: false, error: 'Localização inválida.' }, { status: 400 });
+    if (locationId && !canAccessLocation(locationScope, locationId))
+      return NextResponse.json({ success: false, error: 'Sem acesso a esta localização.' }, { status: 403 });
     const allowedStatuses = [
       'waiting',
       'offered',
@@ -115,6 +124,10 @@ async function GET__unobserved(request: Request) {
       .order('created_at', { ascending: true })
       .limit(1000);
     if (locationId) query = query.eq('location_id', locationId);
+    else if (locationScope.hasLocations && !locationScope.isOwner)
+      query = locationScope.locationIds.length
+        ? query.in('location_id', locationScope.locationIds)
+        : query.limit(0);
     if (status) query = query.eq('status', status);
     const { data, error } = await query;
     if (error) throw new Error('WAITLIST_LIST_FAILED');
@@ -162,6 +175,18 @@ async function PATCH__unobserved(request: Request) {
         { success: false, error: 'Dados inválidos.' },
         { status: 400 },
       );
+    const { data: currentEntry, error: currentEntryError } = await access.tenant.admin
+      .from('booking_waitlist')
+      .select('location_id')
+      .eq('id', id)
+      .eq('barbershop_id', access.tenant.barbershopId)
+      .maybeSingle();
+    if (currentEntryError) throw new Error('WAITLIST_ENTRY_SCOPE_LOOKUP_FAILED');
+    if (!currentEntry || !canAccessLocation(
+      await resolveLocationAccessScope(access.tenant.admin, access.tenant.barbershopId, access.tenant.userId, access.tenant.role),
+      currentEntry.location_id ?? null,
+    ))
+      return NextResponse.json({ success: false, error: 'Sem acesso a este pedido.' }, { status: 403 });
     const { data, error } = await access.tenant.admin
       .from('booking_waitlist')
       .update({ status, updated_at: new Date().toISOString() })
