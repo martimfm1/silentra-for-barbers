@@ -10,9 +10,6 @@ const bookingForm = read('app/dashboard/_components/cards/BookingFormCard.tsx');
 const manualBookingAvailability = read(
   'app/api/barbershops/[barbershopId]/booking-availability/route.ts',
 );
-const appointmentsService = read(
-  'app/dashboard/_services/appointments.service.ts',
-);
 const blockForm = read('app/dashboard/_components/cards/BlockFormCard.tsx');
 const popover = read('components/ui/popover.tsx');
 const alertDialog = read('components/ui/alert-dialog.tsx');
