@@ -1256,7 +1256,7 @@ export function BookingDrawerCanonical({
       const bookingHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
       let idempotencyStorageKey: string | null = null;
       if (integrationToken) bookingHeaders['X-Silentra-Embed-Session'] = integrationToken;
-      if (integrationKey && !waitlistOnly) {
+      if (integrationKey) {
         let fingerprint = serializedBookingPayload;
         let persistFingerprint = false;
         try {
@@ -1266,7 +1266,7 @@ export function BookingDrawerCanonical({
         } catch {
           // The in-memory fingerprint remains a safe fallback if Web Crypto is unavailable.
         }
-        idempotencyStorageKey = `silentra:booking-idempotency:${integrationKey}`;
+        idempotencyStorageKey = `silentra:booking-idempotency:${integrationKey}:${waitlistOnly ? 'waitlist' : 'booking'}`;
         let savedKey: string | null = null;
         try {
           const saved = persistFingerprint ? JSON.parse(sessionStorage.getItem(idempotencyStorageKey) ?? 'null') as { fingerprint?: string; key?: string } | null : null;
@@ -1301,7 +1301,7 @@ export function BookingDrawerCanonical({
       if (!response.ok || !responseData.success)
         throw new Error(responseData?.error || t('bookingDrawer.bookingError'));
       cacheRef.current.clear();
-      if (integrationKey && !waitlistOnly) {
+      if (integrationKey) {
         bookingIdempotencyRef.current = null;
         try { if (idempotencyStorageKey) sessionStorage.removeItem(idempotencyStorageKey); } catch { /* Storage is optional. */ }
       }
