@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 
 const read = (file) => readFile(file, 'utf8');
@@ -130,10 +131,9 @@ assert.ok(
     clientProfile.includes('Tentar novamente'),
   'Client profile errors must expose accessible retry copy in pt-PT and en-GB.',
 );
-assert.match(clientProfile, /async function addNote/);
 assert.match(clientProfile, /\/api\/crm\/clients/);
 
-// Search, profile and notes endpoints are scoped to the authenticated tenant.
+// Search and profile APIs are scoped to the authenticated tenant.
 assert.match(
   clientsListApi,
   /requireModuleContext\('clients', 'clients', req\)/,
@@ -162,8 +162,12 @@ assert.match(
 assert.match(clientDetailApi, /\.eq\('barbershop_id', t\.barbershopId\)/);
 assert.match(clientDetailApi, /\.eq\('client_id', clientId\)/);
 assert.match(clientDetailApi, /\.from\('appointments'\)/);
-assert.match(clientDetailApi, /\.from\('client_notes'\)/);
 assert.match(clientDetailApi, /customer_tag_assignments/);
+assert.equal(
+  existsSync('app/api/crm/clients/[clientId]/notes/route.ts'),
+  false,
+  'The retired internal customer-notes API must not be present.',
+);
 assert.match(clientDetailApi, /customer_tags/);
 assert.match(clientProfile, /updateClientTag/);
 assert.match(clientProfile, /completedAppointments\[0\]/);
