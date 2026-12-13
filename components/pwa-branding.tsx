@@ -18,7 +18,7 @@ export function PwaBranding() {
 
         const href =
           data.brand === 'silentra'
-            ? '/icons/silentra-180.png'
+            ? '/icons/silentra-180.webp'
             : '/apple-touch-icon.png';
         let link = document.querySelector<HTMLLinkElement>(
           'link[rel="apple-touch-icon"]',
