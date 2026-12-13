@@ -1130,6 +1130,7 @@ export default function POSPage() {
           description: product.name,
           quantity: 1,
           unitPrice: Number(product.unit_price),
+          professionalId: null,
           ...(tracksStock ? { maxStock: stock } : {}),
         },
       ];
@@ -1154,6 +1155,7 @@ export default function POSPage() {
           description: service.name,
           quantity: 1,
           unitPrice: Number(service.price),
+          professionalId: null,
         },
       ];
     });
@@ -1194,7 +1196,6 @@ export default function POSPage() {
           description: product.name,
           quantity: Math.min(Number(item.quantity) || 1, stock),
           unitPrice: Number(product.unit_price),
-          professionalId: null,
           professionalId: item.professional_id ?? null,
           ...(tracksStock ? { maxStock: stock } : {}),
         });
@@ -1208,7 +1209,6 @@ export default function POSPage() {
           description: service.name,
           quantity: Math.max(1, Number(item.quantity) || 1),
           unitPrice: Number(service.price),
-          professionalId: null,
           professionalId: item.professional_id ?? null,
         });
         continue;
@@ -1231,6 +1231,17 @@ export default function POSPage() {
         : t('posPage.repeatSaleComplete'),
     );
   }, [products, repeatedTransactionId, services, transactions, t]);
+
+  function changeCartProfessional(key: string, professionalId: string) {
+    setCart((current) =>
+      current.map((item) =>
+        item.key === key
+          ? { ...item, professionalId: professionalId || null }
+          : item,
+      ),
+    );
+    checkoutIdempotencyRef.current = null;
+  }
 
   function changeQuantity(key: string, delta: number) {
     setCart((current) =>
@@ -2859,6 +2870,19 @@ export default function POSPage() {
                           <p className="text-sm text-muted-foreground">
                             {money(item.unitPrice, locale)} {t('posPage.each')}
                           </p>
+                          <label className="mt-2 block text-xs text-muted-foreground">
+                            {locale === 'pt' ? 'Profissional responsável' : 'Responsible professional'}
+                            <select
+                              value={item.professionalId ?? ''}
+                              onChange={(event) => changeCartProfessional(item.key, event.target.value)}
+                              className="mt-1 h-9 w-full rounded-lg border border-white/10 bg-background px-2 text-xs text-foreground"
+                            >
+                              <option value="">{locale === 'pt' ? 'Sem profissional atribuído' : 'No professional assigned'}</option>
+                              {professionals.map((professional) => (
+                                <option key={professional.id} value={professional.id}>{professional.name}</option>
+                              ))}
+                            </select>
+                          </label>
                         </div>
                         <button
                           type="button"
@@ -3548,19 +3572,6 @@ export default function POSPage() {
                           <p className="text-xs text-muted-foreground">
                             {locale === 'pt' ? 'Máximo ainda reembolsável' : 'Remaining refundable'}: {money(line.availableCents / 100, locale)}
                           </p>
-                          <label className="mt-2 block text-[11px] text-muted-foreground">
-                            {locale === 'pt' ? 'Profissional responsável' : 'Responsible professional'}
-                            <select
-                              value={item.professionalId ?? ''}
-                              onChange={(event) => changeCartProfessional(item.key, event.target.value)}
-                              className="mt-1 h-9 w-full rounded-lg border border-white/10 bg-background px-2 text-xs text-foreground"
-                            >
-                              <option value="">{locale === 'pt' ? 'Sem profissional atribuído' : 'No professional assigned'}</option>
-                              {professionals.map((professional) => (
-                                <option key={professional.id} value={professional.id}>{professional.name}</option>
-                              ))}
-                            </select>
-                          </label>
                         </div>
                         <div>
                           <label
@@ -3678,10 +3689,3 @@ export default function POSPage() {
     </div>
   );
 }
-
-  function changeCartProfessional(key: string, professionalId: string) {
-    setCart((current) => current.map((item) =>
-      item.key === key ? { ...item, professionalId: professionalId || null } : item,
-    ));
-    checkoutIdempotencyRef.current = null;
-  }
