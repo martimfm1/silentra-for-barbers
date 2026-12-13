@@ -662,7 +662,7 @@ export default function SettingsPageOrganized() {
   }
 
   async function confirmBarbershopDeletion() {
-    if (!deletePassword || !/^\d{6}$/.test(deleteCode) || deleteLoading) return;
+    if (!deletePassword || !deleteCaptchaToken || !/^\d{6}$/.test(deleteCode) || deleteLoading) return;
     setDeleteLoading(true);
     try {
       const response = await fetch(
