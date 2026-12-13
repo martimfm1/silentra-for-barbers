@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { getAuthCallbackUrl } from '@/lib/auth/email-confirmation';
 import { sendBrevoEmail } from '@/lib/email/brevo';
+import { verifyHCaptchaToken } from '@/lib/security/hcaptcha';
 
 function isValidRecoveryEmail(email: string) {
   if (!email || email.length > 254) return false;
@@ -66,6 +67,13 @@ function genericSuccessResponse() {
 async function POST__unobserved(request: Request) {
   try {
     const body: unknown = await request.json();
+    const rawCaptchaToken =
+      typeof body === 'object' && body !== null && 'captchaToken' in body
+        ? (body as { captchaToken?: unknown }).captchaToken
+        : undefined;
+    const captchaFailure = await verifyHCaptchaToken(rawCaptchaToken, request);
+    if (captchaFailure) return captchaFailure;
+
     const rawEmail =
       typeof body === 'object' && body !== null && 'email' in body
         ? (body as { email?: unknown }).email
