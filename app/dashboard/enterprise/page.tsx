@@ -97,6 +97,8 @@ type DashboardData = {
     occupancyRate: number | null;
   }>;
   trend: Array<{ date: string; revenue: number; appointments: number }>;
+  monthlyTrend: Array<{ period: string; revenue: number; appointments: number }>;
+  annualTrend: Array<{ period: string; revenue: number; appointments: number }>;
   hourlyDemand: Array<{ hour: number; appointments: number }>;
   alerts: Array<{
     id: string;
@@ -183,6 +185,17 @@ function dateLabel(value: string, locale: string) {
   return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pt-PT', {
     day: '2-digit',
     month: 'short',
+  }).format(date);
+}
+
+function trendLabel(value: string, grouping: 'day' | 'month' | 'year', locale: string) {
+  if (grouping === 'year') return value;
+  if (grouping === 'day') return dateLabel(value, locale);
+  const date = new Date(value + '-01T12:00:00.000Z');
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pt-PT', {
+    month: 'short',
+    year: 'numeric',
   }).format(date);
 }
 
@@ -336,6 +349,7 @@ export default function EnterpriseDashboardPage() {
   const [loadError, setLoadError] = useState('');
   const [filtersReady, setFiltersReady] = useState(false);
   const [locationPage, setLocationPage] = useState(0);
+  const [trendGrouping, setTrendGrouping] = useState<'day' | 'month' | 'year'>('day');
   const requestRef = useRef<AbortController | null>(null);
 
   const text = useCallback((pt: string, en: string) => isEnglish ? en : pt, [isEnglish]);
@@ -468,7 +482,10 @@ export default function EnterpriseDashboardPage() {
       ? data?.options.locations.find((item) => item.id === filters.locationIds?.[0])?.name ?? text('1 localização', '1 location')
       : text(filters.locationIds.length + ' localizações', filters.locationIds.length + ' locations');
 
-  const maxTrend = Math.max(1, ...(data?.trend ?? []).map((item) => item.revenue));
+  const trendItems = !data ? [] : trendGrouping === 'day'
+    ? data.trend.map((item) => ({ period: item.date, revenue: item.revenue, appointments: item.appointments }))
+    : trendGrouping === 'month' ? data.monthlyTrend : data.annualTrend;
+  const maxTrend = Math.max(1, ...trendItems.map((item) => item.revenue));
   const maxHourly = Math.max(1, ...(data?.hourlyDemand ?? []).map((item) => item.appointments));
   const maxService = Math.max(1, ...(data?.topServices ?? []).map((item) => item.bookings));
 
@@ -734,24 +751,49 @@ export default function EnterpriseDashboardPage() {
 
           <section className="grid gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(300px,0.9fr)]">
             <Card className={cn(SURFACE, 'min-w-0 rounded-2xl')}>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-semibold text-white">{text('Evolução da receita', 'Revenue trend')}</CardTitle>
+              <CardHeader className="space-y-2 pb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <CardTitle className="text-sm font-semibold text-white">{text('Evolução da receita', 'Revenue trend')}</CardTitle>
+                  <div className="inline-flex items-center gap-1 rounded-xl border border-white/[0.07] bg-white/[0.02] p-1" role="group" aria-label={text('Agrupar evolução', 'Trend grouping')}>
+                    {([
+                      ['day', text('Dia', 'Day')],
+                      ['month', text('Mês', 'Month')],
+                      ['year', text('Ano', 'Year')],
+                    ] as const).map(([grouping, label]) => (
+                      <button
+                        key={grouping}
+                        type="button"
+                        aria-pressed={trendGrouping === grouping}
+                        onClick={() => setTrendGrouping(grouping)}
+                        className={cn(
+                          'rounded-lg px-2.5 py-1.5 text-[10px] font-medium transition-colors',
+                          trendGrouping === grouping
+                            ? 'bg-emerald-300 text-zinc-950'
+                            : 'text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-200',
+                        )}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <p className="text-xs text-zinc-500">{dateLabel(filters.from, locale)} – {dateLabel(filters.to, locale)}</p>
               </CardHeader>
               <CardContent>
-                {data.trend.some((item) => item.revenue > 0) ? (
+                {trendItems.some((item) => item.revenue > 0) ? (
                   <div className="flex h-52 items-end gap-1.5 overflow-hidden pt-4 sm:gap-2">
-                    {data.trend.map((item) => {
+                    {trendItems.map((item) => {
+                      const label = trendLabel(item.period, trendGrouping, locale);
                       const height = item.revenue > 0 ? Math.max(3, (item.revenue / maxTrend) * 100) : 1;
                       return (
-                        <div key={item.date} className="group flex h-full min-w-0 flex-1 flex-col justify-end">
+                        <div key={item.period} className="group flex h-full min-w-0 flex-1 flex-col justify-end">
                           <div
-                            title={dateLabel(item.date, locale) + ' · ' + money(item.revenue, locale)}
-                            aria-label={dateLabel(item.date, locale) + ': ' + money(item.revenue, locale)}
+                            title={label + ' · ' + money(item.revenue, locale)}
+                            aria-label={label + ': ' + money(item.revenue, locale)}
                             className="w-full rounded-t-sm bg-emerald-300/75 transition-colors group-hover:bg-emerald-200"
                             style={{ height: height + '%' }}
                           />
-                          {data.trend.length <= 14 ? <span className="mt-2 truncate text-center text-[9px] text-zinc-600">{dateLabel(item.date, locale)}</span> : null}
+                          {trendItems.length <= 14 ? <span className="mt-2 truncate text-center text-[9px] text-zinc-600">{label}</span> : null}
                         </div>
                       );
                     })}
