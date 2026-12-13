@@ -1,5 +1,5 @@
 import { withApiObservability } from '@/lib/observability/api';
-import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';\nimport { createClient } from '@/lib/supabase/server';
 import {
   moduleErrorResponse,
   requireModuleContext,
@@ -53,63 +53,32 @@ async function GET__unobserved(request: Request) {
 
 async function PUT__unobserved(request: Request) {
   try {
-    const { admin, barbershopId } = await requireModuleContext(
-      'advanced_permissions',
-      'team',
-    );
-    const body = (await request.json().catch(() => null)) as Record<
-      string,
-      unknown
-    > | null;
+    await requireModuleContext('advanced_permissions', 'team');
+    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
     const userId = typeof body?.userId === 'string' ? body.userId : '';
-    const permission =
-      typeof body?.permission === 'string' ? body.permission : '';
-    if (
-      !userId ||
-      !PERMISSIONS.includes(permission as (typeof PERMISSIONS)[number]) ||
-      typeof body?.allowed !== 'boolean'
-    )
+    const permission = typeof body?.permission === 'string' ? body.permission : '';
+    const locationId = typeof body?.locationId === 'string' ? body.locationId : null;
+    if (!userId || !PERMISSIONS.includes(permission as (typeof PERMISSIONS)[number]) || typeof body?.allowed !== 'boolean') {
+      return NextResponse.json({ error: 'Invalid permission' }, { status: 400 });
+    }
+    const supabase = await createClient();
+    const { error } = await supabase.rpc('enterprise_set_permission_override', {
+      p_user_id: userId,
+      p_permission: permission,
+      p_allowed: body.allowed,
+      p_location_id: locationId,
+    });
+    if (error) {
       return NextResponse.json(
-        { error: 'Invalid permission' },
-        { status: 400 },
+        { error: error.code === '42501' ? 'Not allowed to change this permission.' : 'Unable to update permission' },
+        { status: error.code === '42501' ? 403 : 400 },
       );
-    const { data: target } = await admin
-      .from('users')
-      .select('id,barbershop_id')
-      .eq('id', userId)
-      .maybeSingle();
-    if (!target || target.barbershop_id !== barbershopId)
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
-    const { data, error } = await admin
-      .from('staff_permissions')
-      .upsert(
-        {
-          barbershop_id: barbershopId,
-          user_id: userId,
-          permission,
-          allowed: body.allowed,
-        },
-        { onConflict: 'user_id,permission' },
-      )
-      .select('id,user_id,permission,allowed,created_at')
-      .single();
-    if (error) throw error;
-    return NextResponse.json({ permission: data });
+    }
+    return NextResponse.json({ success: true });
   } catch (error) {
     const response = moduleErrorResponse(error);
     if (response) return response;
-    return NextResponse.json(
-      { error: 'Unable to update permission' },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: 'Unable to update permission' }, { status: 500 });
   }
 }
 
-export const GET = withApiObservability(
-  '/api/enterprise/permissions',
-  GET__unobserved,
-);
-export const PUT = withApiObservability(
-  '/api/enterprise/permissions',
-  PUT__unobserved,
-);
