@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(40);
+select plan(42);
 
 select has_table('public','enterprise_roles','Enterprise roles table exists.');
 select has_table('public','enterprise_member_scopes','Member role and scope assignments exist.');
@@ -46,6 +46,8 @@ select ok(exists(select 1 from pg_trigger where tgname='users_enterprise_team_cl
 select ok(position('public.location_members' in pg_get_functiondef('private.sync_enterprise_location_memberships()'::regprocedure))>0,'The scope synchronization trigger updates the legacy location membership index.');
 select ok(position('cannot_grant_global_or_admin_access' in pg_get_functiondef('public.enterprise_create_team_invite(text,text,uuid,text,uuid[],integer)'::regprocedure))>0,'Delegated managers cannot invite global administrators.');
 select ok(position('cannot_revoke_unmanaged_invite' in pg_get_functiondef('public.enterprise_revoke_team_invite(uuid)'::regprocedure))>0,'Delegated managers cannot revoke invitations outside their location scope.');
+select ok(position('cannot_manage_member_outside_scope' in pg_get_functiondef('public.enterprise_set_member_access(uuid,uuid,text,uuid[])'::regprocedure))>0,'Local managers cannot modify members assigned to other locations.');
+select ok(position('v_actor_scope_type=''global''' in pg_get_functiondef('public.enterprise_set_member_access(uuid,uuid,text,uuid[])'::regprocedure))>0,'Global delegated managers can manage local members across all assigned locations without granting global scope.');
 
 select * from finish();
 rollback;
