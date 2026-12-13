@@ -5,6 +5,7 @@ const migration = readFileSync('supabase/migrations/20261213170000_enterprise_on
 const route = readFileSync('app/api/enterprise/onboarding/route.ts', 'utf8');
 const page = readFileSync('app/dashboard/enterprise/onboarding/page.tsx', 'utf8');
 const dashboard = readFileSync('app/dashboard/enterprise/page.tsx', 'utf8');
+const databaseTests = readFileSync('supabase/tests/enterprise_onboarding.test.sql', 'utf8');
 
 assert.match(migration, /barbershop_id uuid primary key references public\.barbershops\(id\)/);
 assert.match(migration, /alter table public\.enterprise_onboarding_progress enable row level security/i);
@@ -42,5 +43,7 @@ assert.match(migration, /location_services/i);
 assert.match(route, /action !== 'copy_location'/);
 assert.match(route, /assertWithinLimit/);
 assert.match(route, /requireModuleContext/);
+assert.match(databaseTests, /has_table_privilege\('authenticated'/);
+assert.match(databaseTests, /create_location_from_template_atomic/);
 
 console.log('Enterprise onboarding contracts passed.');
