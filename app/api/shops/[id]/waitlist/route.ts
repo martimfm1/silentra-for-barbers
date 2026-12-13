@@ -168,7 +168,7 @@ async function POST__unobserved(
       if (integrationError || !integration) return NextResponse.json(
         { success: false, error: 'Esta integração de marcação já não está disponível.' }, { status: 404 },
       );
-      if (!verifyEnterpriseBookingSessionToken({ token: request.headers.get('x-silentra-embed-session'), integrationId: integration.id, shopId, allowedOrigins: integration.allowed_origins })) return NextResponse.json(
+      if (!verifyEnterpriseBookingSessionToken({ token: request.headers.get('x-silentra-embed-session'), integrationId: integration.id, shopId, allowedOrigins: integration.allowed_origins, expectedOrigin: request.headers.get('origin') })) return NextResponse.json(
         { success: false, code: 'EMBED_SESSION_INVALID', error: 'A sessão desta integração expirou. Atualiza a página.' }, { status: 403 },
       );
       integrationLocationIds = Array.isArray(integration.location_ids) ? integration.location_ids : [];
