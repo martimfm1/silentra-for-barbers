@@ -66,7 +66,7 @@ export function AppIconSettings() {
         manifestLink.href = current.toString();
       }
       const appleLink = document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');
-      if (appleLink) appleLink.href = brand === 'silentra' ? '/icons/silentra-180.png' : '/apple-touch-icon.png';
+      if (appleLink) appleLink.href = brand === 'silentra' ? '/icons/silentra-180.webp' : '/apple-touch-icon.png';
       toast.success(isEnglish ? 'App identity saved.' : 'Identidade da aplicação guardada.');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível guardar.');
