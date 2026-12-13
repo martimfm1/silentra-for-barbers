@@ -1254,10 +1254,34 @@ export function BookingDrawerCanonical({
           };
       const serializedBookingPayload = JSON.stringify(bookingPayload);
       const bookingHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+      let idempotencyStorageKey: string | null = null;
       if (integrationToken) bookingHeaders['X-Silentra-Embed-Session'] = integrationToken;
       if (integrationKey && !waitlistOnly) {
-        if (!bookingIdempotencyRef.current || bookingIdempotencyRef.current.fingerprint !== serializedBookingPayload) {
-          bookingIdempotencyRef.current = { fingerprint: serializedBookingPayload, key: crypto.randomUUID() };
+        let fingerprint = serializedBookingPayload;
+        try {
+          const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(serializedBookingPayload));
+          fingerprint = Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, '0')).join('');
+        } catch {
+          // The in-memory fingerprint remains a safe fallback if Web Crypto is unavailable.
+        }
+        idempotencyStorageKey = `silentra:booking-idempotency:${integrationKey}`;
+        let savedKey: string | null = null;
+        try {
+          const saved = JSON.parse(sessionStorage.getItem(idempotencyStorageKey) ?? 'null') as { fingerprint?: string; key?: string } | null;
+          if (saved?.fingerprint === fingerprint && typeof saved.key === 'string' &&
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(saved.key)) {
+            savedKey = saved.key;
+          }
+        } catch {
+          // Storage may be disabled in private browsing; keep the retry key in memory.
+        }
+        if (!bookingIdempotencyRef.current || bookingIdempotencyRef.current.fingerprint !== fingerprint) {
+          bookingIdempotencyRef.current = { fingerprint, key: savedKey ?? crypto.randomUUID() };
+        }
+        try {
+          sessionStorage.setItem(idempotencyStorageKey, JSON.stringify(bookingIdempotencyRef.current));
+        } catch {
+          // Idempotency still works for retries during this page session.
         }
         bookingHeaders['Idempotency-Key'] = bookingIdempotencyRef.current.key;
       }
@@ -1275,7 +1299,10 @@ export function BookingDrawerCanonical({
       if (!response.ok || !responseData.success)
         throw new Error(responseData?.error || t('bookingDrawer.bookingError'));
       cacheRef.current.clear();
-      if (integrationKey && !waitlistOnly) bookingIdempotencyRef.current = null;
+      if (integrationKey && !waitlistOnly) {
+        bookingIdempotencyRef.current = null;
+        try { if (idempotencyStorageKey) sessionStorage.removeItem(idempotencyStorageKey); } catch { /* Storage is optional. */ }
+      }
       if (waitlistOnly) {
         trackWaitlistJoined(appearance);
         setPaymentInstructions(null);
