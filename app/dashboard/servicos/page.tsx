@@ -219,6 +219,24 @@ function EditServiceDialog({
             />
           </div>
 
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-1.5">
+              <label htmlFor="edit-service-category" className="text-xs font-medium text-zinc-400">{locale === 'pt' ? 'Categoria' : 'Category'}</label>
+              <Input id="edit-service-category" disabled={loadingService} maxLength={80} className="min-h-11 bg-zinc-900/80" value={editingService.category ?? ''} onChange={(e) => setEditingService({ ...editingService, category: e.target.value })} />
+            </div>
+            <div className="grid gap-1.5">
+              <label htmlFor="edit-service-color" className="text-xs font-medium text-zinc-400">{locale === 'pt' ? 'Cor de identificação' : 'Accent colour'}</label>
+              <div className="flex min-h-11 items-center gap-3 rounded-lg border border-white/10 bg-zinc-900/80 px-3">
+                <input id="edit-service-color" aria-label={locale === 'pt' ? 'Cor do serviço' : 'Service colour'} type="color" disabled={loadingService} value={editingService.color ?? '#10b981'} onChange={(e) => setEditingService({ ...editingService, color: e.target.value })} className="size-7 cursor-pointer rounded border-0 bg-transparent p-0" />
+                <span className="text-xs tabular-nums text-zinc-400">{(editingService.color ?? '#10b981').toUpperCase()}</span>
+              </div>
+            </div>
+            <div className="grid gap-1.5 sm:col-span-2">
+              <label htmlFor="edit-service-description" className="text-xs font-medium text-zinc-400">{locale === 'pt' ? 'Descrição' : 'Description'}</label>
+              <textarea id="edit-service-description" disabled={loadingService} maxLength={500} rows={2} value={editingService.description ?? ''} onChange={(e) => setEditingService({ ...editingService, description: e.target.value })} className="min-h-20 w-full resize-y rounded-lg border border-white/10 bg-zinc-900/80 px-3 py-2 text-sm text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60" />
+            </div>
+          </div>
+
           <div className="grid gap-1.5">
             <label
               htmlFor="edit-service-price"
