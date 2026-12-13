@@ -103,7 +103,8 @@ export function resolveCommissionRule(
   const specificity = (rule: CommissionRuleLike) =>
     (rule.professionalId ? 4 : 0)
     + (rule.locationId ? 2 : 0)
-    + (rule.serviceId || rule.productId ? 1 : 0);
+    + (rule.itemType !== 'all' ? 1 : 0)
+    + (rule.serviceId || rule.productId ? 2 : 0);
 
   matches.sort((a, b) =>
     b.priority - a.priority
