@@ -105,6 +105,11 @@ type DashboardAggregate = {
   trend: Array<{ date: string; revenue: number; appointments: number }>;
   occupancyTrend: Array<{ date: string; capacityMinutes: number; bookedMinutes: number; occupancyRate: number | null }>;
   hourlyDemand: Array<{ hour: number; appointments: number }>;
+  productSales: {
+    available: boolean;
+    totals: { quantitySold: number; quantityReturned: number; netQuantitySold: number; grossRevenue: number; discounts: number; refunds: number; netRevenue: number } | null;
+    products: Array<{ productId: string; name: string; quantitySold: number; quantityReturned: number; netQuantitySold: number; grossRevenue: number; discounts: number; refunds: number; netRevenue: number; locationId: string | null; locationName: string }>;
+  };
 };
 
 function json(data: unknown, status = 200) {
@@ -413,7 +418,7 @@ async function GET__unobserved(request: Request) {
             .limit(200)
         : Promise.resolve({ data: [] as Array<{ id: string; name: string }>, error: null });
 
-    const [aggregateResult, breakdownsResult, professionalsResult, servicesResult] = await Promise.all([
+    const [aggregateResult, breakdownsResult, professionalsResult, servicesResult, productSalesResult] = await Promise.all([
       context.admin.rpc('get_enterprise_dashboard_aggregates', {
         p_barbershop_id: context.barbershopId,
         p_location_ids: selectedLocationIds,
@@ -434,6 +439,13 @@ async function GET__unobserved(request: Request) {
       }),
       professionalsQuery,
       servicesQuery,
+      context.admin.rpc('get_enterprise_product_sales_metrics', {
+        p_barbershop_id: context.barbershopId,
+        p_location_ids: selectedLocationIds,
+        p_from: from,
+        p_to: to,
+        p_professional_id: professionalId || null,
+      }),
     ]);
 
     if (aggregateResult.error || breakdownsResult.error) {
@@ -451,6 +463,9 @@ async function GET__unobserved(request: Request) {
     }) as LocationBreakdowns;
     const response = {
       ...aggregate,
+      productSales: productSalesResult.error || !productSalesResult.data
+        ? { available: false, totals: null, products: [] }
+        : { available: true, totals: productSalesResult.data.totals ?? null, products: productSalesResult.data.products ?? [] },
       overview: {
         ...aggregate.overview,
         revenueChangePercent: percentageChange(
