@@ -170,7 +170,7 @@ async function POST__unobserved(
       integrationLocationIds = Array.isArray(integration.location_ids) ? integration.location_ids : [];
     }
 
-    const { data: activeLocations, error: locationsError } = await admin
+    const { data: activeLocations, error: locationsError } = await (admin as any)
       .from('locations')
       .select('id,waitlist_enabled')
       .eq('parent_barbershop_id', shop.barbershop_id)
@@ -323,7 +323,7 @@ async function POST__unobserved(
     }
 
     if (resolvedLocationId) {
-      const { data: locationService, error: locationServiceError } = await admin
+      const { data: locationService, error: locationServiceError } = await (admin as any)
         .from('location_services')
         .select('service_id')
         .eq('barbershop_id', shop.barbershop_id)
@@ -338,7 +338,7 @@ async function POST__unobserved(
           { status: 400 },
         );
 
-      let professionalAssignments = admin
+      let professionalAssignments = (admin as any)
         .from('professional_locations')
         .select('professional_id')
         .eq('barbershop_id', shop.barbershop_id)
