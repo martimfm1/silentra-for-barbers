@@ -147,8 +147,11 @@ begin
   where barbershop_id = p_barbershop_id;
 
   delete from public.audit_logs
-  where metadata ->> 'barbershop_id' = p_barbershop_id::text
-     or (entity_type = 'barbershop' and entity_id = p_barbershop_id::text);
+  where (
+    metadata ->> 'barbershop_id' = p_barbershop_id::text
+    or (entity_type = 'barbershop' and entity_id = p_barbershop_id::text)
+  )
+  and action not like 'platform.admin.%';
 
   delete from public.barbershops
   where id = p_barbershop_id;
