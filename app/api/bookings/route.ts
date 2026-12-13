@@ -793,6 +793,23 @@ async function POST__unobserved(request: Request) {
     const replayed = integrationId && rpcData?.replayed === true;
     const createError = bookingRpcResult.error;
     if (createError || !appointment) {
+      if (integrationId) {
+        const errorMessage = String(createError?.message ?? '');
+        const safeErrorCode = errorMessage.includes('IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_REQUEST')
+          ? 'IDEMPOTENCY_KEY_CONFLICT'
+          : errorMessage.includes('BOOKING_INTEGRATION_UNAVAILABLE')
+            ? 'INTEGRATION_UNAVAILABLE'
+            : createError?.code === '23P01' || createError?.code === '23505' || errorMessage.includes('BOOKING_CONFLICT')
+              ? 'BOOKING_CONFLICT'
+              : 'BOOKING_CREATE_FAILED';
+        await admin.from('booking_integration_events').insert({
+          integration_id: integrationId,
+          event_type: 'booking.failed',
+          outcome: 'error',
+          error_code: safeErrorCode,
+          location_id: bookingLocation?.id ?? null,
+        });
+      }
       if (createError?.message?.includes('IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_REQUEST')) {
         return NextResponse.json({ success: false, code: 'IDEMPOTENCY_KEY_CONFLICT', error: 'Esta tentativa de marcação já foi utilizada com dados diferentes. Atualiza o formulário e tenta novamente.' }, { status: 409 });
       }
