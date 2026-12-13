@@ -38,6 +38,7 @@ import {
 } from '@/components/ui/tooltip';
 import { SiteNavbar } from '@/components/site-navbar';
 import { TermsDrawer } from '@/components/legal/terms-drawer';
+import { HCaptchaWidget } from '@/components/auth/hcaptcha-widget';
 import { useLanguage } from '@/context/LanguageContext';
 import { handleLogin, handlePasskeyLogin, handleRegister } from './services/auth-handles';
 import { sanitizeInviteRedirect } from '@/lib/auth/email-confirmation';
@@ -57,6 +58,8 @@ export default function LoginPage() {
   const [inviteRedirect, setInviteRedirect] = useState<string | null>(null);
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showRegisterPassword, setShowRegisterPassword] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
   const loginEmailHintId = useId();
 
   useEffect(() => {
@@ -98,6 +101,8 @@ export default function LoginPage() {
 
   const switchTab = (tab: 'login' | 'register') => {
     setActiveTab(tab);
+    setCaptchaToken(null);
+    setCaptchaResetKey((value) => value + 1);
     clearMessages();
   };
 
@@ -241,6 +246,11 @@ export default function LoginPage() {
                             event,
                             router,
                             setIsSubmitting,
+                            captchaToken,
+                            onCaptchaReset: () => {
+                              setCaptchaToken(null);
+                              setCaptchaResetKey((value) => value + 1);
+                            },
                             invalidCredentialsMessage: t(
                               'auth.invalidCredentials',
                             ),
@@ -348,12 +358,17 @@ export default function LoginPage() {
                           </Link>
                         </div>
 
+                        <HCaptchaWidget
+                          onTokenChange={setCaptchaToken}
+                          resetKey={captchaResetKey}
+                          language={locale === 'en' ? 'en' : 'pt'}
+                        />
                         <Button
                           aria-label={
                             isSubmitting ? 'A iniciar sessão' : 'Iniciar sessão'
                           }
                           type="submit"
-                          disabled={isSubmitting || !isClientReady}
+                          disabled={isSubmitting || !isClientReady || !captchaToken}
                           className="min-h-11 w-full rounded-full font-semibold"
                         >
                           {isSubmitting ? (
@@ -406,6 +421,11 @@ export default function LoginPage() {
                             setIsSubmitting,
                             setErrorMsg,
                             acceptedTerms,
+                            captchaToken,
+                            onCaptchaReset: () => {
+                              setCaptchaToken(null);
+                              setCaptchaResetKey((value) => value + 1);
+                            },
                             termsErrorMessage: t('legal.acceptRequired'),
                             successMessage: t('auth.registered'),
                             redirectPath: inviteRedirect,
@@ -550,12 +570,17 @@ export default function LoginPage() {
                           </div>
                         </div>
 
+                        <HCaptchaWidget
+                          onTokenChange={setCaptchaToken}
+                          resetKey={captchaResetKey}
+                          language={locale === 'en' ? 'en' : 'pt'}
+                        />
                         <Button
                           aria-label={
                             isSubmitting ? 'A iniciar sessão' : 'Continuar'
                           }
                           type="submit"
-                          disabled={isSubmitting}
+                          disabled={isSubmitting || !captchaToken}
                           className="min-h-11 w-full rounded-full font-semibold"
                         >
                           {isSubmitting ? (
