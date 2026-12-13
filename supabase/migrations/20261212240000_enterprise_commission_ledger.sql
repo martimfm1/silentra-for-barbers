@@ -474,7 +474,11 @@ begin
   end if;
 
   if v_calculation_type = 'fixed' then
-    v_commission := round(coalesce(v_fixed, 0) * new.quantity, 2);
+    -- Fixed commission is discounted proportionally with the sold line.
+    v_commission := case
+      when v_gross > 0 then round(coalesce(v_fixed, 0) * new.quantity * v_net / v_gross, 2)
+      else 0
+    end;
   else
     v_commission := round(v_net * v_rate / 100, 2);
   end if;
@@ -542,6 +546,7 @@ declare
   v_target numeric(12,2);
   v_previously_reversed numeric(12,2);
   v_delta numeric(12,2);
+  v_created_by uuid;
 begin
   select * into v_commission
   from public.commissions commission
@@ -554,7 +559,12 @@ begin
   v_fixed := coalesce((v_commission.rule_snapshot->>'fixedAmount')::numeric, 0);
 
   if v_calculation_type = 'fixed' then
-    select round(coalesce(sum(refund_item.quantity), 0) * v_fixed, 2)
+    -- Reverse the discounted share of the fixed-per-unit commission.
+    select round(
+      coalesce(sum(refund_item.quantity), 0) * v_fixed
+      * coalesce(v_commission.net_amount / nullif(v_commission.gross_amount, 0), 0),
+      2
+    )
       into v_target
     from public.pos_transaction_refund_items refund_item
     where refund_item.transaction_item_id = new.transaction_item_id
@@ -574,6 +584,10 @@ begin
     and adjustment.adjustment_type = 'refund';
 
   v_delta := greatest(0, round(v_target - v_previously_reversed, 2));
+  select refund.created_by into v_created_by
+  from public.pos_transaction_refunds refund
+  where refund.id = new.refund_id
+    and refund.barbershop_id = new.barbershop_id;
   insert into public.commission_adjustments (
     barbershop_id, commission_id, transaction_id, professional_id,
     location_id, source_refund_item_id, adjustment_type, amount, reason,
@@ -581,7 +595,7 @@ begin
   ) values (
     new.barbershop_id, v_commission.id, v_commission.transaction_id,
     v_commission.professional_id, v_commission.location_id, new.id,
-    'refund', -v_delta, 'POS item refund', 'pending', new.created_at::date::text::date
+    'refund', -v_delta, 'POS item refund', 'pending', v_created_by
   )
   on conflict (source_refund_item_id) where source_refund_item_id is not null do nothing;
   return null;
