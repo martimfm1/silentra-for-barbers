@@ -9,7 +9,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 type Role = { id: string; role_key: string; name: string; description: string | null; permissions: Record<string, boolean>; is_system: boolean };
 type Location = { id: string; name: string };
@@ -39,6 +38,7 @@ export default function EnterpriseTeamAccessPage() {
   const [inviteScope, setInviteScope] = useState<'global' | 'locations'>('locations');
   const [customRoleName, setCustomRoleName] = useState('');
   const [customPermissions, setCustomPermissions] = useState<Record<string, boolean>>({});
+  const [activeTab, setActiveTab] = useState<'members' | 'invites' | 'audit'>('members');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -122,9 +122,12 @@ export default function EnterpriseTeamAccessPage() {
         <Card className="border-white/10 bg-zinc-950/60"><CardContent className="flex items-center gap-3 p-4"><MapPin className="size-5 text-emerald-300" /><div><p className="text-xl font-semibold text-white">{data.locations.length}</p><p className="text-xs text-zinc-500">Localizações disponíveis</p></div></CardContent></Card>
         <Card className="border-white/10 bg-zinc-950/60"><CardContent className="flex items-center gap-3 p-4"><LockKeyhole className="size-5 text-emerald-300" /><div><p className="text-xl font-semibold text-white">{data.roles.length}</p><p className="text-xs text-zinc-500">Papéis configurados</p></div></CardContent></Card>
       </div>
-      <Tabs defaultValue="members" className="space-y-4">
-        <TabsList className="grid h-auto w-full grid-cols-3 bg-white/[0.04]"><TabsTrigger value="members">Membros</TabsTrigger><TabsTrigger value="invites">Convites</TabsTrigger><TabsTrigger value="audit">Auditoria</TabsTrigger></TabsList>
-        <TabsContent value="members" className="space-y-3">
+      <div className="space-y-4">
+        <div className="grid h-auto w-full grid-cols-3 gap-1 rounded-xl bg-white/[0.04] p-1">
+          {(['members', 'invites', 'audit'] as const).map((tab) => <Button key={tab} size="sm" variant={activeTab === tab ? 'default' : 'ghost'} onClick={() => setActiveTab(tab)}>{tab === 'members' ? 'Membros' : tab === 'invites' ? 'Convites' : 'Auditoria'}</Button>)}
+        </div>
+        
+        {activeTab === 'members' && <div className="space-y-3">
           {data.members.map((member) => {
             const scope = scopeFor(member.id);
             const role = data.roles.find((item) => item.id === scope?.role_id);
@@ -135,8 +138,8 @@ export default function EnterpriseTeamAccessPage() {
               {!isOwner && <><AccessEditor member={member} roles={data.roles.filter((item) => item.role_key !== 'owner')} locations={data.locations} initialRole={scope?.role_id ?? ''} initialScope={scope?.scope_type ?? 'locations'} initialLocations={selectedLocations} saving={saving} onSave={saveAccess} /><MemberOverrides member={member} role={role} locations={data.locations} overrides={data.overrides.filter((item) => item.user_id === member.id)} onSave={saveOverride} /></>}
             </CardContent></Card>;
           })}
-        </TabsContent>
-        <TabsContent value="invites">
+        </div>}
+        {activeTab === 'invites' && <div>
           <Card className="border-white/10 bg-zinc-950/60"><CardHeader><CardTitle className="flex items-center gap-2 text-base text-white"><MailPlus className="size-4 text-emerald-300" />Convidar por email</CardTitle></CardHeader><CardContent className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-2"><div className="space-y-2"><Label>Email</Label><Input type="email" value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)} placeholder="pessoa@exemplo.pt" /></div><div className="space-y-2"><Label>Papel</Label><Select value={inviteRole} onValueChange={setInviteRole}><SelectTrigger><SelectValue placeholder="Selecionar papel" /></SelectTrigger><SelectContent>{data.roles.filter((role) => role.role_key !== 'owner').map((role) => <SelectItem key={role.id} value={role.id}>{role.name}</SelectItem>)}</SelectContent></Select></div></div>
             <div className="flex flex-wrap gap-2"><Button size="sm" variant={inviteScope === 'locations' ? 'default' : 'outline'} onClick={() => setInviteScope('locations')}>Localizações específicas</Button><Button size="sm" variant={inviteScope === 'global' ? 'default' : 'outline'} onClick={() => setInviteScope('global')}>Acesso global</Button></div>
@@ -145,13 +148,48 @@ export default function EnterpriseTeamAccessPage() {
             <p className="text-xs text-zinc-500">Os convites são válidos durante 7 dias, de utilização única e associados ao endereço de email convidado.</p>
           </CardContent></Card>
           <div className="mt-4 space-y-2"><h3 className="text-sm font-semibold text-white">Convites recentes</h3>{data.invites.map((invite) => <div key={invite.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 p-3"><div><p className="text-sm text-zinc-200">{invite.email}</p><p className="text-xs text-zinc-500">{invite.accepted_at ? 'Aceite' : invite.revoked_at ? 'Revogado' : new Date(invite.expires_at) < new Date() ? 'Expirado' : 'Pendente'} · Expira {new Date(invite.expires_at).toLocaleString('pt-PT')}</p></div>{!invite.accepted_at && !invite.revoked_at && new Date(invite.expires_at) > new Date() && <Button size="sm" variant="outline" onClick={() => void revokeInvite(invite.id)}>Revogar</Button>}</div>)}{data.invites.length === 0 && <p className="text-xs text-zinc-500">Ainda não existem convites.</p>}</div>
-        </TabsContent>
-        <TabsContent value="audit" className="space-y-2">{data.audit.map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-zinc-950/50 p-3"><div className="flex items-center gap-2"><History className="size-4 text-emerald-300" /><div><p className="text-sm text-white">{item.operation}</p><p className="text-[11px] text-zinc-500">Ator: {item.actor_id ?? 'Sistema'} · Alvo: {item.target_user_id ?? '—'}</p></div></div><time className="text-xs text-zinc-500">{new Date(item.created_at).toLocaleString('pt-PT')}</time></div>)}</TabsContent>
-      </Tabs>
+        </div>}
+        {activeTab === 'audit' && <div className="space-y-2">{data.audit.map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-zinc-950/50 p-3"><div className="flex items-center gap-2"><History className="size-4 text-emerald-300" /><div><p className="text-sm text-white">{item.operation}</p><p className="text-[11px] text-zinc-500">Ator: {item.actor_id ?? 'Sistema'} · Alvo: {item.target_user_id ?? '—'}</p></div></div><time className="text-xs text-zinc-500">{new Date(item.created_at).toLocaleString('pt-PT')}</time></div>)}</div>}
+      </div>
       <Card className="border-white/10 bg-zinc-950/50"><CardHeader><CardTitle className="text-base text-white">Matriz de permissões por papel</CardTitle></CardHeader><CardContent className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-xs"><thead><tr className="border-b border-white/10 text-zinc-500"><th className="py-2 pr-3">Permissão</th>{data.roles.filter((role) => role.role_key !== 'owner').map((role) => <th key={role.id} className="px-2 py-2">{role.name}</th>)}</tr></thead><tbody>{PERMISSIONS.map(([key,label]) => <tr key={key} className="border-b border-white/5"><td className="py-3 pr-3 text-zinc-300">{label}</td>{data.roles.filter((role) => role.role_key !== 'owner').map((role) => <td key={role.id} className="px-2 py-3 text-center">{role.permissions[key] ? <span className="text-emerald-300">●</span> : <span className="text-zinc-700">—</span>}</td>)}</tr>)}</tbody></table><p className="mt-3 text-xs text-zinc-500">A matriz apresenta as permissões base dos papéis. As exceções individuais e por localização são aplicadas adicionalmente no servidor.</p></CardContent></Card>
       <Card className="border-white/10 bg-zinc-950/50"><CardHeader><CardTitle className="text-base text-white">Criar papel personalizado</CardTitle></CardHeader><CardContent className="space-y-4"><Input value={customRoleName} onChange={(event) => setCustomRoleName(event.target.value)} placeholder="Ex.: Coordenador de operações" maxLength={80} /><div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{PERMISSIONS.map(([key,label]) => <label key={key} className="flex items-center gap-2 rounded-lg border border-white/10 p-2 text-xs text-zinc-300"><Checkbox checked={Boolean(customPermissions[key])} onCheckedChange={(checked) => setCustomPermissions((current) => ({ ...current, [key]: Boolean(checked) }))} />{label}</label>)}</div><Button onClick={() => void createCustomRole()} disabled={customRoleName.trim().length < 2}>Criar papel</Button></CardContent></Card>
     </>}
   </div>;
+}
+
+function MemberOverrides({ member, role, locations, overrides, onSave }: {
+  member: Member;
+  role?: Role;
+  locations: Location[];
+  overrides: { permission: string; allowed: boolean; location_id: string | null }[];
+  onSave: (userId: string, permission: string, allowed: boolean, locationId: string | null) => Promise<void>;
+}) {
+  const [locationId, setLocationId] = useState('organization');
+  const scopedOverrides = overrides.filter((item) =>
+    locationId === 'organization' ? item.location_id === null : item.location_id === locationId
+  );
+  return <details className="rounded-xl border border-white/10 bg-black/10 p-3">
+    <summary className="cursor-pointer text-xs font-medium text-zinc-300">Exceções individuais e por localização</summary>
+    <div className="mt-3 space-y-3">
+      <Select value={locationId} onValueChange={setLocationId}>
+        <SelectTrigger><SelectValue placeholder="Âmbito da exceção" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="organization">Toda a organização</SelectItem>
+          {locations.map((location) => <SelectItem key={location.id} value={location.id}>{location.name}</SelectItem>)}
+        </SelectContent>
+      </Select>
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {PERMISSIONS.map(([key, label]) => {
+          const override = scopedOverrides.find((item) => item.permission === key);
+          const checked = override?.allowed ?? Boolean(role?.permissions[key]);
+          return <label key={key} className="flex min-h-10 items-center justify-between gap-3 rounded-lg border border-white/5 px-3 py-2 text-xs text-zinc-300">
+            <span>{label}{override ? <span className="ml-1 text-emerald-300">· exceção</span> : null}</span>
+            <Checkbox checked={checked} onCheckedChange={(value) => void onSave(member.id, key, Boolean(value), locationId === 'organization' ? null : locationId)} />
+          </label>;
+        })}
+      </div>
+    </div>
+  </details>;
 }
 
 function AccessEditor({ member, roles, locations, initialRole, initialScope, initialLocations, saving, onSave }: {
