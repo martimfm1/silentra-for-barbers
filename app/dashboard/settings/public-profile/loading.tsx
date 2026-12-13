@@ -1,5 +1,5 @@
-import { DashboardSkeleton } from '@/app/dashboard/_components/dashboard-skeleton';
+import { SettingsRouteSkeleton } from '@/app/dashboard/settings/_components/settings-route-skeleton';
 
 export default function Loading() {
-  return <DashboardSkeleton variant="settings" />;
+  return <SettingsRouteSkeleton />;
 }
