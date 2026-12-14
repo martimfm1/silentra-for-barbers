@@ -18,9 +18,9 @@ export class ModuleAuthorizationError extends Error {
 
 /**
  * Module permission aliases map backend module names to the keys stored by the
- * Team & Permissions UI. `barbershop_member_permissions` is canonical; the
- * legacy `staff_permissions` table is only a fallback for members that do not
- * yet have a canonical permission record.
+ * Team & Permissions UI. Enterprise role permissions and explicit
+ * per-member grants are both supported; legacy `staff_permissions` remains
+ * the final fallback for older memberships.
  */
 const PERMISSION_ALIASES: Record<string, readonly string[]> = {
   appointments: ['agenda', 'appointments'],
@@ -46,6 +46,8 @@ const PERMISSION_ALIASES: Record<string, readonly string[]> = {
   qr: ['qr'],
   settings: ['settings'],
   billing: ['billing'],
+  pos: ['pos'],
+  inventory: ['inventory'],
   commissions: ['commissions'],
   commission_rules: ['commission_rules'],
   commission_periods: ['commission_periods'],
