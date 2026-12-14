@@ -11,6 +11,7 @@ const [
   moderationApi,
   shopApi,
   migration,
+  purgeMigration,
 ] = await Promise.all([
   readFile('app/silentra-admin/page.tsx', 'utf8'),
   readFile('app/_silentra-admin/command-center.tsx', 'utf8'),
@@ -21,6 +22,7 @@ const [
   readFile('app/api/silentra-admin/moderation/route.ts', 'utf8'),
   readFile('app/api/silentra-admin/shop/route.ts', 'utf8'),
   readFile('supabase/migrations/20261213223421_silentra_admin_control_plane.sql', 'utf8'),
+  readFile('supabase/migrations/20261214115600_admin_delete_tenant_purge_dependencies.sql', 'utf8'),
 ]);
 
 assert.match(page, /getPlatformAdminContext/);
@@ -82,6 +84,18 @@ for (const requirement of [
   'inventory_stock_transfers',
 ]) {
   assert.ok(migration.toLowerCase().includes(requirement.toLowerCase()), 'Missing database safeguard: ' + requirement);
+}
+
+for (const requirement of [
+  'delete from public.pos_transaction_refund_items',
+  'delete from public.pos_transaction_refund_payments',
+  'delete from public.marketplace_order_items',
+  'delete from public.inventory_movements',
+  'delete from public.commission_rules',
+  'delete from public.inventory_products',
+  "set_config('app.allow_tenant_purge', 'on', true)",
+]) {
+  assert.ok(purgeMigration.toLowerCase().includes(requirement.toLowerCase()), 'Missing tenant purge dependency: ' + requirement);
 }
 
 for (const requirement of [
