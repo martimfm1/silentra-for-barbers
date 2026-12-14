@@ -23,6 +23,10 @@
     {
       "path": "/api/cron/import-changelog",
       "schedule": "10 1 * * *"
+    },
+    {
+      "path": "/api/cron/enterprise-periodic-reports",
+      "schedule": "15 8 * * *"
     }
   ]
 }

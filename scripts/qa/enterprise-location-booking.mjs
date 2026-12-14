@@ -39,6 +39,7 @@ const drawer = readFileSync(
   'utf8',
 );
 const bookingTypes = readFileSync('types/marketplace/booking.ts', 'utf8');
+const bookingE2E = readFileSync('scripts/e2e/booking-tenant-isolation.mjs', 'utf8');
 
 // The active default location and professional primary assignments stay in sync.
 assert.match(primaryLocationMigration, /create or replace function private\.sync_professional_primary_location_assignments/i);
@@ -61,6 +62,13 @@ assert.match(
   locationArchiveMigration.slice(archiveDemotionPosition, archivePromotionPosition),
   /where id = p_location_id[\s\S]*?and is_default = true/i,
 );
+
+assert.match(bookingE2E, /activeLocationsBeforeFinalArchive/);
+assert.match(bookingE2E, /for \(const location of activeLocationsBeforeFinalArchive \?\? \[\]\)/);
+assert.match(bookingE2E, /if \(location\.id === lisbonLocation\.id\) continue/);
+assert.match(bookingE2E, /remainingActiveLocations/);
+assert.match(bookingE2E, /exactly one active location/);
+assert.match(bookingE2E, /The last active location must not be archived/);
 
 // Tenant-bound location assignments and historical booking location.
 assert.match(migration, /alter table public\.appointments[\s\S]*?add column if not exists location_id uuid/i);

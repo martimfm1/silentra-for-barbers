@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { chromium } from 'playwright';
 
@@ -129,6 +129,7 @@ assertLoopbackUrl(supabaseUrl, 'NEXT_PUBLIC_SUPABASE_URL');
 assert.ok(anonKey, 'NEXT_PUBLIC_SUPABASE_ANON_KEY is required.');
 assert.ok(serviceRoleKey, 'SUPABASE_SERVICE_ROLE_KEY is required.');
 assert.ok(serviceRoleKey !== anonKey, 'The service-role key must differ from the public anon key.');
+assert.ok((process.env.RATE_LIMIT_SECRET || '').length >= 32, 'RATE_LIMIT_SECRET is required for verified synthetic-tenant cleanup.');
 
 const admin = createClient(supabaseUrl, serviceRoleKey, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -292,6 +293,34 @@ async function newPage(browser) {
   });
   browserContexts.push(context);
   const page = await context.newPage();
+
+  // The isolated workflow uses hCaptcha's official test sitekey/secret. Mock
+  // only the browser widget callback so synthetic users can submit the form
+  // without a human challenge; the server still verifies the token with the
+  // configured hCaptcha test secret through the real siteverify endpoint.
+  await page.route(/^https:\/\/js\.hcaptcha\.com\/1\/api\.js/, async (route) => {
+    console.log('E2E_HCAPTCHA_WIDGET_MOCK_HIT');
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      body: `
+        (() => {
+          let nextWidgetId = 1;
+          window.hcaptcha = {
+            render(container, options) {
+              const widgetId = nextWidgetId++;
+              queueMicrotask(() => {
+                options.callback('e2e-hcaptcha-test-token-1234567890');
+              });
+              return widgetId;
+            },
+            reset() {},
+            remove() {},
+          };
+        })();
+      `,
+    });
+  });
 
   // Address autocomplete is a separate Mapbox integration. The isolated E2E
   // environment intentionally has no production Mapbox secret, so return an
@@ -995,6 +1024,27 @@ async function main() {
     assert.ifError(shopAServiceAssignment.error);
     assert.ifError(shopAProfessionalAssignment.error);
 
+    const initialCapability = await admin.rpc('replace_professional_service_assignments', {
+      p_barbershop_id: shopA.id,
+      p_professional_id: shopA.professionalId,
+      p_service_ids: [shopA.serviceId],
+    });
+    assert.ifError(initialCapability.error);
+    const singleLocationBookingData = assertStatus(
+      await api(pageA, 'GET', '/api/shops/' + shopA.shopId + '/booking-data?date=' +
+        encodeURIComponent(nextWorkingDate()) + '&serviceId=' + encodeURIComponent(shopA.serviceId)),
+      200,
+      'Public availability infers the only active default location',
+    );
+    assert.equal(singleLocationBookingData.selectedLocationId, shopA.locationId);
+    assert.equal(singleLocationBookingData.requiresLocationSelection, false);
+    assert.equal(
+      singleLocationBookingData.professionals.some((item) => item.id === shopA.professionalId),
+      true,
+      'The default single location must retain its assigned professional when inferred.',
+    );
+    report('Public booking infers a single default location and preserves its assigned professional.');
+
     // Smart waitlist database-backed isolation + worker race fixture.
     // The test uses only the disposable local Supabase created by isolated-e2e.yml.
     const waitlistLocationB = await createLocationFixture(
@@ -1620,16 +1670,23 @@ async function main() {
       'The public booking flow must retain professionals assigned to the selected service.',
     );
 
-    const publicSupportedServiceDefaultLocation = assertStatus(
+    const publicSupportedServiceLocationSelection = assertStatus(
       await api(pageA, 'GET', '/api/shops/' + shopA.shopId + '/booking-data?date=' +
         encodeURIComponent(capabilityDate) + '&serviceId=' + encodeURIComponent(specialistService.id)),
       200,
-      'Public availability with the default single location selected implicitly',
+      'Public availability requires a choice when more than one public location exists',
     );
     assert.equal(
-      publicSupportedServiceDefaultLocation.professionals.some((item) => item.id === shopA.professionalId),
+      publicSupportedServiceLocationSelection.requiresLocationSelection,
       true,
-      'The public booking flow must retain assigned professionals when the single default location is inferred.',
+      'A multi-location tenant must explicitly select a public location.',
+    );
+    assert.equal(publicSupportedServiceLocationSelection.selectedLocationId, null);
+    assert.equal(publicSupportedServiceLocationSelection.professionals.length, 0);
+    assert.ok(
+      publicSupportedServiceLocationSelection.locations.some((location) => location.id === shopA.locationId) &&
+      publicSupportedServiceLocationSelection.locations.some((location) => location.id === waitlistLocationB.id),
+      'The location selector must expose both active public locations.',
     );
 
     const bypassedCapabilityBooking = await api(pageA, 'POST', '/api/bookings', {
@@ -1784,7 +1841,25 @@ async function main() {
     });
     assert.equal(rejectedEmbedOrigin.status, 404, 'Unlisted partner origins must not receive the embed page.');
     const missingEmbedReferer = await fetch(new URL(embedPathA, baseUrl));
-    assert.equal(missingEmbedReferer.status, 404, 'Requests without Referer must not receive the embed page.');
+    assert.equal(
+      missingEmbedReferer.status,
+      200,
+      'Privacy-focused browsers may omit Referer; the registered frame-ancestors policy remains authoritative.',
+    );
+    const missingRefererPolicy = missingEmbedReferer.headers.get('content-security-policy') ?? '';
+    const missingRefererAncestors = missingRefererPolicy
+      .split(';')
+      .map((directive) => directive.trim())
+      .find((directive) => directive.startsWith('frame-ancestors '));
+    assert.deepEqual(
+      missingRefererAncestors?.split(/\s+/).slice(1) ?? [],
+      [allowedOriginA],
+      'A request without Referer must still receive a CSP limited to its registered parent origin.',
+    );
+    assert.ok(
+      (missingEmbedReferer.headers.get('vary') ?? '').toLowerCase().split(',').map((value) => value.trim()).includes('referer'),
+      'Referer-optional embed responses must still vary on Referer.',
+    );
 
     const crossTenantEmbed = await fetch(new URL(embedPathB, baseUrl), {
       headers: { Referer: allowedOriginA + '/widget' },
@@ -2066,21 +2141,40 @@ async function main() {
     assert.ifError(retainedAppointmentError);
     assert.equal(retainedAppointment.location_id, newYorkLocation.id, 'Archived location history must remain attached.');
 
-    // The onboarding fixture created an earlier default location. Archive it
-    // too so Lisbon is genuinely the final active location for this assertion.
-    const archiveInitialLocation = await admin.rpc('update_location_atomic', {
-      p_parent_barbershop_id: shopA.id,
-      p_location_id: shopALocation.id,
-      p_payload: { active: false },
-    });
-    assert.ifError(archiveInitialLocation.error);
-    const { data: archivedInitialLocation, error: archivedInitialLocationError } = await admin
+    // Other scenarios created additional synthetic locations (including the
+    // waitlist branch). Archive every remaining branch except Lisbon so this
+    // assertion really targets the last active location, not merely the
+    // original onboarding default.
+    const { data: activeLocationsBeforeFinalArchive, error: activeLocationsBeforeFinalArchiveError } = await admin
       .from('locations')
-      .select('active')
-      .eq('id', shopALocation.id)
-      .single();
-    assert.ifError(archivedInitialLocationError);
-    assert.equal(archivedInitialLocation.active, false);
+      .select('id')
+      .eq('parent_barbershop_id', shopA.id)
+      .eq('active', true);
+    assert.ifError(activeLocationsBeforeFinalArchiveError);
+    assert.ok(
+      activeLocationsBeforeFinalArchive?.some((location) => location.id === lisbonLocation.id),
+      'Lisbon must still be active before the final-location archive check.',
+    );
+    for (const location of activeLocationsBeforeFinalArchive ?? []) {
+      if (location.id === lisbonLocation.id) continue;
+      const archiveOtherLocation = await admin.rpc('update_location_atomic', {
+        p_parent_barbershop_id: shopA.id,
+        p_location_id: location.id,
+        p_payload: { active: false },
+      });
+      assert.ifError(archiveOtherLocation.error);
+    }
+    const { data: remainingActiveLocations, error: remainingActiveLocationsError } = await admin
+      .from('locations')
+      .select('id')
+      .eq('parent_barbershop_id', shopA.id)
+      .eq('active', true);
+    assert.ifError(remainingActiveLocationsError);
+    assert.deepEqual(
+      (remainingActiveLocations ?? []).map((location) => location.id),
+      [lisbonLocation.id],
+      'The final-location archive scenario must have exactly one active location.',
+    );
 
     const lastLocationArchive = await admin.rpc('update_location_atomic', {
       p_parent_barbershop_id: shopA.id,
@@ -2451,12 +2545,12 @@ async function main() {
       'A tenant member without POS/inventory permission must not read the inventory catalogue directly.',
     );
     assertStatus(
-      await api(modulePermissionPage, 'GET', '/api/enterprise/pos'),
+      await api(modulePermissionPage, 'GET', '/api/enterprise/pos?locationId=' + encodeURIComponent(shopA.locationId)),
       403,
       'POS API denies member without POS permission',
     );
     assertStatus(
-      await api(modulePermissionPage, 'GET', '/api/enterprise/inventory'),
+      await api(modulePermissionPage, 'GET', '/api/enterprise/inventory?locationId=' + encodeURIComponent(shopA.locationId)),
       403,
       'Inventory API denies member without inventory permission',
     );
@@ -2495,12 +2589,12 @@ async function main() {
     assert.equal(allowedCatalog.data?.length, 1, 'POS or inventory permission must restore the scoped catalogue read.');
 
     assertStatus(
-      await api(modulePermissionPage, 'GET', '/api/enterprise/pos'),
+      await api(modulePermissionPage, 'GET', '/api/enterprise/pos?locationId=' + encodeURIComponent(shopA.locationId)),
       200,
       'POS API allows member with POS permission',
     );
     assertStatus(
-      await api(modulePermissionPage, 'GET', '/api/enterprise/inventory'),
+      await api(modulePermissionPage, 'GET', '/api/enterprise/inventory?locationId=' + encodeURIComponent(shopA.locationId)),
       200,
       'Inventory API allows member with inventory permission',
     );
@@ -3445,54 +3539,64 @@ async function main() {
     }
 
     for (const barbershopId of createdBarbershopIds) {
-      // The Enterprise fixture now creates location-scoped appointments and
-      // schedule blocks. Remove these tenant-owned records before deleting the
-      // parent so their location/barbershop foreign keys do not strand fixtures.
-      const [appointmentsCleanup, blocksCleanup] = await Promise.all([
-        admin.from('appointments').delete().eq('barbershop_id', barbershopId),
-        admin.from('schedule_blocks').delete().eq('barbershop_id', barbershopId),
-      ]);
-      if (appointmentsCleanup.error || blocksCleanup.error) {
-        const cleanupError = appointmentsCleanup.error || blocksCleanup.error;
-        console.error('E2E cleanup failed for synthetic booking records (' +
-          (cleanupError.code || 'unknown') + ': ' + (cleanupError.message || 'unknown') + ').');
+      // Use the same verified, transaction-scoped purge path as production.
+      // Direct parent DELETE is intentionally blocked by immutable tenant audit ledgers.
+      const { data: shop, error: shopLookupError } = await admin
+        .from('barbershops')
+        .select('created_by')
+        .eq('id', barbershopId)
+        .maybeSingle();
+      if (shopLookupError || !shop?.created_by) {
+        console.error('E2E cleanup failed to resolve synthetic tenant owner (' +
+          (shopLookupError?.code || 'owner_not_found') + ').');
+        continue;
       }
-      const waitlistVacanciesCleanup = await admin
-        .from('booking_waitlist_vacancies')
-        .delete()
-        .eq('barbershop_id', barbershopId);
-      const waitlistCleanup = await admin
-        .from('booking_waitlist')
-        .delete()
-        .eq('barbershop_id', barbershopId);
-      if (waitlistVacanciesCleanup.error || waitlistCleanup.error) {
-        const cleanupError = waitlistVacanciesCleanup.error || waitlistCleanup.error;
-        console.error('E2E cleanup failed for synthetic waitlist records (' +
-          (cleanupError.code || 'unknown') + ': ' + (cleanupError.message || 'unknown') + ').');
+
+      const actorId = shop.created_by;
+      const { data: owner, error: ownerLookupError } = await admin
+        .from('users')
+        .select('email')
+        .eq('id', actorId)
+        .maybeSingle();
+      if (ownerLookupError || !owner?.email) {
+        console.error('E2E cleanup failed to resolve synthetic tenant owner email (' +
+          (ownerLookupError?.code || 'email_not_found') + ').');
+        continue;
       }
-      const locationsCleanup = await admin
-        .from('locations')
-        .delete()
-        .eq('parent_barbershop_id', barbershopId);
-      if (locationsCleanup.error) {
-        console.error('E2E cleanup failed for synthetic locations (' +
-          (locationsCleanup.error.code || 'unknown') + ': ' +
-          (locationsCleanup.error.message || 'unknown') + ').');
+
+      const purgeCode = 'E2E-' + runId + '-' + barbershopId;
+      const codeHash = createHmac('sha256', process.env.RATE_LIMIT_SECRET)
+        .update(purgeCode)
+        .digest('hex');
+      const { error: verificationInsertError } = await admin
+        .from('barbershop_deletion_verifications')
+        .insert({
+          barbershop_id: barbershopId,
+          user_id: actorId,
+          email: owner.email,
+          code_hash: codeHash,
+          expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+        });
+      if (verificationInsertError) {
+        console.error('E2E cleanup failed to create synthetic verification (' +
+          (verificationInsertError.code || 'unknown') + ': ' +
+          (verificationInsertError.message || 'unknown') + ').');
+        continue;
       }
-      // Audit records intentionally retain tenant ownership and therefore
-      // must be removed before deleting the synthetic parent fixture.
-      const auditCleanup = await admin
-        .from('enterprise_team_audit')
-        .delete()
-        .eq('barbershop_id', barbershopId);
-      if (auditCleanup.error) {
-        console.error('E2E cleanup failed for synthetic Enterprise audit records (' +
-          (auditCleanup.error.code || 'unknown') + ': ' +
-          (auditCleanup.error.message || 'unknown') + ').');
+
+      const { data: purgeResult, error: purgeError } = await admin.rpc(
+        'delete_barbershop_after_verification',
+        {
+          p_barbershop_id: barbershopId,
+          p_actor_user_id: actorId,
+          p_code_hash: codeHash,
+        },
+      );
+      if (purgeError || purgeResult !== 'DELETED') {
+        console.error('E2E cleanup failed for synthetic barbershop (' +
+          (purgeError?.code || purgeResult || 'unknown') + ': ' +
+          (purgeError?.message || 'verified_purge_rejected') + ').');
       }
-      const { error } = await admin.from('barbershops').delete().eq('id', barbershopId);
-      if (error) console.error('E2E cleanup failed for synthetic barbershop (' +
-        (error.code || 'unknown') + ': ' + (error.message || 'unknown') + ').');
     }
     for (const userId of userIds) {
       const { error } = await admin.auth.admin.deleteUser(userId);

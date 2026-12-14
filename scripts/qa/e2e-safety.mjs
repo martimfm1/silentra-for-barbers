@@ -31,6 +31,9 @@ assert.match(workflow, /pnpm exec supabase status -o env/, 'E2E workflow must so
 assert.match(workflow, /runs-on: ubuntu-24\.04/, 'E2E browser runner must use a Playwright-supported Ubuntu image.');
 assert.match(workflow, /NEXT_PUBLIC_HCAPTCHA_SITE_KEY: 10000000-ffff-ffff-ffff-000000000001/, 'E2E must use the official hCaptcha test sitekey only in its isolated job.');
 assert.match(workflow, /HCAPTCHA_SECRET_KEY: 0x0000000000000000000000000000000000000000/, 'E2E must use the matching official hCaptcha test secret for local Supabase.');
+assert.match(workflow, /localCaptchaSection = captchaSection\.replace\(\/\^enabled = true\$\/m, 'enabled = false'\)/, 'Only the disposable E2E Supabase config may disable external CAPTCHA verification.');
+assert.match(supabaseConfig, /\[auth\.captcha\][\s\S]*?enabled = true/, 'The repository local Supabase config must keep CAPTCHA enabled by default.');
+assert.match(runner, /E2E_HCAPTCHA_WIDGET_MOCK_HIT/, 'The browser journey must exercise the login widget callback before submitting credentials.');
 
 assert.match(workflow, /pnpm add --save-dev playwright@1\.56\.1/, 'E2E workflow must install Playwright through pnpm and update its temporary lockfile.');
 assert.doesNotMatch(workflow, /pnpm config set frozen-lockfile|--lockfile=false|--no-frozen-lockfile/, 'E2E workflow must use pnpm default lockfile behaviour.');
@@ -95,6 +98,13 @@ assert.match(runner, /assertLoopbackUrl/, 'E2E runner must reject remote targets
 assert.match(runner, /127\.0\.0\.1/, 'E2E runner must enforce loopback-only services.');
 assert.match(runner, /auth\.admin\.createUser/, 'E2E fixtures must be synthetic Auth users.');
 assert.match(runner, /auth\.admin\.deleteUser/, 'E2E fixtures must be deleted afterwards.');
+assert.match(runner, /Public booking infers a single default location/, 'E2E must verify implicit selection while exactly one location exists.');
+assert.ok(runner.includes('publicSupportedServiceLocationSelection.requiresLocationSelection'), 'E2E must require explicit selection for multi-location public booking.');
+assert.match(runner, /createHmac\('sha256'/, 'Synthetic tenant cleanup must create a valid verification hash.');
+assert.match(runner, /delete_barbershop_after_verification/, 'Synthetic tenants must be removed through the verified purge RPC.');
+assert.ok(runner.includes('missingEmbedReferer.status,\n      200'), 'A privacy-stripped Referer may load the embed page, while its CSP remains origin-scoped.');
+assert.ok(runner.includes('missingRefererAncestors?.split(/\\s+/)'), 'Referer-optional embeds must retain an exact frame-ancestors allowlist.');
+assert.doesNotMatch(runner, /from\('barbershops'\)\.delete\(\)/, 'E2E must not bypass the verified immutable-ledger purge.');
 assert.match(runner, /SUPABASE_SERVICE_ROLE_KEY/, 'Service role must be read only by the Node test runner.');
 assert.match(runner, /\/api\/team\/invite/, 'E2E must exercise the invite API.');
 assert.match(runner, /Continuar com convite/, 'E2E must accept invitations in the browser UI.');

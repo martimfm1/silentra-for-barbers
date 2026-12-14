@@ -210,6 +210,14 @@ jobs:
 
       - name: Enterprise global dashboard date, tenant isolation and navigation contracts
         run: pnpm qa:enterprise-dashboard
+      - name: Enterprise BI exports, financial reporting and export authorization
+        run: pnpm qa:enterprise-bi-exports
+
+      - name: Enterprise periodic report email delivery and subscription security
+        run: pnpm qa:enterprise-report-email
+
+      - name: Enterprise periodic report timezone and comparison windows
+        run: pnpm qa:enterprise-report-windows
 
       - name: Enterprise team RBAC security and UI contracts
         run: pnpm qa:enterprise-team-rbac

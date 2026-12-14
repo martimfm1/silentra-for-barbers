@@ -38,6 +38,11 @@ const files = [
   'app/api/team/members/route.ts',
 ];
 const contentByFile = await Promise.all(files.map((file) => readFile(file, 'utf8')));
+const verifiedPurgeAuditMigration = await readFile(
+  'supabase/migrations/20261213231000_skip_team_audit_during_verified_tenant_purge.sql',
+  'utf8',
+);
+const deletionE2E = await readFile('scripts/e2e/booking-tenant-isolation.mjs', 'utf8');
 const sql = contentByFile.slice(0, 16).join('\n');
 const dbTests = contentByFile[16];
 const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, dashboardAcceptUi, publicInviteUi, settingsSearch, crmClientsApi, crmClientDetailApi, crmClientInsightsApi, tenantAuthorization, moduleAuthorization, tenantGuard, emailRedirect, memberRemovalApi] = contentByFile.slice(17);
@@ -59,6 +64,10 @@ assert.match(sql, /cannot_override_member_outside_scope/);
 assert.match(sql, /get_client_completed_total_spent_scoped/);
 assert.match(sql, /get_crm_clients_page_scoped/);
 assert.match(sql, /member.removed/);
+assert.match(verifiedPurgeAuditMigration, /current_setting\('app\.allow_tenant_purge', true\) = 'on'/);
+assert.match(verifiedPurgeAuditMigration, /return new;/);
+assert.match(deletionE2E, /delete_barbershop_after_verification/);
+assert.match(deletionE2E, /createHmac\('sha256'/);
 assert.match(sql, /enterprise_accept_team_invite/);
 assert.match(sql, /email_confirmed_at is not null/);
 assert.match(sql, /verified_email_required/);

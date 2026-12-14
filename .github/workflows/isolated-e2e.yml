@@ -71,7 +71,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Assign isolated local database ports
+      - name: Configure isolated Supabase test environment
         run: |
           node <<'NODE'
           const fs = require('node:fs');
@@ -84,10 +84,22 @@ jobs:
           if (!/^port = 54322$/m.test(section) || !/^shadow_port = 54320$/m.test(section)) {
             throw new Error('Unexpected Supabase database port defaults; refusing unsafe replacement.');
           }
-          const next = section
+          const dbSection = section
             .replace(/^port = 54322$/m, 'port = 55432')
             .replace(/^shadow_port = 54320$/m, 'shadow_port = 55430');
-          fs.writeFileSync(path, config.slice(0, start) + next + config.slice(end));
+          const authCaptchaStart = config.indexOf('[auth.captcha]\n');
+          const authCaptchaEnd = config.indexOf('\n[auth.email]', authCaptchaStart);
+          if (authCaptchaStart < 0 || authCaptchaEnd < 0) {
+            throw new Error('Unable to locate the local Supabase [auth.captcha] section.');
+          }
+          const captchaSection = config.slice(authCaptchaStart, authCaptchaEnd);
+          if (!/^enabled = true$/m.test(captchaSection)) {
+            throw new Error('Unexpected local Supabase captcha setting; refusing unsafe replacement.');
+          }
+          const localCaptchaSection = captchaSection.replace(/^enabled = true$/m, 'enabled = false');
+          const withPorts = config.slice(0, start) + dbSection + config.slice(end);
+          const next = withPorts.slice(0, authCaptchaStart) + localCaptchaSection + withPorts.slice(authCaptchaEnd);
+          fs.writeFileSync(path, next);
           NODE
 
       - name: Start disposable local Supabase

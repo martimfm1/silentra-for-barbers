@@ -103,7 +103,13 @@ type DashboardAggregate = {
     occupancyRate: number | null;
   }>;
   trend: Array<{ date: string; revenue: number; appointments: number }>;
+  occupancyTrend: Array<{ date: string; capacityMinutes: number; bookedMinutes: number; occupancyRate: number | null }>;
   hourlyDemand: Array<{ hour: number; appointments: number }>;
+  productSales: {
+    available: boolean;
+    totals: { quantitySold: number; quantityReturned: number; netQuantitySold: number; grossRevenue: number; discounts: number; refunds: number; netRevenue: number } | null;
+    products: Array<{ productId: string; name: string; quantitySold: number; quantityReturned: number; netQuantitySold: number; grossRevenue: number; discounts: number; refunds: number; netRevenue: number; locationId: string | null; locationName: string }>;
+  };
 };
 
 function json(data: unknown, status = 200) {
@@ -115,6 +121,24 @@ function percentageChange(current: number, previous: number): number | null {
     return null;
   }
   return Math.round(((current - previous) / previous) * 1000) / 10;
+}
+
+function groupTrend(
+  trend: DashboardAggregate['trend'],
+  periodLength: 4 | 7,
+) {
+  const groups = new Map<string, { period: string; revenue: number; appointments: number }>();
+  for (const item of trend) {
+    const period = item.date.slice(0, periodLength);
+    const current = groups.get(period) ?? { period, revenue: 0, appointments: 0 };
+    current.revenue += Number(item.revenue ?? 0);
+    current.appointments += Number(item.appointments ?? 0);
+    groups.set(period, current);
+  }
+  return [...groups.values()].sort((left, right) => left.period.localeCompare(right.period)).map((item) => ({
+    ...item,
+    revenue: Math.round(item.revenue * 100) / 100,
+  }));
 }
 
 function buildAlerts(data: DashboardAggregate) {
@@ -394,7 +418,7 @@ async function GET__unobserved(request: Request) {
             .limit(200)
         : Promise.resolve({ data: [] as Array<{ id: string; name: string }>, error: null });
 
-    const [aggregateResult, breakdownsResult, professionalsResult, servicesResult] = await Promise.all([
+    const [aggregateResult, breakdownsResult, professionalsResult, servicesResult, productSalesResult] = await Promise.all([
       context.admin.rpc('get_enterprise_dashboard_aggregates', {
         p_barbershop_id: context.barbershopId,
         p_location_ids: selectedLocationIds,
@@ -415,6 +439,13 @@ async function GET__unobserved(request: Request) {
       }),
       professionalsQuery,
       servicesQuery,
+      context.admin.rpc('get_enterprise_product_sales_metrics', {
+        p_barbershop_id: context.barbershopId,
+        p_location_ids: selectedLocationIds,
+        p_from: from,
+        p_to: to,
+        p_professional_id: professionalId || null,
+      }),
     ]);
 
     if (aggregateResult.error || breakdownsResult.error) {
@@ -432,6 +463,9 @@ async function GET__unobserved(request: Request) {
     }) as LocationBreakdowns;
     const response = {
       ...aggregate,
+      productSales: productSalesResult.error || !productSalesResult.data
+        ? { available: false, totals: null, products: [] }
+        : { available: true, totals: productSalesResult.data.totals ?? null, products: productSalesResult.data.products ?? [] },
       overview: {
         ...aggregate.overview,
         revenueChangePercent: percentageChange(
@@ -450,6 +484,8 @@ async function GET__unobserved(request: Request) {
           : 0,
       },
       previousOverview: aggregate.previousOverview,
+      monthlyTrend: groupTrend(aggregate.trend, 7),
+      annualTrend: groupTrend(aggregate.trend, 4),
       locationBreakdowns,
       alerts: buildAlerts(aggregate),
       filters: {

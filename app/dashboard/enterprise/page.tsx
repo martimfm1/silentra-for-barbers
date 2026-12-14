@@ -12,6 +12,7 @@ import {
   Check,
   Clock3,
   MapPin,
+  Package,
   RefreshCw,
   Scissors,
   TrendingDown,
@@ -31,6 +32,7 @@ import {
   isValidDateOnly,
 } from '@/lib/enterprise/dashboard-date';
 import { cn } from '@/lib/utils';
+import { EnterpriseReportDelivery } from '@/components/dashboard/enterprise-report-delivery';
 
 type Overview = {
   revenue: number;
@@ -85,6 +87,11 @@ type DashboardData = {
     bookings: number;
     revenue: number;
   }>;
+  productSales: {
+    available: boolean;
+    totals: { quantitySold: number; quantityReturned: number; netQuantitySold: number; grossRevenue: number; discounts: number; refunds: number; netRevenue: number } | null;
+    products: Array<{ productId: string; name: string; quantitySold: number; quantityReturned: number; netQuantitySold: number; grossRevenue: number; discounts: number; refunds: number; netRevenue: number; locationId: string | null; locationName: string }>;
+  };
   professionals: Array<{
     professionalId: string;
     name: string;
@@ -96,6 +103,9 @@ type DashboardData = {
     occupancyRate: number | null;
   }>;
   trend: Array<{ date: string; revenue: number; appointments: number }>;
+  occupancyTrend: Array<{ date: string; capacityMinutes: number; bookedMinutes: number; occupancyRate: number | null }>;
+  monthlyTrend: Array<{ period: string; revenue: number; appointments: number }>;
+  annualTrend: Array<{ period: string; revenue: number; appointments: number }>;
   hourlyDemand: Array<{ hour: number; appointments: number }>;
   alerts: Array<{
     id: string;
@@ -182,6 +192,17 @@ function dateLabel(value: string, locale: string) {
   return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pt-PT', {
     day: '2-digit',
     month: 'short',
+  }).format(date);
+}
+
+function trendLabel(value: string, grouping: 'day' | 'month' | 'year', locale: string) {
+  if (grouping === 'year') return value;
+  if (grouping === 'day') return dateLabel(value, locale);
+  const date = new Date(value + '-01T12:00:00.000Z');
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pt-PT', {
+    month: 'short',
+    year: 'numeric',
   }).format(date);
 }
 
@@ -335,6 +356,7 @@ export default function EnterpriseDashboardPage() {
   const [loadError, setLoadError] = useState('');
   const [filtersReady, setFiltersReady] = useState(false);
   const [locationPage, setLocationPage] = useState(0);
+  const [trendGrouping, setTrendGrouping] = useState<'day' | 'month' | 'year'>('day');
   const requestRef = useRef<AbortController | null>(null);
 
   const text = useCallback((pt: string, en: string) => isEnglish ? en : pt, [isEnglish]);
@@ -467,9 +489,34 @@ export default function EnterpriseDashboardPage() {
       ? data?.options.locations.find((item) => item.id === filters.locationIds?.[0])?.name ?? text('1 localização', '1 location')
       : text(filters.locationIds.length + ' localizações', filters.locationIds.length + ' locations');
 
-  const maxTrend = Math.max(1, ...(data?.trend ?? []).map((item) => item.revenue));
+  const trendItems = !data ? [] : trendGrouping === 'day'
+    ? data.trend.map((item) => ({ period: item.date, revenue: item.revenue, appointments: item.appointments }))
+    : trendGrouping === 'month' ? data.monthlyTrend
+      : trendGrouping === 'year' ? data.annualTrend : [];
+  const occupancyTrendItems = (() => {
+    const grouped = new Map<string, { period: string; capacityMinutes: number; bookedMinutes: number }>();
+    for (const item of data?.occupancyTrend ?? []) {
+      const period = trendGrouping === 'day'
+        ? item.date
+        : trendGrouping === 'month' ? item.date.slice(0, 7) : item.date.slice(0, 4);
+      const current = grouped.get(period) ?? { period, capacityMinutes: 0, bookedMinutes: 0 };
+      current.capacityMinutes += item.capacityMinutes;
+      current.bookedMinutes += item.bookedMinutes;
+      grouped.set(period, current);
+    }
+    return [...grouped.values()].sort((left, right) => left.period.localeCompare(right.period)).map((item) => ({
+      ...item,
+      occupancyRate: item.capacityMinutes > 0
+        ? Math.min(100, Math.round((item.bookedMinutes / item.capacityMinutes) * 1000) / 10)
+        : null,
+    }));
+  })();
+  const maxOccupancy = 100;
+  const maxTrend = Math.max(1, ...trendItems.map((item) => item.revenue));
   const maxHourly = Math.max(1, ...(data?.hourlyDemand ?? []).map((item) => item.appointments));
   const maxService = Math.max(1, ...(data?.topServices ?? []).map((item) => item.bookings));
+  const topProducts = (data?.productSales.products ?? []).slice(0, 8);
+  const maxProductRevenue = Math.max(1, ...topProducts.map((item) => item.netRevenue));
 
   if (featureLoading || (!filtersReady && allowed)) {
     return (
@@ -530,6 +577,18 @@ export default function EnterpriseDashboardPage() {
             <Wallet className="size-3.5" />
             {text('Comissões', 'Commissions')}
           </Link>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(['csv', 'xls', 'pdf'] as const).map((format) => (
+              <a
+                key={format}
+                href={'/api/enterprise/dashboard/export?' + queryString + '&format=' + format}
+                aria-label={text('Exportar relatório em ' + format.toUpperCase(), 'Export report as ' + format.toUpperCase())}
+                className="inline-flex h-9 items-center rounded-xl border border-white/10 bg-white/[0.03] px-2.5 text-[11px] font-medium text-zinc-300 transition hover:bg-white/[0.08] hover:text-white"
+              >
+                {format.toUpperCase()}
+              </a>
+            ))}
+          </div>
           <Button
             type="button"
             variant="outline"
@@ -543,6 +602,8 @@ export default function EnterpriseDashboardPage() {
           </Button>
         </div>
       </header>
+
+      <EnterpriseReportDelivery />
 
       <Card className={cn(SURFACE, 'rounded-2xl')}>
         <CardContent className="space-y-4 p-4 sm:p-5">
@@ -719,24 +780,49 @@ export default function EnterpriseDashboardPage() {
 
           <section className="grid gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(300px,0.9fr)]">
             <Card className={cn(SURFACE, 'min-w-0 rounded-2xl')}>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-semibold text-white">{text('Evolução da receita', 'Revenue trend')}</CardTitle>
+              <CardHeader className="space-y-2 pb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <CardTitle className="text-sm font-semibold text-white">{text('Evolução da receita', 'Revenue trend')}</CardTitle>
+                  <div className="inline-flex items-center gap-1 rounded-xl border border-white/[0.07] bg-white/[0.02] p-1" role="group" aria-label={text('Agrupar evolução', 'Trend grouping')}>
+                    {([
+                      ['day', text('Dia', 'Day')],
+                      ['month', text('Mês', 'Month')],
+                      ['year', text('Ano', 'Year')],
+                    ] as const).map(([grouping, label]) => (
+                      <button
+                        key={grouping}
+                        type="button"
+                        aria-pressed={trendGrouping === grouping}
+                        onClick={() => setTrendGrouping(grouping)}
+                        className={cn(
+                          'rounded-lg px-2.5 py-1.5 text-[10px] font-medium transition-colors',
+                          trendGrouping === grouping
+                            ? 'bg-emerald-300 text-zinc-950'
+                            : 'text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-200',
+                        )}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <p className="text-xs text-zinc-500">{dateLabel(filters.from, locale)} – {dateLabel(filters.to, locale)}</p>
               </CardHeader>
               <CardContent>
-                {data.trend.some((item) => item.revenue > 0) ? (
+                {trendItems.some((item) => item.revenue > 0) ? (
                   <div className="flex h-52 items-end gap-1.5 overflow-hidden pt-4 sm:gap-2">
-                    {data.trend.map((item) => {
+                    {trendItems.map((item) => {
+                      const label = trendLabel(item.period, trendGrouping, locale);
                       const height = item.revenue > 0 ? Math.max(3, (item.revenue / maxTrend) * 100) : 1;
                       return (
-                        <div key={item.date} className="group flex h-full min-w-0 flex-1 flex-col justify-end">
+                        <div key={item.period} className="group flex h-full min-w-0 flex-1 flex-col justify-end">
                           <div
-                            title={dateLabel(item.date, locale) + ' · ' + money(item.revenue, locale)}
-                            aria-label={dateLabel(item.date, locale) + ': ' + money(item.revenue, locale)}
+                            title={label + ' · ' + money(item.revenue, locale)}
+                            aria-label={label + ': ' + money(item.revenue, locale)}
                             className="w-full rounded-t-sm bg-emerald-300/75 transition-colors group-hover:bg-emerald-200"
                             style={{ height: height + '%' }}
                           />
-                          {data.trend.length <= 14 ? <span className="mt-2 truncate text-center text-[9px] text-zinc-600">{dateLabel(item.date, locale)}</span> : null}
+                          {trendItems.length <= 14 ? <span className="mt-2 truncate text-center text-[9px] text-zinc-600">{label}</span> : null}
                         </div>
                       );
                     })}
@@ -747,6 +833,44 @@ export default function EnterpriseDashboardPage() {
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-3 text-xs">
                   <span className="text-zinc-500">{text('Período anterior', 'Previous period')}</span>
                   <span className="font-medium tabular-nums text-zinc-300">{money(data.previousOverview.revenue, locale)}</span>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className={cn(SURFACE, 'min-w-0 rounded-2xl')}>
+              <CardHeader className="space-y-2 pb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <CardTitle className="text-sm font-semibold text-white">{text('Evolução da ocupação', 'Occupancy trend')}</CardTitle>
+                  <span className="text-[10px] text-zinc-500">{text('Capacidade vs. tempo reservado', 'Capacity vs. booked time')}</span>
+                </div>
+                <p className="text-xs text-zinc-500">{dateLabel(filters.from, locale)} – {dateLabel(filters.to, locale)}</p>
+              </CardHeader>
+              <CardContent>
+                {occupancyTrendItems.some((item) => item.occupancyRate !== null) ? (
+                  <div className="flex h-52 items-end gap-1.5 overflow-hidden pt-4 sm:gap-2">
+                    {occupancyTrendItems.map((item) => {
+                      const label = trendLabel(item.period, trendGrouping, locale);
+                      const rate = item.occupancyRate;
+                      const height = rate === null ? 1 : Math.max(rate > 0 ? 3 : 1, (rate / maxOccupancy) * 100);
+                      return (
+                        <div key={item.period} className="group flex h-full min-w-0 flex-1 flex-col justify-end">
+                          <div
+                            title={label + ' · ' + (rate === null ? '—' : percent(rate, locale))}
+                            aria-label={label + ': ' + (rate === null ? '—' : percent(rate, locale))}
+                            className="w-full rounded-t-sm bg-sky-300/70 transition-colors group-hover:bg-sky-200"
+                            style={{ height: height + '%' }}
+                          />
+                          {occupancyTrendItems.length <= 14 ? <span className="mt-2 truncate text-center text-[9px] text-zinc-600">{label}</span> : null}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="flex h-52 items-center justify-center text-sm text-zinc-500">{text('Sem capacidade horária configurada neste período.', 'No working-hour capacity configured for this period.')}</div>
+                )}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-3 text-xs">
+                  <span className="text-zinc-500">{text('Ocupação observada no período', 'Observed occupancy for period')}</span>
+                  <span className="font-medium tabular-nums text-zinc-300">{percent(data.overview.occupancyRate, locale)}</span>
                 </div>
               </CardContent>
             </Card>
@@ -935,7 +1059,7 @@ export default function EnterpriseDashboardPage() {
             )}
           </section>
 
-          <section className="grid gap-4 xl:grid-cols-2">
+          <section className="grid gap-4 xl:grid-cols-3">
             <Card className={cn(SURFACE, 'min-w-0 rounded-2xl')}>
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-sm font-semibold text-white"><Scissors className="size-4 text-emerald-300" />{text('Serviços mais populares', 'Most popular services')}</CardTitle>
@@ -952,6 +1076,43 @@ export default function EnterpriseDashboardPage() {
                     </div>
                   </div>
                 )) : <p className="py-8 text-center text-sm text-zinc-500">{text('Sem serviços concluídos neste período.', 'No completed services in this period.')}</p>}
+              </CardContent>
+            </Card>
+
+            <Card className={cn(SURFACE, 'min-w-0 rounded-2xl')}>
+              <CardHeader className="pb-2">
+                <CardTitle className="flex items-center gap-2 text-sm font-semibold text-white"><Package className="size-4 text-emerald-300" />{text('Produtos mais vendidos', 'Top-selling products')}</CardTitle>
+                <p className="text-xs text-zinc-500">{text('Vendas POS líquidas de descontos e devoluções.', 'POS sales net of discounts and refunds.')}</p>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {data.productSales.available ? (
+                  <>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
+                        <p className="text-[10px] text-zinc-500">{text('Receita líquida POS', 'Net POS sales')}</p>
+                        <p className="mt-1 text-sm font-semibold tabular-nums text-white">{money(data.productSales.totals?.netRevenue ?? 0, locale)}</p>
+                      </div>
+                      <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
+                        <p className="text-[10px] text-zinc-500">{text('Unidades líquidas', 'Net units sold')}</p>
+                        <p className="mt-1 text-sm font-semibold tabular-nums text-white">{count(data.productSales.totals?.netQuantitySold ?? 0, locale)}</p>
+                      </div>
+                    </div>
+                    {topProducts.length ? topProducts.map((product) => (
+                      <div key={product.productId + '-' + (product.locationId ?? 'unassigned')} className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-3 text-xs">
+                          <span className="min-w-0 truncate text-zinc-300">{product.name}</span>
+                          <span className="shrink-0 tabular-nums text-zinc-400">{count(product.netQuantitySold, locale)} · {money(product.netRevenue, locale)}</span>
+                        </div>
+                        <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
+                          <div className="h-full rounded-full bg-sky-300/70" style={{ width: Math.min(100, (product.netRevenue / maxProductRevenue) * 100) + '%' }} />
+                        </div>
+                        <p className="text-[10px] text-zinc-600">{product.locationName}</p>
+                      </div>
+                    )) : <p className="py-4 text-center text-sm text-zinc-500">{text('Sem vendas POS de produtos neste período.', 'No POS product sales in this period.')}</p>}
+                  </>
+                ) : (
+                  <p className="py-8 text-center text-sm text-zinc-500">{text('Dados de vendas POS indisponíveis para este relatório.', 'POS product sales data is unavailable for this report.')}</p>
+                )}
               </CardContent>
             </Card>
 
