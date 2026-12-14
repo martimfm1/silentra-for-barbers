@@ -2545,12 +2545,12 @@ async function main() {
       'A tenant member without POS/inventory permission must not read the inventory catalogue directly.',
     );
     assertStatus(
-      await api(modulePermissionPage, 'GET', '/api/enterprise/pos'),
+      await api(modulePermissionPage, 'GET', '/api/enterprise/pos?locationId=' + encodeURIComponent(shopA.locationId)),
       403,
       'POS API denies member without POS permission',
     );
     assertStatus(
-      await api(modulePermissionPage, 'GET', '/api/enterprise/inventory'),
+      await api(modulePermissionPage, 'GET', '/api/enterprise/inventory?locationId=' + encodeURIComponent(shopA.locationId)),
       403,
       'Inventory API denies member without inventory permission',
     );
@@ -2589,12 +2589,12 @@ async function main() {
     assert.equal(allowedCatalog.data?.length, 1, 'POS or inventory permission must restore the scoped catalogue read.');
 
     assertStatus(
-      await api(modulePermissionPage, 'GET', '/api/enterprise/pos'),
+      await api(modulePermissionPage, 'GET', '/api/enterprise/pos?locationId=' + encodeURIComponent(shopA.locationId)),
       200,
       'POS API allows member with POS permission',
     );
     assertStatus(
-      await api(modulePermissionPage, 'GET', '/api/enterprise/inventory'),
+      await api(modulePermissionPage, 'GET', '/api/enterprise/inventory?locationId=' + encodeURIComponent(shopA.locationId)),
       200,
       'Inventory API allows member with inventory permission',
     );
