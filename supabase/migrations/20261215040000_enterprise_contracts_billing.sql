@@ -294,25 +294,25 @@ create unique index if not exists enterprise_contract_adjustments_stripe_refund_
 
 create or replace function private.prevent_manual_enterprise_payment_mutation()
 returns trigger language plpgsql set search_path=''
-as $
+as $$
 begin
   if old.payment_method='manual' then
     raise exception 'MANUAL_ENTERPRISE_PAYMENT_IMMUTABLE' using errcode='55000';
   end if;
   return old;
 end;
-$;
+$$;;
 drop trigger if exists enterprise_contract_manual_payments_immutable on public.enterprise_contract_payments;
 create trigger enterprise_contract_manual_payments_immutable before update or delete
 on public.enterprise_contract_payments for each row execute function private.prevent_manual_enterprise_payment_mutation();
 
 create or replace function private.prevent_enterprise_contract_delete()
 returns trigger language plpgsql set search_path=''
-as $
+as $$
 begin
   raise exception 'ENTERPRISE_CONTRACT_HISTORY_CANNOT_BE_DELETED' using errcode='55000';
 end;
-$;
+$$;;
 drop trigger if exists enterprise_contracts_no_delete on public.enterprise_contracts;
 create trigger enterprise_contracts_no_delete before delete
 on public.enterprise_contracts for each row execute function private.prevent_enterprise_contract_delete();
@@ -328,14 +328,14 @@ on public.enterprise_contract_payments for each row execute function private.pre
 
 create or replace function private.prevent_enterprise_contract_resource_mutation()
 returns trigger language plpgsql set search_path=''
-as $
+as $$
 begin
   if (to_jsonb(new) - 'effective_until') is distinct from (to_jsonb(old) - 'effective_until') then
     raise exception 'ENTERPRISE_CONTRACT_RESOURCE_HISTORY_IMMUTABLE' using errcode='55000';
   end if;
   return new;
 end;
-$;
+$$;;
 drop trigger if exists enterprise_contract_resources_immutable on public.enterprise_contract_resources;
 create trigger enterprise_contract_resources_immutable before update
 on public.enterprise_contract_resources for each row execute function private.prevent_enterprise_contract_resource_mutation();
@@ -665,7 +665,7 @@ create or replace function public.set_enterprise_contract_resource(
   p_included_in_contract boolean,p_effective_from timestamptz
 ) returns jsonb
 language plpgsql security definer set search_path=''
-as $
+as $$
 declare c public.enterprise_contracts%rowtype;
 declare current_row public.enterprise_contract_resources%rowtype;
 declare created_row public.enterprise_contract_resources%rowtype;
@@ -710,7 +710,7 @@ begin
       'billable',p_billable,'included_in_minimum',p_included_in_minimum,'effective_from',p_effective_from));
   return jsonb_build_object('ok',true,'resource',to_jsonb(created_row));
 end;
-$;
+$$;;
 revoke all on function public.set_enterprise_contract_resource(uuid,uuid,uuid,text,uuid,text,boolean,boolean,boolean,timestamptz) from public,anon,authenticated;
 grant execute on function public.set_enterprise_contract_resource(uuid,uuid,uuid,text,uuid,text,boolean,boolean,boolean,timestamptz) to service_role;
 
@@ -718,7 +718,7 @@ create or replace function public.record_enterprise_contract_refund(
   p_refund_id text,p_payment_intent_id text,p_amount_cents bigint,p_status text,p_event_id text
 ) returns jsonb
 language plpgsql security definer set search_path=''
-as $
+as $$
 declare payment public.enterprise_contract_payments%rowtype;
 declare adjustment_id uuid;
 begin
@@ -757,7 +757,7 @@ begin
   end if;
   return jsonb_build_object('ok',true,'created',adjustment_id is not null);
 end;
-$;
+$$;;
 revoke all on function public.record_enterprise_contract_refund(text,text,bigint,text,text) from public,anon,authenticated;
 grant execute on function public.record_enterprise_contract_refund(text,text,bigint,text,text) to service_role;
 
