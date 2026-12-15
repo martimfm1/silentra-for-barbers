@@ -22,10 +22,11 @@ async function POST__unobserved(request:Request,{params}:{params:Promise<{quoteI
   }).eq('id',approvalId).eq('status','pending').select('id,status').maybeSingle();
   if(updateError) throw updateError;
   if(!updated) return NextResponse.json({error:'Approval was already decided'},{status:409});
-  await admin.from('enterprise_quote_events').insert({
+  const {error:eventError}=await admin.from('enterprise_quote_events').insert({
     quote_id:quoteId,barbershop_id:barbershopId,version_id:approval.version_id,actor_type:'seller',actor_id:userId,
     event_type:decision==='approved'?'approved':'approval_rejected',metadata:{approvalId}
   });
+  if(eventError) throw eventError;
   if(decision==='rejected') {
     await admin.from('enterprise_quotes').update({status:'draft',updated_at:new Date().toISOString()})
       .eq('id',quoteId).eq('barbershop_id',barbershopId).eq('status','pending_approval');
@@ -33,7 +34,13 @@ async function POST__unobserved(request:Request,{params}:{params:Promise<{quoteI
   const {data:pending,error:pendingError}=await admin.from('enterprise_quote_approvals').select('id')
     .eq('quote_id',quoteId).eq('version_id',approval.version_id).eq('status','pending');
   if(pendingError) throw pendingError;
-  return NextResponse.json({approval:updated,readyToSend:decision==='approved'&&(pending??[]).length===0});
+  const readyToSend=decision==='approved'&&(pending??[]).length===0;
+  if(readyToSend) {
+    const {error:statusError}=await admin.from('enterprise_quotes').update({status:'draft',updated_at:new Date().toISOString()})
+      .eq('id',quoteId).eq('barbershop_id',barbershopId).eq('current_version_id',approval.version_id).eq('status','pending_approval');
+    if(statusError) throw statusError;
+  }
+  return NextResponse.json({approval:updated,readyToSend});
  } catch(error) {
   const response=moduleErrorResponse(error); if(response) return response;
   return NextResponse.json({error:'Unable to decide quote approval'},{status:500});
