@@ -4,6 +4,7 @@ import { appointmentService } from '@/app/dashboard/_services/appointments.servi
 import {
   createScheduleBlock,
   deleteScheduleBlock,
+  updateScheduleBlock,
 } from '@/app/dashboard/_services/schedule-blocks.service';
 import { toZonedDateTimeUtc } from '@/lib/bookings/time-zone';
 import { getErrorMessage } from '@/app/dashboard/_lib/error-utils';
@@ -571,6 +572,74 @@ export function useAppointments(
     [barbershopId, blockFormData, locale, onRefreshData],
   );
 
+  const handleUpdateBlock = useCallback(
+    async (id: string) => {
+      const {
+        professional_id,
+        location_id,
+        start_date,
+        start_time,
+        end_time,
+        reason,
+      } = blockFormData;
+
+      if (!professional_id || !start_date || !start_time || !end_time) {
+        toast.error(t('agenda.blockFieldsRequired'));
+        return false;
+      }
+
+      const [startHour, startMinute] = start_time.slice(0, 5).split(':').map(Number);
+      const [endHour, endMinute] = end_time.slice(0, 5).split(':').map(Number);
+      const startMinutes = startHour * 60 + startMinute;
+      const endMinutes = endHour * 60 + endMinute;
+      if (
+        ![startHour, startMinute, endHour, endMinute].every(Number.isInteger) ||
+        startHour < 0 || startHour > 23 ||
+        endHour < 0 || endHour > 23 ||
+        startMinute < 0 || startMinute > 59 ||
+        endMinute < 0 || endMinute > 59 ||
+        endMinutes <= startMinutes
+      ) {
+        toast.error(t('agenda.blockInvalidTimeRange'));
+        return false;
+      }
+
+      setLoading(true);
+      try {
+        const { error } = await updateScheduleBlock(id, {
+          professional_id,
+          location_id: location_id || null,
+          date: start_date,
+          start_time: start_time.slice(0, 5),
+          end_time: end_time.slice(0, 5),
+          reason: reason.trim() || 'Bloqueio de Agenda',
+        });
+        if (error) {
+          const databaseError = error as Error & { code?: string };
+          if (
+            databaseError.code === '23P01' ||
+            databaseError.message.includes('SCHEDULE_BLOCK_OVERLAPS_APPOINTMENT')
+          ) {
+            toast.error(t('agenda.blockUpdateConflict'));
+            return false;
+          }
+          throw error;
+        }
+
+        toast.success(t('agenda.blockUpdated'));
+        await onRefreshData();
+        return true;
+      } catch (error) {
+        console.error('[Update Block Hook Error]:', error);
+        toast.error(getErrorMessage(error));
+        return false;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [blockFormData, onRefreshData, t],
+  );
+
   const handleDeleteBlock = useCallback(
     async (id: string) => {
       setLoading(true);
@@ -645,6 +714,7 @@ export function useAppointments(
     finalizeBooking,
     addCompletedAppointmentClient,
     handleCreateBlock,
+    handleUpdateBlock,
     handleDeleteBlock,
     handleCancelBooking,
   };
