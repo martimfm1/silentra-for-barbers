@@ -164,7 +164,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       oneTimeAmountCents: Number(version.one_time_amount_cents),
       interval: version.billing_interval,
       idempotencyKey,
-      successUrl: successUrl.toString(),
+      successUrl: successUrl.toString().replace('%7BCHECKOUT_SESSION_ID%7D', '{CHECKOUT_SESSION_ID}'),
       cancelUrl: cancelUrl.toString(),
     });
     if (!session.url) throw new Error('STRIPE_CHECKOUT_URL_MISSING');
