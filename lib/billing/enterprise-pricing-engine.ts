@@ -81,10 +81,11 @@ export function calculateEnterprisePrice(args: {
     if (!Number.isInteger(c.tax_rate_bps) || c.tax_rate_bps < 0 || c.tax_rate_bps > 100_000) throw new Error('INVALID_TAX_RATE');
     const quantity = Math.max(0, requested - c.included_quantity);
     if (quantity < c.min_quantity || (c.max_quantity !== null && quantity > c.max_quantity)) throw new Error('COMPONENT_QUANTITY_OUT_OF_RANGE');
-    const subtotalCents = c.unit_amount_cents * quantity; assertMoney(subtotalCents, 'line');
+    const unitAmountCents = c.interval === 'one_time' ? c.unit_amount_cents : input.interval === 'year' ? (c.interval === 'month' ? c.unit_amount_cents * 12 : c.unit_amount_cents) : (c.interval === 'year' ? Math.round(c.unit_amount_cents / 12) : c.unit_amount_cents);
+    const subtotalCents = unitAmountCents * quantity; assertMoney(subtotalCents, 'line');
     lines.push({ componentId: id, key: c.component_key, name: c.name, category: c.category,
-      interval: c.interval, quantity, includedQuantity: c.included_quantity,
-      unitAmountCents: c.unit_amount_cents, subtotalCents, discountCents: 0,
+      interval: c.interval === 'one_time' ? 'one_time' : input.interval, quantity, includedQuantity: c.included_quantity,
+      unitAmountCents, subtotalCents, discountCents: 0,
       taxableAmountCents: subtotalCents, taxRateBps: c.tax_rate_bps, taxCents: 0, totalCents: subtotalCents });
   }
   const recurring = lines.filter((l) => l.interval !== 'one_time');
@@ -102,7 +103,7 @@ export function calculateEnterprisePrice(args: {
   for (const d of selected) {
     if (!Number.isSafeInteger(d.value) || d.value < 0 || (d.discount_type === 'percentage' && d.value > 10_000)) throw new Error('INVALID_DISCOUNT_VALUE');
     if (applied.length > 0 && (!previousAllowsCombination || !d.combinable)) throw new Error('DISCOUNTS_NOT_COMPATIBLE');
-    const eligible = d.scope === 'global' ? lines.filter((l) => l.interval !== 'one_time') : lines.filter((l) => l.componentId === d.component_id && l.interval !== 'one_time');
+    const eligible = d.scope === 'global' ? lines : lines.filter((l) => l.componentId === d.component_id);
     const eligibleSubtotal = eligible.reduce((s, l) => s + l.subtotalCents - l.discountCents, 0);
     if (eligibleSubtotal < d.minimum_subtotal_cents) throw new Error('DISCOUNT_MINIMUM_NOT_MET');
     let remaining = d.discount_type === 'percentage' ? roundBps(eligibleSubtotal, d.value) : d.value;
