@@ -112,6 +112,12 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
 
     if (existingStripeSubscriptionId) {
       const existingSubscription = await getStripeClient().subscriptions.retrieve(existingStripeSubscriptionId);
+      const existingCustomerId = typeof existingSubscription.customer === 'string'
+        ? existingSubscription.customer : existingSubscription.customer.id;
+      if (existingCustomerId !== customerId ||
+        (existingSubscription.metadata.barbershop_id && existingSubscription.metadata.barbershop_id !== barbershopId)) {
+        return NextResponse.json({ error: 'Existing Stripe subscription does not belong to this organization billing account' }, { status: 409 });
+      }
       if (existingSubscription.items.data.length !== 1) {
         return NextResponse.json({ error: 'Existing subscription has multiple items or a pending change. Manual reconciliation is required before linking this contract.' }, { status: 409 });
       }
