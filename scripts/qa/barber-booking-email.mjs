@@ -62,6 +62,8 @@ assert.match(appointmentChangeNotifications, /Customer cancelled a booking/);
 assert.match(appointmentChangeNotifications, /Cliente cancelou uma marcação/);
 assert.match(appointmentChangeNotifications, /Booking updated/);
 assert.match(appointmentChangeNotifications, /Marcação atualizada/);
+assert.match(appointmentChangeNotifications, /excludedEmails\.has/);
+assert.match(appointmentChangeNotifications, /idempotencyKey: createEmailIdempotencyKey/);
 assert.match(cancellationRoute, /requireTenantAuthorization\(request, ROLES\)/);
 assert.match(cancellationRoute, /\.update\([\s\S]*?status: 'cancelled'/);
 assert.match(cancellationRoute, /cancelled_at: cancelledAt/);
