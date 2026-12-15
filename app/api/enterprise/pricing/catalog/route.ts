@@ -38,7 +38,7 @@ async function POST__unobserved(request: Request) {
     const {admin,barbershopId,userId,role}=await requireModuleContext('multi_location','team',request);
     if(role!=='owner') return NextResponse.json({error:'Only the organization owner can manage pricing'},{status:403});
     const parsed=await readJsonObject(request,{maxBytes:32*1024,allowedKeys:[
-      'action','catalogId','versionId','name','component','discount','ruleKey','ruleValue','status'
+      'action','catalogId','versionId','name','component','discount','ruleKey','ruleValue','status','annualDiscountBps','minimumRecurringCents'
     ]});
     if(!parsed.ok) return parsed.response;
     const body=parsed.value;
@@ -134,6 +134,20 @@ async function POST__unobserved(request: Request) {
     if(!version) return NextResponse.json({error:'Pricing version not found'},{status:404});
     if(version.status!=='draft') return NextResponse.json({error:'Published pricing versions are immutable. Create a new draft version.'},{status:409});
     const catalogId=version.catalog_id as string;
+    if(action==='save_version_settings') {
+      const annualDiscountBps=body.annualDiscountBps??0;
+      const minimumRecurringCents=body.minimumRecurringCents??0;
+      if(!Number.isInteger(annualDiscountBps)||Number(annualDiscountBps)<0||Number(annualDiscountBps)>10000||
+        !Number.isSafeInteger(minimumRecurringCents)||Number(minimumRecurringCents)<0||Number(minimumRecurringCents)>100000000) {
+        return NextResponse.json({error:'Invalid pricing version settings'},{status:400});
+      }
+      const {data:updated,error}=await admin.from('enterprise_pricing_catalog_versions').update({
+        annual_discount_bps:annualDiscountBps,minimum_recurring_cents:minimumRecurringCents
+      }).eq('id',versionId).eq('barbershop_id',barbershopId).eq('status','draft').select('*').single();
+      if(error) throw error;
+      await audit('version.created',catalogId,versionId,{annualDiscountBps,minimumRecurringCents});
+      return NextResponse.json({version:updated});
+    }
     if(action==='save_component') {
       const value=body.component as Record<string,unknown>|undefined;
       if(!value||typeof value!=='object') return NextResponse.json({error:'Component is required'},{status:400});
