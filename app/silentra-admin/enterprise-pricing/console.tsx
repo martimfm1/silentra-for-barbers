@@ -117,7 +117,7 @@ export default function EnterprisePricingConsole() {
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Metric label="MRR Enterprise" value={money(metrics!.mrrCents)} note="Equivalente mensal dos contratos ativos" icon={CircleDollarSign} />
           <Metric label="ARR Enterprise" value={money(metrics!.arrCents)} note="MRR contratado × 12" icon={CalendarClock} />
-          <Metric label="Receita recorrente contratada" value={money(metrics!.contractedRecurringCents)} note="Valor mensal normalizado dos contratos ativos" icon={Layers3} />
+          <Metric label="Receita recorrente contratada" value={money(metrics!.contractedRecurringCents)} note="Valor do ciclo de cobrança contratado, mensal ou anual" icon={Layers3} />
           <Metric label="Receita faturada" value={money(metrics!.invoicedCents)} note="Faturas manuais registadas no período" icon={FileText} />
           <Metric label="Receita recebida" value={money(metrics!.receivedCents)} note="Pagamentos confirmados, líquidos de reembolsos" icon={Wallet} />
           <Metric label="Ticket médio" value={money(metrics!.averageTicketCents)} note="Média mensal por contrato ativo" icon={CircleDollarSign} />
