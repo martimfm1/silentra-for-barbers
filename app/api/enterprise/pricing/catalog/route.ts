@@ -117,6 +117,15 @@ async function POST__unobserved(request: Request) {
       await audit('version.created',requestedCatalogId,created.id,{versionNumber:created.version_number,clonedFrom:latest.id});
       return NextResponse.json({version:created},{status:201});
     }
+    if(action==='set_catalog_status') {
+      const requestedCatalogId=typeof body.catalogId==='string'?body.catalogId:'';
+      if(!requestedCatalogId|| (body.status!=='active'&&body.status!=='inactive')) return NextResponse.json({error:'Invalid catalog status request'},{status:400});
+      const {data,error}=await admin.from('enterprise_pricing_catalogs').update({status:body.status,updated_at:new Date().toISOString()})
+        .eq('id',requestedCatalogId).eq('barbershop_id',barbershopId).select('*').single();
+      if(error) throw error;
+      await audit('catalog.status.updated',requestedCatalogId,null,{status:body.status});
+      return NextResponse.json({catalog:data});
+    }
     const versionId=typeof body.versionId==='string'?body.versionId:'';
     if(!versionId) return NextResponse.json({error:'Version is required'},{status:400});
     const {data:version,error:versionError}=await admin.from('enterprise_pricing_catalog_versions').select('*')
@@ -211,14 +220,6 @@ async function POST__unobserved(request: Request) {
       if(error) throw error;
       await audit('version.published',catalogId,versionId,{versionNumber:published.version_number});
       return NextResponse.json({version:published});
-    }
-    if(action==='set_catalog_status') {
-      if(body.status!=='active'&&body.status!=='inactive') return NextResponse.json({error:'Invalid catalog status'},{status:400});
-      const {data,error}=await admin.from('enterprise_pricing_catalogs').update({status:body.status,updated_at:new Date().toISOString()})
-        .eq('id',catalogId).eq('barbershop_id',barbershopId).select('*').single();
-      if(error) throw error;
-      await audit('catalog.status.updated',catalogId,versionId,{status:body.status});
-      return NextResponse.json({catalog:data});
     }
     return NextResponse.json({error:'Unsupported pricing catalog action'},{status:400});
   } catch(error) {
