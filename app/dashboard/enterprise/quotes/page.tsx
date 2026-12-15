@@ -15,6 +15,7 @@ export default function EnterpriseQuotesPage(){
  const {locale}=useLanguage();const en=locale==='en';
  const t=(pt:string,english:string)=>en?english:pt;
  const [components,setComponents]=useState<Component[]>([]),[quotes,setQuotes]=useState<Quote[]>([]);
+ const [pricingCatalogVersionId,setPricingCatalogVersionId]=useState('');
  const [locations,setLocations]=useState('1'),[professionals,setProfessionals]=useState('1'),[interval,setInterval]=useState<'month'|'year'>('month');
  const [recipientName,setRecipientName]=useState(''),[recipientEmail,setRecipientEmail]=useState('');
  const [validUntil,setValidUntil]=useState(()=>new Date(Date.now()+14*86400000).toISOString().slice(0,10));
@@ -33,21 +34,21 @@ export default function EnterpriseQuotesPage(){
   if(!catalogResponse.ok)throw new Error(catalog.error||'Catalog error');if(!quotesResponse.ok)throw new Error(quoteData.error||'Quotes error');
   const published=(catalog.versions??[]).filter((v:any)=>v.status==='published');
   const activeVersion=published[0]?.id;
-  setComponents((catalog.components??[]).filter((c:Component)=>c.active&&c.catalog_version_id===activeVersion));
+  setPricingCatalogVersionId(activeVersion??'');setComponents((catalog.components??[]).filter((c:Component)=>c.active));
   setQuotes(quoteData.quotes??[]);
  }catch(e){setError(e instanceof Error?e.message:'Unable to load quotes.');}finally{setLoading(false);}},[]);
  useEffect(()=>{void load();},[load]);
- const extraComponents=useMemo(()=>components.filter(c=>!['base','locations','professionals'].includes(c.category)),[components]);
- const simulationBody=useCallback(()=>({locations:Number(locations),professionals:Number(professionals),interval,
+ const extraComponents=useMemo(()=>components.filter(c=>c.catalog_version_id===pricingCatalogVersionId&&!['base','locations','professionals'].includes(c.category)),[components,pricingCatalogVersionId]);
+ const simulationBody=useCallback(()=>({catalogVersionId:pricingCatalogVersionId,locations:Number(locations),professionals:Number(professionals),interval,
   extras:Object.entries(extras).filter(([,q])=>Number(q)>0).map(([componentId,q])=>({componentId,quantity:Number(q)})),
   discountCodes:discountCodes.split(',').map(x=>x.trim()).filter(Boolean),
   customPrices:Object.entries(customPrices).filter(([id,v])=>v.trim()!==''&&components.some(c=>c.id===id)).map(([componentId,v])=>({componentId,unitAmountCents:Math.round(Number(v.replace(',','.'))*100)}))
- }),[locations,professionals,interval,extras,discountCodes,customPrices,components]);
+ }),[pricingCatalogVersionId,locations,professionals,interval,extras,discountCodes,customPrices,components]);
  useEffect(()=>{if(!components.length||!Number.isInteger(Number(locations))||!Number.isInteger(Number(professionals)))return;
   const timer=setTimeout(async()=>{try{const response=await fetch('/api/enterprise/pricing/simulate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(simulationBody())});
    const data=await response.json();if(response.ok)setPricing(data.simulation);else setError(data.error||'Pricing preview failed');}catch{setError('Não foi possível calcular a proposta.');}},350);
   return()=>clearTimeout(timer);
- },[components,locations,professionals,interval,extras,customPrices,discountCodes,simulationBody]);
+ },[components,pricingCatalogVersionId,locations,professionals,interval,extras,customPrices,discountCodes,simulationBody]);
  const createQuote=async(e:FormEvent)=>{e.preventDefault();setBusy(true);setError('');setShareUrl('');
   try{const endpoint=editingQuoteId?('/api/enterprise/quotes/'+editingQuoteId+'/versions'):'/api/enterprise/quotes';
    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
@@ -59,7 +60,7 @@ export default function EnterpriseQuotesPage(){
  };
  const sendQuote=async(id:string)=>{setBusy(true);setError('');try{const response=await fetch('/api/enterprise/quotes/'+id+'/send',{method:'POST'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Send failed');setShareUrl(data.url);await load();}catch(e){setError(e instanceof Error?e.message:'Erro ao enviar proposta.');}finally{setBusy(false);}};
  const editQuote=async(id:string)=>{setBusy(true);setError('');try{const response=await fetch('/api/enterprise/quotes/'+id,{cache:'no-store'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Unable to open quote');
-  const snapshot=data.versions?.[0]?.snapshot??{};setEditingQuoteId(id);setRecipientName(snapshot.recipientName??data.quote.recipient_name??'');
+  const snapshot=data.versions?.[0]?.snapshot??{};setEditingQuoteId(id);setPricingCatalogVersionId(snapshot.catalogVersionId??pricingCatalogVersionId);setRecipientName(snapshot.recipientName??data.quote.recipient_name??'');
   setRecipientEmail(snapshot.recipientEmail??data.quote.recipient_email??'');setLocations(String(snapshot.locations??1));setProfessionals(String(snapshot.professionals??1));
   setInterval(snapshot.interval==='year'?'year':'month');setExtras(Object.fromEntries((snapshot.extras??[]).map((x:any)=>[x.componentId,String(x.quantity)])));
   setCustomPrices(Object.fromEntries((snapshot.customPrices??[]).map((x:any)=>[x.componentId,String(x.unitAmountCents/100)])));
