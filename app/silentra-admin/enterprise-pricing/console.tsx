@@ -199,7 +199,7 @@ export default function EnterprisePricingConsole() {
     finally { setQuoteBusy(false); }
   };
   const orgId = selectedOrganization || organizationId || data?.organizations[0]?.id || '';
-  const orgCatalog = data?.catalogs.find((row) => row.barbershop_id === orgId);
+  const orgCatalog = data?.catalogs.find((row) => row.barbershop_id === orgId && row.status === 'active') ?? data?.catalogs.find((row) => row.barbershop_id === orgId);
   const orgVersions = data?.versions.filter((row) => row.catalog_id === orgCatalog?.id) ?? [];
   const activeVersion = orgVersions.find((row) => row.status === 'draft') ?? orgVersions[0];
   const latestPublishedVersion = orgVersions.find((row) => row.status === 'published');
