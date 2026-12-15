@@ -345,6 +345,13 @@ export async function notifyBarberOfAppointmentChange(
                 recipient.email!.trim().toLowerCase(),
                 input.event === 'rescheduled' ? input.previousDateHour : input.dateHour,
                 input.event === 'rescheduled' ? input.newDateHour : input.dateHour,
+                input.previousServiceName ?? '',
+                input.serviceName,
+                input.previousProfessionalName ?? '',
+                input.professionalName ?? '',
+                input.previousLocationName ?? '',
+                input.locationName ?? '',
+                input.locationAddress ?? '',
               ]),
             });
             const errorCode = result.success ? '' : result.errorCode ?? 'UNKNOWN';
@@ -474,6 +481,13 @@ export async function sendCustomerAppointmentRescheduledEmail(input: {
       input.to.trim().toLowerCase(),
       input.previousDateHour,
       input.newDateHour,
+      input.previousServiceName ?? '',
+      input.serviceName,
+      input.previousProfessionalName ?? '',
+      input.professionalName ?? '',
+      input.previousLocationName ?? '',
+      input.locationName ?? '',
+      input.locationAddress ?? '',
     ]),
   });
 }
