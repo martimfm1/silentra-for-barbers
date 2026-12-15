@@ -11,7 +11,7 @@ async function GET__unobserved(request: Request) {
     const { admin, barbershopId, role } = await requireModuleContext('multi_location', 'team', request);
     if (role !== 'owner') return NextResponse.json({ error: 'Owner access required' }, { status: 403 });
     const { data, error } = await admin.from('enterprise_contracts')
-      .select('id,contract_number,quote_id,status,payment_method,billing_interval,recurring_amount_cents,monthly_equivalent_cents,locations_contracted,professionals_contracted,starts_at,renews_at,ends_at,last_payment_status,stripe_status,updated_at,enterprise_contract_versions!enterprise_contracts_current_version_id_fkey(id,version_number,total_amount_cents,effective_at)')
+      .select('id,contract_number,quote_id,status,payment_method,billing_interval,recurring_amount_cents,monthly_equivalent_cents,locations_contracted,professionals_contracted,starts_at,renews_at,ends_at,last_payment_status,stripe_status,stripe_subscription_id,updated_at,enterprise_contract_versions!enterprise_contracts_current_version_id_fkey(id,version_number,total_amount_cents,effective_at)')
       .eq('barbershop_id', barbershopId)
       .order('created_at', { ascending: false }).limit(100);
     if (error) throw error;
