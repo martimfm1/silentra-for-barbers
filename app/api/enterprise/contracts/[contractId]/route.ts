@@ -25,7 +25,10 @@ async function GET__unobserved(request: Request, { params }: { params: Promise<{
     ]);
     const failure = version.error ?? amendments.error ?? events.error ?? resources.error ?? invoices.error ?? payments.error ?? adjustments.error;
     if (failure) throw failure;
-    const currentResources = resources.data ?? [];
+    const now = Date.now();
+    const currentResources = (resources.data ?? []).filter((row) =>
+      new Date(row.effective_from).getTime() <= now && (!row.effective_until || new Date(row.effective_until).getTime() > now)
+    );
     const summarizeResources = (type: 'professional' | 'location', minimum: number) => {
       const rows = currentResources.filter((r) => r.resource_type === type && !r.effective_until);
       const includedInMinimum = type === 'professional' ? rows.filter((r) => r.included_in_minimum).length : 0;
