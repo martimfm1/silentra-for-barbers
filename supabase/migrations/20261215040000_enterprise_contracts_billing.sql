@@ -268,6 +268,7 @@ language plpgsql security definer set search_path=''
 as $$
 declare q public.enterprise_quotes%rowtype;
 declare v public.enterprise_quote_versions%rowtype;
+declare cv public.enterprise_contract_versions%rowtype;
 declare c public.enterprise_contracts%rowtype;
 declare pricing jsonb;
 declare snap jsonb;
@@ -332,7 +333,7 @@ begin
     where quote_id=q.id;
   insert into public.enterprise_contract_events(contract_id,barbershop_id,event_type,actor_id,metadata)
     values(c.id,p_barbershop_id,'contract.created',p_user_id,jsonb_build_object('quote_id',q.id,'quote_version_id',q.accepted_version_id,'payment_method',p_payment_method));
-  return jsonb_build_object('ok',true,'created',true,'contract_id',c.id,'status',c.status,'version_id',v.id);
+  return jsonb_build_object('ok',true,'created',true,'contract_id',c.id,'status',c.status,'version_id',cv.id);
 end;
 $$;
 revoke all on function public.create_enterprise_contract_from_quote(uuid,uuid,uuid,text,timestamptz) from public,anon,authenticated;
