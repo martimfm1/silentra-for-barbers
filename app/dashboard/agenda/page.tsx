@@ -125,6 +125,7 @@ export default function AgendaPage() {
   const [bookingDialogOpen, setBookingDialogOpen] = useState(false);
   const [completedAppointmentDialogOpen, setCompletedAppointmentDialogOpen] = useState(false);
   const [blockDialogOpen, setBlockDialogOpen] = useState(false);
+  const [editingScheduleBlockId, setEditingScheduleBlockId] = useState<string | null>(null);
   const [selectedAppointment, setSelectedAppointment] =
     useState<Appointment | null>(null);
   const [search, setSearch] = useState('');
@@ -196,6 +197,7 @@ export default function AgendaPage() {
     finalizeBooking,
     addCompletedAppointmentClient,
     handleCreateBlock: createBlockAction,
+    handleUpdateBlock: updateBlockAction,
     handleDeleteBlock: deleteBlockAction,
     handleCancelBooking,
   } = useAppointments(barbershopId, fetchInitialData);
@@ -228,17 +230,6 @@ export default function AgendaPage() {
       });
     return () => { active = false; };
   }, [barbershopId]);
-
-  useEffect(() => {
-    if (blockFormData.location_id || locations.length === 0) return;
-    const defaultLocation = locations.find((location) => location.is_default) ?? locations[0];
-    if (defaultLocation) {
-      setBlockFormData({
-        ...blockFormData,
-        location_id: defaultLocation.id,
-      });
-    }
-  }, [blockFormData, locations, setBlockFormData]);
 
   const [formData, setFormData] = useState<BookingFormData>({
     clientId: undefined as string | undefined,
@@ -651,6 +642,33 @@ export default function AgendaPage() {
     [appointments, blockFormData, createBlockAction, fetchInitialData, locale],
   );
 
+  const handleOpenCreateBlock = useCallback(() => {
+    const defaultLocationId = locationFilterId !== 'all'
+      ? locationFilterId
+      : (locations.find((location) => location.is_default)?.id ?? locations[0]?.id ?? '');
+    setEditingScheduleBlockId(null);
+    setBlockFormData({
+      professional_id: '',
+      location_id: defaultLocationId,
+      start_date: '',
+      start_time: '09:00',
+      end_time: '18:00',
+      reason: '',
+    });
+    setBlockDialogOpen(true);
+  }, [locationFilterId, locations, setBlockFormData]);
+
+  const handleUpdateScheduleBlock = useCallback(
+    async (blockId: string) => {
+      const updated = await updateBlockAction(blockId);
+      if (updated) {
+        setCalendarBlocksRefreshKey((current) => current + 1);
+      }
+      return updated;
+    },
+    [updateBlockAction],
+  );
+
   const handleDeleteScheduleBlock = useCallback(
     async (blockId: string) => {
       const removed = await deleteBlockAction(blockId);
@@ -759,7 +777,7 @@ export default function AgendaPage() {
             </Button>
             <Button
               variant="outline"
-              onClick={() => setBlockDialogOpen(true)}
+              onClick={handleOpenCreateBlock}
               className="min-h-11 w-full sm:w-auto"
             >
               <CalendarOff className="size-4" aria-hidden="true" />
@@ -829,6 +847,18 @@ export default function AgendaPage() {
                     locations.find((location) => location.id === locationFilterId)?.professional_ids?.includes(professional.id) === true
                   )}
               onAppointmentClick={setSelectedAppointment}
+              onEditBlock={(block) => {
+                setEditingScheduleBlockId(block.id);
+                setBlockFormData({
+                  professional_id: block.professional_id ?? '',
+                  location_id: block.location_id ?? '',
+                  start_date: block.date ?? '',
+                  start_time: block.start_time?.slice(0, 5) ?? '00:00',
+                  end_time: block.end_time?.slice(0, 5) ?? '23:59',
+                  reason: block.reason ?? '',
+                });
+                setBlockDialogOpen(true);
+              }}
               onDeleteBlock={handleDeleteScheduleBlock}
               calendarSyncSlot={<CalendarSyncCard compact />}
             />
@@ -1148,19 +1178,30 @@ export default function AgendaPage() {
       />
       <Dialog open={blockDialogOpen} onOpenChange={setBlockDialogOpen}>
         <DialogContent className="w-[calc(100%-1rem)] max-h-[calc(100dvh-1rem)] max-w-xl overflow-y-auto border-white/10 bg-zinc-950 p-2 shadow-[0_24px_100px_rgba(0,0,0,0.65)] sm:w-[calc(100%-2rem)] sm:max-h-[min(92dvh,760px)] sm:p-3">
-          <DialogTitle className="sr-only">{t('agenda.blockTime')}</DialogTitle>
+          <DialogTitle className="sr-only">
+            {editingScheduleBlockId ? t('agenda.editBlock') : t('agenda.blockTime')}
+          </DialogTitle>
           <DialogDescription className="sr-only">
-            {t('agenda.blockTimeDescription')}
+            {editingScheduleBlockId ? t('agenda.editBlockDescription') : t('agenda.blockTimeDescription')}
           </DialogDescription>
           <BlockScheduleForm
             professionals={professionals}
-            locations={locations.filter((location) => location.active !== false).map(({ id, name }) => ({ id, name }))}
+            locations={locations
+              .filter((location) => location.active !== false || location.id === blockFormData.location_id)
+              .map(({ id, name }) => ({ id, name }))}
             loading={loadingAppointments}
+            editing={Boolean(editingScheduleBlockId)}
             blockFormData={blockFormData}
             setBlockFormData={setBlockFormData}
             onSubmit={async (event) => {
-              const created = await handleCreateBlock(event);
-              if (created) setBlockDialogOpen(false);
+              event.preventDefault();
+              const saved = editingScheduleBlockId
+                ? await handleUpdateScheduleBlock(editingScheduleBlockId)
+                : await handleCreateBlock(event);
+              if (saved) {
+                setBlockDialogOpen(false);
+                setEditingScheduleBlockId(null);
+              }
             }}
           />
         </DialogContent>

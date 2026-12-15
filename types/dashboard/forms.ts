@@ -55,6 +55,7 @@ export interface BlockScheduleFormProps {
   blockFormData: BlockFormData;
   setBlockFormData: (data: BlockFormData) => void;
   onSubmit: (event: FormEvent) => void;
+  editing?: boolean;
 }
 export interface ProfessionalsListCardProps {
   professionalsCount: number;

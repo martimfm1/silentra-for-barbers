@@ -42,6 +42,32 @@ export const createScheduleBlock = async (payload: {
     .select();
 };
 
+export const updateScheduleBlock = async (
+  id: string,
+  payload: {
+    professional_id: string;
+    location_id: string | null;
+    date: string;
+    start_time: string;
+    end_time: string;
+    reason: string;
+  },
+) => {
+  return await supabase
+    .from('schedule_blocks')
+    .update({
+      professional_id: payload.professional_id,
+      location_id: payload.location_id,
+      date: payload.date,
+      start_time: payload.start_time,
+      end_time: payload.end_time,
+      reason: payload.reason,
+    })
+    .eq('id', id)
+    .select('id')
+    .single();
+};
+
 export const deleteScheduleBlock = async (id: string) => {
   return await supabase.from('schedule_blocks').delete().eq('id', id);
 };

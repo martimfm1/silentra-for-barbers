@@ -12,6 +12,7 @@ const manualBookingAvailability = read(
   'app/api/barbershops/[barbershopId]/booking-availability/route.ts',
 );
 const blockForm = read('app/dashboard/_components/cards/BlockFormCard.tsx');
+const scheduleBlocksService = read('app/dashboard/_services/schedule-blocks.service.ts');
 const popover = read('components/ui/popover.tsx');
 const alertDialog = read('components/ui/alert-dialog.tsx');
 const baseDialog = read('components/ui/dialog.tsx');
@@ -136,6 +137,46 @@ assert.ok(
     simpleAgendaView.includes('block.professionals?.name'),
   'Simple-view schedule blocks must include their reason and assigned professional.',
 );
+assert.ok(
+  simpleAgendaView.includes('onEditBlock(block)') &&
+    simpleAgendaView.includes('onDeleteBlock(block.id)'),
+  'Simple-view schedule blocks must expose edit and confirmed delete actions.',
+);
+assert.ok(agendaCalendar.includes('onEditBlock?: (block: CalendarBlock) => void'));
+assert.ok(agendaCalendar.includes('<Pencil'));
+assert.ok(
+  agendaCalendar.includes('onEditBlock(block)') &&
+    agendaCalendar.includes('window.confirm(t(\'agenda.confirmRemoveBlock\'))'),
+  'Detailed-view blocks must expose edit and delete actions with confirmation.',
+);
+assert.ok(scheduleBlocksService.includes('export const updateScheduleBlock'));
+assert.ok(scheduleBlocksService.includes('.update({'));
+assert.ok(scheduleBlocksService.includes(".eq('id', id)"));
+assert.ok(hook.includes('const handleUpdateBlock = useCallback'));
+assert.ok(hook.includes('updateScheduleBlock(id, {'));
+assert.ok(hook.includes("t('agenda.blockUpdateConflict')"));
+assert.ok(agenda.includes('handleUpdateBlock: updateBlockAction'));
+assert.ok(agenda.includes('const handleUpdateScheduleBlock = useCallback'));
+assert.ok(agenda.includes('onEditBlock={(block) =>'));
+assert.ok(agenda.includes("start_date: block.date ?? ''"));
+assert.ok(agenda.includes('editing={Boolean(editingScheduleBlockId)}'));
+assert.ok(blockForm.includes('editing = false'));
+assert.ok(blockForm.includes("t('agenda.saveBlockChanges')"));
+assert.ok(blockForm.includes("'__all_locations__'"));
+for (const key of [
+  'editBlock',
+  'editBlockDescription',
+  'saveBlockChanges',
+  'savingBlockChanges',
+  'allLocations',
+  'blockUpdated',
+  'blockFieldsRequired',
+  'blockInvalidTimeRange',
+  'blockUpdateConflict',
+]) {
+  assert.ok(pt.includes(key + ':'), 'pt-PT is missing ' + key + '.');
+  assert.ok(en.includes(key + ':'), 'en-GB is missing ' + key + '.');
+}
 assert.ok(settings.includes('calendarDetailModeDirty'));
 assert.ok(settings.includes('saveCalendarDetailMode(calendarDetailMode)'));
 assert.ok(settings.includes('detailMode={calendarDetailMode}'));
@@ -320,7 +361,7 @@ assert.match(
   /<Dialog open=\{blockDialogOpen\} onOpenChange=\{setBlockDialogOpen\}>/,
 );
 assert.match(agenda, /window\.dispatchEvent\(new Event\('silentra:open-create-booking'\)\)/);
-assert.match(agenda, /onClick=\{\(\) => setBlockDialogOpen\(true\)\}/);
+assert.match(agenda, /onClick=\{handleOpenCreateBlock\}/);
 assert.ok(agenda.includes('h-[100dvh] max-h-[100dvh] w-screen'));
 assert.ok(agenda.includes('showCloseButton={false}'));
 assert.ok(bookingForm.includes('overflow-y-auto overscroll-contain'));
@@ -485,9 +526,12 @@ assert.match(
   agenda,
   /const created = await handleCreateBooking\(event, \{\s*frequency: bookingRecurrence,\s*endDate: recurrenceEndDate,\s*\}\);\s*if \(!created\) return;/,
 );
-assert.match(
-  agenda,
-  /const created = await handleCreateBlock\(event\);\s*if \(created\) setBlockDialogOpen\(false\);/,
+assert.ok(
+  agenda.includes('const saved = editingScheduleBlockId') &&
+    agenda.includes('await handleUpdateScheduleBlock(editingScheduleBlockId)') &&
+    agenda.includes(': await handleCreateBlock(event)') &&
+    agenda.includes('if (saved) {'),
+  'The schedule block dialog must dispatch to create or update and close only after success.',
 );
 
 for (const handler of ['handleCreateBooking', 'handleCreateBlock']) {

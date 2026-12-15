@@ -6,6 +6,7 @@ import {
   AlertCircle,
   CalendarDays,
   CalendarOff,
+  Pencil,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -280,6 +281,7 @@ export function AgendaCalendarView({
   blocksRefreshKey,
   professionals: allProfessionals,
   onAppointmentClick,
+  onEditBlock,
   onDeleteBlock,
   calendarSyncSlot,
   locationFilterId = 'all',
@@ -294,6 +296,7 @@ export function AgendaCalendarView({
   locationTimeZone?: string;
   locationConfig?: ScheduleConfig;
   onAppointmentClick?: (appointment: Appointment) => void;
+  onEditBlock?: (block: CalendarBlock) => void;
   onDeleteBlock?: (blockId: string) => Promise<boolean>;
   calendarSyncSlot?: ReactNode;
 }) {
@@ -1135,6 +1138,37 @@ export function AgendaCalendarView({
                       <p className="mt-1 pl-5 text-[10px] text-rose-200/60">
                         {block.professionals?.name || t('agendaCalendar.team')}
                       </p>
+                      <div className="mt-3 flex flex-wrap items-center justify-end gap-1">
+                        {onEditBlock ? (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="min-h-9 gap-1.5 rounded-lg px-2 text-[10px] text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+                            aria-label={t('agenda.editBlock')}
+                            onClick={() => onEditBlock(block)}
+                          >
+                            <Pencil className="size-3.5" aria-hidden="true" />
+                            {t('agenda.editBlock')}
+                          </Button>
+                        ) : null}
+                        {onDeleteBlock ? (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="min-h-9 gap-1.5 rounded-lg px-2 text-[10px] text-rose-300 hover:bg-rose-400/10 hover:text-rose-200"
+                            aria-label={t('agenda.removeBlock')}
+                            onClick={() => {
+                              if (!window.confirm(t('agenda.confirmRemoveBlock'))) return;
+                              void onDeleteBlock(block.id);
+                            }}
+                          >
+                            <Trash2 className="size-3.5" aria-hidden="true" />
+                            {t('agenda.removeBlock')}
+                          </Button>
+                        ) : null}
+                      </div>
                     </div>
                   ))}
                 </section>
@@ -1356,28 +1390,41 @@ export function AgendaCalendarView({
                       <p className="mt-1 text-xs text-zinc-400">
                         {block.reason || t('agendaCalendar.scheduleBlock')}
                       </p>
-                      <div className="mt-1 flex items-center justify-between gap-2">
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                         <p className="min-w-0 truncate text-[10px] text-zinc-600">
                           {block.professionals?.name || t('agendaCalendar.team')}
                         </p>
-                        {onDeleteBlock ? (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="min-h-9 shrink-0 gap-1.5 rounded-lg px-2 text-[10px] text-rose-300 hover:bg-rose-400/10 hover:text-rose-200"
-                            aria-label={t('agenda.removeBlock')}
-                            onClick={() => {
-                              if (
-                                !window.confirm(t('agenda.confirmRemoveBlock'))
-                              ) return;
-                              void onDeleteBlock(block.id);
-                            }}
-                          >
-                            <Trash2 className="size-3.5" aria-hidden="true" />
-                            {t('agenda.removeBlock')}
-                          </Button>
-                        ) : null}
+                        <div className="flex flex-wrap items-center justify-end gap-1">
+                          {onEditBlock ? (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="min-h-9 shrink-0 gap-1.5 rounded-lg px-2 text-[10px] text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+                              aria-label={t('agenda.editBlock')}
+                              onClick={() => onEditBlock(block)}
+                            >
+                              <Pencil className="size-3.5" aria-hidden="true" />
+                              {t('agenda.editBlock')}
+                            </Button>
+                          ) : null}
+                          {onDeleteBlock ? (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="min-h-9 shrink-0 gap-1.5 rounded-lg px-2 text-[10px] text-rose-300 hover:bg-rose-400/10 hover:text-rose-200"
+                              aria-label={t('agenda.removeBlock')}
+                              onClick={() => {
+                                if (!window.confirm(t('agenda.confirmRemoveBlock'))) return;
+                                void onDeleteBlock(block.id);
+                              }}
+                            >
+                              <Trash2 className="size-3.5" aria-hidden="true" />
+                              {t('agenda.removeBlock')}
+                            </Button>
+                          ) : null}
+                        </div>
                       </div>
                     </div>
                   ))}
