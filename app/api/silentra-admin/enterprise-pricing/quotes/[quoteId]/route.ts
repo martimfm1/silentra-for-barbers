@@ -79,6 +79,22 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       return json({ success: true, approval, status: rejected || !pending ? 'draft' : quote.status });
     }
 
+    if (action === 'set_negotiating') {
+      const { data, error } = await admin.from('enterprise_quotes').update({
+        status: 'negotiating', updated_at: new Date().toISOString(),
+      }).eq('id', quoteId).eq('barbershop_id', quote.barbershop_id).in('status', ['sent','viewed'])
+        .select('id,current_version_id').maybeSingle();
+      if (error) throw error;
+      if (!data) return json({ error: 'Só é possível iniciar negociação numa proposta enviada ou consultada.' }, 409);
+      const { error: eventError } = await admin.from('enterprise_quote_events').insert({
+        quote_id: quoteId, barbershop_id: quote.barbershop_id, version_id: data.current_version_id,
+        actor_type: 'seller', actor_id: user.id, event_type: 'counterproposal_requested',
+        message: note || null, metadata: { source: 'silentra_admin' },
+      });
+      if (eventError) throw eventError;
+      return json({ success: true, status: 'negotiating' });
+    }
+
     if (action === 'cancel') {
       const { data, error } = await admin.from('enterprise_quotes').update({
         status: 'cancelled', public_token_hash: null, public_token_revoked_at: new Date().toISOString(), updated_at: new Date().toISOString(),
