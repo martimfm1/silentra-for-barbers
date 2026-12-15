@@ -4,7 +4,6 @@ import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getStripeClient } from '@/lib/stripe/server';
 import { BarbershopStripeService } from '@/services/billing/barbershop-stripe.service';
-import { EnterpriseContractStripeService } from '@/services/billing/enterprise-contract-stripe.service';
 import { billingErrorResponse } from '@/services/billing/http';
 import { BillingError } from '@/types/stripe';
 import { dispatchMoneyFlowOutboxBatch } from '@/services/moneyflow/outbox';
@@ -178,10 +177,7 @@ async function processCheckoutSessionCompleted(
       ? await getStripeClient().subscriptions.retrieve(session.subscription)
       : session.subscription;
   const metadata = session.metadata ?? stripeSubscription.metadata ?? {};
-  if (stripeSubscription.metadata.enterprise_contract_id?.trim()) {
-    await EnterpriseContractStripeService.syncSubscription(stripeSubscription, session.id);
-    return;
-  }
+  if (stripeSubscription.metadata.enterprise_contract_id?.trim()) return;
   const mapping = await hydrateBillingMappingFromMetadata(metadata);
   if (!mapping)
     throw new BillingError(
@@ -228,9 +224,7 @@ async function processPaidSubscriptionInvoice(invoice: Stripe.Invoice, stripeEve
   const subscription = await getStripeClient().subscriptions.retrieve(
     subscriptionId,
   );
-  if (subscription.metadata.enterprise_contract_id?.trim()) {
-    await EnterpriseContractStripeService.syncInvoice(invoice, stripeEventId);
-  }
+  if (subscription.metadata.enterprise_contract_id?.trim()) return;
   if (!Number.isFinite(fields.amount_paid) || (fields.amount_paid ?? 0) <= 0) return;
   const paidAt =
     fields.status_transitions?.paid_at ??
@@ -387,11 +381,7 @@ async function POST__unobserved(request: Request) {
       ) {
         const subscription = event.data.object as Stripe.Subscription;
         const isEnterpriseContract = Boolean(subscription.metadata.enterprise_contract_id?.trim());
-        if (isEnterpriseContract) {
-          await EnterpriseContractStripeService.syncSubscription(subscription, event.id);
-        } else {
-          await BarbershopStripeService.processWebhookEvent(event);
-        }
+        if (!isEnterpriseContract) await BarbershopStripeService.processWebhookEvent(event);
         const occurredAt = new Date(event.created * 1000).toISOString();
         const previousStatus = (
           event.data.previous_attributes as
@@ -423,10 +413,6 @@ async function POST__unobserved(request: Request) {
             },
           });
         }
-      } else if (event.type === 'refund.created' || event.type === 'refund.updated') {
-        await EnterpriseContractStripeService.syncRefund(event.data.object as Stripe.Refund, event.id);
-      } else if (event.type === 'charge.refunded') {
-        await EnterpriseContractStripeService.syncChargeRefunds(event.data.object as Stripe.Charge, event.id);
       } else if (event.type === 'invoice.payment_failed') {
         const invoice = event.data.object as Stripe.Invoice;
         const fields = invoice as unknown as InvoiceMoneyFlowFields & { amount_due?: number };
@@ -435,9 +421,6 @@ async function POST__unobserved(request: Request) {
         );
         if (subscriptionId) {
           const subscription = await getStripeClient().subscriptions.retrieve(subscriptionId);
-          if (subscription.metadata.enterprise_contract_id?.trim()) {
-            await EnterpriseContractStripeService.syncInvoice(invoice, event.id);
-          }
           if (!subscription.metadata.enterprise_contract_id?.trim()) await recordGrowthStripeEvent({
             stripeEventId: event.id,
             eventType: 'payment_failed',
