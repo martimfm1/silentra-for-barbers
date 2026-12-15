@@ -142,7 +142,7 @@ create or replace function public.create_enterprise_quote_atomic(
   p_snapshot jsonb, p_pricing_result jsonb, p_approvals jsonb default '[]'::jsonb
 ) returns jsonb
 language plpgsql security definer set search_path = ''
-as $
+as $quote$
 declare q public.enterprise_quotes%rowtype;
 declare v public.enterprise_quote_versions%rowtype;
 declare item jsonb;
@@ -192,7 +192,7 @@ begin
   end if;
   return jsonb_build_object('quote_id',q.id,'version_id',v.id,'quote_number',q.quote_number,'status',next_status);
 end;
-$;
+$quote$;
 revoke all on function public.create_enterprise_quote_atomic(uuid,uuid,uuid,text,text,timestamptz,integer,text,text,jsonb,jsonb,jsonb) from public, anon, authenticated;
 grant execute on function public.create_enterprise_quote_atomic(uuid,uuid,uuid,text,text,timestamptz,integer,text,text,jsonb,jsonb,jsonb) to service_role;
 
@@ -201,7 +201,7 @@ create or replace function public.create_enterprise_quote_version_atomic(
   p_snapshot jsonb,p_pricing_result jsonb,p_conditions text,p_approvals jsonb default '[]'::jsonb
 ) returns jsonb
 language plpgsql security definer set search_path = ''
-as $
+as $quote$
 declare q public.enterprise_quotes%rowtype;
 declare v public.enterprise_quote_versions%rowtype;
 declare next_number integer;
@@ -246,7 +246,7 @@ begin
   end if;
   return jsonb_build_object('ok',true,'quote_id',q.id,'version_id',v.id,'version_number',next_number,'status',next_status);
 end;
-$;
+$quote$;
 revoke all on function public.create_enterprise_quote_version_atomic(uuid,uuid,uuid,text,jsonb,jsonb,text,jsonb) from public, anon, authenticated;
 grant execute on function public.create_enterprise_quote_version_atomic(uuid,uuid,uuid,text,jsonb,jsonb,text,jsonb) to service_role;
 
@@ -299,11 +299,11 @@ grant execute on function public.accept_enterprise_quote_atomic(uuid,text,uuid,t
 
 create or replace function private.prevent_enterprise_quote_version_mutation()
 returns trigger language plpgsql set search_path = ''
-as $
+as $quote$
 begin
   raise exception 'ENTERPRISE_QUOTE_VERSIONS_ARE_IMMUTABLE' using errcode='55000';
 end;
-$;
+$quote$;
 drop trigger if exists enterprise_quote_versions_immutable on public.enterprise_quote_versions;
 create trigger enterprise_quote_versions_immutable
 before update or delete on public.enterprise_quote_versions
