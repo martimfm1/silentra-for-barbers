@@ -42,13 +42,15 @@ async function POST__unobserved(request:Request,{params}:{params:Promise<{quoteI
   const catalogVersionId=previous.catalogVersionId;
   if(typeof catalogVersionId!=='string') return NextResponse.json({error:'Pricing catalog version missing from quote snapshot'},{status:409});
   const now=new Date().toISOString();
-  const [componentResult,discountResult,ruleResult]=await Promise.all([
+  const [componentResult,discountResult,ruleResult,catalogVersionResult]=await Promise.all([
    admin.from('enterprise_pricing_components').select('*').eq('catalog_version_id',catalogVersionId).eq('barbershop_id',barbershopId).eq('active',true)
     .lte('valid_from',now).or(`valid_until.is.null,valid_until.gt.${now}`),
    admin.from('enterprise_pricing_discounts').select('*').eq('catalog_version_id',catalogVersionId).eq('barbershop_id',barbershopId).eq('active',true),
-   admin.from('enterprise_quote_approval_rules').select('*').eq('barbershop_id',barbershopId).eq('active',true)
+   admin.from('enterprise_quote_approval_rules').select('*').eq('barbershop_id',barbershopId).eq('active',true),
+   admin.from('enterprise_pricing_catalog_versions').select('annual_discount_bps,minimum_recurring_cents').eq('id',catalogVersionId).eq('barbershop_id',barbershopId).maybeSingle()
   ]);
-  if(componentResult.error||discountResult.error||ruleResult.error) throw componentResult.error??discountResult.error??ruleResult.error;
+  if(componentResult.error||discountResult.error||ruleResult.error||catalogVersionResult.error) throw componentResult.error??discountResult.error??ruleResult.error??catalogVersionResult.error;
+  if(!catalogVersionResult.data) return NextResponse.json({error:'Pricing catalog version not found'},{status:409});
   const components=componentResult.data??[], overrides=new Map<string,number>();
   for(const item of customPrices) {
    if(!item||typeof item.componentId!=='string'||!Number.isSafeInteger(item.unitAmountCents)||item.unitAmountCents<0||item.unitAmountCents>100000000||overrides.has(item.componentId))
@@ -57,7 +59,8 @@ async function POST__unobserved(request:Request,{params}:{params:Promise<{quoteI
    overrides.set(item.componentId,item.unitAmountCents);
   }
   const pricing=calculateEnterprisePrice({catalogVersionId,components:components.map(c=>overrides.has(c.id)?{...c,unit_amount_cents:overrides.get(c.id)}:c) as never,
-   discounts:(discountResult.data??[]) as never,input:{locations,professionals,interval,extras,discountCodes}});
+   discounts:(discountResult.data??[]) as never,input:{locations,professionals,interval,extras,discountCodes},annualDiscountBps:catalogVersionResult.data.annual_discount_bps,
+   minimumRecurringCents:Number(catalogVersionResult.data.minimum_recurring_cents)});
   const discountBps=pricing.subtotalCents?Math.round(pricing.discountCents*10000/pricing.subtotalCents):0;
   const approvals:Array<{rule_key:string;threshold:number;actual_value:number}>=[];
   for(const rule of ruleResult.data??[]) {
