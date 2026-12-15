@@ -71,6 +71,11 @@ export default function EnterprisePricingConsole() {
   const [search, setSearch] = useState('');
   const [selectedOrganization, setSelectedOrganization] = useState('');
   const [catalogName, setCatalogName] = useState('Catálogo Enterprise');
+  const [componentKey, setComponentKey] = useState('base');
+  const [componentName, setComponentName] = useState('Plano base');
+  const [componentCategory, setComponentCategory] = useState('base');
+  const [componentInterval, setComponentInterval] = useState('month');
+  const [componentPrice, setComponentPrice] = useState('0');
   const [actionBusy, setActionBusy] = useState(false);
   const [notice, setNotice] = useState('');
 
@@ -161,7 +166,7 @@ export default function EnterprisePricingConsole() {
           <label className="grid gap-1 text-xs text-zinc-500">Organização<select className={field} value={orgId} onChange={(e) => setSelectedOrganization(e.target.value)}>{data.organizations.map((org) => <option key={org.id} value={org.id}>{org.name}</option>)}</select></label>
           <label className="grid gap-1 text-xs text-zinc-500">Nome do catálogo<input className={field} value={orgCatalog?.name ?? catalogName} onChange={(e) => setCatalogName(e.target.value)} disabled={Boolean(orgCatalog)} /></label>
           {!orgCatalog ? <button className={primary} disabled={actionBusy || !orgId} onClick={() => void mutateCatalog('create_catalog', { name: catalogName })}>Criar catálogo</button> : <button className={primary} disabled={actionBusy || !activeVersion || activeVersion.status === 'draft'} onClick={() => void mutateCatalog('create_version')}>Criar nova versão</button>}
-          {orgCatalog && <div className="sm:col-span-3 flex flex-wrap items-center gap-2"><span className="text-xs text-zinc-500">Catálogo: {orgCatalog.status}</span><select className={field + ' max-w-xs'} value={activeVersion?.id ?? ''} onChange={(e) => { const selected = e.target.value; setSelectedOrganization(orgId); }}>{orgVersions.map((v) => <option key={v.id} value={v.id}>v{v.version_number} · {v.status}</option>)}</select><button className="rounded-lg border border-white/10 px-3 py-2 text-xs text-zinc-300" disabled={actionBusy} onClick={() => void mutateCatalog('set_catalog_status', { status: orgCatalog.status === 'active' ? 'inactive' : 'active' })}>{orgCatalog.status === 'active' ? 'Desativar catálogo' : 'Ativar catálogo'}</button></div>}
+          {orgCatalog && <div className="sm:col-span-3 flex flex-wrap items-center gap-2"><span className="text-xs text-zinc-500">Catálogo: {orgCatalog.status}</span><button className="rounded-lg border border-white/10 px-3 py-2 text-xs text-zinc-300" disabled={actionBusy} onClick={() => void mutateCatalog('set_catalog_status', { status: orgCatalog.status === 'active' ? 'inactive' : 'active' })}>{orgCatalog.status === 'active' ? 'Desativar catálogo' : 'Ativar catálogo'}</button></div>}
         </div>
         {orgCatalog && activeVersion && <div className={card + ' space-y-4'}>
           <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-semibold">Componentes · v{activeVersion.version_number}</h3><p className="text-xs text-zinc-500">{activeVersion.status === 'draft' ? 'Rascunho editável' : 'Versão publicada e imutável'}</p></div>{activeVersion.status === 'draft' && <button className={primary} disabled={actionBusy} onClick={() => { if (window.confirm('Publicar esta versão? Os preços ficam imutáveis.')) void mutateCatalog('publish_version'); }}>Publicar versão</button>}</div>
