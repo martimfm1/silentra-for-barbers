@@ -29,6 +29,16 @@ assert.match(detailDialog, /editServiceId/);
 assert.match(detailDialog, /editProfessionalId/);
 assert.match(detailDialog, /editLocationId/);
 assert.match(detailDialog, /editReason\.trim\(\)\.length < 3/);
+assert.match(
+  detailDialog,
+  /const requiresLocationChangeReason =\s*appointment\.status !== 'completed' &&\s*editLocationId !== \(appointment\.location_id \?\? ''\)/,
+);
+assert.match(detailDialog, /required=\{requiresLocationChangeReason\}/);
+assert.match(
+  detailDialog,
+  /if \(requiresLocationChangeReason && editReason\.trim\(\)\.length < 3\) return/,
+);
+assert.match(detailDialog, /!hasScheduleChanges/);
 assert.match(detailDialog, /reschedule-reason-/);
 assert.match(detailDialog, /reschedule-service-/);
 assert.match(detailDialog, /reschedule-professional-/);
