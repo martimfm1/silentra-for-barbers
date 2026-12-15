@@ -241,6 +241,12 @@ create table if not exists public.enterprise_contract_adjustments (
   foreign key (contract_id,barbershop_id) references public.enterprise_contracts(id,barbershop_id) on delete cascade
 );
 
+alter table public.enterprise_contract_adjustments
+  add column if not exists stripe_refund_id text;
+create unique index if not exists enterprise_contract_adjustments_stripe_refund_uidx
+  on public.enterprise_contract_adjustments(stripe_refund_id)
+  where stripe_refund_id is not null;
+
 create or replace function private.prevent_enterprise_contract_ledger_mutation()
 returns trigger language plpgsql set search_path=''
 as $$
@@ -590,6 +596,50 @@ end;
 $;
 revoke all on function public.set_enterprise_contract_resource(uuid,uuid,uuid,text,uuid,text,boolean,boolean,timestamptz) from public,anon,authenticated;
 grant execute on function public.set_enterprise_contract_resource(uuid,uuid,uuid,text,uuid,text,boolean,boolean,timestamptz) to service_role;
+
+create or replace function public.record_enterprise_contract_refund(
+  p_refund_id text,p_payment_intent_id text,p_amount_cents bigint,p_status text,p_event_id text
+) returns jsonb
+language plpgsql security definer set search_path=''
+as $
+declare payment public.enterprise_contract_payments%rowtype;
+declare adjustment_id uuid;
+begin
+  if p_status <> 'succeeded' then return jsonb_build_object('ok',true,'created',false,'ignored',true); end if;
+  if p_amount_cents <= 0 or p_refund_id is null or p_payment_intent_id is null then
+    raise exception 'INVALID_REFUND';
+  end if;
+  select * into payment from public.enterprise_contract_payments
+    where stripe_payment_intent_id=p_payment_intent_id for update;
+  if not found then return jsonb_build_object('ok',false,'code','PAYMENT_NOT_FOUND'); end if;
+  if payment.amount_refunded_cents + p_amount_cents > payment.amount_cents then
+    raise exception 'REFUND_EXCEEDS_PAYMENT';
+  end if;
+  insert into public.enterprise_contract_adjustments(
+    contract_id,barbershop_id,adjustment_type,amount_cents,currency,reason,reference,
+    stripe_refund_id,effective_at
+  ) values(
+    payment.contract_id,payment.barbershop_id,'refund',p_amount_cents,payment.currency,
+    'Stripe refund',payment.stripe_invoice_id,p_refund_id,now()
+  ) on conflict(stripe_refund_id) where stripe_refund_id is not null do nothing
+  returning id into adjustment_id;
+  if adjustment_id is not null then
+    update public.enterprise_contract_payments set
+      amount_refunded_cents=amount_refunded_cents+p_amount_cents,
+      status=case when amount_refunded_cents+p_amount_cents >= amount_cents
+        then 'refunded' else 'partially_refunded' end,
+      last_synced_at=now()
+      where id=payment.id;
+    insert into public.enterprise_contract_events(contract_id,barbershop_id,event_type,metadata)
+      values(payment.contract_id,payment.barbershop_id,'stripe.refund.recorded',jsonb_build_object(
+        'stripe_refund_id',p_refund_id,'stripe_payment_intent_id',p_payment_intent_id,
+        'amount_cents',p_amount_cents,'stripe_event_id',p_event_id));
+  end if;
+  return jsonb_build_object('ok',true,'created',adjustment_id is not null);
+end;
+$;
+revoke all on function public.record_enterprise_contract_refund(text,text,bigint,text,text) from public,anon,authenticated;
+grant execute on function public.record_enterprise_contract_refund(text,text,bigint,text,text) to service_role;
 
 alter table public.enterprise_contracts enable row level security;
 alter table public.enterprise_contract_versions enable row level security;
