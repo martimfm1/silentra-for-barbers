@@ -271,6 +271,24 @@ create table if not exists public.enterprise_quote_conversion_intents (
 create index if not exists enterprise_quote_conversion_intents_status_idx
   on public.enterprise_quote_conversion_intents(barbershop_id, status, created_at desc);
 
+create or replace function private.protect_quote_conversion_snapshot()
+returns trigger language plpgsql set search_path = ''
+as $quote$
+begin
+  if old.quote_id is distinct from new.quote_id
+    or old.barbershop_id is distinct from new.barbershop_id
+    or old.accepted_version_id is distinct from new.accepted_version_id
+    or old.accepted_snapshot is distinct from new.accepted_snapshot then
+    raise exception 'QUOTE_CONVERSION_SNAPSHOT_IMMUTABLE' using errcode='55000';
+  end if;
+  return new;
+end;
+$quote$;
+drop trigger if exists enterprise_quote_conversion_snapshot_immutable on public.enterprise_quote_conversion_intents;
+create trigger enterprise_quote_conversion_snapshot_immutable
+before update on public.enterprise_quote_conversion_intents
+for each row execute function private.protect_quote_conversion_snapshot();
+
 create or replace function public.prepare_enterprise_quote_conversion(
   p_quote_id uuid,p_barbershop_id uuid,p_user_id uuid
 ) returns jsonb
