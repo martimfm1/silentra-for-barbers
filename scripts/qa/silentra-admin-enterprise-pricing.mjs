@@ -38,6 +38,7 @@ assert.match(consoleSource, /Guardar componente/);
 assert.match(consoleSource, /Guardar desconto/);
 assert.match(consoleSource, /Guardar regra/);
 assert.match(consoleSource, /Publicar versão/);
+assert.match(consoleSource, /Comparação com a versão publicada/);
 assert.match(quoteCreateApi, /requirePlatformAdmin\(\)/);
 assert.match(quoteCreateApi, /assertSameOrigin\(request\)/);
 assert.match(quoteCreateApi, /calculateEnterprisePrice/);
