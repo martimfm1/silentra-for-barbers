@@ -38,6 +38,9 @@ async function GET__unobserved(request: Request) {
     const receivedCents = eurPayments.filter((item) => ['succeeded','partially_refunded','refunded'].includes(item.status))
       .reduce((total, item) => total + Math.max(0, Number(item.amount_cents ?? 0) - Number(item.amount_refunded_cents ?? 0)), 0)
       + sum(eurInvoices.filter((item) => !item.stripe_payment_intent_id), 'amount_paid_cents');
+    const creditsCents = sum(eurAdjustments.filter((item) => ['credit','discount'].includes(item.adjustment_type)), 'amount_cents');
+    const adjustmentsCents = sum(eurAdjustments.filter((item) => ['debit','tax_correction'].includes(item.adjustment_type)), 'amount_cents');
+    const refundsCents = sum(eurAdjustments.filter((item) => item.adjustment_type === 'refund'), 'amount_cents');
     return NextResponse.json({
       currency: 'EUR',
       contracts: {
@@ -53,12 +56,12 @@ async function GET__unobserved(request: Request) {
       invoicedCents,
       amountDueCents: sum(eurInvoices, 'amount_due_cents'),
       receivedCents,
-      debtCents: Math.max(0, invoicedCents - receivedCents),
+      debtCents: Math.max(0, invoicedCents - receivedCents - creditsCents + adjustmentsCents),
       discountsCents: sum(eurInvoices, 'discount_cents'),
       vatCents: sum(eurInvoices, 'tax_cents'),
-      creditsCents: sum(eurAdjustments.filter((item) => item.adjustment_type === 'credit'), 'amount_cents'),
-      adjustmentsCents: sum(eurAdjustments.filter((item) => ['debit', 'tax_correction'].includes(item.adjustment_type)), 'amount_cents'),
-      refundsCents: sum(eurAdjustments.filter((item) => item.adjustment_type === 'refund'), 'amount_cents'),
+      creditsCents,
+      adjustmentsCents,
+      refundsCents,
       manualContracts: contracts.filter((item) => item.payment_method === 'manual').length,
       stripeContracts: contracts.filter((item) => item.payment_method === 'stripe').length,
     }, { headers: { 'Cache-Control': 'private, no-store' } });
