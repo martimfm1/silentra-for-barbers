@@ -54,7 +54,7 @@ assert.match(invoicesApi, /external_reference: reference/);
 assert.match(adjustmentsApi, /idempotency_key/i);
 assert.match(adjustmentsApi, /refund/);
 for (const mutation of [contractsApi, amendmentsApi, actionsApi, resourcesApi, paymentsApi, invoicesApi, adjustmentsApi]) {
-  assert.match(mutation, /assertSameOrigin\\(request\\)/);
+  assert.match(mutation, /assertSameOrigin\(request\)/);
 }
 assert.doesNotMatch(webhook, /EnterpriseContractStripeService/);
 assert.match(adminDashboard, /Modo manual ativo/);
