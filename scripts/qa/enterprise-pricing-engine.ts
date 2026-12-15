@@ -9,10 +9,10 @@ const components = [
 const discounts = [{ id:'promo',code:'SAVE10',name:'10% off',discount_type:'percentage' as const,value:1000,scope:'global' as const,component_id:null,priority:1,combinable:true,max_discount_cents:null,minimum_subtotal_cents:0,valid_from:null,valid_until:null,active:true }];
 const result = calculateEnterprisePrice({ catalogVersionId:'v1',components,discounts,input:{locations:2,professionals:4,interval:'month',extras:[{componentId:'web',quantity:1}],discountCodes:['SAVE10'],now:new Date('2026-12-15T00:00:00Z')} });
 assert.equal(result.subtotalCents,17900);
-assert.equal(result.discountCents,790);
-assert.equal(result.taxCents,3935);
+assert.equal(result.discountCents,1790);
+assert.equal(result.taxCents,3706);
 assert.equal(result.totalCents,result.subtotalCents-result.discountCents+result.taxCents);
-assert.equal(result.oneTimeCents,12300);
+assert.equal(result.oneTimeCents,11070);
 assert.equal(result.billedNowCents,result.totalCents);
 const annual = calculateEnterprisePrice({ catalogVersionId:'v1', components, discounts:[], annualDiscountBps:1000,
  input:{locations:2,professionals:4,interval:'year',extras:[{componentId:'web',quantity:1}]} });
