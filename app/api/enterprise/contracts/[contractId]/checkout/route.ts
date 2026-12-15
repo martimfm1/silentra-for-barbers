@@ -92,7 +92,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
 
     if (existingStripeSubscriptionId) {
       const existingSubscription = await getStripeClient().subscriptions.retrieve(existingStripeSubscriptionId);
-      if (existingSubscription.items.data.length !== 1 || (existingSubscription as typeof existingSubscription & { pending_update?: unknown }).pending_update) {
+      if (existingSubscription.items.data.length !== 1) {
         return NextResponse.json({ error: 'Existing subscription has multiple items or a pending change. Manual reconciliation is required before linking this contract.' }, { status: 409 });
       }
       const updated = await EnterpriseContractStripeService.replaceExistingSubscription({
