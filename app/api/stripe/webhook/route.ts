@@ -217,9 +217,7 @@ function stripeObjectId(value: string | { id: string } | null | undefined) {
 
 async function processPaidSubscriptionInvoice(invoice: Stripe.Invoice, stripeEventId: string) {
   const fields = invoice as unknown as InvoiceMoneyFlowFields;
-  if (!fields.id || !Number.isFinite(fields.amount_paid) || (fields.amount_paid ?? 0) <= 0) {
-    return;
-  }
+  if (!fields.id) return;
 
   const subscriptionId = stripeObjectId(
     fields.subscription ??
@@ -233,6 +231,7 @@ async function processPaidSubscriptionInvoice(invoice: Stripe.Invoice, stripeEve
   if (subscription.metadata.enterprise_contract_id?.trim()) {
     await EnterpriseContractStripeService.syncInvoice(invoice, stripeEventId);
   }
+  if (!Number.isFinite(fields.amount_paid) || (fields.amount_paid ?? 0) <= 0) return;
   const paidAt =
     fields.status_transitions?.paid_at ??
     fields.created ??
