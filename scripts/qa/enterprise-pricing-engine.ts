@@ -14,6 +14,12 @@ assert.equal(result.taxCents,3935);
 assert.equal(result.totalCents,result.subtotalCents-result.discountCents+result.taxCents);
 assert.equal(result.oneTimeCents,12300);
 assert.equal(result.billedNowCents,result.totalCents);
+const annual = calculateEnterprisePrice({ catalogVersionId:'v1', components, discounts:[], annualDiscountBps:1000,
+ input:{locations:2,professionals:4,interval:'year',extras:[{componentId:'web',quantity:1}]} });
+assert.equal(annual.lines[0].unitAmountCents,60000);
+assert.equal(annual.annualRecurringCents,104944);
+assert.equal(annual.equivalentMonthlyCents,8745);
+assert.equal(annual.oneTimeCents,12300);
 assert.throws(()=>calculateEnterprisePrice({catalogVersionId:'v1',components,discounts,input:{locations:-1,professionals:2,interval:'month',extras:[]}}),/INVALID_LOCATIONS_QUANTITY/);
 assert.throws(()=>calculateEnterprisePrice({catalogVersionId:'v1',components,discounts,input:{locations:1,professionals:1,interval:'month',extras:[{componentId:'web',quantity:2}]}}),/COMPONENT_QUANTITY_OUT_OF_RANGE/);
 assert.throws(()=>calculateEnterprisePrice({catalogVersionId:'v1',components,discounts,input:{locations:1,professionals:1,interval:'month',extras:[],discountCodes:['NOPE']}}),/INVALID_OR_EXPIRED_DISCOUNT/);
