@@ -1,21 +1,22 @@
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
-import { moduleErrorResponse, requireModuleContext } from '@/services/modules/authorization';
+import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
 
 export const runtime = 'nodejs';
 
 async function POST__unobserved(request: Request, { params }: { params: Promise<{ contractId: string }> }) {
   try {
     const { contractId } = await params;
-    const { admin, barbershopId, userId, role } = await requireModuleContext('multi_location', 'team', request);
-    if (role !== 'owner') return NextResponse.json({ error: 'Owner access required' }, { status: 403 });
+    const { admin, user } = await requirePlatformAdmin();
     const parsed = await readJsonObject(request, {
       maxBytes: 4096,
-      allowedKeys: ['type', 'amountCents', 'reason', 'reference', 'effectiveAt'],
+      allowedKeys: ['barbershopId', 'type', 'amountCents', 'reason', 'reference', 'effectiveAt'],
     });
     if (!parsed.ok) return parsed.response;
     const body = parsed.value;
+    const barbershopId = typeof body.barbershopId === 'string' ? body.barbershopId : '';
+    if (!/^[0-9a-f-]{36}$/i.test(barbershopId)) return NextResponse.json({ error: 'Valid barbershopId required' }, { status: 400 });
     const type = body.type;
     const amount = body.amountCents;
     const reason = typeof body.reason === 'string' ? body.reason.trim().slice(0, 2000) : '';
@@ -43,7 +44,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       reason,
       reference,
       effective_at: effectiveAt.toISOString(),
-      created_by: userId,
+      created_by: user.id,
       idempotency_key: `manual-adjustment:${contractId}:${idempotencyKey}`,
     }, { onConflict: 'idempotency_key', ignoreDuplicates: true }).select('*').maybeSingle();
     if (error) throw error;
@@ -63,7 +64,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     if (adjustment) {
       const { error: eventError } = await admin.from('enterprise_contract_events').insert({
         contract_id: contractId, barbershop_id: barbershopId,
-        event_type: 'contract.financial_adjustment', actor_id: userId,
+        event_type: 'contract.financial_adjustment', actor_id: user.id,
         metadata: { adjustment_id: result.id, type, amount_cents: amount, reference },
       });
       if (eventError) throw eventError;
@@ -72,8 +73,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       status: adjustment ? 201 : 200, headers: { 'Cache-Control': 'private, no-store' },
     });
   } catch (error) {
-    const response = moduleErrorResponse(error);
-    if (response) return response;
+    if (error instanceof Error && error.name === 'PlatformAdminError') return NextResponse.json({ error: 'Not found' }, { status: 404 });
     return NextResponse.json({ error: 'Unable to record contract adjustment' }, { status: 500 });
   }
 }
