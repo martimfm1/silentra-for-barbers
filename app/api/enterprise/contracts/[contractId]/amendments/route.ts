@@ -15,7 +15,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     if (role !== 'owner') return NextResponse.json({ error: 'Owner access required' }, { status: 403 });
     const parsed = await readJsonObject(request, {
       maxBytes: 32 * 1024,
-      allowedKeys: ['locations', 'professionals', 'interval', 'extras', 'discountCodes', 'customPrices', 'effectiveAt', 'reason', 'catalogVersionId'],
+      allowedKeys: ['locations', 'professionals', 'interval', 'extras', 'discountCodes', 'customPrices', 'effectiveAt', 'reason', 'catalogVersionId', 'customerTerms'],
     });
     if (!parsed.ok) return parsed.response;
     const body = parsed.value;
@@ -99,7 +99,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       locations, professionals, interval, extras, discountCodes, customPrices,
       components: pricing.lines,
       discounts: pricing.discounts,
-      customerTerms: clean(previous.customerTerms, 10000),
+      customerTerms: body.customerTerms === undefined ? clean(previous.customerTerms, 10000) : clean(body.customerTerms, 10000),
       amendmentReason: reason,
     };
     const nextRecurring = interval === 'year' ? pricing.annualRecurringCents : pricing.monthlyRecurringCents;
@@ -110,6 +110,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       !jsonEqual(extras, previous.extras) ? 'extras_changed' : null,
       interval !== contract.billing_interval ? 'interval_changed' : null,
       !jsonEqual(discountCodes, previous.discountCodes) || !jsonEqual(customPrices, previous.customPrices) ? 'discount_changed' : null,
+      !jsonEqual(body.customerTerms, undefined) && !jsonEqual(body.customerTerms, previous.customerTerms) ? 'terms_changed' : null,
     ].filter((value): value is string => value !== null);
     const amendmentType = changes.length === 1 ? changes[0] : 'manual_adjustment';
     const { data, error } = await admin.rpc('append_enterprise_contract_amendment', {
