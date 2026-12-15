@@ -10,23 +10,35 @@ async function GET__unobserved(request: Request, { params }: { params: Promise<{
     const { contractId } = await params;
     const { admin, barbershopId, role } = await requireModuleContext('multi_location', 'team', request);
     if (role !== 'owner') return NextResponse.json({ error: 'Owner access required' }, { status: 403 });
+    const { data: contract, error: contractError } = await admin.from('enterprise_contracts')
+      .select('professionals_contracted,locations_contracted').eq('id', contractId)
+      .eq('barbershop_id', barbershopId).maybeSingle();
+    if (contractError) throw contractError;
+    if (!contract) return NextResponse.json({ error: 'Contract not found' }, { status: 404 });
     const { data: resources, error } = await admin.from('enterprise_contract_resources')
       .select('*').eq('contract_id', contractId).eq('barbershop_id', barbershopId)
       .order('effective_from', { ascending: false }).limit(500);
     if (error) throw error;
     const current = (resources ?? []).filter((row) => !row.effective_until);
-    const summarize = (type: 'professional' | 'location') => {
+    const summarize = (type: 'professional' | 'location', minimum: number) => {
       const rows = current.filter((row) => row.resource_type === type);
+      const includedInMinimum = rows.filter((row) => row.included_in_minimum).length;
+      const additionalBillable = rows.filter((row) => row.billable && !row.included_in_minimum).length;
+      const billableQuantity = Math.max(minimum, includedInMinimum) + additionalBillable;
       return {
         active: rows.filter((row) => row.status === 'active').length,
         inactive: rows.filter((row) => row.status === 'inactive').length,
         temporarilyDisabled: rows.filter((row) => row.status === 'temporarily_disabled').length,
-        billable: rows.filter((row) => row.billable && row.status !== 'inactive').length,
-        includedInMinimum: rows.filter((row) => row.included_in_minimum).length,
+        billable: rows.filter((row) => row.billable).length,
+        includedInMinimum,
+        additionalBillable,
+        billableQuantity,
+        billingReviewRequired: billableQuantity > minimum,
       };
     };
     return NextResponse.json({ resources: resources ?? [], summary: {
-      professionals: summarize('professional'), locations: summarize('location'),
+      professionals: summarize('professional', Number(contract.professionals_contracted)),
+      locations: summarize('location', Number(contract.locations_contracted)),
     } }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     const response = moduleErrorResponse(error);
