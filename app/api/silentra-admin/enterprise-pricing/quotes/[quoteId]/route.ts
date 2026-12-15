@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
+import { calculateEnterprisePrice } from '@/lib/billing/enterprise-pricing-engine';
 import { assertSameOrigin } from '@/services/billing/http';
 
 export const runtime = 'nodejs';
@@ -40,7 +41,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     const { admin, user } = await requirePlatformAdmin();
     const { quoteId } = await params;
     if (!UUID.test(quoteId)) return json({ error: 'Proposta inválida.' }, 400);
-    const parsed = await readJsonObject(request, { maxBytes: 4096, allowedKeys: ['action', 'approvalId', 'note'] });
+    const parsed = await readJsonObject(request, { maxBytes: 4096, allowedKeys: ['action', 'approvalId', 'note', 'locations', 'professionals', 'interval', 'extras', 'discountCodes', 'customPrices', 'customerTerms'] });
     if (!parsed.ok) return parsed.response;
     const action = parsed.value.action;
     const note = typeof parsed.value.note === 'string' ? parsed.value.note.trim().slice(0, 1000) : '';
@@ -77,6 +78,83 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       });
       if (eventError) throw eventError;
       return json({ success: true, approval, status: rejected || !pending ? 'draft' : quote.status });
+    }
+
+    if (action === 'create_version') {
+      if (['accepted','rejected','expired','cancelled','converted'].includes(quote.status)) return json({ error: 'Esta proposta está bloqueada e não aceita novas versões.' }, 409);
+      const { data: current, error: currentError } = await admin.from('enterprise_quote_versions').select('*')
+        .eq('id', quote.current_version_id).eq('quote_id', quoteId).eq('barbershop_id', quote.barbershop_id).maybeSingle();
+      if (currentError) throw currentError;
+      if (!current) return json({ error: 'Versão atual não encontrada.' }, 409);
+      const previous = current.snapshot as Record<string, unknown>;
+      const locations = parsed.value.locations === undefined ? Number(previous.locations) : Number(parsed.value.locations);
+      const professionals = parsed.value.professionals === undefined ? Number(previous.professionals) : Number(parsed.value.professionals);
+      const interval = parsed.value.interval === undefined ? String(previous.interval) : String(parsed.value.interval);
+      const extras = parsed.value.extras === undefined ? previous.extras ?? [] : parsed.value.extras;
+      const discountCodes = parsed.value.discountCodes === undefined ? previous.discountCodes ?? [] : parsed.value.discountCodes;
+      const customPrices = parsed.value.customPrices === undefined ? previous.customPrices ?? [] : parsed.value.customPrices;
+      const customerTerms = typeof parsed.value.customerTerms === 'string' ? parsed.value.customerTerms.trim().slice(0, 10000) : String(previous.customerTerms ?? '');
+      if (!Number.isInteger(locations) || locations < 1 || locations > 500 || !Number.isInteger(professionals) ||
+        professionals < 1 || professionals > 500 || !['month','year'].includes(interval) ||
+        !Array.isArray(extras) || extras.length > 50 || !Array.isArray(discountCodes) || discountCodes.length > 20 ||
+        !Array.isArray(customPrices) || customPrices.length > 50) return json({ error: 'Os dados da nova versão são inválidos.' }, 400);
+      const now = new Date().toISOString();
+      const { data: catalog, error: catalogError } = await admin.from('enterprise_pricing_catalogs').select('id')
+        .eq('barbershop_id', quote.barbershop_id).eq('status', 'active').maybeSingle();
+      if (catalogError) throw catalogError;
+      if (!catalog) return json({ error: 'A organização não tem catálogo ativo.' }, 409);
+      const { data: catalogVersion, error: catalogVersionError } = await admin.from('enterprise_pricing_catalog_versions')
+        .select('id,annual_discount_bps,minimum_recurring_cents').eq('catalog_id', catalog.id).eq('barbershop_id', quote.barbershop_id)
+        .eq('status', 'published').lte('valid_from', now).or('valid_until.is.null,valid_until.gt.' + now)
+        .order('version_number', { ascending: false }).limit(1).maybeSingle();
+      if (catalogVersionError) throw catalogVersionError;
+      if (!catalogVersion) return json({ error: 'Não existe uma versão de preços publicada e válida.' }, 409);
+      const [componentResult, discountResult, ruleResult] = await Promise.all([
+        admin.from('enterprise_pricing_components').select('*').eq('catalog_version_id', catalogVersion.id).eq('barbershop_id', quote.barbershop_id)
+          .eq('active', true).lte('valid_from', now).or('valid_until.is.null,valid_until.gt.' + now),
+        admin.from('enterprise_pricing_discounts').select('*').eq('catalog_version_id', catalogVersion.id).eq('barbershop_id', quote.barbershop_id).eq('active', true),
+        admin.from('enterprise_quote_approval_rules').select('*').eq('barbershop_id', quote.barbershop_id).eq('active', true),
+      ]);
+      if (componentResult.error || discountResult.error || ruleResult.error) throw componentResult.error ?? discountResult.error ?? ruleResult.error;
+      const overrides = new Map<string, number>();
+      for (const item of customPrices) {
+        if (!item || typeof item.componentId !== 'string' || !Number.isSafeInteger(item.unitAmountCents) ||
+          item.unitAmountCents < 0 || item.unitAmountCents > 100000000 || overrides.has(item.componentId)) return json({ error: 'Preço personalizado inválido.' }, 400);
+        if (!(componentResult.data ?? []).some((component) => component.id === item.componentId)) return json({ error: 'Componente personalizado inválido.' }, 400);
+        overrides.set(item.componentId, item.unitAmountCents);
+      }
+      const pricing = calculateEnterprisePrice({
+        catalogVersionId: catalogVersion.id,
+        components: (componentResult.data ?? []).map((component) => overrides.has(component.id) ? { ...component, unit_amount_cents: overrides.get(component.id) } : component) as never,
+        discounts: (discountResult.data ?? []) as never,
+        input: { locations, professionals, interval: interval as 'month' | 'year', extras: extras as never, discountCodes: discountCodes as never },
+        annualDiscountBps: catalogVersion.annual_discount_bps,
+        minimumRecurringCents: Number(catalogVersion.minimum_recurring_cents),
+      });
+      const subtotal = pricing.subtotalCents;
+      const discountBps = subtotal > 0 ? Math.round(pricing.discountCents * 10000 / subtotal) : 0;
+      const approvals: Array<{ rule_key: string; threshold: number; actual_value: number }> = [];
+      for (const rule of ruleResult.data ?? []) {
+        let actual = 0;
+        if (rule.rule_key === 'discount_bps') actual = discountBps;
+        else if (rule.rule_key === 'minimum_recurring_cents') actual = pricing.monthlyRecurringCents;
+        else if (rule.rule_key === 'special_terms') actual = customerTerms.length > 0 ? 1 : 0;
+        else if (rule.rule_key === 'custom_component') actual = overrides.size > 0 ? 1 : 0;
+        if ((rule.rule_key === 'minimum_recurring_cents' && actual < Number(rule.threshold)) ||
+          (rule.rule_key !== 'minimum_recurring_cents' && actual > Number(rule.threshold))) approvals.push({ rule_key: rule.rule_key, threshold: Number(rule.threshold), actual_value: actual });
+      }
+      const snapshot = {
+        ...previous, catalogVersionId: catalogVersion.id, locations, professionals, interval, extras, discountCodes,
+        customPrices, components: pricing.lines, discounts: pricing.discounts, customerTerms,
+      };
+      const { data, error } = await admin.rpc('create_enterprise_quote_version_atomic', {
+        p_quote_id: quoteId, p_barbershop_id: quote.barbershop_id,
+        p_expected_current_version_id: quote.current_version_id, p_user_id: user.id, p_source: 'seller',
+        p_snapshot: snapshot, p_pricing_result: pricing, p_conditions: customerTerms, p_approvals: approvals,
+      });
+      if (error) throw error;
+      if (!data?.ok) return json({ error: data?.code ?? 'Não foi possível criar a nova versão.' }, 409);
+      return json({ success: true, version: data, pricing }, 201);
     }
 
     if (action === 'set_negotiating') {
