@@ -222,6 +222,9 @@ export async function proxy(request: NextRequest) {
   }
 
   response.headers.set('Content-Security-Policy', contentSecurityPolicy);
+  if (maintenanceActive && !platformAdmin) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
   // A nonce is unique per request and must never be stored in a shared cache.
   response.headers.set('Cache-Control', 'private, no-store');
   return response;
