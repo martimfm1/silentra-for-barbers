@@ -239,20 +239,22 @@ async function processPaidSubscriptionInvoice(invoice: Stripe.Invoice, stripeEve
     Math.floor(Date.now() / 1000);
   const occurredAt = new Date(paidAt * 1000).toISOString();
 
-  // Growth Intelligence records real B2B subscription revenue in the invoice
-  // currency. The separate MoneyFlow platform ledger remains EUR-only.
-  await recordGrowthStripeEvent({
-    stripeEventId,
-    eventType: 'payment_succeeded',
-    subscription,
-    occurredAt,
-    payload: {
-      stripe_invoice_id: fields.id,
-      amount_minor: fields.amount_paid,
-      currency: String(fields.currency ?? '').toUpperCase(),
-      invoice_number: fields.number ?? null,
-    },
-  });
+  // Enterprise contract revenue is recorded in its own immutable invoice/payment ledger.
+  // Existing plan subscriptions continue to feed Growth Intelligence.
+  if (!subscription.metadata.enterprise_contract_id?.trim()) {
+    await recordGrowthStripeEvent({
+      stripeEventId,
+      eventType: 'payment_succeeded',
+      subscription,
+      occurredAt,
+      payload: {
+        stripe_invoice_id: fields.id,
+        amount_minor: fields.amount_paid,
+        currency: String(fields.currency ?? '').toUpperCase(),
+        invoice_number: fields.number ?? null,
+      },
+    });
+  }
 
   // MoneyFlow currently links an EUR account in the Silentra finance context.
   // Non-EUR invoices are deliberately left out rather than converted silently.
