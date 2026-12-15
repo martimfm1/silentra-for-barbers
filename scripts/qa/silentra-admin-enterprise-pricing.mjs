@@ -57,7 +57,7 @@ assert.match(quoteApi, /create_enterprise_quote_version_atomic/);
 assert.match(quoteApi, /randomBytes/);
 assert.match(quoteApi, /createHash/);
 assert.match(quoteApi, /sendEmail/);
-assert.match(quoteApi, /public_token_hash: _publicTokenHash/);
+assert.match(quoteApi, /public_token_expires_at/);
 assert.match(consoleSource, /Enviar proposta/);
 assert.match(consoleSource, /Link seguro da proposta/);
 assert.match(quoteApi, /REVISION_EXTRA_COMPONENT_UNAVAILABLE/);
