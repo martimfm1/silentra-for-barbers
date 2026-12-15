@@ -200,6 +200,7 @@ export default function SilentraAdminCommandCenter({ adminEmail }: { adminEmail:
               { label: 'Relatórios', icon: BarChart3, href: '/silentra-admin/reports' },
               { label: 'Suporte', icon: LifeBuoy, href: legacy('support') },
               { label: 'Financeiro', icon: CircleDollarSign, href: legacy('payments') },
+              { label: 'Enterprise Pricing', icon: CircleDollarSign, href: '/silentra-admin/enterprise-pricing' },
               { label: 'Contratos Enterprise', icon: FileText, href: '/silentra-admin/enterprise' },
               { label: 'Comunicações', icon: MessageSquareText, href: legacy('communications') },
               { label: 'Manutenção', icon: Wrench, href: '/silentra-admin/manutencao' },
