@@ -563,7 +563,6 @@ begin
     status=case when status in ('cancelled','expired') then status else p_contract_status end,
     renews_at=coalesce(p_period_end,renews_at),
     last_payment_status=case
-      when p_contract_status='active' then 'paid'
       when p_contract_status='pending_payment' then 'pending'
       when p_contract_status='past_due' then 'failed'
       else last_payment_status end,
