@@ -301,7 +301,7 @@ begin
   end if;
   return old;
 end;
-$$;;
+$$;
 drop trigger if exists enterprise_contract_manual_payments_immutable on public.enterprise_contract_payments;
 create trigger enterprise_contract_manual_payments_immutable before update or delete
 on public.enterprise_contract_payments for each row execute function private.prevent_manual_enterprise_payment_mutation();
@@ -312,7 +312,7 @@ as $$
 begin
   raise exception 'ENTERPRISE_CONTRACT_HISTORY_CANNOT_BE_DELETED' using errcode='55000';
 end;
-$$;;
+$$;
 drop trigger if exists enterprise_contracts_no_delete on public.enterprise_contracts;
 create trigger enterprise_contracts_no_delete before delete
 on public.enterprise_contracts for each row execute function private.prevent_enterprise_contract_delete();
@@ -335,7 +335,7 @@ begin
   end if;
   return new;
 end;
-$$;;
+$$;
 drop trigger if exists enterprise_contract_resources_immutable on public.enterprise_contract_resources;
 create trigger enterprise_contract_resources_immutable before update
 on public.enterprise_contract_resources for each row execute function private.prevent_enterprise_contract_resource_mutation();
@@ -710,7 +710,7 @@ begin
       'billable',p_billable,'included_in_minimum',p_included_in_minimum,'effective_from',p_effective_from));
   return jsonb_build_object('ok',true,'resource',to_jsonb(created_row));
 end;
-$$;;
+$$;
 revoke all on function public.set_enterprise_contract_resource(uuid,uuid,uuid,text,uuid,text,boolean,boolean,boolean,timestamptz) from public,anon,authenticated;
 grant execute on function public.set_enterprise_contract_resource(uuid,uuid,uuid,text,uuid,text,boolean,boolean,boolean,timestamptz) to service_role;
 
@@ -757,7 +757,7 @@ begin
   end if;
   return jsonb_build_object('ok',true,'created',adjustment_id is not null);
 end;
-$$;;
+$$;
 revoke all on function public.record_enterprise_contract_refund(text,text,bigint,text,text) from public,anon,authenticated;
 grant execute on function public.record_enterprise_contract_refund(text,text,bigint,text,text) to service_role;
 
