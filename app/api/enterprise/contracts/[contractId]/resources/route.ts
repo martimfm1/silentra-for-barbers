@@ -97,8 +97,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     if (!data?.ok) return NextResponse.json({ error: data?.code ?? 'RESOURCE_UPDATE_FAILED' }, { status: 409 });
     return NextResponse.json({ resource: data.resource }, { status: 201, headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
-    const response = moduleErrorResponse(error);
-    if (response) return response;
+    if (error instanceof Error && error.name === 'PlatformAdminError') return NextResponse.json({ error: 'Not found' }, { status: 404 });
     return NextResponse.json({ error: 'Unable to update contract resource' }, { status: 500 });
   }
 }
