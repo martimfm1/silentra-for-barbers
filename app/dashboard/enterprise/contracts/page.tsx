@@ -136,7 +136,7 @@ export default function EnterpriseContractsPage() {
     const data = await perform('/api/enterprise/contracts/' + selected.id + '/amendments', 'POST', {
       locations: Number(locations), professionals: Number(professionals), interval,
       reason, effectiveAt: new Date().toISOString(),
-    });
+    }, true);
     if (data) { setReason(''); await refresh(selected.id); }
   };
 
