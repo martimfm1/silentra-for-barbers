@@ -441,10 +441,7 @@ begin
     stripe_customer_id=coalesce(p_customer_id,stripe_customer_id),
     stripe_subscription_id=p_subscription_id,stripe_status=p_stripe_status,
     status=case when status in ('cancelled','expired') then status else p_contract_status end,
-    renews_at=coalesce(p_period_end,renews_at),last_payment_status=case
-      when p_stripe_status='active' then 'paid'
-      when p_stripe_status in ('past_due','unpaid','incomplete') then 'failed'
-      else last_payment_status end,
+    renews_at=coalesce(p_period_end,renews_at),
     last_payment_status=case
       when p_contract_status='active' then 'paid'
       when p_contract_status='pending_payment' then 'pending'
