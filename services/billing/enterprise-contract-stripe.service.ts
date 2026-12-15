@@ -323,6 +323,24 @@ export class EnterpriseContractStripeService {
     return true;
   }
 
+  static async syncRefund(refund: Stripe.Refund, eventId: string) {
+    if (refund.status !== 'succeeded') return false;
+    const paymentIntentId = typeof refund.payment_intent === 'string'
+      ? refund.payment_intent
+      : refund.payment_intent?.id ?? null;
+    if (!paymentIntentId) return false;
+    const { data, error } = await createAdminClient().rpc('record_enterprise_contract_refund', {
+      p_refund_id: refund.id,
+      p_payment_intent_id: paymentIntentId,
+      p_amount_cents: refund.amount,
+      p_status: refund.status,
+      p_event_id: eventId,
+    });
+    if (error) throw error;
+    if (data?.code === 'PAYMENT_NOT_FOUND') return false;
+    return Boolean(data?.ok);
+  }
+
   static async getOrCreateCustomer(ownerUserId: string) {
     return BarbershopStripeService.getOrCreateCustomer(ownerUserId);
   }
