@@ -13,7 +13,7 @@ async function GET__unobserved(request: Request) {
         .select('status,payment_method,monthly_equivalent_cents,recurring_amount_cents,billing_interval,currency')
         .eq('barbershop_id', barbershopId),
       admin.from('enterprise_contract_invoices')
-        .select('status,currency,total_cents,amount_due_cents,amount_paid_cents,amount_remaining_cents,discount_cents,tax_cents')
+        .select('status,currency,stripe_payment_intent_id,total_cents,amount_due_cents,amount_paid_cents,amount_remaining_cents,discount_cents,tax_cents')
         .eq('barbershop_id', barbershopId),
       admin.from('enterprise_contract_adjustments')
         .select('adjustment_type,currency,amount_cents')
@@ -36,7 +36,8 @@ async function GET__unobserved(request: Request) {
     const mrr = active.reduce((total, item) => total + Number(item.monthly_equivalent_cents ?? 0), 0);
     const invoicedCents = sum(eurInvoices, 'total_cents');
     const receivedCents = eurPayments.filter((item) => ['succeeded','partially_refunded','refunded'].includes(item.status))
-      .reduce((total, item) => total + Math.max(0, Number(item.amount_cents ?? 0) - Number(item.amount_refunded_cents ?? 0)), 0);
+      .reduce((total, item) => total + Math.max(0, Number(item.amount_cents ?? 0) - Number(item.amount_refunded_cents ?? 0)), 0)
+      + sum(eurInvoices.filter((item) => !item.stripe_payment_intent_id), 'amount_paid_cents');
     return NextResponse.json({
       currency: 'EUR',
       contracts: {
