@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
+import { assertSameOrigin } from '@/services/billing/http';
 import { calculateEnterprisePrice } from '@/lib/billing/enterprise-pricing-engine';
 
 export const runtime = 'nodejs';
@@ -12,6 +13,7 @@ const json = (body: unknown, status = 200) => NextResponse.json(body, { status, 
 
 async function POST__unobserved(request: Request) {
   try {
+    assertSameOrigin(request);
     const { admin, user } = await requirePlatformAdmin();
     const parsed = await readJsonObject(request, { maxBytes: 48 * 1024, allowedKeys: [
       'organizationId','recipientName','recipientEmail','validUntil','contractDurationMonths','internalNotes','customerTerms',
@@ -93,6 +95,7 @@ async function POST__unobserved(request: Request) {
     return json({ quote: data, pricing }, 201);
   } catch (error) {
     if (error instanceof Error && error.name === 'PlatformAdminError') return json({ error: 'Not found' }, 404);
+    if (error instanceof Error && error.name === 'BillingError') return json({ error: 'Invalid request origin' }, 403);
     const message = error instanceof Error ? error.message : '';
     const clientErrors = new Set([
       'INVALID_LOCATIONS_QUANTITY','INVALID_PROFESSIONALS_QUANTITY','AT_LEAST_ONE_LOCATION_REQUIRED',
