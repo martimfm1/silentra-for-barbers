@@ -14,7 +14,7 @@ async function GET__unobserved(request:Request) {
     const {admin,barbershopId,role}=await requireModuleContext('multi_location','team',request);
     if(role!=='owner') return NextResponse.json({error:'Owner access required'},{status:403});
     const {data,error}=await admin.from('enterprise_quotes').select(
-      'id,quote_number,status,recipient_name,recipient_email,valid_until,contract_duration_months,created_at,updated_at,current_version_id,enterprise_quote_versions(id,version_number,total_cents,interval,created_at),enterprise_quote_approvals(id,status,rule_key)'
+      'id,quote_number,status,recipient_name,recipient_email,valid_until,contract_duration_months,created_at,updated_at,current_version_id,enterprise_quote_versions!enterprise_quotes_current_version_id_fkey(id,version_number,total_cents,interval,created_at),enterprise_quote_approvals(id,status,rule_key)'
     ).eq('barbershop_id',barbershopId).order('created_at',{ascending:false}).limit(100);
     if(error) throw error;
     return NextResponse.json({quotes:data??[]},{headers:{'Cache-Control':'private, no-store'}});
