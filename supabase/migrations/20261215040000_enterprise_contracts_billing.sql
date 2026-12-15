@@ -686,7 +686,7 @@ begin
 end;
 $;
 revoke all on function public.set_enterprise_contract_resource(uuid,uuid,uuid,text,uuid,text,boolean,boolean,boolean,timestamptz) from public,anon,authenticated;
-grant execute on function public.set_enterprise_contract_resource(uuid,uuid,uuid,text,uuid,text,boolean,boolean,timestamptz) to service_role;
+grant execute on function public.set_enterprise_contract_resource(uuid,uuid,uuid,text,uuid,text,boolean,boolean,boolean,timestamptz) to service_role;
 
 create or replace function public.record_enterprise_contract_refund(
   p_refund_id text,p_payment_intent_id text,p_amount_cents bigint,p_status text,p_event_id text
