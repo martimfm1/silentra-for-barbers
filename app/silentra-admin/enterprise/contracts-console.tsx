@@ -3,8 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ArrowLeft, Building2, CalendarClock, CheckCircle2, CircleDollarSign,
-  FileText, Plus, RefreshCw, Search, ShieldCheck, Users, Wallet,
+  ArrowLeft, CalendarClock, CircleDollarSign, FileText, Plus, RefreshCw, Search, ShieldCheck, Wallet,
 } from 'lucide-react';
 
 type Quote = { id: string; barbershop_id: string; quote_number: number; status: string; organization_name: string };
@@ -46,6 +45,9 @@ export default function EnterpriseContractsConsole() {
   const [locations, setLocations] = useState('1');
   const [interval, setInterval] = useState<'month' | 'year'>('month');
   const [amendmentReason, setAmendmentReason] = useState('');
+  const [extrasJson, setExtrasJson] = useState('[]');
+  const [discountCodesInput, setDiscountCodesInput] = useState('');
+  const [customerTerms, setCustomerTerms] = useState('');
   const [paymentAmount, setPaymentAmount] = useState('');
   const [paymentReference, setPaymentReference] = useState('');
   const [paymentStatus, setPaymentStatus] = useState('succeeded');
@@ -127,9 +129,14 @@ export default function EnterpriseContractsConsole() {
   };
   const amend = async () => {
     if (!selected) return;
+    let extras: unknown;
+    try { extras = JSON.parse(extrasJson); } catch { setError('Os extras têm de estar num JSON válido.'); return; }
+    if (!Array.isArray(extras)) { setError('Os extras têm de ser uma lista JSON.'); return; }
     const result = await call('/api/enterprise/contracts/' + selected.id + '/amendments', 'POST', {
       barbershopId: selected.barbershop_id, professionals: Number(professionals), locations: Number(locations),
       interval, reason: amendmentReason, effectiveAt: new Date().toISOString(),
+      extras, discountCodes: discountCodesInput.split(',').map((value) => value.trim()).filter(Boolean),
+      customerTerms,
     }, true);
     if (result) { setAmendmentReason(''); await load(selected.id); }
   };
@@ -260,7 +267,12 @@ export default function EnterpriseContractsConsole() {
                   <div><label className={labelClass}>Localizações contratadas</label><input className={inputClass} type="number" min="1" max="500" value={locations} onChange={(e) => setLocations(e.target.value)} /></div>
                   <div><label className={labelClass}>Periodicidade</label><select className={inputClass} value={interval} onChange={(e) => setInterval(e.target.value as 'month'|'year')}><option value="month">Mensal</option><option value="year">Anual</option></select></div>
                 </div>
-                <div><label className={labelClass}>Motivo / condições comerciais</label><input className={inputClass} value={amendmentReason} onChange={(e) => setAmendmentReason(e.target.value)} placeholder="Descrever a alteração e as condições acordadas" /></div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div><label className={labelClass}>Extras (JSON)</label><textarea className={inputClass + ' min-h-20 py-2'} value={extrasJson} onChange={(e) => setExtrasJson(e.target.value)} placeholder='[{"componentId":"…","quantity":1}]' /></div>
+                  <div><label className={labelClass}>Códigos de desconto</label><input className={inputClass} value={discountCodesInput} onChange={(e) => setDiscountCodesInput(e.target.value)} placeholder="PARCERIA, ANUAL" /></div>
+                </div>
+                <div><label className={labelClass}>Condições especiais</label><textarea className={inputClass + ' min-h-20 py-2'} value={customerTerms} onChange={(e) => setCustomerTerms(e.target.value)} placeholder="Condições comerciais acordadas com a organização" /></div>
+                <div><label className={labelClass}>Motivo da alteração</label><input className={inputClass} value={amendmentReason} onChange={(e) => setAmendmentReason(e.target.value)} placeholder="Descrever a alteração" /></div>
                 <button className={buttonClass} disabled={busy || !amendmentReason.trim()} onClick={() => void amend()}>Guardar nova versão contratual</button>
               </section>
 
