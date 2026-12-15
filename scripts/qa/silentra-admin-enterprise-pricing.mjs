@@ -56,6 +56,8 @@ assert.match(consoleSource, /Recursos contratados/);
 assert.match(consoleSource, /Histórico/);
 assert.match(consoleSource, /Registar fatura manual/);
 assert.match(consoleSource, /Registar pagamento manual/);
+assert.match(consoleSource, /Ajuste financeiro/);
+assert.match(consoleSource, /Guardar ajuste/);
 assert.match(consoleSource, /Aplicar adenda/);
 assert.match(consoleSource, /Cancelar contrato/);
 assert.match(consoleSource, /Idempotency-Key/);
