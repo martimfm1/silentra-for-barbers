@@ -145,7 +145,8 @@ declare
   v_activated integer := 0;
   v_deactivated integer := 0;
 begin
-  if coalesce(auth.role(), '') <> 'service_role' then
+  if coalesce(auth.role(), '') <> 'service_role'
+    and session_user not in ('postgres', 'supabase_admin') then
     raise exception 'forbidden' using errcode = '42501';
   end if;
 
@@ -179,3 +180,30 @@ $$;
 
 revoke all on function public.process_platform_maintenance_schedule() from public, anon, authenticated;
 grant execute on function public.process_platform_maintenance_schedule() to service_role;
+
+
+-- Execute the scheduler inside Postgres once per minute. This does not rely
+-- on frontend polling or Vercel Cron availability/frequency.
+create extension if not exists pg_cron;
+
+do $maintenance_schedule$
+declare
+  v_job_id bigint;
+begin
+  for v_job_id in
+    select jobid
+    from cron.job
+    where jobname = 'silentra-global-maintenance-scheduler'
+  loop
+    perform cron.unschedule(v_job_id);
+  end loop;
+
+  perform cron.schedule(
+    'silentra-global-maintenance-scheduler',
+    '* * * * *',
+    $$select public.process_platform_maintenance_schedule();$$
+  );
+end;
+$maintenance_schedule$;
+
+notify pgrst, 'reload schema';
