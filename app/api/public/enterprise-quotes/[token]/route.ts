@@ -18,7 +18,7 @@ async function GET__unobserved(_request:Request,{params}:{params:Promise<{token:
     quote.valid_until<=now||!['sent','viewed','negotiating'].includes(quote.status))
     return NextResponse.json({error:'This proposal link is no longer available'},{status:410});
   const {data:version,error:versionError}=await admin.from('enterprise_quote_versions').select(
-    'id,version_number,snapshot,pricing_result,subtotal_cents,discount_cents,tax_cents,total_cents,interval,conditions,created_at'
+    'id,version_number,pricing_result,subtotal_cents,discount_cents,tax_cents,total_cents,interval,conditions,created_at'
   ).eq('id',quote.current_version_id).eq('quote_id',quote.id).maybeSingle();
   if(versionError) throw versionError;
   if(!version) return NextResponse.json({error:'Proposal version not found'},{status:404});
