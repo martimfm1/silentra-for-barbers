@@ -1,0 +1,110 @@
+import { NextResponse } from 'next/server';
+import { withApiObservability } from '@/lib/observability/api';
+import { readJsonObject } from '@/lib/security/request-validation';
+import { moduleErrorResponse, requireModuleContext } from '@/services/modules/authorization';
+
+export const runtime = 'nodejs';
+
+async function POST__unobserved(request: Request, { params }: { params: Promise<{ contractId: string }> }) {
+  try {
+    const { contractId } = await params;
+    const { admin, barbershopId, userId, role } = await requireModuleContext('multi_location', 'team', request);
+    if (role !== 'owner') return NextResponse.json({ error: 'Owner access required' }, { status: 403 });
+    const parsed = await readJsonObject(request, {
+      maxBytes: 4096,
+      allowedKeys: ['reference', 'subtotalCents', 'discountCents', 'taxCents', 'totalCents', 'amountPaidCents', 'status', 'dueAt', 'periodStart', 'periodEnd'],
+    });
+    if (!parsed.ok) return parsed.response;
+    const body = parsed.value;
+    const reference = typeof body.reference === 'string' ? body.reference.trim().slice(0, 160) : '';
+    const subtotal = body.subtotalCents;
+    const discount = body.discountCents ?? 0;
+    const tax = body.taxCents ?? 0;
+    const total = body.totalCents;
+    const amountPaid = body.amountPaidCents ?? 0;
+    const status = body.status ?? 'open';
+    const requestKey = request.headers.get('idempotency-key')?.trim() || '';
+    const validMoney = (value: unknown) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= 100_000_000;
+    const dueAt = typeof body.dueAt === 'string' ? new Date(body.dueAt) : null;
+    const periodStart = typeof body.periodStart === 'string' ? new Date(body.periodStart) : null;
+    const periodEnd = typeof body.periodEnd === 'string' ? new Date(body.periodEnd) : null;
+    if (reference.length < 2 || !validMoney(subtotal) || !validMoney(discount) || !validMoney(tax) ||
+      !validMoney(total) || !validMoney(amountPaid) || Number(discount) > Number(subtotal) ||
+      Number(amountPaid) > Number(total) || Number(total) !== Number(subtotal) - Number(discount) + Number(tax) ||
+      !['open', 'paid', 'void'].includes(String(status)) ||
+      (dueAt && Number.isNaN(dueAt.getTime())) ||
+      (periodStart && Number.isNaN(periodStart.getTime())) ||
+      (periodEnd && Number.isNaN(periodEnd.getTime())) ||
+      (periodStart && periodEnd && periodEnd <= periodStart) ||
+      requestKey.length < 8 || requestKey.length > 120) {
+      return NextResponse.json({ error: 'Invalid external invoice details or missing Idempotency-Key' }, { status: 400 });
+    }
+    const { data: contract, error: contractError } = await admin.from('enterprise_contracts')
+      .select('id,status').eq('id', contractId).eq('barbershop_id', barbershopId).maybeSingle();
+    if (contractError) throw contractError;
+    if (!contract) return NextResponse.json({ error: 'Contract not found' }, { status: 404 });
+    if (['cancelled', 'expired'].includes(contract.status)) return NextResponse.json({ error: 'Contract is closed' }, { status: 409 });
+
+    const invoicePayload = {
+      contract_id: contractId,
+      barbershop_id: barbershopId,
+      stripe_invoice_id: null,
+      external_reference: reference,
+      source: 'manual',
+      invoice_number: reference,
+      status,
+      currency: 'EUR',
+      amount_due_cents: Number(total) - Number(amountPaid),
+      amount_paid_cents: Number(amountPaid),
+      amount_remaining_cents: Number(total) - Number(amountPaid),
+      subtotal_cents: Number(subtotal),
+      discount_cents: Number(discount),
+      tax_cents: Number(tax),
+      total_cents: Number(total),
+      due_at: dueAt?.toISOString() ?? null,
+      period_start: periodStart?.toISOString() ?? null,
+      period_end: periodEnd?.toISOString() ?? null,
+      paid_at: status === 'paid' ? new Date().toISOString() : null,
+      idempotency_key: `manual-invoice:${contractId}:${requestKey}`,
+      last_synced_at: new Date().toISOString(),
+    };
+    const { data: invoice, error } = await admin.from('enterprise_contract_invoices').upsert(invoicePayload, {
+      onConflict: 'idempotency_key', ignoreDuplicates: true,
+    }).select('*').maybeSingle();
+    if (error) throw error;
+    let result = invoice;
+    if (!result) {
+      const existing = await admin.from('enterprise_contract_invoices').select('*')
+        .eq('idempotency_key', invoicePayload.idempotency_key).eq('barbershop_id', barbershopId).maybeSingle();
+      if (existing.error) throw existing.error;
+      result = existing.data;
+    }
+    if (!result) throw new Error('MANUAL_INVOICE_PERSISTENCE_FAILED');
+    if (result.source !== 'manual' || result.external_reference !== reference ||
+      Number(result.total_cents) !== Number(total) || Number(result.amount_paid_cents) !== Number(amountPaid)) {
+      return NextResponse.json({ error: 'Idempotency key was already used with different invoice details' }, { status: 409 });
+    }
+    if (invoice) {
+      const { error: contractUpdateError } = await admin.from('enterprise_contracts').update({
+        last_invoice_id: reference,
+        updated_at: new Date().toISOString(),
+      }).eq('id', contractId).eq('barbershop_id', barbershopId);
+      if (contractUpdateError) throw contractUpdateError;
+      const { error: eventError } = await admin.from('enterprise_contract_events').insert({
+        contract_id: contractId, barbershop_id: barbershopId, actor_id: userId,
+        event_type: 'contract.manual_invoice.recorded',
+        metadata: { invoice_id: result.id, reference, total_cents: total, status },
+      });
+      if (eventError) throw eventError;
+    }
+    return NextResponse.json({ invoice: result, reused: !invoice }, {
+      status: invoice ? 201 : 200, headers: { 'Cache-Control': 'private, no-store' },
+    });
+  } catch (error) {
+    const response = moduleErrorResponse(error);
+    if (response) return response;
+    return NextResponse.json({ error: 'Unable to record external invoice' }, { status: 500 });
+  }
+}
+
+export const POST = withApiObservability('/api/enterprise/contracts/[contractId]/invoices', POST__unobserved);
