@@ -86,7 +86,7 @@ async function POST__unobserved(request:Request,{params}:{params:Promise<{token:
     });
     if(acceptError) throw acceptError;
     if(!data?.ok) {
-      const status=data?.code==='INVALID_TOKEN'?410:data?.code==='NOT_FOUND'?404:409;
+      const status=data?.code==='INVALID_TOKEN'?410:data?.code==='NOT_FOUND'?404:data?.code==='EMAIL_MISMATCH'?403:409;
       return NextResponse.json({error:data?.code??'ACCEPTANCE_FAILED'},{status});
     }
     return NextResponse.json({success:true,status:'accepted'});
