@@ -232,6 +232,16 @@ alter table public.enterprise_contract_payments
   add column if not exists payment_method text not null default 'stripe';
 alter table public.enterprise_contract_payments
   add column if not exists idempotency_key text;
+alter table public.enterprise_contract_payments
+  drop constraint if exists enterprise_contract_payments_payment_method_check;
+alter table public.enterprise_contract_payments
+  add constraint enterprise_contract_payments_payment_method_check
+  check (payment_method in ('stripe','manual'));
+alter table public.enterprise_contract_payments
+  drop constraint if exists enterprise_contract_payments_refund_limit_check;
+alter table public.enterprise_contract_payments
+  add constraint enterprise_contract_payments_refund_limit_check
+  check (amount_refunded_cents <= amount_cents);
 create unique index if not exists enterprise_contract_payments_idempotency_uidx
   on public.enterprise_contract_payments(idempotency_key)
   where idempotency_key is not null;
