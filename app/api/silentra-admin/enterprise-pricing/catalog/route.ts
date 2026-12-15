@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
+import { assertSameOrigin } from '@/services/billing/http';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -13,6 +14,7 @@ const json = (body: unknown, status = 200) => NextResponse.json(body, { status, 
 
 async function POST__unobserved(request: Request) {
   try {
+    assertSameOrigin(request);
     const { admin, user } = await requirePlatformAdmin();
     const parsed = await readJsonObject(request, { maxBytes: 32 * 1024, allowedKeys: [
       'action','organizationId','catalogId','versionId','name','component','discount','discountId',
@@ -249,6 +251,7 @@ async function POST__unobserved(request: Request) {
     return json({ error: 'Ação comercial não suportada.' }, 400);
   } catch (error) {
     if (error instanceof Error && error.name === 'PlatformAdminError') return json({ error: 'Not found' }, 404);
+    if (error instanceof Error && error.name === 'BillingError') return json({ error: 'Invalid request origin' }, 403);
     return json({ error: 'Não foi possível guardar a alteração comercial.' }, 500);
   }
 }
