@@ -17,7 +17,7 @@ async function GET__unobserved(_request: Request, { params }: { params: Promise<
     const { admin } = await requirePlatformAdmin();
     const { quoteId } = await params;
     if (!UUID.test(quoteId)) return json({ error: 'Proposta inválida.' }, 400);
-    const { data: quote, error } = await admin.from('enterprise_quotes').select('*').eq('id', quoteId).maybeSingle();
+    const { data: quote, error } = await admin.from('enterprise_quotes').select('id,barbershop_id,catalog_id,status,recipient_name,recipient_email,valid_until,contract_duration_months,internal_notes,customer_terms,created_by,created_at,updated_at,current_version_id,accepted_version_id,accepted_at,accepted_by_name,accepted_by_email,public_token_expires_at,public_token_revoked_at,last_viewed_at').eq('id', quoteId).maybeSingle();
     if (error) throw error;
     if (!quote) return json({ error: 'Proposta não encontrada.' }, 404);
     const [organization, versions, events, approvals, conversion] = await Promise.all([
@@ -29,8 +29,7 @@ async function GET__unobserved(_request: Request, { params }: { params: Promise<
     ]);
     const failed = [organization, versions, events, approvals, conversion].find((item) => item.error);
     if (failed?.error) throw failed.error;
-    const { public_token_hash: _publicTokenHash, ...safeQuote } = quote;
-    return json({ quote: safeQuote, organization: organization.data, versions: versions.data ?? [], events: events.data ?? [], approvals: approvals.data ?? [], conversion: conversion.data });
+    return json({ quote, organization: organization.data, versions: versions.data ?? [], events: events.data ?? [], approvals: approvals.data ?? [], conversion: conversion.data });
   } catch (error) {
     if (error instanceof Error && error.name === 'PlatformAdminError') return json({ error: 'Not found' }, 404);
     if (error instanceof Error && error.name === 'BillingError') return json({ error: 'Invalid request origin' }, 403);
