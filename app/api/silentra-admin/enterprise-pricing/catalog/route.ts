@@ -18,7 +18,7 @@ async function POST__unobserved(request: Request) {
     const { admin, user } = await requirePlatformAdmin();
     const parsed = await readJsonObject(request, { maxBytes: 32 * 1024, allowedKeys: [
       'action','organizationId','catalogId','versionId','name','component','discount','discountId',
-      'ruleKey','ruleValue','annualDiscountBps','minimumRecurringCents','status'
+      'ruleKey','ruleValue','componentId','annualDiscountBps','minimumRecurringCents','status'
     ] });
     if (!parsed.ok) return parsed.response;
     const body = parsed.value;
@@ -177,6 +177,17 @@ async function POST__unobserved(request: Request) {
         .upsert(payload, { onConflict: 'catalog_version_id,component_key' }).select('*').single();
       if (error) throw error;
       await audit(catalogId, versionId, 'component.created', { componentKey: key, category });
+      return json({ component: data });
+    }
+
+    if (action === 'set_component_status') {
+      const componentId = typeof body.componentId === 'string' ? body.componentId : '';
+      if (!UUID.test(componentId) || typeof body.status !== 'boolean') return json({ error: 'Estado do componente inválido.' }, 400);
+      const { data, error } = await admin.from('enterprise_pricing_components').update({ active: body.status })
+        .eq('id', componentId).eq('catalog_version_id', versionId).eq('barbershop_id', organizationId).select('*').maybeSingle();
+      if (error) throw error;
+      if (!data) return json({ error: 'Componente não encontrado nesta versão.' }, 404);
+      await audit(catalogId, versionId, 'component.created', { componentKey: data.component_key, archived: !body.status });
       return json({ component: data });
     }
 
