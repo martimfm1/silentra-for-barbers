@@ -25,7 +25,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     const reference = typeof body.reference === 'string' ? body.reference.trim().slice(0, 160) : null;
     const effectiveAt = typeof body.effectiveAt === 'string' ? new Date(body.effectiveAt) : new Date();
     const idempotencyKey = request.headers.get('idempotency-key')?.trim() || '';
-    if (!['credit', 'debit', 'discount', 'tax_correction'].includes(String(type)) ||
+    if (!['credit', 'debit', 'discount', 'tax_correction', 'refund'].includes(String(type)) ||
       typeof amount !== 'number' || !Number.isSafeInteger(amount) || amount <= 0 || amount > 100_000_000 ||
       reason.length < 3 || Number.isNaN(effectiveAt.getTime()) ||
       idempotencyKey.length < 8 || idempotencyKey.length > 120) {
