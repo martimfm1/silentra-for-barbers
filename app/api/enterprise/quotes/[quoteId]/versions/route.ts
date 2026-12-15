@@ -75,7 +75,7 @@ async function POST__unobserved(request:Request,{params}:{params:Promise<{quoteI
    components:pricing.lines,discounts:pricing.discounts,recipientName,recipientEmail,
    contractDurationMonths:duration,validUntil:validUntil.toISOString(),customerTerms};
   const {data,error:rpcError}=await admin.rpc('create_enterprise_quote_version_atomic',{
-   p_quote_id:quoteId,p_barbershop_id:barbershopId,p_user_id:userId,p_source:'seller',
+   p_quote_id:quoteId,p_barbershop_id:barbershopId,p_expected_current_version_id:quote.current_version_id,p_user_id:userId,p_source:'seller',
    p_snapshot:snapshot,p_pricing_result:pricing,p_conditions:customerTerms,p_approvals:approvals
   });
   if(rpcError) throw rpcError;
