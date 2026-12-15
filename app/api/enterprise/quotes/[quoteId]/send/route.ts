@@ -9,11 +9,11 @@ async function POST__unobserved(request:Request,{params}:{params:Promise<{quoteI
   const {quoteId}=await params;
   const {admin,barbershopId,userId,role}=await requireModuleContext('multi_location','team',request);
   if(role!=='owner') return NextResponse.json({error:'Owner access required'},{status:403});
-  const {data:quote,error}=await admin.from('enterprise_quotes').select('id,status,current_version_id,valid_until,recipient_email,public_token_expires_at,public_token_revoked_at')
+  const {data:quote,error}=await admin.from('enterprise_quotes').select('id,status,current_version_id,valid_until,recipient_email,public_token_hash,public_token_expires_at,public_token_revoked_at')
     .eq('id',quoteId).eq('barbershop_id',barbershopId).maybeSingle();
   if(error) throw error;
   if(!quote) return NextResponse.json({error:'Quote not found'},{status:404});
-  const expiredLink=Boolean(quote.public_token_revoked_at)||!quote.public_token_expires_at||new Date(quote.public_token_expires_at).getTime()<=Date.now();
+  const expiredLink=!quote.public_token_hash||Boolean(quote.public_token_revoked_at)||!quote.public_token_expires_at||new Date(quote.public_token_expires_at).getTime()<=Date.now();
   const canResend=['sent','viewed'].includes(quote.status)&&expiredLink;
   if(!['draft','negotiating'].includes(quote.status)&&!canResend) return NextResponse.json({error:'Quote cannot be sent from its current state'},{status:409});
   if(!quote.current_version_id||new Date(quote.valid_until).getTime()<=Date.now()) return NextResponse.json({error:'Quote has expired or has no version'},{status:409});
