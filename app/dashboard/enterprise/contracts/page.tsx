@@ -62,6 +62,9 @@ export default function EnterpriseContractsPage() {
   const [resourceStatus, setResourceStatus] = useState('active');
   const [billable, setBillable] = useState(true);
   const [included, setIncluded] = useState(false);
+  const [manualPaymentAmount, setManualPaymentAmount] = useState('');
+  const [manualPaymentReference, setManualPaymentReference] = useState('');
+  const [manualPaymentStatus, setManualPaymentStatus] = useState('succeeded');
 
   const refresh = useCallback(async (preferredId?: string) => {
     setLoading(true);
@@ -152,6 +155,20 @@ export default function EnterpriseContractsPage() {
       effectiveFrom: new Date().toISOString(),
     });
     if (data) { setResourceId(''); await refresh(selected.id); }
+  };
+
+  const addManualPayment = async () => {
+    if (!selected) return;
+    const amountCents = Math.round(Number(manualPaymentAmount.replace(',', '.')) * 100);
+    const data = await perform('/api/enterprise/contracts/' + selected.id + '/payments', 'POST', {
+      amountCents, status: manualPaymentStatus, reference: manualPaymentReference,
+      paidAt: new Date().toISOString(),
+    }, true);
+    if (data) {
+      setManualPaymentAmount('');
+      setManualPaymentReference('');
+      await refresh(selected.id);
+    }
   };
 
   const checkout = async () => {
@@ -302,6 +319,26 @@ export default function EnterpriseContractsPage() {
                         <p>{t('Incluídos no mínimo', 'Included in minimum')}: {summary.includedInMinimum ?? 0}</p>
                       </div>;
                     })}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border-white/10 bg-zinc-950/60">
+                <CardHeader><CardTitle className="text-base">{t('Registar pagamento manual', 'Record manual payment')}</CardTitle></CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="space-y-1.5"><Label>{t('Valor (€)', 'Amount (€)')}</Label><Input inputMode="decimal" value={manualPaymentAmount} onChange={(e) => setManualPaymentAmount(e.target.value)} placeholder="150,00" /></div>
+                    <div className="space-y-1.5"><Label>{t('Referência', 'Reference')}</Label><Input value={manualPaymentReference} onChange={(e) => setManualPaymentReference(e.target.value)} placeholder={t('Transferência / comprovativo', 'Transfer / receipt')} /></div>
+                    <div className="space-y-1.5"><Label>{t('Estado', 'Status')}</Label><select value={manualPaymentStatus} onChange={(e) => setManualPaymentStatus(e.target.value)} className="h-10 w-full rounded-md border border-white/10 bg-zinc-900 px-3 text-sm"><option value="succeeded">{t('Recebido', 'Received')}</option><option value="pending">{t('Pendente', 'Pending')}</option><option value="failed">{t('Falhado', 'Failed')}</option></select></div>
+                  </div>
+                  <Button variant="outline" onClick={() => void addManualPayment()} disabled={busy || Number(manualPaymentAmount.replace(',', '.')) <= 0 || manualPaymentReference.trim().length < 2}>{t('Guardar pagamento', 'Save payment')}</Button>
+                  <p className="text-xs text-muted-foreground">{t('Regista apenas a referência e o estado do pagamento. Não emite faturas ou documentos fiscais.', 'Records only the payment reference and status. It does not issue invoices or tax documents.')}</p>
+                  <div className="space-y-2">
+                    {(details.payments ?? []).length === 0 && <p className="text-sm text-muted-foreground">{t('Sem pagamentos registados.', 'No payments recorded.')}</p>}
+                    {(details.payments ?? []).map((payment: any) => <div key={payment.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 p-3">
+                      <div><p className="text-sm font-medium">{payment.payment_method === 'manual' ? t('Manual', 'Manual') : 'Stripe'} · {payment.status}</p><p className="text-xs text-muted-foreground">{payment.reference || payment.stripe_payment_intent_id || '—'}</p></div>
+                      <p className="text-sm font-semibold tabular-nums">{money(payment.amount_cents - payment.amount_refunded_cents, locale)}</p>
+                    </div>)}
                   </div>
                 </CardContent>
               </Card>
