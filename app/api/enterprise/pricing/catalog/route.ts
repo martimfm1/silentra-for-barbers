@@ -38,7 +38,7 @@ async function POST__unobserved(request: Request) {
     const {admin,barbershopId,userId,role}=await requireModuleContext('multi_location','team',request);
     if(role!=='owner') return NextResponse.json({error:'Only the organization owner can manage pricing'},{status:403});
     const parsed=await readJsonObject(request,{maxBytes:32*1024,allowedKeys:[
-      'action','catalogId','versionId','name','component','discount','ruleKey','ruleValue','status','annualDiscountBps','minimumRecurringCents'
+      'action','catalogId','versionId','name','component','discount','ruleKey','ruleValue','status','annualDiscountBps','minimumRecurringCents','discountId'
     ]});
     if(!parsed.ok) return parsed.response;
     const body=parsed.value;
@@ -145,7 +145,7 @@ async function POST__unobserved(request: Request) {
         annual_discount_bps:annualDiscountBps,minimum_recurring_cents:minimumRecurringCents
       }).eq('id',versionId).eq('barbershop_id',barbershopId).eq('status','draft').select('*').single();
       if(error) throw error;
-      await audit('version.created',catalogId,versionId,{annualDiscountBps,minimumRecurringCents});
+      await audit('version.settings.updated',catalogId,versionId,{annualDiscountBps,minimumRecurringCents});
       return NextResponse.json({version:updated});
     }
     if(action==='save_component') {
@@ -175,7 +175,7 @@ async function POST__unobserved(request: Request) {
         max_quantity:maximum,tax_rate_bps:tax,active:value.active!==false,
         valid_from:typeof value.valid_from==='string'?value.valid_from:new Date().toISOString(),
         valid_until:typeof value.valid_until==='string'?value.valid_until:null};
-      const {data,error}=await admin.from('enterprise_pricing_components').insert(payload).select('*').single();
+      const {data,error}=await admin.from('enterprise_pricing_components').upsert(payload,{onConflict:'catalog_version_id,component_key'}).select('*').single();
       if(error) throw error;
       await audit('component.created',catalogId,versionId,{componentKey:key,category});
       return NextResponse.json({component:data},{status:201});
@@ -202,10 +202,14 @@ async function POST__unobserved(request: Request) {
         minimum_subtotal_cents:Number.isSafeInteger(value.minimum_subtotal_cents)?value.minimum_subtotal_cents:0,
         valid_from:typeof value.valid_from==='string'?value.valid_from:null,
         valid_until:typeof value.valid_until==='string'?value.valid_until:null,active:value.active!==false};
-      const {data,error}=await admin.from('enterprise_pricing_discounts').insert(payload).select('*').single();
+      const discountId=typeof body.discountId==='string'?body.discountId:'';
+      const query=discountId
+        ? admin.from('enterprise_pricing_discounts').update(payload).eq('id',discountId).eq('barbershop_id',barbershopId).eq('catalog_version_id',versionId)
+        : admin.from('enterprise_pricing_discounts').insert(payload);
+      const {data,error}=await query.select('*').single();
       if(error) throw error;
-      await audit('discount.created',catalogId,versionId,{code,scope});
-      return NextResponse.json({discount:data},{status:201});
+      await audit('discount.created',catalogId,versionId,{code,scope,updated:Boolean(discountId)});
+      return NextResponse.json({discount:data},{status:discountId?200:201});
     }
     if(action==='save_rule') {
       const ruleKey=typeof body.ruleKey==='string'?body.ruleKey.trim():'';
