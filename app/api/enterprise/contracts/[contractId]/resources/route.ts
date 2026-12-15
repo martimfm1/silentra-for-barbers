@@ -23,13 +23,14 @@ async function GET__unobserved(request: Request, { params }: { params: Promise<{
     const summarize = (type: 'professional' | 'location', minimum: number) => {
       const rows = current.filter((row) => row.resource_type === type);
       const includedInMinimum = rows.filter((row) => row.included_in_minimum).length;
-      const additionalBillable = rows.filter((row) => row.billable && !row.included_in_minimum).length;
+      const billableRows = rows.filter((row) => row.billable && row.status !== 'inactive');
+      const additionalBillable = billableRows.filter((row) => !row.included_in_minimum).length;
       const billableQuantity = Math.max(minimum, includedInMinimum) + additionalBillable;
       return {
         active: rows.filter((row) => row.status === 'active').length,
         inactive: rows.filter((row) => row.status === 'inactive').length,
         temporarilyDisabled: rows.filter((row) => row.status === 'temporarily_disabled').length,
-        billable: rows.filter((row) => row.billable).length,
+        billable: billableRows.length,
         includedInMinimum,
         additionalBillable,
         billableQuantity,
