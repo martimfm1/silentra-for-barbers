@@ -203,10 +203,16 @@ async function POST__unobserved(request: Request) {
         valid_from:typeof value.valid_from==='string'?value.valid_from:null,
         valid_until:typeof value.valid_until==='string'?value.valid_until:null,active:value.active!==false};
       const discountId=typeof body.discountId==='string'?body.discountId:'';
-      const query=discountId
-        ? admin.from('enterprise_pricing_discounts').update(payload).eq('id',discountId).eq('barbershop_id',barbershopId).eq('catalog_version_id',versionId)
-        : admin.from('enterprise_pricing_discounts').insert(payload);
-      const {data,error}=await query.select('*').single();
+      let data;
+      let error;
+      if(discountId) {
+        const updated=await admin.from('enterprise_pricing_discounts').update(payload).eq('id',discountId)
+          .eq('barbershop_id',barbershopId).eq('catalog_version_id',versionId).select('*').single();
+        data=updated.data; error=updated.error;
+      } else {
+        const inserted=await admin.from('enterprise_pricing_discounts').insert(payload).select('*').single();
+        data=inserted.data; error=inserted.error;
+      }
       if(error) throw error;
       await audit('discount.created',catalogId,versionId,{code,scope,updated:Boolean(discountId)});
       return NextResponse.json({discount:data},{status:discountId?200:201});
@@ -225,11 +231,13 @@ async function POST__unobserved(request: Request) {
       return NextResponse.json({rule:data},{status:200});
     }
     if(action==='publish_version') {
-      const {data:components,error:componentsError}=await admin.from('enterprise_pricing_components').select('category')
+      const {data:components,error:componentsError}=await admin.from('enterprise_pricing_components').select('category,min_quantity,max_quantity,included_quantity')
         .eq('barbershop_id',barbershopId).eq('catalog_version_id',versionId).eq('active',true);
       if(componentsError) throw componentsError;
-      const categories=new Set((components??[]).map((c)=>c.category));
-      if(!['base','locations','professionals'].every((category)=>categories.has(category))) {
+      const requiredCategories=['base','locations','professionals'];
+      const categories=new Map<string,number>();
+      for(const component of components??[]) categories.set(component.category,(categories.get(component.category)??0)+1);
+      if(!requiredCategories.every((category)=>categories.get(category)===1)) {
         return NextResponse.json({error:'A base, location and professional component are required before publishing'},{status:409});
       }
       const {data:published,error}=await admin.from('enterprise_pricing_catalog_versions').update({
