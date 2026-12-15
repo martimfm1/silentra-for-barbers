@@ -11,32 +11,26 @@ const resourcesApi = await read('app/api/enterprise/contracts/[contractId]/resou
 const manualPaymentsApi = await read('app/api/enterprise/contracts/[contractId]/payments/route.ts');
 const manualInvoicesApi = await read('app/api/enterprise/contracts/[contractId]/invoices/route.ts');
 const adjustmentsApi = await read('app/api/enterprise/contracts/[contractId]/adjustments/route.ts');
-const checkoutApi = await read('app/api/enterprise/contracts/[contractId]/checkout/route.ts');
-const stripeService = await read('services/billing/enterprise-contract-stripe.service.ts');
 const webhook = await read('app/api/stripe/webhook/route.ts');
 const dashboard = await read('app/dashboard/enterprise/contracts/page.tsx');
+const adminDashboard = await read('app/silentra-admin/enterprise/contracts-console.tsx');
+const adminPage = await read('app/silentra-admin/enterprise/page.tsx');
 const metrics = await read('app/api/enterprise/contracts/metrics/route.ts');
 
 for (const table of [
   'enterprise_contracts','enterprise_contract_versions','enterprise_contract_amendments',
   'enterprise_contract_resources','enterprise_contract_invoices','enterprise_contract_payments',
-  'enterprise_contract_adjustments','enterprise_contract_billing_operations',
-  'enterprise_stripe_products','enterprise_stripe_prices',
+  'enterprise_contract_adjustments',
 ]) assert.match(migration, new RegExp('create table if not exists public\\.' + table, 'i'));
 
 assert.match(migration, /create_enterprise_contract_from_quote/i);
 assert.match(migration, /append_enterprise_contract_amendment/i);
 assert.match(migration, /set_enterprise_contract_resource/i);
-assert.match(migration, /sync_enterprise_contract_subscription/i);
-assert.match(migration, /record_enterprise_contract_invoice/i);
-assert.match(migration, /record_enterprise_contract_refund/i);
+assert.match(migration, /payment_method = 'manual'/i);
+assert.match(migration, /source='manual'/i);
 assert.match(migration, /MANUAL_ENTERPRISE_PAYMENT_IMMUTABLE/i);
-assert.match(migration, /stripe_refund_id text/i);
 assert.match(migration, /quote_id uuid not null unique/i);
-assert.match(migration, /stripe_subscription_id text unique/i);
-assert.match(migration, /stripe_invoice_id text not null unique/i);
 assert.match(migration, /enterprise_contract_invoices_source_check/i);
-assert.match(migration, /stripe_payment_intent_id text not null unique/i);
 assert.match(migration, /ENTERPRISE_CONTRACT_LEDGER_IMMUTABLE/i);
 assert.match(migration, /for update/i);
 assert.match(migration, /foreign key \(barbershop_id,professional_id\)[\s\S]*references public\.professionals/i);
@@ -49,8 +43,8 @@ assert.match(contractsApi, /create_enterprise_contract_from_quote/i);
 assert.match(detailApi, /enterprise_contract_invoices/i);
 assert.match(amendmentsApi, /calculateEnterprisePrice/);
 assert.match(amendmentsApi, /append_enterprise_contract_amendment/i);
-assert.match(amendmentsApi, /replaceExistingSubscription/i);
-assert.match(amendmentsApi, /ENTERPRISE_STRIPE_LIVE_ENABLED/);
+assert.match(amendmentsApi, /requirePlatformAdmin/);
+assert.doesNotMatch(amendmentsApi, /Stripe|stripe|replaceExistingSubscription/);
 assert.match(actionsApi, /idempotency-key/i);
 assert.match(resourcesApi, /set_enterprise_contract_resource/i);
 assert.match(manualPaymentsApi, /payment_method: 'manual'/);
