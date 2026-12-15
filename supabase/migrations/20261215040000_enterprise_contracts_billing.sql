@@ -286,6 +286,40 @@ drop trigger if exists enterprise_contract_manual_payments_immutable on public.e
 create trigger enterprise_contract_manual_payments_immutable before update or delete
 on public.enterprise_contract_payments for each row execute function private.prevent_manual_enterprise_payment_mutation();
 
+create or replace function private.prevent_enterprise_contract_delete()
+returns trigger language plpgsql set search_path=''
+as $
+begin
+  raise exception 'ENTERPRISE_CONTRACT_HISTORY_CANNOT_BE_DELETED' using errcode='55000';
+end;
+$;
+drop trigger if exists enterprise_contracts_no_delete on public.enterprise_contracts;
+create trigger enterprise_contracts_no_delete before delete
+on public.enterprise_contracts for each row execute function private.prevent_enterprise_contract_delete();
+drop trigger if exists enterprise_contract_resources_no_delete on public.enterprise_contract_resources;
+create trigger enterprise_contract_resources_no_delete before delete
+on public.enterprise_contract_resources for each row execute function private.prevent_enterprise_contract_delete();
+drop trigger if exists enterprise_contract_invoices_no_delete on public.enterprise_contract_invoices;
+create trigger enterprise_contract_invoices_no_delete before delete
+on public.enterprise_contract_invoices for each row execute function private.prevent_enterprise_contract_delete();
+drop trigger if exists enterprise_contract_payments_no_delete on public.enterprise_contract_payments;
+create trigger enterprise_contract_payments_no_delete before delete
+on public.enterprise_contract_payments for each row execute function private.prevent_enterprise_contract_delete();
+
+create or replace function private.prevent_enterprise_contract_resource_mutation()
+returns trigger language plpgsql set search_path=''
+as $
+begin
+  if (to_jsonb(new) - 'effective_until') is distinct from (to_jsonb(old) - 'effective_until') then
+    raise exception 'ENTERPRISE_CONTRACT_RESOURCE_HISTORY_IMMUTABLE' using errcode='55000';
+  end if;
+  return new;
+end;
+$;
+drop trigger if exists enterprise_contract_resources_immutable on public.enterprise_contract_resources;
+create trigger enterprise_contract_resources_immutable before update
+on public.enterprise_contract_resources for each row execute function private.prevent_enterprise_contract_resource_mutation();
+
 create or replace function private.prevent_enterprise_contract_ledger_mutation()
 returns trigger language plpgsql set search_path=''
 as $$
