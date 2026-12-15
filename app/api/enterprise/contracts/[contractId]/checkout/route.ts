@@ -40,11 +40,12 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       .in('status', ['active', 'trialing', 'past_due', 'incomplete'])
       .limit(1).maybeSingle();
     if (existingSubscriptionError) throw existingSubscriptionError;
-    if (existingPlanSubscription?.stripe_subscription_id) {
-      return NextResponse.json({
-        error: 'This organization already has a Stripe subscription. Enterprise billing must amend that subscription instead of creating a duplicate.',
-        code: 'EXISTING_STRIPE_SUBSCRIPTION',
-      }, { status: 409 });
+    const existingStripeSubscriptionId = existingPlanSubscription?.stripe_subscription_id ?? null;
+    if (existingStripeSubscriptionId) {
+      const { data: linkedContract, error: linkedContractError } = await admin.from('enterprise_contracts')
+        .select('id').eq('stripe_subscription_id', existingStripeSubscriptionId).neq('id', contractId).maybeSingle();
+      if (linkedContractError) throw linkedContractError;
+      if (linkedContract) return NextResponse.json({ error: 'This Stripe subscription is already linked to another Enterprise contract' }, { status: 409 });
     }
     if (!['pending_payment', 'past_due'].includes(contract.status)) return NextResponse.json({ error: 'Contract is not awaiting Stripe checkout' }, { status: 409 });
     if (Number(contract.tax_amount_cents ?? 0) > 0) {
@@ -75,12 +76,53 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       .select('*').eq('idempotency_key', idempotencyKey).eq('barbershop_id', barbershopId).single();
     if (operationReadError) throw operationReadError;
     if (operation.status === 'succeeded' && operation.stripe_object_id) {
+      if (operation.result_snapshot?.kind === 'subscription_update') {
+        const subscription = await getStripeClient().subscriptions.retrieve(operation.stripe_object_id);
+        return NextResponse.json({ subscriptionId: subscription.id, updated: true, status: subscription.status, reused: true }, {
+          headers: { 'Cache-Control': 'private, no-store' },
+        });
+      }
       const session = await getStripeClient().checkout.sessions.retrieve(operation.stripe_object_id);
       if (session.status === 'open' && session.url) {
         return NextResponse.json({ url: session.url, sessionId: session.id, reused: true }, { headers: { 'Cache-Control': 'private, no-store' } });
       }
       if (session.status === 'complete') return NextResponse.json({ error: 'Checkout has already been completed' }, { status: 409 });
       return NextResponse.json({ error: 'This checkout session expired. Start a new attempt with a new Idempotency-Key.' }, { status: 409 });
+    }
+
+    if (existingStripeSubscriptionId) {
+      const existingSubscription = await getStripeClient().subscriptions.retrieve(existingStripeSubscriptionId);
+      if (existingSubscription.items.data.length !== 1 || (existingSubscription as typeof existingSubscription & { pending_update?: unknown }).pending_update) {
+        return NextResponse.json({ error: 'Existing subscription has multiple items or a pending change. Manual reconciliation is required before linking this contract.' }, { status: 409 });
+      }
+      const updated = await EnterpriseContractStripeService.replaceExistingSubscription({
+        subscriptionId: existingStripeSubscriptionId,
+        contractId,
+        barbershopId,
+        versionId: version.id,
+        recurringAmountCents: Number(version.recurring_amount_cents),
+        oneTimeAmountCents: Number(version.one_time_amount_cents),
+        interval: version.billing_interval,
+        idempotencyKey,
+      });
+      const customerId = typeof updated.customer === 'string' ? updated.customer : updated.customer.id;
+      const now = new Date().toISOString();
+      const [operationUpdate, contractUpdate] = await Promise.all([
+        admin.from('enterprise_contract_billing_operations').update({
+          operation_type: 'subscription_update', status: 'succeeded', stripe_object_id: updated.id,
+          result_snapshot: { kind: 'subscription_update', subscriptionId: updated.id, status: updated.status },
+          updated_at: now,
+        }).eq('id', operation.id).eq('barbershop_id', barbershopId),
+        admin.from('enterprise_contracts').update({
+          stripe_customer_id: customerId, stripe_subscription_id: updated.id,
+          stripe_status: updated.status, status: 'pending_payment', last_payment_status: 'pending',
+          updated_at: now,
+        }).eq('id', contractId).eq('barbershop_id', barbershopId),
+      ]);
+      if (operationUpdate.error || contractUpdate.error) throw operationUpdate.error ?? contractUpdate.error;
+      return NextResponse.json({ subscriptionId: updated.id, updated: true, status: updated.status, pendingPayment: true }, {
+        status: 200, headers: { 'Cache-Control': 'private, no-store' },
+      });
     }
 
     const customerId = contract.stripe_customer_id || await BarbershopStripeService.getOrCreateCustomer(userId);
