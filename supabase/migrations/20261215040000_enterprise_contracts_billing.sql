@@ -243,6 +243,11 @@ create table if not exists public.enterprise_contract_adjustments (
 
 alter table public.enterprise_contract_adjustments
   add column if not exists stripe_refund_id text;
+alter table public.enterprise_contract_adjustments
+  add column if not exists idempotency_key text;
+create unique index if not exists enterprise_contract_adjustments_idempotency_uidx
+  on public.enterprise_contract_adjustments(idempotency_key)
+  where idempotency_key is not null;
 create unique index if not exists enterprise_contract_adjustments_stripe_refund_uidx
   on public.enterprise_contract_adjustments(stripe_refund_id)
   where stripe_refund_id is not null;
