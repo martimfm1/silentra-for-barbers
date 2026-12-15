@@ -55,7 +55,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     if (role !== 'owner') return NextResponse.json({ error: 'Owner access required' }, { status: 403 });
     const parsed = await readJsonObject(request, {
       maxBytes: 4096,
-      allowedKeys: ['resourceType', 'resourceId', 'status', 'billable', 'includedInMinimum', 'effectiveFrom'],
+      allowedKeys: ['resourceType', 'resourceId', 'status', 'billable', 'includedInMinimum', 'includedInContract', 'effectiveFrom'],
     });
     if (!parsed.ok) return parsed.response;
     const body = parsed.value;
@@ -64,11 +64,12 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     const status = body.status ?? 'active';
     const billable = body.billable ?? true;
     const included = body.includedInMinimum ?? false;
+    const includedInContract = body.includedInContract ?? false;
     const effectiveFrom = typeof body.effectiveFrom === 'string' ? new Date(body.effectiveFrom) : new Date();
     if ((resourceType !== 'professional' && resourceType !== 'location') ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(resourceId) ||
       !['active', 'inactive', 'temporarily_disabled'].includes(String(status)) ||
-      typeof billable !== 'boolean' || typeof included !== 'boolean' || Number.isNaN(effectiveFrom.getTime())) {
+      typeof billable !== 'boolean' || typeof included !== 'boolean' || typeof includedInContract !== 'boolean' || Number.isNaN(effectiveFrom.getTime())) {
       return NextResponse.json({ error: 'Invalid contract resource' }, { status: 400 });
     }
     const { data, error } = await admin.rpc('set_enterprise_contract_resource', {
@@ -79,7 +80,8 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       p_resource_id: resourceId,
       p_status: status,
       p_billable: billable,
-      p_included_in_minimum: included,
+      p_included_in_minimum: resourceType === 'professional' ? included : false,
+      p_included_in_contract: resourceType === 'location' ? includedInContract : false,
       p_effective_from: effectiveFrom.toISOString(),
     });
     if (error) throw error;
