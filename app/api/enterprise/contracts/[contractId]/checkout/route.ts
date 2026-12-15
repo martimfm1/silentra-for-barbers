@@ -40,7 +40,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       .in('status', ['active', 'trialing', 'past_due', 'incomplete'])
       .limit(1).maybeSingle();
     if (existingSubscriptionError) throw existingSubscriptionError;
-    const existingStripeSubscriptionId = existingPlanSubscription?.stripe_subscription_id ?? null;
+    let existingStripeSubscriptionId = existingPlanSubscription?.stripe_subscription_id ?? null;
     if (existingStripeSubscriptionId) {
       const { data: linkedContract, error: linkedContractError } = await admin.from('enterprise_contracts')
         .select('id').eq('stripe_subscription_id', existingStripeSubscriptionId).neq('id', contractId).maybeSingle();
@@ -58,6 +58,26 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     if (versionError) throw versionError;
     if (!version || Number(version.recurring_amount_cents) <= 0) {
       return NextResponse.json({ error: 'Contract has no valid recurring amount' }, { status: 409 });
+    }
+
+    const customerId = contract.stripe_customer_id || await BarbershopStripeService.getOrCreateCustomer(userId);
+    if (!existingStripeSubscriptionId) {
+      const remoteSubscriptions = await getStripeClient().subscriptions.list({
+        customer: customerId, status: 'all', limit: 100,
+      });
+      const activeSubscriptions = remoteSubscriptions.data.filter((subscription) =>
+        !['canceled', 'incomplete_expired'].includes(subscription.status)
+      );
+      if (activeSubscriptions.length > 1) {
+        return NextResponse.json({ error: 'Multiple Stripe subscriptions exist for this customer. Manual reconciliation is required.' }, { status: 409 });
+      }
+      existingStripeSubscriptionId = activeSubscriptions[0]?.id ?? null;
+    }
+    if (existingStripeSubscriptionId) {
+      const { data: linkedContract, error: linkedContractError } = await admin.from('enterprise_contracts')
+        .select('id').eq('stripe_subscription_id', existingStripeSubscriptionId).neq('id', contractId).maybeSingle();
+      if (linkedContractError) throw linkedContractError;
+      if (linkedContract) return NextResponse.json({ error: 'This Stripe subscription is already linked to another Enterprise contract' }, { status: 409 });
     }
 
     const idempotencyKey = `enterprise-contract-checkout:${contractId}:${version.id}:${requestKey}`;
@@ -125,7 +145,6 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       });
     }
 
-    const customerId = contract.stripe_customer_id || await BarbershopStripeService.getOrCreateCustomer(userId);
     const origin = process.env.NEXT_PUBLIC_APP_URL?.trim() || new URL(request.url).origin;
     const successUrl = new URL(`/dashboard/enterprise/contracts/${contractId}`, origin);
     successUrl.searchParams.set('checkout', 'success');
