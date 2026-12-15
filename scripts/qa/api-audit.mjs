@@ -110,7 +110,7 @@ const specializedGuards = [
 
 const routeSecurityChecks = [
   {
-    pattern: /\\/public\\/enterprise-quotes\\/\\[token\\]\\/route\\.ts$/,
+    pattern: /\/public\/enterprise-quotes\/\[token\]\/route\.ts$/,
     markers: [
       'consumePublicRateLimit',
       'createAdminClient',
