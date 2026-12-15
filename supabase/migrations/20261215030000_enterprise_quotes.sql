@@ -3,7 +3,7 @@ begin;
 create table if not exists public.enterprise_quotes (
   id uuid primary key default gen_random_uuid(),
   barbershop_id uuid not null references public.barbershops(id) on delete cascade,
-  catalog_id uuid not null references public.enterprise_pricing_catalogs(id) on delete restrict,
+  catalog_id uuid not null,
   current_version_id uuid,
   quote_number bigint generated always as identity,
   status text not null default 'draft' check (status in (
@@ -29,6 +29,7 @@ create table if not exists public.enterprise_quotes (
   updated_at timestamptz not null default now(),
   unique (barbershop_id, quote_number),
   unique (id, barbershop_id),
+  foreign key (catalog_id, barbershop_id) references public.enterprise_pricing_catalogs(id, barbershop_id) on delete restrict,
   check (valid_until > created_at),
   check (not (status in ('pending_approval','sent','viewed','negotiating','accepted','rejected','expired','cancelled','converted')) or current_version_id is not null)
 );
