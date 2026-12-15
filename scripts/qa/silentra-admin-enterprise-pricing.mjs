@@ -29,6 +29,8 @@ assert.match(catalogApi, /requirePlatformAdmin\(\)/);
 assert.match(catalogApi, /create_catalog/);
 assert.match(catalogApi, /create_version/);
 assert.match(catalogApi, /save_component/);
+assert.match(catalogApi, /set_component_status/);
+assert.match(consoleSource, /Arquivar/);
 assert.match(catalogApi, /save_discount/);
 assert.match(catalogApi, /save_rule/);
 assert.match(catalogApi, /publish_version/);
