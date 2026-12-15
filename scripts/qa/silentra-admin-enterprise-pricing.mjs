@@ -48,6 +48,8 @@ assert.match(quoteApi, /requirePlatformAdmin\(\)/);
 assert.match(quoteApi, /enterprise_quote_approvals/);
 assert.match(quoteApi, /prepare_enterprise_quote_conversion/);
 assert.match(quoteApi, /approval_rejected/);
+assert.match(quoteApi, /set_negotiating/);
+assert.match(consoleSource, /Iniciar negociação/);
 assert.match(shopApi, /enterprise_contracts/);
 assert.match(shopApi, /enterprise_quotes/);
 assert.match(shopApi, /commercialAvailable/);
