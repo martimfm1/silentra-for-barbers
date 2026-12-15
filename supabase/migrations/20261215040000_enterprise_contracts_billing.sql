@@ -407,8 +407,8 @@ begin
     recurring_amount_cents,monthly_equivalent_cents,one_time_amount_cents,discount_amount_cents,
     tax_amount_cents,total_amount_cents,effective_at,created_by
   ) values(c.id,p_barbershop_id,1,'quote',snap,pricing,v.interval,recurring,monthly,one_time,discount,tax,total,p_starts_at,p_user_id)
-  returning * into v;
-  update public.enterprise_contracts set current_version_id=v.id where id=c.id;
+  returning * into cv;
+  update public.enterprise_contracts set current_version_id=cv.id where id=c.id;
   update public.enterprise_quotes set status='converted',updated_at=now() where id=q.id;
   update public.enterprise_quote_conversion_intents set status='completed',contract_reference=c.id::text,updated_at=now()
     where quote_id=q.id;
