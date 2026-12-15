@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
+import { assertSameOrigin } from '@/services/billing/http';
 
 export const runtime = 'nodejs';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -36,13 +37,15 @@ async function GET__unobserved(request: Request) {
     });
   } catch (error) {
     if (error instanceof Error && error.name === 'PlatformAdminError') return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    if (error instanceof Error && error.name === 'BillingError') return NextResponse.json({ error: 'Invalid request origin' }, { status: 403 });
     return NextResponse.json({ error: 'Unable to load Enterprise contracts' }, { status: 500 });
   }
 }
 
 async function POST__unobserved(request: Request) {
   try {
-    const { admin, user } = await requirePlatformAdmin();
+ 
+    assertSameOrigin(request);   const { admin, user } = await requirePlatformAdmin();
     const parsed = await readJsonObject(request, {
       maxBytes: 4096,
       allowedKeys: ['quoteId', 'barbershopId', 'startsAt'],
