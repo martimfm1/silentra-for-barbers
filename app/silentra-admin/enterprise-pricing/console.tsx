@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Activity, ArrowLeft, Building2, CalendarClock, CheckCircle2, CircleDollarSign, CreditCard, FileText, Layers3, RefreshCw, Search, ShieldCheck, Wallet } from 'lucide-react';
 
 type Organization = { id: string; name: string; slug: string | null };
@@ -44,7 +44,7 @@ function Metric({ label, value, note, icon: Icon }: { label: string; value: stri
 function Empty({ title, detail }: { title: string; detail: string }) {
   return <div className="rounded-2xl border border-dashed border-white/10 px-5 py-12 text-center"><p className="text-sm font-medium text-zinc-300">{title}</p><p className="mx-auto mt-1 max-w-md text-xs leading-5 text-zinc-600">{detail}</p></div>;
 }
-function DataTable({ headers, rows, empty }: { headers: string[]; rows: React.ReactNode; empty: boolean }) {
+function DataTable({ headers, rows, empty }: { headers: string[]; rows: ReactNode; empty: boolean }) {
   if (empty) return <Empty title="Sem registos para apresentar" detail="Quando existirem dados comerciais reais que correspondam aos filtros, serão apresentados aqui." />;
   return <div className="overflow-x-auto rounded-2xl border border-white/[0.08]"><table className="w-full min-w-[720px] text-left text-sm"><thead className="bg-white/[0.035] text-[11px] uppercase tracking-wider text-zinc-500"><tr>{headers.map((header) => <th key={header} className="px-4 py-3 font-medium">{header}</th>)}</tr></thead><tbody className="divide-y divide-white/[0.06]">{rows}</tbody></table></div>;
 }
