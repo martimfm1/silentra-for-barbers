@@ -1,5 +1,7 @@
 begin;
 
+create schema if not exists private;
+
 create table if not exists public.enterprise_pricing_catalogs (
   id uuid primary key default gen_random_uuid(),
   barbershop_id uuid not null references public.barbershops(id) on delete cascade,
@@ -32,7 +34,7 @@ create table if not exists public.enterprise_pricing_catalog_versions (
   foreign key (catalog_id, barbershop_id)
     references public.enterprise_pricing_catalogs(id, barbershop_id) on delete cascade,
   check (valid_until is null or valid_until > valid_from),
-  check ((status = 'published') = (published_at is not null))
+  check ((status = 'draft' and published_at is null) or (status in ('published','archived') and published_at is not null))
 );
 create index if not exists enterprise_pricing_version_current_idx
   on public.enterprise_pricing_catalog_versions(barbershop_id, status, valid_from desc);
