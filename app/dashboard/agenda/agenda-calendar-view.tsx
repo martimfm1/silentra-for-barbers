@@ -1086,12 +1086,12 @@ export function AgendaCalendarView({
                 </div>
                 <Clock3 className="size-4 shrink-0 text-emerald-300" aria-hidden="true" />
               </div>
-              {selectedUpcomingAppointments.length === 0 ? (
+              {selectedUpcomingAppointments.length === 0 && selectedBlocks.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-white/10 bg-white/[0.015] px-4 py-8 text-center">
                   <CalendarDays className="mx-auto size-5 text-zinc-700" aria-hidden="true" />
                   <p className="mt-2 text-xs leading-5 text-zinc-500">{t('agendaCalendar.noUpcomingAppointments')}</p>
                 </div>
-              ) : (
+              ) : selectedUpcomingAppointments.length > 0 ? (
                 <div className="space-y-2">
                   {selectedUpcomingAppointments.map((appointment) => (
                     <AgendaAppointmentCard
@@ -1107,7 +1107,38 @@ export function AgendaCalendarView({
                     />
                   ))}
                 </div>
-              )}
+              ) : null}
+              {selectedBlocks.length > 0 ? (
+                <section className="space-y-2" aria-label={locale === 'en' ? 'Blocked times' : 'Bloqueios de horário'}>
+                  <div className="flex items-center justify-between gap-3">
+                    <h4 className="text-xs font-semibold text-zinc-300">
+                      {locale === 'en' ? 'Blocked times' : 'Bloqueios de horário'}
+                    </h4>
+                    <span className="text-[10px] font-medium tabular-nums text-rose-300">
+                      {selectedBlocks.length}
+                    </span>
+                  </div>
+                  {selectedBlocks.map((block) => (
+                    <div
+                      key={block.id}
+                      className="rounded-xl border border-rose-400/15 bg-rose-400/[0.045] p-3"
+                    >
+                      <div className="flex items-center gap-2">
+                        <CalendarOff className="size-3.5 shrink-0 text-rose-300" aria-hidden="true" />
+                        <p className="min-w-0 flex-1 truncate text-xs font-semibold text-rose-100">
+                          {block.reason?.trim() || t('agendaCalendar.scheduleBlock')}
+                        </p>
+                        <span className="shrink-0 text-xs font-semibold tabular-nums text-rose-200">
+                          {formatTime(block.start_time)}–{formatTime(block.end_time)}
+                        </span>
+                      </div>
+                      <p className="mt-1 pl-5 text-[10px] text-rose-200/60">
+                        {block.professionals?.name || t('agendaCalendar.team')}
+                      </p>
+                    </div>
+                  ))}
+                </section>
+              ) : null}
             </section>
           ) : (
             <>

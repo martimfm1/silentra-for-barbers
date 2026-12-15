@@ -120,6 +120,22 @@ assert.ok(agendaCalendar.includes("appointment.status === 'pending' || appointme
 assert.ok(agendaCalendar.includes('new Date(appointment.date_hour).getTime() >= now'));
 assert.ok(agendaCalendar.includes('window.setInterval(() => setNow(Date.now()), 30_000)'));
 assert.ok(agendaCalendar.includes("t('agendaCalendar.noUpcomingAppointments')"));
+const simpleAgendaView = agendaCalendar.slice(
+  agendaCalendar.indexOf("calendarDetailMode === 'simple'"),
+  agendaCalendar.indexOf(") : (", agendaCalendar.indexOf("calendarDetailMode === 'simple'")),
+);
+assert.ok(
+  simpleAgendaView.includes('selectedBlocks.length > 0') &&
+    simpleAgendaView.includes('selectedBlocks.map((block) =>') &&
+    simpleAgendaView.includes('formatTime(block.start_time)') &&
+    simpleAgendaView.includes('formatTime(block.end_time)'),
+  'The simple agenda view must show selected-day schedule blocks with their time range.',
+);
+assert.ok(
+  simpleAgendaView.includes('block.reason?.trim()') &&
+    simpleAgendaView.includes('block.professionals?.name'),
+  'Simple-view schedule blocks must include their reason and assigned professional.',
+);
 assert.ok(settings.includes('calendarDetailModeDirty'));
 assert.ok(settings.includes('saveCalendarDetailMode(calendarDetailMode)'));
 assert.ok(settings.includes('detailMode={calendarDetailMode}'));
