@@ -74,15 +74,6 @@ alter table public.enterprise_quotes
   foreign key (accepted_version_id, barbershop_id)
   references public.enterprise_quote_versions(id, barbershop_id) deferrable initially deferred;
 
-alter table public.enterprise_quotes
-  add constraint enterprise_quotes_current_version_id_fkey
-  foreign key (current_version_id, barbershop_id)
-  references public.enterprise_quote_versions(id, barbershop_id) deferrable initially deferred;
-alter table public.enterprise_quotes
-  add constraint enterprise_quotes_accepted_version_id_fkey
-  foreign key (accepted_version_id, barbershop_id)
-  references public.enterprise_quote_versions(id, barbershop_id) deferrable initially deferred;
-
 create table if not exists public.enterprise_quote_events (
   id bigint generated always as identity primary key,
   quote_id uuid not null,
