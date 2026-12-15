@@ -14,10 +14,18 @@ async function GET__unobserved(request:Request) {
     const {admin,barbershopId,role}=await requireModuleContext('multi_location','team',request);
     if(role!=='owner') return NextResponse.json({error:'Owner access required'},{status:403});
     const {data,error}=await admin.from('enterprise_quotes').select(
-      'id,quote_number,status,recipient_name,recipient_email,valid_until,contract_duration_months,created_at,updated_at,current_version_id,enterprise_quote_versions!enterprise_quotes_current_version_id_fkey(id,version_number,total_cents,interval,created_at),enterprise_quote_approvals(id,status,rule_key)'
+      'id,quote_number,status,recipient_name,recipient_email,valid_until,contract_duration_months,created_at,updated_at,current_version_id,enterprise_quote_versions!enterprise_quotes_current_version_id_fkey(id,version_number,total_cents,interval,created_at)'
     ).eq('barbershop_id',barbershopId).order('created_at',{ascending:false}).limit(100);
     if(error) throw error;
-    return NextResponse.json({quotes:data??[]},{headers:{'Cache-Control':'private, no-store'}});
+    const versionIds=(data??[]).map(q=>q.current_version_id).filter((id):id is string=>typeof id==='string');
+    const {data:approvals,error:approvalError}=versionIds.length
+      ? await admin.from('enterprise_quote_approvals').select('id,quote_id,version_id,status,rule_key')
+        .eq('barbershop_id',barbershopId).in('version_id',versionIds)
+      : {data:[],error:null};
+    if(approvalError) throw approvalError;
+    const quotes=(data??[]).map(q=>({...q,enterprise_quote_approvals:(approvals??[])
+      .filter(a=>a.quote_id===q.id&&a.version_id===q.current_version_id)}));
+    return NextResponse.json({quotes},{headers:{'Cache-Control':'private, no-store'}});
   } catch(error) {
     const response=moduleErrorResponse(error); if(response) return response;
     return NextResponse.json({error:'Unable to load Enterprise quotes'},{status:500});
