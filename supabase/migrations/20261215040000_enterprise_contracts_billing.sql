@@ -492,6 +492,22 @@ begin
     hosted_invoice_url=excluded.hosted_invoice_url,invoice_pdf_url=excluded.invoice_pdf_url,
     stripe_event_id=excluded.stripe_event_id,last_synced_at=now()
   where public.enterprise_contract_invoices.contract_id=excluded.contract_id;
+  if nullif(p_invoice->>'payment_intent','') is not null
+     and coalesce((p_invoice->>'amount_paid')::bigint,0) > 0 then
+    insert into public.enterprise_contract_payments(
+      contract_id,barbershop_id,stripe_payment_intent_id,stripe_invoice_id,status,
+      currency,amount_cents,reference,paid_at,last_synced_at
+    ) values (
+      c.id,p_barbershop_id,p_invoice->>'payment_intent',invoice_id,'succeeded',
+      upper(coalesce(p_invoice->>'currency','EUR')),
+      (p_invoice->>'amount_paid')::bigint,
+      coalesce(p_invoice->>'number',invoice_id),
+      nullif(p_invoice->>'paid_at','')::timestamptz,now()
+    ) on conflict(stripe_payment_intent_id) do update set
+      status='succeeded',amount_cents=excluded.amount_cents,
+      reference=excluded.reference,paid_at=excluded.paid_at,last_synced_at=now()
+    where public.enterprise_contract_payments.contract_id=excluded.contract_id;
+  end if;
   update public.enterprise_contracts set last_invoice_id=invoice_id,
     last_payment_status=case when coalesce((p_invoice->>'amount_paid')::bigint,0)>0 then 'paid'
       when p_invoice->>'status'='open' then 'pending'
