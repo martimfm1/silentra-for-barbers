@@ -31,9 +31,9 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     if (!currentVersion) return NextResponse.json({ error: 'Current contract version not found' }, { status: 409 });
     const previous = currentVersion.snapshot as Record<string, unknown>;
 
-    const locations = body.locations === undefined ? Number(previous.locations ?? contract.locations_contracted) : body.locations;
-    const professionals = body.professionals === undefined ? Number(previous.professionals ?? contract.professionals_contracted) : body.professionals;
-    const interval = body.interval === undefined ? previous.interval ?? contract.billing_interval : body.interval;
+    const locations = body.locations === undefined ? Number(previous.locations ?? contract.locations_contracted) : typeof body.locations === 'number' ? body.locations : Number.NaN;
+    const professionals = body.professionals === undefined ? Number(previous.professionals ?? contract.professionals_contracted) : typeof body.professionals === 'number' ? body.professionals : Number.NaN;
+    const interval = body.interval === undefined ? String(previous.interval ?? contract.billing_interval) : typeof body.interval === 'string' ? body.interval : '';
     const extras = body.extras === undefined ? previous.extras ?? [] : body.extras;
     const discountCodes = body.discountCodes === undefined ? previous.discountCodes ?? [] : body.discountCodes;
     const customPrices = body.customPrices === undefined ? previous.customPrices ?? [] : body.customPrices;
@@ -99,7 +99,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       locations, professionals, interval, extras, discountCodes, customPrices,
       components: pricing.lines,
       discounts: pricing.discounts,
-      customerTerms: clean(body.reason, 2000) || clean(previous.customerTerms, 10000),
+      customerTerms: clean(previous.customerTerms, 10000),
       amendmentReason: reason,
     };
     const nextRecurring = interval === 'year' ? pricing.annualRecurringCents : pricing.monthlyRecurringCents;
