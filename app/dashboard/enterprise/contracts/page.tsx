@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { RefreshCw, CreditCard, CalendarClock, Plus, ArrowUpRight } from 'lucide-react';
 
@@ -25,6 +26,7 @@ type Contract = {
   ends_at: string | null;
   last_payment_status: string;
   stripe_status: string | null;
+  stripe_subscription_id: string | null;
 };
 
 type Metrics = {
