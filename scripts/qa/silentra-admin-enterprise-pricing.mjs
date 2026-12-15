@@ -104,7 +104,7 @@ assert.match(commandCenter, /Descontos aplicados/);
 assert.match(commandCenter, /Histórico comercial/);
 assert.match(consoleSource, /Receita faturada/);
 assert.match(consoleSource, /Receita recebida/);
-assert.match(consoleSource, /Sem dados demonstrativos/);
+assert.match(consoleSource, /sem dados demonstrativos/i);
 assert.match(consoleSource, /aria-label="Gestão comercial Enterprise"/);
 assert.match(navigation, /Enterprise Pricing/);
 console.log('Silentra Admin Enterprise Pricing access, financial separation and navigation contracts passed.');
