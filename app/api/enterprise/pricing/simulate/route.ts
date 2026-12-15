@@ -33,7 +33,7 @@ async function POST__unobserved(request: Request) {
     const now = new Date().toISOString();
     let versionQuery = admin.from('enterprise_pricing_catalog_versions')
       .select('id,catalog_id,annual_discount_bps,minimum_recurring_cents')
-      .eq('barbershop_id', barbershopId).eq('status', 'published');
+      .eq('barbershop_id', barbershopId).in('status', requestedVersionId ? ['published','archived'] : ['published']);
     if (requestedVersionId) versionQuery = versionQuery.eq('id', requestedVersionId);
     else versionQuery = versionQuery.lte('valid_from', now).or(`valid_until.is.null,valid_until.gt.${now}`).order('version_number', { ascending: false }).limit(1);
     const { data: version, error: versionError } = await versionQuery.maybeSingle();
@@ -43,10 +43,11 @@ async function POST__unobserved(request: Request) {
       .select('id').eq('id', version.catalog_id).eq('barbershop_id', barbershopId).maybeSingle();
     if (catalogError) throw catalogError;
     if (!catalog) return NextResponse.json({ error: 'Enterprise pricing is not configured' }, { status: 409 });
+    let componentQuery = admin.from('enterprise_pricing_components').select('*').eq('barbershop_id', barbershopId)
+      .eq('catalog_version_id', version.id).eq('active', true);
+    if (!requestedVersionId) componentQuery = componentQuery.lte('valid_from', now).or(`valid_until.is.null,valid_until.gt.${now}`);
     const [componentResult, discountResult] = await Promise.all([
-      admin.from('enterprise_pricing_components').select('*').eq('barbershop_id', barbershopId)
-        .eq('catalog_version_id', version.id).eq('active', true).lte('valid_from', now)
-        .or(`valid_until.is.null,valid_until.gt.${now}`),
+      componentQuery,
       admin.from('enterprise_pricing_discounts').select('*').eq('barbershop_id', barbershopId)
         .eq('catalog_version_id', version.id).eq('active', true),
     ]);
