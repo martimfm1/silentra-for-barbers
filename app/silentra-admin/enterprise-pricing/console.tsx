@@ -12,7 +12,7 @@ type Row = {
   billing_interval?: string; renews_at?: string; total_cents?: number; amount_paid_cents?: number; amount_remaining_cents?: number;
   due_at?: string; amount_cents?: number; amount_refunded_cents?: number; reference?: string; paid_at?: string;
   entity?: string; label?: string; reason?: string; message?: string; event_type?: string;
-  catalog_id?: string; version_number?: number; catalog_version_id?: string;
+  catalog_id?: string; version_number?: number; catalog_version_id?: string; component_key?: string; category?: string; interval?: string; unit_amount_cents?: number; included_quantity?: number; external_reference?: string;
 };
 type Payload = {
   generatedAt: string;
