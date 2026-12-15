@@ -97,6 +97,17 @@ export default function EnterprisePricingConsole() {
   const [quoteBusy, setQuoteBusy] = useState(false);
   const [contractDetails, setContractDetails] = useState<ContractDetails | null>(null);
   const [contractBusy, setContractBusy] = useState(false);
+  const [contractLocations, setContractLocations] = useState('1');
+  const [contractProfessionals, setContractProfessionals] = useState('1');
+  const [contractReason, setContractReason] = useState('');
+  const [invoiceReference, setInvoiceReference] = useState('');
+  const [invoiceSubtotal, setInvoiceSubtotal] = useState('');
+  const [invoiceDiscount, setInvoiceDiscount] = useState('0');
+  const [invoiceTax, setInvoiceTax] = useState('0');
+  const [invoicePaid, setInvoicePaid] = useState('0');
+  const [paymentAmount, setPaymentAmount] = useState('');
+  const [paymentReference, setPaymentReference] = useState('');
+  const [paymentStatus, setPaymentStatus] = useState('succeeded');
   const [quotePreview, setQuotePreview] = useState<{ totalCents: number; monthlyRecurringCents: number; annualRecurringCents: number; lines: Array<{ name: string; quantity: number; totalCents: number }> } | null>(null);
   const [revisionLocations, setRevisionLocations] = useState('1');
   const [revisionProfessionals, setRevisionProfessionals] = useState('1');
@@ -146,7 +157,27 @@ export default function EnterprisePricingConsole() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Não foi possível abrir o contrato.');
       setContractDetails(result as ContractDetails);
+      setContractLocations(String(result.contract?.locations_contracted ?? 1));
+      setContractProfessionals(String(result.contract?.professionals_contracted ?? 1));
     } catch (e) { setError(e instanceof Error ? e.message : 'Erro ao abrir contrato.'); }
+    finally { setContractBusy(false); }
+  };
+  const mutateContract = async (endpoint: string, body: Record<string, unknown>, confirmation: string) => {
+    if (!contractDetails || !window.confirm(confirmation)) return;
+    const contract = contractDetails.contract;
+    setContractBusy(true); setError(''); setNotice('');
+    try {
+      const response = await fetch('/api/enterprise/contracts/' + contract.id + '/' + endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
+        body: JSON.stringify({ barbershopId: contract.barbershop_id, ...body }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'A operação contratual falhou.');
+      setNotice('Operação contratual guardada.');
+      await openContract(contract.id);
+      await load();
+    } catch (e) { setError(e instanceof Error ? e.message : 'A operação contratual falhou.'); }
     finally { setContractBusy(false); }
   };
   const openQuote = async (quoteId: string) => {
