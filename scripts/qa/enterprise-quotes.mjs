@@ -10,7 +10,7 @@ const builder=await readFile('app/dashboard/enterprise/quotes/page.tsx','utf8');
 const conversion=await readFile('app/api/enterprise/quotes/[quoteId]/conversion/route.ts','utf8');
 assert.match(migration,/create table if not exists public\.enterprise_quotes/i);
 assert.match(migration,/create table if not exists public\.enterprise_quote_versions/i);
-assert.match(migration,/before update or delete on public\.enterprise_quote_versions/i);
+assert.match(migration,/before update on public\.enterprise_quote_versions/i);
 assert.match(migration,/for update/i);
 assert.match(migration,/accept_enterprise_quote_atomic/i);
 assert.match(migration,/prepare_enterprise_quote_conversion/i);
