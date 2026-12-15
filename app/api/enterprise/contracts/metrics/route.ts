@@ -13,7 +13,7 @@ async function GET__unobserved(request: Request) {
         ,
       admin.from('enterprise_contract_invoices')
         .select('status,currency,source,stripe_payment_intent_id,total_cents,amount_due_cents,amount_paid_cents,amount_remaining_cents,discount_cents,tax_cents')
-        .eq('barbershop_id', barbershopId),
+        ,
       admin.from('enterprise_contract_adjustments')
         .select('adjustment_type,currency,amount_cents')
         .eq('barbershop_id', barbershopId),
@@ -28,7 +28,6 @@ async function GET__unobserved(request: Request) {
     const invoices = invoicesResult.data ?? [];
     const adjustments = adjustmentsResult.data ?? [];
     const payments = paymentsResult.data ?? [];
-    const eurPayments = payments.filter((item) => item.currency.toUpperCase() === 'EUR');
     const active = contracts.filter((item) => item.status === 'active' || item.status === 'past_due');
     const eurInvoices = invoices.filter((item) => item.currency.toUpperCase() === 'EUR' && item.status !== 'void');
     const eurAdjustments = adjustments.filter((item) => item.currency.toUpperCase() === 'EUR');
