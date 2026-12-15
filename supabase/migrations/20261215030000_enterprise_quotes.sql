@@ -197,7 +197,7 @@ revoke all on function public.create_enterprise_quote_atomic(uuid,uuid,uuid,text
 grant execute on function public.create_enterprise_quote_atomic(uuid,uuid,uuid,text,text,timestamptz,integer,text,text,jsonb,jsonb,jsonb) to service_role;
 
 create or replace function public.create_enterprise_quote_version_atomic(
-  p_quote_id uuid,p_barbershop_id uuid,p_user_id uuid,p_source text,
+  p_quote_id uuid,p_barbershop_id uuid,p_expected_current_version_id uuid,p_user_id uuid,p_source text,
   p_snapshot jsonb,p_pricing_result jsonb,p_conditions text,p_approvals jsonb default '[]'::jsonb
 ) returns jsonb
 language plpgsql security definer set search_path = ''
@@ -211,6 +211,9 @@ begin
   select * into q from public.enterprise_quotes
     where id=p_quote_id and barbershop_id=p_barbershop_id for update;
   if not found then return jsonb_build_object('ok',false,'code','NOT_FOUND'); end if;
+  if q.current_version_id is distinct from p_expected_current_version_id then
+    return jsonb_build_object('ok',false,'code','STALE_VERSION');
+  end if;
   if q.status in ('accepted','rejected','expired','cancelled','converted') then
     return jsonb_build_object('ok',false,'code','QUOTE_LOCKED');
   end if;
@@ -247,7 +250,7 @@ begin
   return jsonb_build_object('ok',true,'quote_id',q.id,'version_id',v.id,'version_number',next_number,'status',next_status);
 end;
 $quote$;
-revoke all on function public.create_enterprise_quote_version_atomic(uuid,uuid,uuid,text,jsonb,jsonb,text,jsonb) from public, anon, authenticated;
+revoke all on function public.create_enterprise_quote_version_atomic(uuid,uuid,uuid,uuid,text,jsonb,jsonb,text,jsonb) from public, anon, authenticated;
 grant execute on function public.create_enterprise_quote_version_atomic(uuid,uuid,uuid,text,jsonb,jsonb,text,jsonb) to service_role;
 
 create or replace function public.accept_enterprise_quote_atomic(
