@@ -36,7 +36,7 @@ async function POST__unobserved(request: Request) {
       const name = typeof body.name === 'string' ? body.name.trim() : '';
       if (name.length < 2 || name.length > 120) return json({ error: 'O nome deve ter entre 2 e 120 caracteres.' }, 400);
       const { data: existing, error: existingError } = await admin.from('enterprise_pricing_catalogs')
-        .select('id').eq('barbershop_id', organizationId).maybeSingle();
+        .select('id').eq('barbershop_id', organizationId).eq('status', 'active').limit(1).maybeSingle();
       if (existingError) throw existingError;
       if (existing) return json({ error: 'Esta organização já tem um catálogo. Cria uma nova versão do catálogo existente.' }, 409);
       const { data: catalog, error } = await admin.from('enterprise_pricing_catalogs').insert({
@@ -94,7 +94,7 @@ async function POST__unobserved(request: Request) {
           name: item.name, description: item.description, category: item.category, interval: item.interval,
           unit_amount_cents: item.unit_amount_cents, included_quantity: item.included_quantity,
           min_quantity: item.min_quantity, max_quantity: item.max_quantity, tax_rate_bps: item.tax_rate_bps,
-          active: item.active, valid_from: new Date().toISOString(), valid_until: item.valid_until,
+          active: item.active, valid_from: new Date().toISOString(), valid_until: item.valid_until && new Date(item.valid_until).getTime() <= Date.now() ? null : item.valid_until,
         }).select('id').single();
         if (copyError) throw copyError;
         idMap.set(item.id, copied.id);
