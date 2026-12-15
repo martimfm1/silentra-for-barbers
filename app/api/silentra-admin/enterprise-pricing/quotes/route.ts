@@ -16,7 +16,7 @@ async function POST__unobserved(request: Request) {
     assertSameOrigin(request);
     const { admin, user } = await requirePlatformAdmin();
     const parsed = await readJsonObject(request, { maxBytes: 48 * 1024, allowedKeys: [
-      'organizationId','recipientName','recipientEmail','validUntil','contractDurationMonths','internalNotes','customerTerms',
+      'action','organizationId','recipientName','recipientEmail','validUntil','contractDurationMonths','internalNotes','customerTerms',
       'locations','professionals','interval','extras','discountCodes'
     ] });
     if (!parsed.ok) return parsed.response;
@@ -78,6 +78,8 @@ async function POST__unobserved(request: Request) {
       }
     }
     const customerTerms = clean(b.customerTerms, 10000);
+    if (b.action === 'preview') return json({ pricing, approvalsRequired: approvals }, 200);
+    if (b.action !== undefined && b.action !== 'create') return json({ error: 'Ação de proposta inválida.' }, 400);
     const snapshot = {
       catalogVersionId: version.id, locations, professionals, interval, extras, discountCodes,
       customPrices: [], components: pricing.lines, discounts: pricing.discounts,
