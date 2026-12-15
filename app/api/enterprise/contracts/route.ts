@@ -13,7 +13,6 @@ async function GET__unobserved(request: Request) {
     if (!UUID.test(barbershopId)) return NextResponse.json({ error: 'Valid barbershopId required' }, { status: 400 });
     const { data, error } = await admin.from('enterprise_contracts')
       .select('id,contract_number,quote_id,status,payment_method,billing_interval,recurring_amount_cents,monthly_equivalent_cents,locations_contracted,professionals_contracted,starts_at,renews_at,ends_at,last_payment_status,stripe_status,stripe_subscription_id,updated_at,enterprise_contract_versions!enterprise_contracts_current_version_id_fkey(id,version_number,total_amount_cents,effective_at)')
-      .eq('barbershop_id', barbershopId)
       .order('created_at', { ascending: false }).limit(100);
     if (error) throw error;
     return NextResponse.json({ contracts: data ?? [] }, {
@@ -52,7 +51,7 @@ async function POST__unobserved(request: Request) {
     const { data, error } = await admin.rpc('create_enterprise_contract_from_quote', {
       p_quote_id: quoteId,
       p_barbershop_id: barbershopId,
-      p_user_id: userId,
+      p_user_id: user.id,
       p_payment_method: paymentMethod,
       p_starts_at: startsAt.toISOString(),
     });
@@ -66,8 +65,7 @@ async function POST__unobserved(request: Request) {
       headers: { 'Cache-Control': 'private, no-store' },
     });
   } catch (error) {
-    const response = moduleErrorResponse(error);
-    if (response) return response;
+    if (error instanceof Error && error.name === 'PlatformAdminError') return NextResponse.json({ error: 'Not found' }, { status: 404 });
     return NextResponse.json({ error: 'Unable to create Enterprise contract' }, { status: 500 });
   }
 }
