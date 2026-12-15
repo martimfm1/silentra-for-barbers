@@ -1,3 +1,15 @@
+## Releases — 2026-12-15
+
+### Manutenção global da plataforma
+
+- Adicionada gestão de manutenção global na área administrativa da Silentra, com ativação imediata ou agendada e configuração de título, mensagem e período previsto.
+- Adicionado agendamento automático da ativação e, quando explicitamente configurado, da desativação da manutenção, com execução periódica no servidor.
+- Criado registo de auditoria das alterações ao estado de manutenção.
+- A página principal em `/` passa a apresentar uma experiência de manutenção dedicada, com identidade visual Silentra for Barbers, mensagem configurada, previsão de reposição e ligações úteis para suporte, Instagram e acesso da equipa.
+- Durante uma manutenção ativa, os pedidos de páginas públicas são encaminhados para a página de manutenção; os fluxos de autenticação necessários, APIs e recursos estáticos mantêm-se acessíveis.
+- O acesso administrativo da plataforma continua disponível para gerir e terminar a manutenção.
+- A resposta de manutenção inclui diretivas de não indexação e cache privada, e a verificação de estado falha em modo aberto caso o serviço de manutenção esteja indisponível, evitando bloquear a plataforma por uma falha de consulta.
+
 # Changelog
 
 ## Releases — 2026-12-13
