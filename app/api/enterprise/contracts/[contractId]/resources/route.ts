@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
+import { assertSameOrigin } from '@/services/billing/http';
 
 export const runtime = 'nodejs';
 
@@ -52,13 +53,15 @@ async function GET__unobserved(request: Request, { params }: { params: Promise<{
     } }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     if (error instanceof Error && error.name === 'PlatformAdminError') return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    if (error instanceof Error && error.name === 'BillingError') return NextResponse.json({ error: 'Invalid request origin' }, { status: 403 });
     return NextResponse.json({ error: 'Unable to load contract resources' }, { status: 500 });
   }
 }
 
 async function POST__unobserved(request: Request, { params }: { params: Promise<{ contractId: string }> }) {
   try {
-    const { contractId } = await params;
+ 
+    assertSameOrigin(request);   const { contractId } = await params;
     const { admin, user } = await requirePlatformAdmin();
     const parsed = await readJsonObject(request, {
       maxBytes: 4096,
