@@ -32,6 +32,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       !validMoney(total) || !validMoney(amountPaid) || Number(discount) > Number(subtotal) ||
       Number(amountPaid) > Number(total) || Number(total) !== Number(subtotal) - Number(discount) + Number(tax) ||
       !['open', 'paid', 'void'].includes(String(status)) ||
+      (status === 'paid' && Number(amountPaid) !== Number(total)) ||
       (dueAt && Number.isNaN(dueAt.getTime())) ||
       (periodStart && Number.isNaN(periodStart.getTime())) ||
       (periodEnd && Number.isNaN(periodEnd.getTime())) ||
@@ -54,9 +55,9 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       invoice_number: reference,
       status,
       currency: 'EUR',
-      amount_due_cents: Number(total) - Number(amountPaid),
+      amount_due_cents: Number(total),
       amount_paid_cents: Number(amountPaid),
-      amount_remaining_cents: Number(total) - Number(amountPaid),
+      amount_remaining_cents: status === 'void' ? 0 : Number(total) - Number(amountPaid),
       subtotal_cents: Number(subtotal),
       discount_cents: Number(discount),
       tax_cents: Number(tax),
