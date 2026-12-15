@@ -33,11 +33,12 @@ async function GET__unobserved(request: Request) {
       items.reduce((total, item) => total + Number(item[key] ?? 0), 0);
     const mrr = active.reduce((total, item) => total + Number(item.monthly_equivalent_cents ?? 0), 0);
     const invoicedCents = sum(eurInvoices, 'total_cents');
-    const receivedCents = payments.filter((item) => item.currency.toUpperCase() === 'EUR' && ['succeeded','partially_refunded','refunded'].includes(item.status))
-      .reduce((total, item) => total + Math.max(0, Number(item.amount_cents ?? 0) - Number(item.amount_refunded_cents ?? 0)), 0);
     const creditsCents = sum(eurAdjustments.filter((item) => ['credit','discount'].includes(item.adjustment_type)), 'amount_cents');
     const adjustmentsCents = sum(eurAdjustments.filter((item) => ['debit','tax_correction'].includes(item.adjustment_type)), 'amount_cents');
     const refundsCents = sum(eurAdjustments.filter((item) => item.adjustment_type === 'refund'), 'amount_cents');
+    const grossReceivedCents = payments.filter((item) => item.currency.toUpperCase() === 'EUR' && ['succeeded','partially_refunded','refunded'].includes(item.status))
+      .reduce((total, item) => total + Math.max(0, Number(item.amount_cents ?? 0) - Number(item.amount_refunded_cents ?? 0)), 0);
+    const receivedCents = Math.max(0, grossReceivedCents - refundsCents);
     return NextResponse.json({
       currency: 'EUR',
       contracts: {
