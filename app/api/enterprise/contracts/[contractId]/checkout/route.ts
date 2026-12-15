@@ -96,7 +96,8 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       .select('*').eq('idempotency_key', idempotencyKey).eq('barbershop_id', barbershopId).single();
     if (operationReadError) throw operationReadError;
     if (operation.status === 'succeeded' && operation.stripe_object_id) {
-      if (operation.result_snapshot?.kind === 'subscription_update') {
+      const operationResult = operation.result_snapshot as Record<string, unknown> | null;
+      if (operationResult?.kind === 'subscription_update') {
         const subscription = await getStripeClient().subscriptions.retrieve(operation.stripe_object_id);
         return NextResponse.json({ subscriptionId: subscription.id, updated: true, status: subscription.status, reused: true }, {
           headers: { 'Cache-Control': 'private, no-store' },
