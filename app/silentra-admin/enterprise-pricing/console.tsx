@@ -89,6 +89,15 @@ export default function EnterprisePricingConsole() {
   const [notice, setNotice] = useState('');
   const [quoteDetails, setQuoteDetails] = useState<QuoteDetails | null>(null);
   const [quoteBusy, setQuoteBusy] = useState(false);
+  const [quoteOrganization, setQuoteOrganization] = useState('');
+  const [quoteRecipient, setQuoteRecipient] = useState('');
+  const [quoteEmail, setQuoteEmail] = useState('');
+  const [quoteValidUntil, setQuoteValidUntil] = useState('');
+  const [quoteDuration, setQuoteDuration] = useState('');
+  const [quoteLocations, setQuoteLocations] = useState('1');
+  const [quoteProfessionals, setQuoteProfessionals] = useState('1');
+  const [quoteInterval, setQuoteInterval] = useState('month');
+  const [quoteTerms, setQuoteTerms] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true); setError('');
@@ -117,6 +126,28 @@ export default function EnterprisePricingConsole() {
       if (!response.ok) throw new Error(result.error || 'Não foi possível abrir a proposta.');
       setQuoteDetails(result as QuoteDetails);
     } catch (e) { setError(e instanceof Error ? e.message : 'Erro ao abrir proposta.'); }
+    finally { setQuoteBusy(false); }
+  };
+  const createQuote = async () => {
+    setQuoteBusy(true); setError(''); setNotice('');
+    try {
+      const response = await fetch('/api/silentra-admin/enterprise-pricing/quotes', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          organizationId: quoteOrganization, recipientName: quoteRecipient, recipientEmail: quoteEmail,
+          validUntil: quoteValidUntil ? new Date(quoteValidUntil + 'T23:59:59').toISOString() : '',
+          contractDurationMonths: quoteDuration ? Number(quoteDuration) : null,
+          locations: Number(quoteLocations), professionals: Number(quoteProfessionals),
+          interval: quoteInterval, extras: [], discountCodes: [], customerTerms: quoteTerms,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Não foi possível criar a proposta.');
+      setNotice('Proposta criada com cálculo de preços no servidor.');
+      setQuoteRecipient(''); setQuoteEmail(''); setQuoteTerms('');
+      await load();
+      if (result.quote?.quote_id) await openQuote(result.quote.quote_id);
+    } catch (e) { setError(e instanceof Error ? e.message : 'Erro ao criar proposta.'); }
     finally { setQuoteBusy(false); }
   };
   const actOnQuote = async (action: string, approvalId?: string) => {
@@ -239,7 +270,19 @@ export default function EnterprisePricingConsole() {
         {!orgCatalog && <Empty title="Sem catálogo" detail="Cria um catálogo para esta organização e começa a configurar os preços." />}
         {notice && <p role="status" className="rounded-xl bg-emerald-300/[0.06] p-3 text-sm text-emerald-100">{notice}</p>}
       </section>}
-      {data && tab === 'quotes' && <section className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Propostas Enterprise</h2><p className="text-sm text-zinc-500">Estados, destinatários e validade das propostas.</p></div><span className="text-xs text-zinc-500">{data.quotes.length} propostas</span></div><div className="flex items-center gap-2"><Search className="size-4 text-zinc-600" /><input className={field + ' w-full max-w-sm'} placeholder="Pesquisar propostas…" value={search} onChange={(e) => setSearch(e.target.value)} /></div>{quoteDetails && <section className={card + ' space-y-4'}>
+      {data && tab === 'quotes' && <section className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Propostas Enterprise</h2><p className="text-sm text-zinc-500">Estados, destinatários e validade das propostas.</p></div><span className="text-xs text-zinc-500">{data.quotes.length} propostas</span></div><div className={card + ' grid gap-3 sm:grid-cols-2 lg:grid-cols-4'}>
+          <div className="sm:col-span-2 lg:col-span-4"><h3 className="font-semibold">Nova proposta</h3><p className="text-xs text-zinc-500">O preço é recalculado no servidor com a versão publicada do catálogo da organização.</p></div>
+          <label className="grid gap-1 text-xs text-zinc-500">Organização<select className={field} value={quoteOrganization} onChange={(e) => setQuoteOrganization(e.target.value)}><option value="">Selecionar organização…</option>{data.organizations.map((org) => <option key={org.id} value={org.id}>{org.name}</option>)}</select></label>
+          <label className="grid gap-1 text-xs text-zinc-500">Nome do destinatário<input className={field} value={quoteRecipient} onChange={(e) => setQuoteRecipient(e.target.value)} /></label>
+          <label className="grid gap-1 text-xs text-zinc-500">Email<input className={field} type="email" value={quoteEmail} onChange={(e) => setQuoteEmail(e.target.value)} /></label>
+          <label className="grid gap-1 text-xs text-zinc-500">Validade<input className={field} type="date" value={quoteValidUntil} onChange={(e) => setQuoteValidUntil(e.target.value)} /></label>
+          <label className="grid gap-1 text-xs text-zinc-500">Duração (meses, opcional)<input className={field} type="number" min="1" max="120" value={quoteDuration} onChange={(e) => setQuoteDuration(e.target.value)} /></label>
+          <label className="grid gap-1 text-xs text-zinc-500">Localizações<input className={field} type="number" min="1" max="500" value={quoteLocations} onChange={(e) => setQuoteLocations(e.target.value)} /></label>
+          <label className="grid gap-1 text-xs text-zinc-500">Profissionais<input className={field} type="number" min="1" max="500" value={quoteProfessionals} onChange={(e) => setQuoteProfessionals(e.target.value)} /></label>
+          <label className="grid gap-1 text-xs text-zinc-500">Periodicidade<select className={field} value={quoteInterval} onChange={(e) => setQuoteInterval(e.target.value)}><option value="month">Mensal</option><option value="year">Anual</option></select></label>
+          <label className="grid gap-1 text-xs text-zinc-500 sm:col-span-2 lg:col-span-3">Condições comerciais<textarea className="min-h-10 rounded-xl border border-white/10 bg-[#0b110e] p-3 text-xs text-zinc-100" value={quoteTerms} onChange={(e) => setQuoteTerms(e.target.value)} maxLength={10000} /></label>
+          <button className={primary} disabled={quoteBusy || !quoteOrganization || quoteRecipient.trim().length < 2 || !quoteEmail.includes('@') || !quoteValidUntil} onClick={() => void createQuote()}>{quoteBusy ? 'A criar…' : 'Calcular e criar proposta'}</button>
+        </div><div className="flex items-center gap-2"><Search className="size-4 text-zinc-600" /><input className={field + ' w-full max-w-sm'} placeholder="Pesquisar propostas…" value={search} onChange={(e) => setSearch(e.target.value)} /></div>{quoteDetails && <section className={card + ' space-y-4'}>
           <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs text-emerald-300">{quoteDetails.organization?.name ?? 'Organização'}</p><h3 className="text-lg font-semibold">Proposta #{quoteDetails.quote.quote_number}</h3><p className="text-xs text-zinc-500">{quoteDetails.quote.recipient_name} · {quoteDetails.quote.recipient_email} · {quoteDetails.quote.status}</p></div><button className="rounded-lg border border-white/10 px-3 py-2 text-xs text-zinc-300" onClick={() => setQuoteDetails(null)}>Fechar detalhe</button></div>
           <div className="grid gap-3 sm:grid-cols-2"><div><h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">Versões</h4>{quoteDetails.versions.map((v) => <p key={v.id} className="mb-1 rounded-lg bg-white/[0.03] p-2 text-xs text-zinc-300">v{v.version_number} · {money(v.total_cents)} · {v.interval}</p>)}</div><div><h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">Aprovações</h4>{quoteDetails.approvals.length ? quoteDetails.approvals.map((approval) => <div key={approval.id} className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white/[0.03] p-2"><span className="text-xs text-zinc-300">{approval.rule_key} · {approval.actual_value} / {approval.threshold} · {approval.status}</span>{approval.status === 'pending' && <span className="flex gap-1"><button className="rounded-md bg-emerald-300 px-2 py-1 text-[11px] font-semibold text-black" disabled={quoteBusy} onClick={() => void actOnQuote('approve', approval.id)}>Aprovar</button><button className="rounded-md border border-rose-300/20 px-2 py-1 text-[11px] text-rose-200" disabled={quoteBusy} onClick={() => { if (window.confirm('Rejeitar esta aprovação?')) void actOnQuote('reject', approval.id); }}>Rejeitar</button></span>}</div>) : <p className="text-xs text-zinc-600">Sem aprovações pendentes.</p>}</div></div>
           <div className="flex flex-wrap gap-2">{['draft','pending_approval','sent','viewed','negotiating'].includes(String(quoteDetails.quote.status)) && <button className="rounded-xl border border-rose-300/20 px-3 py-2 text-xs text-rose-200" disabled={quoteBusy} onClick={() => void actOnQuote('cancel')}>Cancelar proposta</button>}{quoteDetails.quote.status === 'accepted' && <button className={primary} disabled={quoteBusy} onClick={() => void actOnQuote('prepare_conversion')}>Preparar conversão em contrato</button>}</div>
