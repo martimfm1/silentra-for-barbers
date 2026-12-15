@@ -185,9 +185,11 @@ export default function EnterprisePricingConsole() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'A operação falhou.');
-      if (action === 'send') { setQuoteShareUrl(result.url || ''); setNotice(result.emailSent ? 'Proposta enviada por email.' : 'Link seguro criado; o envio de email não foi confirmado.'); }
+      const sentUrl = action === 'send' ? String(result.url || '') : '';
+      if (action === 'send') setNotice(result.emailSent ? 'Proposta enviada por email.' : 'Link seguro criado; o envio de email não foi confirmado.');
       else setNotice('Operação da proposta concluída.');
       await openQuote(quoteDetails.quote.id);
+      if (sentUrl) setQuoteShareUrl(sentUrl);
       await load();
     } catch (e) { setError(e instanceof Error ? e.message : 'A operação falhou.'); }
     finally { setQuoteBusy(false); }
