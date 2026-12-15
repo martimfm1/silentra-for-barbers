@@ -219,10 +219,16 @@ async function POST__unobserved(request: Request) {
         valid_until: typeof value.valid_until === 'string' ? value.valid_until : null, active: value.active !== false,
       };
       const discountId = typeof body.discountId === 'string' ? body.discountId : '';
-      const query = discountId
-        ? admin.from('enterprise_pricing_discounts').update(payload).eq('id', discountId).eq('catalog_version_id', versionId).eq('barbershop_id', organizationId)
-        : admin.from('enterprise_pricing_discounts').insert(payload);
-      const { data, error } = await query.select('*').single();
+      let data: unknown;
+      let error: unknown;
+      if (discountId) {
+        const updated = await admin.from('enterprise_pricing_discounts').update(payload).eq('id', discountId)
+          .eq('catalog_version_id', versionId).eq('barbershop_id', organizationId).select('*').single();
+        data = updated.data; error = updated.error;
+      } else {
+        const inserted = await admin.from('enterprise_pricing_discounts').insert(payload).select('*').single();
+        data = inserted.data; error = inserted.error;
+      }
       if (error) throw error;
       await audit(catalogId, versionId, 'discount.created', { code, scope, updated: Boolean(discountId) });
       return json({ discount: data }, discountId ? 200 : 201);
