@@ -89,7 +89,6 @@ export function calculateEnterprisePrice(args: {
       taxableAmountCents: subtotalCents, taxRateBps: c.tax_rate_bps, taxCents: 0, totalCents: subtotalCents });
   }
   const recurring = lines.filter((l) => l.interval !== 'one_time');
-  const recurringSubtotal = recurring.reduce((s, l) => s + l.subtotalCents, 0);
   const requestedCodes = [...new Set((input.discountCodes ?? []).map((c) => c.trim().toUpperCase()))];
   const now = input.now ?? new Date();
   const automatic = args.discounts.filter((item) => item.code === null && isValidNow(item, now));
