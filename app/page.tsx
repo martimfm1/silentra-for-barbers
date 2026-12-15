@@ -4,6 +4,8 @@ import { SiteNavbar } from '@/components/site-navbar';
 import { FooterSection } from '@/components/hero/footer-section';
 import { LocalizedHomepage } from '@/components/hero/localized-homepage';
 import { LocalizedPricingSection } from '@/components/hero/localized-pricing-section';
+import { PlatformMaintenancePage } from '@/components/platform-maintenance-page';
+import { getPlatformMaintenanceState } from '@/lib/internal/platform-maintenance';
 
 export const metadata: Metadata = {
   title: 'Software para Barbearias | Agenda, Fidelização e Clientes — Silentra',
@@ -91,6 +93,14 @@ async function HomeStructuredData() {
 export default async function LandingPage() {
   const localeCookie = (await cookies()).get('locale')?.value;
   const locale: 'pt' | 'en' = localeCookie === 'en' ? 'en' : 'pt';
+  const requestHeaders = await headers();
+  const maintenanceBypass = requestHeaders.get('x-silentra-maintenance-bypass') === 'true';
+  if (!maintenanceBypass) {
+    const maintenance = await getPlatformMaintenanceState();
+    if (maintenance.active) {
+      return <PlatformMaintenancePage notice={maintenance.notice} locale={locale} />;
+    }
+  }
 
   return (
     <div
