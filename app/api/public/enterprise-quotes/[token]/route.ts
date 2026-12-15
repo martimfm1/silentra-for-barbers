@@ -10,7 +10,7 @@ async function GET__unobserved(request:Request,{params}:{params:Promise<{token:s
  try {
   const {token}=await params;
   if(!/^[A-Za-z0-9_-]{40,64}$/.test(token)) return NextResponse.json({error:'Invalid or expired link'},{status:404});
-  if(!(await consumePublicRateLimit(_request,'enterprise_quote_view',token,30,60))) return NextResponse.json({error:'Too many requests'},{status:429});
+  if(!(await consumePublicRateLimit(request,'enterprise_quote_view',token,30,60))) return NextResponse.json({error:'Too many requests'},{status:429});
   if(!(await consumePublicRateLimit(request,'enterprise_quote_action',token,10,60))) return NextResponse.json({error:'Too many requests'},{status:429});
   const admin=createAdminClient(), tokenHash=hash(token), now=new Date().toISOString();
   const {data:quote,error}=await admin.from('enterprise_quotes').select(
