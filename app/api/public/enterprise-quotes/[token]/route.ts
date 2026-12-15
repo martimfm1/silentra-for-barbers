@@ -11,7 +11,7 @@ async function GET__unobserved(_request:Request,{params}:{params:Promise<{token:
   if(!/^[A-Za-z0-9_-]{40,64}$/.test(token)) return NextResponse.json({error:'Invalid or expired link'},{status:404});
   const admin=createAdminClient(), tokenHash=hash(token), now=new Date().toISOString();
   const {data:quote,error}=await admin.from('enterprise_quotes').select(
-    'id,quote_number,status,recipient_name,recipient_email,valid_until,contract_duration_months,customer_terms,public_token_expires_at,public_token_revoked_at,current_version_id,barbershop_id'
+    'id,quote_number,status,recipient_name,recipient_email,valid_until,contract_duration_months,customer_terms,public_token_expires_at,public_token_revoked_at,last_viewed_at,current_version_id,barbershop_id'
   ).eq('public_token_hash',tokenHash).maybeSingle();
   if(error) throw error;
   if(!quote||quote.public_token_revoked_at||!quote.public_token_expires_at||quote.public_token_expires_at<=now||
@@ -23,9 +23,10 @@ async function GET__unobserved(_request:Request,{params}:{params:Promise<{token:
   if(versionError) throw versionError;
   if(!version) return NextResponse.json({error:'Proposal version not found'},{status:404});
   const {data:shop}=await admin.from('barbershops').select('name').eq('id',quote.barbershop_id).maybeSingle();
-  const viewedRecently=quote.status==='viewed';
+  const viewedRecently=Boolean(quote.last_viewed_at);
   if(!viewedRecently) {
-    await admin.from('enterprise_quotes').update({status:'viewed',last_viewed_at:now,updated_at:now})
+    const nextStatus=quote.status==='sent'?'viewed':quote.status;
+    await admin.from('enterprise_quotes').update({status:nextStatus,last_viewed_at:now,updated_at:now})
       .eq('id',quote.id).eq('public_token_hash',tokenHash).in('status',['sent','viewed','negotiating']);
     await admin.from('enterprise_quote_events').insert({
       quote_id:quote.id,barbershop_id:quote.barbershop_id,version_id:version.id,actor_type:'customer',event_type:'viewed'
