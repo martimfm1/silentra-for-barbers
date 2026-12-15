@@ -526,9 +526,12 @@ assert.match(
   agenda,
   /const created = await handleCreateBooking\(event, \{\s*frequency: bookingRecurrence,\s*endDate: recurrenceEndDate,\s*\}\);\s*if \(!created\) return;/,
 );
-assert.match(
-  agenda,
-  /const created = await handleCreateBlock\(event\);\s*if \(created\) setBlockDialogOpen\(false\);/,
+assert.ok(
+  agenda.includes('const saved = editingScheduleBlockId') &&
+    agenda.includes('await handleUpdateScheduleBlock(editingScheduleBlockId)') &&
+    agenda.includes(': await handleCreateBlock(event)') &&
+    agenda.includes('if (saved) {'),
+  'The schedule block dialog must dispatch to create or update and close only after success.',
 );
 
 for (const handler of ['handleCreateBooking', 'handleCreateBlock']) {
