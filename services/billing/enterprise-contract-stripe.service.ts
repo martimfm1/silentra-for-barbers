@@ -181,7 +181,8 @@ export class EnterpriseContractStripeService {
   }
 
   static async syncInvoice(invoice: Stripe.Invoice, eventId: string) {
-    const fields = invoice as unknown as {
+    const latestInvoice = await getStripeClient().invoices.retrieve(invoice.id);
+    const fields = latestInvoice as unknown as {
       id: string;
       subscription?: string | { id: string } | null;
       parent?: { subscription_details?: { subscription?: string | { id: string } | null } | null } | null;
