@@ -1,21 +1,22 @@
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
-import { moduleErrorResponse, requireModuleContext } from '@/services/modules/authorization';
+import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
 
 export const runtime = 'nodejs';
 
 async function POST__unobserved(request: Request, { params }: { params: Promise<{ contractId: string }> }) {
   try {
     const { contractId } = await params;
-    const { admin, barbershopId, userId, role } = await requireModuleContext('multi_location', 'team', request);
-    if (role !== 'owner') return NextResponse.json({ error: 'Owner access required' }, { status: 403 });
+    const { admin, user } = await requirePlatformAdmin();
     const parsed = await readJsonObject(request, {
       maxBytes: 4096,
-      allowedKeys: ['amountCents', 'status', 'reference', 'paidAt'],
+      allowedKeys: ['barbershopId', 'amountCents', 'status', 'reference', 'paidAt'],
     });
     if (!parsed.ok) return parsed.response;
     const body = parsed.value;
+    const barbershopId = typeof body.barbershopId === 'string' ? body.barbershopId : '';
+    if (!/^[0-9a-f-]{36}$/i.test(barbershopId)) return NextResponse.json({ error: 'Valid barbershopId required' }, { status: 400 });
     const amount = body.amountCents;
     const status = body.status ?? 'succeeded';
     const reference = typeof body.reference === 'string' ? body.reference.trim().slice(0, 160) : '';
@@ -69,7 +70,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       }).eq('id', contractId).eq('barbershop_id', barbershopId);
       if (contractUpdateError) throw contractUpdateError;
       const { error: eventError } = await admin.from('enterprise_contract_events').insert({
-        contract_id: contractId, barbershop_id: barbershopId, actor_id: userId,
+        contract_id: contractId, barbershop_id: barbershopId, actor_id: user.id,
         event_type: 'contract.manual_payment.recorded',
         metadata: { payment_id: result.id, amount_cents: amount, status, reference },
       });
@@ -79,8 +80,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       status: payment ? 201 : 200, headers: { 'Cache-Control': 'private, no-store' },
     });
   } catch (error) {
-    const response = moduleErrorResponse(error);
-    if (response) return response;
+    if (error instanceof Error && error.name === 'PlatformAdminError') return NextResponse.json({ error: 'Not found' }, { status: 404 });
     return NextResponse.json({ error: 'Unable to record manual contract payment' }, { status: 500 });
   }
 }
