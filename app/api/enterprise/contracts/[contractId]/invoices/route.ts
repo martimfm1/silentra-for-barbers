@@ -83,6 +83,8 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     }
     if (!result) throw new Error('MANUAL_INVOICE_PERSISTENCE_FAILED');
     if (result.source !== 'manual' || result.external_reference !== reference ||
+      result.status !== status || Number(result.subtotal_cents) !== Number(subtotal) ||
+      Number(result.discount_cents) !== Number(discount) || Number(result.tax_cents) !== Number(tax) ||
       Number(result.total_cents) !== Number(total) || Number(result.amount_paid_cents) !== Number(amountPaid)) {
       return NextResponse.json({ error: 'Idempotency key was already used with different invoice details' }, { status: 409 });
     }
