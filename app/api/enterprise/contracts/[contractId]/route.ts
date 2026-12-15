@@ -30,7 +30,7 @@ async function GET__unobserved(request: Request, { params }: { params: Promise<{
       new Date(row.effective_from).getTime() <= now && (!row.effective_until || new Date(row.effective_until).getTime() > now)
     );
     const summarizeResources = (type: 'professional' | 'location', minimum: number) => {
-      const rows = currentResources.filter((r) => r.resource_type === type && !r.effective_until);
+      const rows = currentResources.filter((r) => r.resource_type === type);
       const includedInMinimum = type === 'professional' ? rows.filter((r) => r.included_in_minimum).length : 0;
       const includedInContract = type === 'location' ? rows.filter((r) => r.included_in_contract).length : 0;
       const includedCount = type === 'professional' ? includedInMinimum : includedInContract;
@@ -57,7 +57,7 @@ async function GET__unobserved(request: Request, { params }: { params: Promise<{
     };
     return NextResponse.json({
       contract, version: version.data, amendments: amendments.data ?? [], events: events.data ?? [],
-      resources: currentResources, resourceSummary, invoices: invoices.data ?? [],
+      resources: resources.data ?? [], resourceSummary, invoices: invoices.data ?? [],
       payments: payments.data ?? [], adjustments: adjustments.data ?? [],
     }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
