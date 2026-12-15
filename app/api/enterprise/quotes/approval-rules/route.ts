@@ -24,6 +24,7 @@ async function POST__unobserved(request:Request) {
   if(!parsed.ok) return parsed.response;
   const {ruleKey,threshold,active}=parsed.value;
   if(!KEYS.includes(ruleKey as never)||!Number.isSafeInteger(threshold)||Number(threshold)<0||Number(threshold)>100000000||
+   (ruleKey==='discount_bps'&&Number(threshold)>10000)||
    (active!==undefined&&typeof active!=='boolean')) return NextResponse.json({error:'Invalid approval rule'},{status:400});
   const {data,error}=await admin.from('enterprise_quote_approval_rules').upsert({
    barbershop_id:barbershopId,rule_key:ruleKey,threshold,active:active!==false,created_by:userId
