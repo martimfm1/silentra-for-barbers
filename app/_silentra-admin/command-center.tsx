@@ -50,7 +50,7 @@ type ShopDetails = {
   owner: { id: string; email: string | null; name_complete: string | null } | null;
   plan: { effective: 'free' | 'pro' | 'enterprise'; source: string; subscription: { status: string; current_period_end: string | null; cancel_at_period_end: boolean } | null };
   metrics: { members: number; todayAppointments: number; upcomingAppointments: number; completedAppointments: number; cancelledAppointments: number };
-  commercial?: {
+  commercial: {
     available: boolean;
     contract: { id: string; contract_number: number; status: string; billing_interval: string; recurring_amount_cents: number; monthly_equivalent_cents: number; discount_amount_cents: number; locations_contracted: number; professionals_contracted: number; starts_at: string; renews_at: string | null; ends_at: string | null; last_payment_status: string } | null;
     catalog: { id: string; name: string; status: string; updated_at: string } | null;
