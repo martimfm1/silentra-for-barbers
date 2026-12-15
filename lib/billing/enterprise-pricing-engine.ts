@@ -90,7 +90,6 @@ export function calculateEnterprisePrice(args: {
   }
   const recurring = lines.filter((l) => l.interval !== 'one_time');
   const recurringSubtotal = recurring.reduce((s, l) => s + l.subtotalCents, 0);
-  if (recurringSubtotal < (args.minimumRecurringCents ?? 0)) throw new Error('MINIMUM_CONTRACT_VALUE_NOT_MET');
   const requestedCodes = [...new Set((input.discountCodes ?? []).map((c) => c.trim().toUpperCase()))];
   const now = input.now ?? new Date();
   const automatic = args.discounts.filter((item) => item.code === null && isValidNow(item, now));
@@ -123,6 +122,7 @@ export function calculateEnterprisePrice(args: {
     previousAllowsCombination = d.combinable;
   }
   if (input.interval === 'year' && annualDiscountBps > 0) {
+    if (applied.length > 0 && !previousAllowsCombination) throw new Error('DISCOUNTS_NOT_COMPATIBLE');
     const basis = recurring.reduce((s, l) => s + l.subtotalCents - l.discountCents, 0);
     const amount = roundBps(basis, annualDiscountBps); let remaining = amount;
     for (let i = 0; i < recurring.length && remaining > 0; i++) {
@@ -132,6 +132,8 @@ export function calculateEnterprisePrice(args: {
     }
     if (amount > 0) applied.push({ id: 'annual-discount', code: null, name: 'Desconto anual', amountCents: amount - Math.max(0, remaining) });
   }
+  const postDiscountRecurring = recurring.reduce((s, l) => s + l.subtotalCents - l.discountCents, 0);
+  if (postDiscountRecurring < (args.minimumRecurringCents ?? 0)) throw new Error('MINIMUM_CONTRACT_VALUE_NOT_MET');
   for (const l of lines) {
     l.taxableAmountCents = Math.max(0, l.subtotalCents - l.discountCents);
     l.taxCents = roundBps(l.taxableAmountCents, l.taxRateBps);
