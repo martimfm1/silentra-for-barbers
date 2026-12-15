@@ -8,15 +8,13 @@ async function GET__unobserved(request: Request) {
   try {
     const { admin } = await requirePlatformAdmin();
     const [contractsResult, invoicesResult, adjustmentsResult, paymentsResult] = await Promise.all([
-      admin.from('enterprise_contracts')
-        .select('status,payment_method,monthly_equivalent_cents,recurring_amount_cents,billing_interval,currency')
-        ,
+      admin.from('enterprise_contracts').select('status,payment_method,monthly_equivalent_cents,recurring_amount_cents,billing_interval,currency'),
       admin.from('enterprise_contract_invoices')
-        .select('status,currency,source,stripe_payment_intent_id,total_cents,amount_due_cents,amount_paid_cents,amount_remaining_cents,discount_cents,tax_cents')
+        .select('status,currency,source,total_cents,amount_due_cents,amount_paid_cents,amount_remaining_cents,discount_cents,tax_cents')
         ,
       admin.from('enterprise_contract_adjustments')
         .select('adjustment_type,currency,amount_cents')
-        .eq('barbershop_id', barbershopId),
+        ,
       admin.from('enterprise_contract_payments')
         .select('payment_method,status,currency,amount_cents,amount_refunded_cents')
         .eq('barbershop_id', barbershopId),
