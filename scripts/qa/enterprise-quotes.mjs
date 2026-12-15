@@ -25,6 +25,8 @@ assert.match(revise,/create_enterprise_quote_version_atomic/);
 assert.match(send,/randomBytes\(32\)/);
 assert.match(send,/createHash\('sha256'\)/);
 assert.match(send,/public_token_expires_at/);
+assert.match(send,/sendEmail\(/);
+assert.match(send,/emailSent/);
 assert.match(publicApi,/accept_enterprise_quote_atomic/);
 assert.match(publicApi,/current_version_id/);
 assert.match(publicApi,/request_changes/);
