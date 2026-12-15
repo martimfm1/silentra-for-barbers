@@ -152,6 +152,24 @@ assert.ok(blockCreateHandler.includes("method: 'DELETE', credentials: 'same-orig
 assert.ok(blockCreateHandler.includes('if (!confirmed) return false;'));
 assert.ok(blockCreateHandler.includes('Other recurring bookings will remain unchanged.'));
 assert.ok(blockCreateHandler.includes('fetchInitialData({ silent: true })'));
+assert.ok(
+  blockCreateHandler.includes('refreshAgendaAfterCancellationFailure'),
+  'A failed cancellation must trigger a best-effort agenda refresh.',
+);
+assert.match(
+  blockCreateHandler,
+  /try\s*\{\s*response = await fetch\(/,
+  'Network failures from an appointment cancellation request must be caught.',
+);
+assert.match(
+  blockCreateHandler,
+  /catch\s*\{\s*toast\.error\(/,
+  'A rejected cancellation request must show a localized error instead of an unhandled rejection.',
+);
+assert.ok(
+  blockCreateHandler.includes('confirma quais já foram canceladas'),
+  'The recovery message must account for a cancellation that committed before its response was lost.',
+);
 assert.ok(blockForm.includes('id="block-all-day"'));
 assert.ok(blockForm.includes("start_time: enabled ? '00:00' : '09:00'"));
 assert.ok(blockForm.includes("end_time: enabled ? '23:59' : '18:00'"));

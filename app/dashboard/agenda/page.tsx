@@ -597,19 +597,39 @@ export default function AgendaPage() {
         );
         if (!confirmed) return false;
 
+        const refreshAgendaAfterCancellationFailure = async () => {
+          try {
+            await fetchInitialData({ silent: true });
+          } catch {
+            // Preserve the cancellation error even if the best-effort refresh also fails.
+          }
+        };
+
         for (const appointment of conflicts) {
-          const response = await fetch(
-            `/api/appointments/${encodeURIComponent(appointment.id)}/cancel`,
-            { method: 'DELETE', credentials: 'same-origin' },
-          );
+          let response: Response;
+          try {
+            response = await fetch(
+              `/api/appointments/${encodeURIComponent(appointment.id)}/cancel`,
+              { method: 'DELETE', credentials: 'same-origin' },
+            );
+          } catch {
+            toast.error(
+              locale === 'en'
+                ? 'The connection was interrupted while cancelling an affected booking. The block was not created. Refresh the agenda and check which bookings are already cancelled before trying again.'
+                : 'A ligação foi interrompida ao cancelar uma das marcações. O bloqueio não foi criado. Atualiza a agenda e confirma quais já foram canceladas antes de voltar a tentar.',
+            );
+            await refreshAgendaAfterCancellationFailure();
+            return false;
+          }
+
           const payload = await response.json().catch(() => ({}));
-          if (!response.ok || payload.success !== true) {
+          if (!response.ok || payload?.success !== true) {
             toast.error(
               locale === 'en'
                 ? 'Some bookings could not be cancelled. No schedule block was created; check the agenda before trying again.'
                 : 'Não foi possível cancelar todas as marcações. O bloqueio não foi criado; verifica a agenda antes de voltar a tentar.',
             );
-            await fetchInitialData({ silent: true });
+            await refreshAgendaAfterCancellationFailure();
             return false;
           }
         }
