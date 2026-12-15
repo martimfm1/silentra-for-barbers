@@ -6,13 +6,13 @@ import {Card,CardContent,CardHeader,CardTitle} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
 import {useLanguage} from '@/context/LanguageContext';
 
-type Component={id:string;component_key:string;name:string;category:string;interval:string;unit_amount_cents:number;included_quantity:number;min_quantity:number;max_quantity:number|null;active:boolean};
+type Component={id:string;catalog_version_id:string;component_key:string;name:string;category:string;interval:string;unit_amount_cents:number;included_quantity:number;min_quantity:number;max_quantity:number|null;active:boolean};
 type Quote={id:string;quote_number:number;status:string;recipient_name:string;recipient_email:string;valid_until:string;current_version_id:string;enterprise_quote_versions?:Array<{id:string;version_number:number;total_cents:number;interval:string}>};
 type Pricing={subtotalCents:number;discountCents:number;taxCents:number;totalCents:number;billedNowCents:number;equivalentMonthlyCents:number;annualRecurringCents:number;oneTimeCents:number;lines:Array<{name:string;quantity:number;unitAmountCents:number;totalCents:number}>};
 const money=(n:number)=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(n/100);
 const date=(d:string)=>new Intl.DateTimeFormat('pt-PT',{dateStyle:'medium'}).format(new Date(d));
 export default function EnterpriseQuotesPage(){
- const {language}=useLanguage();const en=language==='en';
+ const {locale}=useLanguage();const en=locale==='en';
  const t=(pt:string,english:string)=>en?english:pt;
  const [components,setComponents]=useState<Component[]>([]),[quotes,setQuotes]=useState<Quote[]>([]);
  const [locations,setLocations]=useState('1'),[professionals,setProfessionals]=useState('1'),[interval,setInterval]=useState<'month'|'year'>('month');
@@ -35,15 +35,16 @@ export default function EnterpriseQuotesPage(){
  }catch(e){setError(e instanceof Error?e.message:'Unable to load quotes.');}finally{setLoading(false);}},[]);
  useEffect(()=>{void load();},[load]);
  const extraComponents=useMemo(()=>components.filter(c=>!['base','locations','professionals'].includes(c.category)),[components]);
- const extraPayload=()=>Object.entries(extras).filter(([,q])=>Number(q)>0).map(([componentId,q])=>({componentId,quantity:Number(q)}));
- const customPayload=()=>Object.entries(customPrices).filter(([id,v])=>v.trim()!==''&&components.some(c=>c.id===id)).map(([componentId,v])=>({componentId,unitAmountCents:Math.round(Number(v.replace(',','.'))*100)}));
- const simulationBody=()=>({locations:Number(locations),professionals:Number(professionals),interval,extras:extraPayload(),
-  discountCodes:discountCodes.split(',').map(x=>x.trim()).filter(Boolean),customPrices:customPayload()});
+ const simulationBody=useCallback(()=>({locations:Number(locations),professionals:Number(professionals),interval,
+  extras:Object.entries(extras).filter(([,q])=>Number(q)>0).map(([componentId,q])=>({componentId,quantity:Number(q)})),
+  discountCodes:discountCodes.split(',').map(x=>x.trim()).filter(Boolean),
+  customPrices:Object.entries(customPrices).filter(([id,v])=>v.trim()!==''&&components.some(c=>c.id===id)).map(([componentId,v])=>({componentId,unitAmountCents:Math.round(Number(v.replace(',','.'))*100)}))
+ }),[locations,professionals,interval,extras,discountCodes,customPrices,components]);
  useEffect(()=>{if(!components.length||!Number.isInteger(Number(locations))||!Number.isInteger(Number(professionals)))return;
   const timer=setTimeout(async()=>{try{const response=await fetch('/api/enterprise/pricing/simulate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(simulationBody())});
    const data=await response.json();if(response.ok)setPricing(data.simulation);else setError(data.error||'Pricing preview failed');}catch{setError('Não foi possível calcular a proposta.');}},350);
   return()=>clearTimeout(timer);
- },[components,locations,professionals,interval,extras,customPrices,discountCodes]);
+ },[components,locations,professionals,interval,extras,customPrices,discountCodes,simulationBody]);
  const createQuote=async(e:FormEvent)=>{e.preventDefault();setBusy(true);setError('');setShareUrl('');
   try{const response=await fetch('/api/enterprise/quotes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
    recipientName,recipientEmail,validUntil:new Date(validUntil+'T23:59:59.000Z').toISOString(),contractDurationMonths:duration?Number(duration):null,
