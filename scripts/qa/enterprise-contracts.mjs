@@ -27,7 +27,7 @@ assert.match(migration, /set_enterprise_contract_resource/i);
 assert.match(migration, /sync_enterprise_contract_subscription/i);
 assert.match(migration, /record_enterprise_contract_invoice/i);
 assert.match(migration, /record_enterprise_contract_refund/i);
-assert.match(migration, /unique \(quote_id\)/i);
+assert.match(migration, /quote_id uuid not null unique/i);
 assert.match(migration, /stripe_subscription_id text unique/i);
 assert.match(migration, /stripe_invoice_id text not null unique/i);
 assert.match(migration, /stripe_payment_intent_id text not null unique/i);
