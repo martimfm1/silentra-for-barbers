@@ -65,6 +65,12 @@ export default function EnterpriseContractsPage() {
   const [manualPaymentAmount, setManualPaymentAmount] = useState('');
   const [manualPaymentReference, setManualPaymentReference] = useState('');
   const [manualPaymentStatus, setManualPaymentStatus] = useState('succeeded');
+  const [invoiceReference, setInvoiceReference] = useState('');
+  const [invoiceSubtotal, setInvoiceSubtotal] = useState('');
+  const [invoiceDiscount, setInvoiceDiscount] = useState('0');
+  const [invoiceTax, setInvoiceTax] = useState('0');
+  const [invoicePaid, setInvoicePaid] = useState('0');
+  const [invoiceStatus, setInvoiceStatus] = useState('open');
 
   const refresh = useCallback(async (preferredId?: string) => {
     setLoading(true);
@@ -157,6 +163,24 @@ export default function EnterpriseContractsPage() {
       effectiveFrom: new Date().toISOString(),
     });
     if (data) { setResourceId(''); await refresh(selected.id); }
+  };
+
+  const addExternalInvoice = async () => {
+    if (!selected) return;
+    const cents = (value: string) => Math.round(Number(value.replace(',', '.')) * 100);
+    const subtotalCents = cents(invoiceSubtotal);
+    const discountCents = cents(invoiceDiscount);
+    const taxCents = cents(invoiceTax);
+    const amountPaidCents = cents(invoicePaid);
+    const totalCents = subtotalCents - discountCents + taxCents;
+    const data = await perform('/api/enterprise/contracts/' + selected.id + '/invoices', 'POST', {
+      reference: invoiceReference.trim(), subtotalCents, discountCents, taxCents, totalCents,
+      amountPaidCents, status: invoiceStatus,
+    }, true);
+    if (data) {
+      setInvoiceReference(''); setInvoiceSubtotal(''); setInvoiceDiscount('0'); setInvoiceTax('0'); setInvoicePaid('0');
+      await refresh(selected.id);
+    }
   };
 
   const addManualPayment = async () => {
@@ -322,6 +346,23 @@ export default function EnterpriseContractsPage() {
                       </div>;
                     })}
                   </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border-white/10 bg-zinc-950/60">
+                <CardHeader><CardTitle className="text-base">{t('Registar fatura externa', 'Record external invoice')}</CardTitle></CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-1.5"><Label>{t('Referência da fatura', 'Invoice reference')}</Label><Input value={invoiceReference} onChange={(e) => setInvoiceReference(e.target.value)} placeholder="FT 2026/001" /></div>
+                    <div className="space-y-1.5"><Label>{t('Subtotal (€)', 'Subtotal (€)')}</Label><Input inputMode="decimal" value={invoiceSubtotal} onChange={(e) => setInvoiceSubtotal(e.target.value)} /></div>
+                    <div className="space-y-1.5"><Label>{t('Desconto (€)', 'Discount (€)')}</Label><Input inputMode="decimal" value={invoiceDiscount} onChange={(e) => setInvoiceDiscount(e.target.value)} /></div>
+                    <div className="space-y-1.5"><Label>{t('IVA (€)', 'VAT (€)')}</Label><Input inputMode="decimal" value={invoiceTax} onChange={(e) => setInvoiceTax(e.target.value)} /></div>
+                    <div className="space-y-1.5"><Label>{t('Já recebido (€)', 'Already received (€)')}</Label><Input inputMode="decimal" value={invoicePaid} onChange={(e) => setInvoicePaid(e.target.value)} /></div>
+                    <div className="space-y-1.5"><Label>{t('Estado', 'Status')}</Label><select value={invoiceStatus} onChange={(e) => setInvoiceStatus(e.target.value)} className="h-10 w-full rounded-md border border-white/10 bg-zinc-900 px-3 text-sm"><option value="open">{t('Em aberto', 'Open')}</option><option value="paid">{t('Paga', 'Paid')}</option><option value="void">{t('Anulada', 'Void')}</option></select></div>
+                  </div>
+                  <p className="text-sm font-medium tabular-nums">{t('Total calculado', 'Calculated total')}: {money(Math.round((Number(invoiceSubtotal.replace(',', '.')) - Number(invoiceDiscount.replace(',', '.')) + Number(invoiceTax.replace(',', '.'))) * 100), locale)}</p>
+                  <Button variant="outline" onClick={() => void addExternalInvoice()} disabled={busy || invoiceReference.trim().length < 2 || Number(invoiceSubtotal.replace(',', '.')) <= 0}>{t('Registar referência externa', 'Record external reference')}</Button>
+                  <p className="text-xs text-muted-foreground">{t('Regista uma fatura emitida fora da Silentra. Não cria nem emite documentos fiscais.', 'Records an invoice issued outside Silentra. It does not create or issue tax documents.')}</p>
                 </CardContent>
               </Card>
 
