@@ -53,7 +53,7 @@ assert.match(globalStyles, /::-webkit-calendar-picker-indicator/);
 assert.match(globalStyles, /@supports \(\-webkit-touch-callout:\s*none\)/);
 assert.match(globalStyles, /::-webkit-datetime-edit-text/);
 assert.match(globalStyles, /direction:\s*ltr/);
-assert.match(globalStyles, /:is\\?\(input\\?\[type='date'\\?\], input\\?\[type='time'\\?\], input\\?\[type='datetime-local'\\?\]/);
+assert.ok(globalStyles.includes(":is(input[type='date'], input[type='time'], input[type='datetime-local']"));
 assert.match(appointmentChangeNotifications, /input\.previousServiceName \?\? ''/);
 assert.match(appointmentChangeNotifications, /input\.locationAddress \?\? ''/);
 assert.match(appointmentChangeNotifications, /excludeEmails\?: string\[\]/);
