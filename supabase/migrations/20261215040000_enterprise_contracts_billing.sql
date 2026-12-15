@@ -509,10 +509,13 @@ begin
     where public.enterprise_contract_payments.contract_id=excluded.contract_id;
   end if;
   update public.enterprise_contracts set last_invoice_id=invoice_id,
-    last_payment_status=case when coalesce((p_invoice->>'amount_paid')::bigint,0)>0 then 'paid'
-      when p_invoice->>'status'='open' then 'pending'
-      when p_invoice->>'status' in ('uncollectible','void') then 'failed'
-      else last_payment_status end,updated_at=now()
+    last_payment_status=case when coalesce((p_invoice->>'is_latest')::boolean,false) then
+      case when p_invoice->>'status'='paid' then 'paid'
+        when p_invoice->>'status'='open' then 'pending'
+        when p_invoice->>'status' in ('uncollectible','void') then 'failed'
+        else last_payment_status end
+      else last_payment_status end,
+    updated_at=now()
     where id=c.id;
   insert into public.enterprise_contract_events(contract_id,barbershop_id,event_type,metadata)
     values(c.id,p_barbershop_id,'stripe.invoice.synced',jsonb_build_object(
