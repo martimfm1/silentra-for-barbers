@@ -179,6 +179,18 @@ async function GET__unobserved(request: Request) {
         .select('snapshot,pricing_result').eq('id', currentVersionId).eq('barbershop_id', barbershopId).maybeSingle();
       if (!versionError) commercialVersion = version;
     }
+    const [contractHistory, quoteHistory, amendmentHistory, adjustmentHistory] = await Promise.all([
+      admin.from('enterprise_contract_events').select('id,event_type,created_at,metadata').eq('barbershop_id', barbershopId).order('created_at', { ascending: false }).limit(10),
+      admin.from('enterprise_quote_events').select('id,event_type,created_at,message').eq('barbershop_id', barbershopId).order('created_at', { ascending: false }).limit(10),
+      admin.from('enterprise_contract_amendments').select('id,amendment_type,status,created_at,reason').eq('barbershop_id', barbershopId).order('created_at', { ascending: false }).limit(10),
+      admin.from('enterprise_contract_adjustments').select('id,adjustment_type,amount_cents,created_at,reason').eq('barbershop_id', barbershopId).order('created_at', { ascending: false }).limit(10),
+    ]);
+    const commercialHistory = [
+      ...(contractHistory.data ?? []).map((item) => ({ id: 'contract-' + item.id, type: 'contract', label: item.event_type, detail: JSON.stringify(item.metadata ?? {}), created_at: item.created_at })),
+      ...(quoteHistory.data ?? []).map((item) => ({ id: 'quote-' + item.id, type: 'quote', label: item.event_type, detail: item.message ?? '', created_at: item.created_at })),
+      ...(amendmentHistory.data ?? []).map((item) => ({ id: 'amendment-' + item.id, type: 'amendment', label: item.amendment_type, detail: item.status + ' · ' + item.reason, created_at: item.created_at })),
+      ...(adjustmentHistory.data ?? []).map((item) => ({ id: 'adjustment-' + item.id, type: 'adjustment', label: item.adjustment_type, detail: String(item.amount_cents) + ' cêntimos · ' + item.reason, created_at: item.created_at })),
+    ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 20);
     return NextResponse.json(
       {
         ok: true,
@@ -206,6 +218,7 @@ async function GET__unobserved(request: Request) {
           available: commercialAvailable,
           contract: commercialContract.data?.[0] ?? null,
           currentVersion: commercialVersion,
+          history: commercialHistory,
           catalog: commercialCatalog.data?.[0] ?? null,
           quotes: commercialQuotes.data ?? [],
           invoices: commercialInvoices.data ?? [],
