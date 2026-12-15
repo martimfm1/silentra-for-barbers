@@ -30,7 +30,7 @@ create table if not exists public.enterprise_quotes (
   unique (barbershop_id, quote_number),
   unique (id, barbershop_id),
   check (valid_until > created_at),
-  check (not (status in ('sent','viewed','negotiating','accepted','rejected','expired','cancelled','converted')) or current_version_id is not null)
+  check (not (status in ('pending_approval','sent','viewed','negotiating','accepted','rejected','expired','cancelled','converted')) or current_version_id is not null)
 );
 
 create table if not exists public.enterprise_quote_versions (
@@ -365,7 +365,7 @@ begin
   update public.enterprise_quotes set status='accepted', accepted_version_id=v.id,
     accepted_at=now(), accepted_by_name=left(trim(p_name),160),
     accepted_by_email=lower(trim(p_email)), acceptance_metadata=coalesce(p_metadata,'{}'::jsonb),
-    updated_at=now()
+    public_token_hash=null,public_token_revoked_at=now(),updated_at=now()
     where id=q.id;
   insert into public.enterprise_quote_events(quote_id,barbershop_id,version_id,actor_type,event_type,metadata)
     values(q.id,q.barbershop_id,v.id,'customer','accepted',jsonb_build_object('email',lower(trim(p_email))));
