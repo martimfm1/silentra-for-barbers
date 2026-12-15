@@ -10,12 +10,28 @@ async function GET__unobserved(request: Request) {
   try {
     const { admin } = await requirePlatformAdmin();
     const barbershopId = new URL(request.url).searchParams.get('barbershopId') ?? '';
-    if (!UUID.test(barbershopId)) return NextResponse.json({ error: 'Valid barbershopId required' }, { status: 400 });
-    const { data, error } = await admin.from('enterprise_contracts')
-      .select('id,contract_number,quote_id,status,payment_method,billing_interval,recurring_amount_cents,monthly_equivalent_cents,locations_contracted,professionals_contracted,starts_at,renews_at,ends_at,last_payment_status,stripe_status,stripe_subscription_id,updated_at,enterprise_contract_versions!enterprise_contracts_current_version_id_fkey(id,version_number,total_amount_cents,effective_at)')
-      .order('created_at', { ascending: false }).limit(100);
+    if (barbershopId && !UUID.test(barbershopId)) return NextResponse.json({ error: 'Valid barbershopId required' }, { status: 400 });
+    let contractsQuery = admin.from('enterprise_contracts')
+      .select('id,barbershop_id,contract_number,quote_id,status,payment_method,billing_interval,recurring_amount_cents,monthly_equivalent_cents,locations_contracted,professionals_contracted,starts_at,renews_at,ends_at,last_payment_status,updated_at,enterprise_contract_versions!enterprise_contracts_current_version_id_fkey(id,version_number,total_amount_cents,effective_at)')
+      .order('created_at', { ascending: false }).limit(200);
+    if (barbershopId) contractsQuery = contractsQuery.eq('barbershop_id', barbershopId);
+    const { data, error } = await contractsQuery;
     if (error) throw error;
-    return NextResponse.json({ contracts: data ?? [] }, {
+    const shopIds = [...new Set((data ?? []).map((row) => row.barbershop_id))];
+    const { data: shops, error: shopsError } = await admin.from('barbershops').select('id,name,slug').in('id', shopIds.length ? shopIds : ['00000000-0000-0000-0000-000000000000']);
+    if (shopsError) throw shopsError;
+    const shopMap = new Map((shops ?? []).map((shop) => [shop.id, shop]));
+    const enriched = (data ?? []).map((row) => ({ ...row, organization: shopMap.get(row.barbershop_id) ?? null }));
+    const { data: quotes, error: quotesError } = await admin.from('enterprise_quotes')
+      .select('id,barbershop_id,quote_number,status,accepted_version_id,updated_at')
+      .in('status', ['accepted','converted']).order('updated_at', { ascending: false }).limit(100);
+    if (quotesError) throw quotesError;
+    const quoteShopIds = [...new Set((quotes ?? []).map((row) => row.barbershop_id))];
+    const { data: quoteShops, error: quoteShopsError } = await admin.from('barbershops').select('id,name').in('id', quoteShopIds.length ? quoteShopIds : ['00000000-0000-0000-0000-000000000000']);
+    if (quoteShopsError) throw quoteShopsError;
+    const quoteShopMap = new Map((quoteShops ?? []).map((shop) => [shop.id, shop.name]));
+    const eligibleQuotes = (quotes ?? []).map((row) => ({ ...row, organization_name: quoteShopMap.get(row.barbershop_id) ?? 'Organização' }));
+    return NextResponse.json({ contracts: enriched, eligibleQuotes }, {
       headers: { 'Cache-Control': 'private, no-store' },
     });
   } catch (error) {
