@@ -1,22 +1,23 @@
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
-import { getStripeClient } from '@/lib/stripe/server';
-import { moduleErrorResponse, requireModuleContext } from '@/services/modules/authorization';
+import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
 
 export const runtime = 'nodejs';
 
 async function POST__unobserved(request: Request, { params }: { params: Promise<{ contractId: string }> }) {
   try {
     const { contractId } = await params;
-    const { admin, barbershopId, userId, role } = await requireModuleContext('multi_location', 'team', request);
-    if (role !== 'owner') return NextResponse.json({ error: 'Owner access required' }, { status: 403 });
+    const { admin, user } = await requirePlatformAdmin();
     const parsed = await readJsonObject(request, {
       maxBytes: 4096,
-      allowedKeys: ['action', 'reason', 'effectiveAt'],
+      allowedKeys: ['barbershopId', 'action', 'reason', 'effectiveAt'],
+      
     });
     if (!parsed.ok) return parsed.response;
     const action = parsed.value.action;
+    const barbershopId = typeof parsed.value.barbershopId === 'string' ? parsed.value.barbershopId : '';
+    if (!/^[0-9a-f-]{36}$/i.test(barbershopId)) return NextResponse.json({ error: 'Valid barbershopId required' }, { status: 400 });
     const requestKey = request.headers.get('idempotency-key')?.trim() || '';
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestKey)) {
       return NextResponse.json({ error: 'A UUID Idempotency-Key header is required' }, { status: 400 });
@@ -87,7 +88,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     const { data, error } = await admin.rpc('append_enterprise_contract_amendment', {
       p_contract_id: contractId,
       p_barbershop_id: barbershopId,
-      p_user_id: userId,
+      p_user_id: user.id,
       p_amendment_type: actionKey,
       p_snapshot: version.snapshot,
       p_pricing_result: version.pricing_result,
@@ -102,8 +103,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       headers: { 'Cache-Control': 'private, no-store' },
     });
   } catch (error) {
-    const response = moduleErrorResponse(error);
-    if (response) return response;
+    if (error instanceof Error && error.name === 'PlatformAdminError') return NextResponse.json({ error: 'Not found' }, { status: 404 });
     return NextResponse.json({ error: 'Unable to apply contract action' }, { status: 500 });
   }
 }
