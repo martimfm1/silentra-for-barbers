@@ -1,15 +1,16 @@
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
-import { moduleErrorResponse, requireModuleContext } from '@/services/modules/authorization';
+import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
 
 export const runtime = 'nodejs';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 async function GET__unobserved(request: Request) {
   try {
-    const { admin, barbershopId, role } = await requireModuleContext('multi_location', 'team', request);
-    if (role !== 'owner') return NextResponse.json({ error: 'Owner access required' }, { status: 403 });
+    const { admin } = await requirePlatformAdmin();
+    const barbershopId = new URL(request.url).searchParams.get('barbershopId') ?? '';
+    if (!UUID.test(barbershopId)) return NextResponse.json({ error: 'Valid barbershopId required' }, { status: 400 });
     const { data, error } = await admin.from('enterprise_contracts')
       .select('id,contract_number,quote_id,status,payment_method,billing_interval,recurring_amount_cents,monthly_equivalent_cents,locations_contracted,professionals_contracted,starts_at,renews_at,ends_at,last_payment_status,stripe_status,stripe_subscription_id,updated_at,enterprise_contract_versions!enterprise_contracts_current_version_id_fkey(id,version_number,total_amount_cents,effective_at)')
       .eq('barbershop_id', barbershopId)
@@ -19,31 +20,31 @@ async function GET__unobserved(request: Request) {
       headers: { 'Cache-Control': 'private, no-store' },
     });
   } catch (error) {
-    const response = moduleErrorResponse(error);
-    if (response) return response;
+    if (error instanceof Error && error.name === 'PlatformAdminError') return NextResponse.json({ error: 'Not found' }, { status: 404 });
     return NextResponse.json({ error: 'Unable to load Enterprise contracts' }, { status: 500 });
   }
 }
 
 async function POST__unobserved(request: Request) {
   try {
-    const { admin, barbershopId, userId, role } = await requireModuleContext('multi_location', 'team', request);
-    if (role !== 'owner') return NextResponse.json({ error: 'Only the organization owner can create contracts' }, { status: 403 });
+    const { admin, user } = await requirePlatformAdmin();
     const parsed = await readJsonObject(request, {
       maxBytes: 4096,
-      allowedKeys: ['quoteId', 'paymentMethod', 'startsAt'],
+      allowedKeys: ['quoteId', 'barbershopId', 'startsAt'],
+      
     });
     if (!parsed.ok) return parsed.response;
     const quoteId = typeof parsed.value.quoteId === 'string' ? parsed.value.quoteId : '';
-    const paymentMethod = parsed.value.paymentMethod === 'stripe' ? 'stripe' : parsed.value.paymentMethod === 'manual' ? 'manual' : '';
+    const barbershopId = typeof parsed.value.barbershopId === 'string' ? parsed.value.barbershopId : '';
+    const paymentMethod = 'manual';
     const startsAt = typeof parsed.value.startsAt === 'string' ? new Date(parsed.value.startsAt) : new Date();
-    if (!UUID.test(quoteId) || !paymentMethod || Number.isNaN(startsAt.getTime())) {
+    if (!UUID.test(quoteId) || !UUID.test(barbershopId) || Number.isNaN(startsAt.getTime())) {
       return NextResponse.json({ error: 'Invalid contract details' }, { status: 400 });
     }
     const { data: prepared, error: prepareError } = await admin.rpc('prepare_enterprise_quote_conversion', {
       p_quote_id: quoteId,
       p_barbershop_id: barbershopId,
-      p_user_id: userId,
+      p_user_id: user.id,
     });
     if (prepareError) throw prepareError;
     if (!prepared?.ok) return NextResponse.json({ error: prepared?.code ?? 'QUOTE_NOT_READY' }, { status: 409 });
