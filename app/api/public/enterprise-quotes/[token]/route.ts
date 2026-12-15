@@ -3,17 +3,24 @@ import { createHash } from 'node:crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
+import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
 export const runtime='nodejs';
 const hash=(token:string)=>createHash('sha256').update(token).digest('hex');
 async function GET__unobserved(_request:Request,{params}:{params:Promise<{token:string}>}) {
  try {
   const {token}=await params;
   if(!/^[A-Za-z0-9_-]{40,64}$/.test(token)) return NextResponse.json({error:'Invalid or expired link'},{status:404});
+  if(!(await consumePublicRateLimit(_request,'enterprise_quote_view',token,30,60))) return NextResponse.json({error:'Too many requests'},{status:429});
+  if(!(await consumePublicRateLimit(request,'enterprise_quote_action',token,10,60))) return NextResponse.json({error:'Too many requests'},{status:429});
   const admin=createAdminClient(), tokenHash=hash(token), now=new Date().toISOString();
   const {data:quote,error}=await admin.from('enterprise_quotes').select(
     'id,quote_number,status,recipient_name,recipient_email,valid_until,contract_duration_months,customer_terms,public_token_expires_at,public_token_revoked_at,last_viewed_at,current_version_id,barbershop_id'
   ).eq('public_token_hash',tokenHash).maybeSingle();
   if(error) throw error;
+  if(quote&&quote.valid_until<=now&&['sent','viewed','negotiating'].includes(quote.status)) {
+    await admin.from('enterprise_quotes').update({status:'expired',updated_at:now}).eq('id',quote.id);
+    await admin.from('enterprise_quote_events').insert({quote_id:quote.id,barbershop_id:quote.barbershop_id,version_id:quote.current_version_id,actor_type:'system',event_type:'expired'});
+  }
   if(!quote||quote.public_token_revoked_at||!quote.public_token_expires_at||quote.public_token_expires_at<=now||
     quote.valid_until<=now||!['sent','viewed','negotiating'].includes(quote.status))
     return NextResponse.json({error:'This proposal link is no longer available'},{status:410});
