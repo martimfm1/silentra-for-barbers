@@ -151,7 +151,9 @@ export default function EnterpriseContractsPage() {
   const addResource = async () => {
     if (!selected) return;
     const data = await perform('/api/enterprise/contracts/' + selected.id + '/resources', 'POST', {
-      resourceType, resourceId: resourceId.trim(), status: resourceStatus, billable, includedInMinimum: included,
+      resourceType, resourceId: resourceId.trim(), status: resourceStatus, billable,
+      includedInMinimum: resourceType === 'professional' ? included : false,
+      includedInContract: resourceType === 'location' ? included : false,
       effectiveFrom: new Date().toISOString(),
     });
     if (data) { setResourceId(''); await refresh(selected.id); }
@@ -306,7 +308,7 @@ export default function EnterpriseContractsPage() {
                     <div className="space-y-1.5"><Label>{t('Tipo', 'Type')}</Label><select value={resourceType} onChange={(e) => setResourceType(e.target.value as 'professional' | 'location')} className="h-10 w-full rounded-md border border-white/10 bg-zinc-900 px-3 text-sm"><option value="professional">{t('Profissional', 'Professional')}</option><option value="location">{t('Localização', 'Location')}</option></select></div>
                     <div className="space-y-1.5"><Label>{t('ID do recurso', 'Resource ID')}</Label><Input value={resourceId} onChange={(e) => setResourceId(e.target.value)} placeholder="UUID" /></div>
                     <div className="space-y-1.5"><Label>{t('Estado', 'Status')}</Label><select value={resourceStatus} onChange={(e) => setResourceStatus(e.target.value)} className="h-10 w-full rounded-md border border-white/10 bg-zinc-900 px-3 text-sm"><option value="active">{t('Ativo', 'Active')}</option><option value="inactive">{t('Inativo', 'Inactive')}</option><option value="temporarily_disabled">{t('Temporariamente desativado', 'Temporarily disabled')}</option></select></div>
-                    <div className="flex flex-wrap items-center gap-4 pt-6 text-sm"><label className="flex items-center gap-2"><input type="checkbox" checked={billable} onChange={(e) => setBillable(e.target.checked)} />{t('Faturável', 'Billable')}</label><label className="flex items-center gap-2"><input type="checkbox" checked={included} onChange={(e) => setIncluded(e.target.checked)} />{t('Incluído no mínimo', 'Included in minimum')}</label></div>
+                    <div className="flex flex-wrap items-center gap-4 pt-6 text-sm"><label className="flex items-center gap-2"><input type="checkbox" checked={billable} onChange={(e) => setBillable(e.target.checked)} />{t('Faturável', 'Billable')}</label><label className="flex items-center gap-2"><input type="checkbox" checked={included} onChange={(e) => setIncluded(e.target.checked)} />{resourceType === 'professional' ? t('Incluído no mínimo', 'Included in minimum') : t('Incluído no contrato', 'Included in contract')}</label></div>
                   </div>
                   <Button variant="outline" onClick={() => void addResource()} disabled={busy || resourceId.trim().length < 20}><Plus className="mr-2 h-4 w-4" />{t('Guardar recurso', 'Save resource')}</Button>
                   <div className="grid gap-2 sm:grid-cols-2">
@@ -316,7 +318,7 @@ export default function EnterpriseContractsPage() {
                         <p className="mb-2 font-medium">{type === 'professionals' ? t('Profissionais', 'Professionals') : t('Localizações', 'Locations')}</p>
                         <p>{t('Ativos', 'Active')}: {summary.active ?? 0} · {t('Inativos', 'Inactive')}: {summary.inactive ?? 0}</p>
                         <p>{t('Temporários', 'Temporary')}: {summary.temporarilyDisabled ?? 0} · {t('Faturáveis', 'Billable')}: {summary.billable ?? 0}</p>
-                        <p>{t('Incluídos no mínimo', 'Included in minimum')}: {summary.includedInMinimum ?? 0}</p>
+                        <p>{type === 'professionals' ? t('Incluídos no mínimo', 'Included in minimum') : t('Incluídas no contrato', 'Included in contract')}: {(type === 'professionals' ? summary.includedInMinimum : summary.includedInContract) ?? 0}</p>
                       </div>;
                     })}
                   </div>
