@@ -144,7 +144,7 @@ export default function EnterpriseContractsPage() {
     if (!selected) return;
     const data = await perform('/api/enterprise/contracts/' + selected.id + '/actions', 'POST', {
       action: name, reason,
-    }, selected.payment_method === 'stripe');
+    }, true);
     if (data) await refresh(selected.id);
   };
 
