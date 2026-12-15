@@ -8,7 +8,7 @@ create table if not exists public.enterprise_contracts (
   current_version_id uuid,
   contract_number bigint generated always as identity,
   status text not null default 'pending_payment' check (status in ('pending_payment','active','past_due','suspended','cancelled','expired')),
-  payment_method text not null default 'manual' check (payment_method in ('manual','stripe')),
+  payment_method text not null default 'manual' check (payment_method = 'manual'),
   currency text not null default 'EUR' check (currency='EUR'),
   billing_interval text not null check (billing_interval in ('month','year')),
   base_amount_cents bigint not null default 0 check (base_amount_cents >= 0),
@@ -389,7 +389,7 @@ begin
   if q.status not in ('accepted','converted') or q.accepted_version_id is null then
     return jsonb_build_object('ok',false,'code','QUOTE_NOT_ACCEPTED');
   end if;
-  if p_payment_method not in ('manual','stripe') then
+  if p_payment_method <> 'manual' then
     return jsonb_build_object('ok',false,'code','INVALID_PAYMENT_METHOD');
   end if;
   if p_starts_at is null then raise exception 'CONTRACT_START_REQUIRED'; end if;
@@ -415,7 +415,7 @@ begin
     discount_amount_cents,tax_amount_cents,total_amount_cents,locations_contracted,professionals_contracted,
     extras_snapshot,discounts_snapshot,special_conditions,authorized_features,starts_at,renews_at,duration_months,ends_at,created_by
   ) values (
-    p_barbershop_id,q.id,v.id,case when p_payment_method='stripe' then 'pending_payment' else 'active' end,
+    p_barbershop_id,q.id,v.id,'active',
     p_payment_method,v.currency,v.interval,coalesce((pricing->>'subtotalCents')::bigint,0),recurring,monthly,one_time,
     discount,tax,total,coalesce((snap->>'locations')::integer,1),coalesce((snap->>'professionals')::integer,1),
     coalesce(snap->'extras','[]'::jsonb),coalesce(snap->'discounts','[]'::jsonb),v.conditions,
