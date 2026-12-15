@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createHash, randomBytes } from 'node:crypto';
 import { withApiObservability } from '@/lib/observability/api';
 import { moduleErrorResponse, requireModuleContext } from '@/services/modules/authorization';
+import { sendEmail } from '@/lib/notifications';
 export const runtime='nodejs';
 async function POST__unobserved(request:Request,{params}:{params:Promise<{quoteId:string}>}) {
  try {
@@ -28,13 +29,19 @@ async function POST__unobserved(request:Request,{params}:{params:Promise<{quoteI
   }).eq('id',quoteId).eq('barbershop_id',barbershopId).in('status',['draft','negotiating','sent','viewed']).select('id').maybeSingle();
   if(updateError) throw updateError;
   if(!updated) return NextResponse.json({error:'Quote was already changed'},{status:409});
+  const publicUrl=`${new URL(request.url).origin}/enterprise/quote/${token}`;
+  const delivery=await sendEmail({email:quote.recipient_email},{
+    subject:'Proposta comercial Enterprise — Silentra for Barbers',
+    body:`Foi preparada uma proposta comercial Enterprise para si. Consulte os preços e condições através deste link seguro: ${publicUrl}\n\nO link é pessoal e tem validade limitada.\nSilentra for Barbers`,
+    html:`<div style="font-family:Arial,sans-serif;background:#090b0a;color:#f4f4f5;padding:32px"><div style="max-width:560px;margin:auto;background:#111713;border:1px solid #26352d;border-radius:20px;padding:32px"><p style="color:#6ee7b7;font-weight:bold;letter-spacing:3px">SILENTRA FOR BARBERS</p><h1 style="font-size:24px">A sua proposta Enterprise está pronta</h1><p style="color:#a1a1aa;line-height:1.6">Consulte a composição, os preços e as condições comerciais da proposta através do botão abaixo.</p><p style="margin:28px 0"><a href="${publicUrl}" style="background:#6ee7b7;color:#052e24;padding:14px 22px;border-radius:10px;text-decoration:none;font-weight:bold">Consultar proposta</a></p><p style="font-size:12px;color:#71717a">Este link é pessoal, seguro e tem validade limitada. Se não estava à espera desta proposta, pode ignorar este email.</p></div></div>`,
+    senderName:'Silentra for Barbers',senderPurpose:'transactional'
+  });
   const {error:eventError}=await admin.from('enterprise_quote_events').insert({
     quote_id:quoteId,barbershop_id:barbershopId,version_id:quote.current_version_id,actor_type:'seller',actor_id:userId,event_type:'sent',
-    metadata:{tokenExpiresAt:expiresAt}
+    metadata:{tokenExpiresAt:expiresAt,emailSent:delivery.success,emailError:delivery.success?null:delivery.error??'Email unavailable'}
   });
   if(eventError) throw eventError;
-  const base=new URL(request.url).origin;
-  return NextResponse.json({url:`${base}/enterprise/quote/${token}`,expiresAt,recipientEmail:quote.recipient_email},
+  return NextResponse.json({url:publicUrl,expiresAt,recipientEmail:quote.recipient_email,emailSent:delivery.success,emailError:delivery.success?null:delivery.error??null},
     {headers:{'Cache-Control':'private, no-store'}});
  } catch(error) {
   const response=moduleErrorResponse(error); if(response) return response;
