@@ -423,6 +423,8 @@ async function POST__unobserved(request: Request) {
             },
           });
         }
+      } else if (event.type === 'refund.created' || event.type === 'refund.updated') {
+        await EnterpriseContractStripeService.syncRefund(event.data.object as Stripe.Refund, event.id);
       } else if (event.type === 'invoice.payment_failed') {
         const invoice = event.data.object as Stripe.Invoice;
         const fields = invoice as unknown as InvoiceMoneyFlowFields & { amount_due?: number };
