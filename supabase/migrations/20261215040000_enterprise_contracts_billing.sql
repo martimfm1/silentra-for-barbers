@@ -507,6 +507,62 @@ $$;
 revoke all on function public.record_enterprise_contract_invoice(uuid,uuid,jsonb,text) from public,anon,authenticated;
 grant execute on function public.record_enterprise_contract_invoice(uuid,uuid,jsonb,text) to service_role;
 
+
+create or replace function public.set_enterprise_contract_resource(
+  p_contract_id uuid,p_barbershop_id uuid,p_user_id uuid,p_resource_type text,
+  p_resource_id uuid,p_status text,p_billable boolean,p_included_in_minimum boolean,
+  p_effective_from timestamptz
+) returns jsonb
+language plpgsql security definer set search_path=''
+as $
+declare c public.enterprise_contracts%rowtype;
+declare current_row public.enterprise_contract_resources%rowtype;
+declare created_row public.enterprise_contract_resources%rowtype;
+begin
+  select * into c from public.enterprise_contracts
+    where id=p_contract_id and barbershop_id=p_barbershop_id for update;
+  if not found then return jsonb_build_object('ok',false,'code','CONTRACT_NOT_FOUND'); end if;
+  if c.status in ('cancelled','expired') then return jsonb_build_object('ok',false,'code','CONTRACT_TERMINAL'); end if;
+  if p_resource_type not in ('professional','location') or p_status not in ('active','inactive','temporarily_disabled')
+     or p_resource_id is null or p_effective_from is null then
+    raise exception 'INVALID_CONTRACT_RESOURCE';
+  end if;
+  if p_resource_type='professional' and not exists(
+    select 1 from public.professionals p where p.id=p_resource_id and p.barbershop_id=p_barbershop_id
+  ) then raise exception 'RESOURCE_NOT_IN_ORGANIZATION'; end if;
+  if p_resource_type='location' and not exists(
+    select 1 from public.locations l where l.id=p_resource_id and l.parent_barbershop_id=p_barbershop_id
+  ) then raise exception 'RESOURCE_NOT_IN_ORGANIZATION'; end if;
+  select * into current_row from public.enterprise_contract_resources
+    where contract_id=p_contract_id and barbershop_id=p_barbershop_id
+      and resource_type=p_resource_type
+      and (case when p_resource_type='professional' then professional_id=p_resource_id else location_id=p_resource_id end)
+      and effective_until is null
+    for update;
+  if found then
+    if p_effective_from <= current_row.effective_from then raise exception 'RESOURCE_EFFECTIVE_DATE_MUST_ADVANCE'; end if;
+    update public.enterprise_contract_resources set effective_until=p_effective_from where id=current_row.id;
+  end if;
+  insert into public.enterprise_contract_resources(
+    contract_id,barbershop_id,resource_type,professional_id,location_id,status,billable,
+    included_in_minimum,effective_from,supersedes_id,created_by
+  ) values (
+    p_contract_id,p_barbershop_id,p_resource_type,
+    case when p_resource_type='professional' then p_resource_id else null end,
+    case when p_resource_type='location' then p_resource_id else null end,
+    p_status,p_billable,p_included_in_minimum,p_effective_from,
+    case when current_row.id is null then null else current_row.id end,p_user_id
+  ) returning * into created_row;
+  insert into public.enterprise_contract_events(contract_id,barbershop_id,event_type,actor_id,metadata)
+    values(p_contract_id,p_barbershop_id,'contract.resource.changed',p_user_id,jsonb_build_object(
+      'resource_type',p_resource_type,'resource_id',p_resource_id,'status',p_status,
+      'billable',p_billable,'included_in_minimum',p_included_in_minimum,'effective_from',p_effective_from));
+  return jsonb_build_object('ok',true,'resource',to_jsonb(created_row));
+end;
+$;
+revoke all on function public.set_enterprise_contract_resource(uuid,uuid,uuid,text,uuid,text,boolean,boolean,timestamptz) from public,anon,authenticated;
+grant execute on function public.set_enterprise_contract_resource(uuid,uuid,uuid,text,uuid,text,boolean,boolean,timestamptz) to service_role;
+
 alter table public.enterprise_contracts enable row level security;
 alter table public.enterprise_contract_versions enable row level security;
 alter table public.enterprise_contract_amendments enable row level security;
