@@ -583,7 +583,7 @@ export function useAppointments(
         reason,
       } = blockFormData;
 
-      if (!professional_id || !start_date || !start_time || !end_time) {
+      if (!professional_id || !isValidDateValue(start_date) || !start_time || !end_time) {
         toast.error(t('agenda.blockFieldsRequired'));
         return false;
       }
