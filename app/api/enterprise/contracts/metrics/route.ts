@@ -57,7 +57,7 @@ async function GET__unobserved(request: Request) {
       amountDueCents: sum(eurInvoices, 'amount_due_cents'),
       receivedCents,
       debtCents: Math.max(0, invoicedCents - receivedCents - creditsCents + adjustmentsCents),
-      discountsCents: sum(eurInvoices, 'discount_cents'),
+      discountsCents: sum(eurInvoices, 'discount_cents') + sum(eurAdjustments.filter((item) => item.adjustment_type === 'discount'), 'amount_cents'),
       vatCents: sum(eurInvoices, 'tax_cents'),
       creditsCents,
       adjustmentsCents,
