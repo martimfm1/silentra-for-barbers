@@ -151,6 +151,61 @@ export class EnterpriseContractStripeService {
     }, { idempotencyKey: input.idempotencyKey });
   }
 
+  static async replaceExistingSubscription(input: {
+    subscriptionId: string;
+    contractId: string;
+    barbershopId: string;
+    versionId: string;
+    recurringAmountCents: number;
+    oneTimeAmountCents: number;
+    interval: 'month' | 'year';
+    idempotencyKey: string;
+  }) {
+    const stripe = getStripeClient();
+    const current = await stripe.subscriptions.retrieve(input.subscriptionId);
+    if (['canceled', 'incomplete_expired'].includes(current.status)) {
+      throw new Error('EXISTING_STRIPE_SUBSCRIPTION_NOT_ACTIVE');
+    }
+    if (current.items.data.length !== 1) {
+      throw new Error('EXISTING_STRIPE_SUBSCRIPTION_REQUIRES_MANUAL_RECONCILIATION');
+    }
+    const product = await this.getOrCreateProduct();
+    const price = await this.getOrCreatePrice({
+      productId: product.id,
+      amountCents: input.recurringAmountCents,
+      interval: input.interval,
+    });
+    const updated = await stripe.subscriptions.update(current.id, {
+      items: [{ id: current.items.data[0].id, price: price.id, quantity: 1 }],
+      proration_behavior: 'always_invoice',
+      payment_behavior: 'pending_if_incomplete',
+      metadata: {
+        ...current.metadata,
+        app: 'silentra-for-barbers',
+        enterprise_contract_id: input.contractId,
+        barbershop_id: input.barbershopId,
+        contract_version_id: input.versionId,
+      },
+    }, { idempotencyKey: input.idempotencyKey });
+
+    if (input.oneTimeAmountCents > 0) {
+      const customerId = typeof current.customer === 'string' ? current.customer : current.customer.id;
+      await stripe.invoiceItems.create({
+        customer: customerId,
+        subscription: current.id,
+        currency: 'eur',
+        amount: input.oneTimeAmountCents,
+        description: 'Componente inicial do contrato Enterprise Silentra',
+        metadata: {
+          app: 'silentra-for-barbers',
+          enterprise_contract_id: input.contractId,
+          contract_version_id: input.versionId,
+        },
+      }, { idempotencyKey: input.idempotencyKey + ':one-time' });
+    }
+    return updated;
+  }
+
   static async syncSubscription(subscription: Stripe.Subscription, eventId: string) {
     const contractId = subscription.metadata.enterprise_contract_id?.trim();
     const barbershopId = subscription.metadata.barbershop_id?.trim();
