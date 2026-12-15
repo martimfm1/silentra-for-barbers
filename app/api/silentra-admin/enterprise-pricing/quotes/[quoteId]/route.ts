@@ -101,6 +101,17 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
         professionals < 1 || professionals > 500 || !['month','year'].includes(interval) ||
         !Array.isArray(extras) || extras.length > 50 || !Array.isArray(discountCodes) || discountCodes.length > 20 || discountCodes.some((code) => typeof code !== 'string' || code.length > 40) ||
         !Array.isArray(customPrices) || customPrices.length > 50) return json({ error: 'Os dados da nova versão são inválidos.' }, 400);
+      if ((extras as unknown[]).some((item) => !item || typeof item !== 'object' ||
+        typeof (item as Record<string, unknown>).componentId !== 'string' ||
+        !Number.isInteger((item as Record<string, unknown>).quantity) ||
+        Number((item as Record<string, unknown>).quantity) < 1 || Number((item as Record<string, unknown>).quantity) > 500) ||
+        (customPrices as unknown[]).some((item) => !item || typeof item !== 'object' ||
+        typeof (item as Record<string, unknown>).componentId !== 'string' ||
+        !Number.isSafeInteger((item as Record<string, unknown>).unitAmountCents) ||
+        Number((item as Record<string, unknown>).unitAmountCents) < 0 ||
+        Number((item as Record<string, unknown>).unitAmountCents) > 100000000)) {
+        return json({ error: 'Os extras ou preços personalizados da nova versão são inválidos.' }, 400);
+      }
       const now = new Date().toISOString();
       const { data: catalog, error: catalogError } = await admin.from('enterprise_pricing_catalogs').select('id')
         .eq('barbershop_id', quote.barbershop_id).eq('status', 'active').maybeSingle();
