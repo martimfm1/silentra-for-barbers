@@ -97,7 +97,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       const customerTerms = typeof parsed.value.customerTerms === 'string' ? parsed.value.customerTerms.trim().slice(0, 10000) : String(previous.customerTerms ?? '');
       if (!Number.isInteger(locations) || locations < 1 || locations > 500 || !Number.isInteger(professionals) ||
         professionals < 1 || professionals > 500 || !['month','year'].includes(interval) ||
-        !Array.isArray(extras) || extras.length > 50 || !Array.isArray(discountCodes) || discountCodes.length > 20 ||
+        !Array.isArray(extras) || extras.length > 50 || !Array.isArray(discountCodes) || discountCodes.length > 20 || discountCodes.some((code) => typeof code !== 'string' || code.length > 40) ||
         !Array.isArray(customPrices) || customPrices.length > 50) return json({ error: 'Os dados da nova versão são inválidos.' }, 400);
       const now = new Date().toISOString();
       const { data: catalog, error: catalogError } = await admin.from('enterprise_pricing_catalogs').select('id')
@@ -125,7 +125,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       const newIdByKey = new Map((componentResult.data ?? []).map((item) => [item.component_key, item.id]));
       const mappedExtras = (extras as Array<{ componentId: string; quantity: number }>).map((item) => {
         const key = previousKeyById.get(item.componentId);
-        const componentId = key ? newIdByKey.get(key) : undefined;
+        const componentId = newIdByKey.has(item.componentId) ? item.componentId : key ? newIdByKey.get(key) : undefined;
         if (!componentId) throw new Error('REVISION_EXTRA_COMPONENT_UNAVAILABLE');
         return { ...item, componentId };
       });
@@ -220,6 +220,10 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     return json({ error: 'Ação não suportada.' }, 400);
   } catch (error) {
     if (error instanceof Error && error.name === 'PlatformAdminError') return json({ error: 'Not found' }, 404);
+    if (error instanceof Error && error.name === 'BillingError') return json({ error: 'Invalid request origin' }, 403);
+    if (error instanceof Error && ['REVISION_EXTRA_COMPONENT_UNAVAILABLE','REVISION_CUSTOM_COMPONENT_UNAVAILABLE'].includes(error.message)) return json({ error: 'Um extra ou preço personalizado já não existe na versão publicada. Atualiza a proposta antes de a rever.' }, 409);
+    const message = error instanceof Error ? error.message : '';
+    if (['INVALID_LOCATIONS_QUANTITY','INVALID_PROFESSIONALS_QUANTITY','AT_LEAST_ONE_LOCATION_REQUIRED','AT_LEAST_ONE_PROFESSIONAL_REQUIRED','INVALID_INTERVAL','BASE_COMPONENT_NOT_CONFIGURED','LOCATION_COMPONENT_NOT_CONFIGURED','PROFESSIONAL_COMPONENT_NOT_CONFIGURED','INVALID_EXTRA_COMPONENT','DUPLICATE_EXTRA_COMPONENT','COMPONENT_QUANTITY_OUT_OF_RANGE','INVALID_UNIT_AMOUNT','INVALID_LINE_AMOUNT','INVALID_TAX_RATE','INVALID_OR_EXPIRED_DISCOUNT','INVALID_DISCOUNT_VALUE','DISCOUNTS_NOT_COMPATIBLE','DISCOUNT_MINIMUM_NOT_MET','MINIMUM_CONTRACT_VALUE_NOT_MET'].includes(message)) return json({ error: 'A nova versão não cumpre as regras de preço: ' + message }, 400);
     return json({ error: 'Não foi possível executar a operação na proposta.' }, 500);
   }
 }
