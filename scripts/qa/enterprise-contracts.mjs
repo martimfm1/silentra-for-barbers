@@ -52,10 +52,15 @@ assert.match(paymentsApi, /Idempotency-Key/i);
 assert.match(invoicesApi, /source: 'manual'/);
 assert.match(invoicesApi, /external_reference: reference/);
 assert.match(adjustmentsApi, /idempotency_key/i);
+assert.match(adjustmentsApi, /refund/);
+for (const mutation of [contractsApi, amendmentsApi, actionsApi, resourcesApi, paymentsApi, invoicesApi, adjustmentsApi]) {
+  assert.match(mutation, /assertSameOrigin\\(request\\)/);
+}
 assert.doesNotMatch(webhook, /EnterpriseContractStripeService/);
 assert.match(adminDashboard, /Modo manual ativo/);
 assert.match(adminDashboard, /Registar pagamento manual/);
 assert.match(adminDashboard, /Registar fatura externa/);
+assert.match(adminDashboard, /Reembolsos/);
 assert.match(adminDashboard, /Histórico contratual imutável/);
 assert.match(adminPage, /getPlatformAdminContext/);
 assert.ok(oldDashboard.includes("redirect('/silentra-admin/enterprise')"));
