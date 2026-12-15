@@ -28,13 +28,6 @@ create table if not exists public.enterprise_contracts (
   renews_at timestamptz,
   duration_months integer check (duration_months is null or duration_months between 1 and 120),
   ends_at timestamptz,
-  stripe_customer_id text,
-  stripe_subscription_id text unique,
-  stripe_schedule_id text,
-  stripe_checkout_session_id text,
-  stripe_checkout_url text,
-  stripe_status text,
-  stripe_last_synced_at timestamptz,
   last_invoice_id text,
   last_payment_status text not null default 'unpaid' check (last_payment_status in ('unpaid','pending','paid','failed','refunded','partially_refunded')),
   created_by uuid references auth.users(id) on delete set null,
@@ -144,50 +137,16 @@ create unique index if not exists enterprise_contract_resource_location_current_
 create index if not exists enterprise_contract_resources_billing_idx
   on public.enterprise_contract_resources(contract_id,resource_type,status,billable,effective_until);
 
-create table if not exists public.enterprise_stripe_products (
-  product_key text primary key,
-  stripe_product_id text not null unique,
-  created_at timestamptz not null default now()
-);
-create table if not exists public.enterprise_stripe_prices (
-  price_key text primary key,
-  stripe_price_id text not null unique,
-  stripe_product_id text not null,
-  amount_cents bigint not null check (amount_cents >= 0),
-  currency text not null check (currency='eur'),
-  billing_interval text not null check (billing_interval in ('month','year','one_time')),
-  active boolean not null default true,
-  created_at timestamptz not null default now()
-);
-
-create table if not exists public.enterprise_contract_billing_operations (
-  id uuid primary key default gen_random_uuid(),
-  contract_id uuid not null,
-  barbershop_id uuid not null references public.barbershops(id) on delete cascade,
-  operation_type text not null check (operation_type in ('checkout','subscription_update','subscription_cancel','subscription_schedule','reconcile')),
-  idempotency_key text not null unique,
-  request_snapshot jsonb not null check (jsonb_typeof(request_snapshot)='object'),
-  status text not null default 'pending' check (status in ('pending','processing','succeeded','failed')),
-  stripe_object_id text,
-  result_snapshot jsonb,
-  last_error_code text,
-  attempts integer not null default 0,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  foreign key (contract_id,barbershop_id) references public.enterprise_contracts(id,barbershop_id) on delete cascade
-);
-create index if not exists enterprise_contract_billing_operations_retry_idx
-  on public.enterprise_contract_billing_operations(status,updated_at);
-
 create table if not exists public.enterprise_contract_invoices (
   id uuid primary key default gen_random_uuid(),
   contract_id uuid not null,
   barbershop_id uuid not null references public.barbershops(id) on delete cascade,
-  stripe_invoice_id text not null unique,
-  stripe_payment_intent_id text,
+  source text not null default 'manual' check (source='manual'),
+  external_reference text not null,
+  idempotency_key text not null unique,
   invoice_number text,
-  status text not null,
-  currency text not null default 'EUR',
+  status text not null check (status in ('open','paid','void')),
+  currency text not null default 'EUR' check (currency='EUR'),
   amount_due_cents bigint not null default 0,
   amount_paid_cents bigint not null default 0,
   amount_remaining_cents bigint not null default 0,
@@ -199,29 +158,11 @@ create table if not exists public.enterprise_contract_invoices (
   period_end timestamptz,
   due_at timestamptz,
   paid_at timestamptz,
-  hosted_invoice_url text,
-  invoice_pdf_url text,
-  stripe_event_id text,
-  last_synced_at timestamptz not null default now(),
   created_at timestamptz not null default now(),
-  foreign key (contract_id,barbershop_id) references public.enterprise_contracts(id,barbershop_id) on delete cascade
+  foreign key (contract_id,barbershop_id) references public.enterprise_contracts(id,barbershop_id) on delete cascade,
+  check (amount_paid_cents <= total_cents),
+  check (amount_remaining_cents <= total_cents)
 );
-alter table public.enterprise_contract_invoices
-  alter column stripe_invoice_id drop not null;
-alter table public.enterprise_contract_invoices
-  add column if not exists source text not null default 'manual';
-alter table public.enterprise_contract_invoices
-  add column if not exists external_reference text;
-alter table public.enterprise_contract_invoices
-  add column if not exists idempotency_key text;
-alter table public.enterprise_contract_invoices
-  drop constraint if exists enterprise_contract_invoices_source_check;
-alter table public.enterprise_contract_invoices
-  add constraint enterprise_contract_invoices_source_check
-  check (source='manual' and external_reference is not null);
-create unique index if not exists enterprise_contract_invoices_idempotency_uidx
-  on public.enterprise_contract_invoices(idempotency_key)
-  where idempotency_key is not null;
 create index if not exists enterprise_contract_invoices_period_idx
   on public.enterprise_contract_invoices(contract_id,period_start desc);
 
@@ -229,39 +170,17 @@ create table if not exists public.enterprise_contract_payments (
   id uuid primary key default gen_random_uuid(),
   contract_id uuid not null,
   barbershop_id uuid not null references public.barbershops(id) on delete cascade,
-  stripe_payment_intent_id text not null unique,
-  stripe_charge_id text,
-  stripe_invoice_id text,
-  status text not null,
-  currency text not null default 'EUR',
+  status text not null check (status in ('succeeded','pending','failed','partially_refunded','refunded')),
+  payment_method text not null default 'manual' check (payment_method='manual'),
+  idempotency_key text not null unique,
+  currency text not null default 'EUR' check (currency='EUR'),
   amount_cents bigint not null check (amount_cents >= 0),
-  amount_refunded_cents bigint not null default 0 check (amount_refunded_cents >= 0),
+  amount_refunded_cents bigint not null default 0 check (amount_refunded_cents >= 0 and amount_refunded_cents <= amount_cents),
   reference text,
   paid_at timestamptz,
-  last_synced_at timestamptz not null default now(),
   created_at timestamptz not null default now(),
   foreign key (contract_id,barbershop_id) references public.enterprise_contracts(id,barbershop_id) on delete cascade
 );
-
-alter table public.enterprise_contract_payments
-  alter column stripe_payment_intent_id drop not null;
-alter table public.enterprise_contract_payments
-  add column if not exists payment_method text not null default 'manual';
-alter table public.enterprise_contract_payments
-  add column if not exists idempotency_key text;
-alter table public.enterprise_contract_payments
-  drop constraint if exists enterprise_contract_payments_payment_method_check;
-alter table public.enterprise_contract_payments
-  add constraint enterprise_contract_payments_payment_method_check
-  check (payment_method = 'manual');
-alter table public.enterprise_contract_payments
-  drop constraint if exists enterprise_contract_payments_refund_limit_check;
-alter table public.enterprise_contract_payments
-  add constraint enterprise_contract_payments_refund_limit_check
-  check (amount_refunded_cents <= amount_cents);
-create unique index if not exists enterprise_contract_payments_idempotency_uidx
-  on public.enterprise_contract_payments(idempotency_key)
-  where idempotency_key is not null;
 
 create table if not exists public.enterprise_contract_adjustments (
   id uuid primary key default gen_random_uuid(),
@@ -279,15 +198,10 @@ create table if not exists public.enterprise_contract_adjustments (
 );
 
 alter table public.enterprise_contract_adjustments
-  add column if not exists stripe_refund_id text;
-alter table public.enterprise_contract_adjustments
   add column if not exists idempotency_key text;
 create unique index if not exists enterprise_contract_adjustments_idempotency_uidx
   on public.enterprise_contract_adjustments(idempotency_key)
   where idempotency_key is not null;
-create unique index if not exists enterprise_contract_adjustments_stripe_refund_uidx
-  on public.enterprise_contract_adjustments(stripe_refund_id)
-  where stripe_refund_id is not null;
 
 create or replace function private.prevent_manual_enterprise_payment_mutation()
 returns trigger language plpgsql set search_path=''
@@ -511,7 +425,6 @@ begin
       when 'suspension' then 'suspended'
       when 'reactivation' then 'active'
       when 'cancellation' then case when p_effective_at <= now() then 'cancelled' else status end
-      when c.payment_method='stripe' and c.stripe_subscription_id is not null and p_amendment_type <> 'renewal' then 'pending_payment'
       else status end,
     ends_at=case
       when p_amendment_type='cancellation' then p_effective_at
@@ -528,8 +441,7 @@ begin
     effective_at,financial_impact_cents,reason,snapshot,status,created_by
   ) values(c.id,p_barbershop_id,old_version.id,new_version.id,p_amendment_type,
     p_effective_at,p_financial_impact_cents,left(coalesce(p_reason,''),2000),p_snapshot,
-    case when c.payment_method='stripe' and c.stripe_subscription_id is not null and p_amendment_type <> 'renewal'
-      then 'pending_payment' else 'applied' end,p_user_id);
+    'applied',p_user_id);
   insert into public.enterprise_contract_events(contract_id,barbershop_id,event_type,actor_id,metadata)
     values(c.id,p_barbershop_id,'contract.amended',p_user_id,jsonb_build_object(
       'amendment_type',p_amendment_type,'effective_at',p_effective_at,
@@ -539,122 +451,6 @@ end;
 $$;
 revoke all on function public.append_enterprise_contract_amendment(uuid,uuid,uuid,text,jsonb,jsonb,timestamptz,bigint,text,uuid) from public,anon,authenticated;
 grant execute on function public.append_enterprise_contract_amendment(uuid,uuid,uuid,text,jsonb,jsonb,timestamptz,bigint,text,uuid) to service_role;
-
-create or replace function public.sync_enterprise_contract_subscription(
-  p_contract_id uuid,p_barbershop_id uuid,p_customer_id text,p_subscription_id text,
-  p_stripe_status text,p_contract_status text,p_period_end timestamptz,p_event_id text
-) returns jsonb
-language plpgsql security definer set search_path=''
-as $$
-declare c public.enterprise_contracts%rowtype;
-begin
-  select * into c from public.enterprise_contracts
-    where id=p_contract_id and barbershop_id=p_barbershop_id for update;
-  if not found then return jsonb_build_object('ok',false,'code','CONTRACT_NOT_FOUND'); end if;
-  if c.stripe_subscription_id is not null and c.stripe_subscription_id <> p_subscription_id then
-    return jsonb_build_object('ok',false,'code','STRIPE_SUBSCRIPTION_MISMATCH');
-  end if;
-  update public.enterprise_contracts set
-    stripe_customer_id=coalesce(p_customer_id,stripe_customer_id),
-    stripe_subscription_id=p_subscription_id,stripe_status=p_stripe_status,
-    status=case when status in ('cancelled','expired') then status else p_contract_status end,
-    renews_at=coalesce(p_period_end,renews_at),
-    last_payment_status=case
-      when p_contract_status='pending_payment' then 'pending'
-      when p_contract_status='past_due' then 'failed'
-      else last_payment_status end,
-    stripe_last_synced_at=now(),updated_at=now()
-    where id=c.id;
-  insert into public.enterprise_contract_events(contract_id,barbershop_id,event_type,metadata)
-    values(c.id,p_barbershop_id,'stripe.subscription.synced',jsonb_build_object(
-      'stripe_event_id',p_event_id,'stripe_status',p_stripe_status,'subscription_id',p_subscription_id));
-  return jsonb_build_object('ok',true);
-end;
-$$;
-revoke all on function public.sync_enterprise_contract_subscription(uuid,uuid,text,text,text,text,timestamptz,text) from public,anon,authenticated;
-grant execute on function public.sync_enterprise_contract_subscription(uuid,uuid,text,text,text,text,timestamptz,text) to service_role;
-
-create or replace function public.record_enterprise_contract_invoice(
-  p_contract_id uuid,p_barbershop_id uuid,p_invoice jsonb,p_event_id text
-) returns jsonb
-language plpgsql security definer set search_path=''
-as $$
-declare c public.enterprise_contracts%rowtype;
-declare invoice_id text;
-begin
-  select * into c from public.enterprise_contracts
-    where id=p_contract_id and barbershop_id=p_barbershop_id for update;
-  if not found then return jsonb_build_object('ok',false,'code','CONTRACT_NOT_FOUND'); end if;
-  invoice_id := p_invoice->>'id';
-  if invoice_id is null or invoice_id='' then raise exception 'INVOICE_ID_REQUIRED'; end if;
-  insert into public.enterprise_contract_invoices(
-    contract_id,barbershop_id,stripe_invoice_id,stripe_payment_intent_id,invoice_number,status,currency,
-    amount_due_cents,amount_paid_cents,amount_remaining_cents,subtotal_cents,discount_cents,tax_cents,total_cents,
-    period_start,period_end,due_at,paid_at,hosted_invoice_url,invoice_pdf_url,stripe_event_id,last_synced_at
-  ) values (
-    c.id,p_barbershop_id,invoice_id,nullif(p_invoice->>'payment_intent',''),p_invoice->>'number',
-    coalesce(p_invoice->>'status','unknown'),upper(coalesce(p_invoice->>'currency','EUR')),
-    coalesce((p_invoice->>'amount_due')::bigint,0),coalesce((p_invoice->>'amount_paid')::bigint,0),
-    coalesce((p_invoice->>'amount_remaining')::bigint,0),coalesce((p_invoice->>'subtotal')::bigint,0),
-    coalesce((p_invoice->>'discount')::bigint,0),coalesce((p_invoice->>'tax')::bigint,0),
-    coalesce((p_invoice->>'total')::bigint,0),
-    nullif(p_invoice->>'period_start','')::timestamptz,nullif(p_invoice->>'period_end','')::timestamptz,
-    nullif(p_invoice->>'due_at','')::timestamptz,nullif(p_invoice->>'paid_at','')::timestamptz,
-    p_invoice->>'hosted_invoice_url',p_invoice->>'invoice_pdf',p_event_id,now()
-  ) on conflict(stripe_invoice_id) do update set
-    status=excluded.status,amount_due_cents=excluded.amount_due_cents,
-    amount_paid_cents=excluded.amount_paid_cents,amount_remaining_cents=excluded.amount_remaining_cents,
-    subtotal_cents=excluded.subtotal_cents,discount_cents=excluded.discount_cents,
-    tax_cents=excluded.tax_cents,total_cents=excluded.total_cents,
-    due_at=excluded.due_at,paid_at=excluded.paid_at,
-    hosted_invoice_url=excluded.hosted_invoice_url,invoice_pdf_url=excluded.invoice_pdf_url,
-    stripe_event_id=excluded.stripe_event_id,last_synced_at=now()
-  where public.enterprise_contract_invoices.contract_id=excluded.contract_id;
-  if nullif(p_invoice->>'payment_intent','') is not null then
-    insert into public.enterprise_contract_payments(
-      contract_id,barbershop_id,stripe_payment_intent_id,stripe_charge_id,stripe_invoice_id,status,
-      currency,amount_cents,reference,paid_at,last_synced_at
-    ) values (
-      c.id,p_barbershop_id,p_invoice->>'payment_intent',nullif(p_invoice->>'charge',''),
-      invoice_id,coalesce(p_invoice->>'payment_status','unknown'),
-      upper(coalesce(p_invoice->>'currency','EUR')),
-      case when p_invoice->>'payment_status'='succeeded'
-        then coalesce((p_invoice->>'payment_received')::bigint,(p_invoice->>'payment_amount')::bigint,0)
-        else coalesce((p_invoice->>'payment_amount')::bigint,(p_invoice->>'amount_due')::bigint,0) end,
-      coalesce(p_invoice->>'number',invoice_id),
-      nullif(p_invoice->>'paid_at','')::timestamptz,now()
-    ) on conflict(stripe_payment_intent_id) do update set
-      status=excluded.status,amount_cents=excluded.amount_cents,
-      stripe_charge_id=coalesce(excluded.stripe_charge_id,public.enterprise_contract_payments.stripe_charge_id),
-      reference=excluded.reference,paid_at=coalesce(excluded.paid_at,public.enterprise_contract_payments.paid_at),
-      last_synced_at=now()
-    where public.enterprise_contract_payments.contract_id=excluded.contract_id;
-  end if;
-  update public.enterprise_contracts set
-    last_invoice_id=case when coalesce((p_invoice->>'is_latest')::boolean,false) then invoice_id else last_invoice_id end,
-    last_payment_status=case when coalesce((p_invoice->>'is_latest')::boolean,false) then
-      case when p_invoice->>'status'='paid' then 'paid'
-        when p_invoice->>'status'='open' then 'pending'
-        when p_invoice->>'status' in ('uncollectible','void') then 'failed'
-        else last_payment_status end
-      else last_payment_status end,
-    status=case when coalesce((p_invoice->>'is_latest')::boolean,false) and p_invoice->>'status'='paid'
-        and status in ('pending_payment','past_due') then 'active'
-      when coalesce((p_invoice->>'is_latest')::boolean,false)
-        and (p_invoice->>'status'='open' or p_invoice->>'payment_status' in ('requires_payment_method','canceled'))
-        and status='active' then 'past_due'
-      else status end,
-    updated_at=now()
-    where id=c.id;
-  insert into public.enterprise_contract_events(contract_id,barbershop_id,event_type,metadata)
-    values(c.id,p_barbershop_id,'stripe.invoice.synced',jsonb_build_object(
-      'stripe_event_id',p_event_id,'stripe_invoice_id',invoice_id,'status',p_invoice->>'status'));
-  return jsonb_build_object('ok',true);
-end;
-$$;
-revoke all on function public.record_enterprise_contract_invoice(uuid,uuid,jsonb,text) from public,anon,authenticated;
-grant execute on function public.record_enterprise_contract_invoice(uuid,uuid,jsonb,text) to service_role;
-
 
 create or replace function public.set_enterprise_contract_resource(
   p_contract_id uuid,p_barbershop_id uuid,p_user_id uuid,p_resource_type text,
@@ -711,77 +507,19 @@ $$;
 revoke all on function public.set_enterprise_contract_resource(uuid,uuid,uuid,text,uuid,text,boolean,boolean,boolean,timestamptz) from public,anon,authenticated;
 grant execute on function public.set_enterprise_contract_resource(uuid,uuid,uuid,text,uuid,text,boolean,boolean,boolean,timestamptz) to service_role;
 
-create or replace function public.record_enterprise_contract_refund(
-  p_refund_id text,p_payment_intent_id text,p_amount_cents bigint,p_status text,p_event_id text
-) returns jsonb
-language plpgsql security definer set search_path=''
-as $$
-declare payment public.enterprise_contract_payments%rowtype;
-declare adjustment_id uuid;
-begin
-  if p_status <> 'succeeded' then return jsonb_build_object('ok',true,'created',false,'ignored',true); end if;
-  if p_amount_cents <= 0 or p_refund_id is null or p_payment_intent_id is null then
-    raise exception 'INVALID_REFUND';
-  end if;
-  select * into payment from public.enterprise_contract_payments
-    where stripe_payment_intent_id=p_payment_intent_id for update;
-  if not found then return jsonb_build_object('ok',false,'code','PAYMENT_NOT_FOUND'); end if;
-  if exists(select 1 from public.enterprise_contract_adjustments where stripe_refund_id=p_refund_id) then
-    return jsonb_build_object('ok',true,'created',false,'reused',true);
-  end if;
-  if payment.amount_refunded_cents + p_amount_cents > payment.amount_cents then
-    raise exception 'REFUND_EXCEEDS_PAYMENT';
-  end if;
-  insert into public.enterprise_contract_adjustments(
-    contract_id,barbershop_id,adjustment_type,amount_cents,currency,reason,reference,
-    stripe_refund_id,effective_at
-  ) values(
-    payment.contract_id,payment.barbershop_id,'refund',p_amount_cents,payment.currency,
-    'Stripe refund',payment.stripe_invoice_id,p_refund_id,now()
-  ) on conflict(stripe_refund_id) where stripe_refund_id is not null do nothing
-  returning id into adjustment_id;
-  if adjustment_id is not null then
-    update public.enterprise_contract_payments set
-      amount_refunded_cents=amount_refunded_cents+p_amount_cents,
-      status=case when amount_refunded_cents+p_amount_cents >= amount_cents
-        then 'refunded' else 'partially_refunded' end,
-      last_synced_at=now()
-      where id=payment.id;
-    update public.enterprise_contracts set
-      last_payment_status=case
-        when payment.amount_refunded_cents+p_amount_cents >= payment.amount_cents then 'refunded'
-        else 'partially_refunded' end,
-      updated_at=now()
-      where id=payment.contract_id and barbershop_id=payment.barbershop_id;
-    insert into public.enterprise_contract_events(contract_id,barbershop_id,event_type,metadata)
-      values(payment.contract_id,payment.barbershop_id,'stripe.refund.recorded',jsonb_build_object(
-        'stripe_refund_id',p_refund_id,'stripe_payment_intent_id',p_payment_intent_id,
-        'amount_cents',p_amount_cents,'stripe_event_id',p_event_id));
-  end if;
-  return jsonb_build_object('ok',true,'created',adjustment_id is not null);
-end;
-$$;
-revoke all on function public.record_enterprise_contract_refund(text,text,bigint,text,text) from public,anon,authenticated;
-grant execute on function public.record_enterprise_contract_refund(text,text,bigint,text,text) to service_role;
-
 alter table public.enterprise_contracts enable row level security;
 alter table public.enterprise_contract_versions enable row level security;
 alter table public.enterprise_contract_amendments enable row level security;
 alter table public.enterprise_contract_events enable row level security;
 alter table public.enterprise_contract_resources enable row level security;
-alter table public.enterprise_stripe_products enable row level security;
-alter table public.enterprise_stripe_prices enable row level security;
-alter table public.enterprise_contract_billing_operations enable row level security;
 alter table public.enterprise_contract_invoices enable row level security;
 alter table public.enterprise_contract_payments enable row level security;
 alter table public.enterprise_contract_adjustments enable row level security;
 revoke all on public.enterprise_contracts,public.enterprise_contract_versions,public.enterprise_contract_amendments,
-  public.enterprise_contract_events,public.enterprise_contract_resources,public.enterprise_stripe_products,
-  public.enterprise_stripe_prices,public.enterprise_contract_billing_operations,public.enterprise_contract_invoices,
+  public.enterprise_contract_events,public.enterprise_contract_resources,public.enterprise_contract_invoices,
   public.enterprise_contract_payments,public.enterprise_contract_adjustments from anon,authenticated;
 grant all on public.enterprise_contracts,public.enterprise_contract_versions,public.enterprise_contract_amendments,
-  public.enterprise_contract_events,public.enterprise_contract_resources,public.enterprise_stripe_products,
-  public.enterprise_stripe_prices,public.enterprise_contract_billing_operations,public.enterprise_contract_invoices,
+  public.enterprise_contract_events,public.enterprise_contract_resources,public.enterprise_contract_invoices,
   public.enterprise_contract_payments,public.enterprise_contract_adjustments to service_role;
 
 commit;
