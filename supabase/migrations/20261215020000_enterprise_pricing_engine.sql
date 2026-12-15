@@ -117,7 +117,7 @@ create table if not exists public.enterprise_pricing_audit_logs (
   catalog_id uuid references public.enterprise_pricing_catalogs(id) on delete set null,
   catalog_version_id uuid references public.enterprise_pricing_catalog_versions(id) on delete set null,
   actor_id uuid references auth.users(id) on delete set null,
-  action text not null check (action in ('catalog.created','catalog.status.updated','version.created','version.published','component.created','discount.created','rule.created','simulation.created')),
+  action text not null check (action in ('catalog.created','catalog.status.updated','version.created','version.published','component.created','discount.created','rule.created','version.settings.updated','simulation.created')),
   details jsonb not null default '{}'::jsonb check (jsonb_typeof(details) = 'object'),
   created_at timestamptz not null default now()
 );
