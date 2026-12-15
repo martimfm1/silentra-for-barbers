@@ -109,6 +109,19 @@ create unique index if not exists enterprise_pricing_discount_code_unique
 create index if not exists enterprise_pricing_discounts_active_idx
   on public.enterprise_pricing_discounts(barbershop_id, catalog_version_id, active, priority);
 
+create table if not exists public.enterprise_pricing_audit_logs (
+  id bigint generated always as identity primary key,
+  barbershop_id uuid not null references public.barbershops(id) on delete cascade,
+  catalog_id uuid references public.enterprise_pricing_catalogs(id) on delete set null,
+  catalog_version_id uuid references public.enterprise_pricing_catalog_versions(id) on delete set null,
+  actor_id uuid references auth.users(id) on delete set null,
+  action text not null check (action in ('catalog.created','version.created','version.published','component.created','discount.created','simulation.created')),
+  details jsonb not null default '{}'::jsonb check (jsonb_typeof(details) = 'object'),
+  created_at timestamptz not null default now()
+);
+create index if not exists enterprise_pricing_audit_timeline_idx
+  on public.enterprise_pricing_audit_logs(barbershop_id, created_at desc);
+
 create or replace function private.prevent_published_pricing_mutation()
 returns trigger language plpgsql set search_path = ''
 as $$
@@ -149,11 +162,12 @@ alter table public.enterprise_pricing_catalog_versions enable row level security
 alter table public.enterprise_pricing_components enable row level security;
 alter table public.enterprise_pricing_rules enable row level security;
 alter table public.enterprise_pricing_discounts enable row level security;
+alter table public.enterprise_pricing_audit_logs enable row level security;
 revoke all on public.enterprise_pricing_catalogs, public.enterprise_pricing_catalog_versions,
   public.enterprise_pricing_components, public.enterprise_pricing_rules,
-  public.enterprise_pricing_discounts from anon, authenticated;
+  public.enterprise_pricing_discounts, public.enterprise_pricing_audit_logs from anon, authenticated;
 grant all on public.enterprise_pricing_catalogs, public.enterprise_pricing_catalog_versions,
   public.enterprise_pricing_components, public.enterprise_pricing_rules,
-  public.enterprise_pricing_discounts to service_role;
+  public.enterprise_pricing_discounts, public.enterprise_pricing_audit_logs to service_role;
 
 commit;
