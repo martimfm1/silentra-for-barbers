@@ -77,6 +77,10 @@ export default function EnterprisePricingConsole() {
   const [componentCategory, setComponentCategory] = useState('base');
   const [componentInterval, setComponentInterval] = useState('month');
   const [componentPrice, setComponentPrice] = useState('0');
+  const [componentIncluded, setComponentIncluded] = useState('0');
+  const [componentMin, setComponentMin] = useState('0');
+  const [componentMax, setComponentMax] = useState('');
+  const [componentTax, setComponentTax] = useState('0');
   const [discountName, setDiscountName] = useState('');
   const [discountCode, setDiscountCode] = useState('');
   const [discountType, setDiscountType] = useState('percentage');
@@ -273,8 +277,12 @@ export default function EnterprisePricingConsole() {
             <label className="grid gap-1 text-xs text-zinc-500">Categoria<select className={field} value={componentCategory} onChange={(e) => setComponentCategory(e.target.value)} disabled={activeVersion.status !== 'draft'}>{['base','locations','professionals','websites','integrations','support','implementation','customizations'].map((v) => <option key={v}>{v}</option>)}</select></label>
             <label className="grid gap-1 text-xs text-zinc-500">Periodicidade<select className={field} value={componentInterval} onChange={(e) => setComponentInterval(e.target.value)} disabled={activeVersion.status !== 'draft'}>{['month','year','one_time'].map((v) => <option key={v}>{v}</option>)}</select></label>
             <label className="grid gap-1 text-xs text-zinc-500">Preço (€)<input className={field} type="number" min="0" step="0.01" value={componentPrice} onChange={(e) => setComponentPrice(e.target.value)} disabled={activeVersion.status !== 'draft'} /></label>
+            <label className="grid gap-1 text-xs text-zinc-500">Quantidade incluída<input className={field} type="number" min="0" max="500" value={componentIncluded} onChange={(e) => setComponentIncluded(e.target.value)} disabled={activeVersion.status !== 'draft'} /></label>
+            <label className="grid gap-1 text-xs text-zinc-500">Mínimo faturável<input className={field} type="number" min="0" max="500" value={componentMin} onChange={(e) => setComponentMin(e.target.value)} disabled={activeVersion.status !== 'draft'} /></label>
+            <label className="grid gap-1 text-xs text-zinc-500">Máximo (opcional)<input className={field} type="number" min="0" max="500" value={componentMax} onChange={(e) => setComponentMax(e.target.value)} disabled={activeVersion.status !== 'draft'} /></label>
+            <label className="grid gap-1 text-xs text-zinc-500">Taxa IVA (bps)<input className={field} type="number" min="0" max="100000" value={componentTax} onChange={(e) => setComponentTax(e.target.value)} disabled={activeVersion.status !== 'draft'} /></label>
           </div>
-          {activeVersion.status === 'draft' && <button className={primary} disabled={actionBusy} onClick={() => void mutateCatalog('save_component', { component: { component_key: componentKey, name: componentName, category: componentCategory, interval: componentInterval, unit_amount_cents: Math.round(Number(componentPrice.replace(',', '.')) * 100), included_quantity: 0, min_quantity: 0, max_quantity: null, tax_rate_bps: 0, active: true } })}>Guardar componente</button>}
+          {activeVersion.status === 'draft' && <button className={primary} disabled={actionBusy} onClick={() => void mutateCatalog('save_component', { component: { component_key: componentKey, name: componentName, category: componentCategory, interval: componentInterval, unit_amount_cents: Math.round(Number(componentPrice.replace(',', '.')) * 100), included_quantity: Number(componentIncluded), min_quantity: Number(componentMin), max_quantity: componentMax === '' ? null : Number(componentMax), tax_rate_bps: Number(componentTax), active: true } })}>Guardar componente</button>}
           <div className="grid gap-4 border-t border-white/[0.07] pt-4 lg:grid-cols-2">
             <div className="space-y-3"><h4 className="text-sm font-semibold">Desconto / promoção</h4>
               <label className="grid gap-1 text-xs text-zinc-500">Nome<input className={field} value={discountName} onChange={(e) => setDiscountName(e.target.value)} disabled={activeVersion.status !== 'draft'} /></label>
