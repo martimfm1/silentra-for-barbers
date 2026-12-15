@@ -359,6 +359,7 @@ declare tax bigint;
 declare total bigint;
 declare duration integer;
 declare next_renewal timestamptz;
+declare contract_end timestamptz;
 begin
   select * into q from public.enterprise_quotes
     where id=p_quote_id and barbershop_id=p_barbershop_id for update;
@@ -386,7 +387,8 @@ begin
   discount := coalesce((pricing->>'discountCents')::bigint,0);
   tax := coalesce((pricing->>'taxCents')::bigint,0);
   total := coalesce((pricing->>'totalCents')::bigint,0);
-  next_renewal := case when duration is null then null else p_starts_at + make_interval(months=>duration) end;
+  next_renewal := case when v.interval='year' then p_starts_at + interval '1 year' else p_starts_at + interval '1 month' end;
+  contract_end := case when duration is null then null else p_starts_at + make_interval(months=>duration) end;
   insert into public.enterprise_contracts(
     barbershop_id,quote_id,accepted_quote_version_id,status,payment_method,currency,billing_interval,
     base_amount_cents,recurring_amount_cents,monthly_equivalent_cents,one_time_amount_cents,
@@ -398,7 +400,7 @@ begin
     discount,tax,total,coalesce((snap->>'locations')::integer,1),coalesce((snap->>'professionals')::integer,1),
     coalesce(snap->'extras','[]'::jsonb),coalesce(snap->'discounts','[]'::jsonb),v.conditions,
     coalesce(snap->'features',snap->'components','[]'::jsonb),p_starts_at,next_renewal,duration,
-    case when duration is null then null else next_renewal end,p_user_id
+    contract_end,p_user_id
   ) returning * into c;
   insert into public.enterprise_contract_versions(
     id,contract_id,barbershop_id,version_number,source,snapshot,pricing_result,billing_interval,
@@ -489,7 +491,7 @@ begin
       else status end,
     ends_at=case when p_amendment_type='cancellation' then p_effective_at else ends_at end,
     renews_at=case when p_amendment_type='renewal'
-      then p_effective_at + make_interval(months=>coalesce((p_snapshot->>'durationMonths')::integer,duration_months))
+      then case when next_interval='year' then p_effective_at + interval '1 year' else p_effective_at + interval '1 month' end
       else renews_at end,
     updated_at=now()
     where id=c.id;
