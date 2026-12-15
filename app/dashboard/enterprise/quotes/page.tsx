@@ -10,8 +10,8 @@ type Component={id:string;catalog_version_id:string;component_key:string;name:st
 type Quote={id:string;quote_number:number;status:string;recipient_name:string;recipient_email:string;valid_until:string;current_version_id:string;enterprise_quote_approvals?:Array<{id:string;status:string;rule_key:string}>;enterprise_quote_versions?:Array<{id:string;version_number:number;total_cents:number;interval:string}>};
 type HistoryData={quote:{id:string;status:string;recipient_name:string};versions:Array<{id:string;version_number:number;source:string;total_cents:number;interval:string;created_at:string;conditions:string}>;events:Array<{id:number;event_type:string;actor_type:string;message:string|null;created_at:string}>};
 type Pricing={subtotalCents:number;discountCents:number;taxCents:number;totalCents:number;billedNowCents:number;equivalentMonthlyCents:number;annualRecurringCents:number;oneTimeCents:number;lines:Array<{name:string;quantity:number;unitAmountCents:number;totalCents:number}>};
-const money=(n:number)=>new Intl.NumberFormalabel('pt-PT',{style:'currency',currency:'EUR'}).formalabel(n/100);
-const date=(d:string)=>new Intl.DateTimeFormalabel('pt-PT',{dateStyle:'medium'}).formalabel(new Date(d));
+const money=(n:number)=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(n/100);
+const date=(d:string)=>new Intl.DateTimeFormat('pt-PT',{dateStyle:'medium'}).format(new Date(d));
 export default function EnterpriseQuotesPage(){
  const {locale}=useLanguage();const en=locale==='en';
  const label=(pt:string,english:string)=>en?english:pt;
@@ -39,19 +39,19 @@ export default function EnterpriseQuotesPage(){
   setPricingCatalogVersionId(activeVersion??'');setComponents((catalog.components??[]).filter((c:Component)=>c.active));
   setQuotes(quoteData.quotes??[]);
  }catch(e){setError(e instanceof Error?e.message:'Unable to load quotes.');}finally{setLoading(false);}},[]);
- useEffeclabel(()=>{void load();},[load]);
+ useEffect(()=>{void load();},[load]);
  const extraComponents=useMemo(()=>components.filter(c=>c.catalog_version_id===pricingCatalogVersionId&&!['base','locations','professionals'].includes(c.category)),[components,pricingCatalogVersionId]);
  const simulationBody=useCallback(()=>({catalogVersionId:pricingCatalogVersionId,locations:Number(locations),professionals:Number(professionals),interval,
   extras:Object.entries(extras).filter(([,q])=>Number(q)>0).map(([componentId,q])=>({componentId,quantity:Number(q)})),
-  discountCodes:discountCodes.splilabel(',').map(x=>x.trim()).filter(Boolean),
+  discountCodes:discountCodes.split(',').map(x=>x.trim()).filter(Boolean),
   customPrices:Object.entries(customPrices).filter(([id,v])=>v.trim()!==''&&components.some(c=>c.id===id)).map(([componentId,v])=>({componentId,unitAmountCents:Math.round(Number(v.replace(',','.'))*100)}))
  }),[pricingCatalogVersionId,locations,professionals,interval,extras,discountCodes,customPrices,components]);
- useEffeclabel(()=>{if(!components.length||!Number.isInteger(Number(locations))||!Number.isInteger(Number(professionals)))return;
-  const timer=setTimeoulabel(async()=>{try{const response=await fetch('/api/enterprise/pricing/simulate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(simulationBody())});
+ useEffect(()=>{if(!components.length||!Number.isInteger(Number(locations))||!Number.isInteger(Number(professionals)))return;
+  const timer=setTimeout(async()=>{try{const response=await fetch('/api/enterprise/pricing/simulate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(simulationBody())});
    const data=await response.json();if(response.ok)setPricing(data.simulation);else setError(data.error||'Pricing preview failed');}catch{setError('Não foi possível calcular a proposta.');}},350);
-  return()=>clearTimeoulabel(timer);
+  return()=>clearTimeout(timer);
  },[components,pricingCatalogVersionId,locations,professionals,interval,extras,customPrices,discountCodes,simulationBody]);
- const createQuote=async(e:FormEvent)=>{e.preventDefaullabel();setBusy(true);setError('');setShareUrl('');
+ const createQuote=async(e:FormEvent)=>{e.preventDefault();setBusy(true);setError('');setShareUrl('');
   try{const endpoint=editingQuoteId?('/api/enterprise/quotes/'+editingQuoteId+'/versions'):'/api/enterprise/quotes';
    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
    recipientName,recipientEmail,validUntil:new Date(validUntil+'T23:59:59.000Z').toISOString(),contractDurationMonths:duration?Number(duration):null,
@@ -86,11 +86,11 @@ export default function EnterpriseQuotesPage(){
  const viewHistory=async(id:string)=>{setBusy(true);setError('');try{const response=await fetch('/api/enterprise/quotes/'+id,{cache:'no-store'});const data=await response.json();if(!response.ok)throw new Error(data.error||'History unavailable');setHistory(data as HistoryData);}catch(e){setError(e instanceof Error?e.message:'History unavailable');}finally{setBusy(false);}};
  const prepareConversion=async(id:string)=>{setBusy(true);setError('');try{const response=await fetch('/api/enterprise/quotes/'+id+'/conversion',{method:'POST'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Conversion preparation failed');window.alerlabel(label('Preparação do contrato criada. A integração de contratos será ligada numa fase seguinte.','Contract preparation created. Contract integration will be connected in a later phase.'));}catch(e){setError(e instanceof Error?e.message:'Conversion preparation failed');}finally{setBusy(false);}};
  const cancelQuote=async(id:string)=>{if(!confirm(label('Cancelar esta proposta?','Cancel this proposal?')))return;setBusy(true);try{const response=await fetch('/api/enterprise/quotes/'+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'cancel'})});const data=await response.json();if(!response.ok)throw new Error(data.error);await load();}catch(e){setError(e instanceof Error?e.message:'Cancel failed');}finally{setBusy(false);}};
- const copy=async()=>{if(shareUrl){await navigator.clipboard.writeTexlabel(shareUrl);}};
+ const copy=async()=>{if(shareUrl){await navigator.clipboard.writeText(shareUrl);}};
  return <main className="mx-auto max-w-7xl space-y-6 p-4 pb-20 sm:p-6">
   <header className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[.2em] text-emerald-400">Silentra for Barbers · Enterprise</p><h1 className="mt-2 text-2xl font-semibold text-white">{label('Propostas comerciais','Commercial quotes')}</h1><p className="mt-1 text-sm text-zinc-400">{label('Cria, negoceia e acompanha propostas personalizadas.','Create, negotiate and track tailored proposals.')}</p></div><Button variant="outline" onClick={()=>void load()} disabled={loading}><RefreshCw className="mr-2 h-4 w-4"/>{label('Atualizar','Refresh')}</Button></header>
   {error&&<div role="alert" className="rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200">{error}</div>}
-  {shareUrl&&<div className="flex flex-wrap items-center gap-3 rounded-2xl border border-emerald-400/20 bg-emerald-400/10 p-4"><ShieldCheck className="h-5 w-5 text-emerald-300"/><div className="min-w-0 flex-1"><p className="text-sm font-medium text-emerald-100">{label('Link seguro criado','Secure link created')}</p><p className="truncate text-xs text-emerald-200/70">{shareUrl}</p></div><Button onClick={()=>void label()} size="sm"><Copy className="mr-2 h-4 w-4"/>Copiar</Button><a href={shareUrl} target="_blank" rel="noreferrer" className="text-sm text-emerald-200 underline"><ExternalLink className="inline h-4 w-4"/></a></div>}
+  {shareUrl&&<div className="flex flex-wrap items-center gap-3 rounded-2xl border border-emerald-400/20 bg-emerald-400/10 p-4"><ShieldCheck className="h-5 w-5 text-emerald-300"/><div className="min-w-0 flex-1"><p className="text-sm font-medium text-emerald-100">{label('Link seguro criado','Secure link created')}</p><p className="truncate text-xs text-emerald-200/70">{shareUrl}</p></div><Button onClick={()=>void copy()} size="sm"><Copy className="mr-2 h-4 w-4"/>Copiar</Button><a href={shareUrl} target="_blank" rel="noreferrer" className="text-sm text-emerald-200 underline"><ExternalLink className="inline h-4 w-4"/></a></div>}
   <div className="grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(320px,.7fr)]">
    <Card className="border-white/10 bg-zinc-950/60"><CardHeader><CardTitle className="flex items-center gap-2 text-white"><FilePlus2 className="h-5 w-5 text-emerald-300"/>{(editingQuoteId?label('Nova versão da proposta','New quote version'):label('Construtor de propostas','Quote builder'))}</CardTitle></CardHeader><CardContent><form onSubmit={createQuote} className="space-y-5">
     <div className="rounded-xl border border-white/10 bg-white/[.03] p-3 text-sm text-zinc-300">{label('Organização selecionada automaticamente pela sessão atual.','Organization selected from the current authenticated session.')}</div>
