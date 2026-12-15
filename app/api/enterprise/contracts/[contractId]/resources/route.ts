@@ -22,16 +22,21 @@ async function GET__unobserved(request: Request, { params }: { params: Promise<{
     const current = (resources ?? []).filter((row) => !row.effective_until);
     const summarize = (type: 'professional' | 'location', minimum: number) => {
       const rows = current.filter((row) => row.resource_type === type);
-      const includedInMinimum = rows.filter((row) => row.included_in_minimum).length;
+      const includedInMinimum = type === 'professional' ? rows.filter((row) => row.included_in_minimum).length : 0;
+      const includedInContract = type === 'location' ? rows.filter((row) => row.included_in_contract).length : 0;
+      const includedCount = type === 'professional' ? includedInMinimum : includedInContract;
       const billableRows = rows.filter((row) => row.billable && row.status !== 'inactive');
-      const additionalBillable = billableRows.filter((row) => !row.included_in_minimum).length;
-      const billableQuantity = Math.max(minimum, includedInMinimum) + additionalBillable;
+      const additionalBillable = billableRows.filter((row) =>
+        type === 'professional' ? !row.included_in_minimum : !row.included_in_contract
+      ).length;
+      const billableQuantity = Math.max(minimum, includedCount) + additionalBillable;
       return {
         active: rows.filter((row) => row.status === 'active').length,
         inactive: rows.filter((row) => row.status === 'inactive').length,
         temporarilyDisabled: rows.filter((row) => row.status === 'temporarily_disabled').length,
         billable: billableRows.length,
         includedInMinimum,
+        includedInContract,
         additionalBillable,
         billableQuantity,
         billingReviewRequired: billableQuantity > minimum,
