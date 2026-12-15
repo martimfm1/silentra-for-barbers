@@ -445,6 +445,11 @@ begin
       when p_stripe_status='active' then 'paid'
       when p_stripe_status in ('past_due','unpaid','incomplete') then 'failed'
       else last_payment_status end,
+    last_payment_status=case
+      when p_contract_status='active' then 'paid'
+      when p_contract_status='pending_payment' then 'pending'
+      when p_contract_status='past_due' then 'failed'
+      else last_payment_status end,
     stripe_last_synced_at=now(),updated_at=now()
     where id=c.id;
   insert into public.enterprise_contract_events(contract_id,barbershop_id,event_type,metadata)
@@ -515,6 +520,11 @@ begin
         when p_invoice->>'status' in ('uncollectible','void') then 'failed'
         else last_payment_status end
       else last_payment_status end,
+    status=case when coalesce((p_invoice->>'is_latest')::boolean,false) and p_invoice->>'status'='paid'
+        and status in ('pending_payment','past_due') then 'active'
+      when coalesce((p_invoice->>'is_latest')::boolean,false) and p_invoice->>'status'='open'
+        and status='active' then 'past_due'
+      else status end,
     updated_at=now()
     where id=c.id;
   insert into public.enterprise_contract_events(contract_id,barbershop_id,event_type,metadata)
