@@ -400,7 +400,7 @@ begin
     status=case p_amendment_type
       when 'suspension' then 'suspended'
       when 'reactivation' then 'active'
-      when 'cancellation' then 'cancelled'
+      when 'cancellation' then case when p_effective_at <= now() then 'cancelled' else status end
       else status end,
     ends_at=case when p_amendment_type='cancellation' then p_effective_at else ends_at end,
     renews_at=case when p_amendment_type='renewal'
