@@ -387,6 +387,17 @@ export default function EnterpriseContractsPage() {
               </Card>
 
               <Card className="border-white/10 bg-zinc-950/60">
+                <CardHeader><CardTitle className="text-base">{t('Versões imutáveis', 'Immutable versions')}</CardTitle></CardHeader>
+                <CardContent className="space-y-2">
+                  {(details.versions ?? []).map((version: any) => <div key={version.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 p-3">
+                    <div><p className="text-sm font-medium">v{version.version_number} · {version.source}</p><p className="text-xs text-muted-foreground">{date(version.effective_at, locale)} · {version.billing_interval === 'year' ? t('Anual', 'Yearly') : t('Mensal', 'Monthly')}</p></div>
+                    <p className="text-sm font-semibold tabular-nums">{money(version.total_amount_cents, locale)}</p>
+                  </div>)}
+                  {(details.versions ?? []).length === 0 && <p className="text-sm text-muted-foreground">{t('Sem versões disponíveis.', 'No versions available.')}</p>}
+                </CardContent>
+              </Card>
+
+              <Card className="border-white/10 bg-zinc-950/60">
                 <CardHeader><CardTitle className="text-base">{t('Histórico contratual', 'Contract history')}</CardTitle></CardHeader>
                 <CardContent className="space-y-2">
                   {(details.amendments ?? []).length === 0 && <p className="text-sm text-muted-foreground">{t('Sem alterações registadas.', 'No amendments recorded.')}</p>}
