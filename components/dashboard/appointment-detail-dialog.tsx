@@ -1241,55 +1241,87 @@ export function AppointmentDetailDialog({
                       : isEnglish ? 'Change booking' : 'Alterar marcação'
                   }
                 >
-                  <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+                  <div className="relative min-w-0 w-full overflow-hidden rounded-[1.4rem] border border-emerald-300/15 bg-[linear-gradient(145deg,rgba(16,185,129,0.075),rgba(255,255,255,0.025)_38%,rgba(9,9,11,0.9))] shadow-[0_18px_48px_rgba(0,0,0,0.22)]">
+                    <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-200/50 to-transparent" />
                     {!isEditingSchedule ? (
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-zinc-100">
-                            {appointment.status === 'completed'
-                              ? isEnglish
-                                ? 'Need to correct this appointment?'
-                                : 'Precisas de corrigir este atendimento?'
-                              : isEnglish
-                                ? 'Need to change this time?'
-                                : 'Precisas de alterar este horário?'}
-                          </p>
-                          <p className="mt-1 text-xs leading-5 text-zinc-400">
-                            {scheduleStatusHint}
-                          </p>
+                      <div className="relative flex min-w-0 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+                        <div className="flex min-w-0 items-start gap-3">
+                          <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200/20 bg-emerald-300/10 text-emerald-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                            <CalendarClock className="size-[18px]" aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold tracking-[-0.01em] text-zinc-50">
+                              {appointment.status === 'completed'
+                                ? isEnglish
+                                  ? 'Need to correct this appointment?'
+                                  : 'Precisas de corrigir este atendimento?'
+                                : isEnglish
+                                  ? 'Need to change this booking?'
+                                  : 'Precisas de alterar esta marcação?'}
+                            </p>
+                            <p className="mt-1.5 text-xs leading-5 text-zinc-400">
+                              {scheduleStatusHint}
+                            </p>
+                          </div>
                         </div>
                         <Button
                           type="button"
                           variant="outline"
                           onClick={() => setIsEditingSchedule(true)}
-                          className="min-h-11 shrink-0 border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.08]"
+                          className="min-h-11 w-full shrink-0 border-emerald-200/25 bg-emerald-300/[0.08] text-emerald-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-[background-color,border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-emerald-200/45 hover:bg-emerald-300/[0.14] hover:text-white active:translate-y-0 active:bg-emerald-300/[0.2] focus-visible:ring-4 focus-visible:ring-emerald-200/20 sm:w-auto"
                         >
-                          <CalendarClock
-                            className="mr-2 size-4"
-                            aria-hidden="true"
-                          />
+                          <CalendarClock className="mr-2 size-4" aria-hidden="true" />
                           {appointment.status === 'completed'
-                            ? isEnglish ? 'Correct completed appointment' : 'Corrigir atendimento concluído'
-                            : isEnglish ? 'Change booking details' : 'Alterar dados da marcação'}
+                            ? isEnglish ? 'Correct appointment' : 'Corrigir atendimento'
+                            : isEnglish ? 'Edit booking details' : 'Editar dados da marcação'}
                         </Button>
                       </div>
                     ) : (
                       <form
                         onSubmit={handleScheduleSubmit}
-                        className="space-y-4"
+                        className="relative min-w-0 w-full space-y-5 p-4 sm:p-5"
                       >
-                        <p className="text-xs leading-5 text-zinc-400">
-                          {appointment.status === 'completed'
-                            ? isEnglish
-                              ? 'Correct the actual service, barber, date and time for this completed appointment. Historical corrections do not change the appointment status.'
-                              : 'Corrige o serviço, barbeiro, data e hora reais deste atendimento concluído. A correção mantém o estado de concluído.'
-                            : isEnglish
-                              ? 'Change the service, barber or time. The new duration and availability are checked before saving.'
-                              : 'Altera o serviço, barbeiro ou horário. A nova duração e disponibilidade são validadas antes de guardar.'}
-                        </p>
+                        <div className="flex min-w-0 items-start gap-3">
+                          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200/25 bg-emerald-300/12 text-emerald-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                            <CalendarClock className="size-[18px]" aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="text-sm font-semibold tracking-[-0.02em] text-zinc-50">
+                                {appointment.status === 'completed'
+                                  ? isEnglish ? 'Correct appointment details' : 'Corrigir dados da marcação'
+                                  : isEnglish ? 'Edit booking details' : 'Editar dados da marcação'}
+                              </h3>
+                              <span className="inline-flex min-h-6 items-center rounded-full border border-emerald-200/25 bg-emerald-300/10 px-2.5 text-[10px] font-semibold tracking-wide text-emerald-100">
+                                {isEnglish ? 'EDITING' : 'EM EDIÇÃO'}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-xs leading-5 text-zinc-400">
+                              {appointment.status === 'completed'
+                                ? isEnglish
+                                  ? 'Correct the actual service, barber, date and time. The completed status remains unchanged.'
+                                  : 'Corrige o serviço, barbeiro, data e hora reais. O estado de concluído mantém-se.'
+                                : isEnglish
+                                  ? 'Update the service, barber or schedule. Availability and duration are checked before saving.'
+                                  : 'Atualiza o serviço, barbeiro ou horário. A disponibilidade e a duração são validadas antes de guardar.'}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex min-w-0 items-start gap-2.5 rounded-xl border border-white/[0.07] bg-black/20 px-3.5 py-3">
+                          <span className="mt-0.5 size-1.5 shrink-0 rounded-full bg-emerald-300 shadow-[0_0_12px_rgba(110,231,183,0.7)]" />
+                          <p className="min-w-0 text-xs leading-5 text-zinc-300">
+                            {appointment.status === 'completed'
+                              ? isEnglish
+                                ? 'Historical corrections do not send reschedule notifications to the customer.'
+                                : 'As correções históricas não enviam notificações de reagendamento ao cliente.'
+                              : scheduleStatusHint}
+                          </p>
+                        </div>
+
                         {appointment.status !== 'completed' && locations.length > 1 ? (
-                          <div className="mb-3 space-y-1.5">
-                            <label htmlFor={`reschedule-location-${appointment.id}`} className="text-xs font-medium text-zinc-300">
+                          <div className="min-w-0 space-y-2 rounded-2xl border border-white/[0.07] bg-black/[0.14] p-3.5">
+                            <label htmlFor={`reschedule-location-${appointment.id}`} className="block text-xs font-semibold text-zinc-300">
                               {isEnglish ? 'Destination location' : 'Localização de destino'}
                             </label>
                             <select
@@ -1308,7 +1340,7 @@ export function AppointmentDetailDialog({
                                 }
                                 setEditLocationId(nextLocationId);
                               }}
-                              className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none transition focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10"
+                              className="min-h-12 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#101815] px-3.5 text-sm text-zinc-100 outline-none transition-colors hover:border-white/20 focus:border-emerald-200/70 focus:bg-emerald-300/[0.06] focus:ring-4 focus:ring-emerald-300/10 focus-visible:outline-none"
                             >
                               {locations
                                 .filter((location) => location.active !== false || location.id === appointment.location_id)
@@ -1318,21 +1350,22 @@ export function AppointmentDetailDialog({
                                   </option>
                                 ))}
                             </select>
-                            <p className="text-[10px] leading-4 text-zinc-500">
+                            <p className="text-[11px] leading-4 text-zinc-500">
                               {isEnglish ? 'Date and time use the destination location time zone.' : 'A data e a hora usam o fuso horário da localização de destino.'}
                             </p>
                           </div>
                         ) : null}
-                        <div className="grid gap-3 sm:grid-cols-2">
-                          <div className="min-w-0 space-y-1.5">
-                            <label htmlFor={`reschedule-service-${appointment.id}`} className="text-xs font-medium text-zinc-300">
+
+                        <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+                          <div className="min-w-0 space-y-2">
+                            <label htmlFor={`reschedule-service-${appointment.id}`} className="block text-xs font-semibold text-zinc-300">
                               {isEnglish ? 'Service' : 'Serviço'}
                             </label>
                             <select
                               id={`reschedule-service-${appointment.id}`}
                               value={editServiceId}
                               onChange={(event) => setEditServiceId(event.target.value)}
-                              className="min-h-11 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none transition focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10"
+                              className="min-h-12 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#101815] px-3.5 text-sm text-zinc-100 outline-none transition-colors hover:border-white/20 focus:border-emerald-200/70 focus:bg-emerald-300/[0.06] focus:ring-4 focus:ring-emerald-300/10 focus-visible:outline-none"
                             >
                               {appointment.service_id && !services.some((service) => service.id === appointment.service_id) ? (
                                 <option value={appointment.service_id} disabled>
@@ -1349,8 +1382,8 @@ export function AppointmentDetailDialog({
                                 ))}
                             </select>
                           </div>
-                          <div className="min-w-0 space-y-1.5">
-                            <label htmlFor={`reschedule-professional-${appointment.id}`} className="text-xs font-medium text-zinc-300">
+                          <div className="min-w-0 space-y-2">
+                            <label htmlFor={`reschedule-professional-${appointment.id}`} className="block text-xs font-semibold text-zinc-300">
                               {appointment.status === 'completed'
                                 ? isEnglish ? 'Barber who performed the cut' : 'Barbeiro que realizou o corte'
                                 : isEnglish ? 'Barber' : 'Barbeiro'}
@@ -1359,7 +1392,7 @@ export function AppointmentDetailDialog({
                               id={`reschedule-professional-${appointment.id}`}
                               value={editProfessionalId}
                               onChange={(event) => setEditProfessionalId(event.target.value)}
-                              className="min-h-11 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none transition focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10"
+                              className="min-h-12 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#101815] px-3.5 text-sm text-zinc-100 outline-none transition-colors hover:border-white/20 focus:border-emerald-200/70 focus:bg-emerald-300/[0.06] focus:ring-4 focus:ring-emerald-300/10 focus-visible:outline-none"
                             >
                               <option value="">{isEnglish ? 'No preference' : 'Sem preferência'}</option>
                               {appointment.professional_id && !professionals.some((professional) => professional.id === appointment.professional_id) ? (
@@ -1376,52 +1409,56 @@ export function AppointmentDetailDialog({
                                 ))}
                             </select>
                           </div>
-                          <div className="min-w-0 space-y-1.5">
-                            <label
-                              htmlFor={`reschedule-date-${appointment.id}`}
-                              className="text-xs font-medium text-zinc-300"
-                            >
-                              {appointment.status === 'completed'
-                                ? isEnglish ? 'Actual date' : 'Data real'
-                                : isEnglish ? 'New date' : 'Nova data'}
-                            </label>
-                            <input
-                              id={`reschedule-date-${appointment.id}`}
-                              type="date"
-                              required
-                              min={appointment.status === 'completed' ? undefined : today}
-                              value={editDate}
-                              onChange={(event) =>
-                                setEditDate(event.target.value)
-                              }
-                              className="min-h-11 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none transition focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10"
-                            />
+                        </div>
+
+                        <div className="min-w-0 rounded-2xl border border-white/[0.07] bg-black/[0.14] p-3.5 sm:p-4">
+                          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-xs font-semibold text-zinc-200">
+                              {isEnglish ? 'Schedule' : 'Horário'}
+                            </p>
+                            <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-zinc-500">
+                              {isEnglish ? 'Local time' : 'Hora local'}
+                            </span>
                           </div>
-                          <div className="min-w-0 space-y-1.5">
-                            <label
-                              htmlFor={`reschedule-time-${appointment.id}`}
-                              className="text-xs font-medium text-zinc-300"
-                            >
-                              {appointment.status === 'completed'
-                                ? isEnglish ? 'Actual time' : 'Hora real'
-                                : isEnglish ? 'New time' : 'Nova hora'}
-                            </label>
-                            <input
-                              id={`reschedule-time-${appointment.id}`}
-                              type="time"
-                              required
-                              step={300}
-                              value={editTime}
-                              onChange={(event) =>
-                                setEditTime(event.target.value)
-                              }
-                              className="min-h-11 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none transition focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10"
-                            />
+                          <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div className="min-w-0 space-y-2">
+                              <label htmlFor={`reschedule-date-${appointment.id}`} className="block text-xs font-semibold text-zinc-300">
+                                {appointment.status === 'completed'
+                                  ? isEnglish ? 'Actual date' : 'Data real'
+                                  : isEnglish ? 'New date' : 'Nova data'}
+                              </label>
+                              <input
+                                id={`reschedule-date-${appointment.id}`}
+                                type="date"
+                                required
+                                min={appointment.status === 'completed' ? undefined : today}
+                                value={editDate}
+                                onChange={(event) => setEditDate(event.target.value)}
+                                className="silentra-datetime-input min-h-12 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#101815] px-3 text-sm text-zinc-100 outline-none transition-colors hover:border-white/20 focus:border-emerald-200/70 focus:bg-emerald-300/[0.06] focus:ring-4 focus:ring-emerald-300/10 focus-visible:outline-none"
+                              />
+                            </div>
+                            <div className="min-w-0 space-y-2">
+                              <label htmlFor={`reschedule-time-${appointment.id}`} className="block text-xs font-semibold text-zinc-300">
+                                {appointment.status === 'completed'
+                                  ? isEnglish ? 'Actual time' : 'Hora real'
+                                  : isEnglish ? 'New time' : 'Nova hora'}
+                              </label>
+                              <input
+                                id={`reschedule-time-${appointment.id}`}
+                                type="time"
+                                required
+                                step={300}
+                                value={editTime}
+                                onChange={(event) => setEditTime(event.target.value)}
+                                className="silentra-datetime-input min-h-12 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#101815] px-3 text-sm text-zinc-100 outline-none transition-colors hover:border-white/20 focus:border-emerald-200/70 focus:bg-emerald-300/[0.06] focus:ring-4 focus:ring-emerald-300/10 focus-visible:outline-none"
+                              />
+                            </div>
                           </div>
                         </div>
+
                         {appointment.status !== 'completed' ? (
-                          <div className="space-y-1.5">
-                            <label htmlFor={`reschedule-reason-${appointment.id}`} className="text-xs font-medium text-zinc-300">
+                          <div className="min-w-0 space-y-2">
+                            <label htmlFor={`reschedule-reason-${appointment.id}`} className="block text-xs font-semibold text-zinc-300">
                               {isEnglish ? 'Reason for change' : 'Motivo da alteração'}
                               {requiresLocationChangeReason ? ' *' : isEnglish ? ' (optional)' : ' (opcional)'}
                             </label>
@@ -1437,11 +1474,12 @@ export function AppointmentDetailDialog({
                                   ? isEnglish ? 'Explain why this booking is moving location' : 'Indica o motivo da transferência'
                                   : isEnglish ? 'Optional note about this change' : 'Nota opcional sobre a alteração'
                               }
-                              className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10"
+                              className="min-h-12 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#101815] px-3.5 text-sm text-zinc-100 outline-none transition-colors placeholder:text-zinc-600 hover:border-white/20 focus:border-emerald-200/70 focus:bg-emerald-300/[0.06] focus:ring-4 focus:ring-emerald-300/10 focus-visible:outline-none"
                             />
                           </div>
                         ) : null}
-                        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+
+                        <div className="flex min-w-0 flex-col-reverse gap-2 border-t border-white/[0.07] pt-4 sm:flex-row sm:justify-end">
                           <Button
                             type="button"
                             variant="outline"
@@ -1455,7 +1493,7 @@ export function AppointmentDetailDialog({
                               setEditReason('');
                               setIsEditingSchedule(false);
                             }}
-                            className="min-h-11 border-white/10 bg-transparent text-zinc-300 hover:bg-white/[0.05]"
+                            className="min-h-11 w-full border-white/10 bg-white/[0.025] text-zinc-300 hover:border-white/20 hover:bg-white/[0.07] hover:text-white active:bg-white/10 focus-visible:ring-4 focus-visible:ring-white/10 sm:w-auto"
                           >
                             {isEnglish ? 'Cancel' : 'Cancelar'}
                           </Button>
@@ -1468,18 +1506,12 @@ export function AppointmentDetailDialog({
                               !hasScheduleChanges ||
                               (requiresLocationChangeReason && editReason.trim().length < 3)
                             }
-                            className="min-h-11 bg-emerald-300 text-zinc-950 hover:bg-emerald-200 disabled:opacity-50"
+                            className="min-h-11 w-full border border-emerald-100/45 bg-gradient-to-r from-emerald-200 via-emerald-300 to-teal-200 text-emerald-950 shadow-[0_10px_28px_rgba(16,185,129,0.2)] transition-[filter,box-shadow,transform] hover:-translate-y-0.5 hover:from-emerald-100 hover:via-emerald-200 hover:to-teal-100 hover:shadow-[0_14px_34px_rgba(16,185,129,0.26)] active:translate-y-0 active:from-emerald-100 active:via-emerald-200 active:to-teal-100 active:brightness-105 disabled:opacity-45 focus-visible:ring-4 focus-visible:ring-emerald-200/25 sm:w-auto"
                           >
                             {isSavingSchedule ? (
-                              <Loader2
-                                className="mr-2 size-4 animate-spin"
-                                aria-hidden="true"
-                              />
+                              <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
                             ) : (
-                              <CalendarClock
-                                className="mr-2 size-4"
-                                aria-hidden="true"
-                              />
+                              <CalendarClock className="mr-2 size-4" aria-hidden="true" />
                             )}
                             {isSavingSchedule
                               ? isEnglish
