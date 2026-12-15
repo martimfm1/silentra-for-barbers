@@ -1,12 +1,10 @@
 import { NextResponse } from 'next/server';
-import { createHash, randomBytes } from 'node:crypto';
 import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { moduleErrorResponse, requireModuleContext } from '@/services/modules/authorization';
 import { calculateEnterprisePrice } from '@/lib/billing/enterprise-pricing-engine';
 
 export const runtime = 'nodejs';
-const hashToken=(value:string)=>createHash('sha256').update(value).digest('hex');
 const clean=(value:unknown,max:number)=>typeof value==='string'?value.trim().slice(0,max):'';
 
 async function GET__unobserved(request:Request) {
@@ -44,8 +42,11 @@ async function POST__unobserved(request:Request) {
     const b=parsed.value;
     const recipientName=clean(b.recipientName,160), recipientEmail=clean(b.recipientEmail,254).toLowerCase();
     const validUntil=typeof b.validUntil==='string'?new Date(b.validUntil):new Date(Number.NaN);
-    const duration=b.contractDurationMonths===null||b.contractDurationMonths===undefined?null:b.contractDurationMonths;
-    const locations=b.locations, professionals=b.professionals, interval=b.interval;
+    const durationValue=b.contractDurationMonths===undefined?null:b.contractDurationMonths;
+    const duration=durationValue===null||typeof durationValue==='number'?durationValue:Number.NaN;
+    const locations=typeof b.locations==='number'?b.locations:Number.NaN;
+    const professionals=typeof b.professionals==='number'?b.professionals:Number.NaN;
+    const interval=b.interval;
     const extras=b.extras, discountCodes=b.discountCodes??[], customPrices=b.customPrices??[];
     if(recipientName.length<2||!/^\S+@\S+\.\S+$/.test(recipientEmail)||Number.isNaN(validUntil.getTime())||
       validUntil.getTime()<=Date.now()||(duration!==null&&(!Number.isInteger(duration)||duration<1||duration>120))||
