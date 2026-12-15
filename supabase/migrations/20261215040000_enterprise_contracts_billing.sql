@@ -122,6 +122,7 @@ create table if not exists public.enterprise_contract_resources (
   status text not null default 'active' check (status in ('active','inactive','temporarily_disabled')),
   billable boolean not null default true,
   included_in_minimum boolean not null default false,
+  included_in_contract boolean not null default false,
   effective_from timestamptz not null default now(),
   effective_until timestamptz,
   supersedes_id uuid references public.enterprise_contract_resources(id) on delete restrict,
@@ -635,7 +636,7 @@ grant execute on function public.record_enterprise_contract_invoice(uuid,uuid,js
 create or replace function public.set_enterprise_contract_resource(
   p_contract_id uuid,p_barbershop_id uuid,p_user_id uuid,p_resource_type text,
   p_resource_id uuid,p_status text,p_billable boolean,p_included_in_minimum boolean,
-  p_effective_from timestamptz
+  p_included_in_contract boolean,p_effective_from timestamptz
 ) returns jsonb
 language plpgsql security definer set search_path=''
 as $
@@ -669,12 +670,12 @@ begin
   end if;
   insert into public.enterprise_contract_resources(
     contract_id,barbershop_id,resource_type,professional_id,location_id,status,billable,
-    included_in_minimum,effective_from,supersedes_id,created_by
+    included_in_minimum,included_in_contract,effective_from,supersedes_id,created_by
   ) values (
     p_contract_id,p_barbershop_id,p_resource_type,
     case when p_resource_type='professional' then p_resource_id else null end,
     case when p_resource_type='location' then p_resource_id else null end,
-    p_status,p_billable,p_included_in_minimum,p_effective_from,
+    p_status,p_billable,p_included_in_minimum,p_included_in_contract,p_effective_from,
     case when current_row.id is null then null else current_row.id end,p_user_id
   ) returning * into created_row;
   insert into public.enterprise_contract_events(contract_id,barbershop_id,event_type,actor_id,metadata)
@@ -684,7 +685,7 @@ begin
   return jsonb_build_object('ok',true,'resource',to_jsonb(created_row));
 end;
 $;
-revoke all on function public.set_enterprise_contract_resource(uuid,uuid,uuid,text,uuid,text,boolean,boolean,timestamptz) from public,anon,authenticated;
+revoke all on function public.set_enterprise_contract_resource(uuid,uuid,uuid,text,uuid,text,boolean,boolean,boolean,timestamptz) from public,anon,authenticated;
 grant execute on function public.set_enterprise_contract_resource(uuid,uuid,uuid,text,uuid,text,boolean,boolean,timestamptz) to service_role;
 
 create or replace function public.record_enterprise_contract_refund(
