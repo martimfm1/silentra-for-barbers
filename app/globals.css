@@ -903,7 +903,7 @@ input[type='datetime-local'] {
   font-variant-numeric: tabular-nums;
 }
 
-.silentra-datetime-input::-webkit-date-and-time-value {
+:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-date-and-time-value {
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -918,7 +918,7 @@ input[type='datetime-local'] {
   text-align: left;
 }
 
-.silentra-datetime-input::-webkit-datetime-edit {
+:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit {
   display: inline-flex;
   align-items: center;
   min-width: 0;
@@ -928,7 +928,7 @@ input[type='datetime-local'] {
   padding: 0;
 }
 
-.silentra-datetime-input::-webkit-datetime-edit-fields-wrapper {
+:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit-fields-wrapper {
   display: inline-flex;
   align-items: center;
   min-width: 0;
@@ -937,21 +937,21 @@ input[type='datetime-local'] {
   padding: 0;
 }
 
-.silentra-datetime-input::-webkit-datetime-edit-text {
+:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit-text {
   padding: 0 0.08em;
 }
 
-.silentra-datetime-input::-webkit-datetime-edit-day-field,
-.silentra-datetime-input::-webkit-datetime-edit-month-field,
-.silentra-datetime-input::-webkit-datetime-edit-year-field,
-.silentra-datetime-input::-webkit-datetime-edit-hour-field,
-.silentra-datetime-input::-webkit-datetime-edit-minute-field,
-.silentra-datetime-input::-webkit-datetime-edit-ampm-field {
+:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit-day-field,
+:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit-month-field,
+:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit-year-field,
+:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit-hour-field,
+:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit-minute-field,
+:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit-ampm-field {
   min-width: 0;
   padding: 0;
 }
 
-.silentra-datetime-input::-webkit-calendar-picker-indicator {
+:is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-calendar-picker-indicator {
   flex: 0 0 auto;
   margin-inline-start: auto;
   opacity: 0.75;
@@ -960,22 +960,22 @@ input[type='datetime-local'] {
 /* iOS WebKit has its own date/time shadow controls; keep segments in one
    compact line and preserve the native picker when the field is tapped. */
 @supports (-webkit-touch-callout: none) {
-  .silentra-datetime-input {
+  :is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input) {
     min-height: 48px;
     font-size: 16px;
     line-height: 1.25;
     -webkit-text-size-adjust: 100%;
   }
 
-  .silentra-datetime-input::-webkit-date-and-time-value {
+  :is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-date-and-time-value {
     display: flex;
     align-items: center;
     justify-content: flex-start;
     white-space: nowrap;
   }
 
-  .silentra-datetime-input::-webkit-datetime-edit,
-  .silentra-datetime-input::-webkit-datetime-edit-fields-wrapper {
+  :is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit,
+  :is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-datetime-edit-fields-wrapper {
     display: inline-flex;
     align-items: center;
     min-width: 0;
@@ -983,7 +983,7 @@ input[type='datetime-local'] {
     overflow: hidden;
   }
 
-  .silentra-datetime-input::-webkit-calendar-picker-indicator {
+  :is(input[type='date'], input[type='time'], input[type='datetime-local'], .silentra-datetime-input)::-webkit-calendar-picker-indicator {
     flex: 0 0 auto;
     margin-inline-start: auto;
   }
