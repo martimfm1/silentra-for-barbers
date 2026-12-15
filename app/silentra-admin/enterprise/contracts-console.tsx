@@ -48,6 +48,7 @@ export default function EnterpriseContractsConsole() {
   const [interval, setInterval] = useState<'month' | 'year'>('month');
   const [amendmentReason, setAmendmentReason] = useState('');
   const [extrasJson, setExtrasJson] = useState('[]');
+  const [customPricesJson, setCustomPricesJson] = useState('[]');
   const [discountCodesInput, setDiscountCodesInput] = useState('');
   const [customerTerms, setCustomerTerms] = useState('');
   const [paymentAmount, setPaymentAmount] = useState('');
@@ -131,13 +132,14 @@ export default function EnterpriseContractsConsole() {
   };
   const amend = async () => {
     if (!selected) return;
-    let extras: unknown;
-    try { extras = JSON.parse(extrasJson); } catch { setError('Os extras têm de estar num JSON válido.'); return; }
-    if (!Array.isArray(extras)) { setError('Os extras têm de ser uma lista JSON.'); return; }
+    let extras: unknown, customPrices: unknown;
+    try { extras = JSON.parse(extrasJson); customPrices = JSON.parse(customPricesJson); }
+    catch { setError('Os extras e preços personalizados têm de estar em JSON válido.'); return; }
+    if (!Array.isArray(extras) || !Array.isArray(customPrices)) { setError('Os extras e preços personalizados têm de ser listas JSON.'); return; }
     const result = await call('/api/enterprise/contracts/' + selected.id + '/amendments', 'POST', {
       barbershopId: selected.barbershop_id, professionals: Number(professionals), locations: Number(locations),
       interval, reason: amendmentReason, effectiveAt: new Date().toISOString(),
-      extras, discountCodes: discountCodesInput.split(',').map((value) => value.trim()).filter(Boolean),
+      extras, customPrices, discountCodes: discountCodesInput.split(',').map((value) => value.trim()).filter(Boolean),
       customerTerms,
     }, true);
     if (result) { setAmendmentReason(''); await load(selected.id); }
@@ -263,6 +265,12 @@ export default function EnterpriseContractsConsole() {
                   <div><p className="text-xs text-zinc-500">Total contratual</p><p className="mt-1 font-semibold">{eur(selected.total_amount_cents)}</p></div>
                 </div>
                 {selected.special_conditions ? <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"><p className="text-xs text-zinc-500">Condições especiais</p><p className="mt-1 whitespace-pre-wrap text-sm text-zinc-200">{selected.special_conditions}</p></div> : null}
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div><p className="text-xs text-zinc-500">Duração</p><p className="mt-1 text-sm">{details.contract?.duration_months ? details.contract.duration_months + ' meses' : 'Sem termo definido'}</p></div>
+                  <div><p className="text-xs text-zinc-500">Extras contratados</p><p className="mt-1 text-sm">{Array.isArray(selected.extras_snapshot) ? selected.extras_snapshot.length : 0}</p></div>
+                  <div><p className="text-xs text-zinc-500">Funcionalidades autorizadas</p><p className="mt-1 text-sm">{Array.isArray(details.contract?.authorized_features) ? details.contract.authorized_features.length : 0}</p></div>
+                </div>
+                {Array.isArray(details.contract?.authorized_features) && details.contract.authorized_features.length > 0 ? <p className="break-words text-xs text-zinc-500">{details.contract.authorized_features.map((feature: unknown) => typeof feature === 'string' ? feature : JSON.stringify(feature)).join(' · ')}</p> : null}
                 <div className="flex flex-wrap gap-2">
                   <button className={secondaryClass} disabled={busy || selected.status === 'suspended'} onClick={() => void contractAction('suspend')}>Suspender</button>
                   <button className={secondaryClass} disabled={busy || selected.status !== 'suspended'} onClick={() => void contractAction('reactivate')}>Reativar</button>
@@ -280,7 +288,8 @@ export default function EnterpriseContractsConsole() {
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div><label className={labelClass}>Extras (JSON)</label><textarea className={inputClass + ' min-h-20 py-2'} value={extrasJson} onChange={(e) => setExtrasJson(e.target.value)} placeholder='[{"componentId":"…","quantity":1}]' /></div>
-                  <div><label className={labelClass}>Códigos de desconto</label><input className={inputClass} value={discountCodesInput} onChange={(e) => setDiscountCodesInput(e.target.value)} placeholder="PARCERIA, ANUAL" /></div>
+                  <div><label className={labelClass}>Preços personalizados (JSON)</label><textarea className={inputClass + ' min-h-20 py-2'} value={customPricesJson} onChange={(e) => setCustomPricesJson(e.target.value)} placeholder='[{"componentId":"…","unitAmountCents":5000}]' /></div>
+                  <div className="sm:col-span-2"><label className={labelClass}>Códigos de desconto</label><input className={inputClass} value={discountCodesInput} onChange={(e) => setDiscountCodesInput(e.target.value)} placeholder="PARCERIA, ANUAL" /></div>
                 </div>
                 <div><label className={labelClass}>Condições especiais</label><textarea className={inputClass + ' min-h-20 py-2'} value={customerTerms} onChange={(e) => setCustomerTerms(e.target.value)} placeholder="Condições comerciais acordadas com a organização" /></div>
                 <div><label className={labelClass}>Motivo da alteração</label><input className={inputClass} value={amendmentReason} onChange={(e) => setAmendmentReason(e.target.value)} placeholder="Descrever a alteração" /></div>
