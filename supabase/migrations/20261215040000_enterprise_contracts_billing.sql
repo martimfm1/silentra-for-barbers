@@ -206,6 +206,25 @@ create table if not exists public.enterprise_contract_invoices (
   created_at timestamptz not null default now(),
   foreign key (contract_id,barbershop_id) references public.enterprise_contracts(id,barbershop_id) on delete cascade
 );
+alter table public.enterprise_contract_invoices
+  alter column stripe_invoice_id drop not null;
+alter table public.enterprise_contract_invoices
+  add column if not exists source text not null default 'stripe';
+alter table public.enterprise_contract_invoices
+  add column if not exists external_reference text;
+alter table public.enterprise_contract_invoices
+  add column if not exists idempotency_key text;
+alter table public.enterprise_contract_invoices
+  drop constraint if exists enterprise_contract_invoices_source_check;
+alter table public.enterprise_contract_invoices
+  add constraint enterprise_contract_invoices_source_check
+  check (
+    (source='stripe' and stripe_invoice_id is not null)
+    or (source='manual' and external_reference is not null)
+  );
+create unique index if not exists enterprise_contract_invoices_idempotency_uidx
+  on public.enterprise_contract_invoices(idempotency_key)
+  where idempotency_key is not null;
 create index if not exists enterprise_contract_invoices_period_idx
   on public.enterprise_contract_invoices(contract_id,period_start desc);
 
