@@ -17,7 +17,7 @@ async function GET__unobserved(request: Request) {
         ,
       admin.from('enterprise_contract_payments')
         .select('payment_method,status,currency,amount_cents,amount_refunded_cents')
-        .eq('barbershop_id', barbershopId),
+        ,
     ]);
     if (contractsResult.error || invoicesResult.error || adjustmentsResult.error || paymentsResult.error) {
       throw contractsResult.error ?? invoicesResult.error ?? adjustmentsResult.error ?? paymentsResult.error;
@@ -33,9 +33,8 @@ async function GET__unobserved(request: Request) {
       items.reduce((total, item) => total + Number(item[key] ?? 0), 0);
     const mrr = active.reduce((total, item) => total + Number(item.monthly_equivalent_cents ?? 0), 0);
     const invoicedCents = sum(eurInvoices, 'total_cents');
-    const receivedCents = eurPayments.filter((item) => ['succeeded','partially_refunded','refunded'].includes(item.status))
-      .reduce((total, item) => total + Math.max(0, Number(item.amount_cents ?? 0) - Number(item.amount_refunded_cents ?? 0)), 0)
-      + sum(eurInvoices.filter((item) => item.source === 'stripe' && !item.stripe_payment_intent_id), 'amount_paid_cents');
+    const receivedCents = payments.filter((item) => item.currency.toUpperCase() === 'EUR' && ['succeeded','partially_refunded','refunded'].includes(item.status))
+      .reduce((total, item) => total + Math.max(0, Number(item.amount_cents ?? 0) - Number(item.amount_refunded_cents ?? 0)), 0);
     const creditsCents = sum(eurAdjustments.filter((item) => ['credit','discount'].includes(item.adjustment_type)), 'amount_cents');
     const adjustmentsCents = sum(eurAdjustments.filter((item) => ['debit','tax_correction'].includes(item.adjustment_type)), 'amount_cents');
     const refundsCents = sum(eurAdjustments.filter((item) => item.adjustment_type === 'refund'), 'amount_cents');
