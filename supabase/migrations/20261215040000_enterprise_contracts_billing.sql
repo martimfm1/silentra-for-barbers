@@ -226,6 +226,16 @@ create table if not exists public.enterprise_contract_payments (
   foreign key (contract_id,barbershop_id) references public.enterprise_contracts(id,barbershop_id) on delete cascade
 );
 
+alter table public.enterprise_contract_payments
+  alter column stripe_payment_intent_id drop not null;
+alter table public.enterprise_contract_payments
+  add column if not exists payment_method text not null default 'stripe';
+alter table public.enterprise_contract_payments
+  add column if not exists idempotency_key text;
+create unique index if not exists enterprise_contract_payments_idempotency_uidx
+  on public.enterprise_contract_payments(idempotency_key)
+  where idempotency_key is not null;
+
 create table if not exists public.enterprise_contract_adjustments (
   id uuid primary key default gen_random_uuid(),
   contract_id uuid not null,
@@ -251,6 +261,20 @@ create unique index if not exists enterprise_contract_adjustments_idempotency_ui
 create unique index if not exists enterprise_contract_adjustments_stripe_refund_uidx
   on public.enterprise_contract_adjustments(stripe_refund_id)
   where stripe_refund_id is not null;
+
+create or replace function private.prevent_manual_enterprise_payment_mutation()
+returns trigger language plpgsql set search_path=''
+as $
+begin
+  if old.payment_method='manual' then
+    raise exception 'MANUAL_ENTERPRISE_PAYMENT_IMMUTABLE' using errcode='55000';
+  end if;
+  return old;
+end;
+$;
+drop trigger if exists enterprise_contract_manual_payments_immutable on public.enterprise_contract_payments;
+create trigger enterprise_contract_manual_payments_immutable before update or delete
+on public.enterprise_contract_payments for each row execute function private.prevent_manual_enterprise_payment_mutation();
 
 create or replace function private.prevent_enterprise_contract_ledger_mutation()
 returns trigger language plpgsql set search_path=''
@@ -513,7 +537,9 @@ begin
       c.id,p_barbershop_id,p_invoice->>'payment_intent',nullif(p_invoice->>'charge',''),
       invoice_id,coalesce(p_invoice->>'payment_status','unknown'),
       upper(coalesce(p_invoice->>'currency','EUR')),
-      coalesce((p_invoice->>'payment_amount')::bigint,(p_invoice->>'amount_due')::bigint,0),
+      case when p_invoice->>'payment_status'='succeeded'
+        then coalesce((p_invoice->>'payment_received')::bigint,(p_invoice->>'payment_amount')::bigint,0)
+        else coalesce((p_invoice->>'payment_amount')::bigint,(p_invoice->>'amount_due')::bigint,0) end,
       coalesce(p_invoice->>'number',invoice_id),
       nullif(p_invoice->>'paid_at','')::timestamptz,now()
     ) on conflict(stripe_payment_intent_id) do update set
