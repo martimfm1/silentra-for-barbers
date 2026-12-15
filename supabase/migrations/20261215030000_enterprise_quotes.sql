@@ -100,7 +100,7 @@ create table if not exists public.enterprise_quote_events (
   foreign key (quote_id, barbershop_id)
     references public.enterprise_quotes(id, barbershop_id) on delete cascade,
   foreign key (version_id, barbershop_id)
-    references public.enterprise_quote_versions(id, barbershop_id) on delete set null
+    references public.enterprise_quote_versions(id, barbershop_id) on delete restrict
 );
 create index if not exists enterprise_quote_events_timeline_idx
   on public.enterprise_quote_events(quote_id, created_at desc);
