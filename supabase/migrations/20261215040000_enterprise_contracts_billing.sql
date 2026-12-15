@@ -489,7 +489,11 @@ begin
       when 'cancellation' then case when p_effective_at <= now() then 'cancelled' else status end
       when c.payment_method='stripe' and c.stripe_subscription_id is not null and p_amendment_type <> 'renewal' then 'pending_payment'
       else status end,
-    ends_at=case when p_amendment_type='cancellation' then p_effective_at else ends_at end,
+    ends_at=case
+      when p_amendment_type='cancellation' then p_effective_at
+      when p_amendment_type='renewal' and coalesce((p_snapshot->>'durationMonths')::integer,c.duration_months) is not null
+        then p_effective_at + make_interval(months=>coalesce((p_snapshot->>'durationMonths')::integer,c.duration_months))
+      else ends_at end,
     renews_at=case when p_amendment_type='renewal'
       then case when next_interval='year' then p_effective_at + interval '1 year' else p_effective_at + interval '1 month' end
       else renews_at end,
