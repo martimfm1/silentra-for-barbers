@@ -53,14 +53,13 @@ async function GET__unobserved(request: Request) {
       invoicedCents,
       amountDueCents: sum(eurInvoices, 'amount_remaining_cents'),
       receivedCents,
-      debtCents: Math.max(0, invoicedCents - receivedCents - creditsCents + adjustmentsCents),
+      debtCents: Math.max(0, sum(eurInvoices, 'amount_remaining_cents') + adjustmentsCents - creditsCents),
       discountsCents: sum(eurInvoices, 'discount_cents') + sum(eurAdjustments.filter((item) => item.adjustment_type === 'discount'), 'amount_cents'),
       vatCents: sum(eurInvoices, 'tax_cents'),
       creditsCents,
       adjustmentsCents,
       refundsCents,
-      manualContracts: contracts.filter((item) => item.payment_method === 'manual').length,
-      stripeContracts: contracts.filter((item) => item.payment_method === 'stripe').length,
+      manualContracts: contracts.length,
     }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     if (error instanceof Error && error.name === 'PlatformAdminError') return NextResponse.json({ error: 'Not found' }, { status: 404 });
