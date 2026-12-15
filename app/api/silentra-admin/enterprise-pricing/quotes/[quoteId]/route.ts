@@ -29,7 +29,8 @@ async function GET__unobserved(_request: Request, { params }: { params: Promise<
     ]);
     const failed = [organization, versions, events, approvals, conversion].find((item) => item.error);
     if (failed?.error) throw failed.error;
-    return json({ quote, organization: organization.data, versions: versions.data ?? [], events: events.data ?? [], approvals: approvals.data ?? [], conversion: conversion.data });
+    const { public_token_hash: _publicTokenHash, ...safeQuote } = quote;
+    return json({ quote: safeQuote, organization: organization.data, versions: versions.data ?? [], events: events.data ?? [], approvals: approvals.data ?? [], conversion: conversion.data });
   } catch (error) {
     if (error instanceof Error && error.name === 'PlatformAdminError') return json({ error: 'Not found' }, 404);
     if (error instanceof Error && error.name === 'BillingError') return json({ error: 'Invalid request origin' }, 403);
