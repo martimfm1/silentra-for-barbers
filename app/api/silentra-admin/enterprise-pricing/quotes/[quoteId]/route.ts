@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
+import { assertSameOrigin } from '@/services/billing/http';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -28,12 +29,14 @@ async function GET__unobserved(_request: Request, { params }: { params: Promise<
     return json({ quote, organization: organization.data, versions: versions.data ?? [], events: events.data ?? [], approvals: approvals.data ?? [], conversion: conversion.data });
   } catch (error) {
     if (error instanceof Error && error.name === 'PlatformAdminError') return json({ error: 'Not found' }, 404);
+    if (error instanceof Error && error.name === 'BillingError') return json({ error: 'Invalid request origin' }, 403);
     return json({ error: 'Não foi possível carregar os detalhes da proposta.' }, 500);
   }
 }
 
 async function POST__unobserved(request: Request, { params }: { params: Promise<{ quoteId: string }> }) {
   try {
+    assertSameOrigin(request);
     const { admin, user } = await requirePlatformAdmin();
     const { quoteId } = await params;
     if (!UUID.test(quoteId)) return json({ error: 'Proposta inválida.' }, 400);
