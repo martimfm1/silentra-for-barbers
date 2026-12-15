@@ -275,6 +275,17 @@ export class EnterpriseContractStripeService {
     const paymentIntent = typeof fields.payment_intent === 'string'
       ? fields.payment_intent
       : fields.payment_intent?.id ?? null;
+    let paymentStatus: string | null = null;
+    let paymentAmount = Number(fields.amount_due ?? 0);
+    let chargeId: string | null = null;
+    if (paymentIntent) {
+      const intent = await stripe.paymentIntents.retrieve(paymentIntent);
+      paymentStatus = intent.status;
+      paymentAmount = intent.amount;
+      chargeId = typeof intent.latest_charge === 'string'
+        ? intent.latest_charge
+        : intent.latest_charge?.id ?? null;
+    }
     const discounts = (fields.total_discount_amounts ?? []).reduce((sum, item) => sum + item.amount, 0);
     const taxes = (fields.total_taxes ?? []).reduce((sum, item) => sum + item.amount, 0);
     const { error } = await createAdminClient().rpc('record_enterprise_contract_invoice', {
@@ -285,6 +296,9 @@ export class EnterpriseContractStripeService {
         id: fields.id,
         is_latest: latestInvoiceId === fields.id,
         payment_intent: paymentIntent,
+        payment_status: paymentStatus,
+        payment_amount: paymentAmount,
+        charge: chargeId,
         number: fields.number ?? null,
         status: fields.status ?? 'unknown',
         currency: (fields.currency ?? 'eur').toUpperCase(),
