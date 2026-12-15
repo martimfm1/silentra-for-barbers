@@ -34,7 +34,7 @@ export default function EnterpriseQuotesPage(){
   const [catalogResponse,quotesResponse]=await Promise.all([fetch('/api/enterprise/pricing/catalog',{cache:'no-store'}),fetch('/api/enterprise/quotes',{cache:'no-store'})]);
   const catalog=await catalogResponse.json(),quoteData=await quotesResponse.json();
   if(!catalogResponse.ok)throw new Error(catalog.error||'Catalog error');if(!quotesResponse.ok)throw new Error(quoteData.error||'Quotes error');
-  const published=(catalog.versions??[]).filter((v:any)=>v.status==='published');
+  const published=(catalog.versions??[]).filter((v:{status:string;id:string})=>v.status==='published');
   const activeVersion=published[0]?.id;
   setPricingCatalogVersionId(activeVersion??'');setComponents((catalog.components??[]).filter((c:Component)=>c.active));
   setQuotes(quoteData.quotes??[]);
