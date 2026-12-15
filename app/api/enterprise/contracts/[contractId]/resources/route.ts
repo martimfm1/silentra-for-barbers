@@ -19,7 +19,10 @@ async function GET__unobserved(request: Request, { params }: { params: Promise<{
       .select('*').eq('contract_id', contractId).eq('barbershop_id', barbershopId)
       .order('effective_from', { ascending: false }).limit(500);
     if (error) throw error;
-    const current = (resources ?? []).filter((row) => !row.effective_until);
+    const now = Date.now();
+    const current = (resources ?? []).filter((row) =>
+      new Date(row.effective_from).getTime() <= now && (!row.effective_until || new Date(row.effective_until).getTime() > now)
+    );
     const summarize = (type: 'professional' | 'location', minimum: number) => {
       const rows = current.filter((row) => row.resource_type === type);
       const includedInMinimum = type === 'professional' ? rows.filter((row) => row.included_in_minimum).length : 0;
