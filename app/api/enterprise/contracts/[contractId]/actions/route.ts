@@ -46,45 +46,6 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       : action === 'reactivate' ? 'reactivation'
       : action === 'cancel' ? 'cancellation' : 'renewal';
 
-    if (contract.payment_method === 'stripe' && contract.stripe_subscription_id) {
-      const operationType = action === 'cancel' ? 'subscription_cancel' : 'subscription_update';
-      const idempotencyKey = `enterprise-contract:${contractId}:${action}:${requestKey}`;
-      const { error: operationError } = await admin.from('enterprise_contract_billing_operations').upsert({
-        contract_id: contractId,
-        barbershop_id: barbershopId,
-        operation_type: operationType,
-        idempotency_key: idempotencyKey,
-        request_snapshot: { action, effectiveAt: effectiveAt.toISOString(), reason },
-        status: 'processing',
-        updated_at: new Date().toISOString(),
-      }, { onConflict: 'idempotency_key', ignoreDuplicates: true });
-      if (operationError) throw operationError;
-
-      const stripe = getStripeClient();
-      let updated: Awaited<ReturnType<typeof stripe.subscriptions.update>>;
-      if (action === 'cancel') {
-        updated = await stripe.subscriptions.update(contract.stripe_subscription_id, {
-          cancel_at_period_end: true,
-        }, { idempotencyKey });
-        const periodEnd = updated.items.data[0]?.current_period_end;
-        if (periodEnd) effectiveAt = new Date(periodEnd * 1000);
-      } else if (action === 'suspend') {
-        updated = await stripe.subscriptions.update(contract.stripe_subscription_id, {
-          pause_collection: { behavior: 'void' },
-        }, { idempotencyKey });
-      } else if (action === 'reactivate') {
-        updated = await stripe.subscriptions.update(contract.stripe_subscription_id, {
-          pause_collection: '',
-        }, { idempotencyKey });
-      } else {
-        updated = await stripe.subscriptions.retrieve(contract.stripe_subscription_id);
-      }
-      const { error: operationCompleteError } = await admin.from('enterprise_contract_billing_operations')
-        .update({ status: 'succeeded', stripe_object_id: updated.id, result_snapshot: { status: updated.status }, updated_at: new Date().toISOString() })
-        .eq('idempotency_key', idempotencyKey).eq('barbershop_id', barbershopId);
-      if (operationCompleteError) throw operationCompleteError;
-    }
-
     const { data, error } = await admin.rpc('append_enterprise_contract_amendment', {
       p_contract_id: contractId,
       p_barbershop_id: barbershopId,
