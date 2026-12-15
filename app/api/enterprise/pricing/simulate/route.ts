@@ -25,7 +25,7 @@ async function POST__unobserved(request: Request) {
       return NextResponse.json({ error: 'Invalid pricing simulation input' }, { status: 400 });
     }
     if (extras.length > 50 || extras.some((extra) => !extra || typeof extra !== 'object' ||
-      typeof extra.componentId !== 'string' || !Number.isInteger(extra.quantity))) {
+      typeof extra.componentId !== 'string' || !Number.isInteger(extra.quantity) || extra.quantity < 0 || extra.quantity > 500)) {
       return NextResponse.json({ error: 'Invalid pricing extras' }, { status: 400 });
     }
     const { data: catalog, error: catalogError } = await admin.from('enterprise_pricing_catalogs')
