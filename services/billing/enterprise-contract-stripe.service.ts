@@ -277,11 +277,13 @@ export class EnterpriseContractStripeService {
       : fields.payment_intent?.id ?? null;
     let paymentStatus: string | null = null;
     let paymentAmount = Number(fields.amount_due ?? 0);
+    let paymentReceived = 0;
     let chargeId: string | null = null;
     if (paymentIntent) {
       const intent = await stripe.paymentIntents.retrieve(paymentIntent);
       paymentStatus = intent.status;
       paymentAmount = intent.amount;
+      paymentReceived = intent.amount_received;
       chargeId = typeof intent.latest_charge === 'string'
         ? intent.latest_charge
         : intent.latest_charge?.id ?? null;
@@ -298,6 +300,7 @@ export class EnterpriseContractStripeService {
         payment_intent: paymentIntent,
         payment_status: paymentStatus,
         payment_amount: paymentAmount,
+        payment_received: paymentReceived,
         charge: chargeId,
         number: fields.number ?? null,
         status: fields.status ?? 'unknown',
