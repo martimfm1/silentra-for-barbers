@@ -197,7 +197,16 @@ export async function proxy(request: NextRequest) {
     const maintenanceUrl = request.nextUrl.clone();
     maintenanceUrl.pathname = '/';
     maintenanceUrl.search = '';
-    const maintenanceResponse = NextResponse.rewrite(maintenanceUrl);
+    const maintenanceNonce = Buffer.from(crypto.randomUUID()).toString('base64');
+    const maintenanceCsp = buildContentSecurityPolicy(maintenanceNonce, '/');
+    const maintenanceRequestHeaders = new Headers(request.headers);
+    maintenanceRequestHeaders.set('x-nonce', maintenanceNonce);
+    maintenanceRequestHeaders.set('Content-Security-Policy', maintenanceCsp);
+    maintenanceRequestHeaders.set('x-silentra-maintenance-bypass', 'false');
+    const maintenanceResponse = NextResponse.rewrite(maintenanceUrl, {
+      request: { headers: maintenanceRequestHeaders },
+    });
+    maintenanceResponse.headers.set('Content-Security-Policy', maintenanceCsp);
     maintenanceResponse.headers.set('Cache-Control', 'private, no-store');
     maintenanceResponse.headers.set('X-Robots-Tag', 'noindex, nofollow');
     return maintenanceResponse;
