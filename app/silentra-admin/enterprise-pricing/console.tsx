@@ -5,7 +5,15 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Activity, ArrowLeft, Building2, CalendarClock, CheckCircle2, CircleDollarSign, CreditCard, FileText, Layers3, RefreshCw, Search, ShieldCheck, Wallet } from 'lucide-react';
 
 type Organization = { id: string; name: string; slug: string | null };
-type Row = Record<string, any> & { id: string; barbershop_id: string; created_at?: string; organization?: Organization | null };
+type Row = {
+  id: string; barbershop_id: string; created_at?: string; updated_at?: string; organization?: Organization | null;
+  name?: string; status?: string; quote_number?: number; recipient_name?: string; recipient_email?: string; valid_until?: string;
+  contract_number?: number; professionals_contracted?: number; locations_contracted?: number; recurring_amount_cents?: number;
+  billing_interval?: string; renews_at?: string; total_cents?: number; amount_paid_cents?: number; amount_remaining_cents?: number;
+  due_at?: string; amount_cents?: number; amount_refunded_cents?: number; reference?: string; paid_at?: string;
+  entity?: string; label?: string; reason?: string; message?: string; event_type?: string;
+  catalog_id?: string; version_number?: number; catalog_version_id?: string;
+};
 type Payload = {
   generatedAt: string;
   organizations: Organization[];
@@ -35,7 +43,7 @@ const tabs: Array<{ id: Tab; label: string; icon: typeof Activity }> = [
   { id: 'billing', label: 'Faturação', icon: Wallet },
   { id: 'audit', label: 'Auditoria', icon: CheckCircle2 },
 ];
-const money = (cents: number) => new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format((Number(cents) || 0) / 100);
+const money = (cents: number | undefined) => new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format((Number(cents) || 0) / 100);
 const date = (value?: string | null) => value ? new Intl.DateTimeFormat('pt-PT', { dateStyle: 'medium' }).format(new Date(value)) : '—';
 const card = 'rounded-2xl border border-white/[0.08] bg-[#111815]/90 p-4 sm:p-5';
 const field = 'h-10 min-w-0 rounded-xl border border-white/10 bg-[#0b110e] px-3 text-sm text-zinc-100 outline-none focus:border-emerald-300/40';
