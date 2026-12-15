@@ -58,6 +58,7 @@ assert.match(checkoutApi, /Idempotency-Key/i);
 assert.match(checkoutApi, /enterprise_contract_billing_operations/);
 assert.match(webhook, /EnterpriseContractStripeService\.syncSubscription/);
 assert.match(webhook, /EnterpriseContractStripeService\.syncInvoice/);
+assert.match(webhook, /EnterpriseContractStripeService\.syncRefund/);
 assert.match(webhook, /isEnterpriseContract/);
 assert.match(dashboard, /api\/enterprise\/contracts/);
 assert.match(dashboard, /billable/i);
