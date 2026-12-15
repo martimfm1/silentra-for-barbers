@@ -376,7 +376,7 @@ end;
 $quote$;
 drop trigger if exists enterprise_quote_versions_immutable on public.enterprise_quote_versions;
 create trigger enterprise_quote_versions_immutable
-before update or delete on public.enterprise_quote_versions
+before update on public.enterprise_quote_versions
 for each row execute function private.prevent_enterprise_quote_version_mutation();
 
 alter table public.enterprise_quotes enable row level security;
