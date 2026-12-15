@@ -30,7 +30,7 @@ async function POST__unobserved(request:Request) {
     if(role!=='owner') return NextResponse.json({error:'Only the organization owner can create quotes'},{status:403});
     const parsed=await readJsonObject(request,{maxBytes:48*1024,allowedKeys:[
       'recipientName','recipientEmail','validUntil','contractDurationMonths','internalNotes','customerTerms',
-      'locations','professionals','interval','extras','discountCodes','customPrices'
+      'locations','professionals','interval','extras','discountCodes','customPrices','catalogVersionId'
     ]});
     if(!parsed.ok) return parsed.response;
     const b=parsed.value;
