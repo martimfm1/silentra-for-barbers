@@ -7,12 +7,14 @@ const [
   rescheduleRoute,
   customerPortalRoute,
   appointmentChangeNotifications,
+  globalStyles,
 ] = await Promise.all([
   readFile('components/dashboard/appointment-detail-dialog.tsx', 'utf8'),
   readFile('app/dashboard/agenda/page.tsx', 'utf8'),
   readFile('app/api/appointments/[appointmentId]/reschedule/route.ts', 'utf8'),
   readFile('app/api/customer-portal/appointments/[appointmentId]/route.ts', 'utf8'),
   readFile('lib/brevo/appointment-change-notifications.ts', 'utf8'),
+  readFile('app/globals.css', 'utf8'),
 ]);
 
 assert.match(
@@ -40,6 +42,14 @@ assert.match(
 );
 assert.match(detailDialog, /!hasScheduleChanges/);
 assert.match(detailDialog, /reschedule-reason-/);
+assert.match(detailDialog, /silentra-datetime-input/);
+assert.match(detailDialog, /grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2/);
+assert.match(detailDialog, /active:from-emerald-100/);
+assert.match(detailDialog, /focus-visible:ring-4 focus-visible:ring-emerald-200\/25/);
+assert.match(globalStyles, /\.silentra-datetime-input\s*\{/);
+assert.match(globalStyles, /max-inline-size:\s*100%/);
+assert.match(globalStyles, /::-webkit-date-and-time-value/);
+assert.match(globalStyles, /::-webkit-calendar-picker-indicator/);
 assert.match(detailDialog, /reschedule-service-/);
 assert.match(detailDialog, /reschedule-professional-/);
 assert.match(detailDialog, /appointment\.service_price/);
