@@ -29,13 +29,8 @@ create table if not exists public.enterprise_quotes (
   updated_at timestamptz not null default now(),
   unique (barbershop_id, quote_number),
   unique (id, barbershop_id),
-  foreign key (current_version_id, barbershop_id)
-    references public.enterprise_quote_versions(id, barbershop_id) deferrable initially deferred,
-  foreign key (accepted_version_id, barbershop_id)
-    references public.enterprise_quote_versions(id, barbershop_id) deferrable initially deferred,
   check (valid_until > created_at),
-  check ((status in ('sent','viewed','negotiating','accepted','rejected','expired','cancelled','converted'))
-    implies (current_version_id is not null))
+  check (not (status in ('sent','viewed','negotiating','accepted','rejected','expired','cancelled','converted')) or current_version_id is not null)
 );
 
 create table if not exists public.enterprise_quote_versions (
@@ -74,6 +69,15 @@ alter table public.enterprise_quotes
   references public.enterprise_quote_versions(id, barbershop_id) deferrable initially deferred;
 alter table public.enterprise_quotes
   drop constraint if exists enterprise_quotes_accepted_version_id_fkey;
+alter table public.enterprise_quotes
+  add constraint enterprise_quotes_accepted_version_id_fkey
+  foreign key (accepted_version_id, barbershop_id)
+  references public.enterprise_quote_versions(id, barbershop_id) deferrable initially deferred;
+
+alter table public.enterprise_quotes
+  add constraint enterprise_quotes_current_version_id_fkey
+  foreign key (current_version_id, barbershop_id)
+  references public.enterprise_quote_versions(id, barbershop_id) deferrable initially deferred;
 alter table public.enterprise_quotes
   add constraint enterprise_quotes_accepted_version_id_fkey
   foreign key (accepted_version_id, barbershop_id)
@@ -131,6 +135,67 @@ create table if not exists public.enterprise_quote_approvals (
 create index if not exists enterprise_quote_approvals_pending_idx
   on public.enterprise_quote_approvals(barbershop_id, status, created_at desc);
 
+create or replace function public.create_enterprise_quote_atomic(
+  p_barbershop_id uuid, p_catalog_id uuid, p_user_id uuid,
+  p_recipient_name text, p_recipient_email text, p_valid_until timestamptz,
+  p_contract_duration_months integer, p_internal_notes text, p_customer_terms text,
+  p_snapshot jsonb, p_pricing_result jsonb, p_approvals jsonb default '[]'::jsonb
+) returns jsonb
+language plpgsql security definer set search_path = ''
+as $
+declare q public.enterprise_quotes%rowtype;
+declare v public.enterprise_quote_versions%rowtype;
+declare item jsonb;
+declare next_status text := 'draft';
+begin
+  if not exists(select 1 from public.enterprise_pricing_catalogs c
+    where c.id=p_catalog_id and c.barbershop_id=p_barbershop_id and c.status='active') then
+    raise exception 'INVALID_PRICING_CATALOG';
+  end if;
+  if p_valid_until <= now() then raise exception 'QUOTE_VALIDITY_MUST_BE_FUTURE'; end if;
+  if jsonb_typeof(coalesce(p_approvals,'[]'::jsonb)) <> 'array' then raise exception 'INVALID_APPROVALS'; end if;
+  if jsonb_array_length(coalesce(p_approvals,'[]'::jsonb)) > 20 then raise exception 'TOO_MANY_APPROVALS'; end if;
+  if jsonb_array_length(coalesce(p_approvals,'[]'::jsonb)) > 0 then next_status := 'pending_approval'; end if;
+  insert into public.enterprise_quotes(
+    barbershop_id,catalog_id,status,recipient_name,recipient_email,valid_until,
+    contract_duration_months,internal_notes,customer_terms,created_by
+  ) values (
+    p_barbershop_id,p_catalog_id,next_status,left(trim(p_recipient_name),160),
+    lower(trim(p_recipient_email)),p_valid_until,p_contract_duration_months,
+    left(coalesce(p_internal_notes,''),5000),left(coalesce(p_customer_terms,''),10000),p_user_id
+  ) returning * into q;
+  insert into public.enterprise_quote_versions(
+    quote_id,barbershop_id,version_number,source,snapshot,pricing_result,
+    subtotal_cents,discount_cents,tax_cents,total_cents,interval,conditions,created_by
+  ) values (
+    q.id,p_barbershop_id,1,'seller',p_snapshot,p_pricing_result,
+    (p_pricing_result->>'subtotalCents')::bigint,
+    (p_pricing_result->>'discountCents')::bigint,
+    (p_pricing_result->>'taxCents')::bigint,
+    (p_pricing_result->>'totalCents')::bigint,
+    p_pricing_result->>'interval',left(coalesce(p_customer_terms,''),10000),p_user_id
+  ) returning * into v;
+  update public.enterprise_quotes set current_version_id=v.id where id=q.id;
+  for item in select value from jsonb_array_elements(coalesce(p_approvals,'[]'::jsonb)) loop
+    insert into public.enterprise_quote_approvals(
+      quote_id,barbershop_id,version_id,rule_key,threshold,actual_value,requested_by
+    ) values (
+      q.id,p_barbershop_id,v.id,item->>'rule_key',
+      (item->>'threshold')::bigint,(item->>'actual_value')::bigint,p_user_id
+    );
+  end loop;
+  insert into public.enterprise_quote_events(quote_id,barbershop_id,version_id,actor_type,event_type,metadata)
+    values(q.id,p_barbershop_id,v.id,'seller','created',jsonb_build_object('version',1,'approval_count',jsonb_array_length(coalesce(p_approvals,'[]'::jsonb))));
+  if next_status='pending_approval' then
+    insert into public.enterprise_quote_events(quote_id,barbershop_id,version_id,actor_type,event_type)
+      values(q.id,p_barbershop_id,v.id,'seller','approval_requested');
+  end if;
+  return jsonb_build_object('quote_id',q.id,'version_id',v.id,'quote_number',q.quote_number,'status',next_status);
+end;
+$;
+revoke all on function public.create_enterprise_quote_atomic(uuid,uuid,uuid,text,text,timestamptz,integer,text,text,jsonb,jsonb,jsonb) from public, anon, authenticated;
+grant execute on function public.create_enterprise_quote_atomic(uuid,uuid,uuid,text,text,timestamptz,integer,text,text,jsonb,jsonb,jsonb) to service_role;
+
 create or replace function public.accept_enterprise_quote_atomic(
   p_quote_id uuid, p_token_hash text, p_version_id uuid,
   p_name text, p_email text, p_metadata jsonb default '{}'::jsonb
@@ -170,7 +235,6 @@ begin
     accepted_by_email=lower(trim(p_email)), acceptance_metadata=coalesce(p_metadata,'{}'::jsonb),
     updated_at=now()
     where id=q.id;
-  update public.enterprise_quote_versions set accepted_at=now() where id=v.id;
   insert into public.enterprise_quote_events(quote_id,barbershop_id,version_id,actor_type,event_type,metadata)
     values(q.id,q.barbershop_id,v.id,'customer','accepted',jsonb_build_object('email',lower(trim(p_email))));
   return jsonb_build_object('ok',true,'quote_id',q.id,'version_id',v.id,'accepted_at',now());
@@ -178,6 +242,18 @@ end;
 $$;
 revoke all on function public.accept_enterprise_quote_atomic(uuid,text,uuid,text,text,jsonb) from public, anon, authenticated;
 grant execute on function public.accept_enterprise_quote_atomic(uuid,text,uuid,text,text,jsonb) to service_role;
+
+create or replace function private.prevent_enterprise_quote_version_mutation()
+returns trigger language plpgsql set search_path = ''
+as $
+begin
+  raise exception 'ENTERPRISE_QUOTE_VERSIONS_ARE_IMMUTABLE' using errcode='55000';
+end;
+$;
+drop trigger if exists enterprise_quote_versions_immutable on public.enterprise_quote_versions;
+create trigger enterprise_quote_versions_immutable
+before update or delete on public.enterprise_quote_versions
+for each row execute function private.prevent_enterprise_quote_version_mutation();
 
 alter table public.enterprise_quotes enable row level security;
 alter table public.enterprise_quote_versions enable row level security;
