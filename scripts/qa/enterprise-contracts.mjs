@@ -21,7 +21,7 @@ for (const table of [
   'enterprise_contracts','enterprise_contract_versions','enterprise_contract_amendments',
   'enterprise_contract_resources','enterprise_contract_invoices','enterprise_contract_payments',
   'enterprise_contract_adjustments',
-]) assert.match(migration, new RegExp('create table if not exists public\\\\.' + table, 'i'));
+]) assert.ok(migration.toLowerCase().includes('create table if not exists public.' + table));
 
 assert.match(migration, /create_enterprise_contract_from_quote/i);
 assert.match(migration, /append_enterprise_contract_amendment/i);
@@ -31,8 +31,9 @@ assert.match(migration, /source='manual'/i);
 assert.match(migration, /MANUAL_ENTERPRISE_PAYMENT_IMMUTABLE/i);
 assert.match(migration, /ENTERPRISE_CONTRACT_LEDGER_IMMUTABLE/i);
 assert.match(migration, /for update/i);
-assert.match(migration, /revoke all on function public\\.create_enterprise_contract_from_quote[\\s\\S]*from public,anon,authenticated/i);
-assert.match(migration, /alter table public\\.enterprise_contracts enable row level security/i);
+assert.ok(migration.includes('revoke all on function public.create_enterprise_contract_from_quote'));
+assert.ok(migration.includes('from public,anon,authenticated'));
+assert.ok(migration.includes('alter table public.enterprise_contracts enable row level security'));
 
 for (const api of [contractsApi, detailApi, amendmentsApi, actionsApi, resourcesApi, paymentsApi, invoicesApi, adjustmentsApi, metrics]) {
   assert.match(api, /requirePlatformAdmin/);
@@ -57,7 +58,7 @@ assert.match(adminDashboard, /Registar pagamento manual/);
 assert.match(adminDashboard, /Registar fatura externa/);
 assert.match(adminDashboard, /Histórico contratual imutável/);
 assert.match(adminPage, /getPlatformAdminContext/);
-assert.match(oldDashboard, /redirect\\('/silentra-admin/enterprise'\\)/);
+assert.ok(oldDashboard.includes("redirect('/silentra-admin/enterprise')"));
 assert.match(metrics, /mrrCents/);
 assert.match(metrics, /arrCents/);
 assert.match(metrics, /vatCents/);
