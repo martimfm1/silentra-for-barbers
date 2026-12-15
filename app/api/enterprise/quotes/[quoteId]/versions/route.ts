@@ -54,10 +54,8 @@ async function POST__unobserved(request:Request,{params}:{params:Promise<{quoteI
   }
   const catalogVersionId=previous.catalogVersionId;
   if(typeof catalogVersionId!=='string') return NextResponse.json({error:'Pricing catalog version missing from quote snapshot'},{status:409});
-  const now=new Date().toISOString();
   const [componentResult,discountResult,ruleResult,catalogVersionResult]=await Promise.all([
-   admin.from('enterprise_pricing_components').select('*').eq('catalog_version_id',catalogVersionId).eq('barbershop_id',barbershopId).eq('active',true)
-    
+   admin.from('enterprise_pricing_components').select('*').eq('catalog_version_id',catalogVersionId).eq('barbershop_id',barbershopId).eq('active',true),
    admin.from('enterprise_pricing_discounts').select('*').eq('catalog_version_id',catalogVersionId).eq('barbershop_id',barbershopId).eq('active',true),
    admin.from('enterprise_quote_approval_rules').select('*').eq('barbershop_id',barbershopId).eq('active',true),
    admin.from('enterprise_pricing_catalog_versions').select('annual_discount_bps,minimum_recurring_cents').eq('id',catalogVersionId).eq('barbershop_id',barbershopId).maybeSingle()
