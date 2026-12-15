@@ -48,6 +48,9 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Global maintenance scheduling contracts
+        run: pnpm qa:maintenance-scheduling
+
       - name: Authentication account-state contracts
         run: pnpm qa:auth-account-state
 

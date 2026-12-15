@@ -9,6 +9,7 @@ type Notice = {
   startsAt: string;
   endsAt: string;
   scheduled: boolean;
+  autoDisable?: boolean;
 };
 
 function remainingLabel(milliseconds: number) {
@@ -81,12 +82,13 @@ export function PlatformMaintenanceBanner() {
     };
   }, []);
 
-  if (!notice || !now || now >= new Date(notice.endsAt).getTime() || dismissed) return null;
+  if (!notice || !now || dismissed) return null;
 
   const startsAt = new Date(notice.startsAt).getTime();
   const endsAt = new Date(notice.endsAt).getTime();
   const target = now < startsAt ? startsAt : endsAt;
   const remaining = target - now;
+  const pastExpectedEnd = !notice.scheduled && now >= endsAt && notice.autoDisable !== true;
   const dismiss = () => {
     try {
       window.localStorage.setItem(`silentra:maintenance-dismissed:${notice.endsAt}`, '1');
@@ -122,7 +124,11 @@ export function PlatformMaintenanceBanner() {
             </span>
             <span className="inline-flex items-center gap-1.5 text-emerald-200">
               <Clock3 className="size-3.5" aria-hidden="true" />
-              {notice.scheduled ? 'Começa dentro de' : 'Termina dentro de'} {remainingLabel(remaining)}
+              {pastExpectedEnd
+                ? 'A manutenção continua em curso'
+                : notice.scheduled
+                  ? 'Começa dentro de ' + remainingLabel(remaining)
+                  : 'Termina dentro de ' + remainingLabel(remaining)}
             </span>
           </div>
         </div>
