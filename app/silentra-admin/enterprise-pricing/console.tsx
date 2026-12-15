@@ -12,7 +12,7 @@ type Row = {
   billing_interval?: string; renews_at?: string; total_cents?: number; amount_paid_cents?: number; amount_remaining_cents?: number;
   due_at?: string; amount_cents?: number; amount_refunded_cents?: number; reference?: string; paid_at?: string;
   entity?: string; label?: string; reason?: string; message?: string; event_type?: string;
-  catalog_id?: string; version_number?: number; catalog_version_id?: string; component_key?: string; category?: string; interval?: string; unit_amount_cents?: number; included_quantity?: number; active?: boolean; external_reference?: string; code?: string | null; discount_type?: string; value?: number; rule_key?: string; threshold?: number; actual_value?: number;
+  catalog_id?: string; version_number?: number; catalog_version_id?: string; component_key?: string; category?: string; interval?: string; unit_amount_cents?: number; included_quantity?: number; active?: boolean; external_reference?: string; code?: string | null; discount_type?: string; value?: number; rule_key?: string; threshold?: number; actual_value?: number; snapshot?: Record<string, unknown>;
 };
 type Payload = {
   generatedAt: string;
@@ -89,6 +89,10 @@ export default function EnterprisePricingConsole() {
   const [notice, setNotice] = useState('');
   const [quoteDetails, setQuoteDetails] = useState<QuoteDetails | null>(null);
   const [quoteBusy, setQuoteBusy] = useState(false);
+  const [revisionLocations, setRevisionLocations] = useState('1');
+  const [revisionProfessionals, setRevisionProfessionals] = useState('1');
+  const [revisionInterval, setRevisionInterval] = useState('month');
+  const [revisionTerms, setRevisionTerms] = useState('');
   const [quoteOrganization, setQuoteOrganization] = useState('');
   const [quoteRecipient, setQuoteRecipient] = useState('');
   const [quoteEmail, setQuoteEmail] = useState('');
@@ -132,6 +136,12 @@ export default function EnterprisePricingConsole() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Não foi possível abrir a proposta.');
       setQuoteDetails(result as QuoteDetails);
+      const currentVersion = (result.versions ?? []).find((version: Row) => version.id === result.quote?.current_version_id) ?? result.versions?.[0];
+      const snapshot = currentVersion?.snapshot ?? {};
+      setRevisionLocations(String(snapshot.locations ?? 1));
+      setRevisionProfessionals(String(snapshot.professionals ?? 1));
+      setRevisionInterval(String(snapshot.interval ?? 'month'));
+      setRevisionTerms(String(snapshot.customerTerms ?? ''));
     } catch (e) { setError(e instanceof Error ? e.message : 'Erro ao abrir proposta.'); }
     finally { setQuoteBusy(false); }
   };
@@ -157,14 +167,14 @@ export default function EnterprisePricingConsole() {
     } catch (e) { setError(e instanceof Error ? e.message : 'Erro ao criar proposta.'); }
     finally { setQuoteBusy(false); }
   };
-  const actOnQuote = async (action: string, approvalId?: string) => {
+  const actOnQuote = async (action: string, approvalId?: string, extra: Record<string, unknown> = {}) => {
     if (!quoteDetails) return;
     if (action === 'cancel' && !window.confirm('Cancelar esta proposta? O link público será revogado.')) return;
     if (action === 'prepare_conversion' && !window.confirm('Preparar a conversão desta proposta aceite num contrato?')) return;
     setQuoteBusy(true); setError('');
     try {
       const response = await fetch('/api/silentra-admin/enterprise-pricing/quotes/' + quoteDetails.quote.id, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, approvalId }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, approvalId, ...extra }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'A operação falhou.');
