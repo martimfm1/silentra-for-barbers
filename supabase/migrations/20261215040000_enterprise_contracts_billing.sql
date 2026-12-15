@@ -750,6 +750,12 @@ begin
         then 'refunded' else 'partially_refunded' end,
       last_synced_at=now()
       where id=payment.id;
+    update public.enterprise_contracts set
+      last_payment_status=case
+        when payment.amount_refunded_cents+p_amount_cents >= payment.amount_cents then 'refunded'
+        else 'partially_refunded' end,
+      updated_at=now()
+      where id=payment.contract_id and barbershop_id=payment.barbershop_id;
     insert into public.enterprise_contract_events(contract_id,barbershop_id,event_type,metadata)
       values(payment.contract_id,payment.barbershop_id,'stripe.refund.recorded',jsonb_build_object(
         'stripe_refund_id',p_refund_id,'stripe_payment_intent_id',p_payment_intent_id,
