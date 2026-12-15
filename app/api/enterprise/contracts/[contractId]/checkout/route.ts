@@ -116,7 +116,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       const existingCustomerId = typeof existingSubscription.customer === 'string'
         ? existingSubscription.customer : existingSubscription.customer.id;
       if (existingCustomerId !== customerId ||
-        (existingSubscription.metadata.barbershop_id && existingSubscription.metadata.barbershop_id !== barbershopId)) {
+        existingSubscription.metadata.barbershop_id !== barbershopId) {
         return NextResponse.json({ error: 'Existing Stripe subscription does not belong to this organization billing account' }, { status: 409 });
       }
       if (existingSubscription.items.data.length !== 1) {
