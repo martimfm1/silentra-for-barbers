@@ -34,6 +34,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       !['open', 'paid', 'void'].includes(String(status)) ||
       (status === 'paid' && Number(amountPaid) !== Number(total)) ||
       (status === 'void' && Number(amountPaid) !== 0) ||
+      (status === 'open' && Number(amountPaid) === Number(total)) ||
       (dueAt && Number.isNaN(dueAt.getTime())) ||
       (periodStart && Number.isNaN(periodStart.getTime())) ||
       (periodEnd && Number.isNaN(periodEnd.getTime())) ||
