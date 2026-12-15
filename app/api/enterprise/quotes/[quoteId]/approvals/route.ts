@@ -13,8 +13,14 @@ async function POST__unobserved(request:Request,{params}:{params:Promise<{quoteI
   const {approvalId,decision,note}=parsed.value;
   if(typeof approvalId!=='string'||(decision!=='approved'&&decision!=='rejected')||
     (note!==undefined&&typeof note!=='string')) return NextResponse.json({error:'Invalid approval decision'},{status:400});
+  const {data:quote,error:quoteError}=await admin.from('enterprise_quotes').select('current_version_id,status')
+    .eq('id',quoteId).eq('barbershop_id',barbershopId).maybeSingle();
+  if(quoteError) throw quoteError;
+  if(!quote||quote.status!=='pending_approval'||!quote.current_version_id)
+    return NextResponse.json({error:'Quote has no pending approval version'},{status:409});
   const {data:approval,error}=await admin.from('enterprise_quote_approvals').select('id,version_id,status')
-    .eq('id',approvalId).eq('quote_id',quoteId).eq('barbershop_id',barbershopId).maybeSingle();
+    .eq('id',approvalId).eq('quote_id',quoteId).eq('barbershop_id',barbershopId)
+    .eq('version_id',quote.current_version_id).maybeSingle();
   if(error) throw error;
   if(!approval||approval.status!=='pending') return NextResponse.json({error:'Approval not found or already decided'},{status:409});
   const {data:updated,error:updateError}=await admin.from('enterprise_quote_approvals').update({
