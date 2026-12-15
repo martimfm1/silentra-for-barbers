@@ -703,6 +703,9 @@ begin
   select * into payment from public.enterprise_contract_payments
     where stripe_payment_intent_id=p_payment_intent_id for update;
   if not found then return jsonb_build_object('ok',false,'code','PAYMENT_NOT_FOUND'); end if;
+  if exists(select 1 from public.enterprise_contract_adjustments where stripe_refund_id=p_refund_id) then
+    return jsonb_build_object('ok',true,'created',false,'reused',true);
+  end if;
   if payment.amount_refunded_cents + p_amount_cents > payment.amount_cents then
     raise exception 'REFUND_EXCEEDS_PAYMENT';
   end if;
