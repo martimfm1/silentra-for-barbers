@@ -231,17 +231,6 @@ export default function AgendaPage() {
     return () => { active = false; };
   }, [barbershopId]);
 
-  useEffect(() => {
-    if (editingScheduleBlockId || blockFormData.location_id || locations.length === 0) return;
-    const defaultLocation = locations.find((location) => location.is_default) ?? locations[0];
-    if (defaultLocation) {
-      setBlockFormData({
-        ...blockFormData,
-        location_id: defaultLocation.id,
-      });
-    }
-  }, [blockFormData, locations, setBlockFormData, editingScheduleBlockId]);
-
   const [formData, setFormData] = useState<BookingFormData>({
     clientId: undefined as string | undefined,
     name_complete: '',
