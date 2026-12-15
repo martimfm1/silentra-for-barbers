@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
+import { createHash } from 'node:crypto';
 import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { calculateEnterprisePrice } from '@/lib/billing/enterprise-pricing-engine';
+import { getStripeClient } from '@/lib/stripe/server';
+import { EnterpriseContractStripeService } from '@/services/billing/enterprise-contract-stripe.service';
 import { moduleErrorResponse, requireModuleContext } from '@/services/modules/authorization';
 
 export const runtime = 'nodejs';
@@ -26,7 +29,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     if (['cancelled', 'expired'].includes(contract.status)) return NextResponse.json({ error: 'Contract is closed' }, { status: 409 });
 
     const { data: currentVersion, error: versionError } = await admin.from('enterprise_contract_versions')
-      .select('snapshot,pricing_result').eq('id', contract.current_version_id).eq('contract_id', contractId).maybeSingle();
+      .select('snapshot,pricing_result,recurring_amount_cents,one_time_amount_cents').eq('id', contract.current_version_id).eq('contract_id', contractId).maybeSingle();
     if (versionError) throw versionError;
     if (!currentVersion) return NextResponse.json({ error: 'Current contract version not found' }, { status: 409 });
     const previous = currentVersion.snapshot as Record<string, unknown>;
@@ -113,21 +116,115 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       !jsonEqual(body.customerTerms, undefined) && !jsonEqual(body.customerTerms, previous.customerTerms) ? 'terms_changed' : null,
     ].filter((value): value is string => value !== null);
     const amendmentType = changes.length === 1 ? changes[0] : 'manual_adjustment';
+    const requestKey = request.headers.get('idempotency-key')?.trim() || '';
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestKey)) {
+      return NextResponse.json({ error: 'A UUID Idempotency-Key header is required for every amendment' }, { status: 400 });
+    }
+    const versionId = requestKey;
+    const isStripeLinked = contract.payment_method === 'stripe' && Boolean(contract.stripe_subscription_id);
+    let finalSnapshot = snapshot;
+    let finalPricing = pricing;
+    let finalEffectiveAt = effectiveAt;
+    let finalImpact = impact;
+    let finalAmendmentType = amendmentType;
+    let operationId: string | null = null;
+    let operationKey: string | null = null;
+
+    if (isStripeLinked) {
+      const secretKey = process.env.STRIPE_SECRET_KEY?.trim() ?? '';
+      if (!secretKey) return NextResponse.json({ error: 'Stripe is not configured' }, { status: 503 });
+      if (secretKey.startsWith('sk_live_') && process.env.ENTERPRISE_STRIPE_LIVE_ENABLED !== 'true') {
+        return NextResponse.json({ error: 'Enterprise live billing is disabled until explicitly authorized' }, { status: 403 });
+      }
+      if (!secretKey.startsWith('sk_test_') && !secretKey.startsWith('sk_live_')) {
+        return NextResponse.json({ error: 'Stripe key mode is not recognized' }, { status: 503 });
+      }
+      if (Number(pricing.taxCents ?? 0) > 0) {
+        return NextResponse.json({ error: 'Tax collection is not configured for Stripe contract changes' }, { status: 409 });
+      }
+      const requestHash = createHash('sha256').update(JSON.stringify({
+        locations, professionals, interval, extras, discountCodes, customPrices,
+        effectiveAt: effectiveAt.toISOString(), reason, customerTerms: body.customerTerms ?? null,
+        catalogVersionId: body.catalogVersionId ?? null,
+      })).digest('hex');
+      operationKey = `enterprise-contract-amendment:${contractId}:${requestKey}`;
+      const oneTimeDelta = Math.max(0, Number(pricing.oneTimeCents ?? 0) - Number(currentVersion.one_time_amount_cents ?? 0));
+      const requestSnapshot = {
+        requestHash, versionId, snapshot, pricingResult: pricing, amendmentType,
+        effectiveAt: effectiveAt.toISOString(), financialImpactCents: impact,
+        reason: reason || 'Contract amendment', oneTimeDelta,
+      };
+      const { error: operationInsertError } = await admin.from('enterprise_contract_billing_operations').upsert({
+        contract_id: contractId, barbershop_id: barbershopId,
+        operation_type: 'subscription_update', idempotency_key: operationKey,
+        request_snapshot: requestSnapshot, status: 'processing', updated_at: new Date().toISOString(),
+      }, { onConflict: 'idempotency_key', ignoreDuplicates: true });
+      if (operationInsertError) throw operationInsertError;
+      const { data: operation, error: operationReadError } = await admin.from('enterprise_contract_billing_operations')
+        .select('*').eq('idempotency_key', operationKey).eq('barbershop_id', barbershopId).single();
+      if (operationReadError) throw operationReadError;
+      operationId = operation.id;
+      const saved = operation.request_snapshot as typeof requestSnapshot;
+      if (saved.requestHash !== requestHash) {
+        return NextResponse.json({ error: 'Idempotency key was already used with different amendment details' }, { status: 409 });
+      }
+      if (operation.status === 'succeeded') {
+        return NextResponse.json({
+          amendment: operation.result_snapshot, pricing: saved.pricingResult,
+          financialImpactCents: saved.financialImpactCents, reused: true,
+        }, { headers: { 'Cache-Control': 'private, no-store' } });
+      }
+      finalSnapshot = saved.snapshot;
+      finalPricing = saved.pricingResult;
+      finalEffectiveAt = new Date(saved.effectiveAt);
+      finalImpact = Number(saved.financialImpactCents);
+      finalAmendmentType = saved.amendmentType;
+
+      const existingSubscription = await getStripeClient().subscriptions.retrieve(contract.stripe_subscription_id);
+      if (existingSubscription.items.data.length !== 1) {
+        return NextResponse.json({ error: 'Existing subscription has multiple items. Manual reconciliation is required.' }, { status: 409 });
+      }
+      const updatedSubscription = await EnterpriseContractStripeService.replaceExistingSubscription({
+        subscriptionId: contract.stripe_subscription_id,
+        contractId, barbershopId, versionId,
+        recurringAmountCents: finalSnapshot.interval === 'year'
+          ? Number(finalPricing.annualRecurringCents) : Number(finalPricing.monthlyRecurringCents),
+        oneTimeAmountCents: Number(saved.oneTimeDelta ?? 0),
+        interval: finalSnapshot.interval,
+        idempotencyKey: operationKey,
+      });
+      const { error: operationUpdateError } = await admin.from('enterprise_contract_billing_operations').update({
+        status: 'processing', stripe_object_id: updatedSubscription.id,
+        result_snapshot: { kind: 'subscription_update', subscriptionId: updatedSubscription.id, versionId },
+        updated_at: new Date().toISOString(),
+      }).eq('id', operation.id).eq('barbershop_id', barbershopId);
+      if (operationUpdateError) throw operationUpdateError;
+    }
+
     const { data, error } = await admin.rpc('append_enterprise_contract_amendment', {
       p_contract_id: contractId,
       p_barbershop_id: barbershopId,
       p_user_id: userId,
-      p_amendment_type: amendmentType,
-      p_snapshot: snapshot,
-      p_pricing_result: pricing,
-      p_effective_at: effectiveAt.toISOString(),
-      p_financial_impact_cents: impact,
+      p_amendment_type: finalAmendmentType,
+      p_snapshot: finalSnapshot,
+      p_pricing_result: finalPricing,
+      p_effective_at: finalEffectiveAt.toISOString(),
+      p_financial_impact_cents: finalImpact,
       p_reason: reason || 'Contract amendment',
+      p_version_id: versionId,
     });
     if (error) throw error;
     if (!data?.ok) return NextResponse.json({ error: data?.code ?? 'AMENDMENT_FAILED' }, { status: 409 });
-    return NextResponse.json({ amendment: data, pricing, financialImpactCents: impact }, {
-      status: 201, headers: { 'Cache-Control': 'private, no-store' },
+    if (operationId && operationKey) {
+      const { error: operationCompleteError } = await admin.from('enterprise_contract_billing_operations').update({
+        status: 'succeeded',
+        result_snapshot: { ...data, versionId, financialImpactCents: finalImpact },
+        updated_at: new Date().toISOString(),
+      }).eq('id', operationId).eq('barbershop_id', barbershopId);
+      if (operationCompleteError) throw operationCompleteError;
+    }
+    return NextResponse.json({ amendment: data, pricing: finalPricing, financialImpactCents: finalImpact }, {
+      status: data.reused ? 200 : 201, headers: { 'Cache-Control': 'private, no-store' },
     });
   } catch (error) {
     const response = moduleErrorResponse(error);
