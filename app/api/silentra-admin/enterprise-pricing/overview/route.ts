@@ -49,6 +49,7 @@ async function GET__unobserved(request: Request) {
     const quotes = (quotesResult.data ?? []).map((row) => ({ ...row, organization: shopMap.get(row.barbershop_id) ?? null }));
     const catalogs = (catalogsResult.data ?? []).map((row) => ({ ...row, organization: shopMap.get(row.barbershop_id) ?? null }));
     const invoices = inPeriod(invoicesResult.data ?? []).map((row) => ({ ...row, organization: shopMap.get(row.barbershop_id) ?? null }));
+    const adjustments = inPeriod(adjustmentsResult.data ?? []).map((row) => ({ ...row, organization: shopMap.get(row.barbershop_id) ?? null }));
     const paymentRows = (paymentsResult.data ?? []).filter((row) => {
       const timestamp = row.paid_at ?? row.created_at;
       const time = timestamp ? new Date(timestamp).getTime() : 0;
@@ -77,7 +78,7 @@ async function GET__unobserved(request: Request) {
       generatedAt: new Date().toISOString(),
       filters: { organizationId: organizationId || null, from: dateFrom, to: dateTo },
       organizations: shops,
-      catalogs, versions: versionsResult.data ?? [], components: componentsResult.data ?? [], discounts: discountsResult.data ?? [], quotes, contracts, invoices, payments, adjustments: adjustmentsResult.data ?? [], audit: recentAudit,
+      catalogs, versions: versionsResult.data ?? [], components: componentsResult.data ?? [], discounts: discountsResult.data ?? [], quotes, contracts, invoices, payments, adjustments, audit: recentAudit,
       metrics: {
         mrrCents: recurringMonthlyCents, arrCents: recurringMonthlyCents * 12,
         contractedRecurringCents,
