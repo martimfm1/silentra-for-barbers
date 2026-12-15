@@ -17,6 +17,10 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     });
     if (!parsed.ok) return parsed.response;
     const action = parsed.value.action;
+    const requestKey = request.headers.get('idempotency-key')?.trim() || '';
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestKey)) {
+      return NextResponse.json({ error: 'A UUID Idempotency-Key header is required' }, { status: 400 });
+    }
     if (!['suspend', 'reactivate', 'cancel', 'renew'].includes(String(action))) {
       return NextResponse.json({ error: 'Unsupported contract action' }, { status: 400 });
     }
@@ -42,10 +46,6 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       : action === 'cancel' ? 'cancellation' : 'renewal';
 
     if (contract.payment_method === 'stripe' && contract.stripe_subscription_id) {
-      const requestKey = request.headers.get('idempotency-key')?.trim();
-      if (!requestKey || requestKey.length < 8 || requestKey.length > 120) {
-        return NextResponse.json({ error: 'An Idempotency-Key header is required for Stripe contract actions' }, { status: 400 });
-      }
       const operationType = action === 'cancel' ? 'subscription_cancel' : 'subscription_update';
       const idempotencyKey = `enterprise-contract:${contractId}:${action}:${requestKey}`;
       const { error: operationError } = await admin.from('enterprise_contract_billing_operations').upsert({
@@ -94,6 +94,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       p_effective_at: effectiveAt.toISOString(),
       p_financial_impact_cents: 0,
       p_reason: reason || `Contract ${action}`,
+      p_version_id: requestKey,
     });
     if (error) throw error;
     if (!data?.ok) return NextResponse.json({ error: data?.code ?? 'CONTRACT_ACTION_FAILED' }, { status: 409 });
