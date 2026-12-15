@@ -58,7 +58,7 @@ export default function EnterpriseQuotesPage(){
    setPricing(data.pricing);setEditingQuoteId(null);await load();
   }catch(e){setError(e instanceof Error?formatError(e.message):'Erro ao criar proposta.');}finally{setBusy(false);}
  };
- const sendQuote=async(id:string)=>{setBusy(true);setError('');try{const response=await fetch('/api/enterprise/quotes/'+id+'/send',{method:'POST'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Send failed');setShareUrl(data.url);await load();}catch(e){setError(e instanceof Error?e.message:'Erro ao enviar proposta.');}finally{setBusy(false);}};
+ const sendQuote=async(id:string)=>{setBusy(true);setError('');try{const response=await fetch('/api/enterprise/quotes/'+id+'/send',{method:'POST'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Send failed');setShareUrl(data.url);if(!data.emailSent)setError(data.emailError||t('Email não enviado. Podes copiar o link seguro.','Email was not sent. You can copy the secure link.'));await load();}catch(e){setError(e instanceof Error?e.message:'Erro ao enviar proposta.');}finally{setBusy(false);}};
  const editQuote=async(id:string)=>{setBusy(true);setError('');try{const response=await fetch('/api/enterprise/quotes/'+id,{cache:'no-store'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Unable to open quote');
   const snapshot=(data.versions?.[0]?.snapshot??{}) as Record<string,unknown>;setEditingQuoteId(id);
   setPricingCatalogVersionId(typeof snapshot.catalogVersionId==='string'?snapshot.catalogVersionId:pricingCatalogVersionId);
