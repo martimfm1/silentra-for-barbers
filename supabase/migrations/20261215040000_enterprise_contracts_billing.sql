@@ -634,7 +634,8 @@ begin
       last_synced_at=now()
     where public.enterprise_contract_payments.contract_id=excluded.contract_id;
   end if;
-  update public.enterprise_contracts set last_invoice_id=invoice_id,
+  update public.enterprise_contracts set
+    last_invoice_id=case when coalesce((p_invoice->>'is_latest')::boolean,false) then invoice_id else last_invoice_id end,
     last_payment_status=case when coalesce((p_invoice->>'is_latest')::boolean,false) then
       case when p_invoice->>'status'='paid' then 'paid'
         when p_invoice->>'status'='open' then 'pending'
