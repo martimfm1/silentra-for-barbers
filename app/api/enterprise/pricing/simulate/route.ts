@@ -10,7 +10,7 @@ async function POST__unobserved(request: Request) {
   try {
     const { admin, barbershopId, userId, role } = await requireModuleContext('multi_location', 'team', request);
     if (role !== 'owner') return NextResponse.json({ error: 'Only the organization owner can simulate Enterprise pricing' }, { status: 403 });
-    const parsed = await readJsonObject(request, { maxBytes: 16 * 1024, allowedKeys: ['locations', 'professionals', 'interval', 'extras', 'discountCodes', 'customPrices'] });
+    const parsed = await readJsonObject(request, { maxBytes: 16 * 1024, allowedKeys: ['locations', 'professionals', 'interval', 'extras', 'discountCodes', 'customPrices', 'catalogVersionId'] });
     if (!parsed.ok) return parsed.response;
     const body = parsed.value;
     const locations = body.locations;
@@ -19,6 +19,7 @@ async function POST__unobserved(request: Request) {
     const extras = body.extras;
     const discountCodes = body.discountCodes ?? [];
     const customPrices = body.customPrices ?? [];
+    const requestedVersionId = typeof body.catalogVersionId === 'string' ? body.catalogVersionId : null;
     if (!Number.isInteger(locations) || !Number.isInteger(professionals) ||
       (interval !== 'month' && interval !== 'year') || !Array.isArray(extras) ||
       !Array.isArray(discountCodes) || discountCodes.length > 20 || !Array.isArray(customPrices) || customPrices.length > 50 ||
@@ -29,17 +30,19 @@ async function POST__unobserved(request: Request) {
       typeof extra.componentId !== 'string' || !Number.isInteger(extra.quantity) || extra.quantity < 0 || extra.quantity > 500)) {
       return NextResponse.json({ error: 'Invalid pricing extras' }, { status: 400 });
     }
-    const { data: catalog, error: catalogError } = await admin.from('enterprise_pricing_catalogs')
-      .select('id').eq('barbershop_id', barbershopId).eq('status', 'active').maybeSingle();
-    if (catalogError) throw catalogError;
-    if (!catalog) return NextResponse.json({ error: 'Enterprise pricing is not configured' }, { status: 409 });
     const now = new Date().toISOString();
-    const { data: version, error: versionError } = await admin.from('enterprise_pricing_catalog_versions')
-      .select('id,annual_discount_bps,minimum_recurring_cents').eq('catalog_id', catalog.id)
-      .eq('barbershop_id', barbershopId).eq('status', 'published').lte('valid_from', now)
-      .or(`valid_until.is.null,valid_until.gt.${now}`).order('version_number', { ascending: false }).limit(1).maybeSingle();
+    let versionQuery = admin.from('enterprise_pricing_catalog_versions')
+      .select('id,catalog_id,annual_discount_bps,minimum_recurring_cents')
+      .eq('barbershop_id', barbershopId).eq('status', 'published');
+    if (requestedVersionId) versionQuery = versionQuery.eq('id', requestedVersionId);
+    else versionQuery = versionQuery.lte('valid_from', now).or(`valid_until.is.null,valid_until.gt.${now}`).order('version_number', { ascending: false }).limit(1);
+    const { data: version, error: versionError } = await versionQuery.maybeSingle();
     if (versionError) throw versionError;
     if (!version) return NextResponse.json({ error: 'No published Enterprise pricing version is available' }, { status: 409 });
+    const { data: catalog, error: catalogError } = await admin.from('enterprise_pricing_catalogs')
+      .select('id').eq('id', version.catalog_id).eq('barbershop_id', barbershopId).maybeSingle();
+    if (catalogError) throw catalogError;
+    if (!catalog) return NextResponse.json({ error: 'Enterprise pricing is not configured' }, { status: 409 });
     const [componentResult, discountResult] = await Promise.all([
       admin.from('enterprise_pricing_components').select('*').eq('barbershop_id', barbershopId)
         .eq('catalog_version_id', version.id).eq('active', true).lte('valid_from', now)
