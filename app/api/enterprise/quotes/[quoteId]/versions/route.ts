@@ -24,27 +24,40 @@ async function POST__unobserved(request:Request,{params}:{params:Promise<{quoteI
   const {data:current,error:currentError}=await admin.from('enterprise_quote_versions').select('snapshot')
    .eq('id',quote.current_version_id).eq('quote_id',quoteId).maybeSingle();
   if(currentError) throw currentError;
-  const previous=(current?.snapshot??{}) as Record<string,any>;
+  const previous=(current?.snapshot??{}) as Record<string,unknown>;
   const b=parsed.value;
   const recipientName=clean(b.recipientName??previous.recipientName,160);
   const recipientEmail=clean(b.recipientEmail??previous.recipientEmail,254).toLowerCase();
-  const validUntil=new Date(typeof b.validUntil==='string'?b.validUntil:quote.valid_until);
-  const duration=b.contractDurationMonths===undefined?previous.contractDurationMonths:b.contractDurationMonths;
-  const locations=b.locations??previous.locations, professionals=b.professionals??previous.professionals;
-  const interval=b.interval??previous.interval, extras=b.extras??previous.extras??[];
-  const discountCodes=b.discountCodes??previous.discountCodes??[], customPrices=b.customPrices??previous.customPrices??[];
+  const validUntil=new Date(typeof b.validUntil==='string'?b.validUntil:typeof previous.validUntil==='string'?previous.validUntil:quote.valid_until);
+  const durationValue=b.contractDurationMonths===undefined?previous.contractDurationMonths:b.contractDurationMonths;
+  const duration=durationValue===null||typeof durationValue==='number'?durationValue:null;
+  const locationsValue=b.locations??previous.locations;
+  const professionalsValue=b.professionals??previous.professionals;
+  const locations=typeof locationsValue==='number'?locationsValue:Number.NaN;
+  const professionals=typeof professionalsValue==='number'?professionalsValue:Number.NaN;
+  const interval=b.interval??previous.interval;
+  const extrasValue=b.extras??previous.extras??[];
+  const discountCodesValue=b.discountCodes??previous.discountCodes??[];
+  const customPricesValue=b.customPrices??previous.customPrices??[];
+  const extras=Array.isArray(extrasValue)?extrasValue as Array<{componentId:string;quantity:number}>:[];
+  const discountCodes=Array.isArray(discountCodesValue)?discountCodesValue as string[]:[];
+  const customPrices=Array.isArray(customPricesValue)?customPricesValue as Array<{componentId:string;unitAmountCents:number}>:[];
   const customerTerms=clean(b.customerTerms??previous.customerTerms,10000);
-  if(recipientName.length<2||!/^\S+@\S+\.\S+$/.test(recipientEmail)||Number.isNaN(validUntil.getTime())||
+  if(recipientName.length<2||!/^\\S+@\\S+\\.\\S+$/.test(recipientEmail)||Number.isNaN(validUntil.getTime())||
    validUntil.getTime()<=Date.now()||(duration!==null&&(!Number.isInteger(duration)||duration<1||duration>120))||
    !Number.isInteger(locations)||!Number.isInteger(professionals)||(interval!=='month'&&interval!=='year')||
-   !Array.isArray(extras)||extras.length>50||!Array.isArray(discountCodes)||discountCodes.length>20||
-   !Array.isArray(customPrices)||customPrices.length>50) return NextResponse.json({error:'Invalid revised quote details'},{status:400});
+   !Array.isArray(extrasValue)||extras.length>50||!discountCodes.every(code=>typeof code==='string')||discountCodes.length>20||
+   !Array.isArray(customPricesValue)||customPrices.length>50||
+   extras.some(item=>!item||typeof item.componentId!=='string'||!Number.isInteger(item.quantity))||
+   customPrices.some(item=>!item||typeof item.componentId!=='string'||!Number.isSafeInteger(item.unitAmountCents))) {
+   return NextResponse.json({error:'Invalid revised quote details'},{status:400});
+  }
   const catalogVersionId=previous.catalogVersionId;
   if(typeof catalogVersionId!=='string') return NextResponse.json({error:'Pricing catalog version missing from quote snapshot'},{status:409});
   const now=new Date().toISOString();
   const [componentResult,discountResult,ruleResult,catalogVersionResult]=await Promise.all([
    admin.from('enterprise_pricing_components').select('*').eq('catalog_version_id',catalogVersionId).eq('barbershop_id',barbershopId).eq('active',true)
-    .lte('valid_from',now).or(`valid_until.is.null,valid_until.gt.${now}`),
+    
    admin.from('enterprise_pricing_discounts').select('*').eq('catalog_version_id',catalogVersionId).eq('barbershop_id',barbershopId).eq('active',true),
    admin.from('enterprise_quote_approval_rules').select('*').eq('barbershop_id',barbershopId).eq('active',true),
    admin.from('enterprise_pricing_catalog_versions').select('annual_discount_bps,minimum_recurring_cents').eq('id',catalogVersionId).eq('barbershop_id',barbershopId).maybeSingle()
@@ -82,7 +95,7 @@ async function POST__unobserved(request:Request,{params}:{params:Promise<{quoteI
   if(!data?.ok) return NextResponse.json({error:data?.code??'VERSION_CREATION_FAILED'},{status:409});
   const {error:updateError}=await admin.from('enterprise_quotes').update({
    recipient_name:recipientName,recipient_email:recipientEmail,valid_until:validUntil.toISOString(),
-   contract_duration_months:duration,internal_notes:clean(b.internalNotes,5000)||undefined,
+   contract_duration_months:duration,internal_notes:typeof b.internalNotes==='string'?clean(b.internalNotes,5000):undefined,
    customer_terms:customerTerms,updated_at:new Date().toISOString()
   }).eq('id',quoteId).eq('barbershop_id',barbershopId);
   if(updateError) throw updateError;
