@@ -216,6 +216,7 @@ export class EnterpriseContractStripeService {
     const hasPendingUpdate = Boolean((fresh as Stripe.Subscription & { pending_update?: unknown }).pending_update);
     const contractStatus = hasPendingUpdate ? 'pending_payment' : fresh.pause_collection ? 'suspended' :
       status === 'canceled' ? 'cancelled' :
+      status === 'incomplete_expired' ? 'expired' :
       status === 'past_due' || status === 'unpaid' ? 'past_due' :
       status === 'paused' ? 'suspended' :
       status === 'active' || status === 'trialing' ? 'active' :
