@@ -75,7 +75,7 @@ async function POST__unobserved(request:Request) {
     const pricing=calculateEnterprisePrice({
       catalogVersionId:version.id,components:pricedComponents as never,discounts:(discountResult.data??[]) as never,
       input:{locations,professionals,interval,extras,discountCodes},
-      annualDiscountBps:version.annual_discount_bps,minimumRecurringCents:0,
+      annualDiscountBps:version.annual_discount_bps,minimumRecurringCents:Number(version.minimum_recurring_cents),
     });
     const subtotal=pricing.subtotalCents;
     const discountBps=subtotal>0?Math.round(pricing.discountCents*10000/subtotal):0;
