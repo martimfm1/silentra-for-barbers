@@ -120,85 +120,11 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       return NextResponse.json({ error: 'A UUID Idempotency-Key header is required for every amendment' }, { status: 400 });
     }
     const versionId = requestKey;
-    const isStripeLinked = contract.payment_method === 'stripe' && Boolean(contract.stripe_subscription_id);
-    let finalSnapshot = snapshot;
-    let finalPricing = pricing;
-    let finalEffectiveAt = effectiveAt;
-    let finalImpact = impact;
-    let finalAmendmentType = amendmentType;
-    let operationId: string | null = null;
-    let operationKey: string | null = null;
-
-    if (isStripeLinked) {
-      const secretKey = process.env.STRIPE_SECRET_KEY?.trim() ?? '';
-      if (!secretKey) return NextResponse.json({ error: 'Stripe is not configured' }, { status: 503 });
-      if (secretKey.startsWith('sk_live_') && process.env.ENTERPRISE_STRIPE_LIVE_ENABLED !== 'true') {
-        return NextResponse.json({ error: 'Enterprise live billing is disabled until explicitly authorized' }, { status: 403 });
-      }
-      if (!secretKey.startsWith('sk_test_') && !secretKey.startsWith('sk_live_')) {
-        return NextResponse.json({ error: 'Stripe key mode is not recognized' }, { status: 503 });
-      }
-      if (Number(pricing.taxCents ?? 0) > 0) {
-        return NextResponse.json({ error: 'Tax collection is not configured for Stripe contract changes' }, { status: 409 });
-      }
-      const requestHash = createHash('sha256').update(JSON.stringify({
-        locations, professionals, interval, extras, discountCodes, customPrices,
-        effectiveAt: effectiveAt.toISOString(), reason, customerTerms: body.customerTerms ?? null,
-        catalogVersionId: body.catalogVersionId ?? null,
-      })).digest('hex');
-      operationKey = `enterprise-contract-amendment:${contractId}:${requestKey}`;
-      const oneTimeDelta = Math.max(0, Number(pricing.oneTimeCents ?? 0) - Number(currentVersion.one_time_amount_cents ?? 0));
-      const requestSnapshot = {
-        requestHash, versionId, snapshot, pricingResult: pricing, amendmentType,
-        effectiveAt: effectiveAt.toISOString(), financialImpactCents: impact,
-        reason: reason || 'Contract amendment', oneTimeDelta,
-      };
-      const { error: operationInsertError } = await admin.from('enterprise_contract_billing_operations').upsert({
-        contract_id: contractId, barbershop_id: barbershopId,
-        operation_type: 'subscription_update', idempotency_key: operationKey,
-        request_snapshot: requestSnapshot, status: 'processing', updated_at: new Date().toISOString(),
-      }, { onConflict: 'idempotency_key', ignoreDuplicates: true });
-      if (operationInsertError) throw operationInsertError;
-      const { data: operation, error: operationReadError } = await admin.from('enterprise_contract_billing_operations')
-        .select('*').eq('idempotency_key', operationKey).eq('barbershop_id', barbershopId).single();
-      if (operationReadError) throw operationReadError;
-      operationId = operation.id;
-      const saved = operation.request_snapshot as typeof requestSnapshot;
-      if (saved.requestHash !== requestHash) {
-        return NextResponse.json({ error: 'Idempotency key was already used with different amendment details' }, { status: 409 });
-      }
-      if (operation.status === 'succeeded') {
-        return NextResponse.json({
-          amendment: operation.result_snapshot, pricing: saved.pricingResult,
-          financialImpactCents: saved.financialImpactCents, reused: true,
-        }, { headers: { 'Cache-Control': 'private, no-store' } });
-      }
-      finalSnapshot = saved.snapshot;
-      finalPricing = saved.pricingResult;
-      finalEffectiveAt = new Date(saved.effectiveAt);
-      finalImpact = Number(saved.financialImpactCents);
-      finalAmendmentType = saved.amendmentType;
-
-      const existingSubscription = await getStripeClient().subscriptions.retrieve(contract.stripe_subscription_id);
-      if (existingSubscription.items.data.length !== 1) {
-        return NextResponse.json({ error: 'Existing subscription has multiple items. Manual reconciliation is required.' }, { status: 409 });
-      }
-      const updatedSubscription = await EnterpriseContractStripeService.replaceExistingSubscription({
-        subscriptionId: contract.stripe_subscription_id,
-        contractId, barbershopId, versionId,
-        recurringAmountCents: finalSnapshot.interval === 'year'
-          ? Number(finalPricing.annualRecurringCents) : Number(finalPricing.monthlyRecurringCents),
-        oneTimeAmountCents: Number(saved.oneTimeDelta ?? 0),
-        interval: finalSnapshot.interval as 'month' | 'year',
-        idempotencyKey: operationKey,
-      });
-      const { error: operationUpdateError } = await admin.from('enterprise_contract_billing_operations').update({
-        status: 'processing', stripe_object_id: updatedSubscription.id,
-        result_snapshot: { kind: 'subscription_update', subscriptionId: updatedSubscription.id, versionId },
-        updated_at: new Date().toISOString(),
-      }).eq('id', operation.id).eq('barbershop_id', barbershopId);
-      if (operationUpdateError) throw operationUpdateError;
-    }
+    const finalSnapshot = snapshot;
+    const finalPricing = pricing;
+    const finalEffectiveAt = effectiveAt;
+    const finalImpact = impact;
+    const finalAmendmentType = amendmentType;
 
     const { data, error } = await admin.rpc('append_enterprise_contract_amendment', {
       p_contract_id: contractId,
@@ -214,14 +140,6 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     });
     if (error) throw error;
     if (!data?.ok) return NextResponse.json({ error: data?.code ?? 'AMENDMENT_FAILED' }, { status: 409 });
-    if (operationId && operationKey) {
-      const { error: operationCompleteError } = await admin.from('enterprise_contract_billing_operations').update({
-        status: 'succeeded',
-        result_snapshot: { ...data, versionId, financialImpactCents: finalImpact },
-        updated_at: new Date().toISOString(),
-      }).eq('id', operationId).eq('barbershop_id', barbershopId);
-      if (operationCompleteError) throw operationCompleteError;
-    }
     return NextResponse.json({ amendment: data, pricing: finalPricing, financialImpactCents: finalImpact }, {
       status: data.reused ? 200 : 201, headers: { 'Cache-Control': 'private, no-store' },
     });
