@@ -9,14 +9,16 @@ import {
 type Quote = { id: string; barbershop_id: string; quote_number: number; status: string; organization_name: string };
 type Contract = {
   id: string; barbershop_id: string; contract_number: number; quote_id: string; status: string;
-  billing_interval: 'month' | 'year'; recurring_amount_cents: number; monthly_equivalent_cents: number;
+  billing_interval: 'month' | 'year'; base_amount_cents: number; recurring_amount_cents: number; monthly_equivalent_cents: number;
+  one_time_amount_cents: number; discount_amount_cents: number; tax_amount_cents: number; total_amount_cents: number;
+  special_conditions: string; extras_snapshot: unknown[]; discounts_snapshot: unknown[];
   locations_contracted: number; professionals_contracted: number; starts_at: string; renews_at: string | null;
   ends_at: string | null; last_payment_status: string; organization: { name: string; slug: string | null } | null;
 };
 type Metrics = {
   contracts: { total: number; active: number; pendingPayment: number; pastDue: number; suspended: number; cancelled: number };
   mrrCents: number; arrCents: number; invoicedCents: number; receivedCents: number; debtCents: number;
-  discountsCents: number; vatCents: number; creditsCents: number;
+  discountsCents: number; vatCents: number; creditsCents: number; adjustmentsCents: number;
 };
 type Details = Record<string, any>;
 
@@ -213,6 +215,8 @@ export default function EnterpriseContractsConsole() {
           <div className={cardClass}><p className="text-xs text-zinc-500">Contratos ativos</p><p className="mt-3 text-xl font-semibold text-white">{metrics?.contracts.active ?? 0}</p></div>
           <div className={cardClass}><p className="text-xs text-zinc-500">Descontos</p><p className="mt-3 text-xl font-semibold text-white">{eur(metrics?.discountsCents ?? 0)}</p></div>
           <div className={cardClass}><p className="text-xs text-zinc-500">IVA registado</p><p className="mt-3 text-xl font-semibold text-white">{eur(metrics?.vatCents ?? 0)}</p></div>
+          <div className={cardClass}><p className="text-xs text-zinc-500">Créditos</p><p className="mt-3 text-xl font-semibold text-white">{eur(metrics?.creditsCents ?? 0)}</p></div>
+          <div className={cardClass}><p className="text-xs text-zinc-500">Ajustes</p><p className="mt-3 text-xl font-semibold text-white">{eur(metrics?.adjustmentsCents ?? 0)}</p></div>
         </section>
 
         <section className="grid gap-4 xl:grid-cols-[minmax(300px,0.8fr)_minmax(0,1.6fr)]">
@@ -252,6 +256,13 @@ export default function EnterpriseContractsConsole() {
                   <div><p className="text-xs text-zinc-500">Profissionais</p><p className="mt-1 font-semibold">{selected.professionals_contracted}</p></div>
                   <div><p className="text-xs text-zinc-500">Localizações</p><p className="mt-1 font-semibold">{selected.locations_contracted}</p></div>
                 </div>
+                <div className="grid gap-3 sm:grid-cols-4">
+                  <div><p className="text-xs text-zinc-500">Preço base</p><p className="mt-1 font-semibold">{eur(selected.base_amount_cents)}</p></div>
+                  <div><p className="text-xs text-zinc-500">Descontos</p><p className="mt-1 font-semibold">{eur(selected.discount_amount_cents)}</p></div>
+                  <div><p className="text-xs text-zinc-500">IVA registado</p><p className="mt-1 font-semibold">{eur(selected.tax_amount_cents)}</p></div>
+                  <div><p className="text-xs text-zinc-500">Total contratual</p><p className="mt-1 font-semibold">{eur(selected.total_amount_cents)}</p></div>
+                </div>
+                {selected.special_conditions ? <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"><p className="text-xs text-zinc-500">Condições especiais</p><p className="mt-1 whitespace-pre-wrap text-sm text-zinc-200">{selected.special_conditions}</p></div> : null}
                 <div className="flex flex-wrap gap-2">
                   <button className={secondaryClass} disabled={busy || selected.status === 'suspended'} onClick={() => void contractAction('suspend')}>Suspender</button>
                   <button className={secondaryClass} disabled={busy || selected.status !== 'suspended'} onClick={() => void contractAction('reactivate')}>Reativar</button>
