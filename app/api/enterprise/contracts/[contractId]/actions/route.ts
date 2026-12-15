@@ -37,7 +37,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     if (versionError) throw versionError;
     if (!version) return NextResponse.json({ error: 'Current contract version not found' }, { status: 409 });
 
-    let effectiveAt = typeof parsed.value.effectiveAt === 'string'
+    const effectiveAt = typeof parsed.value.effectiveAt === 'string'
       ? new Date(parsed.value.effectiveAt)
       : new Date();
     if (Number.isNaN(effectiveAt.getTime())) return NextResponse.json({ error: 'Invalid effective date' }, { status: 400 });
