@@ -350,7 +350,7 @@ export default function EnterpriseContractsPage() {
                   {(details.amendments ?? []).map((item: any) => <div key={item.id} className="rounded-lg border border-white/10 p-3">
                     <div className="flex flex-wrap justify-between gap-2"><span className="text-sm font-medium">{item.amendment_type}</span><span className="text-xs text-muted-foreground">{date(item.effective_at, locale)}</span></div>
                     <p className="mt-1 text-xs text-muted-foreground">{item.reason}</p>
-                    <p className="mt-1 text-xs tabular-nums">{t('Impacto por período', 'Per-period impact')}: {money(item.financial_impact_cents, locale)}</p>
+                    <p className="mt-1 text-xs tabular-nums">{t('Impacto mensal equivalente + diferença única', 'Monthly-equivalent impact + one-time delta')}: {money(item.financial_impact_cents, locale)}</p>
                   </div>)}
                 </CardContent>
               </Card>
