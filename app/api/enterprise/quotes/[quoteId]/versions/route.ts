@@ -12,7 +12,7 @@ async function POST__unobserved(request:Request,{params}:{params:Promise<{quoteI
   if(role!=='owner') return NextResponse.json({error:'Owner access required'},{status:403});
   const parsed=await readJsonObject(request,{maxBytes:48*1024,allowedKeys:[
    'recipientName','recipientEmail','validUntil','contractDurationMonths','internalNotes','customerTerms',
-   'locations','professionals','interval','extras','discountCodes','customPrices'
+   'locations','professionals','interval','extras','discountCodes','customPrices','catalogVersionId'
   ]});
   if(!parsed.ok) return parsed.response;
   const {data:quote,error}=await admin.from('enterprise_quotes').select('id,status,catalog_id,current_version_id,valid_until')
