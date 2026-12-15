@@ -56,6 +56,10 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       result = existing.data;
     }
     if (!result) throw new Error('ADJUSTMENT_PERSISTENCE_FAILED');
+    if (result.adjustment_type !== type || Number(result.amount_cents) !== amount ||
+      result.reason !== reason || (result.reference ?? null) !== reference) {
+      return NextResponse.json({ error: 'Idempotency key was already used with different adjustment details' }, { status: 409 });
+    }
     if (adjustment) {
       const { error: eventError } = await admin.from('enterprise_contract_events').insert({
         contract_id: contractId, barbershop_id: barbershopId,
