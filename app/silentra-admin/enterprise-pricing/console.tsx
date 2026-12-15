@@ -89,6 +89,7 @@ export default function EnterprisePricingConsole() {
   const [notice, setNotice] = useState('');
   const [quoteDetails, setQuoteDetails] = useState<QuoteDetails | null>(null);
   const [quoteBusy, setQuoteBusy] = useState(false);
+  const [quotePreview, setQuotePreview] = useState<{ totalCents: number; monthlyRecurringCents: number; annualRecurringCents: number; lines: Array<{ name: string; quantity: number; totalCents: number }> } | null>(null);
   const [revisionLocations, setRevisionLocations] = useState('1');
   const [revisionProfessionals, setRevisionProfessionals] = useState('1');
   const [revisionInterval, setRevisionInterval] = useState('month');
@@ -145,13 +146,13 @@ export default function EnterprisePricingConsole() {
     } catch (e) { setError(e instanceof Error ? e.message : 'Erro ao abrir proposta.'); }
     finally { setQuoteBusy(false); }
   };
-  const createQuote = async () => {
+  const createQuote = async (action: 'create' | 'preview' = 'create') => {
     setQuoteBusy(true); setError(''); setNotice('');
     try {
       const response = await fetch('/api/silentra-admin/enterprise-pricing/quotes', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          organizationId: quoteOrganization, recipientName: quoteRecipient, recipientEmail: quoteEmail,
+          action, organizationId: quoteOrganization, recipientName: quoteRecipient, recipientEmail: quoteEmail,
           validUntil: quoteValidUntil ? new Date(quoteValidUntil + 'T23:59:59').toISOString() : '',
           contractDurationMonths: quoteDuration ? Number(quoteDuration) : null,
           locations: Number(quoteLocations), professionals: Number(quoteProfessionals),
@@ -160,6 +161,8 @@ export default function EnterprisePricingConsole() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Não foi possível criar a proposta.');
+      if (action === 'preview') { setQuotePreview(result.pricing); setNotice('Pré-visualização calculada no servidor.'); return; }
+      setQuotePreview(null);
       setNotice('Proposta criada com cálculo de preços no servidor.');
       setQuoteRecipient(''); setQuoteEmail(''); setQuoteTerms(''); setQuoteExtras([]); setQuoteDiscountCodes('');
       await load();
@@ -300,8 +303,8 @@ export default function EnterprisePricingConsole() {
           <div className="sm:col-span-2 lg:col-span-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_100px_auto]"><label className="grid gap-1 text-xs text-zinc-500">Extras do catálogo<select className={field} value={quoteExtraId} onChange={(e) => setQuoteExtraId(e.target.value)}><option value="">Selecionar extra…</option>{quoteExtraComponents.map((component) => <option key={component.id} value={component.id}>{component.name}</option>)}</select></label><label className="grid gap-1 text-xs text-zinc-500">Quantidade<input className={field} type="number" min="1" max="500" value={quoteExtraQuantity} onChange={(e) => setQuoteExtraQuantity(e.target.value)} /></label><button className="self-end rounded-xl border border-white/10 px-3 py-2 text-xs text-zinc-200" disabled={!quoteExtraId || quoteExtras.some((extra) => extra.componentId === quoteExtraId)} onClick={() => { setQuoteExtras((current) => [...current, { componentId: quoteExtraId, quantity: Number(quoteExtraQuantity) }]); setQuoteExtraId(''); }}>Adicionar extra</button></div>
           {quoteExtras.length > 0 && <div className="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-2">{quoteExtras.map((extra) => <button key={extra.componentId} type="button" onClick={() => setQuoteExtras((current) => current.filter((item) => item.componentId !== extra.componentId))} className="rounded-lg border border-emerald-300/15 bg-emerald-300/[0.05] px-3 py-2 text-xs text-emerald-100">Remover · {quoteExtraComponents.find((component) => component.id === extra.componentId)?.name} × {extra.quantity}</button>)}</div>}
           <label className="grid gap-1 text-xs text-zinc-500 sm:col-span-2 lg:col-span-4">Códigos promocionais (separados por vírgula)<input className={field} value={quoteDiscountCodes} onChange={(e) => setQuoteDiscountCodes(e.target.value)} placeholder="FUNDADOR, PARCEIRO…" /></label><label className="grid gap-1 text-xs text-zinc-500 sm:col-span-2 lg:col-span-3">Condições comerciais<textarea className="min-h-10 rounded-xl border border-white/10 bg-[#0b110e] p-3 text-xs text-zinc-100" value={quoteTerms} onChange={(e) => setQuoteTerms(e.target.value)} maxLength={10000} /></label>
-          <button className={primary} disabled={quoteBusy || !quoteOrganization || quoteRecipient.trim().length < 2 || !quoteEmail.includes('@') || !quoteValidUntil} onClick={() => void createQuote()}>{quoteBusy ? 'A criar…' : 'Calcular e criar proposta'}</button>
-        </div><div className="flex items-center gap-2"><Search className="size-4 text-zinc-600" /><input className={field + ' w-full max-w-sm'} placeholder="Pesquisar propostas…" value={search} onChange={(e) => setSearch(e.target.value)} /></div>{quoteDetails && <section className={card + ' space-y-4'}>
+          <div className="flex flex-wrap gap-2"><button className="rounded-xl border border-white/10 px-4 py-2 text-xs font-semibold text-zinc-200" disabled={quoteBusy || !quoteOrganization} onClick={() => void createQuote('preview')}>Pré-visualizar preço</button><button className={primary} disabled={quoteBusy || !quoteOrganization || quoteRecipient.trim().length < 2 || !quoteEmail.includes('@') || !quoteValidUntil} onClick={() => void createQuote('create')}>{quoteBusy ? 'A processar…' : 'Criar proposta'}</button></div>
+        </div>{quotePreview && <div className={card + ' space-y-3'}><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs text-zinc-500">Pré-visualização · cálculo server-side</p><p className="mt-1 text-2xl font-semibold text-white">{money(quotePreview.totalCents)}</p></div><div className="text-right text-xs text-zinc-400"><p>{money(quotePreview.monthlyRecurringCents)} / mês equivalente</p><p>{money(quotePreview.annualRecurringCents)} / ano</p></div></div>{quotePreview.lines.map((line, index) => <p key={line.name + index} className="flex justify-between gap-2 border-t border-white/[0.05] pt-2 text-xs text-zinc-400"><span>{line.name} × {line.quantity}</span><span>{money(line.totalCents)}</span></p>)}</div>}<div className="flex items-center gap-2"><Search className="size-4 text-zinc-600" /><input className={field + ' w-full max-w-sm'} placeholder="Pesquisar propostas…" value={search} onChange={(e) => setSearch(e.target.value)} /></div>{quoteDetails && <section className={card + ' space-y-4'}>
           <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs text-emerald-300">{quoteDetails.organization?.name ?? 'Organização'}</p><h3 className="text-lg font-semibold">Proposta #{quoteDetails.quote.quote_number}</h3><p className="text-xs text-zinc-500">{quoteDetails.quote.recipient_name} · {quoteDetails.quote.recipient_email} · {quoteDetails.quote.status}</p></div><button className="rounded-lg border border-white/10 px-3 py-2 text-xs text-zinc-300" onClick={() => setQuoteDetails(null)}>Fechar detalhe</button></div>
           {['draft','pending_approval','sent','viewed','negotiating'].includes(String(quoteDetails.quote.status)) && <div className="rounded-xl border border-white/[0.07] bg-black/10 p-3">
             <h4 className="text-sm font-semibold">Criar nova versão</h4><p className="mt-1 text-xs text-zinc-500">A versão atual fica preservada. Os preços são recalculados com o catálogo publicado mais recente.</p>
