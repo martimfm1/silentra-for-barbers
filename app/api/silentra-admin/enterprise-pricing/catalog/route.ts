@@ -61,6 +61,12 @@ async function POST__unobserved(request: Request) {
     if (!catalog) return json({ error: 'Catálogo não encontrado.' }, 404);
 
     if (action === 'set_catalog_status') {
+      if (body.status === 'active') {
+        const { data: otherActive, error: activeError } = await admin.from('enterprise_pricing_catalogs').select('id')
+          .eq('barbershop_id', organizationId).eq('status', 'active').neq('id', catalogId).limit(1).maybeSingle();
+        if (activeError) throw activeError;
+        if (otherActive) return json({ error: 'Esta organização já tem outro catálogo ativo. Desativa-o antes de ativar este.' }, 409);
+      }
       if (body.status !== 'active' && body.status !== 'inactive') return json({ error: 'Estado inválido.' }, 400);
       const { data, error } = await admin.from('enterprise_pricing_catalogs').update({
         status: body.status, updated_at: new Date().toISOString(),
