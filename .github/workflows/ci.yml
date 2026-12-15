@@ -228,6 +228,9 @@ jobs:
       - name: Enterprise commercial quotes, approvals and acceptance security contracts
         run: pnpm qa:enterprise-quotes
 
+      - name: Enterprise contracts, recurring billing and Stripe reconciliation contracts
+        run: pnpm qa:enterprise-contracts
+
       - name: Enterprise onboarding contracts
         run: pnpm qa:enterprise-onboarding
 
