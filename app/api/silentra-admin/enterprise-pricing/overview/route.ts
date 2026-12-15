@@ -49,7 +49,12 @@ async function GET__unobserved(request: Request) {
     const quotes = (quotesResult.data ?? []).map((row) => ({ ...row, organization: shopMap.get(row.barbershop_id) ?? null }));
     const catalogs = (catalogsResult.data ?? []).map((row) => ({ ...row, organization: shopMap.get(row.barbershop_id) ?? null }));
     const invoices = inPeriod(invoicesResult.data ?? []).map((row) => ({ ...row, organization: shopMap.get(row.barbershop_id) ?? null }));
-    const payments = inPeriod(paymentsResult.data ?? []).map((row) => ({ ...row, organization: shopMap.get(row.barbershop_id) ?? null }));
+    const paymentRows = (paymentsResult.data ?? []).filter((row) => {
+      const timestamp = row.paid_at ?? row.created_at;
+      const time = timestamp ? new Date(timestamp).getTime() : 0;
+      return (!dateFrom || time >= new Date(dateFrom).getTime()) && (!dateTo || time <= new Date(dateTo).getTime());
+    });
+    const payments = paymentRows.map((row) => ({ ...row, organization: shopMap.get(row.barbershop_id) ?? null }));
     const active = contracts.filter((row) => row.status === 'active');
     const periodQuotes = inPeriod(quotesResult.data ?? []);
     const pendingQuotes = periodQuotes.filter((row) => ['draft','pending_approval','sent','viewed','negotiating'].includes(row.status));
@@ -58,7 +63,7 @@ async function GET__unobserved(request: Request) {
     const recurringMonthlyCents = active.reduce((sum, row) => sum + Number(row.monthly_equivalent_cents), 0);
     const contractedRecurringCents = active.reduce((sum, row) => sum + Number(row.recurring_amount_cents), 0);
     const discountCents = active.reduce((sum, row) => sum + Number(row.discount_amount_cents), 0);
-    const failedPayments = inPeriod(paymentsResult.data ?? []).filter((row) => row.status === 'failed').length;
+    const failedPayments = paymentRows.filter((row) => row.status === 'failed').length;
     const now = Date.now();
     const upcomingRenewals = active.filter((row) => row.renews_at && new Date(row.renews_at).getTime() >= now && new Date(row.renews_at).getTime() <= now + 30 * 86400000);
     const recentAudit = [
