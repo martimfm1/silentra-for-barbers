@@ -124,8 +124,8 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       const { data: previousComponents, error: previousComponentsError } = await admin.from('enterprise_pricing_components')
         .select('id,component_key').eq('catalog_version_id', previousCatalogVersionId).eq('barbershop_id', quote.barbershop_id);
       if (previousComponentsError) throw previousComponentsError;
-      const previousKeyById = new Map((previousComponents ?? []).map((item) => [item.id, item.component_key]));
-      const newIdByKey = new Map((componentResult.data ?? []).map((item) => [item.component_key, item.id]));
+      const previousKeyById = new Map<string, string>((previousComponents ?? []).map((item): [string, string] => [item.id, item.component_key]));
+      const newIdByKey = new Map<string, string>((componentResult.data ?? []).map((item): [string, string] => [item.component_key, item.id]));
       const mappedExtras = (extras as Array<{ componentId: string; quantity: number }>).map((item) => {
         const key = previousKeyById.get(item.componentId);
         const componentId = newIdByKey.has(item.componentId) ? item.componentId : key ? newIdByKey.get(key) : undefined;
