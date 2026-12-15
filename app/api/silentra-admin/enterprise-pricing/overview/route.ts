@@ -20,7 +20,7 @@ async function GET__unobserved(request: Request) {
     if ((from && !dateFrom) || (to && !dateTo)) return NextResponse.json({ error: 'Invalid date filter' }, { status: 400 });
 
     const scoped = <T extends { eq: (column: string, value: string) => T }>(query: T) => organizationId ? query.eq('barbershop_id', organizationId) : query;
-    const [shopsResult, catalogsResult, versionsResult, componentsResult, discountsResult, quotesResult, contractsResult, invoicesResult, paymentsResult, contractEventsResult, quoteEventsResult, amendmentsResult, adjustmentsResult] = await Promise.all([
+    const [shopsResult, catalogsResult, versionsResult, componentsResult, discountsResult, quotesResult, contractsResult, invoicesResult, paymentsResult, contractEventsResult, quoteEventsResult, amendmentsResult, adjustmentsResult, pricingAuditResult] = await Promise.all([
       admin.from('barbershops').select('id,name,slug').order('name').limit(1000),
       scoped(admin.from('enterprise_pricing_catalogs').select('id,barbershop_id,name,status,created_at,updated_at').order('updated_at', { ascending: false }).limit(500)),
       scoped(admin.from('enterprise_pricing_catalog_versions').select('id,barbershop_id,catalog_id,version_number,status,valid_from,valid_until,published_at,created_at').order('version_number', { ascending: false }).limit(1000)),
@@ -34,8 +34,9 @@ async function GET__unobserved(request: Request) {
       scoped(admin.from('enterprise_quote_events').select('id,barbershop_id,quote_id,event_type,actor_type,actor_id,message,metadata,created_at').order('created_at', { ascending: false }).limit(500)),
       scoped(admin.from('enterprise_contract_amendments').select('id,barbershop_id,contract_id,amendment_type,status,financial_impact_cents,reason,effective_at,created_at').order('created_at', { ascending: false }).limit(500)),
       scoped(admin.from('enterprise_contract_adjustments').select('id,barbershop_id,contract_id,adjustment_type,amount_cents,reason,reference,effective_at,created_at').order('created_at', { ascending: false }).limit(500)),
+      scoped(admin.from('enterprise_pricing_audit_logs').select('id,barbershop_id,catalog_id,catalog_version_id,actor_id,action,details,created_at').order('created_at', { ascending: false }).limit(500)),
     ]);
-    const results = [shopsResult,catalogsResult,versionsResult,componentsResult,discountsResult,quotesResult,contractsResult,invoicesResult,paymentsResult,contractEventsResult,quoteEventsResult,amendmentsResult,adjustmentsResult];
+    const results = [shopsResult,catalogsResult,versionsResult,componentsResult,discountsResult,quotesResult,contractsResult,invoicesResult,paymentsResult,contractEventsResult,quoteEventsResult,amendmentsResult,adjustmentsResult,pricingAuditResult];
     const failed = results.find((result) => result.error);
     if (failed?.error) throw failed.error;
     const shops = shopsResult.data ?? [];
@@ -65,6 +66,7 @@ async function GET__unobserved(request: Request) {
       ...(quoteEventsResult.data ?? []).map((row) => ({ ...row, entity: 'quote' as const, label: row.event_type })),
       ...(amendmentsResult.data ?? []).map((row) => ({ ...row, entity: 'amendment' as const, label: row.amendment_type })),
       ...(adjustmentsResult.data ?? []).map((row) => ({ ...row, entity: 'adjustment' as const, label: row.adjustment_type })),
+      ...(pricingAuditResult.data ?? []).map((row) => ({ ...row, entity: 'catalog' as const, label: row.action, reason: JSON.stringify(row.details ?? {}) })),
     ].sort((a,b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0,250).map((row) => ({ ...row, organization: shopMap.get(row.barbershop_id) ?? null }));
     return NextResponse.json({
       generatedAt: new Date().toISOString(),
