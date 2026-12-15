@@ -25,7 +25,7 @@ async function POST__unobserved(request:Request,{params}:{params:Promise<{quoteI
   const tokenHash=createHash('sha256').update(token).digest('hex');
   const expiresAt=new Date(Math.min(Date.now()+14*24*60*60*1000,new Date(quote.valid_until).getTime())).toISOString();
   const {data:updated,error:updateError}=await admin.from('enterprise_quotes').update({
-    status:'sent',public_token_hash:tokenHash,public_token_expires_at:expiresAt,public_token_revoked_at:null,updated_at:new Date().toISOString()
+    status:'sent',public_token_hash:tokenHash,public_token_expires_at:expiresAt,public_token_revoked_at:null,last_viewed_at:null,updated_at:new Date().toISOString()
   }).eq('id',quoteId).eq('barbershop_id',barbershopId).in('status',['draft','negotiating','sent','viewed']).select('id').maybeSingle();
   if(updateError) throw updateError;
   if(!updated) return NextResponse.json({error:'Quote was already changed'},{status:409});
