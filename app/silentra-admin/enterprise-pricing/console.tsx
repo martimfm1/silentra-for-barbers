@@ -98,6 +98,10 @@ export default function EnterprisePricingConsole() {
   const [quoteProfessionals, setQuoteProfessionals] = useState('1');
   const [quoteInterval, setQuoteInterval] = useState('month');
   const [quoteTerms, setQuoteTerms] = useState('');
+  const [quoteExtraId, setQuoteExtraId] = useState('');
+  const [quoteExtraQuantity, setQuoteExtraQuantity] = useState('1');
+  const [quoteExtras, setQuoteExtras] = useState<Array<{ componentId: string; quantity: number }>>([]);
+  const [quoteDiscountCodes, setQuoteDiscountCodes] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true); setError('');
@@ -118,6 +122,9 @@ export default function EnterprisePricingConsole() {
   const normalized = search.trim().toLowerCase();
   const matches = (row: Row) => !normalized || [row.organization?.name, row.name, row.recipient_name, row.recipient_email, row.status, row.reference, row.external_reference, row.event_type, row.label, row.reason, row.contract_number, row.quote_number].some((value) => String(value ?? '').toLowerCase().includes(normalized));
   const metrics = data?.metrics;
+  const quoteCatalog = data?.catalogs.find((catalog) => catalog.barbershop_id === quoteOrganization && catalog.status === 'active');
+  const quotePublishedVersion = data?.versions.find((version) => version.catalog_id === quoteCatalog?.id && version.status === 'published');
+  const quoteExtraComponents = data?.components.filter((component) => component.catalog_version_id === quotePublishedVersion?.id && component.active && !['base','locations','professionals'].includes(String(component.category))) ?? [];
   const openQuote = async (quoteId: string) => {
     setQuoteBusy(true); setError('');
     try {
@@ -138,13 +145,13 @@ export default function EnterprisePricingConsole() {
           validUntil: quoteValidUntil ? new Date(quoteValidUntil + 'T23:59:59').toISOString() : '',
           contractDurationMonths: quoteDuration ? Number(quoteDuration) : null,
           locations: Number(quoteLocations), professionals: Number(quoteProfessionals),
-          interval: quoteInterval, extras: [], discountCodes: [], customerTerms: quoteTerms,
+          interval: quoteInterval, extras: quoteExtras, discountCodes: quoteDiscountCodes.split(',').map((code) => code.trim()).filter(Boolean), customerTerms: quoteTerms,
         }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Não foi possível criar a proposta.');
       setNotice('Proposta criada com cálculo de preços no servidor.');
-      setQuoteRecipient(''); setQuoteEmail(''); setQuoteTerms('');
+      setQuoteRecipient(''); setQuoteEmail(''); setQuoteTerms(''); setQuoteExtras([]); setQuoteDiscountCodes('');
       await load();
       if (result.quote?.quote_id) await openQuote(result.quote.quote_id);
     } catch (e) { setError(e instanceof Error ? e.message : 'Erro ao criar proposta.'); }
@@ -280,7 +287,9 @@ export default function EnterprisePricingConsole() {
           <label className="grid gap-1 text-xs text-zinc-500">Localizações<input className={field} type="number" min="1" max="500" value={quoteLocations} onChange={(e) => setQuoteLocations(e.target.value)} /></label>
           <label className="grid gap-1 text-xs text-zinc-500">Profissionais<input className={field} type="number" min="1" max="500" value={quoteProfessionals} onChange={(e) => setQuoteProfessionals(e.target.value)} /></label>
           <label className="grid gap-1 text-xs text-zinc-500">Periodicidade<select className={field} value={quoteInterval} onChange={(e) => setQuoteInterval(e.target.value)}><option value="month">Mensal</option><option value="year">Anual</option></select></label>
-          <label className="grid gap-1 text-xs text-zinc-500 sm:col-span-2 lg:col-span-3">Condições comerciais<textarea className="min-h-10 rounded-xl border border-white/10 bg-[#0b110e] p-3 text-xs text-zinc-100" value={quoteTerms} onChange={(e) => setQuoteTerms(e.target.value)} maxLength={10000} /></label>
+          <div className="sm:col-span-2 lg:col-span-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_100px_auto]"><label className="grid gap-1 text-xs text-zinc-500">Extras do catálogo<select className={field} value={quoteExtraId} onChange={(e) => setQuoteExtraId(e.target.value)}><option value="">Selecionar extra…</option>{quoteExtraComponents.map((component) => <option key={component.id} value={component.id}>{component.name}</option>)}</select></label><label className="grid gap-1 text-xs text-zinc-500">Quantidade<input className={field} type="number" min="1" max="500" value={quoteExtraQuantity} onChange={(e) => setQuoteExtraQuantity(e.target.value)} /></label><button className="self-end rounded-xl border border-white/10 px-3 py-2 text-xs text-zinc-200" disabled={!quoteExtraId || quoteExtras.some((extra) => extra.componentId === quoteExtraId)} onClick={() => { setQuoteExtras((current) => [...current, { componentId: quoteExtraId, quantity: Number(quoteExtraQuantity) }]); setQuoteExtraId(''); }}>Adicionar extra</button></div>
+          {quoteExtras.length > 0 && <div className="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-2">{quoteExtras.map((extra) => <button key={extra.componentId} type="button" onClick={() => setQuoteExtras((current) => current.filter((item) => item.componentId !== extra.componentId))} className="rounded-lg border border-emerald-300/15 bg-emerald-300/[0.05] px-3 py-2 text-xs text-emerald-100">Remover · {quoteExtraComponents.find((component) => component.id === extra.componentId)?.name} × {extra.quantity}</button>)}</div>}
+          <label className="grid gap-1 text-xs text-zinc-500 sm:col-span-2 lg:col-span-4">Códigos promocionais (separados por vírgula)<input className={field} value={quoteDiscountCodes} onChange={(e) => setQuoteDiscountCodes(e.target.value)} placeholder="FUNDADOR, PARCEIRO…" /></label><label className="grid gap-1 text-xs text-zinc-500 sm:col-span-2 lg:col-span-3">Condições comerciais<textarea className="min-h-10 rounded-xl border border-white/10 bg-[#0b110e] p-3 text-xs text-zinc-100" value={quoteTerms} onChange={(e) => setQuoteTerms(e.target.value)} maxLength={10000} /></label>
           <button className={primary} disabled={quoteBusy || !quoteOrganization || quoteRecipient.trim().length < 2 || !quoteEmail.includes('@') || !quoteValidUntil} onClick={() => void createQuote()}>{quoteBusy ? 'A criar…' : 'Calcular e criar proposta'}</button>
         </div><div className="flex items-center gap-2"><Search className="size-4 text-zinc-600" /><input className={field + ' w-full max-w-sm'} placeholder="Pesquisar propostas…" value={search} onChange={(e) => setSearch(e.target.value)} /></div>{quoteDetails && <section className={card + ' space-y-4'}>
           <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs text-emerald-300">{quoteDetails.organization?.name ?? 'Organização'}</p><h3 className="text-lg font-semibold">Proposta #{quoteDetails.quote.quote_number}</h3><p className="text-xs text-zinc-500">{quoteDetails.quote.recipient_name} · {quoteDetails.quote.recipient_email} · {quoteDetails.quote.status}</p></div><button className="rounded-lg border border-white/10 px-3 py-2 text-xs text-zinc-300" onClick={() => setQuoteDetails(null)}>Fechar detalhe</button></div>
