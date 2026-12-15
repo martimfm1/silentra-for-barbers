@@ -180,6 +180,7 @@ export default function EnterprisePricingConsole() {
   const actOnQuote = async (action: string, approvalId?: string, extra: Record<string, unknown> = {}) => {
     if (!quoteDetails) return;
     if (action === 'send' && !window.confirm('Enviar a proposta por email e gerar um link seguro?')) return;
+    if (action === 'approve' && !window.confirm('Aprovar esta condição comercial?')) return;
     if (action === 'cancel' && !window.confirm('Cancelar esta proposta? O link público será revogado.')) return;
     if (action === 'prepare_conversion' && !window.confirm('Preparar a conversão desta proposta aceite num contrato?')) return;
     setQuoteBusy(true); setError('');
