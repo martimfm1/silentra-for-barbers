@@ -261,6 +261,9 @@ declare v public.enterprise_quote_versions%rowtype;
 begin
   select * into q from public.enterprise_quotes where id = p_quote_id for update;
   if not found then return jsonb_build_object('ok',false,'code','NOT_FOUND'); end if;
+  if lower(trim(p_email)) is distinct from lower(q.recipient_email) then
+    return jsonb_build_object('ok',false,'code','EMAIL_MISMATCH');
+  end if;
   if q.public_token_hash is distinct from p_token_hash or q.public_token_revoked_at is not null
      or q.public_token_expires_at is null or q.public_token_expires_at <= now() then
     return jsonb_build_object('ok',false,'code','INVALID_TOKEN');
