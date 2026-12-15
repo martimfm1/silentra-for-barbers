@@ -12,7 +12,7 @@ async function GET__unobserved(request: Request) {
     const barbershopId = new URL(request.url).searchParams.get('barbershopId') ?? '';
     if (barbershopId && !UUID.test(barbershopId)) return NextResponse.json({ error: 'Valid barbershopId required' }, { status: 400 });
     let contractsQuery = admin.from('enterprise_contracts')
-      .select('id,barbershop_id,contract_number,quote_id,status,payment_method,billing_interval,recurring_amount_cents,monthly_equivalent_cents,locations_contracted,professionals_contracted,starts_at,renews_at,ends_at,last_payment_status,updated_at,enterprise_contract_versions!enterprise_contracts_current_version_id_fkey(id,version_number,total_amount_cents,effective_at)')
+      .select('id,barbershop_id,contract_number,quote_id,status,payment_method,billing_interval,base_amount_cents,recurring_amount_cents,monthly_equivalent_cents,one_time_amount_cents,discount_amount_cents,tax_amount_cents,total_amount_cents,special_conditions,extras_snapshot,discounts_snapshot,locations_contracted,professionals_contracted,starts_at,renews_at,ends_at,last_payment_status,updated_at,enterprise_contract_versions!enterprise_contracts_current_version_id_fkey(id,version_number,total_amount_cents,effective_at)')
       .order('created_at', { ascending: false }).limit(200);
     if (barbershopId) contractsQuery = contractsQuery.eq('barbershop_id', barbershopId);
     const { data, error } = await contractsQuery;
