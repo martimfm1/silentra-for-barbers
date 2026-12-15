@@ -69,6 +69,10 @@ export default function EnterprisePricingConsole() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [search, setSearch] = useState('');
+  const [selectedOrganization, setSelectedOrganization] = useState('');
+  const [catalogName, setCatalogName] = useState('Catálogo Enterprise');
+  const [actionBusy, setActionBusy] = useState(false);
+  const [notice, setNotice] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true); setError('');
