@@ -329,7 +329,7 @@ begin
     p_payment_method,v.currency,v.interval,coalesce((pricing->>'subtotalCents')::bigint,0),recurring,monthly,one_time,
     discount,tax,total,coalesce((snap->>'locations')::integer,1),coalesce((snap->>'professionals')::integer,1),
     coalesce(snap->'extras','[]'::jsonb),coalesce(snap->'discounts','[]'::jsonb),v.conditions,
-    coalesce(snap->'features','[]'::jsonb),p_starts_at,next_renewal,duration,
+    coalesce(snap->'features',snap->'components','[]'::jsonb),p_starts_at,next_renewal,duration,
     case when duration is null then null else next_renewal end,p_user_id
   ) returning * into c;
   insert into public.enterprise_contract_versions(
@@ -406,7 +406,7 @@ begin
     extras_snapshot=coalesce(p_snapshot->'extras','[]'::jsonb),
     discounts_snapshot=coalesce(p_snapshot->'discounts','[]'::jsonb),
     special_conditions=coalesce(p_snapshot->>'customerTerms',special_conditions),
-    authorized_features=coalesce(p_snapshot->'features',authorized_features),
+    authorized_features=coalesce(p_snapshot->'features',p_snapshot->'components',authorized_features),
     duration_months=coalesce((p_snapshot->>'durationMonths')::integer,duration_months),
     status=case p_amendment_type
       when 'suspension' then 'suspended'
