@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 
 async function POST__unobserved(request: Request) {
   try {
-    const { admin, barbershopId, role } = await requireModuleContext('multi_location', 'team', request);
+    const { admin, barbershopId, userId, role } = await requireModuleContext('multi_location', 'team', request);
     if (role !== 'owner') return NextResponse.json({ error: 'Only the organization owner can simulate Enterprise pricing' }, { status: 403 });
     const parsed = await readJsonObject(request, { maxBytes: 16 * 1024, allowedKeys: ['locations', 'professionals', 'interval', 'extras', 'discountCodes'] });
     if (!parsed.ok) return parsed.response;
@@ -55,6 +55,12 @@ async function POST__unobserved(request: Request) {
       annualDiscountBps: version.annual_discount_bps,
       minimumRecurringCents: Number(version.minimum_recurring_cents),
     });
+    const { error: auditError } = await admin.from('enterprise_pricing_audit_logs').insert({
+      barbershop_id: barbershopId, catalog_id: catalog.id, catalog_version_id: version.id,
+      actor_id: userId, action: 'simulation.created',
+      details: { locations, professionals, interval, extraCount: extras.length, discountCount: discountCodes.length, totalCents: simulation.totalCents },
+    });
+    if (auditError) throw auditError;
     return NextResponse.json({ simulation }, { headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
   } catch (error) {
     const response = moduleErrorResponse(error);
