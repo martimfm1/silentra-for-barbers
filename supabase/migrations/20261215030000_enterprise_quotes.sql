@@ -92,7 +92,7 @@ create table if not exists public.enterprise_quote_events (
   actor_id uuid references auth.users(id) on delete set null,
   event_type text not null check (event_type in (
     'created','version_created','approval_requested','approved','approval_rejected',
-    'sent','viewed','counterproposal_requested','accepted','rejected','expired','cancelled','converted','token_revoked'
+    'sent','viewed','counterproposal_requested','accepted','rejected','expired','cancelled','converted','conversion_prepared','token_revoked'
   )),
   message text,
   metadata jsonb not null default '{}'::jsonb check (jsonb_typeof(metadata) = 'object'),
@@ -253,6 +253,60 @@ $quote$;
 revoke all on function public.create_enterprise_quote_version_atomic(uuid,uuid,uuid,uuid,text,jsonb,jsonb,text,jsonb) from public, anon, authenticated;
 grant execute on function public.create_enterprise_quote_version_atomic(uuid,uuid,uuid,uuid,text,jsonb,jsonb,text,jsonb) to service_role;
 
+create table if not exists public.enterprise_quote_conversion_intents (
+  id uuid primary key default gen_random_uuid(),
+  quote_id uuid not null,
+  barbershop_id uuid not null references public.barbershops(id) on delete cascade,
+  accepted_version_id uuid not null,
+  accepted_snapshot jsonb not null check (jsonb_typeof(accepted_snapshot) = 'object'),
+  status text not null default 'pending' check (status in ('pending','completed','cancelled')),
+  contract_reference text,
+  prepared_by uuid references auth.users(id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (quote_id),
+  foreign key (quote_id, barbershop_id) references public.enterprise_quotes(id, barbershop_id) on delete cascade,
+  foreign key (accepted_version_id, barbershop_id) references public.enterprise_quote_versions(id, barbershop_id) on delete restrict
+);
+create index if not exists enterprise_quote_conversion_intents_status_idx
+  on public.enterprise_quote_conversion_intents(barbershop_id, status, created_at desc);
+
+create or replace function public.prepare_enterprise_quote_conversion(
+  p_quote_id uuid,p_barbershop_id uuid,p_user_id uuid
+) returns jsonb
+language plpgsql security definer set search_path = ''
+as $quote$
+declare q public.enterprise_quotes%rowtype;
+declare v public.enterprise_quote_versions%rowtype;
+declare intent public.enterprise_quote_conversion_intents%rowtype;
+declare was_created boolean := false;
+begin
+  select * into q from public.enterprise_quotes
+    where id=p_quote_id and barbershop_id=p_barbershop_id for update;
+  if not found then return jsonb_build_object('ok',false,'code','NOT_FOUND'); end if;
+  if q.status not in ('accepted','converted') or q.accepted_version_id is null then
+    return jsonb_build_object('ok',false,'code','QUOTE_NOT_ACCEPTED');
+  end if;
+  select * into v from public.enterprise_quote_versions
+    where id=q.accepted_version_id and quote_id=q.id and barbershop_id=q.barbershop_id;
+  if not found then return jsonb_build_object('ok',false,'code','ACCEPTED_VERSION_MISSING'); end if;
+  insert into public.enterprise_quote_conversion_intents(
+    quote_id,barbershop_id,accepted_version_id,accepted_snapshot,prepared_by
+  ) values(q.id,p_barbershop_id,v.id,v.snapshot,p_user_id)
+  on conflict (quote_id) do nothing returning * into intent;
+  was_created := found;
+  if not was_created then
+    select * into intent from public.enterprise_quote_conversion_intents where quote_id=q.id;
+  else
+    insert into public.enterprise_quote_events(quote_id,barbershop_id,version_id,actor_type,actor_id,event_type,metadata)
+      values(q.id,p_barbershop_id,v.id,'seller',p_user_id,'conversion_prepared',jsonb_build_object('intentId',intent.id));
+  end if;
+  return jsonb_build_object('ok',true,'created',was_created,'intent',to_jsonb(intent));
+end;
+$quote$;
+revoke all on function public.prepare_enterprise_quote_conversion(uuid,uuid,uuid) from public, anon, authenticated;
+grant execute on function public.prepare_enterprise_quote_conversion(uuid,uuid,uuid) to service_role;
+
 create or replace function public.accept_enterprise_quote_atomic(
   p_quote_id uuid, p_token_hash text, p_version_id uuid,
   p_name text, p_email text, p_metadata jsonb default '{}'::jsonb
@@ -320,9 +374,10 @@ alter table public.enterprise_quote_versions enable row level security;
 alter table public.enterprise_quote_events enable row level security;
 alter table public.enterprise_quote_approval_rules enable row level security;
 alter table public.enterprise_quote_approvals enable row level security;
+alter table public.enterprise_quote_conversion_intents enable row level security;
 revoke all on public.enterprise_quotes, public.enterprise_quote_versions, public.enterprise_quote_events,
-  public.enterprise_quote_approval_rules, public.enterprise_quote_approvals from anon, authenticated;
+  public.enterprise_quote_approval_rules, public.enterprise_quote_approvals, public.enterprise_quote_conversion_intents from anon, authenticated;
 grant all on public.enterprise_quotes, public.enterprise_quote_versions, public.enterprise_quote_events,
-  public.enterprise_quote_approval_rules, public.enterprise_quote_approvals to service_role;
+  public.enterprise_quote_approval_rules, public.enterprise_quote_approvals, public.enterprise_quote_conversion_intents to service_role;
 
 commit;
