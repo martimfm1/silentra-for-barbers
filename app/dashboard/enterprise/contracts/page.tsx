@@ -7,8 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
-import { RefreshCw, FileText, Users, MapPin, CreditCard, CalendarClock, Plus, ArrowUpRight } from 'lucide-react';
+import { RefreshCw, CreditCard, CalendarClock, Plus, ArrowUpRight } from 'lucide-react';
 
 type Contract = {
   id: string;
