@@ -146,9 +146,9 @@ export default function SilentraAdminCommandCenter({ adminEmail }: { adminEmail:
     setFeedback(null);
     try {
       const response = await fetch('/api/silentra-admin/shop?barbershopId=' + encodeURIComponent(shop.id), { cache: 'no-store' });
-      const payload = await response.json() as { shop?: ShopDetails['shop']; owner?: ShopDetails['owner']; plan?: ShopDetails['plan']; metrics?: ShopDetails['metrics']; error?: string };
+      const payload = await response.json() as { shop?: ShopDetails['shop']; owner?: ShopDetails['owner']; plan?: ShopDetails['plan']; metrics?: ShopDetails['metrics']; commercial?: ShopDetails['commercial']; error?: string };
       if (!response.ok || !payload.shop || !payload.plan || !payload.metrics) throw new Error(payload.error || 'Não foi possível abrir a organização.');
-      setDetails({ shop: payload.shop, owner: payload.owner ?? null, plan: payload.plan, metrics: payload.metrics });
+      setDetails({ shop: payload.shop, owner: payload.owner ?? null, plan: payload.plan, metrics: payload.metrics, commercial: payload.commercial });
     } catch (openError) {
       setFeedback(openError instanceof Error ? openError.message : 'Erro ao carregar a organização.');
     } finally {
