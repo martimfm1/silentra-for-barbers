@@ -6,7 +6,7 @@ import { readJsonObject } from '@/lib/security/request-validation';
 import { consumePublicRateLimit, getClientIp } from '@/lib/security/public-rate-limit';
 export const runtime='nodejs';
 const hash=(token:string)=>createHash('sha256').update(token).digest('hex');
-async function GET__unobserved(_request:Request,{params}:{params:Promise<{token:string}>}) {
+async function GET__unobserved(request:Request,{params}:{params:Promise<{token:string}>}) {
  try {
   const {token}=await params;
   if(!/^[A-Za-z0-9_-]{40,64}$/.test(token)) return NextResponse.json({error:'Invalid or expired link'},{status:404});
