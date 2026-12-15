@@ -33,6 +33,19 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     if (!contract) return NextResponse.json({ error: 'Contract not found' }, { status: 404 });
     if (contract.payment_method !== 'stripe') return NextResponse.json({ error: 'This contract uses manual payments' }, { status: 409 });
     if (contract.stripe_subscription_id) return NextResponse.json({ error: 'A Stripe subscription is already linked to this contract' }, { status: 409 });
+    const { data: existingPlanSubscription, error: existingSubscriptionError } = await admin.from('subscriptions')
+      .select('stripe_subscription_id,status')
+      .eq('barbershop_id', barbershopId)
+      .not('stripe_subscription_id', 'is', null)
+      .in('status', ['active', 'trialing', 'past_due', 'incomplete'])
+      .limit(1).maybeSingle();
+    if (existingSubscriptionError) throw existingSubscriptionError;
+    if (existingPlanSubscription?.stripe_subscription_id) {
+      return NextResponse.json({
+        error: 'This organization already has a Stripe subscription. Enterprise billing must amend that subscription instead of creating a duplicate.',
+        code: 'EXISTING_STRIPE_SUBSCRIPTION',
+      }, { status: 409 });
+    }
     if (!['pending_payment', 'past_due'].includes(contract.status)) return NextResponse.json({ error: 'Contract is not awaiting Stripe checkout' }, { status: 409 });
     if (Number(contract.tax_amount_cents ?? 0) > 0) {
       return NextResponse.json({ error: 'Tax collection is not configured for this Stripe checkout. Keep this contract on manual billing until the tax setup is validated.' }, { status: 409 });
