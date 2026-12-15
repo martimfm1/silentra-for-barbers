@@ -65,7 +65,7 @@ declare
   v_previous public.platform_maintenance_notice%rowtype;
   v_action text;
 begin
-  if coalesce(auth.role(), '') <> 'service_role' then
+  if coalesce(auth.jwt() ->> 'role', '') <> 'service_role' then
     raise exception 'forbidden' using errcode = '42501';
   end if;
   if p_title is null or char_length(trim(p_title)) not between 3 and 100
@@ -104,11 +104,11 @@ begin
     updated_at = now(),
     updated_by = p_actor_id,
     activated_at = case when excluded.enabled and excluded.starts_at <= now() then
-      case when not v_previous.enabled or v_previous.activated_at is null then now() else v_previous.activated_at end
-      else null end,
+      case when not coalesce(v_previous.enabled, false) or v_previous.activated_at is null then now() else v_previous.activated_at end
+      else v_previous.activated_at end,
     activated_by = case when excluded.enabled and excluded.starts_at <= now() then
-      case when not v_previous.enabled or v_previous.activated_at is null then p_actor_id else v_previous.activated_by end
-      else null end,
+      case when not coalesce(v_previous.enabled, false) or v_previous.activated_at is null then p_actor_id else v_previous.activated_by end
+      else v_previous.activated_by end,
     deactivated_at = case when not excluded.enabled then now() else v_previous.deactivated_at end,
     deactivated_by = case when not excluded.enabled then p_actor_id else v_previous.deactivated_by end
   returning * into v_notice;
