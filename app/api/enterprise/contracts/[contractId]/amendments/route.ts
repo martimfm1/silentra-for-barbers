@@ -191,7 +191,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
         recurringAmountCents: finalSnapshot.interval === 'year'
           ? Number(finalPricing.annualRecurringCents) : Number(finalPricing.monthlyRecurringCents),
         oneTimeAmountCents: Number(saved.oneTimeDelta ?? 0),
-        interval: finalSnapshot.interval,
+        interval: finalSnapshot.interval as 'month' | 'year',
         idempotencyKey: operationKey,
       });
       const { error: operationUpdateError } = await admin.from('enterprise_contract_billing_operations').update({
