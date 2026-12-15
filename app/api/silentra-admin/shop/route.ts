@@ -164,6 +164,14 @@ async function GET__unobserved(request: Request) {
           ? 'stripe'
           : 'free';
 
+    const [commercialContract, commercialCatalog, commercialQuotes, commercialInvoices, commercialPayments] = await Promise.all([
+      admin.from('enterprise_contracts').select('id,contract_number,status,billing_interval,recurring_amount_cents,monthly_equivalent_cents,discount_amount_cents,locations_contracted,professionals_contracted,starts_at,renews_at,ends_at,last_payment_status').eq('barbershop_id', barbershopId).order('created_at', { ascending: false }).limit(1),
+      admin.from('enterprise_pricing_catalogs').select('id,name,status,updated_at').eq('barbershop_id', barbershopId).order('updated_at', { ascending: false }).limit(1),
+      admin.from('enterprise_quotes').select('id,quote_number,status,recipient_name,recipient_email,valid_until,created_at,current_version_id').eq('barbershop_id', barbershopId).order('created_at', { ascending: false }).limit(10),
+      admin.from('enterprise_contract_invoices').select('id,contract_id,invoice_number,external_reference,status,total_cents,amount_paid_cents,amount_remaining_cents,due_at,paid_at,created_at').eq('barbershop_id', barbershopId).order('created_at', { ascending: false }).limit(10),
+      admin.from('enterprise_contract_payments').select('id,contract_id,status,amount_cents,amount_refunded_cents,reference,paid_at,created_at').eq('barbershop_id', barbershopId).order('created_at', { ascending: false }).limit(10),
+    ]);
+    const commercialAvailable = ![commercialContract, commercialCatalog, commercialQuotes, commercialInvoices, commercialPayments].some((result) => result.error);
     return NextResponse.json(
       {
         ok: true,
@@ -186,6 +194,15 @@ async function GET__unobserved(request: Request) {
                 stripe_price_id: subscription.stripe_price_id,
               }
             : null,
+        },
+        commercial: {
+          available: commercialAvailable,
+          contract: commercialContract.data?.[0] ?? null,
+          catalog: commercialCatalog.data?.[0] ?? null,
+          quotes: commercialQuotes.data ?? [],
+          invoices: commercialInvoices.data ?? [],
+          payments: commercialPayments.data ?? [],
+          stripe: subscription ? { status: subscription.status, plan: subscription.plan, priceId: subscription.stripe_price_id } : null,
         },
         metrics: {
           members: membersResult.count ?? 0,
