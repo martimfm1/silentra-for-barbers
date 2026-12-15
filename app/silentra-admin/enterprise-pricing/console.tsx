@@ -32,6 +32,7 @@ type Payload = {
     activeContracts: number; upcomingRenewals: number; failedPayments: number; overdueInvoices: number;
   };
 };
+type QuoteDetails = { quote: Row; organization?: Organization | null; versions: Row[]; events: Row[]; approvals: Row[]; conversion?: Row | null };
 type Tab = 'overview' | 'catalog' | 'quotes' | 'contracts' | 'organizations' | 'billing' | 'audit';
 
 const tabs: Array<{ id: Tab; label: string; icon: typeof Activity }> = [
@@ -86,6 +87,8 @@ export default function EnterprisePricingConsole() {
   const [ruleJson, setRuleJson] = useState('{}');
   const [actionBusy, setActionBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  const [quoteDetails, setQuoteDetails] = useState<QuoteDetails | null>(null);
+  const [quoteBusy, setQuoteBusy] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true); setError('');
@@ -106,6 +109,33 @@ export default function EnterprisePricingConsole() {
   const normalized = search.trim().toLowerCase();
   const matches = (row: Row) => !normalized || [row.organization?.name, row.name, row.recipient_name, row.recipient_email, row.status, row.reference, row.external_reference, row.event_type, row.label, row.reason, row.contract_number, row.quote_number].some((value) => String(value ?? '').toLowerCase().includes(normalized));
   const metrics = data?.metrics;
+  const openQuote = async (quoteId: string) => {
+    setQuoteBusy(true); setError('');
+    try {
+      const response = await fetch('/api/silentra-admin/enterprise-pricing/quotes/' + quoteId, { cache: 'no-store' });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Não foi possível abrir a proposta.');
+      setQuoteDetails(result as QuoteDetails);
+    } catch (e) { setError(e instanceof Error ? e.message : 'Erro ao abrir proposta.'); }
+    finally { setQuoteBusy(false); }
+  };
+  const actOnQuote = async (action: string, approvalId?: string) => {
+    if (!quoteDetails) return;
+    if (action === 'cancel' && !window.confirm('Cancelar esta proposta? O link público será revogado.')) return;
+    if (action === 'prepare_conversion' && !window.confirm('Preparar a conversão desta proposta aceite num contrato?')) return;
+    setQuoteBusy(true); setError('');
+    try {
+      const response = await fetch('/api/silentra-admin/enterprise-pricing/quotes/' + quoteDetails.quote.id, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, approvalId }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'A operação falhou.');
+      setNotice('Operação da proposta concluída.');
+      await openQuote(quoteDetails.quote.id);
+      await load();
+    } catch (e) { setError(e instanceof Error ? e.message : 'A operação falhou.'); }
+    finally { setQuoteBusy(false); }
+  };
   const orgId = selectedOrganization || organizationId || data?.organizations[0]?.id || '';
   const orgCatalog = data?.catalogs.find((row) => row.barbershop_id === orgId);
   const orgVersions = data?.versions.filter((row) => row.catalog_id === orgCatalog?.id) ?? [];
