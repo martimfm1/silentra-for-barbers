@@ -55,6 +55,7 @@ async function GET__unobserved(request: Request) {
     const receivedCents = payments.filter((row) => ['succeeded','partially_refunded'].includes(row.status)).reduce((sum, row) => sum + Math.max(0, Number(row.amount_cents) - Number(row.amount_refunded_cents)), 0);
     const invoicedCents = invoices.filter((row) => row.status !== 'void').reduce((sum, row) => sum + Number(row.total_cents), 0);
     const recurringMonthlyCents = active.reduce((sum, row) => sum + Number(row.monthly_equivalent_cents), 0);
+    const contractedRecurringCents = active.reduce((sum, row) => sum + Number(row.recurring_amount_cents), 0);
     const discountCents = active.reduce((sum, row) => sum + Number(row.discount_amount_cents), 0);
     const failedPayments = inPeriod(paymentsResult.data ?? []).filter((row) => row.status === 'failed').length;
     const now = Date.now();
@@ -72,7 +73,7 @@ async function GET__unobserved(request: Request) {
       catalogs, versions: versionsResult.data ?? [], components: componentsResult.data ?? [], discounts: discountsResult.data ?? [], quotes, contracts, invoices, payments, audit: recentAudit,
       metrics: {
         mrrCents: recurringMonthlyCents, arrCents: recurringMonthlyCents * 12,
-        contractedRecurringCents: recurringMonthlyCents,
+        contractedRecurringCents,
         invoicedCents, receivedCents,
         averageTicketCents: active.length ? Math.round(active.reduce((sum,row) => sum + Number(row.monthly_equivalent_cents),0) / active.length) : 0,
         averageDiscountCents: active.length ? Math.round(discountCents / active.length) : 0,
