@@ -13,8 +13,8 @@ async function POST__unobserved(request: Request) {
     const parsed = await readJsonObject(request, { maxBytes: 16 * 1024, allowedKeys: ['locations', 'professionals', 'interval', 'extras', 'discountCodes', 'customPrices', 'catalogVersionId'] });
     if (!parsed.ok) return parsed.response;
     const body = parsed.value;
-    const locations = body.locations;
-    const professionals = body.professionals;
+    const locations = typeof body.locations === 'number' ? body.locations : Number.NaN;
+    const professionals = typeof body.professionals === 'number' ? body.professionals : Number.NaN;
     const interval = body.interval;
     const extras = body.extras;
     const discountCodes = body.discountCodes ?? [];
