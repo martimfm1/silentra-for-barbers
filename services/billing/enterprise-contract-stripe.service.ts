@@ -345,6 +345,15 @@ export class EnterpriseContractStripeService {
     return Boolean(data?.ok);
   }
 
+  static async syncChargeRefunds(charge: Stripe.Charge, eventId: string) {
+    const fresh = await getStripeClient().charges.retrieve(charge.id, { expand: ['refunds'] });
+    const refunds = fresh.refunds?.data ?? [];
+    for (const refund of refunds) {
+      await this.syncRefund(refund, eventId);
+    }
+    return refunds.length > 0;
+  }
+
   static async getOrCreateCustomer(ownerUserId: string) {
     return BarbershopStripeService.getOrCreateCustomer(ownerUserId);
   }
