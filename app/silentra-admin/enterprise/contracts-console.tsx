@@ -47,6 +47,7 @@ export default function EnterpriseContractsConsole() {
   const [locations, setLocations] = useState('1');
   const [interval, setInterval] = useState<'month' | 'year'>('month');
   const [amendmentReason, setAmendmentReason] = useState('');
+  const [amendmentEffectiveAt, setAmendmentEffectiveAt] = useState(new Date().toISOString().slice(0, 16));
   const [extrasJson, setExtrasJson] = useState('[]');
   const [customPricesJson, setCustomPricesJson] = useState('[]');
   const [discountCodesInput, setDiscountCodesInput] = useState('');
@@ -138,11 +139,11 @@ export default function EnterpriseContractsConsole() {
     if (!Array.isArray(extras) || !Array.isArray(customPrices)) { setError('Os extras e preços personalizados têm de ser listas JSON.'); return; }
     const result = await call('/api/enterprise/contracts/' + selected.id + '/amendments', 'POST', {
       barbershopId: selected.barbershop_id, professionals: Number(professionals), locations: Number(locations),
-      interval, reason: amendmentReason, effectiveAt: new Date().toISOString(),
+      interval, reason: amendmentReason, effectiveAt: new Date(amendmentEffectiveAt).toISOString(),
       extras, customPrices, discountCodes: discountCodesInput.split(',').map((value) => value.trim()).filter(Boolean),
       customerTerms,
     }, true);
-    if (result) { setAmendmentReason(''); await load(selected.id); }
+    if (result) { setAmendmentReason(''); setNotice('Nova versão guardada. Impacto financeiro: ' + eur(result.financialImpactCents ?? 0) + ' (equivalente mensal + valor pontual).'); await load(selected.id); }
   };
   const contractAction = async (action: string) => {
     if (!selected) return;
@@ -292,7 +293,10 @@ export default function EnterpriseContractsConsole() {
                   <div className="sm:col-span-2"><label className={labelClass}>Códigos de desconto</label><input className={inputClass} value={discountCodesInput} onChange={(e) => setDiscountCodesInput(e.target.value)} placeholder="PARCERIA, ANUAL" /></div>
                 </div>
                 <div><label className={labelClass}>Condições especiais</label><textarea className={inputClass + ' min-h-20 py-2'} value={customerTerms} onChange={(e) => setCustomerTerms(e.target.value)} placeholder="Condições comerciais acordadas com a organização" /></div>
-                <div><label className={labelClass}>Motivo da alteração</label><input className={inputClass} value={amendmentReason} onChange={(e) => setAmendmentReason(e.target.value)} placeholder="Descrever a alteração" /></div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div><label className={labelClass}>Data de eficácia</label><input className={inputClass} type="datetime-local" value={amendmentEffectiveAt} onChange={(e) => setAmendmentEffectiveAt(e.target.value)} /></div>
+                  <div><label className={labelClass}>Motivo da alteração</label><input className={inputClass} value={amendmentReason} onChange={(e) => setAmendmentReason(e.target.value)} placeholder="Descrever a alteração" /></div>
+                </div>
                 <button className={buttonClass} disabled={busy || !amendmentReason.trim()} onClick={() => void amend()}>Guardar nova versão contratual</button>
               </section>
 
