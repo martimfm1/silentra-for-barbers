@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
-import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
+import { consumePublicRateLimit, getClientIp } from '@/lib/security/public-rate-limit';
 export const runtime='nodejs';
 const hash=(token:string)=>createHash('sha256').update(token).digest('hex');
 async function GET__unobserved(_request:Request,{params}:{params:Promise<{token:string}>}) {
@@ -77,8 +77,8 @@ async function POST__unobserved(request:Request,{params}:{params:Promise<{token:
     return NextResponse.json({error:'Proposal is no longer actionable'},{status:409});
   if(action==='accept') {
     if(b.consent!==true) return NextResponse.json({error:'Acceptance consent is required'},{status:400});
-    const ip=(request.headers.get('x-forwarded-for')??'').split(',')[0].trim();
-    const metadata={consentVersion:'enterprise-quote-acceptance-v1',consentText:'I accept this Enterprise commercial proposal and its displayed conditions.',
+    const ip=getClientIp(request);
+    const metadata={consentVersion:'enterprise-quote-acceptance-v1',consentText:'Aceito esta proposta comercial Enterprise e as condições apresentadas nesta versão.',
       userAgent:(request.headers.get('user-agent')??'').slice(0,500),
       ipHash:ip?createHash('sha256').update(ip).digest('hex'):null,acceptedAt:now};
     const {data,error:acceptError}=await admin.rpc('accept_enterprise_quote_atomic',{
