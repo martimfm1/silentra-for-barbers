@@ -18,7 +18,7 @@ type Contract = {
 type Metrics = {
   contracts: { total: number; active: number; pendingPayment: number; pastDue: number; suspended: number; cancelled: number };
   mrrCents: number; arrCents: number; invoicedCents: number; receivedCents: number; debtCents: number;
-  discountsCents: number; vatCents: number; creditsCents: number; adjustmentsCents: number;
+  discountsCents: number; vatCents: number; creditsCents: number; adjustmentsCents: number; refundsCents: number;
 };
 type Details = Record<string, any>;
 
@@ -220,6 +220,7 @@ export default function EnterpriseContractsConsole() {
           <div className={cardClass}><p className="text-xs text-zinc-500">IVA registado</p><p className="mt-3 text-xl font-semibold text-white">{eur(metrics?.vatCents ?? 0)}</p></div>
           <div className={cardClass}><p className="text-xs text-zinc-500">Créditos</p><p className="mt-3 text-xl font-semibold text-white">{eur(metrics?.creditsCents ?? 0)}</p></div>
           <div className={cardClass}><p className="text-xs text-zinc-500">Ajustes</p><p className="mt-3 text-xl font-semibold text-white">{eur(metrics?.adjustmentsCents ?? 0)}</p></div>
+          <div className={cardClass}><p className="text-xs text-zinc-500">Reembolsos</p><p className="mt-3 text-xl font-semibold text-white">{eur(metrics?.refundsCents ?? 0)}</p></div>
         </section>
 
         <section className="grid gap-4 xl:grid-cols-[minmax(300px,0.8fr)_minmax(0,1.6fr)]">
@@ -344,7 +345,7 @@ export default function EnterpriseContractsConsole() {
               <section className={cardClass + ' space-y-3'}>
                 <h3 className="font-semibold">Créditos, descontos e ajustes</h3>
                 <div className="grid gap-2 sm:grid-cols-3">
-                  <select className={inputClass} value={adjustmentType} onChange={(e) => setAdjustmentType(e.target.value)}><option value="credit">Crédito</option><option value="debit">Débito</option><option value="discount">Desconto</option><option value="tax_correction">Correção de IVA</option></select>
+                  <select className={inputClass} value={adjustmentType} onChange={(e) => setAdjustmentType(e.target.value)}><option value="credit">Crédito</option><option value="debit">Débito</option><option value="discount">Desconto</option><option value="tax_correction">Correção de IVA</option><option value="refund">Reembolso</option></select>
                   <input className={inputClass} inputMode="decimal" placeholder="Valor (€)" value={adjustmentAmount} onChange={(e) => setAdjustmentAmount(e.target.value)} />
                   <input className={inputClass} placeholder="Motivo obrigatório" value={adjustmentReason} onChange={(e) => setAdjustmentReason(e.target.value)} />
                 </div>
