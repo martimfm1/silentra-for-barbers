@@ -28,6 +28,8 @@ async function GET__unobserved(request: Request) {
     const contracts = contractsResult.data ?? [];
     const invoices = invoicesResult.data ?? [];
     const adjustments = adjustmentsResult.data ?? [];
+    const payments = paymentsResult.data ?? [];
+    const eurPayments = payments.filter((item) => item.currency.toUpperCase() === 'EUR');
     const active = contracts.filter((item) => item.status === 'active' || item.status === 'past_due');
     const eurInvoices = invoices.filter((item) => item.currency.toUpperCase() === 'EUR' && item.status !== 'void');
     const eurAdjustments = adjustments.filter((item) => item.currency.toUpperCase() === 'EUR');
