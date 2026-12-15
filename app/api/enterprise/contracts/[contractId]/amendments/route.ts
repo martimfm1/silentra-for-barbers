@@ -3,6 +3,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { calculateEnterprisePrice } from '@/lib/billing/enterprise-pricing-engine';
 import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
+import { assertSameOrigin } from '@/services/billing/http';
 
 export const runtime = 'nodejs';
 const clean = (value: unknown, max: number) => typeof value === 'string' ? value.trim().slice(0, max) : '';
@@ -10,7 +11,8 @@ const jsonEqual = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON
 
 async function POST__unobserved(request: Request, { params }: { params: Promise<{ contractId: string }> }) {
   try {
-    const { contractId } = await params;
+ 
+    assertSameOrigin(request);   const { contractId } = await params;
     const { admin, user } = await requirePlatformAdmin();
     const parsed = await readJsonObject(request, {
       maxBytes: 32 * 1024,
@@ -145,6 +147,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     });
   } catch (error) {
     if (error instanceof Error && error.name === 'PlatformAdminError') return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    if (error instanceof Error && error.name === 'BillingError') return NextResponse.json({ error: 'Invalid request origin' }, { status: 403 });
     const message = error instanceof Error ? error.message : '';
     if (message === 'AMENDMENT_IDEMPOTENCY_PAYLOAD_MISMATCH') return NextResponse.json({ error: message }, { status: 409 });
     const known = new Set([
