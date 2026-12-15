@@ -367,7 +367,7 @@ begin
     case when duration is null then null else next_renewal end,p_user_id
   ) returning * into c;
   insert into public.enterprise_contract_versions(
-    contract_id,barbershop_id,version_number,source,snapshot,pricing_result,billing_interval,
+    id,contract_id,barbershop_id,version_number,source,snapshot,pricing_result,billing_interval,
     recurring_amount_cents,monthly_equivalent_cents,one_time_amount_cents,discount_amount_cents,
     tax_amount_cents,total_amount_cents,effective_at,created_by
   ) values(c.id,p_barbershop_id,1,'quote',snap,pricing,v.interval,recurring,monthly,one_time,discount,tax,total,p_starts_at,p_user_id)
@@ -387,7 +387,7 @@ grant execute on function public.create_enterprise_contract_from_quote(uuid,uuid
 create or replace function public.append_enterprise_contract_amendment(
   p_contract_id uuid,p_barbershop_id uuid,p_user_id uuid,p_amendment_type text,
   p_snapshot jsonb,p_pricing_result jsonb,p_effective_at timestamptz,
-  p_financial_impact_cents bigint,p_reason text
+  p_financial_impact_cents bigint,p_reason text,p_version_id uuid default null
 ) returns jsonb
 language plpgsql security definer set search_path=''
 as $$
@@ -411,6 +411,11 @@ begin
   if p_amendment_type not in ('professionals_changed','locations_changed','extras_changed','interval_changed','discount_changed','terms_changed','renewal','suspension','reactivation','cancellation','manual_adjustment') then
     raise exception 'INVALID_AMENDMENT_TYPE';
   end if;
+  if p_version_id is not null then
+    select * into new_version from public.enterprise_contract_versions
+      where id=p_version_id and contract_id=c.id;
+    if found then return jsonb_build_object('ok',true,'reused',true,'version_id',new_version.id,'version_number',new_version.version_number); end if;
+  end if;
   select * into old_version from public.enterprise_contract_versions
     where id=c.current_version_id and contract_id=c.id;
   next_number := old_version.version_number + 1;
@@ -427,7 +432,7 @@ begin
     contract_id,barbershop_id,version_number,source,snapshot,pricing_result,billing_interval,
     recurring_amount_cents,monthly_equivalent_cents,one_time_amount_cents,discount_amount_cents,
     tax_amount_cents,total_amount_cents,effective_at,created_by
-  ) values(c.id,p_barbershop_id,next_number,'amendment',p_snapshot,p_pricing_result,next_interval,
+  ) values(coalesce(p_version_id,gen_random_uuid()),c.id,p_barbershop_id,next_number,'amendment',p_snapshot,p_pricing_result,next_interval,
     recurring,monthly,one_time,discount,tax,total,p_effective_at,p_user_id)
   returning * into new_version;
   update public.enterprise_contracts set
@@ -446,6 +451,7 @@ begin
       when 'suspension' then 'suspended'
       when 'reactivation' then 'active'
       when 'cancellation' then case when p_effective_at <= now() then 'cancelled' else status end
+      when c.payment_method='stripe' and c.stripe_subscription_id is not null and p_amendment_type <> 'renewal' then 'pending_payment'
       else status end,
     ends_at=case when p_amendment_type='cancellation' then p_effective_at else ends_at end,
     renews_at=case when p_amendment_type='renewal'
@@ -455,9 +461,11 @@ begin
     where id=c.id;
   insert into public.enterprise_contract_amendments(
     contract_id,barbershop_id,previous_version_id,new_version_id,amendment_type,
-    effective_at,financial_impact_cents,reason,snapshot,created_by
+    effective_at,financial_impact_cents,reason,snapshot,status,created_by
   ) values(c.id,p_barbershop_id,old_version.id,new_version.id,p_amendment_type,
-    p_effective_at,p_financial_impact_cents,left(coalesce(p_reason,''),2000),p_snapshot,p_user_id);
+    p_effective_at,p_financial_impact_cents,left(coalesce(p_reason,''),2000),p_snapshot,
+    case when c.payment_method='stripe' and c.stripe_subscription_id is not null and p_amendment_type <> 'renewal'
+      then 'pending_payment' else 'applied' end,p_user_id);
   insert into public.enterprise_contract_events(contract_id,barbershop_id,event_type,actor_id,metadata)
     values(c.id,p_barbershop_id,'contract.amended',p_user_id,jsonb_build_object(
       'amendment_type',p_amendment_type,'effective_at',p_effective_at,
@@ -465,8 +473,8 @@ begin
   return jsonb_build_object('ok',true,'version_id',new_version.id,'version_number',next_number);
 end;
 $$;
-revoke all on function public.append_enterprise_contract_amendment(uuid,uuid,uuid,text,jsonb,jsonb,timestamptz,bigint,text) from public,anon,authenticated;
-grant execute on function public.append_enterprise_contract_amendment(uuid,uuid,uuid,text,jsonb,jsonb,timestamptz,bigint,text) to service_role;
+revoke all on function public.append_enterprise_contract_amendment(uuid,uuid,uuid,text,jsonb,jsonb,timestamptz,bigint,text,uuid) from public,anon,authenticated;
+grant execute on function public.append_enterprise_contract_amendment(uuid,uuid,uuid,text,jsonb,jsonb,timestamptz,bigint,text,uuid) to service_role;
 
 create or replace function public.sync_enterprise_contract_subscription(
   p_contract_id uuid,p_barbershop_id uuid,p_customer_id text,p_subscription_id text,
