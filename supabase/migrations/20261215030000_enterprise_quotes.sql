@@ -160,7 +160,7 @@ begin
     barbershop_id,catalog_id,status,recipient_name,recipient_email,valid_until,
     contract_duration_months,internal_notes,customer_terms,created_by
   ) values (
-    p_barbershop_id,p_catalog_id,next_status,left(trim(p_recipient_name),160),
+    p_barbershop_id,p_catalog_id,'draft',left(trim(p_recipient_name),160),
     lower(trim(p_recipient_email)),p_valid_until,p_contract_duration_months,
     left(coalesce(p_internal_notes,''),5000),left(coalesce(p_customer_terms,''),10000),p_user_id
   ) returning * into q;
@@ -175,7 +175,7 @@ begin
     (p_pricing_result->>'totalCents')::bigint,
     p_pricing_result->>'interval',left(coalesce(p_customer_terms,''),10000),p_user_id
   ) returning * into v;
-  update public.enterprise_quotes set current_version_id=v.id where id=q.id;
+  update public.enterprise_quotes set current_version_id=v.id,status=next_status where id=q.id;
   for item in select value from jsonb_array_elements(coalesce(p_approvals,'[]'::jsonb)) loop
     insert into public.enterprise_quote_approvals(
       quote_id,barbershop_id,version_id,rule_key,threshold,actual_value,requested_by
@@ -195,6 +195,60 @@ end;
 $;
 revoke all on function public.create_enterprise_quote_atomic(uuid,uuid,uuid,text,text,timestamptz,integer,text,text,jsonb,jsonb,jsonb) from public, anon, authenticated;
 grant execute on function public.create_enterprise_quote_atomic(uuid,uuid,uuid,text,text,timestamptz,integer,text,text,jsonb,jsonb,jsonb) to service_role;
+
+create or replace function public.create_enterprise_quote_version_atomic(
+  p_quote_id uuid,p_barbershop_id uuid,p_user_id uuid,p_source text,
+  p_snapshot jsonb,p_pricing_result jsonb,p_conditions text,p_approvals jsonb default '[]'::jsonb
+) returns jsonb
+language plpgsql security definer set search_path = ''
+as $
+declare q public.enterprise_quotes%rowtype;
+declare v public.enterprise_quote_versions%rowtype;
+declare next_number integer;
+declare item jsonb;
+declare next_status text := 'draft';
+begin
+  select * into q from public.enterprise_quotes
+    where id=p_quote_id and barbershop_id=p_barbershop_id for update;
+  if not found then return jsonb_build_object('ok',false,'code','NOT_FOUND'); end if;
+  if q.status in ('accepted','rejected','expired','cancelled','converted') then
+    return jsonb_build_object('ok',false,'code','QUOTE_LOCKED');
+  end if;
+  if p_source not in ('seller','customer','system') then raise exception 'INVALID_VERSION_SOURCE'; end if;
+  if jsonb_typeof(coalesce(p_approvals,'[]'::jsonb)) <> 'array' or jsonb_array_length(coalesce(p_approvals,'[]'::jsonb)) > 20 then
+    raise exception 'INVALID_APPROVALS';
+  end if;
+  if jsonb_array_length(coalesce(p_approvals,'[]'::jsonb)) > 0 then next_status := 'pending_approval'; end if;
+  select coalesce(max(version_number),0)+1 into next_number
+    from public.enterprise_quote_versions where quote_id=q.id;
+  insert into public.enterprise_quote_versions(
+    quote_id,barbershop_id,version_number,parent_version_id,source,snapshot,pricing_result,
+    subtotal_cents,discount_cents,tax_cents,total_cents,interval,conditions,created_by
+  ) values (
+    q.id,p_barbershop_id,next_number,q.current_version_id,p_source,p_snapshot,p_pricing_result,
+    (p_pricing_result->>'subtotalCents')::bigint,(p_pricing_result->>'discountCents')::bigint,
+    (p_pricing_result->>'taxCents')::bigint,(p_pricing_result->>'totalCents')::bigint,
+    p_pricing_result->>'interval',left(coalesce(p_conditions,''),10000),p_user_id
+  ) returning * into v;
+  update public.enterprise_quotes set current_version_id=v.id,status=next_status,
+    public_token_hash=null,public_token_expires_at=null,public_token_revoked_at=coalesce(public_token_revoked_at,now()),
+    updated_at=now() where id=q.id;
+  for item in select value from jsonb_array_elements(coalesce(p_approvals,'[]'::jsonb)) loop
+    insert into public.enterprise_quote_approvals(quote_id,barbershop_id,version_id,rule_key,threshold,actual_value,requested_by)
+    values(q.id,p_barbershop_id,v.id,item->>'rule_key',(item->>'threshold')::bigint,(item->>'actual_value')::bigint,p_user_id);
+  end loop;
+  insert into public.enterprise_quote_events(quote_id,barbershop_id,version_id,actor_type,event_type,metadata)
+    values(q.id,p_barbershop_id,v.id,case when p_source='customer' then 'customer' else 'seller' end,
+      'version_created',jsonb_build_object('version',next_number,'source',p_source));
+  if next_status='pending_approval' then
+    insert into public.enterprise_quote_events(quote_id,barbershop_id,version_id,actor_type,event_type)
+    values(q.id,p_barbershop_id,v.id,'seller','approval_requested');
+  end if;
+  return jsonb_build_object('ok',true,'quote_id',q.id,'version_id',v.id,'version_number',next_number,'status',next_status);
+end;
+$;
+revoke all on function public.create_enterprise_quote_version_atomic(uuid,uuid,uuid,text,jsonb,jsonb,text,jsonb) from public, anon, authenticated;
+grant execute on function public.create_enterprise_quote_version_atomic(uuid,uuid,uuid,text,jsonb,jsonb,text,jsonb) to service_role;
 
 create or replace function public.accept_enterprise_quote_atomic(
   p_quote_id uuid, p_token_hash text, p_version_id uuid,
