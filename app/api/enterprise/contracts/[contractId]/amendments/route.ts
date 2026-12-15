@@ -231,6 +231,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     const response = moduleErrorResponse(error);
     if (response) return response;
     const message = error instanceof Error ? error.message : '';
+    if (message === 'AMENDMENT_IDEMPOTENCY_PAYLOAD_MISMATCH') return NextResponse.json({ error: message }, { status: 409 });
     const known = new Set([
       'INVALID_LOCATIONS_QUANTITY','INVALID_PROFESSIONALS_QUANTITY','AT_LEAST_ONE_LOCATION_REQUIRED',
       'AT_LEAST_ONE_PROFESSIONAL_REQUIRED','INVALID_INTERVAL','BASE_COMPONENT_NOT_CONFIGURED',
