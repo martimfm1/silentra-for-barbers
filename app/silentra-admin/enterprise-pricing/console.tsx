@@ -12,7 +12,7 @@ type Row = {
   billing_interval?: string; renews_at?: string; total_cents?: number; amount_paid_cents?: number; amount_remaining_cents?: number;
   due_at?: string; amount_cents?: number; amount_refunded_cents?: number; reference?: string; paid_at?: string;
   entity?: string; label?: string; reason?: string; message?: string; event_type?: string;
-  catalog_id?: string; version_number?: number; catalog_version_id?: string; component_key?: string; category?: string; interval?: string; unit_amount_cents?: number; included_quantity?: number; active?: boolean; external_reference?: string; code?: string | null; discount_type?: string; value?: number; rule_key?: string; threshold?: number; actual_value?: number; snapshot?: Record<string, unknown>; current_version_id?: string;
+  catalog_id?: string; version_number?: number; catalog_version_id?: string; component_key?: string; category?: string; interval?: string; unit_amount_cents?: number; included_quantity?: number; active?: boolean; external_reference?: string; code?: string | null; discount_type?: string; value?: number; rule_key?: string; threshold?: number; actual_value?: number; snapshot?: Record<string, unknown>; current_version_id?: string; public_token_expires_at?: string | null; public_token_revoked_at?: string | null;
 };
 type Payload = {
   generatedAt: string;
@@ -88,6 +88,7 @@ export default function EnterprisePricingConsole() {
   const [actionBusy, setActionBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [quoteDetails, setQuoteDetails] = useState<QuoteDetails | null>(null);
+  const [quoteShareUrl, setQuoteShareUrl] = useState('');
   const [quoteBusy, setQuoteBusy] = useState(false);
   const [quotePreview, setQuotePreview] = useState<{ totalCents: number; monthlyRecurringCents: number; annualRecurringCents: number; lines: Array<{ name: string; quantity: number; totalCents: number }> } | null>(null);
   const [revisionLocations, setRevisionLocations] = useState('1');
@@ -172,6 +173,7 @@ export default function EnterprisePricingConsole() {
   };
   const actOnQuote = async (action: string, approvalId?: string, extra: Record<string, unknown> = {}) => {
     if (!quoteDetails) return;
+    if (action === 'send' && !window.confirm('Enviar a proposta por email e gerar um link seguro?')) return;
     if (action === 'cancel' && !window.confirm('Cancelar esta proposta? O link público será revogado.')) return;
     if (action === 'prepare_conversion' && !window.confirm('Preparar a conversão desta proposta aceite num contrato?')) return;
     setQuoteBusy(true); setError('');
@@ -181,7 +183,8 @@ export default function EnterprisePricingConsole() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'A operação falhou.');
-      setNotice('Operação da proposta concluída.');
+      if (action === 'send') { setQuoteShareUrl(result.url || ''); setNotice(result.emailSent ? 'Proposta enviada por email.' : 'Link seguro criado; o envio de email não foi confirmado.'); }
+      else setNotice('Operação da proposta concluída.');
       await openQuote(quoteDetails.quote.id);
       await load();
     } catch (e) { setError(e instanceof Error ? e.message : 'A operação falhou.'); }
@@ -313,7 +316,7 @@ export default function EnterprisePricingConsole() {
             <button className={primary + ' mt-3'} disabled={quoteBusy} onClick={() => { if (window.confirm('Criar uma nova versão da proposta com estes dados?')) void actOnQuote('create_version', undefined, { locations: Number(revisionLocations), professionals: Number(revisionProfessionals), interval: revisionInterval, customerTerms: revisionTerms }); }}>Recalcular e criar versão</button>
           </div>}
           <div className="grid gap-3 sm:grid-cols-2"><div><h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">Versões</h4>{quoteDetails.versions.map((v) => <p key={v.id} className="mb-1 rounded-lg bg-white/[0.03] p-2 text-xs text-zinc-300">v{v.version_number} · {money(v.total_cents)} · {v.interval}</p>)}</div><div><h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">Aprovações</h4>{quoteDetails.approvals.length ? quoteDetails.approvals.map((approval) => <div key={approval.id} className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white/[0.03] p-2"><span className="text-xs text-zinc-300">{approval.rule_key} · {approval.actual_value} / {approval.threshold} · {approval.status}</span>{approval.status === 'pending' && <span className="flex gap-1"><button className="rounded-md bg-emerald-300 px-2 py-1 text-[11px] font-semibold text-black" disabled={quoteBusy} onClick={() => void actOnQuote('approve', approval.id)}>Aprovar</button><button className="rounded-md border border-rose-300/20 px-2 py-1 text-[11px] text-rose-200" disabled={quoteBusy} onClick={() => { if (window.confirm('Rejeitar esta aprovação?')) void actOnQuote('reject', approval.id); }}>Rejeitar</button></span>}</div>) : <p className="text-xs text-zinc-600">Sem aprovações pendentes.</p>}</div></div>
-          <div className="flex flex-wrap gap-2">{['draft','pending_approval','sent','viewed','negotiating'].includes(String(quoteDetails.quote.status)) && <button className="rounded-xl border border-rose-300/20 px-3 py-2 text-xs text-rose-200" disabled={quoteBusy} onClick={() => void actOnQuote('cancel')}>Cancelar proposta</button>}{['sent','viewed'].includes(String(quoteDetails.quote.status)) && <button className="rounded-xl border border-amber-300/20 px-3 py-2 text-xs text-amber-100" disabled={quoteBusy} onClick={() => void actOnQuote('set_negotiating')}>Iniciar negociação</button>}{quoteDetails.quote.status === 'accepted' && <button className={primary} disabled={quoteBusy} onClick={() => void actOnQuote('prepare_conversion')}>Preparar conversão em contrato</button>}</div>
+          <div className="flex flex-wrap gap-2">{(['draft','negotiating'].includes(String(quoteDetails.quote.status)) || (['sent','viewed'].includes(String(quoteDetails.quote.status)) && (!quoteDetails.quote.public_token_expires_at || Boolean(quoteDetails.quote.public_token_revoked_at) || new Date(quoteDetails.quote.public_token_expires_at).getTime() <= Date.now()))) && <button className={primary} disabled={quoteBusy} onClick={() => void actOnQuote('send')}>Enviar proposta</button>}{['draft','pending_approval','sent','viewed','negotiating'].includes(String(quoteDetails.quote.status)) && <button className="rounded-xl border border-rose-300/20 px-3 py-2 text-xs text-rose-200" disabled={quoteBusy} onClick={() => void actOnQuote('cancel')}>Cancelar proposta</button>}{['sent','viewed'].includes(String(quoteDetails.quote.status)) && <button className="rounded-xl border border-amber-300/20 px-3 py-2 text-xs text-amber-100" disabled={quoteBusy} onClick={() => void actOnQuote('set_negotiating')}>Iniciar negociação</button>}{quoteDetails.quote.status === 'accepted' && <button className={primary} disabled={quoteBusy} onClick={() => void actOnQuote('prepare_conversion')}>Preparar conversão em contrato</button>}</div>{quoteShareUrl && <div className="rounded-xl border border-emerald-300/15 bg-emerald-300/[0.05] p-3"><p className="text-xs font-semibold text-emerald-100">Link seguro da proposta</p><a className="mt-1 block break-all text-xs text-emerald-200 underline" href={quoteShareUrl} target="_blank" rel="noreferrer">{quoteShareUrl}</a><p className="mt-1 text-[10px] text-zinc-500">Partilha apenas com o destinatário indicado. O link expira automaticamente.</p></div>}
           <div><h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">Histórico</h4>{quoteDetails.events.slice(0,8).map((event) => <p key={event.id} className="border-t border-white/[0.05] py-2 text-xs text-zinc-500">{event.event_type} · {date(event.created_at)}</p>)}</div>
         </section>}
         <DataTable headers={['Proposta','Organização','Destinatário','Estado','Validade','Criada']} empty={!data.quotes.filter(matches).length}><>{data.quotes.filter(matches).map((row) => <tr key={row.id}><td className="px-4 py-3"><button className="font-semibold text-emerald-200 hover:text-emerald-100" onClick={() => void openQuote(row.id)}>#{row.quote_number} · Detalhes</button></td><td className="px-4 py-3 text-zinc-400">{row.organization?.name ?? '—'}</td><td className="px-4 py-3 text-zinc-400">{row.recipient_name}<span className="block text-xs text-zinc-600">{row.recipient_email}</span></td><td className="px-4 py-3 text-zinc-400">{row.status}</td><td className="px-4 py-3 text-zinc-500">{date(row.valid_until)}</td><td className="px-4 py-3 text-zinc-500">{date(row.created_at)}</td></tr>)}</></DataTable></section>}
