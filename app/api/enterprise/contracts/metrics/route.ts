@@ -1,0 +1,65 @@
+import { NextResponse } from 'next/server';
+import { withApiObservability } from '@/lib/observability/api';
+import { moduleErrorResponse, requireModuleContext } from '@/services/modules/authorization';
+
+export const runtime = 'nodejs';
+
+async function GET__unobserved(request: Request) {
+  try {
+    const { admin, barbershopId, role } = await requireModuleContext('multi_location', 'team', request);
+    if (role !== 'owner') return NextResponse.json({ error: 'Owner access required' }, { status: 403 });
+    const [contractsResult, invoicesResult, adjustmentsResult] = await Promise.all([
+      admin.from('enterprise_contracts')
+        .select('status,payment_method,monthly_equivalent_cents,recurring_amount_cents,billing_interval,currency')
+        .eq('barbershop_id', barbershopId),
+      admin.from('enterprise_contract_invoices')
+        .select('status,currency,total_cents,amount_due_cents,amount_paid_cents,amount_remaining_cents,discount_cents,tax_cents')
+        .eq('barbershop_id', barbershopId),
+      admin.from('enterprise_contract_adjustments')
+        .select('adjustment_type,currency,amount_cents')
+        .eq('barbershop_id', barbershopId),
+    ]);
+    if (contractsResult.error || invoicesResult.error || adjustmentsResult.error) {
+      throw contractsResult.error ?? invoicesResult.error ?? adjustmentsResult.error;
+    }
+    const contracts = contractsResult.data ?? [];
+    const invoices = invoicesResult.data ?? [];
+    const adjustments = adjustmentsResult.data ?? [];
+    const active = contracts.filter((item) => item.status === 'active' || item.status === 'past_due');
+    const eurInvoices = invoices.filter((item) => item.currency.toUpperCase() === 'EUR');
+    const eurAdjustments = adjustments.filter((item) => item.currency.toUpperCase() === 'EUR');
+    const sum = (items: Array<Record<string, unknown>>, key: string) =>
+      items.reduce((total, item) => total + Number(item[key] ?? 0), 0);
+    const mrr = active.reduce((total, item) => total + Number(item.monthly_equivalent_cents ?? 0), 0);
+    return NextResponse.json({
+      currency: 'EUR',
+      contracts: {
+        total: contracts.length,
+        active: active.length,
+        pendingPayment: contracts.filter((item) => item.status === 'pending_payment').length,
+        pastDue: contracts.filter((item) => item.status === 'past_due').length,
+        suspended: contracts.filter((item) => item.status === 'suspended').length,
+        cancelled: contracts.filter((item) => item.status === 'cancelled').length,
+      },
+      mrrCents: mrr,
+      arrCents: mrr * 12,
+      invoicedCents: sum(eurInvoices, 'total_cents'),
+      amountDueCents: sum(eurInvoices, 'amount_due_cents'),
+      receivedCents: sum(eurInvoices, 'amount_paid_cents'),
+      debtCents: sum(eurInvoices, 'amount_remaining_cents'),
+      discountsCents: sum(eurInvoices, 'discount_cents'),
+      vatCents: sum(eurInvoices, 'tax_cents'),
+      creditsCents: sum(eurAdjustments.filter((item) => item.adjustment_type === 'credit'), 'amount_cents'),
+      adjustmentsCents: sum(eurAdjustments.filter((item) => ['debit', 'tax_correction'].includes(item.adjustment_type)), 'amount_cents'),
+      refundsCents: sum(eurAdjustments.filter((item) => item.adjustment_type === 'refund'), 'amount_cents'),
+      manualContracts: contracts.filter((item) => item.payment_method === 'manual').length,
+      stripeContracts: contracts.filter((item) => item.payment_method === 'stripe').length,
+    }, { headers: { 'Cache-Control': 'private, no-store' } });
+  } catch (error) {
+    const response = moduleErrorResponse(error);
+    if (response) return response;
+    return NextResponse.json({ error: 'Unable to load Enterprise billing metrics' }, { status: 500 });
+  }
+}
+
+export const GET = withApiObservability('/api/enterprise/contracts/metrics', GET__unobserved);
