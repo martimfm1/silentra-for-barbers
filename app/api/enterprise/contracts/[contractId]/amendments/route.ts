@@ -1,11 +1,8 @@
 import { NextResponse } from 'next/server';
-import { createHash } from 'node:crypto';
 import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { calculateEnterprisePrice } from '@/lib/billing/enterprise-pricing-engine';
-import { getStripeClient } from '@/lib/stripe/server';
-import { EnterpriseContractStripeService } from '@/services/billing/enterprise-contract-stripe.service';
-import { moduleErrorResponse, requireModuleContext } from '@/services/modules/authorization';
+import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
 
 export const runtime = 'nodejs';
 const clean = (value: unknown, max: number) => typeof value === 'string' ? value.trim().slice(0, max) : '';
@@ -14,14 +11,15 @@ const jsonEqual = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON
 async function POST__unobserved(request: Request, { params }: { params: Promise<{ contractId: string }> }) {
   try {
     const { contractId } = await params;
-    const { admin, barbershopId, userId, role } = await requireModuleContext('multi_location', 'team', request);
-    if (role !== 'owner') return NextResponse.json({ error: 'Owner access required' }, { status: 403 });
+    const { admin, user } = await requirePlatformAdmin();
     const parsed = await readJsonObject(request, {
       maxBytes: 32 * 1024,
-      allowedKeys: ['locations', 'professionals', 'interval', 'extras', 'discountCodes', 'customPrices', 'effectiveAt', 'reason', 'catalogVersionId', 'customerTerms'],
+      allowedKeys: ['barbershopId', 'locations', 'professionals', 'interval', 'extras', 'discountCodes', 'customPrices', 'effectiveAt', 'reason', 'catalogVersionId', 'customerTerms'],
     });
     if (!parsed.ok) return parsed.response;
     const body = parsed.value;
+    const barbershopId = clean(body.barbershopId, 64);
+    if (!/^[0-9a-f-]{36}$/i.test(barbershopId)) return NextResponse.json({ error: 'Valid barbershopId required' }, { status: 400 });
     const { data: contract, error: contractError } = await admin.from('enterprise_contracts')
       .select('*').eq('id', contractId).eq('barbershop_id', barbershopId).maybeSingle();
     if (contractError) throw contractError;
@@ -205,7 +203,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     const { data, error } = await admin.rpc('append_enterprise_contract_amendment', {
       p_contract_id: contractId,
       p_barbershop_id: barbershopId,
-      p_user_id: userId,
+      p_user_id: user.id,
       p_amendment_type: finalAmendmentType,
       p_snapshot: finalSnapshot,
       p_pricing_result: finalPricing,
@@ -228,8 +226,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       status: data.reused ? 200 : 201, headers: { 'Cache-Control': 'private, no-store' },
     });
   } catch (error) {
-    const response = moduleErrorResponse(error);
-    if (response) return response;
+    if (error instanceof Error && error.name === 'PlatformAdminError') return NextResponse.json({ error: 'Not found' }, { status: 404 });
     const message = error instanceof Error ? error.message : '';
     if (message === 'AMENDMENT_IDEMPOTENCY_PAYLOAD_MISMATCH') return NextResponse.json({ error: message }, { status: 409 });
     const known = new Set([
