@@ -26,9 +26,25 @@ async function GET__unobserved(request: Request, { params }: { params: Promise<{
     const failure = version.error ?? amendments.error ?? events.error ?? resources.error ?? invoices.error ?? payments.error ?? adjustments.error;
     if (failure) throw failure;
     const currentResources = resources.data ?? [];
+    const summarizeResources = (type: 'professional' | 'location', minimum: number) => {
+      const rows = currentResources.filter((r) => r.resource_type === type && !r.effective_until);
+      const includedInMinimum = rows.filter((r) => r.included_in_minimum).length;
+      const additionalBillable = rows.filter((r) => r.billable && !r.included_in_minimum).length;
+      const billableQuantity = Math.max(minimum, includedInMinimum) + additionalBillable;
+      return {
+        active: rows.filter((r) => r.status === 'active').length,
+        inactive: rows.filter((r) => r.status === 'inactive').length,
+        temporarilyDisabled: rows.filter((r) => r.status === 'temporarily_disabled').length,
+        billable: rows.filter((r) => r.billable).length,
+        includedInMinimum,
+        additionalBillable,
+        billableQuantity,
+        billingReviewRequired: billableQuantity > minimum,
+      };
+    };
     const resourceSummary = {
-      professionals: currentResources.filter((r) => r.resource_type === 'professional' && !r.effective_until),
-      locations: currentResources.filter((r) => r.resource_type === 'location' && !r.effective_until),
+      professionals: summarizeResources('professional', Number(contract.professionals_contracted)),
+      locations: summarizeResources('location', Number(contract.locations_contracted)),
     };
     return NextResponse.json({
       contract, version: version.data, amendments: amendments.data ?? [], events: events.data ?? [],
