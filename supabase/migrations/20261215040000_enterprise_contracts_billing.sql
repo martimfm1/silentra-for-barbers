@@ -532,7 +532,8 @@ begin
       else last_payment_status end,
     status=case when coalesce((p_invoice->>'is_latest')::boolean,false) and p_invoice->>'status'='paid'
         and status in ('pending_payment','past_due') then 'active'
-      when coalesce((p_invoice->>'is_latest')::boolean,false) and p_invoice->>'status'='open'
+      when coalesce((p_invoice->>'is_latest')::boolean,false)
+        and (p_invoice->>'status'='open' or p_invoice->>'payment_status' in ('requires_payment_method','canceled'))
         and status='active' then 'past_due'
       else status end,
     updated_at=now()
