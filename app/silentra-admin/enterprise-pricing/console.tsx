@@ -12,7 +12,7 @@ type Row = {
   billing_interval?: string; renews_at?: string; total_cents?: number; amount_paid_cents?: number; amount_remaining_cents?: number;
   due_at?: string; amount_cents?: number; amount_refunded_cents?: number; reference?: string; paid_at?: string;
   entity?: string; label?: string; reason?: string; message?: string; event_type?: string;
-  catalog_id?: string; version_number?: number; catalog_version_id?: string; component_key?: string; category?: string; interval?: string; unit_amount_cents?: number; included_quantity?: number; active?: boolean; external_reference?: string; code?: string | null; discount_type?: string; value?: number; rule_key?: string; threshold?: number; actual_value?: number; snapshot?: Record<string, unknown>; current_version_id?: string; public_token_expires_at?: string | null; public_token_revoked_at?: string | null; version_id?: string;
+  catalog_id?: string; version_number?: number; catalog_version_id?: string; component_key?: string; category?: string; interval?: string; unit_amount_cents?: number; included_quantity?: number; active?: boolean; external_reference?: string; code?: string | null; discount_type?: string; value?: number; rule_key?: string; threshold?: number; actual_value?: number; snapshot?: Record<string, unknown>; current_version_id?: string; public_token_expires_at?: string | null; public_token_revoked_at?: string | null; version_id?: string; starts_at?: string; ends_at?: string | null; effective_at?: string; amendment_type?: string; financial_impact_cents?: number; resource_type?: string; professional_id?: string | null; location_id?: string | null; billable?: boolean; included_in_contract?: boolean; last_payment_status?: string; special_conditions?: string; adjustment_type?: string; base_amount_cents?: number; one_time_amount_cents?: number; tax_amount_cents?: number;
 };
 type Payload = {
   generatedAt: string;
@@ -33,6 +33,7 @@ type Payload = {
   };
 };
 type QuoteDetails = { quote: Row; organization?: Organization | null; versions: Row[]; events: Row[]; approvals: Row[]; conversion?: Row | null };
+type ContractDetails = { contract: Row; organization?: Organization | null; versions: Row[]; resources: Row[]; amendments: Row[]; events: Row[]; invoices: Row[]; payments: Row[]; adjustments: Row[] };
 type Tab = 'overview' | 'catalog' | 'quotes' | 'contracts' | 'organizations' | 'billing' | 'audit';
 
 const tabs: Array<{ id: Tab; label: string; icon: typeof Activity }> = [
@@ -94,6 +95,8 @@ export default function EnterprisePricingConsole() {
   const [quoteDetails, setQuoteDetails] = useState<QuoteDetails | null>(null);
   const [quoteShareUrl, setQuoteShareUrl] = useState('');
   const [quoteBusy, setQuoteBusy] = useState(false);
+  const [contractDetails, setContractDetails] = useState<ContractDetails | null>(null);
+  const [contractBusy, setContractBusy] = useState(false);
   const [quotePreview, setQuotePreview] = useState<{ totalCents: number; monthlyRecurringCents: number; annualRecurringCents: number; lines: Array<{ name: string; quantity: number; totalCents: number }> } | null>(null);
   const [revisionLocations, setRevisionLocations] = useState('1');
   const [revisionProfessionals, setRevisionProfessionals] = useState('1');
@@ -136,6 +139,16 @@ export default function EnterprisePricingConsole() {
   const quoteCatalog = data?.catalogs.find((catalog) => catalog.barbershop_id === quoteOrganization && catalog.status === 'active');
   const quotePublishedVersion = data?.versions.find((version) => version.catalog_id === quoteCatalog?.id && version.status === 'published');
   const quoteExtraComponents = data?.components.filter((component) => component.catalog_version_id === quotePublishedVersion?.id && component.active && !['base','locations','professionals'].includes(String(component.category))) ?? [];
+  const openContract = async (contractId: string) => {
+    setContractBusy(true); setError('');
+    try {
+      const response = await fetch('/api/silentra-admin/enterprise-pricing/contracts/' + contractId, { cache: 'no-store' });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Não foi possível abrir o contrato.');
+      setContractDetails(result as ContractDetails);
+    } catch (e) { setError(e instanceof Error ? e.message : 'Erro ao abrir contrato.'); }
+    finally { setContractBusy(false); }
+  };
   const openQuote = async (quoteId: string) => {
     setQuoteShareUrl('');
     setQuoteBusy(true); setError('');
