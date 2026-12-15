@@ -93,11 +93,12 @@ export function calculateEnterprisePrice(args: {
   if (recurringSubtotal < (args.minimumRecurringCents ?? 0)) throw new Error('MINIMUM_CONTRACT_VALUE_NOT_MET');
   const requestedCodes = [...new Set((input.discountCodes ?? []).map((c) => c.trim().toUpperCase()))];
   const now = input.now ?? new Date();
-  const selected = requestedCodes.map((code) => {
+  const automatic = args.discounts.filter((item) => item.code === null && isValidNow(item, now));
+  const selected = [...automatic, ...requestedCodes.map((code) => {
     const d = args.discounts.find((item) => item.code?.toUpperCase() === code);
     if (!d || !isValidNow(d, now)) throw new Error('INVALID_OR_EXPIRED_DISCOUNT');
     return d;
-  }).sort((a, b) => a.priority - b.priority || a.id.localeCompare(b.id));
+  })].sort((a, b) => a.priority - b.priority || a.id.localeCompare(b.id));
   const applied: EnterprisePricingResult['discounts'] = [];
   let previousAllowsCombination = true;
   for (const d of selected) {
