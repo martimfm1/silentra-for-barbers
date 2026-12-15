@@ -77,7 +77,7 @@ async function GET__unobserved(request: Request) {
       generatedAt: new Date().toISOString(),
       filters: { organizationId: organizationId || null, from: dateFrom, to: dateTo },
       organizations: shops,
-      catalogs, versions: versionsResult.data ?? [], components: componentsResult.data ?? [], discounts: discountsResult.data ?? [], quotes, contracts, invoices, payments, audit: recentAudit,
+      catalogs, versions: versionsResult.data ?? [], components: componentsResult.data ?? [], discounts: discountsResult.data ?? [], quotes, contracts, invoices, payments, adjustments: adjustmentsResult.data ?? [], audit: recentAudit,
       metrics: {
         mrrCents: recurringMonthlyCents, arrCents: recurringMonthlyCents * 12,
         contractedRecurringCents,
