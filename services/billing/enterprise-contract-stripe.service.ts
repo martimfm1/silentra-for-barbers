@@ -209,6 +209,9 @@ export class EnterpriseContractStripeService {
     if (!subscriptionId) return false;
     const stripe = getStripeClient();
     const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+    const latestInvoiceId = typeof subscription.latest_invoice === 'string'
+      ? subscription.latest_invoice
+      : subscription.latest_invoice?.id ?? null;
     const contractId = subscription.metadata.enterprise_contract_id?.trim();
     const barbershopId = subscription.metadata.barbershop_id?.trim();
     if (!contractId || !barbershopId) return false;
@@ -224,6 +227,7 @@ export class EnterpriseContractStripeService {
       p_event_id: eventId,
       p_invoice: {
         id: fields.id,
+        is_latest: latestInvoiceId === fields.id,
         payment_intent: paymentIntent,
         number: fields.number ?? null,
         status: fields.status ?? 'unknown',
