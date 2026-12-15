@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { sendBrevoEmail } from '@/lib/email/brevo';
 import { sendWebPushToUsers } from '@/lib/notifications/providers/push';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -19,6 +20,7 @@ type AppointmentChangeBase = {
   previousLocationName?: string;
   actorSource?: 'customer' | 'staff';
   channels?: { email?: boolean; push?: boolean };
+  excludeEmails?: string[];
 };
 
 export type BarberAppointmentChange =
@@ -44,6 +46,22 @@ export type BarberAppointmentChangeResult = {
 };
 
 type Language = 'pt' | 'en';
+
+function createEmailIdempotencyKey(parts: string[]): string {
+  const characters = createHash('sha256')
+    .update(parts.join('\\0'))
+    .digest('hex')
+    .slice(0, 32)
+    .split('');
+
+  // Brevo expects a UUID. A deterministic UUID makes retries of the same
+  // appointment transition safe without deduplicating later transitions.
+  characters[12] = '5';
+  characters[16] = ((Number.parseInt(characters[16], 16) & 0x3) | 0x8).toString(16);
+
+  const value = characters.join('');
+  return `${value.slice(0, 8)}-${value.slice(8, 12)}-${value.slice(12, 16)}-${value.slice(16, 20)}-${value.slice(20, 32)}`;
+}
 
 function escapeHtml(value: string): string {
   return value.replace(
@@ -294,11 +312,19 @@ export async function notifyBarberOfAppointmentChange(
       .startsWith('en') ? 'en' : 'pt';
     const shopName = String(shop.name || 'Silentra for Barbers').trim();
     const email = buildBarberEmail(input, shopName, language);
+    const excludedEmails = new Set(
+      (input.excludeEmails ?? [])
+        .map((email) => email.trim().toLowerCase())
+        .filter(Boolean),
+    );
     const emailRecipients = [
       ...new Map(
         uniqueRecipients
-          .filter((recipient) => recipient.email)
-          .map((recipient) => [recipient.email, recipient]),
+          .filter((recipient) => {
+            const emailAddress = recipient.email?.trim().toLowerCase();
+            return Boolean(emailAddress) && !excludedEmails.has(emailAddress!);
+          })
+          .map((recipient) => [recipient.email!.trim().toLowerCase(), recipient]),
       ).values(),
     ];
 
@@ -312,6 +338,14 @@ export async function notifyBarberOfAppointmentChange(
               senderName: shopName,
               subject: email.subject,
               htmlContent: email.htmlContent,
+              idempotencyKey: createEmailIdempotencyKey([
+                'barber-appointment-change',
+                input.event,
+                input.appointmentId,
+                recipient.email!.trim().toLowerCase(),
+                input.event === 'rescheduled' ? input.previousDateHour : input.dateHour,
+                input.event === 'rescheduled' ? input.newDateHour : input.dateHour,
+              ]),
             });
             const errorCode = result.success ? '' : result.errorCode ?? 'UNKNOWN';
             if (!result.success)
@@ -434,5 +468,12 @@ export async function sendCustomerAppointmentRescheduledEmail(input: {
     senderName: shopName,
     subject: safeSubject(subject),
     htmlContent,
+    idempotencyKey: createEmailIdempotencyKey([
+      'customer-appointment-rescheduled',
+      input.appointmentId,
+      input.to.trim().toLowerCase(),
+      input.previousDateHour,
+      input.newDateHour,
+    ]),
   });
 }
