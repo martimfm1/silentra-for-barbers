@@ -1,0 +1,41 @@
+import { NextResponse } from 'next/server';
+import { createHash, randomBytes } from 'node:crypto';
+import { withApiObservability } from '@/lib/observability/api';
+import { moduleErrorResponse, requireModuleContext } from '@/services/modules/authorization';
+export const runtime='nodejs';
+async function POST__unobserved(request:Request,{params}:{params:Promise<{quoteId:string}>}) {
+ try {
+  const {quoteId}=await params;
+  const {admin,barbershopId,userId,role}=await requireModuleContext('multi_location','team',request);
+  if(role!=='owner') return NextResponse.json({error:'Owner access required'},{status:403});
+  const {data:quote,error}=await admin.from('enterprise_quotes').select('id,status,current_version_id,valid_until,recipient_email')
+    .eq('id',quoteId).eq('barbershop_id',barbershopId).maybeSingle();
+  if(error) throw error;
+  if(!quote) return NextResponse.json({error:'Quote not found'},{status:404});
+  if(!['draft','negotiating'].includes(quote.status)) return NextResponse.json({error:'Quote cannot be sent from its current state'},{status:409});
+  if(!quote.current_version_id||new Date(quote.valid_until).getTime()<=Date.now()) return NextResponse.json({error:'Quote has expired or has no version'},{status:409});
+  const {data:approvals,error:approvalError}=await admin.from('enterprise_quote_approvals').select('id,status')
+    .eq('quote_id',quoteId).eq('version_id',quote.current_version_id);
+  if(approvalError) throw approvalError;
+  if((approvals??[]).some(a=>a.status!=='approved')) return NextResponse.json({error:'Quote requires approval before sending'},{status:409});
+  const token=randomBytes(32).toString('base64url');
+  const tokenHash=createHash('sha256').update(token).digest('hex');
+  const expiresAt=new Date(Math.min(Date.now()+14*24*60*60*1000,new Date(quote.valid_until).getTime())).toISOString();
+  const {error:updateError}=await admin.from('enterprise_quotes').update({
+    status:'sent',public_token_hash:tokenHash,public_token_expires_at:expiresAt,public_token_revoked_at:null,updated_at:new Date().toISOString()
+  }).eq('id',quoteId).eq('barbershop_id',barbershopId).in('status',['draft','negotiating']);
+  if(updateError) throw updateError;
+  const {error:eventError}=await admin.from('enterprise_quote_events').insert({
+    quote_id:quoteId,barbershop_id:barbershopId,version_id:quote.current_version_id,actor_type:'seller',actor_id:userId,event_type:'sent',
+    metadata:{tokenExpiresAt:expiresAt}
+  });
+  if(eventError) throw eventError;
+  const base=new URL(request.url).origin;
+  return NextResponse.json({url:`${base}/enterprise/quote/${token}`,expiresAt,recipientEmail:quote.recipient_email},
+    {headers:{'Cache-Control':'private, no-store'}});
+ } catch(error) {
+  const response=moduleErrorResponse(error); if(response) return response;
+  return NextResponse.json({error:'Unable to send Enterprise quote'},{status:500});
+ }
+}
+export const POST=withApiObservability('/api/enterprise/quotes/[quoteId]/send',POST__unobserved);
