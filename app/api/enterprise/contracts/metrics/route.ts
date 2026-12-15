@@ -13,7 +13,7 @@ async function GET__unobserved(request: Request) {
         .select('status,payment_method,monthly_equivalent_cents,recurring_amount_cents,billing_interval,currency')
         .eq('barbershop_id', barbershopId),
       admin.from('enterprise_contract_invoices')
-        .select('status,currency,stripe_payment_intent_id,total_cents,amount_due_cents,amount_paid_cents,amount_remaining_cents,discount_cents,tax_cents')
+        .select('status,currency,source,stripe_payment_intent_id,total_cents,amount_due_cents,amount_paid_cents,amount_remaining_cents,discount_cents,tax_cents')
         .eq('barbershop_id', barbershopId),
       admin.from('enterprise_contract_adjustments')
         .select('adjustment_type,currency,amount_cents')
@@ -29,7 +29,7 @@ async function GET__unobserved(request: Request) {
     const invoices = invoicesResult.data ?? [];
     const adjustments = adjustmentsResult.data ?? [];
     const active = contracts.filter((item) => item.status === 'active' || item.status === 'past_due');
-    const eurInvoices = invoices.filter((item) => item.currency.toUpperCase() === 'EUR');
+    const eurInvoices = invoices.filter((item) => item.currency.toUpperCase() === 'EUR' && item.status !== 'void');
     const eurAdjustments = adjustments.filter((item) => item.currency.toUpperCase() === 'EUR');
     const sum = (items: Array<Record<string, unknown>>, key: string) =>
       items.reduce((total, item) => total + Number(item[key] ?? 0), 0);
@@ -37,7 +37,7 @@ async function GET__unobserved(request: Request) {
     const invoicedCents = sum(eurInvoices, 'total_cents');
     const receivedCents = eurPayments.filter((item) => ['succeeded','partially_refunded','refunded'].includes(item.status))
       .reduce((total, item) => total + Math.max(0, Number(item.amount_cents ?? 0) - Number(item.amount_refunded_cents ?? 0)), 0)
-      + sum(eurInvoices.filter((item) => !item.stripe_payment_intent_id), 'amount_paid_cents');
+      + sum(eurInvoices.filter((item) => item.source === 'stripe' && !item.stripe_payment_intent_id), 'amount_paid_cents');
     const creditsCents = sum(eurAdjustments.filter((item) => ['credit','discount'].includes(item.adjustment_type)), 'amount_cents');
     const adjustmentsCents = sum(eurAdjustments.filter((item) => ['debit','tax_correction'].includes(item.adjustment_type)), 'amount_cents');
     const refundsCents = sum(eurAdjustments.filter((item) => item.adjustment_type === 'refund'), 'amount_cents');
@@ -54,7 +54,7 @@ async function GET__unobserved(request: Request) {
       mrrCents: mrr,
       arrCents: mrr * 12,
       invoicedCents,
-      amountDueCents: sum(eurInvoices, 'amount_due_cents'),
+      amountDueCents: sum(eurInvoices, 'amount_remaining_cents'),
       receivedCents,
       debtCents: Math.max(0, invoicedCents - receivedCents - creditsCents + adjustmentsCents),
       discountsCents: sum(eurInvoices, 'discount_cents') + sum(eurAdjustments.filter((item) => item.adjustment_type === 'discount'), 'amount_cents'),
