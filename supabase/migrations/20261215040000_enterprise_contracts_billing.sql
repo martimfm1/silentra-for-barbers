@@ -396,6 +396,16 @@ begin
     discounts_snapshot=coalesce(p_snapshot->'discounts','[]'::jsonb),
     special_conditions=coalesce(p_snapshot->>'customerTerms',special_conditions),
     authorized_features=coalesce(p_snapshot->'features',authorized_features),
+    duration_months=coalesce((p_snapshot->>'durationMonths')::integer,duration_months),
+    status=case p_amendment_type
+      when 'suspension' then 'suspended'
+      when 'reactivation' then 'active'
+      when 'cancellation' then 'cancelled'
+      else status end,
+    ends_at=case when p_amendment_type='cancellation' then p_effective_at else ends_at end,
+    renews_at=case when p_amendment_type='renewal'
+      then p_effective_at + make_interval(months=>coalesce((p_snapshot->>'durationMonths')::integer,duration_months))
+      else renews_at end,
     updated_at=now()
     where id=c.id;
   insert into public.enterprise_contract_amendments(
