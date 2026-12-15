@@ -451,7 +451,14 @@ begin
   if p_version_id is not null then
     select * into new_version from public.enterprise_contract_versions
       where id=p_version_id and contract_id=c.id;
-    if found then return jsonb_build_object('ok',true,'reused',true,'version_id',new_version.id,'version_number',new_version.version_number); end if;
+    if found then
+      if new_version.snapshot is distinct from p_snapshot
+        or new_version.pricing_result is distinct from p_pricing_result
+        or new_version.effective_at is distinct from p_effective_at then
+        raise exception 'AMENDMENT_IDEMPOTENCY_PAYLOAD_MISMATCH';
+      end if;
+      return jsonb_build_object('ok',true,'reused',true,'version_id',new_version.id,'version_number',new_version.version_number);
+    end if;
   end if;
   select * into old_version from public.enterprise_contract_versions
     where id=c.current_version_id and contract_id=c.id;
