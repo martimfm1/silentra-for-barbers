@@ -209,7 +209,7 @@ create table if not exists public.enterprise_contract_invoices (
 alter table public.enterprise_contract_invoices
   alter column stripe_invoice_id drop not null;
 alter table public.enterprise_contract_invoices
-  add column if not exists source text not null default 'stripe';
+  add column if not exists source text not null default 'manual';
 alter table public.enterprise_contract_invoices
   add column if not exists external_reference text;
 alter table public.enterprise_contract_invoices
@@ -218,10 +218,7 @@ alter table public.enterprise_contract_invoices
   drop constraint if exists enterprise_contract_invoices_source_check;
 alter table public.enterprise_contract_invoices
   add constraint enterprise_contract_invoices_source_check
-  check (
-    (source='stripe' and stripe_invoice_id is not null)
-    or (source='manual' and external_reference is not null)
-  );
+  check (source='manual' and external_reference is not null);
 create unique index if not exists enterprise_contract_invoices_idempotency_uidx
   on public.enterprise_contract_invoices(idempotency_key)
   where idempotency_key is not null;
@@ -249,14 +246,14 @@ create table if not exists public.enterprise_contract_payments (
 alter table public.enterprise_contract_payments
   alter column stripe_payment_intent_id drop not null;
 alter table public.enterprise_contract_payments
-  add column if not exists payment_method text not null default 'stripe';
+  add column if not exists payment_method text not null default 'manual';
 alter table public.enterprise_contract_payments
   add column if not exists idempotency_key text;
 alter table public.enterprise_contract_payments
   drop constraint if exists enterprise_contract_payments_payment_method_check;
 alter table public.enterprise_contract_payments
   add constraint enterprise_contract_payments_payment_method_check
-  check (payment_method in ('stripe','manual'));
+  check (payment_method = 'manual');
 alter table public.enterprise_contract_payments
   drop constraint if exists enterprise_contract_payments_refund_limit_check;
 alter table public.enterprise_contract_payments
