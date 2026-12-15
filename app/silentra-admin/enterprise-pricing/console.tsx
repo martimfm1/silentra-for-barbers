@@ -76,6 +76,14 @@ export default function EnterprisePricingConsole() {
   const [componentCategory, setComponentCategory] = useState('base');
   const [componentInterval, setComponentInterval] = useState('month');
   const [componentPrice, setComponentPrice] = useState('0');
+  const [discountName, setDiscountName] = useState('');
+  const [discountCode, setDiscountCode] = useState('');
+  const [discountType, setDiscountType] = useState('percentage');
+  const [discountValue, setDiscountValue] = useState('1000');
+  const [annualDiscount, setAnnualDiscount] = useState('0');
+  const [minimumRecurring, setMinimumRecurring] = useState('0');
+  const [ruleKey, setRuleKey] = useState('custom_rule');
+  const [ruleJson, setRuleJson] = useState('{}');
   const [actionBusy, setActionBusy] = useState(false);
   const [notice, setNotice] = useState('');
 
@@ -103,6 +111,7 @@ export default function EnterprisePricingConsole() {
   const orgVersions = data?.versions.filter((row) => row.catalog_id === orgCatalog?.id) ?? [];
   const activeVersion = orgVersions.find((row) => row.status === 'draft') ?? orgVersions[0];
   const versionComponents = data?.components.filter((row) => row.catalog_version_id === activeVersion?.id) ?? [];
+  const versionDiscounts = data?.discounts.filter((row) => row.catalog_version_id === activeVersion?.id) ?? [];
   const mutateCatalog = async (action: string, extra: Record<string, unknown> = {}) => {
     if (!orgId) return;
     setActionBusy(true); setError(''); setNotice('');
@@ -178,6 +187,23 @@ export default function EnterprisePricingConsole() {
             <label className="grid gap-1 text-xs text-zinc-500">Preço (€)<input className={field} type="number" min="0" step="0.01" value={componentPrice} onChange={(e) => setComponentPrice(e.target.value)} disabled={activeVersion.status !== 'draft'} /></label>
           </div>
           {activeVersion.status === 'draft' && <button className={primary} disabled={actionBusy} onClick={() => void mutateCatalog('save_component', { component: { component_key: componentKey, name: componentName, category: componentCategory, interval: componentInterval, unit_amount_cents: Math.round(Number(componentPrice.replace(',', '.')) * 100), included_quantity: 0, min_quantity: 0, max_quantity: null, tax_rate_bps: 0, active: true } })}>Guardar componente</button>}
+          <div className="grid gap-4 border-t border-white/[0.07] pt-4 lg:grid-cols-2">
+            <div className="space-y-3"><h4 className="text-sm font-semibold">Desconto / promoção</h4>
+              <label className="grid gap-1 text-xs text-zinc-500">Nome<input className={field} value={discountName} onChange={(e) => setDiscountName(e.target.value)} disabled={activeVersion.status !== 'draft'} /></label>
+              <label className="grid gap-1 text-xs text-zinc-500">Código opcional<input className={field} value={discountCode} onChange={(e) => setDiscountCode(e.target.value.toUpperCase())} disabled={activeVersion.status !== 'draft'} /></label>
+              <div className="grid grid-cols-2 gap-2"><select className={field} value={discountType} onChange={(e) => setDiscountType(e.target.value)} disabled={activeVersion.status !== 'draft'}><option value="percentage">Percentagem (bps)</option><option value="fixed">Valor fixo (cêntimos)</option></select><input className={field} type="number" min="0" value={discountValue} onChange={(e) => setDiscountValue(e.target.value)} disabled={activeVersion.status !== 'draft'} /></div>
+              {activeVersion.status === 'draft' && <button className={primary} disabled={actionBusy || discountName.trim().length < 2} onClick={() => void mutateCatalog('save_discount', { discount: { name: discountName, code: discountCode || null, discount_type: discountType, value: Number(discountValue), scope: 'global', priority: 100, combinable: false, active: true } })}>Guardar desconto</button>}
+              {versionDiscounts.map((item) => <p key={item.id} className="rounded-lg border border-white/[0.07] p-2 text-xs text-zinc-300">{item.name} · {item.code || 'sem código'} · {item.discount_type === 'percentage' ? (Number(item.value) / 100).toFixed(2) + '%' : money(Number(item.value))}</p>)}
+            </div>
+            <div className="space-y-3"><h4 className="text-sm font-semibold">Regras e periodicidade</h4>
+              <label className="grid gap-1 text-xs text-zinc-500">Desconto anual (bps)<input className={field} type="number" min="0" max="10000" value={annualDiscount} onChange={(e) => setAnnualDiscount(e.target.value)} disabled={activeVersion.status !== 'draft'} /></label>
+              <label className="grid gap-1 text-xs text-zinc-500">Mínimo recorrente (€)<input className={field} type="number" min="0" step="0.01" value={minimumRecurring} onChange={(e) => setMinimumRecurring(e.target.value)} disabled={activeVersion.status !== 'draft'} /></label>
+              {activeVersion.status === 'draft' && <button className={primary} disabled={actionBusy} onClick={() => void mutateCatalog('save_version_settings', { annualDiscountBps: Number(annualDiscount), minimumRecurringCents: Math.round(Number(minimumRecurring.replace(',', '.')) * 100) })}>Guardar condições</button>}
+              <label className="grid gap-1 text-xs text-zinc-500">Chave da regra<input className={field} value={ruleKey} onChange={(e) => setRuleKey(e.target.value)} disabled={activeVersion.status !== 'draft'} /></label>
+              <label className="grid gap-1 text-xs text-zinc-500">Valor JSON<textarea className="min-h-20 rounded-xl border border-white/10 bg-[#0b110e] p-3 text-xs text-zinc-100" value={ruleJson} onChange={(e) => setRuleJson(e.target.value)} disabled={activeVersion.status !== 'draft'} /></label>
+              {activeVersion.status === 'draft' && <button className="rounded-xl border border-white/10 px-3 py-2 text-xs text-zinc-200" disabled={actionBusy} onClick={() => { try { const value = JSON.parse(ruleJson); void mutateCatalog('save_rule', { ruleKey, ruleValue: value }); } catch { setError('A regra tem de conter JSON válido.'); } }}>Guardar regra</button>}
+            </div>
+          </div>
           <div className="space-y-2"><h4 className="text-sm font-semibold">Componentes configurados</h4>{versionComponents.length ? versionComponents.map((item) => <div key={item.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] p-3"><div><p className="text-sm font-medium">{item.name} <span className="text-xs text-zinc-600">{item.component_key}</span></p><p className="text-xs text-zinc-500">{item.category} · {item.interval}</p></div><span className="text-sm font-semibold text-emerald-200">{money(item.unit_amount_cents)}</span></div>) : <Empty title="Sem componentes" detail="Adiciona os componentes base, localizações e profissionais antes de publicar." />}</div>
         </div>}
         {!orgCatalog && <Empty title="Sem catálogo" detail="Cria um catálogo para esta organização e começa a configurar os preços." />}
