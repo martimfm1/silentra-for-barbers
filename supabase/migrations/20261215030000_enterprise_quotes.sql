@@ -235,7 +235,7 @@ begin
   ) returning * into v;
   update public.enterprise_quotes set current_version_id=v.id,status=next_status,
     public_token_hash=null,public_token_expires_at=null,public_token_revoked_at=coalesce(public_token_revoked_at,now()),
-    updated_at=now() where id=q.id;
+    last_viewed_at=null,updated_at=now() where id=q.id;
   for item in select value from jsonb_array_elements(coalesce(p_approvals,'[]'::jsonb)) loop
     insert into public.enterprise_quote_approvals(quote_id,barbershop_id,version_id,rule_key,threshold,actual_value,requested_by)
     values(q.id,p_barbershop_id,v.id,item->>'rule_key',(item->>'threshold')::bigint,(item->>'actual_value')::bigint,p_user_id);
