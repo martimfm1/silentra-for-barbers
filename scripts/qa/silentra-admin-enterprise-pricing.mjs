@@ -22,6 +22,7 @@ assert.match(api, /enterprise_contract_payments/);
 assert.match(api, /enterprise_contract_invoices/);
 assert.match(api, /enterprise_quote_events/);
 assert.match(api, /receivedCents/);
+assert.match(api, /row.paid_at \?\? row.created_at/);
 assert.match(api, /invoicedCents/);
 assert.match(api, /mrrCents/);
 assert.match(api, /arrCents/);
