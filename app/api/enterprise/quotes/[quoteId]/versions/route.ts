@@ -43,7 +43,7 @@ async function POST__unobserved(request:Request,{params}:{params:Promise<{quoteI
   const discountCodes=Array.isArray(discountCodesValue)?discountCodesValue as string[]:[];
   const customPrices=Array.isArray(customPricesValue)?customPricesValue as Array<{componentId:string;unitAmountCents:number}>:[];
   const customerTerms=clean(b.customerTerms??previous.customerTerms,10000);
-  if(recipientName.length<2||!/^\\S+@\\S+\\.\\S+$/.test(recipientEmail)||Number.isNaN(validUntil.getTime())||
+  if(recipientName.length<2||!/^\S+@\S+\.\S+$/.test(recipientEmail)||Number.isNaN(validUntil.getTime())||
    validUntil.getTime()<=Date.now()||(duration!==null&&(!Number.isInteger(duration)||duration<1||duration>120))||
    !Number.isInteger(locations)||!Number.isInteger(professionals)||(interval!=='month'&&interval!=='year')||
    !Array.isArray(extrasValue)||extras.length>50||!discountCodes.every(code=>typeof code==='string')||discountCodes.length>20||
