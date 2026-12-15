@@ -105,8 +105,9 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       customerTerms: body.customerTerms === undefined ? clean(previous.customerTerms, 10000) : clean(body.customerTerms, 10000),
       amendmentReason: reason,
     };
-    const nextRecurring = interval === 'year' ? pricing.annualRecurringCents : pricing.monthlyRecurringCents;
-    const impact = nextRecurring - Number(contract.recurring_amount_cents ?? 0);
+    const recurringImpact = Number(pricing.equivalentMonthlyCents ?? pricing.monthlyRecurringCents) - Number(contract.monthly_equivalent_cents ?? 0);
+    const oneTimeImpact = Number(pricing.oneTimeCents ?? 0) - Number(currentVersion.one_time_amount_cents ?? 0);
+    const impact = recurringImpact + oneTimeImpact;
     const changes = [
       Number(locations) !== Number(contract.locations_contracted) ? 'locations_changed' : null,
       Number(professionals) !== Number(contract.professionals_contracted) ? 'professionals_changed' : null,
