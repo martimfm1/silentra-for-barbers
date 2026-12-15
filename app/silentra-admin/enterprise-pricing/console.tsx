@@ -93,6 +93,26 @@ export default function EnterprisePricingConsole() {
   const normalized = search.trim().toLowerCase();
   const matches = (row: Row) => !normalized || [row.organization?.name, row.name, row.recipient_name, row.recipient_email, row.status, row.reference, row.external_reference, row.event_type, row.label, row.reason, row.contract_number, row.quote_number].some((value) => String(value ?? '').toLowerCase().includes(normalized));
   const metrics = data?.metrics;
+  const orgId = selectedOrganization || organizationId || data?.organizations[0]?.id || '';
+  const orgCatalog = data?.catalogs.find((row) => row.barbershop_id === orgId);
+  const orgVersions = data?.versions.filter((row) => row.catalog_id === orgCatalog?.id) ?? [];
+  const activeVersion = orgVersions.find((row) => row.status === 'draft') ?? orgVersions[0];
+  const versionComponents = data?.components.filter((row) => row.catalog_version_id === activeVersion?.id) ?? [];
+  const mutateCatalog = async (action: string, extra: Record<string, unknown> = {}) => {
+    if (!orgId) return;
+    setActionBusy(true); setError(''); setNotice('');
+    try {
+      const response = await fetch('/api/silentra-admin/enterprise-pricing/catalog', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, organizationId: orgId, ...(orgCatalog ? { catalogId: orgCatalog.id } : {}), ...(activeVersion ? { versionId: activeVersion.id } : {}), ...extra }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'A operação comercial falhou.');
+      setNotice('Alteração comercial guardada.');
+      await load();
+    } catch (e) { setError(e instanceof Error ? e.message : 'A operação falhou.'); }
+    finally { setActionBusy(false); }
+  };
 
   return <main className="min-h-screen bg-[#080c0a] px-3 py-5 text-zinc-100 sm:px-6 lg:px-8">
     <div className="mx-auto max-w-[1680px] space-y-6">
