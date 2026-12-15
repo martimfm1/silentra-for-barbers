@@ -33,6 +33,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       Number(amountPaid) > Number(total) || Number(total) !== Number(subtotal) - Number(discount) + Number(tax) ||
       !['open', 'paid', 'void'].includes(String(status)) ||
       (status === 'paid' && Number(amountPaid) !== Number(total)) ||
+      (status === 'void' && Number(amountPaid) !== 0) ||
       (dueAt && Number.isNaN(dueAt.getTime())) ||
       (periodStart && Number.isNaN(periodStart.getTime())) ||
       (periodEnd && Number.isNaN(periodEnd.getTime())) ||
@@ -85,12 +86,34 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       Number(result.total_cents) !== Number(total) || Number(result.amount_paid_cents) !== Number(amountPaid)) {
       return NextResponse.json({ error: 'Idempotency key was already used with different invoice details' }, { status: 409 });
     }
+    if (Number(amountPaid) > 0) {
+      const paymentKey = `manual-invoice-payment:${contractId}:${requestKey}`;
+      const { data: payment, error: paymentError } = await admin.from('enterprise_contract_payments').upsert({
+        contract_id: contractId, barbershop_id: barbershopId,
+        stripe_payment_intent_id: null, stripe_invoice_id: null,
+        status: 'succeeded', payment_method: 'manual', currency: 'EUR',
+        amount_cents: Number(amountPaid), amount_refunded_cents: 0,
+        reference, paid_at: new Date().toISOString(), idempotency_key: paymentKey,
+        last_synced_at: new Date().toISOString(),
+      }, { onConflict: 'idempotency_key', ignoreDuplicates: true }).select('*').maybeSingle();
+      if (paymentError) throw paymentError;
+      if (!payment) {
+        const existingPayment = await admin.from('enterprise_contract_payments').select('amount_cents,reference,payment_method')
+          .eq('idempotency_key', paymentKey).eq('barbershop_id', barbershopId).maybeSingle();
+        if (existingPayment.error) throw existingPayment.error;
+        if (!existingPayment.data || existingPayment.data.payment_method !== 'manual' ||
+          Number(existingPayment.data.amount_cents) !== Number(amountPaid) || existingPayment.data.reference !== reference) {
+          return NextResponse.json({ error: 'Idempotency key was already used with different payment details' }, { status: 409 });
+        }
+      }
+    }
+    const { error: contractUpdateError } = await admin.from('enterprise_contracts').update({
+      last_invoice_id: reference,
+      ...(Number(amountPaid) > 0 ? { last_payment_status: 'paid' } : {}),
+      updated_at: new Date().toISOString(),
+    }).eq('id', contractId).eq('barbershop_id', barbershopId);
+    if (contractUpdateError) throw contractUpdateError;
     if (invoice) {
-      const { error: contractUpdateError } = await admin.from('enterprise_contracts').update({
-        last_invoice_id: reference,
-        updated_at: new Date().toISOString(),
-      }).eq('id', contractId).eq('barbershop_id', barbershopId);
-      if (contractUpdateError) throw contractUpdateError;
       const { error: eventError } = await admin.from('enterprise_contract_events').insert({
         contract_id: contractId, barbershop_id: barbershopId, actor_id: userId,
         event_type: 'contract.manual_invoice.recorded',
