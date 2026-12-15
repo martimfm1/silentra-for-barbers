@@ -12,7 +12,7 @@ type Row = {
   billing_interval?: string; renews_at?: string; total_cents?: number; amount_paid_cents?: number; amount_remaining_cents?: number;
   due_at?: string; amount_cents?: number; amount_refunded_cents?: number; reference?: string; paid_at?: string;
   entity?: string; label?: string; reason?: string; message?: string; event_type?: string;
-  catalog_id?: string; version_number?: number; catalog_version_id?: string; component_key?: string; category?: string; interval?: string; unit_amount_cents?: number; included_quantity?: number; external_reference?: string; code?: string | null; discount_type?: string; value?: number;
+  catalog_id?: string; version_number?: number; catalog_version_id?: string; component_key?: string; category?: string; interval?: string; unit_amount_cents?: number; included_quantity?: number; active?: boolean; external_reference?: string; code?: string | null; discount_type?: string; value?: number;
 };
 type Payload = {
   generatedAt: string;
@@ -279,7 +279,7 @@ export default function EnterprisePricingConsole() {
       </section>}
       {data && tab === 'quotes' && <section className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Propostas Enterprise</h2><p className="text-sm text-zinc-500">Estados, destinatários e validade das propostas.</p></div><span className="text-xs text-zinc-500">{data.quotes.length} propostas</span></div><div className={card + ' grid gap-3 sm:grid-cols-2 lg:grid-cols-4'}>
           <div className="sm:col-span-2 lg:col-span-4"><h3 className="font-semibold">Nova proposta</h3><p className="text-xs text-zinc-500">O preço é recalculado no servidor com a versão publicada do catálogo da organização.</p></div>
-          <label className="grid gap-1 text-xs text-zinc-500">Organização<select className={field} value={quoteOrganization} onChange={(e) => setQuoteOrganization(e.target.value)}><option value="">Selecionar organização…</option>{data.organizations.map((org) => <option key={org.id} value={org.id}>{org.name}</option>)}</select></label>
+          <label className="grid gap-1 text-xs text-zinc-500">Organização<select className={field} value={quoteOrganization} onChange={(e) => { setQuoteOrganization(e.target.value); setQuoteExtras([]); setQuoteDiscountCodes(''); }}><option value="">Selecionar organização…</option>{data.organizations.map((org) => <option key={org.id} value={org.id}>{org.name}</option>)}</select></label>
           <label className="grid gap-1 text-xs text-zinc-500">Nome do destinatário<input className={field} value={quoteRecipient} onChange={(e) => setQuoteRecipient(e.target.value)} /></label>
           <label className="grid gap-1 text-xs text-zinc-500">Email<input className={field} type="email" value={quoteEmail} onChange={(e) => setQuoteEmail(e.target.value)} /></label>
           <label className="grid gap-1 text-xs text-zinc-500">Validade<input className={field} type="date" value={quoteValidUntil} onChange={(e) => setQuoteValidUntil(e.target.value)} /></label>
