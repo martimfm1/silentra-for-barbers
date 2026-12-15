@@ -465,7 +465,7 @@ begin
   tax := coalesce((p_pricing_result->>'taxCents')::bigint,0);
   total := coalesce((p_pricing_result->>'totalCents')::bigint,0);
   insert into public.enterprise_contract_versions(
-    contract_id,barbershop_id,version_number,source,snapshot,pricing_result,billing_interval,
+    id,contract_id,barbershop_id,version_number,source,snapshot,pricing_result,billing_interval,
     recurring_amount_cents,monthly_equivalent_cents,one_time_amount_cents,discount_amount_cents,
     tax_amount_cents,total_amount_cents,effective_at,created_by
   ) values(coalesce(p_version_id,gen_random_uuid()),c.id,p_barbershop_id,next_number,'amendment',p_snapshot,p_pricing_result,next_interval,
