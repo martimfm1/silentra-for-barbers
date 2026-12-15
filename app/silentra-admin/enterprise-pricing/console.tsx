@@ -1,0 +1,138 @@
+'use client';
+
+import Link from 'next/link';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Activity, ArrowLeft, Building2, CalendarClock, CheckCircle2, CircleDollarSign, CreditCard, FileText, Layers3, RefreshCw, Search, ShieldCheck, Wallet } from 'lucide-react';
+
+type Organization = { id: string; name: string; slug: string | null };
+type Row = Record<string, any> & { id: string; barbershop_id: string; created_at?: string; organization?: Organization | null };
+type Payload = {
+  generatedAt: string;
+  organizations: Organization[];
+  catalogs: Row[];
+  quotes: Row[];
+  contracts: Row[];
+  invoices: Row[];
+  payments: Row[];
+  audit: Row[];
+  metrics: {
+    mrrCents: number; arrCents: number; contractedRecurringCents: number; invoicedCents: number; receivedCents: number;
+    averageTicketCents: number; averageDiscountCents: number; pendingQuotes: number; conversionRateBps: number;
+    activeContracts: number; upcomingRenewals: number; failedPayments: number; overdueInvoices: number;
+  };
+};
+type Tab = 'overview' | 'catalog' | 'quotes' | 'contracts' | 'organizations' | 'billing' | 'audit';
+
+const tabs: Array<{ id: Tab; label: string; icon: typeof Activity }> = [
+  { id: 'overview', label: 'Dashboard', icon: Activity },
+  { id: 'catalog', label: 'Catálogo', icon: Layers3 },
+  { id: 'quotes', label: 'Propostas', icon: FileText },
+  { id: 'contracts', label: 'Contratos', icon: ShieldCheck },
+  { id: 'organizations', label: 'Organizações', icon: Building2 },
+  { id: 'billing', label: 'Faturação', icon: Wallet },
+  { id: 'audit', label: 'Auditoria', icon: CheckCircle2 },
+];
+const money = (cents: number) => new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format((Number(cents) || 0) / 100);
+const date = (value?: string | null) => value ? new Intl.DateTimeFormat('pt-PT', { dateStyle: 'medium' }).format(new Date(value)) : '—';
+const card = 'rounded-2xl border border-white/[0.08] bg-[#111815]/90 p-4 sm:p-5';
+const field = 'h-10 min-w-0 rounded-xl border border-white/10 bg-[#0b110e] px-3 text-sm text-zinc-100 outline-none focus:border-emerald-300/40';
+const primary = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-[#07110c] transition hover:bg-emerald-200 disabled:opacity-50';
+
+function Metric({ label, value, note, icon: Icon }: { label: string; value: string; note: string; icon: typeof Activity }) {
+  return <section className={card}><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-xs text-zinc-500">{label}</p><p className="mt-3 text-2xl font-semibold tracking-tight text-white tabular-nums">{value}</p><p className="mt-1 text-[11px] text-zinc-600">{note}</p></div><Icon className="size-4 shrink-0 text-emerald-300" /></div></section>;
+}
+function Empty({ title, detail }: { title: string; detail: string }) {
+  return <div className="rounded-2xl border border-dashed border-white/10 px-5 py-12 text-center"><p className="text-sm font-medium text-zinc-300">{title}</p><p className="mx-auto mt-1 max-w-md text-xs leading-5 text-zinc-600">{detail}</p></div>;
+}
+function DataTable({ headers, rows, empty }: { headers: string[]; rows: React.ReactNode; empty: boolean }) {
+  if (empty) return <Empty title="Sem registos para apresentar" detail="Quando existirem dados comerciais reais que correspondam aos filtros, serão apresentados aqui." />;
+  return <div className="overflow-x-auto rounded-2xl border border-white/[0.08]"><table className="w-full min-w-[720px] text-left text-sm"><thead className="bg-white/[0.035] text-[11px] uppercase tracking-wider text-zinc-500"><tr>{headers.map((header) => <th key={header} className="px-4 py-3 font-medium">{header}</th>)}</tr></thead><tbody className="divide-y divide-white/[0.06]">{rows}</tbody></table></div>;
+}
+
+export default function EnterprisePricingConsole() {
+  const [tab, setTab] = useState<Tab>('overview');
+  const [data, setData] = useState<Payload | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [organizationId, setOrganizationId] = useState('');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [search, setSearch] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true); setError('');
+    try {
+      const params = new URLSearchParams();
+      if (organizationId) params.set('organizationId', organizationId);
+      if (from) params.set('from', new Date(from + 'T00:00:00').toISOString());
+      if (to) params.set('to', new Date(to + 'T23:59:59.999').toISOString());
+      const response = await fetch('/api/silentra-admin/enterprise-pricing/overview?' + params.toString(), { cache: 'no-store' });
+      const payload = await response.json() as Payload & { error?: string };
+      if (!response.ok || !payload.metrics) throw new Error(payload.error || 'Não foi possível carregar a área comercial.');
+      setData(payload);
+    } catch (e) { setError(e instanceof Error ? e.message : 'Erro inesperado.'); }
+    finally { setLoading(false); }
+  }, [organizationId, from, to]);
+
+  useEffect(() => { void load(); }, [load]);
+  const normalized = search.trim().toLowerCase();
+  const matches = (row: Row) => !normalized || [row.organization?.name, row.name, row.recipient_name, row.recipient_email, row.status, row.reference, row.external_reference, row.event_type, row.label, row.reason, row.contract_number, row.quote_number].some((value) => String(value ?? '').toLowerCase().includes(normalized));
+  const metrics = data?.metrics;
+
+  return <main className="min-h-screen bg-[#080c0a] px-3 py-5 text-zinc-100 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1680px] space-y-6">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <Link href="/silentra-admin" className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-300" aria-label="Voltar à Silentra Admin"><ArrowLeft className="size-4" /></Link>
+          <div><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300">Silentra Admin · Centro comercial</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">Enterprise Pricing</h1><p className="mt-1 text-sm text-zinc-500">Catálogo, propostas, contratos e faturação num único espaço.</p></div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2"><span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/15 bg-emerald-300/[0.06] px-3 py-2 text-xs text-emerald-100"><ShieldCheck className="size-3.5" /> Administração protegida</span><button className={primary} onClick={() => void load()} disabled={loading}><RefreshCw className={'size-4 ' + (loading ? 'animate-spin' : '')} /> Atualizar</button></div>
+      </header>
+
+      <section className="grid gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-3 sm:grid-cols-[minmax(180px,1fr)_170px_170px_auto] sm:items-end">
+        <label className="grid gap-1.5 text-xs text-zinc-500">Organização<select className={field} value={organizationId} onChange={(e) => setOrganizationId(e.target.value)}><option value="">Todas as organizações</option>{(data?.organizations ?? []).map((org) => <option key={org.id} value={org.id}>{org.name}</option>)}</select></label>
+        <label className="grid gap-1.5 text-xs text-zinc-500">Desde<input className={field} type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
+        <label className="grid gap-1.5 text-xs text-zinc-500">Até<input className={field} type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
+        <button className="h-10 rounded-xl border border-white/10 px-4 text-sm text-zinc-300 hover:bg-white/[0.05]" onClick={() => { setOrganizationId(''); setFrom(''); setTo(''); }}>Limpar filtros</button>
+      </section>
+
+      <nav aria-label="Gestão comercial Enterprise" className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">{tabs.map((item) => { const Icon = item.icon; return <button key={item.id} onClick={() => setTab(item.id)} className={'flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-medium transition ' + (tab === item.id ? 'border-emerald-300/25 bg-emerald-300/[0.08] text-emerald-100' : 'border-white/[0.07] bg-white/[0.02] text-zinc-500 hover:text-zinc-200')}><Icon className="size-4" />{item.label}</button>; })}</nav>
+
+      {error && <div role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/[0.07] p-3 text-sm text-rose-200">{error}</div>}
+      {loading && !data ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <div key={i} className={card + ' h-28 animate-pulse bg-white/[0.025]'} />)}</div> : null}
+      {!loading && !error && !data ? <Empty title="Não foi possível carregar os dados" detail="Atualiza a página para tentar novamente." /> : null}
+
+      {data && tab === 'overview' && <div className="space-y-5">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <Metric label="MRR Enterprise" value={money(metrics!.mrrCents)} note="Equivalente mensal dos contratos ativos" icon={CircleDollarSign} />
+          <Metric label="ARR Enterprise" value={money(metrics!.arrCents)} note="MRR contratado × 12" icon={CalendarClock} />
+          <Metric label="Receita recorrente contratada" value={money(metrics!.contractedRecurringCents)} note="Valor mensal normalizado dos contratos ativos" icon={Layers3} />
+          <Metric label="Receita faturada" value={money(metrics!.invoicedCents)} note="Faturas manuais registadas no período" icon={FileText} />
+          <Metric label="Receita recebida" value={money(metrics!.receivedCents)} note="Pagamentos confirmados, líquidos de reembolsos" icon={Wallet} />
+          <Metric label="Ticket médio" value={money(metrics!.averageTicketCents)} note="Média mensal por contrato ativo" icon={CircleDollarSign} />
+          <Metric label="Desconto médio" value={money(metrics!.averageDiscountCents)} note="Média por contrato ativo" icon={CreditCard} />
+          <Metric label="Propostas pendentes" value={String(metrics!.pendingQuotes)} note="Em preparação, aprovação ou negociação" icon={FileText} />
+          <Metric label="Taxa de conversão" value={(metrics!.conversionRateBps / 100).toFixed(1) + '%'} note="Propostas aceites ou convertidas / total" icon={CheckCircle2} />
+          <Metric label="Contratos ativos" value={String(metrics!.activeContracts)} note="Estado contratual ativo" icon={ShieldCheck} />
+          <Metric label="Renovações próximas" value={String(metrics!.upcomingRenewals)} note="Nos próximos 30 dias" icon={CalendarClock} />
+          <Metric label="Pagamentos falhados" value={String(metrics!.failedPayments)} note="Registos no ledger manual" icon={Activity} />
+        </div>
+        <div className="grid gap-3 md:grid-cols-2"><section className={card}><h2 className="font-semibold">Separação financeira</h2><p className="mt-2 text-sm leading-6 text-zinc-500">O valor contratado representa a obrigação recorrente dos contratos ativos. O valor faturado vem das faturas externas registadas. O valor recebido considera apenas pagamentos confirmados e deduz reembolsos.</p></section><section className={card}><h2 className="font-semibold">Atenção operacional</h2><div className="mt-3 flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-amber-300/10 px-3 py-2 text-amber-200">{metrics!.overdueInvoices} faturas vencidas</span><span className="rounded-full bg-white/[0.05] px-3 py-2 text-zinc-300">{metrics!.upcomingRenewals} renovações em 30 dias</span><span className="rounded-full bg-white/[0.05] px-3 py-2 text-zinc-300">{metrics!.failedPayments} pagamentos falhados</span></div></section></div>
+      </div>}
+
+      {data && tab === 'catalog' && <section className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Catálogos comerciais</h2><p className="text-sm text-zinc-500">Catálogos existentes e respetiva organização.</p></div><span className="text-xs text-zinc-500">{data.catalogs.length} catálogos</span></div><DataTable headers={['Catálogo','Organização','Estado','Criado','Atualizado']} empty={!data.catalogs.length}><>{data.catalogs.filter(matches).map((row) => <tr key={row.id}><td className="px-4 py-3 font-medium text-white">{row.name}</td><td className="px-4 py-3 text-zinc-400">{row.organization?.name ?? '—'}</td><td className="px-4 py-3 text-zinc-400">{row.status}</td><td className="px-4 py-3 text-zinc-500">{date(row.created_at)}</td><td className="px-4 py-3 text-zinc-500">{date(row.updated_at)}</td></tr>)}</></DataTable><p className="text-xs text-zinc-600">As versões publicadas são imutáveis; alterações comerciais devem criar uma nova versão. A gestão detalhada de componentes e regras será exposta neste centro através dos serviços do Pricing Engine.</p></section>}
+
+      {data && tab === 'quotes' && <section className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Propostas Enterprise</h2><p className="text-sm text-zinc-500">Estados, destinatários e validade das propostas.</p></div><span className="text-xs text-zinc-500">{data.quotes.length} propostas</span></div><div className="flex items-center gap-2"><Search className="size-4 text-zinc-600" /><input className={field + ' w-full max-w-sm'} placeholder="Pesquisar propostas…" value={search} onChange={(e) => setSearch(e.target.value)} /></div><DataTable headers={['Proposta','Organização','Destinatário','Estado','Validade','Criada']} empty={!data.quotes.filter(matches).length}><>{data.quotes.filter(matches).map((row) => <tr key={row.id}><td className="px-4 py-3 font-semibold text-white">#{row.quote_number}</td><td className="px-4 py-3 text-zinc-400">{row.organization?.name ?? '—'}</td><td className="px-4 py-3 text-zinc-400">{row.recipient_name}<span className="block text-xs text-zinc-600">{row.recipient_email}</span></td><td className="px-4 py-3 text-zinc-400">{row.status}</td><td className="px-4 py-3 text-zinc-500">{date(row.valid_until)}</td><td className="px-4 py-3 text-zinc-500">{date(row.created_at)}</td></tr>)}</></DataTable></section>}
+
+      {data && tab === 'contracts' && <section className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Contratos</h2><p className="text-sm text-zinc-500">Termos atuais e recursos faturáveis.</p></div><Link href="/silentra-admin/enterprise" className={primary}>Abrir gestão de contratos</Link></div><DataTable headers={['Contrato','Organização','Estado','Profissionais','Localizações','Recorrência','Renovação']} empty={!data.contracts.length}><>{data.contracts.filter(matches).map((row) => <tr key={row.id}><td className="px-4 py-3 font-semibold text-white">#{row.contract_number}</td><td className="px-4 py-3 text-zinc-400">{row.organization?.name ?? '—'}</td><td className="px-4 py-3 text-zinc-400">{row.status}</td><td className="px-4 py-3 text-zinc-400">{row.professionals_contracted}</td><td className="px-4 py-3 text-zinc-400">{row.locations_contracted}</td><td className="px-4 py-3 text-zinc-300">{money(row.recurring_amount_cents)} / {row.billing_interval === 'year' ? 'ano' : 'mês'}</td><td className="px-4 py-3 text-zinc-500">{date(row.renews_at)}</td></tr>)}</></DataTable></section>}
+
+      {data && tab === 'organizations' && <section className="space-y-3"><h2 className="text-lg font-semibold">Organizações</h2><DataTable headers={['Organização','Catálogos','Propostas','Contratos','Plano comercial']} empty={!data.organizations.length}><>{data.organizations.filter((org) => !organizationId || org.id === organizationId).filter((org) => !normalized || org.name.toLowerCase().includes(normalized)).map((org) => <tr key={org.id}><td className="px-4 py-3 font-medium text-white">{org.name}</td><td className="px-4 py-3 text-zinc-400">{data.catalogs.filter((row) => row.barbershop_id === org.id).length}</td><td className="px-4 py-3 text-zinc-400">{data.quotes.filter((row) => row.barbershop_id === org.id).length}</td><td className="px-4 py-3 text-zinc-400">{data.contracts.filter((row) => row.barbershop_id === org.id).length}</td><td className="px-4 py-3 text-zinc-500">{data.contracts.find((row) => row.barbershop_id === org.id && row.status === 'active') ? 'Enterprise ativo' : 'Sem contrato ativo'}</td></tr>)}</></DataTable></section>}
+
+      {data && tab === 'billing' && <section className="space-y-5"><div><h2 className="text-lg font-semibold">Faturação manual</h2><p className="text-sm text-zinc-500">Faturas e movimentos de recebimento. Não existe sincronização Stripe nesta área.</p></div><div className="space-y-2"><h3 className="text-sm font-semibold text-zinc-300">Faturas</h3><DataTable headers={['Referência','Organização','Estado','Total','Recebido','Em dívida','Vencimento']} empty={!data.invoices.length}><>{data.invoices.filter(matches).map((row) => <tr key={row.id}><td className="px-4 py-3 text-white">{row.invoice_number || row.external_reference}</td><td className="px-4 py-3 text-zinc-400">{row.organization?.name ?? '—'}</td><td className="px-4 py-3 text-zinc-400">{row.status}</td><td className="px-4 py-3 text-zinc-300">{money(row.total_cents)}</td><td className="px-4 py-3 text-zinc-300">{money(row.amount_paid_cents)}</td><td className="px-4 py-3 text-amber-200">{money(row.amount_remaining_cents)}</td><td className="px-4 py-3 text-zinc-500">{date(row.due_at)}</td></tr>)}</></DataTable></div><div className="space-y-2"><h3 className="text-sm font-semibold text-zinc-300">Pagamentos</h3><DataTable headers={['Organização','Estado','Valor','Reembolso','Referência','Data']} empty={!data.payments.length}><>{data.payments.filter(matches).map((row) => <tr key={row.id}><td className="px-4 py-3 text-zinc-400">{row.organization?.name ?? '—'}</td><td className="px-4 py-3 text-zinc-400">{row.status}</td><td className="px-4 py-3 text-zinc-300">{money(row.amount_cents)}</td><td className="px-4 py-3 text-zinc-400">{money(row.amount_refunded_cents)}</td><td className="px-4 py-3 text-zinc-500">{row.reference || '—'}</td><td className="px-4 py-3 text-zinc-500">{date(row.paid_at || row.created_at)}</td></tr>)}</></DataTable></div></section>}
+
+      {data && tab === 'audit' && <section className="space-y-3"><h2 className="text-lg font-semibold">Auditoria comercial</h2><p className="text-sm text-zinc-500">Eventos contratuais, propostas, adendas e ajustes financeiros, por ordem cronológica.</p><DataTable headers={['Evento','Tipo','Organização','Detalhe','Data']} empty={!data.audit.length}><>{data.audit.filter(matches).map((row) => <tr key={row.id + row.entity}><td className="px-4 py-3 font-medium text-white">{row.label}</td><td className="px-4 py-3 text-zinc-400">{row.entity}</td><td className="px-4 py-3 text-zinc-400">{row.organization?.name ?? '—'}</td><td className="max-w-[360px] truncate px-4 py-3 text-zinc-500">{row.reason || row.message || row.event_type || '—'}</td><td className="px-4 py-3 text-zinc-500">{date(row.created_at)}</td></tr>)}</></DataTable></section>}
+
+      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-4 text-[11px] text-zinc-600"><span>Dados carregados em {date(data?.generatedAt)}</span><span>Valores em EUR · sem dados demonstrativos</span></footer>
+    </div>
+  </main>;
+}
