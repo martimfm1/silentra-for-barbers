@@ -1,14 +1,15 @@
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
-import { moduleErrorResponse, requireModuleContext } from '@/services/modules/authorization';
+import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
 
 export const runtime = 'nodejs';
 
 async function GET__unobserved(request: Request, { params }: { params: Promise<{ contractId: string }> }) {
   try {
     const { contractId } = await params;
-    const { admin, barbershopId, role } = await requireModuleContext('multi_location', 'team', request);
-    if (role !== 'owner') return NextResponse.json({ error: 'Owner access required' }, { status: 403 });
+    const { admin } = await requirePlatformAdmin();
+    const barbershopId = new URL(request.url).searchParams.get('barbershopId') ?? '';
+    if (!/^[0-9a-f-]{36}$/i.test(barbershopId)) return NextResponse.json({ error: 'Valid barbershopId required' }, { status: 400 });
     const { data: contract, error } = await admin.from('enterprise_contracts')
       .select('*').eq('id', contractId).eq('barbershop_id', barbershopId).maybeSingle();
     if (error) throw error;
@@ -62,8 +63,7 @@ async function GET__unobserved(request: Request, { params }: { params: Promise<{
       payments: payments.data ?? [], adjustments: adjustments.data ?? [],
     }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
-    const response = moduleErrorResponse(error);
-    if (response) return response;
+    if (error instanceof Error && error.name === 'PlatformAdminError') return NextResponse.json({ error: 'Not found' }, { status: 404 });
     return NextResponse.json({ error: 'Unable to load Enterprise contract' }, { status: 500 });
   }
 }
