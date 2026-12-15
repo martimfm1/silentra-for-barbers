@@ -1,17 +1,16 @@
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
-import { moduleErrorResponse, requireModuleContext } from '@/services/modules/authorization';
+import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
 
 export const runtime = 'nodejs';
 
 async function GET__unobserved(request: Request) {
   try {
-    const { admin, barbershopId, role } = await requireModuleContext('multi_location', 'team', request);
-    if (role !== 'owner') return NextResponse.json({ error: 'Owner access required' }, { status: 403 });
+    const { admin } = await requirePlatformAdmin();
     const [contractsResult, invoicesResult, adjustmentsResult, paymentsResult] = await Promise.all([
       admin.from('enterprise_contracts')
         .select('status,payment_method,monthly_equivalent_cents,recurring_amount_cents,billing_interval,currency')
-        .eq('barbershop_id', barbershopId),
+        ,
       admin.from('enterprise_contract_invoices')
         .select('status,currency,source,stripe_payment_intent_id,total_cents,amount_due_cents,amount_paid_cents,amount_remaining_cents,discount_cents,tax_cents')
         .eq('barbershop_id', barbershopId),
@@ -68,8 +67,7 @@ async function GET__unobserved(request: Request) {
       stripeContracts: contracts.filter((item) => item.payment_method === 'stripe').length,
     }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
-    const response = moduleErrorResponse(error);
-    if (response) return response;
+    if (error instanceof Error && error.name === 'PlatformAdminError') return NextResponse.json({ error: 'Not found' }, { status: 404 });
     return NextResponse.json({ error: 'Unable to load Enterprise billing metrics' }, { status: 500 });
   }
 }
