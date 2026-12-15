@@ -230,7 +230,9 @@ async function processPaidSubscriptionInvoice(invoice: Stripe.Invoice, stripeEve
   const subscription = await getStripeClient().subscriptions.retrieve(
     subscriptionId,
   );
-  await EnterpriseContractStripeService.syncInvoice(invoice, stripeEventId);
+  if (subscription.metadata.enterprise_contract_id?.trim()) {
+    await EnterpriseContractStripeService.syncInvoice(invoice, stripeEventId);
+  }
   const paidAt =
     fields.status_transitions?.paid_at ??
     fields.created ??
@@ -422,14 +424,16 @@ async function POST__unobserved(request: Request) {
         }
       } else if (event.type === 'invoice.payment_failed') {
         const invoice = event.data.object as Stripe.Invoice;
-        await EnterpriseContractStripeService.syncInvoice(invoice, event.id);
         const fields = invoice as unknown as InvoiceMoneyFlowFields & { amount_due?: number };
         const subscriptionId = stripeObjectId(
           fields.subscription ?? fields.parent?.subscription_details?.subscription,
         );
         if (subscriptionId) {
           const subscription = await getStripeClient().subscriptions.retrieve(subscriptionId);
-          await recordGrowthStripeEvent({
+          if (subscription.metadata.enterprise_contract_id?.trim()) {
+            await EnterpriseContractStripeService.syncInvoice(invoice, event.id);
+          }
+          if (!subscription.metadata.enterprise_contract_id?.trim()) await recordGrowthStripeEvent({
             stripeEventId: event.id,
             eventType: 'payment_failed',
             subscription,
