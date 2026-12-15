@@ -38,8 +38,6 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     const { data: payment, error } = await admin.from('enterprise_contract_payments').upsert({
       contract_id: contractId,
       barbershop_id: barbershopId,
-      stripe_payment_intent_id: null,
-      stripe_invoice_id: null,
       status,
       payment_method: 'manual',
       currency: 'EUR',
@@ -48,7 +46,6 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       reference,
       paid_at: status === 'succeeded' ? paidAt.toISOString() : null,
       idempotency_key: idempotencyKey,
-      last_synced_at: new Date().toISOString(),
     }, { onConflict: 'idempotency_key', ignoreDuplicates: true }).select('*').maybeSingle();
     if (error) throw error;
     let result = payment;
