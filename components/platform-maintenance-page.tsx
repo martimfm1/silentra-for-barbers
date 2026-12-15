@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import type { PlatformMaintenanceNotice } from '@/lib/internal/platform-maintenance';
 
 type Props = {
@@ -39,7 +40,7 @@ export function PlatformMaintenancePage({ notice, locale }: Props) {
           <Link href="/" aria-label="Silentra for Barbers" className="inline-flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
             <span className="flex size-10 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white/[0.06]">
               {/* Brand app icon */}
-              <img src="/icon-round-1024.png" alt="" className="size-full object-cover" />
+              <Image src="/icon-round-1024.png" alt="" width={40} height={40} priority className="size-full object-cover" />
             </span>
             <span className="leading-tight">
               <span className="block text-[15px] font-semibold tracking-tight">Silentra</span>
