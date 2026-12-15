@@ -92,8 +92,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       const paymentKey = `manual-invoice-payment:${contractId}:${requestKey}`;
       const { data: payment, error: paymentError } = await admin.from('enterprise_contract_payments').upsert({
         contract_id: contractId, barbershop_id: barbershopId,
-        stripe_payment_intent_id: null, stripe_invoice_id: null,
-        status: 'succeeded', payment_method: 'manual', currency: 'EUR',
+        stripe_payment_intent_id: null,         status: 'succeeded', payment_method: 'manual', currency: 'EUR',
         amount_cents: Number(amountPaid), amount_refunded_cents: 0,
         reference, paid_at: new Date().toISOString(), idempotency_key: paymentKey,
         last_synced_at: new Date().toISOString(),
