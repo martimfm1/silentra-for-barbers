@@ -57,7 +57,8 @@ async function GET__unobserved(request: Request) {
     const recurringMonthlyCents = active.reduce((sum, row) => sum + Number(row.monthly_equivalent_cents), 0);
     const discountCents = active.reduce((sum, row) => sum + Number(row.discount_amount_cents), 0);
     const failedPayments = inPeriod(paymentsResult.data ?? []).filter((row) => row.status === 'failed').length;
-    const upcomingRenewals = active.filter((row) => row.renews_at && new Date(row.renews_at).getTime() <= Date.now() + 30 * 86400000);
+    const now = Date.now();
+    const upcomingRenewals = active.filter((row) => row.renews_at && new Date(row.renews_at).getTime() >= now && new Date(row.renews_at).getTime() <= now + 30 * 86400000);
     const recentAudit = [
       ...(contractEventsResult.data ?? []).map((row) => ({ ...row, entity: 'contract' as const, label: row.event_type })),
       ...(quoteEventsResult.data ?? []).map((row) => ({ ...row, entity: 'quote' as const, label: row.event_type })),
