@@ -50,6 +50,15 @@ type ShopDetails = {
   owner: { id: string; email: string | null; name_complete: string | null } | null;
   plan: { effective: 'free' | 'pro' | 'enterprise'; source: string; subscription: { status: string; current_period_end: string | null; cancel_at_period_end: boolean } | null };
   metrics: { members: number; todayAppointments: number; upcomingAppointments: number; completedAppointments: number; cancelledAppointments: number };
+  commercial?: {
+    available: boolean;
+    contract: { id: string; contract_number: number; status: string; billing_interval: string; recurring_amount_cents: number; monthly_equivalent_cents: number; discount_amount_cents: number; locations_contracted: number; professionals_contracted: number; starts_at: string; renews_at: string | null; ends_at: string | null; last_payment_status: string } | null;
+    catalog: { id: string; name: string; status: string; updated_at: string } | null;
+    quotes: Array<{ id: string; quote_number: number; status: string; recipient_name: string; recipient_email: string; valid_until: string; created_at: string }>;
+    invoices: Array<{ id: string; invoice_number: string | null; external_reference: string; status: string; total_cents: number; amount_paid_cents: number; amount_remaining_cents: number; due_at: string | null; created_at: string }>;
+    payments: Array<{ id: string; status: string; amount_cents: number; amount_refunded_cents: number; reference: string | null; paid_at: string | null; created_at: string }>;
+    stripe: { status: string; plan: string | null; priceId: string | null } | null;
+  };
 };
 
 const nav = [
@@ -99,6 +108,7 @@ export default function SilentraAdminCommandCenter({ adminEmail }: { adminEmail:
   const [reason, setReason] = useState('');
   const [savingAction, setSavingAction] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [shopTab, setShopTab] = useState<'profile' | 'commercial'>('profile');
 
   const load = useCallback(async (query = '') => {
     setLoading(true);
@@ -129,6 +139,7 @@ export default function SilentraAdminCommandCenter({ adminEmail }: { adminEmail:
 
   const openShop = useCallback(async (shop: Shop) => {
     setSelectedShop(shop);
+    setShopTab('profile');
     setDetails(null);
     setDetailLoading(true);
     setReason('');
