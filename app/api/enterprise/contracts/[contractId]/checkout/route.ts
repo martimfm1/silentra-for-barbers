@@ -132,7 +132,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
         interval: version.billing_interval,
         idempotencyKey,
       });
-      const customerId = typeof updated.customer === 'string' ? updated.customer : updated.customer.id;
+      const updatedCustomerId = typeof updated.customer === 'string' ? updated.customer : updated.customer.id;
       const now = new Date().toISOString();
       const [operationUpdate, contractUpdate] = await Promise.all([
         admin.from('enterprise_contract_billing_operations').update({
@@ -141,7 +141,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
           updated_at: now,
         }).eq('id', operation.id).eq('barbershop_id', barbershopId),
         admin.from('enterprise_contracts').update({
-          stripe_customer_id: customerId, stripe_subscription_id: updated.id,
+          stripe_customer_id: updatedCustomerId, stripe_subscription_id: updated.id,
           stripe_status: updated.status, status: 'pending_payment', last_payment_status: 'pending',
           updated_at: now,
         }).eq('id', contractId).eq('barbershop_id', barbershopId),
