@@ -403,7 +403,7 @@ begin
     contract_end,p_user_id
   ) returning * into c;
   insert into public.enterprise_contract_versions(
-    id,contract_id,barbershop_id,version_number,source,snapshot,pricing_result,billing_interval,
+    contract_id,barbershop_id,version_number,source,snapshot,pricing_result,billing_interval,
     recurring_amount_cents,monthly_equivalent_cents,one_time_amount_cents,discount_amount_cents,
     tax_amount_cents,total_amount_cents,effective_at,created_by
   ) values(c.id,p_barbershop_id,1,'quote',snap,pricing,v.interval,recurring,monthly,one_time,discount,tax,total,p_starts_at,p_user_id)
