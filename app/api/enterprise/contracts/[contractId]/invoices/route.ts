@@ -52,7 +52,6 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     const invoicePayload = {
       contract_id: contractId,
       barbershop_id: barbershopId,
-      stripe_invoice_id: null,
       external_reference: reference,
       source: 'manual',
       invoice_number: reference,
@@ -70,7 +69,6 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       period_end: periodEnd?.toISOString() ?? null,
       paid_at: status === 'paid' ? new Date().toISOString() : null,
       idempotency_key: `manual-invoice:${contractId}:${requestKey}`,
-      last_synced_at: new Date().toISOString(),
     };
     const { data: invoice, error } = await admin.from('enterprise_contract_invoices').upsert(invoicePayload, {
       onConflict: 'idempotency_key', ignoreDuplicates: true,
