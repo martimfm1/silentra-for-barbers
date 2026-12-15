@@ -94,7 +94,7 @@ async function POST__unobserved(request:Request) {
       catalogVersionId:version.id,locations,professionals,interval,extras,discountCodes,
       customPrices:[...overrides.entries()].map(([componentId,unitAmountCents])=>({componentId,unitAmountCents})),
       components:pricing.lines,discounts:pricing.discounts,recipientName,recipientEmail,
-      contractDurationMonths:duration,validUntil:validUntil.toISOString(),
+      contractDurationMonths:duration,validUntil:validUntil.toISOString(),customerTerms:clean(b.customerTerms,10000),
     };
     const {data,error}=await admin.rpc('create_enterprise_quote_atomic',{
       p_barbershop_id:barbershopId,p_catalog_id:catalog.id,p_user_id:userId,
