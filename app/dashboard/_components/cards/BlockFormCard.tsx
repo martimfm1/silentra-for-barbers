@@ -41,6 +41,7 @@ export function BlockScheduleForm({
   blockFormData,
   setBlockFormData,
   onSubmit,
+  editing = false,
 }: BlockScheduleFormProps) {
   const { t } = useLanguage();
   const allDay = blockFormData.start_time === '00:00' && blockFormData.end_time === '23:59';
@@ -62,10 +63,10 @@ export function BlockScheduleForm({
             </div>
             <div className="min-w-0 flex-1 pt-0.5">
               <h3 className="text-base font-semibold tracking-tight text-white sm:text-lg">
-                {t('agenda.blockTime')}
+                {editing ? t('agenda.editBlock') : t('agenda.blockTime')}
               </h3>
               <p className="mt-1 max-w-md text-xs leading-5 text-zinc-500">
-                {t('agenda.blockTimeDescription')}
+                {editing ? t('agenda.editBlockDescription') : t('agenda.blockTimeDescription')}
               </p>
             </div>
           </div>
@@ -85,9 +86,12 @@ export function BlockScheduleForm({
                   Localização
                 </label>
                 <Select
-                  value={blockFormData.location_id}
+                  value={blockFormData.location_id || '__all_locations__'}
                   onValueChange={(val) =>
-                    setBlockFormData({ ...blockFormData, location_id: val })
+                    setBlockFormData({
+                      ...blockFormData,
+                      location_id: val === '__all_locations__' ? '' : val,
+                    })
                   }
                 >
                   <SelectTrigger id="block-location" className={cn(fieldClassName, 'cursor-pointer')}>
@@ -95,6 +99,9 @@ export function BlockScheduleForm({
                   </SelectTrigger>
                   <SelectContent className="max-w-[calc(100vw-2rem)] border-white/10 bg-zinc-900 text-white">
                     <SelectGroup>
+                      <SelectItem value="__all_locations__">
+                        {t('agenda.allLocations')}
+                      </SelectItem>
                       {locations.map((location) => (
                         <SelectItem key={location.id} value={location.id}>
                           {location.name}
@@ -284,12 +291,12 @@ export function BlockScheduleForm({
             {loading ? (
               <>
                 <Spinner className="mr-2 size-4" />
-                {t('agenda.savingBlock')}
+                {editing ? t('agenda.savingBlockChanges') : t('agenda.savingBlock')}
               </>
             ) : (
               <>
                 <CalendarOff className="mr-2 size-4" aria-hidden="true" />
-                {t('agenda.saveBlock')}
+                {editing ? t('agenda.saveBlockChanges') : t('agenda.saveBlock')}
               </>
             )}
           </Button>
