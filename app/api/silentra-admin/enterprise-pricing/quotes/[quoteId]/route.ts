@@ -31,6 +31,7 @@ async function GET__unobserved(_request: Request, { params }: { params: Promise<
   } catch (error) {
     if (error instanceof Error && error.name === 'PlatformAdminError') return json({ error: 'Not found' }, 404);
     if (error instanceof Error && error.name === 'BillingError') return json({ error: 'Invalid request origin' }, 403);
+    if (error instanceof Error && ['REVISION_EXTRA_COMPONENT_UNAVAILABLE','REVISION_CUSTOM_COMPONENT_UNAVAILABLE'].includes(error.message)) return json({ error: 'Um extra ou preço personalizado já não existe na versão publicada. Remove-o ou atualiza a proposta manualmente.' }, 409);
     return json({ error: 'Não foi possível carregar os detalhes da proposta.' }, 500);
   }
 }
@@ -116,8 +117,26 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
         admin.from('enterprise_quote_approval_rules').select('*').eq('barbershop_id', quote.barbershop_id).eq('active', true),
       ]);
       if (componentResult.error || discountResult.error || ruleResult.error) throw componentResult.error ?? discountResult.error ?? ruleResult.error;
+      const previousCatalogVersionId = typeof previous.catalogVersionId === 'string' ? previous.catalogVersionId : '';
+      const { data: previousComponents, error: previousComponentsError } = await admin.from('enterprise_pricing_components')
+        .select('id,component_key').eq('catalog_version_id', previousCatalogVersionId).eq('barbershop_id', quote.barbershop_id);
+      if (previousComponentsError) throw previousComponentsError;
+      const previousKeyById = new Map((previousComponents ?? []).map((item) => [item.id, item.component_key]));
+      const newIdByKey = new Map((componentResult.data ?? []).map((item) => [item.component_key, item.id]));
+      const mappedExtras = (extras as Array<{ componentId: string; quantity: number }>).map((item) => {
+        const key = previousKeyById.get(item.componentId);
+        const componentId = key ? newIdByKey.get(key) : undefined;
+        if (!componentId) throw new Error('REVISION_EXTRA_COMPONENT_UNAVAILABLE');
+        return { ...item, componentId };
+      });
+      const mappedCustomPrices = (customPrices as Array<{ componentId: string; unitAmountCents: number }>).map((item) => {
+        const key = previousKeyById.get(item.componentId);
+        const componentId = key ? newIdByKey.get(key) : undefined;
+        if (!componentId) throw new Error('REVISION_CUSTOM_COMPONENT_UNAVAILABLE');
+        return { ...item, componentId };
+      });
       const overrides = new Map<string, number>();
-      for (const item of customPrices) {
+      for (const item of mappedCustomPrices) {
         if (!item || typeof item.componentId !== 'string' || !Number.isSafeInteger(item.unitAmountCents) ||
           item.unitAmountCents < 0 || item.unitAmountCents > 100000000 || overrides.has(item.componentId)) return json({ error: 'Preço personalizado inválido.' }, 400);
         if (!(componentResult.data ?? []).some((component) => component.id === item.componentId)) return json({ error: 'Componente personalizado inválido.' }, 400);
@@ -127,7 +146,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
         catalogVersionId: catalogVersion.id,
         components: (componentResult.data ?? []).map((component) => overrides.has(component.id) ? { ...component, unit_amount_cents: overrides.get(component.id) } : component) as never,
         discounts: (discountResult.data ?? []) as never,
-        input: { locations, professionals, interval: interval as 'month' | 'year', extras: extras as never, discountCodes: discountCodes as never },
+        input: { locations, professionals, interval: interval as 'month' | 'year', extras: mappedExtras as never, discountCodes: discountCodes as never },
         annualDiscountBps: catalogVersion.annual_discount_bps,
         minimumRecurringCents: Number(catalogVersion.minimum_recurring_cents),
       });
@@ -144,8 +163,8 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
           (rule.rule_key !== 'minimum_recurring_cents' && actual > Number(rule.threshold))) approvals.push({ rule_key: rule.rule_key, threshold: Number(rule.threshold), actual_value: actual });
       }
       const snapshot = {
-        ...previous, catalogVersionId: catalogVersion.id, locations, professionals, interval, extras, discountCodes,
-        customPrices, components: pricing.lines, discounts: pricing.discounts, customerTerms,
+        ...previous, catalogVersionId: catalogVersion.id, locations, professionals, interval, extras: mappedExtras, discountCodes,
+        customPrices: mappedCustomPrices, components: pricing.lines, discounts: pricing.discounts, customerTerms,
       };
       const { data, error } = await admin.rpc('create_enterprise_quote_version_atomic', {
         p_quote_id: quoteId, p_barbershop_id: quote.barbershop_id,
