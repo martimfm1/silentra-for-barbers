@@ -22,7 +22,7 @@ begin
         on r.id=s.role_id and r.barbershop_id=s.barbershop_id
      where s.barbershop_id=v_shop and s.user_id=v_actor;
   end if;
-    if v_actor_scope_id is null then raise exception 'team_management_required' using errcode='42501'; end if;
+    if v_actor_role<>'owner' and v_actor_scope_id is null then raise exception 'team_management_required' using errcode='42501'; end if;
   if v_actor_role<>'owner'
     and coalesce(
       (
@@ -120,7 +120,7 @@ begin
       join public.enterprise_roles r on r.id=s.role_id and r.barbershop_id=s.barbershop_id
      where s.barbershop_id=v_shop and s.user_id=v_actor;
   end if;
-    if v_actor_scope_id is null then raise exception 'team_management_required' using errcode='42501'; end if;
+    if v_actor_role<>'owner' and v_actor_scope_id is null then raise exception 'team_management_required' using errcode='42501'; end if;
   if v_actor_role<>'owner' and coalesce(
     (select permission_override.allowed from public.enterprise_permission_overrides permission_override
       where permission_override.barbershop_id=v_shop and permission_override.user_id=v_actor
