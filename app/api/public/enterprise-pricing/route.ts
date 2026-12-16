@@ -50,7 +50,6 @@ async function GET__unobserved() {
       currency: pricing.currency,
       fromMonthlyCents: pricing.monthlyRecurringCents,
       baseline: { locations: 1, professionals: 1 },
-      publishedAt: version.id,
     }, { headers: { 'Cache-Control': 'public, max-age=60, stale-while-revalidate=300', 'X-Content-Type-Options': 'nosniff' } });
   } catch {
     return NextResponse.json({ available: false }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
