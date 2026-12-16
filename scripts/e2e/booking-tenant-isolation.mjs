@@ -2354,6 +2354,18 @@ async function main() {
       assert.ifError(error);
       assert.equal(membership && membership.barbershop_id, shopA.id);
       assert.equal(membership && membership.role, 'barber');
+      const { data: assignedLocations, error: assignedLocationsError } = await admin
+        .from('location_members')
+        .select('location_id')
+        .eq('barbershop_id', shopA.id)
+        .eq('user_id', identity.id)
+        .eq('active', true);
+      assert.ifError(assignedLocationsError);
+      assert.deepEqual(
+        (assignedLocations ?? []).map((item) => item.location_id).sort(),
+        [shopA.locationId].sort(),
+        'Legacy link/QR invitations must grant only the default active location.',
+      );
     }
     const { data: membershipB, error: membershipBError } = await admin
       .from('users')
@@ -2580,6 +2592,7 @@ async function main() {
     assert.ifError(permissionWrite.error);
     assert.equal(permissionWrite.data.permissions.pos, true);
     assert.equal(permissionWrite.data.permissions.inventory, true);
+
 
     const allowedCatalog = await moduleStaffDb
       .from('inventory_products')
