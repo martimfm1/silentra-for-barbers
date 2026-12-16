@@ -34,6 +34,8 @@ assert.match(publicApi,/accept_enterprise_quote_atomic/);
 assert.match(publicApi,/current_version_id/);
 assert.match(publicApi,/request_changes/);
 assert.match(publicApi,/ipHash/);
+assert.match(publicApi,/Date\.parse\(quote\.valid_until\) <= now\.getTime\(\)/);
+assert.match(publicApi,/Date\.parse\(quote\.public_token_expires_at\) <= now\.getTime\(\)/);
 assert.match(publicPage,/Aceitar proposta/);
 assert.match(publicPage,/Solicitar alterações/);
 assert.match(publicPage,/Rejeitar proposta/);
