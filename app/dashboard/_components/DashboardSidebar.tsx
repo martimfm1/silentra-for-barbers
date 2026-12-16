@@ -190,6 +190,7 @@ const englishLabels: Record<string, string> = {
   'Notificações': 'Notifications',
   'Suporte Silentra': 'Silentra Support',
   'Plano e pagamentos': 'Plan and billing',
+  'Área comercial': 'Commercial portal',
   Definições: 'Settings',
   Novidades: 'Updates',
 };
