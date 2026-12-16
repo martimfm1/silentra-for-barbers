@@ -2545,6 +2545,29 @@ async function main() {
     const modulePermissionPage = await newPage(browser);
     await login(modulePermissionPage, staffLink, '/dashboard');
 
+    // The invite flow assigns the member to the current active default
+    // location. Earlier lifecycle tests may promote a different location, so
+    // do not reuse the original fixture location ID for this authorization
+    // check: resolve the member's actual active assignment.
+    const { data: moduleMemberships, error: moduleMembershipsError } = await admin
+      .from('location_members')
+      .select('location_id')
+      .eq('barbershop_id', shopA.id)
+      .eq('user_id', staffLink.id)
+      .eq('active', true);
+    assert.ifError(moduleMembershipsError);
+    const moduleLocationIds = [...new Set((moduleMemberships ?? []).map((membership) => membership.location_id))];
+    assert.ok(moduleLocationIds.length > 0, 'Synthetic module member must retain an active location assignment.');
+    const { data: moduleActiveLocations, error: moduleActiveLocationsError } = await admin
+      .from('locations')
+      .select('id')
+      .eq('parent_barbershop_id', shopA.id)
+      .eq('active', true)
+      .in('id', moduleLocationIds);
+    assert.ifError(moduleActiveLocationsError);
+    const moduleLocationId = moduleActiveLocations?.[0]?.id;
+    assert.ok(moduleLocationId, 'Module permission checks must target an active location assigned to the member.');
+
     const moduleStaffDb = createClient(supabaseUrl, anonKey, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
@@ -2566,12 +2589,12 @@ async function main() {
       'A tenant member without POS/inventory permission must not read the inventory catalogue directly.',
     );
     assertStatus(
-      await api(modulePermissionPage, 'GET', '/api/enterprise/pos?locationId=' + encodeURIComponent(shopA.locationId)),
+      await api(modulePermissionPage, 'GET', '/api/enterprise/pos?locationId=' + encodeURIComponent(moduleLocationId)),
       403,
       'POS API denies member without POS permission',
     );
     assertStatus(
-      await api(modulePermissionPage, 'GET', '/api/enterprise/inventory?locationId=' + encodeURIComponent(shopA.locationId)),
+      await api(modulePermissionPage, 'GET', '/api/enterprise/inventory?locationId=' + encodeURIComponent(moduleLocationId)),
       403,
       'Inventory API denies member without inventory permission',
     );
@@ -2611,12 +2634,12 @@ async function main() {
     assert.equal(allowedCatalog.data?.length, 1, 'POS or inventory permission must restore the scoped catalogue read.');
 
     assertStatus(
-      await api(modulePermissionPage, 'GET', '/api/enterprise/pos?locationId=' + encodeURIComponent(shopA.locationId)),
+      await api(modulePermissionPage, 'GET', '/api/enterprise/pos?locationId=' + encodeURIComponent(moduleLocationId)),
       200,
       'POS API allows member with POS permission',
     );
     assertStatus(
-      await api(modulePermissionPage, 'GET', '/api/enterprise/inventory?locationId=' + encodeURIComponent(shopA.locationId)),
+      await api(modulePermissionPage, 'GET', '/api/enterprise/inventory?locationId=' + encodeURIComponent(moduleLocationId)),
       200,
       'Inventory API allows member with inventory permission',
     );
