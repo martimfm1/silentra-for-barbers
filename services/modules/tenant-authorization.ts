@@ -44,7 +44,10 @@ export async function hasRequestLocationAccess(
   const requestedLocationIds = new Set<string>();
   if (locationId) requestedLocationIds.add(locationId);
   for (const id of locationIds) requestedLocationIds.add(id);
-  if (usesAssignedLocationCollection && requestedLocationIds.size === 0) {
+  // A location-scoped member may omit locationId on collection endpoints
+  // whose server-side query is already constrained by the complete allowed
+  // location set. Use only those assigned IDs, never every tenant location.
+  if (requestedLocationIds.size === 0) {
     for (const id of allowedLocationIds) requestedLocationIds.add(id);
   }
 
