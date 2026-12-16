@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const migration=await readFile('supabase/migrations/20261215030000_enterprise_quotes.sql','utf8');
+const pricingSimulation=await readFile('app/api/enterprise/pricing/simulate/route.ts','utf8');
 const api=await readFile('app/api/enterprise/quotes/route.ts','utf8');
 const revise=await readFile('app/api/enterprise/quotes/[quoteId]/versions/route.ts','utf8');
 const send=await readFile('app/api/enterprise/quotes/[quoteId]/send/route.ts','utf8');
@@ -20,6 +21,8 @@ assert.match(migration,/QUOTE_CONVERSION_SNAPSHOT_IMMUTABLE/i);
 assert.match(migration,/revoke all on function public\.accept_enterprise_quote_atomic[\s\S]*from public, anon, authenticated/i);
 assert.match(migration,/alter table public\.enterprise_quotes enable row level security/i);
 assert.match(api,/calculateEnterprisePrice/);
+assert.match(pricingSimulation,/typeof locations !== 'number' \|\| !Number\.isSafeInteger\(locations\)/);
+assert.match(pricingSimulation,/typeof professionals !== 'number' \|\| !Number\.isSafeInteger\(professionals\)/);
 assert.match(api,/create_enterprise_quote_atomic/);
 assert.match(api,/customPrices/);
 assert.match(revise,/create_enterprise_quote_version_atomic/);
