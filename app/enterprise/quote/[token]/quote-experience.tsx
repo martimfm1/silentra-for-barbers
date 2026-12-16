@@ -47,7 +47,7 @@ export function EnterpriseQuoteExperience({ token, locale }: { token: string; lo
     if (!window.confirm(confirmation)) return;
     setBusy(true); setError(''); setResult('');
     try {
-      const response = await fetch('/api/public/enterprise-quotes/' + encodeURIComponent(token), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, name, email, message, consent }) });
+      const response = await fetch('/api/public/enterprise-quotes/' + encodeURIComponent(token), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, name, email, message, consent, versionId: quote.version.id }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || (en ? 'Unable to submit your response.' : 'Não foi possível enviar a resposta.'));
       setResult(action === 'accept' ? (en ? 'Proposal accepted. The Silentra team will follow up.' : 'Proposta aceite. A equipa Silentra irá dar seguimento aos próximos passos.') : action === 'reject' ? (en ? 'Proposal rejected.' : 'Proposta rejeitada.') : (en ? 'Change request sent to Silentra.' : 'Pedido de alterações enviado à Silentra.'));
