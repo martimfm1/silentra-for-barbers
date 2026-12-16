@@ -161,7 +161,8 @@ begin
 
   return query select v_invite.barbershop_id, v_invite.role;
 end;
-$function$
+$function$;
+
 
 
 notify pgrst, 'reload schema';
