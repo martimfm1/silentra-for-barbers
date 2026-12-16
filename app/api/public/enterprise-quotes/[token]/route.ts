@@ -149,14 +149,16 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     ]);
     if (!tokenAllowed || !ipAllowed) return json({ error: 'Too many requests' }, 429);
 
-    const parsed = await readJsonObject(request, { maxBytes: 8 * 1024, allowedKeys: ['action', 'name', 'email', 'message', 'consent'] });
+    const parsed = await readJsonObject(request, { maxBytes: 8 * 1024, allowedKeys: ['action', 'name', 'email', 'message', 'consent', 'versionId'] });
     if (!parsed.ok) return parsed.response;
     const body = parsed.value;
     const action = body.action;
     const name = typeof body.name === 'string' ? body.name.trim() : '';
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
     const message = typeof body.message === 'string' ? body.message.trim() : '';
+    const submittedVersionId = typeof body.versionId === 'string' ? body.versionId : '';
     if (!['accept', 'reject', 'request_changes'].includes(String(action)) ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(submittedVersionId) ||
       name.length < 2 || name.length > 160 || !EMAIL.test(email) || email.length > 254 || message.length > 3000) {
       return json({ error: 'Invalid response details' }, 400);
     }
@@ -179,6 +181,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       return json({ error: 'Proposal expired' }, 410);
     }
     if (!['sent', 'viewed', 'negotiating'].includes(quote.status)) return json({ error: 'Proposal is no longer actionable' }, 409);
+    if (quote.current_version_id !== submittedVersionId) return json({ error: 'This proposal has changed. Reload the page to review the latest version.' }, 409);
 
     if (action === 'accept') {
       const ip = getClientIp(request);
@@ -190,7 +193,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
         acceptedAt: nowIso,
       };
       const { data, error: acceptError } = await admin.rpc('accept_enterprise_quote_atomic', {
-        p_quote_id: quote.id, p_token_hash: tokenHash, p_version_id: quote.current_version_id,
+        p_quote_id: quote.id, p_token_hash: tokenHash, p_version_id: submittedVersionId,
         p_name: name, p_email: email, p_metadata: metadata,
       });
       if (acceptError) throw acceptError;
@@ -205,12 +208,12 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     if (action === 'reject') {
       const { data: updated, error: updateError } = await admin.from('enterprise_quotes').update({
         status: 'rejected', public_token_hash: null, public_token_revoked_at: nowIso, updated_at: nowIso,
-      }).eq('id', quote.id).eq('current_version_id', quote.current_version_id)
+      }).eq('id', quote.id).eq('current_version_id', submittedVersionId)
         .eq('public_token_hash', tokenHash).in('status', ['sent', 'viewed', 'negotiating']).select('id').maybeSingle();
       if (updateError) throw updateError;
       if (!updated) return json({ error: 'Proposal has already changed' }, 409);
       const { error: eventError } = await admin.from('enterprise_quote_events').insert({
-        quote_id: quote.id, barbershop_id: quote.barbershop_id, version_id: quote.current_version_id,
+        quote_id: quote.id, barbershop_id: quote.barbershop_id, version_id: submittedVersionId,
         actor_type: 'customer', event_type: 'rejected', message: message || null,
       });
       if (eventError) throw eventError;
@@ -219,12 +222,12 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
 
     const { data: updated, error: updateError } = await admin.from('enterprise_quotes').update({
       status: 'negotiating', updated_at: nowIso,
-    }).eq('id', quote.id).eq('current_version_id', quote.current_version_id)
+    }).eq('id', quote.id).eq('current_version_id', submittedVersionId)
       .eq('public_token_hash', tokenHash).in('status', ['sent', 'viewed', 'negotiating']).select('id').maybeSingle();
     if (updateError) throw updateError;
     if (!updated) return json({ error: 'Proposal has already changed' }, 409);
     const { error: eventError } = await admin.from('enterprise_quote_events').insert({
-      quote_id: quote.id, barbershop_id: quote.barbershop_id, version_id: quote.current_version_id,
+      quote_id: quote.id, barbershop_id: quote.barbershop_id, version_id: submittedVersionId,
       actor_type: 'customer', event_type: 'counterproposal_requested', message,
     });
     if (eventError) throw eventError;
