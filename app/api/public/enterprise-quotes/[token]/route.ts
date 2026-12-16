@@ -82,12 +82,14 @@ async function GET__unobserved(request: Request, { params }: { params: Promise<{
 
     const expired = Boolean(quote && (Date.parse(quote.valid_until) <= now.getTime() || !quote.public_token_expires_at || Date.parse(quote.public_token_expires_at) <= now.getTime()));
     if (quote && expired && ['sent', 'viewed', 'negotiating'].includes(quote.status)) {
-      await admin.from('enterprise_quotes').update({ status: 'expired', public_token_hash: null, public_token_revoked_at: nowIso, updated_at: nowIso })
+      const { error: expireError } = await admin.from('enterprise_quotes').update({ status: 'expired', public_token_hash: null, public_token_revoked_at: nowIso, updated_at: nowIso })
         .eq('id', quote.id).eq('public_token_hash', tokenHash);
-      await admin.from('enterprise_quote_events').insert({
+      if (expireError) throw expireError;
+      const { error: eventError } = await admin.from('enterprise_quote_events').insert({
         quote_id: quote.id, barbershop_id: quote.barbershop_id, version_id: quote.current_version_id,
         actor_type: 'system', event_type: 'expired',
       });
+      if (eventError) throw eventError;
       return json({ error: 'This proposal link has expired' }, 410);
     }
 
@@ -177,14 +179,26 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     if (error) throw error;
     if (!quote || quote.public_token_revoked_at) return json({ error: 'Invalid or expired link' }, 410);
     if (!quote.public_token_expires_at || Date.parse(quote.public_token_expires_at) <= now.getTime()) {
-      await admin.from('enterprise_quotes').update({ status: 'expired', public_token_hash: null, public_token_revoked_at: nowIso, updated_at: nowIso })
+      const { error: expireError } = await admin.from('enterprise_quotes').update({ status: 'expired', public_token_hash: null, public_token_revoked_at: nowIso, updated_at: nowIso })
         .eq('id', quote.id).eq('public_token_hash', tokenHash);
+      if (expireError) throw expireError;
+      const { error: eventError } = await admin.from('enterprise_quote_events').insert({
+        quote_id: quote.id, barbershop_id: quote.barbershop_id, version_id: quote.current_version_id,
+        actor_type: 'system', event_type: 'expired',
+      });
+      if (eventError) throw eventError;
       return json({ error: 'Invalid or expired link' }, 410);
     }
     if (email !== quote.recipient_email.toLowerCase()) return json({ error: 'Use the email address to which this proposal was sent' }, 403);
     if (Date.parse(quote.valid_until) <= now.getTime()) {
-      await admin.from('enterprise_quotes').update({ status: 'expired', public_token_hash: null, public_token_revoked_at: nowIso, updated_at: nowIso })
+      const { error: expireError } = await admin.from('enterprise_quotes').update({ status: 'expired', public_token_hash: null, public_token_revoked_at: nowIso, updated_at: nowIso })
         .eq('id', quote.id).eq('public_token_hash', tokenHash);
+      if (expireError) throw expireError;
+      const { error: eventError } = await admin.from('enterprise_quote_events').insert({
+        quote_id: quote.id, barbershop_id: quote.barbershop_id, version_id: quote.current_version_id,
+        actor_type: 'system', event_type: 'expired',
+      });
+      if (eventError) throw eventError;
       return json({ error: 'Proposal expired' }, 410);
     }
     if (!['sent', 'viewed', 'negotiating'].includes(quote.status)) return json({ error: 'Proposal is no longer actionable' }, 409);
