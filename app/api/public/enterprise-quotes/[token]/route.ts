@@ -79,7 +79,8 @@ async function GET__unobserved(request: Request, { params }: { params: Promise<{
     ).eq('public_token_hash', tokenHash).maybeSingle();
     if (error) throw error;
 
-    if (quote && quote.valid_until <= nowIso && ['sent', 'viewed', 'negotiating'].includes(quote.status)) {
+    const expired = Boolean(quote && (Date.parse(quote.valid_until) <= now.getTime() || !quote.public_token_expires_at || Date.parse(quote.public_token_expires_at) <= now.getTime()));
+    if (quote && expired && ['sent', 'viewed', 'negotiating'].includes(quote.status)) {
       await admin.from('enterprise_quotes').update({ status: 'expired', public_token_hash: null, public_token_revoked_at: nowIso, updated_at: nowIso })
         .eq('id', quote.id).eq('public_token_hash', tokenHash);
       await admin.from('enterprise_quote_events').insert({
@@ -90,7 +91,7 @@ async function GET__unobserved(request: Request, { params }: { params: Promise<{
     }
 
     if (!quote || quote.public_token_revoked_at || !quote.public_token_expires_at ||
-      quote.public_token_expires_at <= nowIso || quote.valid_until <= nowIso ||
+      Date.parse(quote.public_token_expires_at) <= now.getTime() || Date.parse(quote.valid_until) <= now.getTime() ||
       !['sent', 'viewed', 'negotiating'].includes(quote.status)) {
       return json({ error: 'This proposal link is no longer available' }, 410);
     }
@@ -149,7 +150,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     ]);
     if (!tokenAllowed || !ipAllowed) return json({ error: 'Too many requests' }, 429);
 
-    const parsed = await readJsonObject(request, { maxBytes: 8 * 1024, allowedKeys: ['action', 'name', 'email', 'message', 'consent', 'versionId'] });
+    const parsed = await readJsonObject(request, { maxBytes: 8 * 1024, allowedKeys: ['action', 'name', 'email', 'message', 'consent', 'versionId', 'locale'] });
     if (!parsed.ok) return parsed.response;
     const body = parsed.value;
     const action = body.action;
@@ -157,6 +158,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
     const message = typeof body.message === 'string' ? body.message.trim() : '';
     const submittedVersionId = typeof body.versionId === 'string' ? body.versionId : '';
+    const locale = body.locale === 'en' ? 'en' : 'pt';
     if (!['accept', 'reject', 'request_changes'].includes(String(action)) ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(submittedVersionId) ||
       name.length < 2 || name.length > 160 || !EMAIL.test(email) || email.length > 254 || message.length > 3000) {
@@ -172,10 +174,10 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       'id,barbershop_id,status,current_version_id,recipient_email,valid_until,public_token_expires_at,public_token_revoked_at'
     ).eq('public_token_hash', tokenHash).maybeSingle();
     if (error) throw error;
-    if (!quote || quote.public_token_revoked_at || !quote.public_token_expires_at || quote.public_token_expires_at <= nowIso)
+    if (!quote || quote.public_token_revoked_at || !quote.public_token_expires_at || Date.parse(quote.public_token_expires_at) <= now.getTime())
       return json({ error: 'Invalid or expired link' }, 410);
     if (email !== quote.recipient_email.toLowerCase()) return json({ error: 'Use the email address to which this proposal was sent' }, 403);
-    if (quote.valid_until <= nowIso) {
+    if (Date.parse(quote.valid_until) <= now.getTime()) {
       await admin.from('enterprise_quotes').update({ status: 'expired', public_token_hash: null, public_token_revoked_at: nowIso, updated_at: nowIso })
         .eq('id', quote.id).eq('public_token_hash', tokenHash);
       return json({ error: 'Proposal expired' }, 410);
@@ -187,7 +189,7 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       const ip = getClientIp(request);
       const metadata = {
         consentVersion: 'enterprise-quote-acceptance-v1',
-        consentText: 'Aceito esta proposta comercial Enterprise e as condições apresentadas nesta versão.',
+        consentText: locale === 'en' ? 'I accept this Enterprise commercial proposal and the terms presented in this version.' : 'Aceito esta proposta comercial Enterprise e as condições apresentadas nesta versão.',
         userAgent: (request.headers.get('user-agent') ?? '').slice(0, 500),
         ipHash: ip ? createHash('sha256').update(ip).digest('hex') : null,
         acceptedAt: nowIso,
