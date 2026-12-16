@@ -47,8 +47,12 @@ const legacyInviteLocationMigration = await readFile(
   'supabase/migrations/20261216110000_assign_legacy_invites_to_default_location.sql',
   'utf8',
 );
+const legacyEmptyScopeMigration = await readFile(
+  'supabase/migrations/20261216120000_allow_legacy_location_members_with_empty_enterprise_scope.sql',
+  'utf8',
+);
 const deletionE2E = await readFile('scripts/e2e/booking-tenant-isolation.mjs', 'utf8');
-const sql = [...contentByFile.slice(0, 17), legacyInviteLocationMigration].join('\n');
+const sql = [...contentByFile.slice(0, 17), legacyInviteLocationMigration, legacyEmptyScopeMigration].join('\n');
 const dbTests = contentByFile[17];
 const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, dashboardAcceptUi, publicInviteUi, settingsSearch, crmClientsApi, crmClientDetailApi, crmClientInsightsApi, tenantAuthorization, moduleAuthorization, tenantGuard, emailRedirect, memberRemovalApi] = contentByFile.slice(18);
 
