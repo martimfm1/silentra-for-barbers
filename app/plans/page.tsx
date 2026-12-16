@@ -210,6 +210,10 @@ export default async function PlansPage() {
 
         <section id="comparacao" className="mt-10 scroll-mt-24 sm:mt-14">
           <PlanComparison />
+          <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.035] p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div><h3 className="text-base font-semibold text-zinc-100">Enterprise para operações em crescimento</h3><p className="mt-1 text-xs leading-5 text-zinc-500">Preços personalizados a partir do catálogo publicado, com proposta detalhada para a tua organização.</p></div>
+            <a href="/enterprise" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-emerald-400 px-4 py-2.5 text-xs font-semibold text-zinc-950">Explorar Enterprise</a>
+          </div>
         </section>
 
         <section className="mt-10 sm:mt-14">
