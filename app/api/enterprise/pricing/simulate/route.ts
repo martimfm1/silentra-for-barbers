@@ -20,7 +20,8 @@ async function POST__unobserved(request: Request) {
     const discountCodes = body.discountCodes ?? [];
     const customPrices = body.customPrices ?? [];
     const requestedVersionId = typeof body.catalogVersionId === 'string' ? body.catalogVersionId : null;
-    if (!Number.isInteger(locations) || !Number.isInteger(professionals) ||
+    if (typeof locations !== 'number' || !Number.isSafeInteger(locations) ||
+      typeof professionals !== 'number' || !Number.isSafeInteger(professionals) ||
       (interval !== 'month' && interval !== 'year') || !Array.isArray(extras) ||
       !Array.isArray(discountCodes) || discountCodes.length > 20 || !Array.isArray(customPrices) || customPrices.length > 50 ||
       discountCodes.some((code) => typeof code !== 'string' || code.length > 40)) {
