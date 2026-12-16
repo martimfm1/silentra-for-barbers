@@ -67,7 +67,7 @@ export function EnterpriseCommercialPortal({ locale }: { locale: Locale }) {
   const billableProfessionals = c?.resources.filter((resource) => resource.type === 'professional' && resource.billable && resource.status === 'active').length ?? 0;
   const billableLocations = c?.resources.filter((resource) => resource.type === 'location' && resource.billable && resource.status === 'active').length ?? 0;
 
-  return <main className="min-h-screen bg-zinc-950 px-4 pb-16 pt-8 text-zinc-50 sm:px-6 sm:pt-12"><div className="mx-auto max-w-6xl">
+  return <div className="min-h-screen bg-zinc-950 px-4 pb-16 pt-8 text-zinc-50 sm:px-6 sm:pt-12"><div className="mx-auto max-w-6xl">
     <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-[10px] font-semibold tracking-[0.2em] text-emerald-300">SILENTRA FOR BARBERS</p><h1 className="mt-2 text-3xl font-semibold tracking-tight">{en ? 'Commercial overview' : 'Área comercial'}</h1><p className="mt-1 text-sm text-zinc-500">{data?.organization.name ?? (en ? 'Your organization' : 'A tua organização')}</p></div><Link href="/dashboard" className="rounded-xl border border-white/10 px-4 py-2.5 text-xs text-zinc-300 hover:bg-white/[0.04]">{en ? 'Back to dashboard' : 'Voltar à dashboard'}</Link></div>
     {loading ? <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{[1,2,3,4].map((n) => <div key={n} className="h-28 animate-pulse rounded-2xl border border-white/10 bg-white/[0.03]" />)}</div> :
     error ? <div role="alert" className="mt-8 rounded-2xl border border-rose-300/20 bg-rose-300/[0.05] p-5"><p className="text-sm text-rose-200">{error}</p><button onClick={() => void load()} className="mt-4 rounded-lg border border-white/10 px-3 py-2 text-xs">{en ? 'Try again' : 'Tentar novamente'}</button></div> :
@@ -89,5 +89,5 @@ export function EnterpriseCommercialPortal({ locale }: { locale: Locale }) {
       </section>
       <section className="mt-5 rounded-2xl border border-white/10 bg-white/[0.025] p-5"><h2 className="text-base font-semibold">{en ? 'Commercial history' : 'Histórico comercial'}</h2>{data.history.events.length ? <ol className="mt-3 grid gap-2 sm:grid-cols-2">{data.history.events.map((event) => <li key={event.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] px-3 py-2.5"><span className="min-w-0 text-xs text-zinc-300">{eventLabel(event.type)}</span><span className="shrink-0 text-[10px] text-zinc-500">{date(event.date)}</span></li>)}</ol> : <p className="mt-3 text-xs text-zinc-500">{en ? 'No commercial events recorded.' : 'Ainda não existem eventos comerciais.'}</p>}</section>
     </>}
-  </div></main>;
+  </div></div>;
 }
