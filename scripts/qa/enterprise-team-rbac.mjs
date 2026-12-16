@@ -120,6 +120,8 @@ assert.match(crmClientInsightsApi, /scopeType === 'locations'/);
 assert.match(tenantAuthorization, /hasRequestLocationAccess/);
 assert.match(moduleAuthorization, /hasRequestLocationAccess/);
 assert.match(moduleAuthorization, /from\('location_members'\)/);
+assert.match(moduleAuthorization, /if \(locationIds.length === 0\)/);
+assert.match(sql, /from public\.location_members legacy_members/);
 assert.match(tenantGuard, /requireScopedTenantAuthorization/);
 assert.match(emailRedirect, /team-invite\/accept/);
 assert.match(memberRemovalApi, /remove_barbershop_member/);
