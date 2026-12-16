@@ -112,7 +112,7 @@ const routeSecurityChecks = [
   {
     // Public starting-price lookup: deliberately unauthenticated, but bound to
     // the configured Silentra-owned catalog and served read-only.
-    pattern: /\\/public\\/enterprise-pricing\\/route\\.ts$/,
+    pattern: /\/public\/enterprise-pricing\/route\.ts$/,
     markers: [
       'SILENTRA_ENTERPRISE_PRICING_BARBERSHOP_ID',
       'createAdminClient',
@@ -127,7 +127,7 @@ const routeSecurityChecks = [
   {
     // Public lead form: honeypot, bounded payload, validation and independent
     // IP/email rate limits are the intentional public-route protections.
-    pattern: /\\/public\\/enterprise-quote-requests\\/route\\.ts$/,
+    pattern: /\/public\/enterprise-quote-requests\/route\.ts$/,
     markers: [
       'readJsonObject',
       'maxBytes: 8 * 1024',
