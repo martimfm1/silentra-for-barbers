@@ -2361,10 +2361,19 @@ async function main() {
         .eq('user_id', identity.id)
         .eq('active', true);
       assert.ifError(assignedLocationsError);
+      const { data: defaultLocation, error: defaultLocationError } = await admin
+        .from('locations')
+        .select('id')
+        .eq('parent_barbershop_id', shopA.id)
+        .eq('active', true)
+        .eq('is_default', true)
+        .maybeSingle();
+      assert.ifError(defaultLocationError);
+      assert.ok(defaultLocation?.id, 'Tenant A must have an active default location for legacy invites.');
       assert.deepEqual(
         (assignedLocations ?? []).map((item) => item.location_id).sort(),
-        [shopA.locationId].sort(),
-        'Legacy link/QR invitations must grant only the default active location.',
+        [defaultLocation.id].sort(),
+        'Legacy link/QR invitations must grant only the current default active location.',
       );
     }
     const { data: membershipB, error: membershipBError } = await admin
