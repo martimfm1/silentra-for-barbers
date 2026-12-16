@@ -225,6 +225,9 @@ jobs:
       - name: Enterprise team RBAC security and UI contracts
         run: pnpm qa:enterprise-team-rbac
 
+      - name: Enterprise commercial quotes, approvals and acceptance security contracts
+        run: pnpm qa:enterprise-quotes
+
       - name: Enterprise onboarding contracts
         run: pnpm qa:enterprise-onboarding
 

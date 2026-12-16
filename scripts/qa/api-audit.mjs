@@ -110,6 +110,20 @@ const specializedGuards = [
 
 const routeSecurityChecks = [
   {
+    pattern: /\/public\/enterprise-quotes\/\[token\]\/route\.ts$/,
+    markers: [
+      'consumePublicRateLimit',
+      'createAdminClient',
+      "createHash('sha256')",
+      'public_token_hash',
+      'public_token_expires_at',
+      'public_token_revoked_at',
+      'accept_enterprise_quote_atomic',
+      'current_version_id',
+      'email!==quote.recipient_email.toLowerCase()',
+    ],
+  },
+  {
     pattern: /\/api\/v1\/booking-integrations\/\[publicKey\]\/availability\/route\.ts$/,
     markers: [
       'createAdminClient',
