@@ -1383,15 +1383,19 @@ async function main() {
     };
 
     const blockedFixture = await createCancelledWaitlistFixture('16:00', 'schedule-block');
-    const scheduleBlock = await admin.from('schedule_blocks').insert({
-      barbershop_id: shopA.id,
-      professional_id: shopA.professionalId,
-      location_id: waitlistLocationB.id,
-      date: waitlistDate,
-      start_time: '16:00',
-      end_time: '17:00',
-      reason: 'E2E waitlist availability block',
-    });
+    const scheduleBlock = await admin
+      .from('schedule_blocks')
+      .insert({
+        barbershop_id: shopA.id,
+        professional_id: shopA.professionalId,
+        location_id: waitlistLocationB.id,
+        date: waitlistDate,
+        start_time: '16:00',
+        end_time: '17:00',
+        reason: 'E2E waitlist availability block',
+      })
+      .select('id')
+      .single();
     assert.ifError(scheduleBlock.error);
     const blockedClaim = await admin.rpc('claim_booking_waitlist_vacancies', {
       p_batch_size: 5,
@@ -1409,6 +1413,15 @@ async function main() {
       .single();
     assert.ifError(blockedState.error);
     assert.equal(blockedState.data.status, 'completed');
+
+    // Keep the synthetic schedule block scoped to this assertion; leaking it
+    // into later booking journeys can make unrelated public-booking E2E fail.
+    const removeScheduleBlock = await admin
+      .from('schedule_blocks')
+      .delete()
+      .eq('id', scheduleBlock.data.id)
+      .eq('barbershop_id', shopA.id);
+    assert.ifError(removeScheduleBlock.error);
 
     const breakFixture = await createCancelledWaitlistFixture('17:00', 'break-interval');
     const { data: locationBeforeBreak, error: locationBeforeBreakError } = await admin
