@@ -110,6 +110,36 @@ const specializedGuards = [
 
 const routeSecurityChecks = [
   {
+    // Public starting-price lookup: deliberately unauthenticated, but bound to
+    // the configured Silentra-owned catalog and served read-only.
+    pattern: /\\/public\\/enterprise-pricing\\/route\\.ts$/,
+    markers: [
+      'SILENTRA_ENTERPRISE_PRICING_BARBERSHOP_ID',
+      'createAdminClient',
+      "from('enterprise_pricing_catalogs')",
+      ".eq('status', 'active')",
+      "from('enterprise_pricing_catalog_versions')",
+      "from('enterprise_pricing_components')",
+      'calculateEnterprisePrice',
+      'Cache-Control',
+    ],
+  },
+  {
+    // Public lead form: honeypot, bounded payload, validation and independent
+    // IP/email rate limits are the intentional public-route protections.
+    pattern: /\\/public\\/enterprise-quote-requests\\/route\\.ts$/,
+    markers: [
+      'readJsonObject',
+      'maxBytes: 8 * 1024',
+      'consumePublicRateLimit',
+      "'enterprise_quote_request_ip'",
+      "'enterprise_quote_request_email'",
+      'EMAIL.test(email)',
+      'allowedServices',
+      'Cache-Control',
+    ],
+  },
+  {
     pattern: /\/public\/enterprise-quotes\/\[token\]\/route\.ts$/,
     markers: [
       'consumePublicRateLimit',
@@ -120,7 +150,7 @@ const routeSecurityChecks = [
       'public_token_revoked_at',
       'accept_enterprise_quote_atomic',
       'current_version_id',
-      'email!==quote.recipient_email.toLowerCase()',
+      'email !== quote.recipient_email.toLowerCase()',
     ],
   },
   {
