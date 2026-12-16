@@ -12,17 +12,30 @@ async function GET__unobserved(request:Request,{params}:{params:Promise<{token:s
   if(!/^[A-Za-z0-9_-]{40,64}$/.test(token)) return NextResponse.json({error:'Invalid or expired link'},{status:404});
   if(!(await consumePublicRateLimit(request,'enterprise_quote_view',token,30,60))) return NextResponse.json({error:'Too many requests'},{status:429});
   if(!(await consumePublicRateLimit(request,'enterprise_quote_action',token,10,60))) return NextResponse.json({error:'Too many requests'},{status:429});
-  const admin=createAdminClient(), tokenHash=hash(token), now=new Date().toISOString();
+  const nowDate=new Date(), now=nowDate.toISOString();
+  const admin=createAdminClient(), tokenHash=hash(token);
   const {data:quote,error}=await admin.from('enterprise_quotes').select(
     'id,quote_number,status,recipient_name,recipient_email,valid_until,contract_duration_months,customer_terms,public_token_expires_at,public_token_revoked_at,last_viewed_at,current_version_id,barbershop_id'
   ).eq('public_token_hash',tokenHash).maybeSingle();
   if(error) throw error;
-  if(quote&&quote.valid_until<=now&&['sent','viewed','negotiating'].includes(quote.status)) {
-    await admin.from('enterprise_quotes').update({status:'expired',updated_at:now}).eq('id',quote.id);
-    await admin.from('enterprise_quote_events').insert({quote_id:quote.id,barbershop_id:quote.barbershop_id,version_id:quote.current_version_id,actor_type:'system',event_type:'expired'});
+  const expired=Boolean(quote&&(
+    Date.parse(quote.valid_until)<=nowDate.getTime()||
+    !quote.public_token_expires_at||
+    Date.parse(quote.public_token_expires_at)<=nowDate.getTime()
+  ));
+  if(quote&&expired&&['sent','viewed','negotiating'].includes(quote.status)) {
+    const {error:expireError}=await admin.from('enterprise_quotes').update({
+      status:'expired',public_token_hash:null,public_token_revoked_at:now,updated_at:now
+    }).eq('id',quote.id).eq('public_token_hash',tokenHash);
+    if(expireError) throw expireError;
+    const {error:eventError}=await admin.from('enterprise_quote_events').insert({
+      quote_id:quote.id,barbershop_id:quote.barbershop_id,version_id:quote.current_version_id,
+      actor_type:'system',event_type:'expired'
+    });
+    if(eventError) throw eventError;
   }
-  if(!quote||quote.public_token_revoked_at||!quote.public_token_expires_at||quote.public_token_expires_at<=now||
-    quote.valid_until<=now||!['sent','viewed','negotiating'].includes(quote.status))
+  if(!quote||quote.public_token_revoked_at||expired||
+    !['sent','viewed','negotiating'].includes(quote.status))
     return NextResponse.json({error:'This proposal link is no longer available'},{status:410});
   const {data:version,error:versionError}=await admin.from('enterprise_quote_versions').select(
     'id,version_number,pricing_result,subtotal_cents,discount_cents,tax_cents,total_cents,interval,conditions,created_at'
@@ -61,15 +74,16 @@ async function POST__unobserved(request:Request,{params}:{params:Promise<{token:
   const message=typeof b.message==='string'?b.message.trim().slice(0,3000):'';
   if(!['accept','reject','request_changes'].includes(String(action))||name.length<2||!/^\S+@\S+\.\S+$/.test(email))
     return NextResponse.json({error:'Invalid response details'},{status:400});
-  const admin=createAdminClient(), tokenHash=hash(token), now=new Date().toISOString();
+  const nowDate=new Date(), now=nowDate.toISOString();
+  const admin=createAdminClient(), tokenHash=hash(token);
   const {data:quote,error}=await admin.from('enterprise_quotes').select(
     'id,barbershop_id,status,current_version_id,recipient_email,valid_until,public_token_expires_at,public_token_revoked_at'
   ).eq('public_token_hash',tokenHash).maybeSingle();
   if(error) throw error;
-  if(!quote||quote.public_token_revoked_at||!quote.public_token_expires_at||quote.public_token_expires_at<=now)
+  if(!quote||quote.public_token_revoked_at||!quote.public_token_expires_at||Date.parse(quote.public_token_expires_at)<=nowDate.getTime())
     return NextResponse.json({error:'Invalid or expired link'},{status:410});
   if(email!==quote.recipient_email.toLowerCase()) return NextResponse.json({error:'Use the email address to which this proposal was sent'},{status:403});
-  if(quote.valid_until<=now) {
+  if(Date.parse(quote.valid_until)<=nowDate.getTime()) {
     await admin.from('enterprise_quotes').update({status:'expired',updated_at:now}).eq('id',quote.id);
     return NextResponse.json({error:'Proposal expired'},{status:410});
   }
