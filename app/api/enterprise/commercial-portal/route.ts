@@ -68,7 +68,7 @@ async function GET__unobserved(request: Request) {
         versionNumber: versionResult.data?.version_number ?? null,
         extras,
         resources: resources.map((row) => ({
-          type: row.resource_type, name: row.resource_type === 'professional' ? professionalNames.get(row.professional_id) ?? 'Profissional' : locationNames.get(row.location_id) ?? 'Localização',
+          type: row.resource_type, name: row.resource_type === 'professional' ? professionalNames.get(row.professional_id ?? '') ?? 'Profissional' : locationNames.get(row.location_id ?? '') ?? 'Localização',
           status: row.status, billable: row.billable, included: row.resource_type === 'professional' ? row.included_in_minimum : row.included_in_contract,
         })),
       },
