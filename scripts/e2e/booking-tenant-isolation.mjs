@@ -892,7 +892,12 @@ function nextWorkingDate() {
   ].join('-');
 }
 
+let publicBookingIpSequence = 1;
+
 async function createPublicBooking(page, shop, date, slot, label, prepayment, locationId) {
+  // Isolate independent synthetic bookings from the shared persistent rate
+  // limiter used by the local production-mode E2E server.
+  const testIp = `198.51.100.${publicBookingIpSequence++}`;
   const response = await api(page, 'POST', '/api/bookings', {
     shopId: shop.shopId,
     service: shop.serviceId,
@@ -905,7 +910,7 @@ async function createPublicBooking(page, shop, date, slot, label, prepayment, lo
     customerEmail: 'customer-' + label + '-' + runId + '@e2e.invalid',
     customerBirthDate: '1990-02-03',
     ...(prepayment ? { prepayment: true } : {}),
-  });
+  }, { 'x-real-ip': testIp });
   const result = assertStatus(response, 201, 'Public booking ' + label);
   assert.equal(result.success, true);
   assert.ok(result.booking && result.booking.id, 'Public booking did not return an appointment id.');
