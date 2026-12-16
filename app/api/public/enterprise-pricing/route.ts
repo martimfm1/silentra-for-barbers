@@ -35,7 +35,14 @@ async function GET__unobserved() {
       .lte('valid_from', nowIso).or(`valid_until.is.null,valid_until.gt.${nowIso}`);
     if (componentsError) throw componentsError;
 
-    const components = (rows ?? []) as EnterprisePricingComponent[];
+    const components = (rows ?? []).map((row) => ({
+      ...row,
+      unit_amount_cents: Number(row.unit_amount_cents),
+      included_quantity: Number(row.included_quantity),
+      min_quantity: Number(row.min_quantity),
+      max_quantity: row.max_quantity === null ? null : Number(row.max_quantity),
+      tax_rate_bps: Number(row.tax_rate_bps),
+    })) as EnterprisePricingComponent[];
     const pricing = calculateEnterprisePrice({
       catalogVersionId: version.id,
       components,
