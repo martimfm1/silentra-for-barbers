@@ -18,6 +18,7 @@ const files = [
   'supabase/migrations/20261213167000_scope_client_spend_aggregation.sql',
   'supabase/migrations/20261213168000_scope_crm_client_lists_by_location.sql',
   'supabase/migrations/20261213169000_audit_enterprise_member_removal.sql',
+  'supabase/migrations/20261216100000_fail_closed_enterprise_team_rpcs.sql',
   'supabase/tests/enterprise_team_rbac.test.sql',
   'app/api/enterprise/team/access/route.ts',
   'app/api/enterprise/team/invites/route.ts',
@@ -42,10 +43,14 @@ const verifiedPurgeAuditMigration = await readFile(
   'supabase/migrations/20261213231000_skip_team_audit_during_verified_tenant_purge.sql',
   'utf8',
 );
+const legacyInviteLocationMigration = await readFile(
+  'supabase/migrations/20261216110000_assign_legacy_invites_to_default_location.sql',
+  'utf8',
+);
 const deletionE2E = await readFile('scripts/e2e/booking-tenant-isolation.mjs', 'utf8');
-const sql = contentByFile.slice(0, 16).join('\n');
-const dbTests = contentByFile[16];
-const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, dashboardAcceptUi, publicInviteUi, settingsSearch, crmClientsApi, crmClientDetailApi, crmClientInsightsApi, tenantAuthorization, moduleAuthorization, tenantGuard, emailRedirect, memberRemovalApi] = contentByFile.slice(17);
+const sql = [...contentByFile.slice(0, 17), legacyInviteLocationMigration].join('\n');
+const dbTests = contentByFile[17];
+const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, dashboardAcceptUi, publicInviteUi, settingsSearch, crmClientsApi, crmClientDetailApi, crmClientInsightsApi, tenantAuthorization, moduleAuthorization, tenantGuard, emailRedirect, memberRemovalApi] = contentByFile.slice(18);
 
 for (const table of [
   'enterprise_roles', 'enterprise_member_scopes', 'enterprise_member_scope_locations',
@@ -60,6 +65,9 @@ assert.match(sql, /cannot_grant_unheld_permission/);
 assert.match(sql, /cannot_grant_global_or_admin_access/);
 assert.match(sql, /cannot_revoke_unmanaged_invite/);
 assert.match(sql, /cannot_manage_member_outside_scope/);
+assert.equal((sql.match(/v_actor_role<>'owner' and v_actor_scope_id is null then raise exception 'team_management_required'/g) ?? []).length, 2);
+assert.match(legacyInviteLocationMigration, /location\.is_default = true/);
+assert.match(legacyInviteLocationMigration, /on conflict \(location_id, user_id\) do update/);
 assert.match(sql, /cannot_override_member_outside_scope/);
 assert.match(sql, /get_client_completed_total_spent_scoped/);
 assert.match(sql, /get_crm_clients_page_scoped/);
@@ -80,7 +88,7 @@ assert.match(sql, /private\.has_barbershop_permission/);
 assert.match(sql, /client_has_location_permission/);
 assert.match(sql, /sync_enterprise_location_memberships/);
 assert.match(sql, /cleanup_enterprise_member_access/);
-assert.match(dbTests, /select plan\(49\)/);
+assert.match(dbTests, /select plan\(53\)/);
 assert.match(dbTests, /cannot_assign_unmanaged_location/);
 assert.match(dbTests, /Location RLS checks the explicit Enterprise location assignments/);
 assert.match(dbTests, /Local managers cannot modify members assigned to other locations/);
@@ -111,6 +119,7 @@ assert.match(crmClientDetailApi, /get_client_completed_total_spent_scoped/);
 assert.match(crmClientInsightsApi, /scopeType === 'locations'/);
 assert.match(tenantAuthorization, /hasRequestLocationAccess/);
 assert.match(moduleAuthorization, /hasRequestLocationAccess/);
+assert.match(moduleAuthorization, /from\('location_members'\)/);
 assert.match(tenantGuard, /requireScopedTenantAuthorization/);
 assert.match(emailRedirect, /team-invite\/accept/);
 assert.match(memberRemovalApi, /remove_barbershop_member/);
