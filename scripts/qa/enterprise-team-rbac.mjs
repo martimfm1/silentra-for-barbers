@@ -43,8 +43,12 @@ const verifiedPurgeAuditMigration = await readFile(
   'supabase/migrations/20261213231000_skip_team_audit_during_verified_tenant_purge.sql',
   'utf8',
 );
+const legacyInviteLocationMigration = await readFile(
+  'supabase/migrations/20261216110000_assign_legacy_invites_to_default_location.sql',
+  'utf8',
+);
 const deletionE2E = await readFile('scripts/e2e/booking-tenant-isolation.mjs', 'utf8');
-const sql = contentByFile.slice(0, 17).join('\n');
+const sql = [...contentByFile.slice(0, 17), legacyInviteLocationMigration].join('\n');
 const dbTests = contentByFile[17];
 const [accessApi, inviteApi, acceptApi, rolesApi, legacyApi, ui, dashboardAcceptUi, publicInviteUi, settingsSearch, crmClientsApi, crmClientDetailApi, crmClientInsightsApi, tenantAuthorization, moduleAuthorization, tenantGuard, emailRedirect, memberRemovalApi] = contentByFile.slice(18);
 
@@ -62,6 +66,8 @@ assert.match(sql, /cannot_grant_global_or_admin_access/);
 assert.match(sql, /cannot_revoke_unmanaged_invite/);
 assert.match(sql, /cannot_manage_member_outside_scope/);
 assert.equal((sql.match(/v_actor_role<>'owner' and v_actor_scope_id is null then raise exception 'team_management_required'/g) ?? []).length, 2);
+assert.match(legacyInviteLocationMigration, /location\.is_default = true/);
+assert.match(legacyInviteLocationMigration, /on conflict \(location_id, user_id\) do update/);
 assert.match(sql, /cannot_override_member_outside_scope/);
 assert.match(sql, /get_client_completed_total_spent_scoped/);
 assert.match(sql, /get_crm_clients_page_scoped/);
