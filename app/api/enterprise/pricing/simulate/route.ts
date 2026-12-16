@@ -1,0 +1,82 @@
+import { NextResponse } from 'next/server';
+import { withApiObservability } from '@/lib/observability/api';
+import { readJsonObject } from '@/lib/security/request-validation';
+import { moduleErrorResponse, requireModuleContext } from '@/services/modules/authorization';
+import { calculateEnterprisePrice } from '@/lib/billing/enterprise-pricing-engine';
+
+export const runtime = 'nodejs';
+
+async function POST__unobserved(request: Request) {
+  try {
+    const { admin, barbershopId, userId, role } = await requireModuleContext('multi_location', 'team', request);
+    if (role !== 'owner') return NextResponse.json({ error: 'Only the organization owner can simulate Enterprise pricing' }, { status: 403 });
+    const parsed = await readJsonObject(request, { maxBytes: 16 * 1024, allowedKeys: ['locations', 'professionals', 'interval', 'extras', 'discountCodes'] });
+    if (!parsed.ok) return parsed.response;
+    const body = parsed.value;
+    const locations = body.locations;
+    const professionals = body.professionals;
+    const interval = body.interval;
+    const extras = body.extras;
+    const discountCodes = body.discountCodes ?? [];
+    if (typeof locations !== 'number' || !Number.isSafeInteger(locations) ||
+      typeof professionals !== 'number' || !Number.isSafeInteger(professionals) ||
+      (interval !== 'month' && interval !== 'year') || !Array.isArray(extras) ||
+      !Array.isArray(discountCodes) || discountCodes.length > 20 ||
+      discountCodes.some((code) => typeof code !== 'string' || code.length > 40)) {
+      return NextResponse.json({ error: 'Invalid pricing simulation input' }, { status: 400 });
+    }
+    if (extras.length > 50 || extras.some((extra) => !extra || typeof extra !== 'object' ||
+      typeof extra.componentId !== 'string' || !Number.isInteger(extra.quantity) || extra.quantity < 0 || extra.quantity > 500)) {
+      return NextResponse.json({ error: 'Invalid pricing extras' }, { status: 400 });
+    }
+    const { data: catalog, error: catalogError } = await admin.from('enterprise_pricing_catalogs')
+      .select('id').eq('barbershop_id', barbershopId).eq('status', 'active').maybeSingle();
+    if (catalogError) throw catalogError;
+    if (!catalog) return NextResponse.json({ error: 'Enterprise pricing is not configured' }, { status: 409 });
+    const now = new Date().toISOString();
+    const { data: version, error: versionError } = await admin.from('enterprise_pricing_catalog_versions')
+      .select('id,annual_discount_bps,minimum_recurring_cents').eq('catalog_id', catalog.id)
+      .eq('barbershop_id', barbershopId).eq('status', 'published').lte('valid_from', now)
+      .or(`valid_until.is.null,valid_until.gt.${now}`).order('version_number', { ascending: false }).limit(1).maybeSingle();
+    if (versionError) throw versionError;
+    if (!version) return NextResponse.json({ error: 'No published Enterprise pricing version is available' }, { status: 409 });
+    const [componentResult, discountResult] = await Promise.all([
+      admin.from('enterprise_pricing_components').select('*').eq('barbershop_id', barbershopId)
+        .eq('catalog_version_id', version.id).eq('active', true).lte('valid_from', now)
+        .or(`valid_until.is.null,valid_until.gt.${now}`),
+      admin.from('enterprise_pricing_discounts').select('*').eq('barbershop_id', barbershopId)
+        .eq('catalog_version_id', version.id).eq('active', true),
+    ]);
+    if (componentResult.error || discountResult.error) throw componentResult.error ?? discountResult.error;
+    const simulation = calculateEnterprisePrice({
+      catalogVersionId: version.id,
+      components: (componentResult.data ?? []) as never,
+      discounts: (discountResult.data ?? []) as never,
+      input: { locations, professionals, interval, extras, discountCodes },
+      annualDiscountBps: version.annual_discount_bps,
+      minimumRecurringCents: Number(version.minimum_recurring_cents),
+    });
+    const { error: auditError } = await admin.from('enterprise_pricing_audit_logs').insert({
+      barbershop_id: barbershopId, catalog_id: catalog.id, catalog_version_id: version.id,
+      actor_id: userId, action: 'simulation.created',
+      details: { locations, professionals, interval, extraCount: extras.length, discountCount: discountCodes.length, totalCents: simulation.totalCents },
+    });
+    if (auditError) throw auditError;
+    return NextResponse.json({ simulation }, { headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
+  } catch (error) {
+    const response = moduleErrorResponse(error);
+    if (response) return response;
+    const message = error instanceof Error ? error.message : '';
+    const clientErrors = new Set([
+      'INVALID_LOCATIONS_QUANTITY','INVALID_PROFESSIONALS_QUANTITY','AT_LEAST_ONE_LOCATION_REQUIRED',
+      'AT_LEAST_ONE_PROFESSIONAL_REQUIRED','INVALID_INTERVAL','INVALID_ANNUAL_DISCOUNT',
+      'BASE_COMPONENT_NOT_CONFIGURED','LOCATION_COMPONENT_NOT_CONFIGURED','PROFESSIONAL_COMPONENT_NOT_CONFIGURED',
+      'INVALID_EXTRA_COMPONENT','DUPLICATE_EXTRA_COMPONENT','COMPONENT_QUANTITY_OUT_OF_RANGE',
+      'INVALID_UNIT_AMOUNT','INVALID_LINE_AMOUNT','INVALID_TAX_RATE','INVALID_OR_EXPIRED_DISCOUNT',
+      'INVALID_DISCOUNT_VALUE','DISCOUNTS_NOT_COMPATIBLE','DISCOUNT_MINIMUM_NOT_MET','MINIMUM_CONTRACT_VALUE_NOT_MET',
+    ]);
+    if (clientErrors.has(message)) return NextResponse.json({ error: message }, { status: 400 });
+    return NextResponse.json({ error: 'Unable to simulate Enterprise pricing' }, { status: 500 });
+  }
+}
+export const POST = withApiObservability('/api/enterprise/pricing/simulate', POST__unobserved);
