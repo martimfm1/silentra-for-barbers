@@ -15,12 +15,20 @@ async function GET__unobserved(request: Request) {
     if (shopResult.error) throw shopResult.error;
     if (!shopResult.data) return json({ error: 'Organização não encontrada.' }, 404);
 
-    const { data: contracts, error: contractsError } = await tenant.admin.from('enterprise_contracts')
-      .select('id,contract_number,status,payment_method,billing_interval,base_amount_cents,recurring_amount_cents,monthly_equivalent_cents,one_time_amount_cents,tax_amount_cents,total_amount_cents,locations_contracted,professionals_contracted,starts_at,renews_at,ends_at,last_payment_status,current_version_id,created_at')
-      .eq('barbershop_id', tenant.barbershopId).order('created_at', { ascending: false }).limit(10);
-    if (contractsError) throw contractsError;
-
-    const contract = contracts?.[0] ?? null;
+    const contractSelect = 'id,contract_number,status,payment_method,billing_interval,base_amount_cents,recurring_amount_cents,monthly_equivalent_cents,one_time_amount_cents,tax_amount_cents,total_amount_cents,locations_contracted,professionals_contracted,starts_at,renews_at,ends_at,last_payment_status,current_version_id,created_at';
+    const { data: activeContracts, error: activeContractsError } = await tenant.admin.from('enterprise_contracts')
+      .select(contractSelect).eq('barbershop_id', tenant.barbershopId)
+      .in('status', ['active', 'past_due', 'pending_payment', 'suspended'])
+      .order('created_at', { ascending: false }).limit(1);
+    if (activeContractsError) throw activeContractsError;
+    let contract = activeContracts?.[0] ?? null;
+    if (!contract) {
+      const { data: latestContracts, error: latestContractsError } = await tenant.admin.from('enterprise_contracts')
+        .select(contractSelect).eq('barbershop_id', tenant.barbershopId)
+        .order('created_at', { ascending: false }).limit(1);
+      if (latestContractsError) throw latestContractsError;
+      contract = latestContracts?.[0] ?? null;
+    }
     if (!contract) return json({ organization: { name: shopResult.data.name }, contract: null, history: { invoices: [], payments: [], events: [] } });
 
     const nowIso = new Date().toISOString();
