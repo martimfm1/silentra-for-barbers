@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, production-hardening]
   pull_request:
-    branches: [main]
+    branches: [main, feat/enterprise-pricing-customer-experience]
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -225,11 +225,20 @@ jobs:
       - name: Enterprise team RBAC security and UI contracts
         run: pnpm qa:enterprise-team-rbac
 
+      - name: Enterprise pricing engine financial calculation contracts
+        run: pnpm qa:enterprise-pricing-engine
+
       - name: Enterprise commercial quotes, approvals and acceptance security contracts
         run: pnpm qa:enterprise-quotes
 
       - name: Enterprise contracts, recurring billing and Stripe reconciliation contracts
         run: pnpm qa:enterprise-contracts
+
+      - name: Silentra Admin Enterprise Pricing authorization and financial contracts
+        run: pnpm qa:silentra-admin-enterprise-pricing
+
+      - name: Enterprise Pricing customer website, proposal and portal contracts
+        run: pnpm qa:enterprise-pricing-customer-experience
 
       - name: Enterprise onboarding contracts
         run: pnpm qa:enterprise-onboarding
