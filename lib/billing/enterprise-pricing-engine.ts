@@ -109,14 +109,22 @@ export function calculateEnterprisePrice(args: {
     if (d.max_discount_cents !== null) remaining = Math.min(remaining, d.max_discount_cents);
     remaining = Math.min(remaining, eligibleSubtotal);
     const original = remaining;
+    // Allocate proportionally using floor shares, then distribute rounding cents
+    // only to lines that still have undiscounted value. Never over-discount a line.
+    const allocations = eligible.map((line) => {
+      const available = line.subtotalCents - line.discountCents;
+      return eligibleSubtotal > 0 ? Math.min(available, Math.floor((original * available) / eligibleSubtotal)) : 0;
+    });
+    remaining -= allocations.reduce((sum, share) => sum + share, 0);
     for (let i = 0; i < eligible.length && remaining > 0; i++) {
-      const line = eligible[i]; const available = line.subtotalCents - line.discountCents;
-      const share = d.scope === 'global' && i < eligible.length - 1
-        ? Math.min(available, Math.floor((original * available) / Math.max(eligibleSubtotal, 1)))
-        : Math.min(available, remaining);
-      line.discountCents += share; remaining -= share;
+      const line = eligible[i];
+      const available = line.subtotalCents - line.discountCents - allocations[i];
+      const extra = Math.min(available, remaining);
+      allocations[i] += extra;
+      remaining -= extra;
     }
-    if (remaining > 0 && eligible.length) eligible[eligible.length - 1].discountCents += remaining;
+    if (remaining !== 0) throw new Error('DISCOUNT_ALLOCATION_INVARIANT_FAILED');
+    eligible.forEach((line, index) => { line.discountCents += allocations[index]; });
     applied.push({ id: d.id, code: d.code, name: d.name, amountCents: original });
     previousAllowsCombination = d.combinable;
   }
