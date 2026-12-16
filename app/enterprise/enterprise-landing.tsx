@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 
 type Locale = 'pt' | 'en';
@@ -51,7 +51,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
     setForm((current) => ({ ...current, [key]: value }));
   }
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true); setMessage(''); setError('');
     try {
@@ -169,7 +169,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
           <p className="text-[10px] font-semibold tracking-[0.2em] text-emerald-300">{en ? 'LET’S TALK' : 'VAMOS CONVERSAR'}</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{copy.formTitle}</h2>
           <p className="mt-3 text-sm leading-6 text-zinc-500">{copy.formIntro}</p>
-          <form onSubmit={submit} className="mt-7 space-y-5 rounded-3xl border border-white/10 bg-zinc-900/60 p-5 sm:p-8">
+          <form onSubmit={submit} className="relative mt-7 space-y-5 rounded-3xl border border-white/10 bg-zinc-900/60 p-5 sm:p-8">
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="grid gap-2 text-xs text-zinc-400">{copy.org}<input required minLength={2} maxLength={160} autoComplete="organization" value={form.organizationName} onChange={(e) => update('organizationName', e.target.value)} className="min-w-0 rounded-xl border border-white/10 bg-black/30 px-3 py-3 text-sm text-white outline-none focus:border-emerald-300/50" /></label>
               <label className="grid gap-2 text-xs text-zinc-400">{copy.contact}<input required minLength={2} maxLength={120} autoComplete="name" value={form.contactName} onChange={(e) => update('contactName', e.target.value)} className="min-w-0 rounded-xl border border-white/10 bg-black/30 px-3 py-3 text-sm text-white outline-none focus:border-emerald-300/50" /></label>
