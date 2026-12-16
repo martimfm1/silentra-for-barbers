@@ -114,6 +114,31 @@ export async function requireModuleContext(
           .eq('membership_scope_id', scope.id);
         if (locationsError) throw new ModuleAuthorizationError('FORBIDDEN');
         locationIds = (assigned ?? []).map((location) => location.location_id);
+
+        // A scope row may predate Enterprise location-scope assignments.
+        // Preserve only explicit active legacy location memberships; never
+        // widen an empty scope to every organization location.
+        if (locationIds.length === 0) {
+          const { data: legacyMemberships, error: legacyMembershipError } = await admin
+            .from('location_members')
+            .select('location_id')
+            .eq('barbershop_id', access.barbershopId)
+            .eq('user_id', access.userId)
+            .eq('active', true);
+          if (legacyMembershipError) throw new ModuleAuthorizationError('FORBIDDEN');
+
+          const legacyLocationIds = [...new Set((legacyMemberships ?? []).map((item) => item.location_id))];
+          if (legacyLocationIds.length > 0) {
+            const { data: activeLocations, error: activeLocationsError } = await admin
+              .from('locations')
+              .select('id')
+              .eq('parent_barbershop_id', access.barbershopId)
+              .eq('active', true)
+              .in('id', legacyLocationIds);
+            if (activeLocationsError) throw new ModuleAuthorizationError('FORBIDDEN');
+            locationIds = (activeLocations ?? []).map((location) => location.id);
+          }
+        }
       }
     } else {
       // Compatibility for staff invited before Enterprise RBAC was introduced.
