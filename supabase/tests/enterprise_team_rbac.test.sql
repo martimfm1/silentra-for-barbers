@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(51);
+select plan(53);
 
 select has_table('public','enterprise_roles','Enterprise roles table exists.');
 select has_table('public','enterprise_member_scopes','Member role and scope assignments exist.');
@@ -48,6 +48,8 @@ select ok(position('cannot_grant_global_or_admin_access' in pg_get_functiondef('
 select ok(position('cannot_revoke_unmanaged_invite' in pg_get_functiondef('public.enterprise_revoke_team_invite(uuid)'::regprocedure))>0,'Delegated managers cannot revoke invitations outside their location scope.');
 select ok(position('if v_actor_role<>''owner'' and v_actor_scope_id is null then raise exception ''team_management_required''' in pg_get_functiondef('public.enterprise_set_member_access(uuid,uuid,text,uuid[])'::regprocedure))>0,'Role assignment fails closed when the actor has no Enterprise member scope.');
 select ok(position('if v_actor_role<>''owner'' and v_actor_scope_id is null then raise exception ''team_management_required''' in pg_get_functiondef('public.enterprise_set_permission_override(uuid,text,boolean,uuid)'::regprocedure))>0,'Permission overrides fail closed when the actor has no Enterprise member scope.');
+select ok(position('v_actor_role<>''owner'' and v_actor_scope_id is null' in pg_get_functiondef('public.enterprise_set_member_access(uuid,uuid,text,uuid[])'::regprocedure))>0,'Organization owners retain the explicit owner path when no member scope exists.');
+select ok(position('v_actor_role<>''owner'' and v_actor_scope_id is null' in pg_get_functiondef('public.enterprise_set_permission_override(uuid,text,boolean,uuid)'::regprocedure))>0,'Organization owners retain the explicit owner path for permission overrides.');
 select ok(position('cannot_manage_member_outside_scope' in pg_get_functiondef('public.enterprise_set_member_access(uuid,uuid,text,uuid[])'::regprocedure))>0,'Local managers cannot modify members assigned to other locations.');
 select ok(position('v_actor_scope_type=''global''' in pg_get_functiondef('public.enterprise_set_member_access(uuid,uuid,text,uuid[])'::regprocedure))>0,'Global delegated managers can manage local members across all assigned locations without granting global scope.');
 select ok(position('cannot_override_member_outside_scope' in pg_get_functiondef('public.enterprise_set_permission_override(uuid,text,boolean,uuid)'::regprocedure))>0,'Delegated permission overrides are limited to shared locations.');
