@@ -23,9 +23,6 @@ export async function hasRequestLocationAccess(
     pathname.startsWith('/api/enterprise/team/access') ||
     pathname.startsWith('/api/enterprise/team/invites');
   const isMetadataPath = pathname === '/api/modules/access';
-  const usesAssignedLocationCollection =
-    pathname === '/api/enterprise/locations' ||
-    pathname === '/api/crm/clients';
   if (isTeamManagementPath || isMetadataPath) return true;
 
   const body = await request.clone().json().catch(() => null) as Record<string, unknown> | null;
@@ -44,7 +41,10 @@ export async function hasRequestLocationAccess(
   const requestedLocationIds = new Set<string>();
   if (locationId) requestedLocationIds.add(locationId);
   for (const id of locationIds) requestedLocationIds.add(id);
-  if (usesAssignedLocationCollection && requestedLocationIds.size === 0) {
+  // A location-scoped member may omit locationId on collection endpoints
+  // whose server-side query is already constrained by the complete allowed
+  // location set. Use only those assigned IDs, never every tenant location.
+  if (requestedLocationIds.size === 0) {
     for (const id of allowedLocationIds) requestedLocationIds.add(id);
   }
 
@@ -222,9 +222,53 @@ export async function requireTenantAuthorization(
         if (locationsError) return { ok: false, status: 403 };
         locationIds = (assignedLocations ?? []).map((location) => location.location_id);
       }
+
+      // Older invitations can have a canonical scope row before their
+      // Enterprise-specific location assignments were backfilled. Preserve
+      // access only through explicit active legacy location memberships.
+      if (scopeType === 'locations' && locationIds.length === 0) {
+        const { data: legacyMemberships, error: legacyMembershipError } = await admin
+          .from('location_members')
+          .select('location_id')
+          .eq('barbershop_id', profile.barbershop_id)
+          .eq('user_id', user.id)
+          .eq('active', true);
+        if (legacyMembershipError) return { ok: false, status: 403 };
+        const legacyLocationIds = [...new Set((legacyMemberships ?? []).map((item) => item.location_id))];
+        if (legacyLocationIds.length > 0) {
+          const { data: activeLocations, error: activeLocationsError } = await admin
+            .from('locations')
+            .select('id')
+            .eq('parent_barbershop_id', profile.barbershop_id)
+            .eq('active', true)
+            .in('id', legacyLocationIds);
+          if (activeLocationsError) return { ok: false, status: 403 };
+          locationIds = (activeLocations ?? []).map((location) => location.id);
+        }
+      }
     } else {
-      // Every non-owner staff member must have a seeded Enterprise scope.
-      return { ok: false, status: 403 };
+      // Legacy staff without an Enterprise scope remain restricted to
+      // explicit active location_members assignments; never widen to all
+      // locations in the organization.
+      const { data: legacyMemberships, error: legacyMembershipError } = await admin
+        .from('location_members')
+        .select('location_id')
+        .eq('barbershop_id', profile.barbershop_id)
+        .eq('user_id', user.id)
+        .eq('active', true);
+      if (legacyMembershipError) return { ok: false, status: 403 };
+      const legacyLocationIds = [...new Set((legacyMemberships ?? []).map((item) => item.location_id))];
+      if (legacyLocationIds.length === 0) return { ok: false, status: 403 };
+      const { data: activeLocations, error: activeLocationsError } = await admin
+        .from('locations')
+        .select('id')
+        .eq('parent_barbershop_id', profile.barbershop_id)
+        .eq('active', true)
+        .in('id', legacyLocationIds);
+      if (activeLocationsError) return { ok: false, status: 403 };
+      locationIds = (activeLocations ?? []).map((location) => location.id);
+      if (locationIds.length === 0) return { ok: false, status: 403 };
+      scopeType = 'locations';
     }
   } else {
     const { data: locations, error: locationsError } = await admin

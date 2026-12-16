@@ -892,7 +892,12 @@ function nextWorkingDate() {
   ].join('-');
 }
 
+let publicBookingIpSequence = 1;
+
 async function createPublicBooking(page, shop, date, slot, label, prepayment, locationId) {
+  // Isolate independent synthetic bookings from the shared persistent rate
+  // limiter used by the local production-mode E2E server.
+  const testIp = `198.51.100.${publicBookingIpSequence++}`;
   const response = await api(page, 'POST', '/api/bookings', {
     shopId: shop.shopId,
     service: shop.serviceId,
@@ -905,7 +910,7 @@ async function createPublicBooking(page, shop, date, slot, label, prepayment, lo
     customerEmail: 'customer-' + label + '-' + runId + '@e2e.invalid',
     customerBirthDate: '1990-02-03',
     ...(prepayment ? { prepayment: true } : {}),
-  });
+  }, { 'x-real-ip': testIp });
   const result = assertStatus(response, 201, 'Public booking ' + label);
   assert.equal(result.success, true);
   assert.ok(result.booking && result.booking.id, 'Public booking did not return an appointment id.');
@@ -1383,15 +1388,19 @@ async function main() {
     };
 
     const blockedFixture = await createCancelledWaitlistFixture('16:00', 'schedule-block');
-    const scheduleBlock = await admin.from('schedule_blocks').insert({
-      barbershop_id: shopA.id,
-      professional_id: shopA.professionalId,
-      location_id: waitlistLocationB.id,
-      date: waitlistDate,
-      start_time: '16:00',
-      end_time: '17:00',
-      reason: 'E2E waitlist availability block',
-    });
+    const scheduleBlock = await admin
+      .from('schedule_blocks')
+      .insert({
+        barbershop_id: shopA.id,
+        professional_id: shopA.professionalId,
+        location_id: waitlistLocationB.id,
+        date: waitlistDate,
+        start_time: '16:00',
+        end_time: '17:00',
+        reason: 'E2E waitlist availability block',
+      })
+      .select('id')
+      .single();
     assert.ifError(scheduleBlock.error);
     const blockedClaim = await admin.rpc('claim_booking_waitlist_vacancies', {
       p_batch_size: 5,
@@ -1409,6 +1418,15 @@ async function main() {
       .single();
     assert.ifError(blockedState.error);
     assert.equal(blockedState.data.status, 'completed');
+
+    // Keep the synthetic schedule block scoped to this assertion; leaking it
+    // into later booking journeys can make unrelated public-booking E2E fail.
+    const removeScheduleBlock = await admin
+      .from('schedule_blocks')
+      .delete()
+      .eq('id', scheduleBlock.data.id)
+      .eq('barbershop_id', shopA.id);
+    assert.ifError(removeScheduleBlock.error);
 
     const breakFixture = await createCancelledWaitlistFixture('17:00', 'break-interval');
     const { data: locationBeforeBreak, error: locationBeforeBreakError } = await admin
@@ -2354,6 +2372,27 @@ async function main() {
       assert.ifError(error);
       assert.equal(membership && membership.barbershop_id, shopA.id);
       assert.equal(membership && membership.role, 'barber');
+      const { data: assignedLocations, error: assignedLocationsError } = await admin
+        .from('location_members')
+        .select('location_id')
+        .eq('barbershop_id', shopA.id)
+        .eq('user_id', identity.id)
+        .eq('active', true);
+      assert.ifError(assignedLocationsError);
+      const { data: defaultLocation, error: defaultLocationError } = await admin
+        .from('locations')
+        .select('id')
+        .eq('parent_barbershop_id', shopA.id)
+        .eq('active', true)
+        .eq('is_default', true)
+        .maybeSingle();
+      assert.ifError(defaultLocationError);
+      assert.ok(defaultLocation?.id, 'Tenant A must have an active default location for legacy invites.');
+      assert.deepEqual(
+        (assignedLocations ?? []).map((item) => item.location_id).sort(),
+        [defaultLocation.id].sort(),
+        'Legacy link/QR invitations must grant only the current default active location.',
+      );
     }
     const { data: membershipB, error: membershipBError } = await admin
       .from('users')
@@ -2524,6 +2563,29 @@ async function main() {
     const modulePermissionPage = await newPage(browser);
     await login(modulePermissionPage, staffLink, '/dashboard');
 
+    // The invite flow assigns the member to the current active default
+    // location. Earlier lifecycle tests may promote a different location, so
+    // do not reuse the original fixture location ID for this authorization
+    // check: resolve the member's actual active assignment.
+    const { data: moduleMemberships, error: moduleMembershipsError } = await admin
+      .from('location_members')
+      .select('location_id')
+      .eq('barbershop_id', shopA.id)
+      .eq('user_id', staffLink.id)
+      .eq('active', true);
+    assert.ifError(moduleMembershipsError);
+    const moduleLocationIds = [...new Set((moduleMemberships ?? []).map((membership) => membership.location_id))];
+    assert.ok(moduleLocationIds.length > 0, 'Synthetic module member must retain an active location assignment.');
+    const { data: moduleActiveLocations, error: moduleActiveLocationsError } = await admin
+      .from('locations')
+      .select('id')
+      .eq('parent_barbershop_id', shopA.id)
+      .eq('active', true)
+      .in('id', moduleLocationIds);
+    assert.ifError(moduleActiveLocationsError);
+    const moduleLocationId = moduleActiveLocations?.[0]?.id;
+    assert.ok(moduleLocationId, 'Module permission checks must target an active location assigned to the member.');
+
     const moduleStaffDb = createClient(supabaseUrl, anonKey, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
@@ -2545,12 +2607,12 @@ async function main() {
       'A tenant member without POS/inventory permission must not read the inventory catalogue directly.',
     );
     assertStatus(
-      await api(modulePermissionPage, 'GET', '/api/enterprise/pos?locationId=' + encodeURIComponent(shopA.locationId)),
+      await api(modulePermissionPage, 'GET', '/api/enterprise/pos?locationId=' + encodeURIComponent(moduleLocationId)),
       403,
       'POS API denies member without POS permission',
     );
     assertStatus(
-      await api(modulePermissionPage, 'GET', '/api/enterprise/inventory?locationId=' + encodeURIComponent(shopA.locationId)),
+      await api(modulePermissionPage, 'GET', '/api/enterprise/inventory?locationId=' + encodeURIComponent(moduleLocationId)),
       403,
       'Inventory API denies member without inventory permission',
     );
@@ -2581,6 +2643,7 @@ async function main() {
     assert.equal(permissionWrite.data.permissions.pos, true);
     assert.equal(permissionWrite.data.permissions.inventory, true);
 
+
     const allowedCatalog = await moduleStaffDb
       .from('inventory_products')
       .select('id,name,unit_price,stock_quantity,active')
@@ -2589,12 +2652,12 @@ async function main() {
     assert.equal(allowedCatalog.data?.length, 1, 'POS or inventory permission must restore the scoped catalogue read.');
 
     assertStatus(
-      await api(modulePermissionPage, 'GET', '/api/enterprise/pos?locationId=' + encodeURIComponent(shopA.locationId)),
+      await api(modulePermissionPage, 'GET', '/api/enterprise/pos?locationId=' + encodeURIComponent(moduleLocationId)),
       200,
       'POS API allows member with POS permission',
     );
     assertStatus(
-      await api(modulePermissionPage, 'GET', '/api/enterprise/inventory?locationId=' + encodeURIComponent(shopA.locationId)),
+      await api(modulePermissionPage, 'GET', '/api/enterprise/inventory?locationId=' + encodeURIComponent(moduleLocationId)),
       200,
       'Inventory API allows member with inventory permission',
     );

@@ -82,7 +82,12 @@ assert.match(otpMigration, /consumed_at = now\(\)/);
 assert.match(supabaseProxy, /profile\?\.role === 'client'/);
 assert.match(tenantGuard, /requireScopedTenantAuthorization/);
 assert.match(tenantAuthorization, /enterprise_member_scopes/);
-assert.match(tenantAuthorization, /Every non-owner staff member must have a seeded Enterprise scope/);
+assert.match(tenantAuthorization, /from\('location_members'\)/);
+assert.match(tenantAuthorization, /legacyMemberships/);
+assert.match(tenantAuthorization, /scopeType = 'locations'/);
+assert.match(tenantAuthorization, /locationIds.length === 0/);
+assert.match(tenantAuthorization, /parent_barbershop_id/);
+assert.match(tenantAuthorization, /active', true/);
 
 const authService = read('app/dashboard/_services/auth.service.ts');
 const authLogoutRoute = read('app/api/auth/logout/route.ts');
