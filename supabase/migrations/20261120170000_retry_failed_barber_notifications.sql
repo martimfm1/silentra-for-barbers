@@ -176,5 +176,5 @@ comment on function public.claim_appointment_barber_notification_retry(uuid, uui
 comment on function public.complete_appointment_barber_notification_retry(uuid, uuid, text, boolean, integer, integer, integer, boolean, integer, integer)
   is 'Completes failed email/push channel retries only for the request that owns the current lease.';
 
-notify pgrst, 'reload schema';
+-- Supabase applies the schema-cache refresh after the migration transaction.
 commit;
