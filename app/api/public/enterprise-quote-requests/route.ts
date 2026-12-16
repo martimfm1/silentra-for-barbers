@@ -21,6 +21,13 @@ async function POST__unobserved(request: Request) {
     const website = typeof body.website === 'string' ? body.website.trim() : '';
     if (website) return json({ success: true, message: 'Pedido recebido.' }, 202);
 
+    const ipAllowed = await consumePublicRateLimit(request, 'enterprise_quote_request_ip', 'all', 8, 60 * 60, true);
+    if (!ipAllowed) {
+      return NextResponse.json({ error: 'Atingiste o limite de pedidos. Tenta novamente mais tarde.' }, {
+        status: 429, headers: { 'Cache-Control': 'no-store', 'Retry-After': '3600' },
+      });
+    }
+
     const organizationName = typeof body.organizationName === 'string' ? body.organizationName.trim() : '';
     const contactName = typeof body.contactName === 'string' ? body.contactName.trim() : '';
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
@@ -41,12 +48,9 @@ async function POST__unobserved(request: Request) {
       return json({ error: 'Confirma os campos e os limites indicados.' }, 400);
     }
 
-    const [emailAllowed, ipAllowed] = await Promise.all([
-      consumePublicRateLimit(request, 'enterprise_quote_request_email', email, 3, 60 * 60, false),
-      consumePublicRateLimit(request, 'enterprise_quote_request_ip', 'all', 8, 60 * 60, true),
-    ]);
-    if (!emailAllowed || !ipAllowed) {
-      return NextResponse.json({ error: 'Atingiste o limite de pedidos. Tenta novamente mais tarde.' }, {
+    const emailAllowed = await consumePublicRateLimit(request, 'enterprise_quote_request_email', email, 3, 60 * 60, false);
+    if (!emailAllowed) {
+      return NextResponse.json({ error: 'Atingiste o limite de pedidos para este email. Tenta novamente mais tarde.' }, {
         status: 429, headers: { 'Cache-Control': 'no-store', 'Retry-After': '3600' },
       });
     }
