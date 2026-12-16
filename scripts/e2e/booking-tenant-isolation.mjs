@@ -2496,16 +2496,25 @@ async function main() {
     // checks. A tenant member without POS/inventory permission cannot read the
     // POS catalogue or call either module API; granting the module restores only
     // the intended reads, never direct Data API writes.
-    const { data: staffPermissionRow, error: staffPermissionReadError } = await admin
-      .from('barbershop_member_permissions')
-      .select('permissions')
+    const { data: staffEnterpriseScope, error: staffEnterpriseScopeError } = await admin
+      .from('enterprise_member_scopes')
+      .select('id,role_id')
       .eq('barbershop_id', shopA.id)
       .eq('user_id', staffLink.id)
-      .maybeSingle();
-    assert.ifError(staffPermissionReadError);
-    const originalStaffPermissions = staffPermissionRow?.permissions ?? {};
-    assert.notEqual(originalStaffPermissions.pos, true, 'Synthetic barber fixture must start without POS permission.');
-    assert.notEqual(originalStaffPermissions.inventory, true, 'Synthetic barber fixture must start without inventory permission.');
+      .single();
+    assert.ifError(staffEnterpriseScopeError);
+    assert.ok(staffEnterpriseScope?.id, 'Synthetic staff must have an explicit Enterprise member scope.');
+
+    const { data: staffEnterpriseRole, error: staffEnterpriseRoleError } = await admin
+      .from('enterprise_roles')
+      .select('permissions')
+      .eq('barbershop_id', shopA.id)
+      .eq('id', staffEnterpriseScope.role_id)
+      .single();
+    assert.ifError(staffEnterpriseRoleError);
+    const originalStaffPermissions = staffEnterpriseRole?.permissions ?? {};
+    assert.notEqual(originalStaffPermissions['pos.manage'], true, 'Synthetic staff role must start without POS permission.');
+    assert.notEqual(originalStaffPermissions['inventory.manage'], true, 'Synthetic staff role must start without inventory permission.');
 
     const moduleTestProduct = await admin
       .from('inventory_products')
@@ -2555,31 +2564,34 @@ async function main() {
       'Inventory API denies member without inventory permission',
     );
 
-    const grantedStaffPermissions = {
-      ...originalStaffPermissions,
-      pos: true,
-      inventory: true,
-    };
-    const permissionWrite = staffPermissionRow
-      ? await admin
-          .from('barbershop_member_permissions')
-          .update({ permissions: grantedStaffPermissions })
-          .eq('barbershop_id', shopA.id)
-          .eq('user_id', staffLink.id)
-          .select('permissions')
-          .single()
-      : await admin
-          .from('barbershop_member_permissions')
-          .insert({
-            barbershop_id: shopA.id,
-            user_id: staffLink.id,
-            permissions: grantedStaffPermissions,
-          })
-          .select('permissions')
-          .single();
+    // Enterprise RBAC role permissions and explicit overrides are authoritative
+    // after migration. Grant through the supported override model rather than
+    // mutating the legacy barbershop_member_permissions compatibility table.
+    const permissionWrite = await admin
+      .from('enterprise_permission_overrides')
+      .insert([
+        {
+          barbershop_id: shopA.id,
+          user_id: staffLink.id,
+          location_id: null,
+          permission: 'pos.manage',
+          allowed: true,
+          created_by: ownerA.id,
+        },
+        {
+          barbershop_id: shopA.id,
+          user_id: staffLink.id,
+          location_id: null,
+          permission: 'inventory.manage',
+          allowed: true,
+          created_by: ownerA.id,
+        },
+      ])
+      .select('permission,allowed');
     assert.ifError(permissionWrite.error);
-    assert.equal(permissionWrite.data.permissions.pos, true);
-    assert.equal(permissionWrite.data.permissions.inventory, true);
+    assert.equal(permissionWrite.data?.length, 2);
+    assert.ok(permissionWrite.data.every((entry) => entry.allowed === true));
+
 
     const allowedCatalog = await moduleStaffDb
       .from('inventory_products')
