@@ -12,6 +12,13 @@ const PHONE = /^[+()0-9 .-]{6,30}$/;
 
 async function POST__unobserved(request: Request) {
   try {
+    const ipAllowed = await consumePublicRateLimit(request, 'enterprise_quote_request_ip', 'all', 8, 60 * 60, true);
+    if (!ipAllowed) {
+      return NextResponse.json({ error: 'Atingiste o limite de pedidos. Tenta novamente mais tarde.' }, {
+        status: 429, headers: { 'Cache-Control': 'no-store', 'Retry-After': '3600' },
+      });
+    }
+
     const parsed = await readJsonObject(request, {
       maxBytes: 8 * 1024,
       allowedKeys: ['organizationName','contactName','email','phone','locations','professionals','needs','services','website'],
@@ -20,13 +27,6 @@ async function POST__unobserved(request: Request) {
     const body = parsed.value;
     const website = typeof body.website === 'string' ? body.website.trim() : '';
     if (website) return json({ success: true, message: 'Pedido recebido.' }, 202);
-
-    const ipAllowed = await consumePublicRateLimit(request, 'enterprise_quote_request_ip', 'all', 8, 60 * 60, true);
-    if (!ipAllowed) {
-      return NextResponse.json({ error: 'Atingiste o limite de pedidos. Tenta novamente mais tarde.' }, {
-        status: 429, headers: { 'Cache-Control': 'no-store', 'Retry-After': '3600' },
-      });
-    }
 
     const organizationName = typeof body.organizationName === 'string' ? body.organizationName.trim() : '';
     const contactName = typeof body.contactName === 'string' ? body.contactName.trim() : '';
