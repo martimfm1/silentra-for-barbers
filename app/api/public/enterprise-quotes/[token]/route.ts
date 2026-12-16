@@ -175,8 +175,12 @@ async function POST__unobserved(request: Request, { params }: { params: Promise<
       'id,barbershop_id,status,current_version_id,recipient_email,valid_until,public_token_expires_at,public_token_revoked_at'
     ).eq('public_token_hash', tokenHash).maybeSingle();
     if (error) throw error;
-    if (!quote || quote.public_token_revoked_at || !quote.public_token_expires_at || Date.parse(quote.public_token_expires_at) <= now.getTime())
+    if (!quote || quote.public_token_revoked_at) return json({ error: 'Invalid or expired link' }, 410);
+    if (!quote.public_token_expires_at || Date.parse(quote.public_token_expires_at) <= now.getTime()) {
+      await admin.from('enterprise_quotes').update({ status: 'expired', public_token_hash: null, public_token_revoked_at: nowIso, updated_at: nowIso })
+        .eq('id', quote.id).eq('public_token_hash', tokenHash);
       return json({ error: 'Invalid or expired link' }, 410);
+    }
     if (email !== quote.recipient_email.toLowerCase()) return json({ error: 'Use the email address to which this proposal was sent' }, 403);
     if (Date.parse(quote.valid_until) <= now.getTime()) {
       await admin.from('enterprise_quotes').update({ status: 'expired', public_token_hash: null, public_token_revoked_at: nowIso, updated_at: nowIso })
