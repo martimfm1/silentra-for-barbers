@@ -107,7 +107,7 @@ assert.match(leadApi, /Number\.isSafeInteger\(professionals\)/);
 assert.match(leadApi, /needs\.length > 1500/);
 assert.match(leadApi, /status: 429/);
 assert.match(portalApi, /tenant\.barbershopId/);
-assert.ok((portalApi.match(/\\.eq\\('barbershop_id', tenant\\.barbershopId\\)/g) ?? []).length >= 6, 'every financial/contract query must remain tenant-scoped');
+assert.ok((portalApi.match(/\.eq\('barbershop_id', tenant\.barbershopId\)/g) ?? []).length >= 6, 'every financial/contract query must remain tenant-scoped');
 assert.match(portalApi, /summarizeBillable/);
 assert.match(portalApi, /billableProfessionals/);
 assert.match(portalApi, /billableLocations/);
