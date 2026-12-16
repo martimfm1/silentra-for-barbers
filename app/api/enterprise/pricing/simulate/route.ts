@@ -18,7 +18,8 @@ async function POST__unobserved(request: Request) {
     const interval = body.interval;
     const extras = body.extras;
     const discountCodes = body.discountCodes ?? [];
-    if (!Number.isInteger(locations) || !Number.isInteger(professionals) ||
+    if (typeof locations !== 'number' || !Number.isSafeInteger(locations) ||
+      typeof professionals !== 'number' || !Number.isSafeInteger(professionals) ||
       (interval !== 'month' && interval !== 'year') || !Array.isArray(extras) ||
       !Array.isArray(discountCodes) || discountCodes.length > 20 ||
       discountCodes.some((code) => typeof code !== 'string' || code.length > 40)) {
