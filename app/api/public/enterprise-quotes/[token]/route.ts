@@ -27,6 +27,7 @@ function publicPricing(value: unknown) {
     return {
       name: String(line.name ?? 'Componente').slice(0, 120),
       category: String(line.category ?? 'extra').slice(0, 40),
+      interval: ['month', 'year', 'one_time'].includes(String(line.interval)) ? line.interval as 'month' | 'year' | 'one_time' : 'month',
       quantity: amount('quantity'),
       unitAmountCents: amount('unitAmountCents'),
       subtotalCents: amount('subtotalCents'),
