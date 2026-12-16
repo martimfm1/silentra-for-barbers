@@ -94,4 +94,18 @@ assert.match(portalPage, /EnterpriseCommercialPortal/);
 assert.match(sidebar, /dashboard\/enterprise\/commercial/);
 assert.match(plans, /\/enterprise/);
 
+// Explicit regression markers for the requested abuse and race scenarios.
+assert.match(quoteApi, /const TOKEN = \/\^\[A-Za-z0-9_\-\]\{40,64\}\$\//);
+assert.match(quoteApi, /quote\.valid_until <= nowIso/);
+assert.match(quoteApi, /quote\.public_token_revoked_at/);
+assert.match(quoteApi, /email !== quote\.recipient_email\.toLowerCase\(\)/);
+assert.match(quoteApi, /Proposal has already changed/);
+assert.match(quoteApi, /status: 'rejected', public_token_hash: null/);
+assert.match(quoteApi, /status: 'negotiating'/);
+assert.match(leadApi, /Number\.isSafeInteger\(locations\)/);
+assert.match(leadApi, /Number\.isSafeInteger\(professionals\)/);
+assert.match(leadApi, /needs\.length > 1500/);
+assert.match(leadApi, /status: 429/);
+assert.match(portalApi, /tenant\.barbershopId/);
+assert.match(portalApi, /Cache-Control/);
 console.log('Enterprise public pricing, lead intake, proposal security and organization portal contracts passed.');
