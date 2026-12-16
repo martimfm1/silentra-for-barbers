@@ -23,9 +23,6 @@ export async function hasRequestLocationAccess(
     pathname.startsWith('/api/enterprise/team/access') ||
     pathname.startsWith('/api/enterprise/team/invites');
   const isMetadataPath = pathname === '/api/modules/access';
-  const usesAssignedLocationCollection =
-    pathname === '/api/enterprise/locations' ||
-    pathname === '/api/crm/clients';
   if (isTeamManagementPath || isMetadataPath) return true;
 
   const body = await request.clone().json().catch(() => null) as Record<string, unknown> | null;
