@@ -54,6 +54,18 @@ async function GET__unobserved(request: Request) {
     const professionalNames = new Map((professionalsResult.data ?? []).map((row) => [row.id, row.name]));
     const locationNames = new Map((locationsResult.data ?? []).map((row) => [row.id, row.name]));
 
+    const summarizeBillable = (type: 'professional' | 'location', minimum: number) => {
+      const rows = resources.filter((row) => row.resource_type === type);
+      const included = type === 'professional'
+        ? rows.filter((row) => row.included_in_minimum).length
+        : rows.filter((row) => row.included_in_contract).length;
+      const billableRows = rows.filter((row) => row.billable && row.status !== 'inactive');
+      const additional = billableRows.filter((row) => type === 'professional' ? !row.included_in_minimum : !row.included_in_contract).length;
+      return Math.max(minimum, included) + additional;
+    };
+    const billableProfessionals = summarizeBillable('professional', Number(contract.professionals_contracted));
+    const billableLocations = summarizeBillable('location', Number(contract.locations_contracted));
+
     const pricing = (versionResult.data?.pricing_result ?? {}) as { lines?: Array<{ name?: string; category?: string; quantity?: number; interval?: string; totalCents?: number }> };
     const extras = (pricing.lines ?? []).filter((line) => !['base', 'locations', 'professionals'].includes(String(line.category))).map((line) => ({
       name: String(line.name ?? 'Extra'),
@@ -71,6 +83,7 @@ async function GET__unobserved(request: Request) {
         monthlyEquivalentCents: Number(contract.monthly_equivalent_cents), oneTimeAmountCents: Number(contract.one_time_amount_cents),
         taxAmountCents: Number(contract.tax_amount_cents), totalAmountCents: Number(contract.total_amount_cents),
         locationsContracted: contract.locations_contracted, professionalsContracted: contract.professionals_contracted,
+        billableLocations, billableProfessionals,
         startsAt: contract.starts_at, renewsAt: contract.renews_at, endsAt: contract.ends_at,
         lastPaymentStatus: contract.last_payment_status,
         versionNumber: versionResult.data?.version_number ?? null,
