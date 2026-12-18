@@ -60,7 +60,7 @@ const [
   read('supabase/migrations/20261101181241_api_hot_path_optimizations.sql'),
   read('lib/supabase/proxy.ts'),
   read('supabase/migrations/20261129190000_optimize_idle_cron_dispatch.sql'),
-  read('supabase/migrations/20261218195000_gate_idle_worker_dispatch.sql'),
+  read('supabase/migrations/20261218194851_gate_idle_worker_dispatch.sql'),
   read('app/api/stripe/subscription/route.ts'),
   read('components/hero/localized-pricing-section.tsx'),
   read('components/hero/pricing-cta.tsx'),

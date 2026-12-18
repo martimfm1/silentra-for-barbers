@@ -18,7 +18,7 @@ const [
   readFile('services/billing/email-templates.ts', 'utf8'),
   readFile('supabase/migrations/20261111230000_subscription_expiry_email_reminders.sql', 'utf8'),
   readFile('supabase/migrations/20261211070000_subscription_expiry_multichannel_notifications.sql', 'utf8'),
-  readFile('supabase/migrations/20261218195000_gate_idle_worker_dispatch.sql', 'utf8'),
+  readFile('supabase/migrations/20261218194851_gate_idle_worker_dispatch.sql', 'utf8'),
   readFile('services/billing/barbershop-stripe.service.ts', 'utf8'),
   readFile('vercel.json', 'utf8').then(JSON.parse),
   readFile('components/billing/subscription-expiry-banner.tsx', 'utf8'),
