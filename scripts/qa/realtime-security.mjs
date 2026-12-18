@@ -23,7 +23,7 @@ const appointmentTable = schema.match(
 )?.[1];
 assert.ok(appointmentTable, 'appointments table schema must be present in the schema snapshot');
 for (const column of ['id', 'barbershop_id', 'date_hour', 'status', 'professional_id', 'service_id']) {
-  assert.match(appointmentTable, new RegExp(`"${column}"\s`), `appointments.${column} must exist`);
+  assert.match(appointmentTable, new RegExp(`"${column}"\\s`), `appointments.${column} must exist`);
 }
 const durationMigration = read('supabase/migrations/20260813161000_appointment_overlap_guard.sql');
 const bufferMigration = read('supabase/migrations/20261121183504_service_buffer_capacity.sql');
@@ -37,7 +37,7 @@ for (const [column, source] of [
   assert.match(source, new RegExp(`add column if not exists ${column}\\b`, 'i'));
   assert.match(
     migration,
-    new RegExp(`old\.${column} is distinct from new\.${column}`, 'i'),
+    new RegExp(`old\\.${column} is distinct from new\\.${column}`, 'i'),
     `Realtime trigger must invalidate availability when appointments.${column} changes`,
   );
 }
