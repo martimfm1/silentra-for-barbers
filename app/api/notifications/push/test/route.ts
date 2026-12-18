@@ -21,8 +21,29 @@ async function POST__unobserved(request: Request) {
     url: '/dashboard/settings',
     tag: 'silentra-push-test',
   });
-  if (result.sent === 0) return NextResponse.json({ success: false, error: 'Não existe uma subscrição ativa neste dispositivo.' }, { status: 409 });
-  if (result.failed > 0) return NextResponse.json({ success: false, error: 'A notificação de teste não foi entregue a todos os dispositivos.' }, { status: 502 });
-  return NextResponse.json({ success: true });
+  if (result.sent === 0 && result.failed === 0) {
+    return NextResponse.json(
+      { success: false, error: 'Não existe uma subscrição ativa neste dispositivo.' },
+      { status: 409 },
+    );
+  }
+  if (result.sent === 0) {
+    return NextResponse.json(
+      { success: false, error: 'O serviço de notificações rejeitou o envio. Tenta novamente depois de atualizar a subscrição.' },
+      { status: 502 },
+    );
+  }
+  if (result.failed > 0) {
+    console.warn('[WEB_PUSH_TEST_PARTIAL_DELIVERY]', {
+      sent: result.sent,
+      failed: result.failed,
+    });
+  }
+  return NextResponse.json({
+    success: true,
+    partial: result.failed > 0,
+    sent: result.sent,
+    failed: result.failed,
+  });
 }
 export const POST = withApiObservability('/api/notifications/push/test', POST__unobserved);
