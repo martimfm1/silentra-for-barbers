@@ -23,6 +23,10 @@ assert.ok(migration.includes('location_services'));
 assert.ok(route.includes("requireModuleContext('multi_location', 'team', request)"));
 assert.ok(route.includes("tenant.plan !== 'enterprise'"));
 assert.ok(route.includes('authorizeOnboarding'));
+assert.ok(route.includes('REQUIRED_STEP_IDS'));
+assert.ok(route.includes("'more_locations', 'external_integration', 'test_booking'"));
+assert.ok(route.includes('REQUIRED_STEP_IDS.every'));
+
 assert.ok(!route.includes('requireTenantAuthorization'));
 assert.ok(route.includes(".eq('barbershop_id', tenant.barbershopId)"));
 assert.ok(route.includes('maxBytes: 32 * 1024'));
@@ -45,6 +49,13 @@ assert.ok(page.includes('/api/enterprise/booking-integrations'));
 assert.ok(page.includes('createDefaultWeeklySchedule'));
 assert.ok(page.includes('copy_location'));
 assert.ok(page.includes('lastVisitedStep'));
+assert.ok(page.includes('REQUIRED_STEP_IDS'));
+assert.ok(page.includes('requiredCount'));
+assert.ok(page.includes('t.optional'));
+assert.ok(dashboard.includes("router.replace('/dashboard/enterprise/onboarding?welcome=1')"));
+assert.ok(dashboard.includes('silentra:enterprise-onboarding-opened:'));
+assert.ok(dashboard.includes('enterpriseSetupTitle'));
+
 assert.ok(page.includes('test_booking'));
 assert.ok(dashboard.includes('/dashboard/enterprise/onboarding'));
 
