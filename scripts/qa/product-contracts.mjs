@@ -705,6 +705,9 @@ const checks = [
       source.includes("t('orderTracking.deliveryDetails')") &&
       source.includes("t('orderTracking.refreshStatus')") &&
       source.includes('setInterval') &&
+      source.includes("document.visibilityState !== 'visible'") &&
+      source.includes("addEventListener('visibilitychange'") &&
+      source.includes('stopPolling') &&
       source.includes("referrerPolicy: 'no-referrer'") &&
       source.includes('replaceState'),
   },
