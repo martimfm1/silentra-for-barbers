@@ -476,12 +476,12 @@ export default function DashboardPage() {
         if (cancelled) return;
         setEnterpriseOnboardingComplete(complete);
 
-        // Automatically open the guided setup once per browser session after
-        // Enterprise becomes active. The dashboard recommendation remains available.
+        // Automatically open the guided setup once after Enterprise becomes active.
+        // The dashboard recommendation remains available on later visits.
         if (!complete) {
           const key = `silentra:enterprise-onboarding-opened:${barbershopId}`;
-          if (window.sessionStorage.getItem(key) !== 'true') {
-            window.sessionStorage.setItem(key, 'true');
+          if (window.localStorage.getItem(key) !== 'true') {
+            window.localStorage.setItem(key, 'true');
             router.replace('/dashboard/enterprise/onboarding?welcome=1');
           }
         }
