@@ -49,7 +49,10 @@ export function PlatformMaintenanceBanner() {
 
   useEffect(() => {
     let mounted = true;
+    let lastLoadAt = 0;
     const load = async () => {
+      if (Date.now() - lastLoadAt < 5_000) return;
+      lastLoadAt = Date.now();
       try {
         const response = await fetch('/api/maintenance-notice', { cache: 'no-store' });
         if (!response.ok) throw new Error('Não foi possível carregar o aviso.');
