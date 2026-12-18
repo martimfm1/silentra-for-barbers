@@ -51,5 +51,8 @@ assert.match(ui, /outcome: attendanceAction/);
 assert.match(ui, /Justificação da correção/);
 assert.match(ui, /Remover classificação/);
 assert.match(ui, /activityRetryKey/);
+assert.match(ui, /document\.visibilityState !== 'visible'/);
+assert.match(ui, /document\.addEventListener\('visibilitychange', handleVisibilityChange\)/);
+assert.match(ui, /document\.removeEventListener\('visibilitychange', handleVisibilityChange\)/);
 
 console.log('[APPOINTMENT_ATTENDANCE_QA] Manual attendance classification, tenant checks, private data access and audit trail are covered.');
