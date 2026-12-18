@@ -474,7 +474,7 @@ export default function EnterpriseOnboardingPage() {
               const Icon = step.icon;
               return <button key={step.id} type="button" onClick={() => { setActiveStep(step.id); void persist({ ...draft, lastVisitedStep: step.id }, completedSteps); }} className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${active ? 'bg-emerald-400/10 text-white ring-1 ring-emerald-400/20' : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'}`}>
                 <span className={`flex size-7 shrink-0 items-center justify-center rounded-full ${done ? 'bg-emerald-400/15 text-emerald-300' : 'bg-white/[0.05] text-zinc-500'}`}>{done ? <Check className="size-4" /> : <span className="text-[11px] tabular-nums">{index + 1}</span>}</span>
-                <span className="min-w-0 flex-1 truncate text-xs font-medium">{step.title}</span>
+                <span className="flex min-w-0 flex-1 items-center gap-2 truncate text-xs font-medium">{step.title}{!REQUIRED_STEP_IDS.includes(step.id) && step.id !== 'final_review' && <span className="shrink-0 rounded-full border border-white/10 px-1.5 py-0.5 text-[9px] font-medium text-zinc-500">{t.optional}</span>}</span>
                 {active && <span className="size-1.5 rounded-full bg-emerald-400" />}
               </button>;
             })}
