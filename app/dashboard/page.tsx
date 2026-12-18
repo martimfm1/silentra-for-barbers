@@ -5,6 +5,7 @@ import { useBarbershop } from '@/context/BarbershopContext';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import {
   DASHBOARD_METRIC_DESCRIPTORS,
@@ -133,6 +134,7 @@ function hasConfiguredWorkingHours(
 
 export default function DashboardPage() {
   const { locale, t } = useLanguage();
+  const router = useRouter();
   const { barbershopId, loading: isLoadingBarbershop } = useBarbershop();
   const { plan } = useFeatureAccess();
   const customization = useDashboardCustomization();
@@ -160,6 +162,7 @@ export default function DashboardPage() {
   const [loadingGrowthKeys, setLoadingGrowthKeys] = useState(true);
   const [savingGrowthKey, setSavingGrowthKey] =
     useState<GrowthRecommendationKey | null>(null);
+  const [enterpriseOnboardingComplete, setEnterpriseOnboardingComplete] = useState<boolean | null>(null);
 
   useEffect(() => {
     if (!barbershopId) {
@@ -451,6 +454,45 @@ export default function DashboardPage() {
       cancelled = true;
     };
   }, [barbershopId, isLoadingBarbershop]);
+
+  useEffect(() => {
+    if (isLoadingBarbershop || !barbershopId || plan !== 'enterprise') {
+      setEnterpriseOnboardingComplete(null);
+      return;
+    }
+
+    let cancelled = false;
+    async function checkEnterpriseOnboarding() {
+      try {
+        const response = await fetch('/api/enterprise/onboarding', {
+          cache: 'no-store',
+          credentials: 'same-origin',
+        });
+        if (!response.ok) return;
+        const payload: unknown = await response.json().catch(() => null);
+        if (!payload || typeof payload !== 'object' || !('progress' in payload)) return;
+        const progress = payload.progress as { completedAt?: string | null; completedSteps?: string[] } | null;
+        const complete = Boolean(progress?.completedAt || progress?.completedSteps?.includes('final_review'));
+        if (cancelled) return;
+        setEnterpriseOnboardingComplete(complete);
+
+        // Automatically open the guided setup once per browser session after
+        // Enterprise becomes active. The dashboard recommendation remains available.
+        if (!complete) {
+          const key = `silentra:enterprise-onboarding-opened:${barbershopId}`;
+          if (window.sessionStorage.getItem(key) !== 'true') {
+            window.sessionStorage.setItem(key, 'true');
+            router.replace('/dashboard/enterprise/onboarding?welcome=1');
+          }
+        }
+      } catch (error) {
+        console.warn('[Dashboard Enterprise Onboarding Check]:', error);
+      }
+    }
+
+    void checkEnterpriseOnboarding();
+    return () => { cancelled = true; };
+  }, [barbershopId, isLoadingBarbershop, plan, router]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1119,6 +1161,43 @@ export default function DashboardPage() {
                   </button>
                 </div>
               </div>
+            </section>
+          )}
+
+          {plan === 'enterprise' && (
+            <section
+              className="mb-6 flex flex-col gap-4 rounded-2xl border border-emerald-400/20 bg-gradient-to-r from-emerald-400/[0.08] via-white/[0.025] to-transparent p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+              aria-labelledby="enterprise-onboarding-recommendation"
+            >
+              <div className="flex min-w-0 items-start gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-300/20 bg-emerald-300/10 text-emerald-200">
+                  <MapPin className="size-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
+                    {t('dashboard.enterpriseSetupEyebrow')}
+                  </p>
+                  <h2 id="enterprise-onboarding-recommendation" className="mt-1 text-base font-semibold text-zinc-100">
+                    {enterpriseOnboardingComplete
+                      ? t('dashboard.enterpriseSetupCompleteTitle')
+                      : t('dashboard.enterpriseSetupTitle')}
+                  </h2>
+                  <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-400">
+                    {enterpriseOnboardingComplete
+                      ? t('dashboard.enterpriseSetupCompleteDescription')
+                      : t('dashboard.enterpriseSetupDescription')}
+                  </p>
+                </div>
+              </div>
+              <Link
+                href="/dashboard/enterprise/onboarding"
+                className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-300/20 bg-emerald-300/10 px-4 py-2.5 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-300/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+              >
+                {enterpriseOnboardingComplete
+                  ? t('dashboard.enterpriseSetupManage')
+                  : t('dashboard.enterpriseSetupAction')}
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
             </section>
           )}
 
