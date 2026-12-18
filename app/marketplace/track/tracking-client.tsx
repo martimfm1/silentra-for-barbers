@@ -329,13 +329,29 @@ export default function MarketplaceOrderTrackingClient() {
   useEffect(() => {
     if (!token) return;
 
-    // Refresh in the background at a restrained interval and only when this
-    // page is visible. The customer can always refresh manually.
-    const interval = window.setInterval(() => {
-      if (!document.hidden) void loadOrder(token, true);
-    }, 120_000);
+    // Poll only while the customer is actively viewing the tracking page.
+    let interval: number | null = null;
+    const stopPolling = () => {
+      if (interval === null) return;
+      window.clearInterval(interval);
+      interval = null;
+    };
+    const startPolling = () => {
+      if (document.visibilityState !== 'visible' || interval !== null) return;
+      void loadOrder(token, true);
+      interval = window.setInterval(() => void loadOrder(token, true), 120_000);
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') startPolling();
+      else stopPolling();
+    };
 
-    return () => window.clearInterval(interval);
+    startPolling();
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      stopPolling();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, [token, loadOrder]);
 
   const steps =
