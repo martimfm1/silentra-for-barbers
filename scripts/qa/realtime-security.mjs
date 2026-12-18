@@ -9,6 +9,7 @@ const maintenanceMigration = read(
   'supabase/migrations/20261218201000_broadcast_platform_maintenance_notice.sql',
 );
 const maintenanceBanner = read('components/platform-maintenance-banner.tsx');
+const bookingEmbed = read('app/embed/booking/[publicKey]/route.ts');
 const forwardMigration = read(
   'supabase/migrations/20261210195500_realtime_public_availability_forward_fix.sql',
 );
@@ -75,6 +76,22 @@ assert.match(
   maintenanceBanner,
   /if \\(!notice\\) return;[\\s\\S]*setInterval/,
   'The countdown timer should only run while a maintenance notice is visible.',
+);
+
+assert.match(
+  bookingEmbed,
+  /new ResizeObserver\(reportHeight\)/,
+  'Booking embed height tracking should use ResizeObserver in modern browsers.',
+);
+assert.match(
+  bookingEmbed,
+  /else \{[\s\S]*resizeFallback = window\.setInterval\(reportHeight, 1000\)/,
+  'One-second embed polling should be a legacy-browser fallback only.',
+);
+assert.match(
+  bookingEmbed,
+  /stopResizeMonitoring\(\)[\s\S]*resizeObserver\.disconnect\(\)[\s\S]*window\.clearInterval\(resizeFallback\)/,
+  'Embed resize observers and fallback timers must be cleaned up on iframe reload.',
 );
 
 const topicHelper = read('lib/realtime/topics.ts');
