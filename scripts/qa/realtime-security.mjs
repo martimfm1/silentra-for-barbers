@@ -23,7 +23,7 @@ const appointmentTable = schema.match(
 )?.[1];
 assert.ok(appointmentTable, 'appointments table schema must be present in the schema snapshot');
 for (const column of ['id', 'barbershop_id', 'date_hour', 'status', 'professional_id', 'service_id']) {
-  assert.match(appointmentTable, new RegExp(`"${column}"\\s`), `appointments.${column} must exist`);
+  assert.match(appointmentTable, new RegExp(`"${column}"\s`), `appointments.${column} must exist`);
 }
 const durationMigration = read('supabase/migrations/20260813161000_appointment_overlap_guard.sql');
 const bufferMigration = read('supabase/migrations/20261121183504_service_buffer_capacity.sql');
@@ -37,44 +37,44 @@ for (const [column, source] of [
   assert.match(source, new RegExp(`add column if not exists ${column}\\b`, 'i'));
   assert.match(
     migration,
-    new RegExp(`old\\.${column} is distinct from new\\.${column}`, 'i'),
+    new RegExp(`old\.${column} is distinct from new\.${column}`, 'i'),
     `Realtime trigger must invalidate availability when appointments.${column} changes`,
   );
 }
 
 assert.match(
   maintenanceMigration,
-  /event => 'maintenance\\.changed'[\\s\\S]*topic => 'platform:maintenance'[\\s\\S]*private => false/,
+  /event => 'maintenance\.changed'[\s\S]*topic => 'platform:maintenance'[\s\S]*private => false/,
   'Maintenance notice changes should emit a public Broadcast invalidation.',
 );
 assert.match(
   maintenanceMigration,
-  /jsonb_build_object\\(\\s*'changedAt'/,
+  /jsonb_build_object\(\s*'changedAt'/,
   'Maintenance broadcasts must contain only an opaque timestamp, never notice content.',
 );
 assert.match(
   maintenanceMigration,
-  /after insert or update[\\s\\S]*on public\\.platform_maintenance_notice/i,
+  /after insert or update[\s\S]*on public\.platform_maintenance_notice/i,
   'Maintenance Broadcast should be triggered by database changes.',
 );
 assert.match(
   maintenanceMigration,
-  /when others then[\\s\\S]*raise warning/i,
+  /when others then[\s\S]*raise warning/i,
   'Realtime failures must not roll back maintenance configuration changes.',
 );
 assert.match(
   maintenanceBanner,
-  /import\\('@\\/lib\\/supabase\\/client'\\)/,
+  /import\('@\/lib\/supabase\/client'\)/,
   'Maintenance banner should load the Supabase client only when needed.',
 );
 assert.match(
   maintenanceBanner,
-  /channel\\('platform:maintenance'[\\s\\S]*event: 'maintenance\\.changed'[\\s\\S]*void load\\(true\\)/,
+  /channel\('platform:maintenance'[\s\S]*event: 'maintenance\.changed'[\s\S]*void load\(true\)/,
   'Maintenance banner should refresh from database Broadcast events.',
 );
 assert.match(
   maintenanceBanner,
-  /if \\(!notice\\) return;[\\s\\S]*setInterval/,
+  /if \(!notice\) return;[\s\S]*setInterval/,
   'The countdown timer should only run while a maintenance notice is visible.',
 );
 
