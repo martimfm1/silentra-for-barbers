@@ -48,7 +48,7 @@ const manualService = read('services/billing/manual-payment.service.ts');
 const pricingCard = read('components/billing/PricingCard.tsx');
 const cron = read('app/api/cron/manual-subscriptions/route.ts');
 const vercel = read('vercel.json');
-const idleDispatchMigration = read('supabase/migrations/20261218195000_gate_idle_worker_dispatch.sql');
+const idleDispatchMigration = read('supabase/migrations/20261218194851_gate_idle_worker_dispatch.sql');
 const documentsMigration = read(
   'supabase/migrations/20261006132715_manual_payment_documents.sql',
 );
