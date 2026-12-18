@@ -7,6 +7,7 @@ const [
   templates,
   originalMigration,
   lifecycleMigration,
+  idleDispatchMigration,
   stripeService,
   vercel,
   banner,
@@ -17,6 +18,7 @@ const [
   readFile('services/billing/email-templates.ts', 'utf8'),
   readFile('supabase/migrations/20261111230000_subscription_expiry_email_reminders.sql', 'utf8'),
   readFile('supabase/migrations/20261211070000_subscription_expiry_multichannel_notifications.sql', 'utf8'),
+  readFile('supabase/migrations/20261218195000_gate_idle_worker_dispatch.sql', 'utf8'),
   readFile('services/billing/barbershop-stripe.service.ts', 'utf8'),
   readFile('vercel.json', 'utf8').then(JSON.parse),
   readFile('components/billing/subscription-expiry-banner.tsx', 'utf8'),
@@ -84,6 +86,16 @@ const manualCron = vercel.crons.find(
 const expiryCron = vercel.crons.find(
   (cron) => cron.path === '/api/cron/subscription-expiry-reminders',
 );
-assert.equal(manualCron?.schedule, '30 0 * * *');
-assert.equal(expiryCron?.schedule, '25 0 * * *');
+assert.equal(manualCron, undefined, 'Manual subscription expiry is now executed by Supabase Cron.');
+assert.equal(expiryCron, undefined, 'Subscription expiry reminders must not wake Vercel while idle.');
+assert.match(
+  idleDispatchMigration,
+  /expire_manual_subscriptions\(\)[\s\S]*subscription_expiry_reminder_outbox[\s\S]*workload\.ready/,
+  'Supabase Cron must expire manual subscriptions in Postgres and dispatch the Vercel worker only when reminders are due.',
+);
+assert.match(
+  idleDispatchMigration,
+  /silentra-subscription-expiry-notifications[\s\S]*'\*\/5 \* \* \* \*'/,
+  'The database scheduler should retain the five-minute workload check.',
+);
 console.log('[SUBSCRIPTION_EXPIRY_QA] three-day, one-day and ended email/dashboard/PWA lifecycle contracts passed.');
