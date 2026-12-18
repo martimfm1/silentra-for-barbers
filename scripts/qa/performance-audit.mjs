@@ -275,6 +275,27 @@ assert.match(
 
 
 assert.match(
+  idleReminderDispatchMigration,
+  /silentra-appointment-reminders[\s\S]*appointment_reminder_outbox[\s\S]*workload\.ready/,
+  'Appointment reminder cron should dispatch only when an event is due or a lease needs recovery.',
+);
+assert.match(
+  idleReminderDispatchMigration,
+  /silentra-subscription-expiry-notifications[\s\S]*expire_manual_subscriptions[\s\S]*subscription_expiry_reminder_outbox[\s\S]*workload\.ready/,
+  'Subscription expiry cron should perform manual expiry in Postgres and dispatch only when notices are due.',
+);
+assert.match(
+  idleReminderDispatchMigration,
+  /Europe\/Lisbon[\s\S]*days_before/,
+  'Subscription expiry dispatch must preserve the Lisbon calendar for three-day and one-day notices.',
+);
+assert.match(
+  idleReminderDispatchMigration,
+  /cron\.unschedule\(v_job_id\)[\s\S]*cron\.schedule\(/,
+  'Idle worker cron migration must replace existing jobs without creating duplicates.',
+);
+
+assert.match(
   subscriptionApi,
   /getCurrentUser\(request\)/,
   'Billing subscription reads should use the shared MFA-aware identity resolver.',
