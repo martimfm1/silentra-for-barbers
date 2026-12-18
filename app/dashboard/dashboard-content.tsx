@@ -46,9 +46,6 @@ function DashboardRealtimeBridge() {
           scheduleAgendaRefresh();
           return;
         }
-        if (status === 'CLOSED') {
-        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-        }
         if (error || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
           console.warn('[DASHBOARD_REALTIME_STATUS]', { status, message: error?.message });
         }
@@ -61,24 +58,16 @@ function DashboardRealtimeBridge() {
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') scheduleAgendaRefresh();
     };
-    const handleOnline = () => {
-      realtimeConnected = false;
-      scheduleAgendaRefresh();
-    };
-    const handleOffline = () => {
-      realtimeConnected = false;
-    };
+    const handleOnline = () => scheduleAgendaRefresh();
 
     document.addEventListener('visibilitychange', handleVisibility);
     window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
 
     return () => {
       disposed = true;
       if (refreshTimer) clearTimeout(refreshTimer);
       document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
       void subscription.unsubscribe();
     };
   }, [barbershopId, loading]);
