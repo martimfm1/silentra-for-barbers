@@ -114,7 +114,8 @@
     "qa:enterprise-report-email": "tsx scripts/qa/enterprise-report-email.ts",
     "qa:enterprise-report-windows": "tsx scripts/qa/enterprise-report-windows.ts",
     "qa:enterprise-pricing-engine": "tsx scripts/qa/enterprise-pricing-engine.ts",
-    "qa:enterprise-quotes": "node scripts/qa/enterprise-quotes.mjs"
+    "qa:enterprise-quotes": "node scripts/qa/enterprise-quotes.mjs",
+    "qa:enterprise-contracts": "node scripts/qa/enterprise-contracts.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1063.0",

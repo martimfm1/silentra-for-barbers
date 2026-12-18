@@ -177,6 +177,7 @@ async function processCheckoutSessionCompleted(
       ? await getStripeClient().subscriptions.retrieve(session.subscription)
       : session.subscription;
   const metadata = session.metadata ?? stripeSubscription.metadata ?? {};
+  if (stripeSubscription.metadata.enterprise_contract_id?.trim()) return;
   const mapping = await hydrateBillingMappingFromMetadata(metadata);
   if (!mapping)
     throw new BillingError(
@@ -212,9 +213,7 @@ function stripeObjectId(value: string | { id: string } | null | undefined) {
 
 async function processPaidSubscriptionInvoice(invoice: Stripe.Invoice, stripeEventId: string) {
   const fields = invoice as unknown as InvoiceMoneyFlowFields;
-  if (!fields.id || !Number.isFinite(fields.amount_paid) || (fields.amount_paid ?? 0) <= 0) {
-    return;
-  }
+  if (!fields.id) return;
 
   const subscriptionId = stripeObjectId(
     fields.subscription ??
@@ -225,26 +224,30 @@ async function processPaidSubscriptionInvoice(invoice: Stripe.Invoice, stripeEve
   const subscription = await getStripeClient().subscriptions.retrieve(
     subscriptionId,
   );
+  if (subscription.metadata.enterprise_contract_id?.trim()) return;
+  if (!Number.isFinite(fields.amount_paid) || (fields.amount_paid ?? 0) <= 0) return;
   const paidAt =
     fields.status_transitions?.paid_at ??
     fields.created ??
     Math.floor(Date.now() / 1000);
   const occurredAt = new Date(paidAt * 1000).toISOString();
 
-  // Growth Intelligence records real B2B subscription revenue in the invoice
-  // currency. The separate MoneyFlow platform ledger remains EUR-only.
-  await recordGrowthStripeEvent({
-    stripeEventId,
-    eventType: 'payment_succeeded',
-    subscription,
-    occurredAt,
-    payload: {
-      stripe_invoice_id: fields.id,
-      amount_minor: fields.amount_paid,
-      currency: String(fields.currency ?? '').toUpperCase(),
-      invoice_number: fields.number ?? null,
-    },
-  });
+  // Enterprise contract revenue is recorded in its own immutable invoice/payment ledger.
+  // Existing plan subscriptions continue to feed Growth Intelligence.
+  if (!subscription.metadata.enterprise_contract_id?.trim()) {
+    await recordGrowthStripeEvent({
+      stripeEventId,
+      eventType: 'payment_succeeded',
+      subscription,
+      occurredAt,
+      payload: {
+        stripe_invoice_id: fields.id,
+        amount_minor: fields.amount_paid,
+        currency: String(fields.currency ?? '').toUpperCase(),
+        invoice_number: fields.number ?? null,
+      },
+    });
+  }
 
   // MoneyFlow currently links an EUR account in the Silentra finance context.
   // Non-EUR invoices are deliberately left out rather than converted silently.
@@ -376,8 +379,9 @@ async function POST__unobserved(request: Request) {
           'customer.subscription.deleted',
         ].includes(event.type)
       ) {
-        await BarbershopStripeService.processWebhookEvent(event);
         const subscription = event.data.object as Stripe.Subscription;
+        const isEnterpriseContract = Boolean(subscription.metadata.enterprise_contract_id?.trim());
+        if (!isEnterpriseContract) await BarbershopStripeService.processWebhookEvent(event);
         const occurredAt = new Date(event.created * 1000).toISOString();
         const previousStatus = (
           event.data.previous_attributes as
@@ -396,17 +400,19 @@ async function POST__unobserved(request: Request) {
                     (previousStatus && previousStatus !== 'active'))
                 ? 'subscription_started'
                 : 'subscription_changed';
-        await recordGrowthStripeEvent({
-          stripeEventId: event.id,
-          eventType,
-          subscription,
-          occurredAt,
-          payload: {
-            stripe_status: subscription.status,
-            cancel_at_period_end: subscription.cancel_at_period_end,
-            current_period_end: subscription.items.data[0]?.current_period_end ?? null,
-          },
-        });
+        if (!isEnterpriseContract) {
+          await recordGrowthStripeEvent({
+            stripeEventId: event.id,
+            eventType,
+            subscription,
+            occurredAt,
+            payload: {
+              stripe_status: subscription.status,
+              cancel_at_period_end: subscription.cancel_at_period_end,
+              current_period_end: subscription.items.data[0]?.current_period_end ?? null,
+            },
+          });
+        }
       } else if (event.type === 'invoice.payment_failed') {
         const invoice = event.data.object as Stripe.Invoice;
         const fields = invoice as unknown as InvoiceMoneyFlowFields & { amount_due?: number };
@@ -415,7 +421,7 @@ async function POST__unobserved(request: Request) {
         );
         if (subscriptionId) {
           const subscription = await getStripeClient().subscriptions.retrieve(subscriptionId);
-          await recordGrowthStripeEvent({
+          if (!subscription.metadata.enterprise_contract_id?.trim()) await recordGrowthStripeEvent({
             stripeEventId: event.id,
             eventType: 'payment_failed',
             subscription,
