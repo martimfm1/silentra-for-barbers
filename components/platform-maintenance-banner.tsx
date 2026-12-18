@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
 import { CalendarClock, Clock3, Wrench, X } from 'lucide-react';
 
 type Notice = {
@@ -50,8 +51,12 @@ export function PlatformMaintenanceBanner() {
   useEffect(() => {
     let mounted = true;
     let lastLoadAt = 0;
-    const load = async () => {
-      if (Date.now() - lastLoadAt < 5_000) return;
+    let supabase: SupabaseClient | null = null;
+    let channel: RealtimeChannel | null = null;
+
+    const load = async (fromRealtime = false) => {
+      const minimumInterval = fromRealtime ? 1_000 : 5_000;
+      if (Date.now() - lastLoadAt < minimumInterval) return;
       lastLoadAt = Date.now();
       try {
         const response = await fetch('/api/maintenance-notice', { cache: 'no-store' });
@@ -76,20 +81,39 @@ export function PlatformMaintenanceBanner() {
       }
     };
 
-    // Load once on mount, then refresh only when the user returns to the tab.
-    // The previous 60-second interval kept creating serverless invocations
-    // even when the maintenance notice was disabled and the page was idle.
+    // Initial state is fetched once. Subsequent changes arrive as opaque
+    // database Broadcast invalidations; focus/visibility is the reconnect fallback.
     const refreshWhenActive = () => {
       if (document.visibilityState === 'visible') void load();
     };
 
     void load();
+    void import('@/lib/supabase/client')
+      .then(({ createClient }) => {
+        if (!mounted) return;
+        supabase = createClient();
+        channel = supabase
+          .channel('platform:maintenance', {
+            config: { broadcast: { self: false } },
+          })
+          .on('broadcast', { event: 'maintenance.changed' }, () => {
+            void load(true);
+          })
+          .subscribe((status) => {
+            if (status === 'SUBSCRIBED') void load(true);
+          });
+      })
+      .catch(() => {
+        // The banner remains functional through the initial fetch and tab-focus refresh.
+      });
+
     window.addEventListener('focus', refreshWhenActive);
     document.addEventListener('visibilitychange', refreshWhenActive);
     return () => {
       mounted = false;
       window.removeEventListener('focus', refreshWhenActive);
       document.removeEventListener('visibilitychange', refreshWhenActive);
+      if (supabase && channel) void supabase.removeChannel(channel);
     };
   }, []);
 
