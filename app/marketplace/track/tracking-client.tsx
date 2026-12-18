@@ -336,13 +336,13 @@ export default function MarketplaceOrderTrackingClient() {
       window.clearInterval(interval);
       interval = null;
     };
-    const startPolling = () => {
+    const startPolling = (refreshNow = false) => {
       if (document.visibilityState !== 'visible' || interval !== null) return;
-      void loadOrder(token, true);
+      if (refreshNow) void loadOrder(token, true);
       interval = window.setInterval(() => void loadOrder(token, true), 120_000);
     };
     const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') startPolling();
+      if (document.visibilityState === 'visible') startPolling(true);
       else stopPolling();
     };
 
