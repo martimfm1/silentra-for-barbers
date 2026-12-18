@@ -100,7 +100,11 @@ export function PlatformMaintenanceBanner() {
             void load(true);
           })
           .subscribe((status) => {
-            if (status === 'SUBSCRIBED') void load(true);
+            if (status === 'SUBSCRIBED') {
+              // Reconcile the initial fetch with the database snapshot after joining.
+              lastLoadAt = 0;
+              void load(true);
+            }
           });
       })
       .catch(() => {
