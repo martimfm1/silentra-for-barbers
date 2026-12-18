@@ -26,7 +26,6 @@ function DashboardRealtimeBridge() {
     if (loading || !barbershopId) return;
 
     let disposed = false;
-    let realtimeConnected = false;
     let refreshTimer: ReturnType<typeof setTimeout> | null = null;
     const scheduleAgendaRefresh = () => {
       if (disposed) return;
@@ -43,15 +42,12 @@ function DashboardRealtimeBridge() {
       onStatus: (status, error) => {
         if (disposed) return;
         if (status === 'SUBSCRIBED') {
-          realtimeConnected = true;
           // Refetch after every join/rejoin: events sent while disconnected are not replayed.
           scheduleAgendaRefresh();
           return;
         }
         if (status === 'CLOSED') {
-          realtimeConnected = false;
         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-          realtimeConnected = false;
         }
         if (error || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
           console.warn('[DASHBOARD_REALTIME_STATUS]', { status, message: error?.message });
@@ -59,14 +55,9 @@ function DashboardRealtimeBridge() {
       },
     });
 
-    // Realtime reconnects automatically. This low-frequency fallback only runs while
-    // the socket is unavailable, and only while the dashboard tab is visible.
-    const fallbackSync = window.setInterval(() => {
-      if (!disposed && !realtimeConnected && navigator.onLine && document.visibilityState === 'visible') {
-        scheduleAgendaRefresh();
-      }
-    }, 20000);
-
+    // Supabase Realtime reconnects automatically. Every successful subscription
+    // triggers a refresh above, so a permanent polling fallback is unnecessary.
+    // Visibility and online events below recover any changes missed while away.
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') scheduleAgendaRefresh();
     };
@@ -85,7 +76,6 @@ function DashboardRealtimeBridge() {
     return () => {
       disposed = true;
       if (refreshTimer) clearTimeout(refreshTimer);
-      window.clearInterval(fallbackSync);
       document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
