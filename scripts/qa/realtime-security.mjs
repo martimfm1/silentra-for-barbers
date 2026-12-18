@@ -85,7 +85,7 @@ assert.match(dashboardShell, /clearTimeout\(refreshTimer\)/);
 assert.doesNotMatch(dashboardShell, /silentra:realtime-status/);
 assert.doesNotMatch(dashboardTopBar, /silentra:realtime-status|RealtimeConnectionStatus|realtimeStatusCopy/);
 assert.match(dashboardShell, /subscribeToBarbershopAppointmentChanges/);
-assert.match(dashboardShell, /realtimeConnected/);
+assert.doesNotMatch(dashboardShell, /realtimeConnected|setInterval\(/);
 assert.match(dashboardShell, /scheduleAgendaRefresh/);
 const agendaPage = read('app/dashboard/agenda/page.tsx');
 assert.match(agendaPage, /fetchInitialData\(\{ silent: true \}\)/);

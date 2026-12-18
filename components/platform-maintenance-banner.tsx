@@ -49,7 +49,10 @@ export function PlatformMaintenanceBanner() {
 
   useEffect(() => {
     let mounted = true;
+    let lastLoadAt = 0;
     const load = async () => {
+      if (Date.now() - lastLoadAt < 5_000) return;
+      lastLoadAt = Date.now();
       try {
         const response = await fetch('/api/maintenance-notice', { cache: 'no-store' });
         if (!response.ok) throw new Error('Não foi possível carregar o aviso.');
@@ -72,15 +75,29 @@ export function PlatformMaintenanceBanner() {
         if (mounted) setNotice(null);
       }
     };
+
+    // Load once on mount, then refresh only when the user returns to the tab.
+    // The previous 60-second interval kept creating serverless invocations
+    // even when the maintenance notice was disabled and the page was idle.
+    const refreshWhenActive = () => {
+      if (document.visibilityState === 'visible') void load();
+    };
+
     void load();
-    const refresh = window.setInterval(() => void load(), 60_000);
-    const tick = window.setInterval(() => setNow(Date.now()), 30_000);
+    window.addEventListener('focus', refreshWhenActive);
+    document.addEventListener('visibilitychange', refreshWhenActive);
     return () => {
       mounted = false;
-      window.clearInterval(refresh);
-      window.clearInterval(tick);
+      window.removeEventListener('focus', refreshWhenActive);
+      document.removeEventListener('visibilitychange', refreshWhenActive);
     };
   }, []);
+
+  useEffect(() => {
+    if (!notice) return;
+    const tick = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(tick);
+  }, [notice]);
 
   if (!notice || !now || dismissed) return null;
 
