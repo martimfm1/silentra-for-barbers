@@ -1,5 +1,7 @@
 ## Releases — 2026-12-15
 
+- O onboarding Enterprise passa a abrir automaticamente quando o plano fica ativo, guarda o progresso e apresenta uma recomendação permanente na dashboard. Localizações adicionais, integrações externas e marcações de teste passam a ser opcionais para concluir a configuração inicial.
+
 ### Manutenção global da plataforma
 
 - Adicionada gestão de manutenção global na área administrativa da Silentra, com ativação imediata ou agendada e configuração de título, mensagem e período previsto.
