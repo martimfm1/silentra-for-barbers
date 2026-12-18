@@ -6,6 +6,7 @@ const route = readFileSync('app/api/enterprise/onboarding/route.ts', 'utf8');
 const page = readFileSync('app/dashboard/enterprise/onboarding/page.tsx', 'utf8');
 const dashboard = readFileSync('app/dashboard/enterprise/page.tsx', 'utf8');
 const databaseTests = readFileSync('supabase/tests/enterprise_onboarding.test.sql', 'utf8');
+const billing = readFileSync('services/billing/billing.service.ts', 'utf8');
 
 assert.ok(migration.includes('barbershop_id uuid primary key references public.barbershops(id)'));
 assert.ok(migration.includes('alter table public.enterprise_onboarding_progress enable row level security'));
@@ -56,6 +57,8 @@ assert.ok(dashboard.includes("router.replace('/dashboard/enterprise/onboarding?w
 assert.ok(dashboard.includes('silentra:enterprise-onboarding-opened:'));
 assert.ok(dashboard.includes("window.localStorage.getItem(key) !== 'true'"));
 assert.ok(dashboard.includes('enterpriseSetupTitle'));
+assert.ok(billing.includes("input.plan === PLANS.ENTERPRISE"));
+assert.ok(billing.includes("'/dashboard/enterprise/onboarding?checkout=success'"));
 
 assert.ok(page.includes('test_booking'));
 assert.ok(dashboard.includes('/dashboard/enterprise/onboarding'));
