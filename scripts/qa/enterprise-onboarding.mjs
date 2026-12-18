@@ -54,6 +54,7 @@ assert.ok(page.includes('requiredCount'));
 assert.ok(page.includes('t.optional'));
 assert.ok(dashboard.includes("router.replace('/dashboard/enterprise/onboarding?welcome=1')"));
 assert.ok(dashboard.includes('silentra:enterprise-onboarding-opened:'));
+assert.ok(dashboard.includes("window.localStorage.getItem(key) !== 'true'"));
 assert.ok(dashboard.includes('enterpriseSetupTitle'));
 
 assert.ok(page.includes('test_booking'));
