@@ -45,6 +45,10 @@ const STEP_IDS: StepId[] = [
   'website_booking', 'external_integration', 'test_booking', 'final_review',
 ];
 
+
+const REQUIRED_STEP_IDS: StepId[] = STEP_IDS.filter(
+  (step) => !['more_locations', 'external_integration', 'test_booking'].includes(step),
+);
 const COPY = {
   pt: {
     title: 'Configurar organização Enterprise',
@@ -277,8 +281,9 @@ export default function EnterpriseOnboardingPage() {
   }, [authHeaders, barbershopId, draft, loading, plan, planLoading, pt]);
 
   const isComplete = completedSteps.includes('final_review');
-  const completedCount = completedSteps.filter((step) => step !== 'final_review').length;
-  const progress = Math.round((completedCount / (STEP_IDS.length - 1)) * 100);
+  const completedCount = completedSteps.filter((step) => step !== 'final_review' && REQUIRED_STEP_IDS.includes(step)).length;
+  const requiredCount = REQUIRED_STEP_IDS.length - 1;
+  const progress = Math.round((completedCount / requiredCount) * 100);
 
   const persist = useCallback(async (nextDraft: Draft, nextSteps: StepId[]) => {
     setSaving(true);
@@ -318,7 +323,7 @@ export default function EnterpriseOnboardingPage() {
       return;
     }
     if (step === 'final_review') {
-      const missing = STEP_IDS.filter((item) => item !== 'final_review' && !completedSteps.includes(item));
+      const missing = REQUIRED_STEP_IDS.filter((item) => item !== 'final_review' && !completedSteps.includes(item));
       if (missing.length) {
         toast.error(pt ? 'Conclui primeiro todas as etapas anteriores.' : 'Complete all previous steps first.');
         return;
@@ -453,7 +458,7 @@ export default function EnterpriseOnboardingPage() {
 
       <Card className="overflow-hidden border-emerald-400/15 bg-gradient-to-br from-emerald-500/[0.10] via-zinc-950/80 to-zinc-950/90">
         <CardContent className="space-y-3 p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-4"><div><p className="text-xs font-medium uppercase tracking-[0.16em] text-emerald-300">{t.progress}</p><p className="mt-1 text-2xl font-semibold tabular-nums text-white">{progress}%</p></div><div className="text-right text-xs text-zinc-400">{completedCount}/{STEP_IDS.length - 1} {t.completed}</div></div>
+          <div className="flex items-center justify-between gap-4"><div><p className="text-xs font-medium uppercase tracking-[0.16em] text-emerald-300">{t.progress}</p><p className="mt-1 text-2xl font-semibold tabular-nums text-white">{progress}%</p></div><div className="text-right text-xs text-zinc-400">{completedCount}/{requiredCount} {t.completed}</div></div>
           <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-emerald-400 transition-[width] duration-300" style={{ width: progress + '%' }} /></div>
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400"><span>{isComplete ? (pt ? 'Configuração concluída' : 'Setup complete') : (pt ? 'O progresso é guardado automaticamente quando concluis uma etapa.' : 'Progress is saved when you complete a step.')}</span><span>{saving ? (pt ? 'A guardar…' : 'Saving…') : t.saved}</span></div>
         </CardContent>
@@ -469,7 +474,7 @@ export default function EnterpriseOnboardingPage() {
               const Icon = step.icon;
               return <button key={step.id} type="button" onClick={() => { setActiveStep(step.id); void persist({ ...draft, lastVisitedStep: step.id }, completedSteps); }} className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${active ? 'bg-emerald-400/10 text-white ring-1 ring-emerald-400/20' : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'}`}>
                 <span className={`flex size-7 shrink-0 items-center justify-center rounded-full ${done ? 'bg-emerald-400/15 text-emerald-300' : 'bg-white/[0.05] text-zinc-500'}`}>{done ? <Check className="size-4" /> : <span className="text-[11px] tabular-nums">{index + 1}</span>}</span>
-                <span className="min-w-0 flex-1 truncate text-xs font-medium">{step.title}</span>
+                <span className="flex min-w-0 flex-1 items-center gap-2 truncate text-xs font-medium">{step.title}{!REQUIRED_STEP_IDS.includes(step.id) && step.id !== 'final_review' && <span className="shrink-0 rounded-full border border-white/10 px-1.5 py-0.5 text-[9px] font-medium text-zinc-500">{t.optional}</span>}</span>
                 {active && <span className="size-1.5 rounded-full bg-emerald-400" />}
               </button>;
             })}
@@ -524,7 +529,7 @@ export default function EnterpriseOnboardingPage() {
 
             {activeStep === 'test_booking' && <div className="space-y-4"><p className="text-sm leading-6 text-zinc-300">{t.testHint}</p><Button variant="outline" asChild className="border-white/10"><Link href="/dashboard/settings/public-profile">{pt ? 'Abrir perfil público' : 'Open public profile'}<ExternalLink className="ml-2 size-4" /></Link></Button><label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm text-zinc-200"><input type="checkbox" checked={completedSteps.includes('test_booking')} onChange={(event) => { if (event.target.checked) void markComplete('test_booking'); else void persist(draft, completedSteps.filter((step) => step !== 'test_booking')); }} className="mt-0.5 size-4 accent-emerald-400" />{t.testConfirm}</label></div>}
 
-            {activeStep === 'final_review' && <div className="space-y-4"><p className="text-sm text-zinc-400">{t.finalHint}</p><div className="space-y-2">{stepMeta.filter((item) => item.id !== 'final_review').map((item) => <div key={item.id} className="flex items-center gap-3 rounded-lg border border-white/[0.06] px-3 py-2.5"><CheckCircle2 className={`size-4 ${completedSteps.includes(item.id) ? 'text-emerald-400' : 'text-zinc-600'}`} /><span className="flex-1 text-xs text-zinc-300">{item.title}</span><span className="text-[10px] text-zinc-500">{completedSteps.includes(item.id) ? (pt ? 'Concluído' : 'Done') : (pt ? 'Pendente' : 'Pending')}</span></div>)}</div><Button onClick={() => void markComplete('final_review')} disabled={saving || completedSteps.filter((step) => step !== 'final_review').length !== STEP_IDS.length - 1}>{t.finish}<Check className="ml-2 size-4" /></Button></div>}
+            {activeStep === 'final_review' && <div className="space-y-4"><p className="text-sm text-zinc-400">{t.finalHint}</p><div className="space-y-2">{stepMeta.filter((item) => item.id !== 'final_review').map((item) => <div key={item.id} className="flex items-center gap-3 rounded-lg border border-white/[0.06] px-3 py-2.5"><CheckCircle2 className={`size-4 ${completedSteps.includes(item.id) ? 'text-emerald-400' : 'text-zinc-600'}`} /><span className="flex-1 text-xs text-zinc-300">{item.title}</span><span className="text-[10px] text-zinc-500">{completedSteps.includes(item.id) ? (pt ? 'Concluído' : 'Done') : (pt ? 'Pendente' : 'Pending')}</span></div>)}</div><Button onClick={() => void markComplete('final_review')} disabled={saving || completedSteps.filter((step) => step !== 'final_review' && REQUIRED_STEP_IDS.includes(step)).length !== requiredCount}>{t.finish}<Check className="ml-2 size-4" /></Button></div>}
 
             {!['organization','business_profile','first_location','more_locations','external_integration','test_booking','final_review'].includes(activeStep) && <div className="space-y-4"><div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4"><p className="text-xs font-medium text-zinc-200">{t.suggestions}</p><p className="mt-1 text-xs leading-5 text-zinc-500">{activeStep === 'assignments' ? t.copyTip : activeMeta.description}</p></div>{activeMeta.href && <Button asChild><Link href={activeMeta.href}>{t.open}<ArrowRight className="ml-2 size-4" /></Link></Button>}</div>}
 

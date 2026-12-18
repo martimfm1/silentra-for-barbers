@@ -79,6 +79,13 @@ export const pt = {
     setupPublicPage: 'Ativar a página pública',
     setupNextStep:
       'Só falta completar o próximo passo para começares a aceitar marcações.',
+    enterpriseSetupEyebrow: 'Plano Enterprise',
+    enterpriseSetupTitle: 'Começa a configurar a tua organização',
+    enterpriseSetupDescription: 'Define as localizações, a equipa, os serviços e o booking para começares a operar com o Enterprise.',
+    enterpriseSetupCompleteTitle: 'A organização Enterprise está configurada',
+    enterpriseSetupCompleteDescription: 'Podes voltar a este guia para rever ou atualizar a configuração da tua organização.',
+    enterpriseSetupAction: 'Iniciar configuração',
+    enterpriseSetupManage: 'Gerir configuração',
     growthEyebrow: 'Próximo passo de crescimento',
     growthPanelTitle: 'Recomendações para a tua barbearia',
     growthPanelDescription:

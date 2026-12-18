@@ -6,6 +6,7 @@ const route = readFileSync('app/api/enterprise/onboarding/route.ts', 'utf8');
 const page = readFileSync('app/dashboard/enterprise/onboarding/page.tsx', 'utf8');
 const dashboard = readFileSync('app/dashboard/enterprise/page.tsx', 'utf8');
 const databaseTests = readFileSync('supabase/tests/enterprise_onboarding.test.sql', 'utf8');
+const billing = readFileSync('services/billing/billing.service.ts', 'utf8');
 
 assert.ok(migration.includes('barbershop_id uuid primary key references public.barbershops(id)'));
 assert.ok(migration.includes('alter table public.enterprise_onboarding_progress enable row level security'));
@@ -23,6 +24,10 @@ assert.ok(migration.includes('location_services'));
 assert.ok(route.includes("requireModuleContext('multi_location', 'team', request)"));
 assert.ok(route.includes("tenant.plan !== 'enterprise'"));
 assert.ok(route.includes('authorizeOnboarding'));
+assert.ok(route.includes('REQUIRED_STEP_IDS'));
+assert.ok(route.includes("'more_locations', 'external_integration', 'test_booking'"));
+assert.ok(route.includes('REQUIRED_STEP_IDS.every'));
+
 assert.ok(!route.includes('requireTenantAuthorization'));
 assert.ok(route.includes(".eq('barbershop_id', tenant.barbershopId)"));
 assert.ok(route.includes('maxBytes: 32 * 1024'));
@@ -45,6 +50,16 @@ assert.ok(page.includes('/api/enterprise/booking-integrations'));
 assert.ok(page.includes('createDefaultWeeklySchedule'));
 assert.ok(page.includes('copy_location'));
 assert.ok(page.includes('lastVisitedStep'));
+assert.ok(page.includes('REQUIRED_STEP_IDS'));
+assert.ok(page.includes('requiredCount'));
+assert.ok(page.includes('t.optional'));
+assert.ok(dashboard.includes("router.replace('/dashboard/enterprise/onboarding?welcome=1')"));
+assert.ok(dashboard.includes('silentra:enterprise-onboarding-opened:'));
+assert.ok(dashboard.includes("window.localStorage.getItem(key) !== 'true'"));
+assert.ok(dashboard.includes('enterpriseSetupTitle'));
+assert.ok(billing.includes("input.plan === PLANS.ENTERPRISE"));
+assert.ok(billing.includes("'/dashboard/enterprise/onboarding?checkout=success'"));
+
 assert.ok(page.includes('test_booking'));
 assert.ok(dashboard.includes('/dashboard/enterprise/onboarding'));
 
