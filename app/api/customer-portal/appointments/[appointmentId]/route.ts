@@ -661,6 +661,7 @@ async function PATCH__unobserved(
     const barberNotification = await notifyBarberOfAppointmentChange({
       event: 'rescheduled',
       actorSource: 'customer',
+      excludeEmails: session.email ? [session.email] : [],
       appointmentId: appointment.id,
       barbershopId: appointment.barbershop_id,
       professionalId: nextProfessionalId,
