@@ -53,7 +53,7 @@ A migration de agendamento deriva o endpoint `/api/cron/appointment-reminders` a
 
 ## Avisos de fim de subscrição
 
-O endpoint `/api/cron/subscription-expiry-reminders` está agendado diariamente pelo Vercel Cron às **00:25 UTC**, cinco minutos antes do worker que expira as subscrições manuais. Requer o mesmo `CRON_SECRET` do ambiente de produção.
+O endpoint `/api/cron/subscription-expiry-reminders` é chamado pelo Supabase Cron a cada cinco minutos apenas quando existe trabalho elegível. A própria função SQL `expire_manual_subscriptions()` é executada dentro do Postgres; a Vercel só é chamada quando essa função colocou avisos finais na fila, existem avisos `pending` disponíveis, leases abandonadas ou chegou a data local de um aviso de três/um dias. Requer o segredo HMAC correspondente no Supabase Vault e no ambiente de produção.
 
 O worker envia avisos por email **7 dias, 3 dias e 1 dia antes** da data de fim, usando o calendário de `Europe/Lisbon`:
 
@@ -61,7 +61,7 @@ O worker envia avisos por email **7 dias, 3 dias e 1 dia antes** da data de fim,
 - Subscrições Stripe: recebem os avisos apenas quando o cancelamento no fim do período já está agendado; subscrições com renovação automática não recebem alertas de fim.
 - Subscrições com override de plano ou uma atribuição administrativa ativa são excluídas, porque o acesso não depende do fim da subscrição faturada.
 
-A tabela `subscription_expiry_reminder_outbox` garante uma entrada por subscrição, data de fim e marco (7/3/1 dias), com reclamação concorrente, recuperação de leases abandonadas e novas tentativas em caso de falha. O envio é feito através do Brevo e o endpoint regista apenas contagens e identificadores operacionais, sem expor endereços de email nos logs.
+A tabela `subscription_expiry_reminder_outbox` garante uma entrada por subscrição, data de fim e marco (7/3/1 dias), com reclamação concorrente, recuperação de leases abandonadas e novas tentativas em caso de falha. O envio é feito através do Brevo e o endpoint regista apenas contagens e identificadores operacionais, sem expor endereços de email nos logs. O worker mantém o fallback diário do Vercel apenas se for necessário para recuperação operacional; o dispatch de alta frequência é condicionado por atividade na base de dados.
 
 ## Importação automática do Changelog
 
