@@ -6,7 +6,7 @@ const migration = read(
   'supabase/migrations/20261129143000_broadcast_appointment_changes.sql',
 );
 const maintenanceMigration = read(
-  'supabase/migrations/20261218201000_broadcast_platform_maintenance_notice.sql',
+  'supabase/migrations/20261218195950_broadcast_platform_maintenance_notice.sql',
 );
 const maintenanceBanner = read('components/platform-maintenance-banner.tsx');
 const bookingEmbed = read('app/embed/booking/[publicKey]/route.ts');

@@ -164,6 +164,33 @@ async function GET__unobserved(request: Request) {
           ? 'stripe'
           : 'free';
 
+    const [commercialContract, commercialCatalog, commercialQuotes, commercialInvoices, commercialPayments] = await Promise.all([
+      admin.from('enterprise_contracts').select('id,contract_number,status,current_version_id,billing_interval,recurring_amount_cents,monthly_equivalent_cents,discount_amount_cents,locations_contracted,professionals_contracted,starts_at,renews_at,ends_at,last_payment_status').eq('barbershop_id', barbershopId).order('created_at', { ascending: false }).limit(1),
+      admin.from('enterprise_pricing_catalogs').select('id,name,status,updated_at').eq('barbershop_id', barbershopId).order('updated_at', { ascending: false }).limit(1),
+      admin.from('enterprise_quotes').select('id,quote_number,status,recipient_name,recipient_email,valid_until,created_at,current_version_id').eq('barbershop_id', barbershopId).order('created_at', { ascending: false }).limit(10),
+      admin.from('enterprise_contract_invoices').select('id,contract_id,invoice_number,external_reference,status,total_cents,amount_paid_cents,amount_remaining_cents,due_at,paid_at,created_at').eq('barbershop_id', barbershopId).order('created_at', { ascending: false }).limit(10),
+      admin.from('enterprise_contract_payments').select('id,contract_id,status,amount_cents,amount_refunded_cents,reference,paid_at,created_at').eq('barbershop_id', barbershopId).order('created_at', { ascending: false }).limit(10),
+    ]);
+    const commercialAvailable = ![commercialContract, commercialCatalog, commercialQuotes, commercialInvoices, commercialPayments].some((result) => result.error);
+    let commercialVersion: { snapshot: Record<string, unknown>; pricing_result: Record<string, unknown> } | null = null;
+    const currentVersionId = commercialContract.data?.[0]?.current_version_id;
+    if (commercialAvailable && currentVersionId) {
+      const { data: version, error: versionError } = await admin.from('enterprise_contract_versions')
+        .select('snapshot,pricing_result').eq('id', currentVersionId).eq('barbershop_id', barbershopId).maybeSingle();
+      if (!versionError) commercialVersion = version;
+    }
+    const [contractHistory, quoteHistory, amendmentHistory, adjustmentHistory] = await Promise.all([
+      admin.from('enterprise_contract_events').select('id,event_type,created_at,metadata').eq('barbershop_id', barbershopId).order('created_at', { ascending: false }).limit(10),
+      admin.from('enterprise_quote_events').select('id,event_type,created_at,message').eq('barbershop_id', barbershopId).order('created_at', { ascending: false }).limit(10),
+      admin.from('enterprise_contract_amendments').select('id,amendment_type,status,created_at,reason').eq('barbershop_id', barbershopId).order('created_at', { ascending: false }).limit(10),
+      admin.from('enterprise_contract_adjustments').select('id,adjustment_type,amount_cents,created_at,reason').eq('barbershop_id', barbershopId).order('created_at', { ascending: false }).limit(10),
+    ]);
+    const commercialHistory = [
+      ...(contractHistory.data ?? []).map((item) => ({ id: 'contract-' + item.id, type: 'contract', label: item.event_type, detail: JSON.stringify(item.metadata ?? {}), created_at: item.created_at })),
+      ...(quoteHistory.data ?? []).map((item) => ({ id: 'quote-' + item.id, type: 'quote', label: item.event_type, detail: item.message ?? '', created_at: item.created_at })),
+      ...(amendmentHistory.data ?? []).map((item) => ({ id: 'amendment-' + item.id, type: 'amendment', label: item.amendment_type, detail: item.status + ' · ' + item.reason, created_at: item.created_at })),
+      ...(adjustmentHistory.data ?? []).map((item) => ({ id: 'adjustment-' + item.id, type: 'adjustment', label: item.adjustment_type, detail: String(item.amount_cents) + ' cêntimos · ' + item.reason, created_at: item.created_at })),
+    ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 20);
     return NextResponse.json(
       {
         ok: true,
@@ -186,6 +213,17 @@ async function GET__unobserved(request: Request) {
                 stripe_price_id: subscription.stripe_price_id,
               }
             : null,
+        },
+        commercial: {
+          available: commercialAvailable,
+          contract: commercialContract.data?.[0] ?? null,
+          currentVersion: commercialVersion,
+          history: commercialHistory,
+          catalog: commercialCatalog.data?.[0] ?? null,
+          quotes: commercialQuotes.data ?? [],
+          invoices: commercialInvoices.data ?? [],
+          payments: commercialPayments.data ?? [],
+          stripe: subscription ? { status: subscription.status, plan: subscription.plan, priceId: subscription.stripe_price_id } : null,
         },
         metrics: {
           members: membersResult.count ?? 0,
