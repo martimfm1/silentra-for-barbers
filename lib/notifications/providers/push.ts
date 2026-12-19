@@ -212,7 +212,6 @@ async function sendToSubscription(
     console.warn('[WEB_PUSH_PROVIDER_REJECTED]', {
       status: response.status,
       host: endpoint.hostname,
-      subscriptionId: subscription.id,
     });
   }
   return { success: response.ok, status: response.status };
