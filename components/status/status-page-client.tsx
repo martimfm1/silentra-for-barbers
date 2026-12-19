@@ -266,9 +266,32 @@ export function StatusPageClient({ locale }: { locale: Locale }) {
   }, []);
 
   useEffect(() => {
-    void refresh();
-    const interval = window.setInterval(() => void refresh(), 60_000);
-    return () => window.clearInterval(interval);
+    let interval: number | null = null;
+
+    const stopPolling = () => {
+      if (interval === null) return;
+      window.clearInterval(interval);
+      interval = null;
+    };
+
+    const startPolling = () => {
+      if (document.visibilityState !== 'visible' || interval !== null) return;
+      void refresh();
+      interval = window.setInterval(() => void refresh(), 60_000);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') startPolling();
+      else stopPolling();
+    };
+
+    startPolling();
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      stopPolling();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, [refresh]);
 
   const overall = data

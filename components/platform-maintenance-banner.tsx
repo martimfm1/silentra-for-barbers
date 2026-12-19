@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
 import { CalendarClock, Clock3, Wrench, X } from 'lucide-react';
 
 type Notice = {
@@ -49,7 +50,14 @@ export function PlatformMaintenanceBanner() {
 
   useEffect(() => {
     let mounted = true;
-    const load = async () => {
+    let lastLoadAt = 0;
+    let supabase: SupabaseClient | null = null;
+    let channel: RealtimeChannel | null = null;
+
+    const load = async (fromRealtime = false) => {
+      const minimumInterval = fromRealtime ? 1_000 : 5_000;
+      if (Date.now() - lastLoadAt < minimumInterval) return;
+      lastLoadAt = Date.now();
       try {
         const response = await fetch('/api/maintenance-notice', { cache: 'no-store' });
         if (!response.ok) throw new Error('Não foi possível carregar o aviso.');
@@ -72,15 +80,52 @@ export function PlatformMaintenanceBanner() {
         if (mounted) setNotice(null);
       }
     };
+
+    // Initial state is fetched once. Subsequent changes arrive as opaque
+    // database Broadcast invalidations; focus/visibility is the reconnect fallback.
+    const refreshWhenActive = () => {
+      if (document.visibilityState === 'visible') void load();
+    };
+
     void load();
-    const refresh = window.setInterval(() => void load(), 60_000);
-    const tick = window.setInterval(() => setNow(Date.now()), 30_000);
+    void import('@/lib/supabase/client')
+      .then(({ createClient }) => {
+        if (!mounted) return;
+        supabase = createClient();
+        channel = supabase
+          .channel('platform:maintenance', {
+            config: { broadcast: { self: false } },
+          })
+          .on('broadcast', { event: 'maintenance.changed' }, () => {
+            void load(true);
+          })
+          .subscribe((status) => {
+            if (status === 'SUBSCRIBED') {
+              // Reconcile the initial fetch with the database snapshot after joining.
+              lastLoadAt = 0;
+              void load(true);
+            }
+          });
+      })
+      .catch(() => {
+        // The banner remains functional through the initial fetch and tab-focus refresh.
+      });
+
+    window.addEventListener('focus', refreshWhenActive);
+    document.addEventListener('visibilitychange', refreshWhenActive);
     return () => {
       mounted = false;
-      window.clearInterval(refresh);
-      window.clearInterval(tick);
+      window.removeEventListener('focus', refreshWhenActive);
+      document.removeEventListener('visibilitychange', refreshWhenActive);
+      if (supabase && channel) void supabase.removeChannel(channel);
     };
   }, []);
+
+  useEffect(() => {
+    if (!notice) return;
+    const tick = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(tick);
+  }, [notice]);
 
   if (!notice || !now || dismissed) return null;
 
