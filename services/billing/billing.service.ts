@@ -234,7 +234,9 @@ export class BillingService {
       customer,
       mode: 'subscription',
       line_items: [{ price: verifiedPrice.id, quantity: 1 }],
-      success_url: safeReturnUrl(input.successUrl, '/dashboard/billing'),
+      success_url: input.plan === PLANS.ENTERPRISE
+        ? safeReturnUrl(null, '/dashboard/enterprise/onboarding?checkout=success')
+        : safeReturnUrl(input.successUrl, '/dashboard/billing'),
       cancel_url: safeReturnUrl(input.cancelUrl, '/dashboard/billing'),
       client_reference_id: input.userId,
       metadata: {

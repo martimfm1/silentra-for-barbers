@@ -149,6 +149,18 @@ iframe{display:block;width:100%;height:100vh;min-height:680px;border:0;backgroun
   var innerFrameLoaded = false;
   var sessionSent = false;
   var lastHeight = 0;
+  var resizeObserver = null;
+  var resizeFallback = null;
+  function stopResizeMonitoring() {
+    if (resizeObserver) {
+      resizeObserver.disconnect();
+      resizeObserver = null;
+    }
+    if (resizeFallback) {
+      window.clearInterval(resizeFallback);
+      resizeFallback = null;
+    }
+  }
   function deliverSession() {
     if (!parentHandshakeAccepted || !childReady || !innerFrameLoaded || sessionSent || !bookingFrame.contentWindow) return;
     sessionSent = true;
@@ -172,7 +184,9 @@ iframe{display:block;width:100%;height:100vh;min-height:680px;border:0;backgroun
       postToParent({ type: 'silentra:resize', height: Math.min(2400, Math.max(620, height)) });
     } catch (_) { /* Keep the fixed-height fallback if the nested document is unavailable. */ }
   }
+  window.addEventListener('resize', reportHeight);
   bookingFrame.addEventListener('load', function () {
+    stopResizeMonitoring();
     try {
       var innerDocument = bookingFrame.contentDocument;
       var heading = innerDocument && innerDocument.querySelector('h1');
@@ -191,12 +205,17 @@ iframe{display:block;width:100%;height:100vh;min-height:680px;border:0;backgroun
     reportHeight();
     if (window.ResizeObserver && bookingFrame.contentDocument) {
       try {
-        var observer = new ResizeObserver(reportHeight);
-        observer.observe(bookingFrame.contentDocument.documentElement);
-        if (bookingFrame.contentDocument.body) observer.observe(bookingFrame.contentDocument.body);
-      } catch (_) { /* ResizeObserver is progressive enhancement. */ }
+        resizeObserver = new ResizeObserver(reportHeight);
+        resizeObserver.observe(bookingFrame.contentDocument.documentElement);
+        if (bookingFrame.contentDocument.body) resizeObserver.observe(bookingFrame.contentDocument.body);
+      } catch (_) {
+        stopResizeMonitoring();
+        resizeFallback = window.setInterval(reportHeight, 1000);
+      }
+    } else {
+      // Legacy browsers only: modern browsers are event-driven via ResizeObserver.
+      resizeFallback = window.setInterval(reportHeight, 1000);
     }
-    window.setInterval(reportHeight, 1000);
   });
   window.addEventListener('message', function (event) {
     if (!event.data || typeof event.data.type !== 'string') return;

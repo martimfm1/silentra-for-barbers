@@ -28,6 +28,7 @@ const [
   apiHotPathMigration,
   supabaseProxy,
   idleCronDispatchMigration,
+  idleReminderDispatchMigration,
   subscriptionApi,
   pricingSection,
   pricingCta,
@@ -59,6 +60,7 @@ const [
   read('supabase/migrations/20261101181241_api_hot_path_optimizations.sql'),
   read('lib/supabase/proxy.ts'),
   read('supabase/migrations/20261129190000_optimize_idle_cron_dispatch.sql'),
+  read('supabase/migrations/20261218194851_gate_idle_worker_dispatch.sql'),
   read('app/api/stripe/subscription/route.ts'),
   read('components/hero/localized-pricing-section.tsx'),
   read('components/hero/pricing-cta.tsx'),
@@ -271,6 +273,27 @@ assert.match(
   'Cron rescheduling should replace existing jobs rather than duplicate them.',
 );
 
+
+assert.match(
+  idleReminderDispatchMigration,
+  /silentra-appointment-reminders[\s\S]*appointment_reminder_outbox[\s\S]*workload\.ready/,
+  'Appointment reminder cron should dispatch only when an event is due or a lease needs recovery.',
+);
+assert.match(
+  idleReminderDispatchMigration,
+  /silentra-subscription-expiry-notifications[\s\S]*expire_manual_subscriptions[\s\S]*subscription_expiry_reminder_outbox[\s\S]*workload\.ready/,
+  'Subscription expiry cron should perform manual expiry in Postgres and dispatch only when notices are due.',
+);
+assert.match(
+  idleReminderDispatchMigration,
+  /Europe\/Lisbon[\s\S]*days_before/,
+  'Subscription expiry dispatch must preserve the Lisbon calendar for three-day and one-day notices.',
+);
+assert.match(
+  idleReminderDispatchMigration,
+  /cron\.unschedule\(v_job_id\)[\s\S]*cron\.schedule\(/,
+  'Idle worker cron migration must replace existing jobs without creating duplicates.',
+);
 
 assert.match(
   subscriptionApi,

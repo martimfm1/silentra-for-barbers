@@ -151,6 +151,9 @@ async function POST__unobserved(request: Request) {
     }
     console.error('[BARBERSHOP_DELETION_FAILED]', {
       reason: error instanceof Error ? error.name : 'UNKNOWN',
+      code: typeof error === 'object' && error !== null && 'code' in error && typeof error.code === 'string'
+        ? error.code
+        : null,
     });
     return NextResponse.json(
       {

@@ -79,6 +79,13 @@ export const en = {
     setupWorkingHours: 'Set working hours',
     setupPublicPage: 'Activate the public page',
     setupNextStep: 'Complete the next step to start accepting bookings.',
+    enterpriseSetupEyebrow: 'Enterprise plan',
+    enterpriseSetupTitle: 'Set up your organization',
+    enterpriseSetupDescription: 'Configure locations, your team, services and booking to get your Enterprise organization running.',
+    enterpriseSetupCompleteTitle: 'Your Enterprise organization is set up',
+    enterpriseSetupCompleteDescription: 'Return to this guide whenever you need to review or update your organization setup.',
+    enterpriseSetupAction: 'Start setup',
+    enterpriseSetupManage: 'Manage setup',
     growthEyebrow: 'Next growth step',
     growthPanelTitle: 'Recommendations for your barbershop',
     growthPanelDescription:

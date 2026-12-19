@@ -208,6 +208,12 @@ async function sendToSubscription(
     },
     body: new Uint8Array(encryptPayload(payload, subscription)),
   });
+  if (!response.ok) {
+    console.warn('[WEB_PUSH_PROVIDER_REJECTED]', {
+      status: response.status,
+      host: endpoint.hostname,
+    });
+  }
   return { success: response.ok, status: response.status };
 }
 export async function sendWebPushToUsers(

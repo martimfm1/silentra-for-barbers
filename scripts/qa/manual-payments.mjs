@@ -48,6 +48,7 @@ const manualService = read('services/billing/manual-payment.service.ts');
 const pricingCard = read('components/billing/PricingCard.tsx');
 const cron = read('app/api/cron/manual-subscriptions/route.ts');
 const vercel = read('vercel.json');
+const idleDispatchMigration = read('supabase/migrations/20261218194851_gate_idle_worker_dispatch.sql');
 const documentsMigration = read(
   'supabase/migrations/20261006132715_manual_payment_documents.sql',
 );
@@ -169,8 +170,10 @@ const checks = [
   ],
   ['Manual expiry cron exists', cron.includes('expire_manual_subscriptions')],
   [
-    'Manual expiry cron is configured',
-    vercel.includes('/api/cron/manual-subscriptions'),
+    'Manual expiry is scheduled by Supabase Cron without an idle Vercel invocation',
+    idleDispatchMigration.includes('silentra-subscription-expiry-notifications') &&
+      idleDispatchMigration.includes('public.expire_manual_subscriptions()') &&
+      !vercel.includes('/api/cron/manual-subscriptions'),
   ],
   [
     'Legacy admin console keeps manual-payment console available',

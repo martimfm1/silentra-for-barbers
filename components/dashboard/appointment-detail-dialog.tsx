@@ -632,13 +632,31 @@ export function AppointmentDetailDialog({
       }
     };
 
-    const intervalId = window.setInterval(() => {
-      void refreshActivity();
-    }, 15_000);
+    let intervalId: number | null = null;
+    const stopPolling = () => {
+      if (intervalId === null) return;
+      window.clearInterval(intervalId);
+      intervalId = null;
+    };
+    const startPolling = (refreshNow = false) => {
+      if (document.visibilityState !== 'visible' || intervalId !== null) return;
+      if (refreshNow) void refreshActivity();
+      intervalId = window.setInterval(() => {
+        void refreshActivity();
+      }, 15_000);
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') startPolling(true);
+      else stopPolling();
+    };
+
+    startPolling();
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
       active = false;
-      window.clearInterval(intervalId);
+      stopPolling();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [activityEvents, appointment?.id, open]);
 

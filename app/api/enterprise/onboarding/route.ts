@@ -23,6 +23,12 @@ const STEP_IDS = [
 ] as const;
 
 type StepId = (typeof STEP_IDS)[number];
+
+// Additional locations, third-party integrations and a test booking are useful,
+// but must not block an organization from finishing its initial setup.
+const REQUIRED_STEP_IDS: StepId[] = STEP_IDS.filter(
+  (step) => !['more_locations', 'external_integration', 'test_booking'].includes(step),
+);
 const DRAFT_KEYS = new Set([
   'organizationName',
   'legalName',
@@ -255,12 +261,12 @@ async function PUT__unobserved(request: Request) {
   }
 
   if (completedSteps.includes('final_review')) {
-    const missingSteps = STEP_IDS.filter((step) => step !== 'final_review' && !completedSteps.includes(step));
+    const missingSteps = REQUIRED_STEP_IDS.filter((step) => step !== 'final_review' && !completedSteps.includes(step));
     if (missingSteps.length) return jsonError('Conclui todas as etapas antes de finalizar o onboarding.', 409);
   }
 
   }
-  const allComplete = hasStepUpdate && STEP_IDS.every((step) => completedSteps.includes(step));
+  const allComplete = hasStepUpdate && REQUIRED_STEP_IDS.every((step) => completedSteps.includes(step));
   const now = new Date().toISOString();
   const updatePayload: Record<string, unknown> = {
     barbershop_id: tenant.barbershopId,
