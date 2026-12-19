@@ -85,8 +85,8 @@ jobs:
             throw new Error('Unexpected Supabase database port defaults; refusing unsafe replacement.');
           }
           const dbSection = section
-            .replace(/^port = 54322$/m, 'port = 55432')
-            .replace(/^shadow_port = 54320$/m, 'shadow_port = 55430');
+            .replace(/^port = 54322$/m, 'port = 56432')
+            .replace(/^shadow_port = 54320$/m, 'shadow_port = 56430');
           const authCaptchaStart = config.indexOf('[auth.captcha]\n');
           const authCaptchaEnd = config.indexOf('\n[auth.email]', authCaptchaStart);
           if (authCaptchaStart < 0 || authCaptchaEnd < 0) {

@@ -110,24 +110,33 @@ const specializedGuards = [
 
 const routeSecurityChecks = [
   {
-    pattern: /\\/public\\/enterprise-pricing\\/route\\.ts$/,
+    // Public starting-price lookup: deliberately unauthenticated, but bound to
+    // the configured Silentra-owned catalog and served read-only.
+    pattern: /\/public\/enterprise-pricing\/route\.ts$/,
     markers: [
       'SILENTRA_ENTERPRISE_PRICING_BARBERSHOP_ID',
       'createAdminClient',
+      "from('enterprise_pricing_catalogs')",
+      ".eq('status', 'active')",
+      "from('enterprise_pricing_catalog_versions')",
+      "from('enterprise_pricing_components')",
       'calculateEnterprisePrice',
-      'catalog_version_id',
-      "'Cache-Control'",
+      'Cache-Control',
     ],
   },
   {
-    pattern: /\\/public\\/enterprise-quote-requests\\/route\\.ts$/,
+    // Public lead form: honeypot, bounded payload, validation and independent
+    // IP/email rate limits are the intentional public-route protections.
+    pattern: /\/public\/enterprise-quote-requests\/route\.ts$/,
     markers: [
+      'readJsonObject',
+      'maxBytes: 8 * 1024',
       'consumePublicRateLimit',
       "'enterprise_quote_request_ip'",
       "'enterprise_quote_request_email'",
-      'readJsonObject',
-      'createAdminClient',
-      "channel: 'website_enterprise'",
+      'EMAIL.test(email)',
+      'allowedServices',
+      'Cache-Control',
     ],
   },
   {
