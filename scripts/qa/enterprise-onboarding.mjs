@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 const migration = readFileSync('supabase/migrations/20261213170000_enterprise_onboarding_progress.sql', 'utf8');
 const route = readFileSync('app/api/enterprise/onboarding/route.ts', 'utf8');
 const page = readFileSync('app/dashboard/enterprise/onboarding/page.tsx', 'utf8');
-const dashboard = readFileSync('app/dashboard/enterprise/page.tsx', 'utf8');
+const dashboard = readFileSync('app/dashboard/page.tsx', 'utf8');
 const databaseTests = readFileSync('supabase/tests/enterprise_onboarding.test.sql', 'utf8');
 const billing = readFileSync('services/billing/billing.service.ts', 'utf8');
 
