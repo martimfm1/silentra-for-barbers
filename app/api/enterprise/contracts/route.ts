@@ -45,7 +45,8 @@ async function GET__unobserved(request: Request) {
 async function POST__unobserved(request: Request) {
   try {
  
-    assertSameOrigin(request);   const { admin, user } = await requirePlatformAdmin();
+    assertSameOrigin(request);
+    const { admin, user } = await requirePlatformAdmin();
     const parsed = await readJsonObject(request, {
       maxBytes: 4096,
       allowedKeys: ['quoteId', 'barbershopId', 'startsAt'],

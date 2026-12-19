@@ -173,7 +173,7 @@ async function POST__unobserved(
 
       const { data: barberAppointment, error: barberAppointmentError } = await tenant.admin
         .from('appointments')
-        .select('id,status,date_hour,barbershop_id,manual_name,service_id,professional_id')
+        .select('id,status,date_hour,barbershop_id,manual_name,manual_email,service_id,professional_id')
         .eq('id', appointmentId)
         .eq('barbershop_id', tenant.barbershopId)
         .maybeSingle();
@@ -273,6 +273,7 @@ async function POST__unobserved(
             appointmentId: barberAppointment.id,
             barbershopId: tenant.barbershopId,
             professionalId: barberAppointment.professional_id,
+            excludeEmails: barberAppointment.manual_email?.trim() ? [barberAppointment.manual_email.trim()] : [],
             customerName: latestActivity.actor_name?.trim() || barberAppointment.manual_name?.trim() || 'Cliente',
             serviceName: service?.name?.trim() || 'Serviço',
             previousDateHour: metadata.from as string,
