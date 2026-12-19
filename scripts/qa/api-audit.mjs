@@ -110,6 +110,27 @@ const specializedGuards = [
 
 const routeSecurityChecks = [
   {
+    pattern: /\\/public\\/enterprise-pricing\\/route\\.ts$/,
+    markers: [
+      'SILENTRA_ENTERPRISE_PRICING_BARBERSHOP_ID',
+      'createAdminClient',
+      'calculateEnterprisePrice',
+      'catalog_version_id',
+      "'Cache-Control'",
+    ],
+  },
+  {
+    pattern: /\\/public\\/enterprise-quote-requests\\/route\\.ts$/,
+    markers: [
+      'consumePublicRateLimit',
+      "'enterprise_quote_request_ip'",
+      "'enterprise_quote_request_email'",
+      'readJsonObject',
+      'createAdminClient',
+      "channel: 'website_enterprise'",
+    ],
+  },
+  {
     pattern: /\/public\/enterprise-quotes\/\[token\]\/route\.ts$/,
     markers: [
       'consumePublicRateLimit',
@@ -120,7 +141,7 @@ const routeSecurityChecks = [
       'public_token_revoked_at',
       'accept_enterprise_quote_atomic',
       'current_version_id',
-      'email!==quote.recipient_email.toLowerCase()',
+      'email !== quote.recipient_email.toLowerCase()',
     ],
   },
   {

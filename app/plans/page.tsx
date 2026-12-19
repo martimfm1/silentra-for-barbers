@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { cookies, headers } from 'next/headers';
 import { CheckCircle2, CircleHelp, ShieldCheck } from 'lucide-react';
 import { SiteNavbar } from '@/components/site-navbar';
@@ -210,6 +211,10 @@ export default async function PlansPage() {
 
         <section id="comparacao" className="mt-10 scroll-mt-24 sm:mt-14">
           <PlanComparison />
+          <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.035] p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div><h3 className="text-base font-semibold text-zinc-100">{english ? 'Enterprise for growing operations' : 'Enterprise para operações em crescimento'}</h3><p className="mt-1 text-xs leading-5 text-zinc-500">{english ? 'Custom pricing from the published catalogue, with a detailed proposal for your organization.' : 'Preços personalizados a partir do catálogo publicado, com proposta detalhada para a tua organização.'}</p></div>
+            <Link href="/enterprise" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-emerald-400 px-4 py-2.5 text-xs font-semibold text-zinc-950">{english ? 'Explore Enterprise' : 'Explorar Enterprise'}</Link>
+          </div>
         </section>
 
         <section className="mt-10 sm:mt-14">
