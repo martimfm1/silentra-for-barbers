@@ -24,6 +24,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [whatsappFallbackUrl, setWhatsappFallbackUrl] = useState('');
   const [selectedServices, setSelectedServices] = useState<Service[]>(['booking', 'team']);
   const [form, setForm] = useState({
     organizationName: '', contactName: '', email: '', phone: '',
@@ -36,7 +37,28 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setBusy(true); setMessage(''); setError('');
+    setBusy(true); setMessage(''); setError(''); setWhatsappFallbackUrl('');
+
+    const whatsappText = [
+      en ? 'Hello Silentra! I have just submitted an Enterprise proposal request on your website.' : 'Olá Silentra! Acabei de submeter um pedido de proposta Enterprise no vosso website.',
+      '',
+      `Organização: ${form.organizationName.trim()}`,
+      `Contacto: ${form.contactName.trim()}`,
+      `Email: ${form.email.trim()}`,
+      `Telefone: ${form.phone.trim() || (en ? 'Not provided' : 'Não indicado')}`,
+      `Localizações: ${form.locations}`,
+      `Profissionais: ${form.professionals}`,
+      `Serviços: ${selectedServices.map((service) => serviceLabels[service][en ? 'en' : 'pt']).join(', ')}`,
+      '',
+      `Necessidades: ${form.needs.trim()}`,
+    ].join('\\n');
+    const whatsappUrl = `https://wa.me/351965671355?text=${encodeURIComponent(whatsappText)}`;
+
+    // Reserve the tab synchronously in the submit gesture so popup blockers
+    // do not prevent WhatsApp from opening after the server request completes.
+    const whatsappTab = window.open('about:blank', '_blank');
+    if (whatsappTab) whatsappTab.opener = null;
+
     try {
       const response = await fetch('/api/public/enterprise-quote-requests', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -49,10 +71,25 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || (en ? 'Unable to send the request.' : 'Não foi possível enviar o pedido.'));
-      setMessage(en ? 'Request received. Our team will contact you shortly.' : 'Pedido recebido. A equipa Silentra irá entrar em contacto.');
+
+      if (whatsappTab) {
+        whatsappTab.location.href = whatsappUrl;
+      } else {
+        setWhatsappFallbackUrl(whatsappUrl);
+      }
+
+      const emailSent = result.emailNotificationSent === true;
+      setMessage(en
+        ? emailSent
+          ? 'Request received and email notification sent. WhatsApp is ready with your message — just press Send.'
+          : 'Request received and saved. The email notification could not be confirmed; WhatsApp is ready with your message.'
+        : emailSent
+          ? 'Pedido recebido e aviso enviado por email. O WhatsApp está preparado com a tua mensagem — só falta carregar em Enviar.'
+          : 'Pedido recebido e guardado. Não foi possível confirmar o envio do aviso por email; o WhatsApp está preparado com a tua mensagem.');
       setForm({ organizationName: '', contactName: '', email: '', phone: '', locations: '1', professionals: '5', needs: '', website: '' });
       setSelectedServices(['booking', 'team']);
     } catch (reason) {
+      whatsappTab?.close();
       setError(reason instanceof Error ? reason.message : (en ? 'Unexpected error.' : 'Ocorreu um erro inesperado.'));
     } finally { setBusy(false); }
   }
@@ -155,6 +192,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
             <div aria-hidden="true" className="pointer-events-none absolute -left-[10000px] top-auto h-px w-px overflow-hidden"><label>Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => update('website', e.target.value)} /></label></div>
             <p className="text-[11px] leading-5 text-zinc-600">{copy.privacy}</p>
             {message && <p role="status" aria-live="polite" className="rounded-xl border border-emerald-300/20 bg-emerald-300/[0.06] p-3 text-sm text-emerald-200">{message}</p>}
+            {whatsappFallbackUrl && <a href={whatsappFallbackUrl} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center rounded-xl border border-emerald-300/30 bg-emerald-300/10 px-4 py-3 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-300/15">{en ? 'Open WhatsApp and send request' : 'Abrir WhatsApp e enviar pedido'}</a>}
             {error && <p role="alert" className="rounded-xl border border-rose-300/20 bg-rose-300/[0.06] p-3 text-sm text-rose-200">{error}</p>}
             <button type="submit" disabled={busy || selectedServices.length === 0} className="flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50">{busy ? copy.sending : copy.send}</button>
             <p className="text-center text-[10px] text-zinc-600">{copy.required} · <Link href="/privacy" className="underline underline-offset-2 hover:text-zinc-300">{en ? 'Privacy policy' : 'Política de privacidade'}</Link></p>
