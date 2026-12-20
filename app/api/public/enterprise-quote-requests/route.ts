@@ -118,7 +118,11 @@ async function POST__unobserved(request: Request) {
       });
     }
 
-    return json({ success: true, message: 'Pedido recebido. A equipa Silentra irá entrar em contacto.' }, 201);
+    return json({
+      success: true,
+      emailNotificationSent: emailResult.success,
+      message: 'Pedido recebido. A equipa Silentra irá entrar em contacto.',
+    }, 201);
   } catch (error) {
     if (error instanceof Error && error.message === 'Public rate limiter unavailable.') {
       return json({ error: 'O formulário está temporariamente indisponível. Tenta novamente mais tarde.' }, 503);
