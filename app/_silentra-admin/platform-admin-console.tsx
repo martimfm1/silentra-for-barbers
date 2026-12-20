@@ -5,13 +5,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import SupportInbox from './support-inbox';
 import CommunicationsConsole from './communications-console';
 import ChangelogConsole from './changelog-console';
-import EnterprisePricingConsole from '@/app/silentra-admin/enterprise-pricing/console';
-import GrowthConsole from '@/app/silentra-admin/growth/growth-console';
-import CustomWebsitesAdmin from '@/app/silentra-admin/websites/custom-websites-admin';
-import MaintenanceAdmin from '@/app/silentra-admin/manutencao/maintenance-admin';
-import LoyaltyPointsConsole from '@/app/silentra-admin/loyalty/points-console';
-import PlatformReportsPage from './reports-page';
-import HighRiskConsole from './high-risk-console';
 
 import {
   Activity,
@@ -170,23 +163,16 @@ const tabs = [
   { id: 'changelog', label: 'Changelog', icon: Sparkles },
   { id: 'api_health', label: 'Saúde da API', icon: Activity },
   { id: 'diagnostics', label: 'Diagnóstico', icon: Wrench },
-  { id: 'enterprise', label: 'Enterprise e catálogo', icon: Building2 },
-  { id: 'growth', label: 'Growth Intelligence', icon: TrendingUp },
-  { id: 'websites', label: 'Sites personalizados', icon: Globe2 },
-  { id: 'loyalty', label: 'Programa de pontos', icon: Gift },
-  { id: 'maintenance', label: 'Manutenção', icon: Wrench },
-  { id: 'reports', label: 'Relatórios', icon: BarChart3 },
-  { id: 'high_risk', label: 'Zona de alto risco', icon: ShieldAlert },
 ] as const;
 
 type Tab = (typeof tabs)[number]['id'];
 
 const navigationGroups: { label: string; items: Tab[] }[] = [
   { label: 'Visão geral', items: ['overview'] },
-  { label: 'Negócio', items: ['shops', 'plans', 'subscriptions', 'renewals', 'growth', 'websites', 'loyalty'] },
-  { label: 'Financeiro', items: ['payments', 'payment_requests', 'enterprise'] },
-  { label: 'Acompanhamento', items: ['support', 'communications', 'changelog', 'reports'] },
-  { label: 'Sistema', items: ['api_health', 'diagnostics', 'maintenance', 'high_risk'] },
+  { label: 'Negócio', items: ['shops', 'plans', 'subscriptions', 'renewals'] },
+  { label: 'Financeiro', items: ['payments', 'payment_requests'] },
+  { label: 'Acompanhamento', items: ['support', 'communications', 'changelog'] },
+  { label: 'Sistema', items: ['api_health', 'diagnostics'] },
 ];
 
 const tabDescriptions: Record<Tab, string> = {
@@ -211,13 +197,6 @@ const tabDescriptions: Record<Tab, string> = {
   api_health: 'Monitoriza disponibilidade, latência, erros e rotas da API.',
   diagnostics:
     'Executa verificações técnicas e consulta informação de segurança.',
-  enterprise: 'Gere o catálogo privado, propostas, contratos e faturação Enterprise.',
-  growth: 'Acompanha leads, campanhas, custos e métricas de aquisição.',
-  websites: 'Gere pedidos e projetos de websites personalizados.',
-  loyalty: 'Consulta membros e gere ajustes do programa de pontos.',
-  maintenance: 'Configura e acompanha o modo de manutenção da plataforma.',
-  reports: 'Consulta relatórios operacionais e comerciais da Silentra.',
-  high_risk: 'Acede às operações sensíveis com validações adicionais.',
 };
 
 type PaymentMode = 'MANUAL' | 'STRIPE';
@@ -347,6 +326,12 @@ export default function PlatformAdminConsole() {
   const [tab, setTab] = useState<Tab>('overview');
   const activeTab = tabs.find((item) => item.id === tab) ?? tabs[0];
 
+  useEffect(() => {
+    const requestedTab = new URLSearchParams(window.location.search).get('tab');
+    if (requestedTab === 'support' || requestedTab === 'communications' || requestedTab === 'changelog') {
+      setTab(requestedTab);
+    }
+  }, []);
   const [data, setData] = useState<Overview | null>(null);
   const [query, setQuery] = useState('');
   const [selectedShop, setSelectedShop] = useState<
@@ -798,6 +783,10 @@ export default function PlatformAdminConsole() {
               </div>
             </div>
 
+            <Link href="/silentra-admin" className="mx-2 flex min-h-9 items-center gap-2 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] px-3 text-[10px] font-semibold text-emerald-200/90 transition-colors hover:bg-emerald-400/[0.09]">
+              <ChevronRight className="size-3 rotate-180" />Voltar ao novo centro de controlo
+            </Link>
+
             <nav
               aria-label="Navegação de administração"
               className="mt-2 grid min-w-0 grid-cols-2 gap-3 pb-1 lg:flex lg:flex-col lg:overflow-visible"
@@ -843,8 +832,50 @@ export default function PlatformAdminConsole() {
                   </div>
                 </div>
               ))}
+              <Link
+                href="/silentra-admin/manutencao"
+                className="flex min-h-10 min-w-0 items-center gap-2 rounded-xl border border-amber-300/10 bg-amber-300/[0.035] px-2.5 text-[11px] font-medium text-amber-200/80 transition hover:bg-amber-300/[0.08] sm:text-xs"
+              >
+                <Wrench className="size-4 shrink-0" /> Aviso de manutenção
+                <ArrowUpRight className="ml-auto size-3 opacity-60" />
+              </Link>
             </nav>
 
+            <div className="mt-4 border-t border-white/[0.07] pt-3">
+              <p className="mb-1 hidden px-3 text-[9px] font-semibold uppercase tracking-[0.18em] text-zinc-600 lg:block">
+                Ferramentas
+              </p>
+              <div className="grid min-w-0 grid-cols-1 gap-1 sm:grid-cols-2 lg:flex lg:flex-col">
+                <Link
+                  href="/silentra-admin/reports"
+                  className="flex min-h-10 min-w-0 items-center gap-2.5 rounded-xl px-3 text-xs font-medium text-zinc-500 transition hover:bg-white/[0.04] hover:text-zinc-100"
+                >
+                  <BarChart3 className="size-4 text-zinc-600" /> Relatórios
+                  <ArrowUpRight className="ml-auto hidden size-3 text-zinc-700 lg:block" />
+                </Link>
+                <Link
+                  href="/silentra-admin/growth"
+                  className="flex min-h-10 min-w-0 items-center gap-2.5 rounded-xl px-3 text-xs font-medium text-zinc-500 transition hover:bg-white/[0.04] hover:text-zinc-100"
+                >
+                  <TrendingUp className="size-4 text-emerald-300" /> Growth Intelligence
+                  <ArrowUpRight className="ml-auto hidden size-3 text-zinc-700 lg:block" />
+                </Link>
+                <Link
+                  href="/silentra-admin/websites"
+                  className="flex min-h-10 shrink-0 items-center gap-2.5 rounded-xl px-3 text-xs font-medium text-zinc-500 transition hover:bg-white/[0.04] hover:text-zinc-100"
+                >
+                  <Globe2 className="size-4 text-zinc-600" /> Sites Enterprise
+                  <ArrowUpRight className="ml-auto hidden size-3 text-zinc-700 lg:block" />
+                </Link>
+                <Link
+                  href="/silentra-admin/loyalty"
+                  className="flex min-h-10 shrink-0 items-center gap-2.5 rounded-xl px-3 text-xs font-medium text-zinc-500 transition hover:bg-white/[0.04] hover:text-zinc-100"
+                >
+                  <Gift className="size-4 text-zinc-600" /> Programa de pontos
+                  <ArrowUpRight className="ml-auto hidden size-3 text-zinc-700 lg:block" />
+                </Link>
+              </div>
+            </div>
 
             <div className="mt-4 hidden rounded-2xl border border-white/[0.06] bg-black/20 p-3 lg:block">
               <div className="flex items-center gap-2 text-[10px] font-medium text-zinc-400">
@@ -911,13 +942,6 @@ export default function PlatformAdminConsole() {
             {tab === 'support' ? <SupportInbox /> : null}
             {tab === 'communications' ? <CommunicationsConsole /> : null}
             {tab === 'changelog' ? <ChangelogConsole /> : null}
-            {tab === 'enterprise' ? <EnterprisePricingConsole /> : null}
-            {tab === 'growth' ? <GrowthConsole /> : null}
-            {tab === 'websites' ? <CustomWebsitesAdmin /> : null}
-            {tab === 'loyalty' ? <LoyaltyPointsConsole /> : null}
-            {tab === 'maintenance' ? <MaintenanceAdmin /> : null}
-            {tab === 'reports' ? <PlatformReportsPage /> : null}
-            {tab === 'high_risk' ? <HighRiskConsole /> : null}
 
             {tab === 'overview' && data ? (
               <section className="min-w-0 space-y-5">
