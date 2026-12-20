@@ -16,5 +16,8 @@
       "path": "/api/cron/enterprise-periodic-reports",
       "schedule": "15 8 * * *"
     }
+  ],
+  "regions": [
+    "dub1"
   ]
 }
