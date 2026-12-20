@@ -1,6 +1,6 @@
 begin;
 
-create extension if not exists btree_gist;
+create extension if not exists btree_gist with schema extensions;
 
 alter table public.appointments
   add column if not exists duration_minutes integer not null default 30;
