@@ -153,19 +153,13 @@ export function PricingSection({
     };
   }, [retryKey]);
 
-  const formatPrice = (plan: 'pro' | 'enterprise') => {
+  const formatPrice = () => {
     const amount = prices.find(
-      (price) => price.plan === plan && price.interval === billingInterval,
+      (price) => price.plan === 'pro' && price.interval === billingInterval,
     )?.unitAmount;
 
     if (typeof amount !== 'number') {
-      return english
-        ? plan === 'pro'
-          ? '€9.90'
-          : '€29.90'
-        : plan === 'pro'
-          ? '9,90 €'
-          : '29,90 €';
+      return english ? '€9.90' : '9,90 €';
     }
 
     return new Intl.NumberFormat(english ? 'en-GB' : 'pt-PT', {
@@ -176,11 +170,9 @@ export function PricingSection({
     }).format(amount / 100);
   };
 
-  const annualAvailable =
-    prices.some((price) => price.plan === 'pro' && price.interval === 'year') &&
-    prices.some(
-      (price) => price.plan === 'enterprise' && price.interval === 'year',
-    );
+  const annualAvailable = prices.some(
+    (price) => price.plan === 'pro' && price.interval === 'year',
+  );
 
   return (
     <section id="precos" className="space-y-8">
@@ -306,7 +298,7 @@ export function PricingSection({
             billingInterval={billingInterval}
             tier="pro"
             title="Barbers Pro"
-            price={formatPrice('pro')}
+            price={formatPrice()}
             description={descriptions.pro}
             features={featureCopy.pro}
             popular
@@ -318,10 +310,9 @@ export function PricingSection({
           />
           <PricingCard
             destination={destination}
-            billingInterval={billingInterval}
             tier="enterprise"
             title="Barbers Enterprise"
-            price={formatPrice('enterprise')}
+            price={english ? 'By quote' : 'Sob consulta'}
             description={descriptions.enterprise}
             features={featureCopy.enterprise}
           />
