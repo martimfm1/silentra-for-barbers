@@ -18,7 +18,7 @@ const files = [
   'supabase/migrations/20261213167000_scope_client_spend_aggregation.sql',
   'supabase/migrations/20261213168000_scope_crm_client_lists_by_location.sql',
   'supabase/migrations/20261213169000_audit_enterprise_member_removal.sql',
-  'supabase/migrations/20261216100000_fail_closed_enterprise_team_rpcs.sql',
+  'supabase/migrations/20261220125722_harden_enterprise_team_rpcs_fail_closed.sql',
   'supabase/tests/enterprise_team_rbac.test.sql',
   'app/api/enterprise/team/access/route.ts',
   'app/api/enterprise/team/invites/route.ts',
@@ -44,11 +44,11 @@ const verifiedPurgeAuditMigration = await readFile(
   'utf8',
 );
 const legacyInviteLocationMigration = await readFile(
-  'supabase/migrations/20261216110000_assign_legacy_invites_to_default_location.sql',
+  'supabase/migrations/20261220130018_assign_legacy_invites_to_default_location.sql',
   'utf8',
 );
 const legacyEmptyScopeMigration = await readFile(
-  'supabase/migrations/20261216120000_allow_legacy_location_members_with_empty_enterprise_scope.sql',
+  'supabase/migrations/20261220130021_allow_legacy_location_members_with_empty_enterprise_scope.sql',
   'utf8',
 );
 const deletionE2E = await readFile('scripts/e2e/booking-tenant-isolation.mjs', 'utf8');
@@ -69,7 +69,7 @@ assert.match(sql, /cannot_grant_unheld_permission/);
 assert.match(sql, /cannot_grant_global_or_admin_access/);
 assert.match(sql, /cannot_revoke_unmanaged_invite/);
 assert.match(sql, /cannot_manage_member_outside_scope/);
-assert.equal((sql.match(/v_actor_role<>'owner' and v_actor_scope_id is null then raise exception 'team_management_required'/g) ?? []).length, 2);
+assert.equal((sql.match(/v_actor_role is distinct from 'owner' and v_actor_scope_id is null then raise exception 'team_management_required'/gi) ?? []).length, 2);
 assert.match(legacyInviteLocationMigration, /location\.is_default = true/);
 assert.match(legacyInviteLocationMigration, /on conflict \(location_id, user_id\) do update/);
 assert.match(sql, /cannot_override_member_outside_scope/);
