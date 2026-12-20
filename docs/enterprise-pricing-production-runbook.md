@@ -28,7 +28,7 @@ The retry-notification migration is also already applied as `20261120165949_retr
 
 The obsolete nullable RBAC guard migration was not applied and is superseded by the fail-closed migration above. It must not be reintroduced or run.
 
-The only Enterprise release migration intentionally pending is `20261220130100_publish_enterprise_pricing_changelog.sql`. Do not apply it until the public pricing catalog is configured and the production release has passed its smoke tests.
+The changelog remains a draft. No publication migration is kept in the automatic migration chain, so a routine `supabase db push` cannot publish the announcement accidentally. After the public pricing catalog is configured and production smoke tests pass, publish it with the guarded manual SQL below, then verify the row is `published`.
 
 ## Deployment sequence
 
@@ -38,7 +38,24 @@ The only Enterprise release migration intentionally pending is `20261220130100_p
 4. Deploy the final `main` commit to Vercel production.
 5. Verify `barbers.silentra.me`, `/enterprise`, `/plans`, the private quote route, the commercial portal and `/silentra-admin/enterprise-pricing`.
 6. Run authenticated smoke tests for owner/admin access, quote lifecycle, contract conversion, manual invoice/payment recording and cross-organization denial.
-7. Configure the approved public starting price and the Silentra-owned catalog ID. Only after that, apply `20261220130100_publish_enterprise_pricing_changelog.sql`.
+7. Configure the approved public starting price and the Silentra-owned catalog ID. Only after that, run the guarded manual publication SQL below.
+
+## Changelog publication (manual release gate)
+
+Run this only after the catalog is configured, the application deployment is healthy, and all production smoke tests pass:
+
+```sql
+update public.platform_changelog_entries
+set
+  status = 'published',
+  published_at = coalesce(published_at, now()),
+  scheduled_at = null,
+  updated_at = now()
+where slug = 'gestao-comercial-enterprise'
+  and status = 'draft';
+```
+
+Verify that the row is `published`. This statement is intentionally not stored as a pending migration.
 
 ## Environment and commercial constraints
 
