@@ -114,6 +114,10 @@ export function PricingCard({
   const handleAction = async () => {
     try {
       if (!isMounted || loading || isChangingPlan) return;
+      if (tier === 'enterprise') {
+        router.push('/enterprise');
+        return;
+      }
       if (!isAuthenticated) {
         router.push('/registo');
         return;
@@ -190,6 +194,12 @@ export function PricingCard({
         label: english ? 'Loading…' : 'A carregar…',
         disabled: true,
         variant: popular ? ('primary' as const) : ('outline' as const),
+      };
+    if (tier === 'enterprise')
+      return {
+        label: english ? 'Request a quote' : 'Pedir proposta',
+        disabled: false,
+        variant: 'outline' as const,
       };
     if (!isAuthenticated) {
       const label =
@@ -346,7 +356,7 @@ export function PricingCard({
             <span className="text-4xl font-semibold tracking-tight text-zinc-50">
               {price}
             </span>
-            {tier !== 'free' && (
+            {tier !== 'free' && tier !== 'enterprise' && (
               <span className="text-xs text-zinc-500">
                 {billingInterval === 'year'
                   ? english
@@ -382,8 +392,8 @@ export function PricingCard({
           {tier === 'enterprise' && (
             <p className="mt-2 text-xs text-zinc-500">
               {english
-                ? 'For teams and multi-location operations.'
-                : 'Para equipas e operações com várias localizações.'}
+                ? 'Custom pricing based on your operation. Request a tailored proposal.'
+                : 'Preço definido de acordo com a tua operação. Pede uma proposta personalizada.'}
             </p>
           )}
 
