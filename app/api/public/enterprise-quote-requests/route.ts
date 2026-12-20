@@ -91,7 +91,7 @@ async function POST__unobserved(request: Request) {
       `<p><strong>Localizações:</strong> ${locations}</p>`,
       `<p><strong>Profissionais:</strong> ${professionals}</p>`,
       `<p><strong>Serviços:</strong> ${safeServices}</p>`,
-      `<p><strong>Necessidades:</strong><br />${safeNeeds.replace(/\\n/g, '<br />')}</p>`,
+      `<p><strong>Necessidades:</strong><br />${safeNeeds.replace(/\n/g, '<br />')}</p>`,
       '<p>O pedido também foi guardado no CRM da Silentra.</p>',
     ].join('');
     const emailResult = await sendBrevoEmail({
@@ -108,7 +108,7 @@ async function POST__unobserved(request: Request) {
         `Profissionais: ${professionals}`,
         `Serviços: ${services.join(', ')}`,
         `Necessidades: ${needs}`,
-      ].join('\\n'),
+      ].join('\n'),
       senderPurpose: 'support',
       replyTo: { email, name: contactName },
     });
