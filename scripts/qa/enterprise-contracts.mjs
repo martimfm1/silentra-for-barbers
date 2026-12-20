@@ -14,7 +14,7 @@ const adjustmentsApi = await read('app/api/enterprise/contracts/[contractId]/adj
 const webhook = await read('app/api/stripe/webhook/route.ts');
 const oldDashboard = await read('app/dashboard/enterprise/contracts/page.tsx');
 const adminDashboard = await read('app/silentra-admin/enterprise/contracts-console.tsx');
-const adminPage = await read('app/silentra-admin/enterprise/page.tsx');
+const adminPage = await read('app/silentra-admin/page.tsx');
 const metrics = await read('app/api/enterprise/contracts/metrics/route.ts');
 
 for (const table of [
@@ -63,7 +63,7 @@ assert.match(adminDashboard, /Registar fatura externa/);
 assert.match(adminDashboard, /Reembolsos/);
 assert.match(adminDashboard, /Histórico contratual imutável/);
 assert.match(adminPage, /getPlatformAdminContext/);
-assert.ok(oldDashboard.includes("redirect('/silentra-admin/enterprise')"));
+assert.ok(oldDashboard.includes("redirect('/silentra-admin')"));
 assert.match(metrics, /mrrCents/);
 assert.match(metrics, /arrCents/);
 assert.match(metrics, /vatCents/);
