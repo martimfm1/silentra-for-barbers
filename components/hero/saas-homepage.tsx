@@ -107,8 +107,8 @@ const plans = [
   },
   {
     name: 'Enterprise',
-    price: '29,90 €',
-    note: 'Para escalar',
+    price: 'Sob consulta',
+    note: 'Proposta personalizada',
     features: [
       'Barbeiros e localizações ilimitados',
       'Permissões e gestão global',
@@ -447,10 +447,10 @@ export function SaaSHomepage() {
                 ))}
               </div>
               <Link
-                href={plan.name === 'Free' ? '/registo' : '/plans'}
+                href={plan.name === 'Free' ? '/registo' : plan.name === 'Enterprise' ? '/enterprise' : '/plans'}
                 className={`mt-7 inline-flex min-h-11 w-full items-center justify-center gap-2 text-sm font-semibold ${plan.highlighted ? 'bg-white text-zinc-950' : 'border border-white/10 bg-white/[0.04] text-white'}`}
               >
-                {plan.name === 'Free' ? 'Começar grátis' : 'Ver plano'}
+                {plan.name === 'Free' ? 'Começar grátis' : plan.name === 'Enterprise' ? 'Pedir proposta' : 'Ver plano'}
                 <ArrowRight className="size-4" />
               </Link>
             </article>
