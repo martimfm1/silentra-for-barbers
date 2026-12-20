@@ -301,7 +301,17 @@ async function POST__unobserved(request: Request) {
         }
       } else if (event.type === 'invoice.payment_failed') {
         const invoice = event.data.object as Stripe.Invoice;
-        const fields = invoice as unknown as InvoiceMoneyFlowFields & { amount_due?: number };
+        const fields = invoice as unknown as {
+          id: string;
+          amount_due?: number;
+          currency?: string;
+          subscription?: string | { id: string } | null;
+          parent?: {
+            subscription_details?: {
+              subscription?: string | { id: string } | null;
+            } | null;
+          } | null;
+        };
         const subscriptionId = stripeObjectId(
           fields.subscription ?? fields.parent?.subscription_details?.subscription,
         );
