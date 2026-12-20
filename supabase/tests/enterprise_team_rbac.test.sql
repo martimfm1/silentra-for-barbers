@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(53);
+select plan(54);
 
 select has_table('public','enterprise_roles','Enterprise roles table exists.');
 select has_table('public','enterprise_member_scopes','Member role and scope assignments exist.');
@@ -48,6 +48,15 @@ select ok(exists(
     and policyname='users_read_self_or_authorized_tenant'
     and coalesce(qual, '') like '%client_has_location_permission%'
 ),'Users RLS includes location-scoped client reads.');
+select ok(exists(
+  select 1
+  from pg_policies
+  where schemaname='public'
+    and tablename='services'
+    and policyname='services_location_read'
+    and coalesce(qual, '') like '%public_visibility%'
+    and roles::text like '%authenticated%'
+),'Authenticated public-booking visitors retain the original service visibility rules.');
 select ok(exists(select 1 from pg_trigger where tgname='enterprise_scope_locations_sync_memberships' and not tgisinternal),'Enterprise location assignments stay synchronized with location_members.');
 select ok(exists(select 1 from pg_trigger where tgname='users_enterprise_team_cleanup' and not tgisinternal),'Removing a member clears stale Enterprise role and permission assignments.');
 select ok(position('public.location_members' in pg_get_functiondef('private.sync_enterprise_location_memberships()'::regprocedure))>0,'The scope synchronization trigger updates the legacy location membership index.');
