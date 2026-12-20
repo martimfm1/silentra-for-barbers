@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-const migration=await readFile('supabase/migrations/20261215030000_enterprise_quotes.sql','utf8');
+const migration=await readFile('supabase/migrations/20261220125853_enterprise_quotes.sql','utf8');
 const pricingSimulation=await readFile('app/api/enterprise/pricing/simulate/route.ts','utf8');
 const api=await readFile('app/api/enterprise/quotes/route.ts','utf8');
 const revise=await readFile('app/api/enterprise/quotes/[quoteId]/versions/route.ts','utf8');

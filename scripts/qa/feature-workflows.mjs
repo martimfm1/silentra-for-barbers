@@ -854,7 +854,7 @@ assert.ok(notificationRetryMigration.includes('notificationRetryLeaseUntil'));
 assert.ok(notificationRetryMigration.includes('notificationRetryToken'));
 
 const barberNotificationRetryMigration = read(
-  'supabase/migrations/20261120170000_retry_failed_barber_notifications.sql',
+  'supabase/migrations/20261120165949_retry_failed_barber_notifications.sql',
 );
 const barberNotificationHelperForRetry = read('lib/brevo/appointment-change-notifications.ts');
 const customerPortalAppointmentApiForRetry = read('app/api/customer-portal/appointments/[appointmentId]/route.ts');
