@@ -191,8 +191,62 @@ async function processCheckoutSessionCompleted(
 }
 
 
+type InvoicePaidFields = {
+  id: string;
+  amount_paid?: number;
+  currency?: string;
+  created?: number;
+  number?: string | null;
+  customer?: string | { id: string } | null;
+  subscription?: string | { id: string } | null;
+  parent?: {
+    subscription_details?: {
+      subscription?: string | { id: string } | null;
+    } | null;
+  } | null;
+  status_transitions?: { paid_at?: number | null } | null;
+};
+
 function stripeObjectId(value: string | { id: string } | null | undefined) {
   return typeof value === 'string' ? value : value?.id ?? null;
+}
+
+async function processPaidSubscriptionInvoice(invoice: Stripe.Invoice, stripeEventId: string) {
+  const fields = invoice as unknown as InvoicePaidFields;
+  if (!fields.id) return;
+
+  const subscriptionId = stripeObjectId(
+    fields.subscription ??
+      fields.parent?.subscription_details?.subscription,
+  );
+  if (!subscriptionId) return;
+
+  const subscription = await getStripeClient().subscriptions.retrieve(
+    subscriptionId,
+  );
+  if (subscription.metadata.enterprise_contract_id?.trim()) return;
+  if (!Number.isFinite(fields.amount_paid) || (fields.amount_paid ?? 0) <= 0) return;
+
+  const paidAt =
+    fields.status_transitions?.paid_at ??
+    fields.created ??
+    Math.floor(Date.now() / 1000);
+  const occurredAt = new Date(paidAt * 1000).toISOString();
+
+  // Enterprise contract revenue is recorded in its own immutable invoice/payment ledger.
+  // Existing plan subscriptions continue to feed Growth Intelligence.
+  await recordGrowthStripeEvent({
+    stripeEventId,
+    eventType: 'payment_succeeded',
+    subscription,
+    occurredAt,
+    payload: {
+      stripe_invoice_id: fields.id,
+      amount_minor: fields.amount_paid,
+      currency: String(fields.currency ?? '').toUpperCase(),
+      invoice_number: fields.number ?? null,
+    },
+  });
 }
 
 async function POST__unobserved(request: Request) {
@@ -257,6 +311,11 @@ async function POST__unobserved(request: Request) {
       ) {
         await processCheckoutSessionCompleted(
           event.data.object as Stripe.Checkout.Session,
+        );
+      } else if (event.type === 'invoice.paid') {
+        await processPaidSubscriptionInvoice(
+          event.data.object as Stripe.Invoice,
+          event.id,
         );
       } else if (
         [
