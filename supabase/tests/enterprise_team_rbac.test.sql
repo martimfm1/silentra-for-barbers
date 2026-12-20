@@ -40,7 +40,14 @@ select ok(position('enterprise_scope.role_key=''admin''' in pg_get_functiondef('
 select ok(position('enterprise_member_scope_locations' in pg_get_functiondef('private.has_location_permission(uuid,text[])'::regprocedure))>0,'Location RLS checks the explicit Enterprise location assignments.');
 select ok(position('scope_type=''global''' in pg_get_functiondef('private.has_barbershop_permission(uuid,text[])'::regprocedure))>0,'Tenant-wide RLS only grants global-scope Enterprise members.');
 select ok(position('public.appointments' in pg_get_functiondef('private.client_has_location_permission(uuid,uuid,text[])'::regprocedure))>0,'Client visibility is derived from appointments at assigned locations.');
-select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='users' and policyname='users_read_clients_by_location'),'Users RLS includes location-scoped client reads.');
+select ok(exists(
+  select 1
+  from pg_policies
+  where schemaname='public'
+    and tablename='users'
+    and policyname='users_read_self_or_authorized_tenant'
+    and coalesce(qual, '') like '%client_has_location_permission%'
+),'Users RLS includes location-scoped client reads.');
 select ok(exists(select 1 from pg_trigger where tgname='enterprise_scope_locations_sync_memberships' and not tgisinternal),'Enterprise location assignments stay synchronized with location_members.');
 select ok(exists(select 1 from pg_trigger where tgname='users_enterprise_team_cleanup' and not tgisinternal),'Removing a member clears stale Enterprise role and permission assignments.');
 select ok(position('public.location_members' in pg_get_functiondef('private.sync_enterprise_location_memberships()'::regprocedure))>0,'The scope synchronization trigger updates the legacy location membership index.');
