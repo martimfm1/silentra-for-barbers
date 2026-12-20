@@ -114,14 +114,10 @@ const routeSecurityChecks = [
     // the configured Silentra-owned catalog and served read-only.
     pattern: /\/public\/enterprise-pricing\/route\.ts$/,
     markers: [
-      'SILENTRA_ENTERPRISE_PRICING_BARBERSHOP_ID',
-      'createAdminClient',
-      "from('enterprise_pricing_catalogs')",
-      ".eq('status', 'active')",
-      "from('enterprise_pricing_catalog_versions')",
-      "from('enterprise_pricing_components')",
-      'calculateEnterprisePrice',
+      'quote_only',
+      'available: false',
       'Cache-Control',
+      'X-Content-Type-Options',
     ],
   },
   {
