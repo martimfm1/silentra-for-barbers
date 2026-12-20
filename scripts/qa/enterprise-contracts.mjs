@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(path, 'utf8');
-const migration = await read('supabase/migrations/20261215040000_enterprise_contracts_billing.sql');
+const migration = await read('supabase/migrations/20261220125857_enterprise_contracts_billing.sql');
 const contractsApi = await read('app/api/enterprise/contracts/route.ts');
 const detailApi = await read('app/api/enterprise/contracts/[contractId]/route.ts');
 const amendmentsApi = await read('app/api/enterprise/contracts/[contractId]/amendments/route.ts');
