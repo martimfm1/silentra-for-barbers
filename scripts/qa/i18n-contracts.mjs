@@ -203,7 +203,7 @@ if (!languageContext.includes('document.documentElement.lang = locale ===')) {
 const dashboardRouteFiles = discoverTsxFiles('app/dashboard').filter((path) =>
   /(?:^|\/)page\.tsx$/.test(path),
 );
-const delegatedDashboardRoutes = ['SettingsPage', 'MarketingWorkspace'];
+const delegatedDashboardRoutes = ['SettingsPage', 'MarketingWorkspace', 'EnterpriseCommercialPortal'];
 for (const path of dashboardRouteFiles) {
   const source = read(path);
   const isLocalized =

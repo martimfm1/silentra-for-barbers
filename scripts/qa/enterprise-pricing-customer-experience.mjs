@@ -96,7 +96,7 @@ assert.match(plans, /\/enterprise/);
 
 // Explicit regression markers for the requested abuse and race scenarios.
 assert.match(quoteApi, /const TOKEN = \/\^\[A-Za-z0-9_\-\]\{40,64\}\$\//);
-assert.match(quoteApi, /quote\.valid_until <= nowIso/);
+assert.match(quoteApi, /Date\.parse\(quote\.valid_until\) <= now\.getTime\(\)/);
 assert.match(quoteApi, /quote\.public_token_revoked_at/);
 assert.match(quoteApi, /email !== quote\.recipient_email\.toLowerCase\(\)/);
 assert.match(quoteApi, /Proposal has already changed/);
