@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 
 type Locale = 'pt' | 'en';
-type Pricing = { available: boolean; currency?: string; fromMonthlyCents?: number };
 type Service = 'booking' | 'team' | 'multi_location' | 'websites' | 'integrations' | 'reports' | 'support' | 'migration' | 'other';
 
 const serviceLabels: Record<Service, { pt: string; en: string }> = {
@@ -22,30 +21,15 @@ const services = Object.keys(serviceLabels) as Service[];
 
 export function EnterpriseLanding({ locale }: { locale: Locale }) {
   const en = locale === 'en';
-  const [pricing, setPricing] = useState<Pricing>({ available: false });
-  const [loadingPrice, setLoadingPrice] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [whatsappFallbackUrl, setWhatsappFallbackUrl] = useState('');
   const [selectedServices, setSelectedServices] = useState<Service[]>(['booking', 'team']);
   const [form, setForm] = useState({
     organizationName: '', contactName: '', email: '', phone: '',
     locations: '1', professionals: '5', needs: '', website: '',
   });
-
-  useEffect(() => {
-    let active = true;
-    fetch('/api/public/enterprise-pricing', { cache: 'no-store' })
-      .then((response) => response.ok ? response.json() : { available: false })
-      .then((data: Pricing) => { if (active) setPricing(data); })
-      .catch(() => { if (active) setPricing({ available: false }); })
-      .finally(() => { if (active) setLoadingPrice(false); });
-    return () => { active = false; };
-  }, []);
-
-  const currency = useMemo(() => new Intl.NumberFormat(en ? 'en-IE' : 'pt-PT', {
-    style: 'currency', currency: pricing.currency ?? 'EUR', maximumFractionDigits: 2,
-  }), [en, pricing.currency]);
 
   function update(key: keyof typeof form, value: string) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -53,7 +37,28 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setBusy(true); setMessage(''); setError('');
+    setBusy(true); setMessage(''); setError(''); setWhatsappFallbackUrl('');
+
+    const whatsappText = [
+      en ? 'Hello Silentra! I have just submitted an Enterprise proposal request on your website.' : 'Olá Silentra! Acabei de submeter um pedido de proposta Enterprise no vosso website.',
+      '',
+      `Organização: ${form.organizationName.trim()}`,
+      `Contacto: ${form.contactName.trim()}`,
+      `Email: ${form.email.trim()}`,
+      `Telefone: ${form.phone.trim() || (en ? 'Not provided' : 'Não indicado')}`,
+      `Localizações: ${form.locations}`,
+      `Profissionais: ${form.professionals}`,
+      `Serviços: ${selectedServices.map((service) => serviceLabels[service][en ? 'en' : 'pt']).join(', ')}`,
+      '',
+      `Necessidades: ${form.needs.trim()}`,
+    ].join('\\n');
+    const whatsappUrl = `https://wa.me/351965671355?text=${encodeURIComponent(whatsappText)}`;
+
+    // Reserve the tab synchronously in the submit gesture so popup blockers
+    // do not prevent WhatsApp from opening after the server request completes.
+    const whatsappTab = window.open('about:blank', '_blank');
+    if (whatsappTab) whatsappTab.opener = null;
+
     try {
       const response = await fetch('/api/public/enterprise-quote-requests', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -66,10 +71,29 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || (en ? 'Unable to send the request.' : 'Não foi possível enviar o pedido.'));
-      setMessage(en ? 'Request received. Our team will contact you shortly.' : 'Pedido recebido. A equipa Silentra irá entrar em contacto.');
+
+      if (whatsappTab && !whatsappTab.closed) {
+        try {
+          whatsappTab.location.href = whatsappUrl;
+        } catch {
+          setWhatsappFallbackUrl(whatsappUrl);
+        }
+      } else {
+        setWhatsappFallbackUrl(whatsappUrl);
+      }
+
+      const emailSent = result.emailNotificationSent === true;
+      setMessage(en
+        ? emailSent
+          ? 'Request received and email notification sent. WhatsApp is ready with your message — just press Send.'
+          : 'Request received and saved. The email notification could not be confirmed; WhatsApp is ready with your message.'
+        : emailSent
+          ? 'Pedido recebido e aviso enviado por email. O WhatsApp está preparado com a tua mensagem — só falta carregar em Enviar.'
+          : 'Pedido recebido e guardado. Não foi possível confirmar o envio do aviso por email; o WhatsApp está preparado com a tua mensagem.');
       setForm({ organizationName: '', contactName: '', email: '', phone: '', locations: '1', professionals: '5', needs: '', website: '' });
       setSelectedServices(['booking', 'team']);
     } catch (reason) {
+      whatsappTab?.close();
       setError(reason instanceof Error ? reason.message : (en ? 'Unexpected error.' : 'Ocorreu um erro inesperado.'));
     } finally { setBusy(false); }
   }
@@ -96,7 +120,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
     services: 'Services you are interested in', send: 'Request proposal', sending: 'Sending…',
     required: 'Required fields', privacy: 'Your information is used only to assess and respond to this commercial request.',
     unavailable: 'Starting price available on request', loading: 'Loading published catalogue…',
-    faq: 'How does pricing work?', faqBody: 'The starting price is calculated from the current published Enterprise catalogue for one location and one professional. The final offer is recalculated for your requested configuration and confirmed in a private proposal.',
+    faq: 'How does pricing work?', faqBody: 'Every Enterprise proposal is prepared privately around the requested organization, team, locations, services and agreed conditions. No prices are displayed publicly.',
   } : {
     eyebrow: 'ENTERPRISE · ADAPTADO À TUA OPERAÇÃO',
     title: 'Uma plataforma. Todas as localizações. À tua medida.',
@@ -119,7 +143,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
     services: 'Serviços que te interessam', send: 'Solicitar proposta', sending: 'A enviar…',
     required: 'Campos obrigatórios', privacy: 'Os teus dados serão utilizados apenas para avaliar e responder a este pedido comercial.',
     unavailable: 'Preço inicial disponível mediante pedido', loading: 'A carregar catálogo publicado…',
-    faq: 'Como funciona o preço?', faqBody: 'O preço inicial é calculado a partir do catálogo Enterprise atualmente publicado, considerando uma localização e um profissional. A oferta final é recalculada para a configuração pedida e confirmada numa proposta privada.',
+    faq: 'Como funciona a proposta?', faqBody: 'Cada proposta Enterprise é preparada de forma privada, tendo em conta a organização, equipa, localizações, serviços e condições acordadas. Não são apresentados preços publicamente.',
   };
 
   return (
@@ -129,21 +153,10 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
           <span className="inline-flex rounded-full border border-emerald-300/20 bg-emerald-300/[0.07] px-3 py-1.5 text-[10px] font-semibold tracking-[0.2em] text-emerald-200">{copy.eyebrow}</span>
           <h1 className="mt-6 text-4xl font-semibold leading-[1.03] tracking-[-0.055em] sm:text-6xl">{copy.title}</h1>
           <p className="mt-5 max-w-2xl text-sm leading-7 text-zinc-400 sm:text-base">{copy.intro}</p>
-          <div className="mt-8 grid max-w-2xl gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.06] p-5">
-              <p className="text-xs text-zinc-400">{copy.starting}</p>
-              <p className="mt-2 text-3xl font-semibold tracking-tight text-white tabular-nums">
-                {loadingPrice ? <span className="inline-block h-9 w-28 animate-pulse rounded-lg bg-white/10" /> :
-                  pricing.available && typeof pricing.fromMonthlyCents === 'number' ? currency.format(pricing.fromMonthlyCents / 100) : copy.unavailable}
-              </p>
-              {pricing.available && <p className="mt-1 text-xs text-zinc-500">{copy.perMonth} · {en ? '1 location · 1 professional' : '1 localização · 1 profissional'}</p>}
-              {loadingPrice && <p className="mt-1 text-xs text-zinc-600">{copy.loading}</p>}
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
-              <p className="text-xs text-zinc-400">{copy.custom}</p>
-              <p className="mt-2 text-2xl font-semibold tracking-tight text-white">{en ? 'Configured for you' : 'Configurado para ti'}</p>
-              <p className="mt-2 text-xs leading-5 text-zinc-500">{copy.customBody}</p>
-            </div>
+          <div className="mt-8 max-w-2xl rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.06] p-5">
+            <p className="text-xs font-medium text-emerald-200">{en ? 'PRIVATE COMMERCIAL PROPOSAL' : 'PROPOSTA COMERCIAL PRIVADA'}</p>
+            <p className="mt-2 text-xl font-semibold tracking-tight text-white">{en ? 'Configured around your operation' : 'Configurada à medida da tua operação'}</p>
+            <p className="mt-2 text-xs leading-5 text-zinc-400">{en ? 'Share your requirements and receive a tailored proposal directly from the Silentra team. Enterprise prices are not published on this page.' : 'Partilha as tuas necessidades e recebe uma proposta personalizada diretamente da equipa Silentra. Os preços Enterprise não são publicados nesta página.'}</p>
           </div>
           <Link href="#pedido" className="mt-8 inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">{copy.send}</Link>
         </div>
@@ -183,6 +196,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
             <div aria-hidden="true" className="pointer-events-none absolute -left-[10000px] top-auto h-px w-px overflow-hidden"><label>Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => update('website', e.target.value)} /></label></div>
             <p className="text-[11px] leading-5 text-zinc-600">{copy.privacy}</p>
             {message && <p role="status" aria-live="polite" className="rounded-xl border border-emerald-300/20 bg-emerald-300/[0.06] p-3 text-sm text-emerald-200">{message}</p>}
+            {whatsappFallbackUrl && <a href={whatsappFallbackUrl} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center rounded-xl border border-emerald-300/30 bg-emerald-300/10 px-4 py-3 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-300/15">{en ? 'Open WhatsApp and send request' : 'Abrir WhatsApp e enviar pedido'}</a>}
             {error && <p role="alert" className="rounded-xl border border-rose-300/20 bg-rose-300/[0.06] p-3 text-sm text-rose-200">{error}</p>}
             <button type="submit" disabled={busy || selectedServices.length === 0} className="flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50">{busy ? copy.sending : copy.send}</button>
             <p className="text-center text-[10px] text-zinc-600">{copy.required} · <Link href="/privacy" className="underline underline-offset-2 hover:text-zinc-300">{en ? 'Privacy policy' : 'Política de privacidade'}</Link></p>
