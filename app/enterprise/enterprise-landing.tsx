@@ -22,7 +22,6 @@ const services = Object.keys(serviceLabels) as Service[];
 export function EnterpriseLanding({ locale }: { locale: Locale }) {
   const en = locale === 'en';
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [whatsappFallbackUrl, setWhatsappFallbackUrl] = useState('');
   const [selectedServices, setSelectedServices] = useState<Service[]>(['booking', 'team']);
@@ -37,21 +36,26 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setBusy(true); setMessage(''); setError(''); setWhatsappFallbackUrl('');
+    setBusy(true); setError(''); setWhatsappFallbackUrl('');
 
     const whatsappText = [
-      en ? 'Hello Silentra! I have just submitted an Enterprise proposal request on your website.' : 'Olá Silentra! Acabei de submeter um pedido de proposta Enterprise no vosso website.',
+      en ? '*Enterprise proposal request*' : '*Pedido de proposta Enterprise*',
       '',
-      `Organização: ${form.organizationName.trim()}`,
-      `Contacto: ${form.contactName.trim()}`,
-      `Email: ${form.email.trim()}`,
-      `Telefone: ${form.phone.trim() || (en ? 'Not provided' : 'Não indicado')}`,
-      `Localizações: ${form.locations}`,
-      `Profissionais: ${form.professionals}`,
-      `Serviços: ${selectedServices.map((service) => serviceLabels[service][en ? 'en' : 'pt']).join(', ')}`,
+      `*${en ? 'Company name' : 'Nome da empresa'}:* ${form.organizationName.trim()}`,
+      `*${en ? 'Contact name' : 'Nome de contacto'}:* ${form.contactName.trim()}`,
+      `*Email:* ${form.email.trim()}`,
+      `*${en ? 'Phone' : 'Telefone'}:* ${form.phone.trim() || (en ? 'Not provided' : 'Não indicado')}`,
+      `*${en ? 'How many locations?' : 'Quantas localizações?'}* ${form.locations}`,
+      `*${en ? 'How many professionals?' : 'Quantos profissionais?'}* ${form.professionals}`,
       '',
-      `Necessidades: ${form.needs.trim()}`,
-    ].join('\\n');
+      en ? '*What I am looking for:*' : '*O que procuro:*',
+      selectedServices.map((service) => serviceLabels[service][en ? 'en' : 'pt']).join(', '),
+      '',
+      en ? '*What I need:*' : '*O que preciso:*',
+      form.needs.trim(),
+      '',
+      en ? 'I look forward to hearing from you. Thank you!' : 'Aguardo o vosso contacto. Obrigado!',
+    ].join('\n');
     const whatsappUrl = `https://wa.me/351965671355?text=${encodeURIComponent(whatsappText)}`;
 
     // Reserve the tab synchronously in the submit gesture so popup blockers
@@ -82,14 +86,6 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
         setWhatsappFallbackUrl(whatsappUrl);
       }
 
-      const emailSent = result.emailNotificationSent === true;
-      setMessage(en
-        ? emailSent
-          ? 'Request received and email notification sent. WhatsApp is ready with your message — just press Send.'
-          : 'Request received and saved. The email notification could not be confirmed; WhatsApp is ready with your message.'
-        : emailSent
-          ? 'Pedido recebido e aviso enviado por email. O WhatsApp está preparado com a tua mensagem — só falta carregar em Enviar.'
-          : 'Pedido recebido e guardado. Não foi possível confirmar o envio do aviso por email; o WhatsApp está preparado com a tua mensagem.');
       setForm({ organizationName: '', contactName: '', email: '', phone: '', locations: '1', professionals: '5', needs: '', website: '' });
       setSelectedServices(['booking', 'team']);
     } catch (reason) {
@@ -114,7 +110,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
     featuresTitle: 'A connected operating layer',
     features: ['Centralized scheduling and booking', 'Professional and location management', 'Customer management and reporting', 'Organization-level websites and integrations', 'Commercial terms and support aligned to your needs'],
     formTitle: 'Request an Enterprise proposal',
-    formIntro: 'Tell us about your operation. This request does not create an account, organization, subscription or contract.',
+    formIntro: 'Tell us about your company and what you need.',
     org: 'Organization name', contact: 'Contact person', email: 'Business email', phone: 'Phone (optional)',
     locations: 'Locations', professionals: 'Approx. professionals', needs: 'What do you need to solve?',
     services: 'Services you are interested in', send: 'Request proposal', sending: 'Sending…',
@@ -137,7 +133,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
     featuresTitle: 'Uma camada operacional ligada',
     features: ['Agenda e marcações centralizadas', 'Gestão de profissionais e localizações', 'Gestão de clientes e relatórios', 'Websites e integrações ao nível da organização', 'Condições comerciais e suporte ajustados às necessidades'],
     formTitle: 'Pedir proposta Enterprise',
-    formIntro: 'Conta-nos como funciona a tua operação. Este pedido não cria uma conta, organização, subscrição ou contrato.',
+    formIntro: 'Conta-nos o que a tua empresa precisa.',
     org: 'Nome da organização', contact: 'Pessoa de contacto', email: 'Email profissional', phone: 'Telefone (opcional)',
     locations: 'Localizações', professionals: 'N.º aproximado de profissionais', needs: 'O que precisas de resolver?',
     services: 'Serviços que te interessam', send: 'Solicitar proposta', sending: 'A enviar…',
@@ -194,12 +190,10 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
             <fieldset><legend className="mb-3 text-xs text-zinc-400">{copy.services}</legend><div className="grid gap-2 sm:grid-cols-2">{services.map((service) => <label key={service} className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-black/20 px-3 py-2.5 text-xs text-zinc-300"><input type="checkbox" checked={selectedServices.includes(service)} onChange={(e) => setSelectedServices((current) => e.target.checked ? [...current, service] : current.filter((item) => item !== service))} className="size-4 accent-emerald-400" />{serviceLabels[service][en ? 'en' : 'pt']}</label>)}</div></fieldset>
             <label className="grid gap-2 text-xs text-zinc-400">{copy.needs}<textarea required minLength={10} maxLength={1500} rows={4} value={form.needs} onChange={(e) => update('needs', e.target.value)} className="min-w-0 resize-y rounded-xl border border-white/10 bg-black/30 px-3 py-3 text-sm text-white outline-none focus:border-emerald-300/50" /></label>
             <div aria-hidden="true" className="pointer-events-none absolute -left-[10000px] top-auto h-px w-px overflow-hidden"><label>Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => update('website', e.target.value)} /></label></div>
-            <p className="text-[11px] leading-5 text-zinc-600">{copy.privacy}</p>
-            {message && <p role="status" aria-live="polite" className="rounded-xl border border-emerald-300/20 bg-emerald-300/[0.06] p-3 text-sm text-emerald-200">{message}</p>}
             {whatsappFallbackUrl && <a href={whatsappFallbackUrl} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center rounded-xl border border-emerald-300/30 bg-emerald-300/10 px-4 py-3 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-300/15">{en ? 'Open WhatsApp and send request' : 'Abrir WhatsApp e enviar pedido'}</a>}
             {error && <p role="alert" className="rounded-xl border border-rose-300/20 bg-rose-300/[0.06] p-3 text-sm text-rose-200">{error}</p>}
             <button type="submit" disabled={busy || selectedServices.length === 0} className="flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50">{busy ? copy.sending : copy.send}</button>
-            <p className="text-center text-[10px] text-zinc-600">{copy.required} · <Link href="/privacy" className="underline underline-offset-2 hover:text-zinc-300">{en ? 'Privacy policy' : 'Política de privacidade'}</Link></p>
+            <p className="text-center text-[10px] text-zinc-600"><Link href="/privacy" className="underline underline-offset-2 hover:text-zinc-300">{en ? 'Privacy policy' : 'Política de privacidade'}</Link></p>
           </form>
         </div>
       </section>
