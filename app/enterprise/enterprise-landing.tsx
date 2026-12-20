@@ -72,8 +72,12 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || (en ? 'Unable to send the request.' : 'Não foi possível enviar o pedido.'));
 
-      if (whatsappTab) {
-        whatsappTab.location.href = whatsappUrl;
+      if (whatsappTab && !whatsappTab.closed) {
+        try {
+          whatsappTab.location.href = whatsappUrl;
+        } catch {
+          setWhatsappFallbackUrl(whatsappUrl);
+        }
       } else {
         setWhatsappFallbackUrl(whatsappUrl);
       }
