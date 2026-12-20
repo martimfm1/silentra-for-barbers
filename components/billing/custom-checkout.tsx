@@ -74,7 +74,7 @@ const PLAN_COPY = {
   enterprise: {
     name: 'Barbers Enterprise',
     shortName: 'Enterprise',
-    price: 'A partir de 29,90 € / mês',
+    price: 'Conforme proposta aprovada',
     description:
       'Para operações com profissionais e localizações ilimitados, gestão avançada e presença online profissional.',
     trial: null,
@@ -106,7 +106,7 @@ const PLAN_COPY_EN = {
   enterprise: {
     name: 'Barbers Enterprise',
     shortName: 'Enterprise',
-    price: 'From €29.90 / month',
+    price: 'As stated in the approved proposal',
     description:
       'For operations with unlimited professionals and locations, advanced management and a professional online presence.',
     trial: null,
