@@ -2,6 +2,16 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import EnterprisePricingConsole from '@/app/silentra-admin/enterprise-pricing/console';
+import GrowthConsole from '@/app/silentra-admin/growth/growth-console';
+import CustomWebsitesAdmin from '@/app/silentra-admin/websites/custom-websites-admin';
+import MaintenanceAdmin from '@/app/silentra-admin/manutencao/maintenance-admin';
+import LoyaltyPointsConsole from '@/app/silentra-admin/loyalty/points-console';
+import PlatformReportsPage from './reports-page';
+import SupportInbox from './support-inbox';
+import CommunicationsConsole from './communications-console';
+import ChangelogConsole from './changelog-console';
+import HighRiskConsole from './high-risk-console';
 import {
   Activity, AlertCircle, ArrowRight, ArrowUpRight, BarChart3, Bell,
   Building2, CheckCircle2, ChevronRight, CircleDollarSign, Clock3,
@@ -10,7 +20,7 @@ import {
   ShieldCheck, Sparkles, Users, Wrench, X, Zap,
 } from 'lucide-react';
 
-type Section = 'overview' | 'organizations' | 'moderation' | 'incidents';
+type Section = 'overview' | 'organizations' | 'moderation' | 'incidents' | 'enterprise' | 'growth' | 'websites' | 'loyalty' | 'maintenance' | 'reports' | 'support' | 'communications' | 'changelog' | 'high_risk';
 type Shop = {
   id: string; name: string; slug: string | null; created_at: string | null;
   plan: 'free' | 'pro' | 'enterprise'; assigned: boolean; expires_at: string | null;
@@ -68,10 +78,20 @@ const nav = [
   { id: 'organizations' as const, label: 'Organizações', detail: 'Barbearias e respetiva atividade.', icon: Building2 },
   { id: 'moderation' as const, label: 'Moderação', detail: 'Restrições reversíveis por tenant.', icon: ShieldCheck },
   { id: 'incidents' as const, label: 'Incidentes', detail: 'Erros, integrações e diagnóstico.', icon: Activity },
+  { id: 'enterprise' as const, label: 'Enterprise e catálogo', detail: 'Catálogo privado, propostas, contratos e faturação.', icon: CircleDollarSign },
+  { id: 'growth' as const, label: 'Growth Intelligence', detail: 'Leads, campanhas, custos e aquisição.', icon: TrendingUp },
+  { id: 'websites' as const, label: 'Sites personalizados', detail: 'Pedidos e projetos de websites.', icon: Globe2 },
+  { id: 'loyalty' as const, label: 'Programa de pontos', detail: 'Membros e ajustes de fidelização.', icon: Gift },
+  { id: 'maintenance' as const, label: 'Manutenção', detail: 'Modo de manutenção e avisos da plataforma.', icon: Wrench },
+  { id: 'reports' as const, label: 'Relatórios', detail: 'Indicadores operacionais e comerciais.', icon: BarChart3 },
+  { id: 'support' as const, label: 'Suporte', detail: 'Pedidos de ajuda e conversas com clientes.', icon: LifeBuoy },
+  { id: 'communications' as const, label: 'Comunicações', detail: 'Comunicados e testes de email.', icon: MessageSquareText },
+  { id: 'changelog' as const, label: 'Changelog', detail: 'Novidades e atualizações da Silentra.', icon: FileText },
+  { id: 'high_risk' as const, label: 'Zona de alto risco', detail: 'Operações sensíveis com validações adicionais.', icon: ShieldAlert },
 ];
 const activeNav = 'border border-emerald-300/15 bg-emerald-300/[0.09] text-white shadow-[inset_2px_0_0_rgba(110,231,183,0.8)]';
 const idleNav = 'border border-transparent text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-200';
-const legacy = (tab: string) => '/silentra-admin/console?tab=' + encodeURIComponent(tab);
+const legacy = (_tab: string) => '/silentra-admin';
 const n = (value: number | undefined) => (Number.isFinite(value) ? Number(value) : 0).toLocaleString('pt-PT');
 const eur = (value: number | undefined) => new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(Number.isFinite(value) ? Number(value) : 0);
 const shortDate = (value: string | null | undefined) => value ? new Intl.DateTimeFormat('pt-PT', { dateStyle: 'medium' }).format(new Date(value)) : '—';
@@ -204,26 +224,9 @@ export default function SilentraAdminCommandCenter({ adminEmail }: { adminEmail:
           <div className="my-3 h-px bg-white/[0.06]" />
           <p className="px-3 pb-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-zinc-600">Operação</p>
           <nav aria-label="Navegação da Silentra Admin" className="grid grid-cols-2 gap-1.5 lg:grid-cols-1">
-            {nav.map((item) => { const Icon = item.icon; const selected = section === item.id; return <button key={item.id} type="button" onClick={() => setSection(item.id)} aria-current={selected ? 'page' : undefined} className={'group flex min-h-11 items-center gap-3 rounded-xl px-3 text-left transition-colors duration-150 ' + (selected ? activeNav : idleNav)}><Icon className={'size-4 shrink-0 ' + (selected ? 'text-emerald-200' : 'text-zinc-600 group-hover:text-zinc-300')} /><span className="min-w-0 flex-1 text-xs font-medium">{item.label}</span>{selected ? <ChevronRight className="size-3 text-emerald-300/70" /> : null}</button>; })}
+            {nav.map((item) => { const Icon = item.icon; const selected = section === item.id; return <button key={item.id} type="button" onClick={() => setSection(item.id)} aria-current={selected ? 'page' : undefined} className={'group flex min-h-10 items-center gap-3 rounded-xl px-3 text-left transition-colors duration-150 ' + (selected ? activeNav : idleNav)}><Icon className={'size-4 shrink-0 ' + (selected ? 'text-emerald-200' : 'text-zinc-600 group-hover:text-zinc-300')} /><span className="min-w-0 flex-1 text-xs font-medium">{item.label}</span>{selected ? <ChevronRight className="size-3 text-emerald-300/70" /> : null}</button>; })}
           </nav>
           <div className="my-4 h-px bg-white/[0.06]" />
-          <p className="px-3 pb-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-zinc-600">Gestão</p>
-          <div className="space-y-1">
-            {[
-              { label: 'Relatórios', icon: BarChart3, href: '/silentra-admin/reports' },
-              { label: 'Suporte', icon: LifeBuoy, href: legacy('support') },
-              { label: 'Financeiro', icon: CircleDollarSign, href: legacy('payments') },
-              { label: 'Enterprise Pricing', icon: CircleDollarSign, href: '/silentra-admin/enterprise-pricing' },
-              { label: 'Contratos Enterprise', icon: FileText, href: '/silentra-admin/enterprise' },
-              { label: 'Comunicações', icon: MessageSquareText, href: legacy('communications') },
-              { label: 'Manutenção', icon: Wrench, href: '/silentra-admin/manutencao' },
-              { label: 'Websites', icon: Globe2, href: '/silentra-admin/websites' },
-              { label: 'Crescimento', icon: TrendingUp, href: '/silentra-admin/growth' },
-              { label: 'Fidelização', icon: Gift, href: '/silentra-admin/loyalty' },
-              { label: 'Changelog', icon: FileText, href: legacy('changelog') },
-            ].map((item) => { const Icon = item.icon; return <Link key={item.href} href={item.href} className="flex min-h-10 items-center gap-3 rounded-xl px-3 text-xs font-medium text-zinc-500 transition-colors hover:bg-white/[0.04] hover:text-zinc-200"><Icon className="size-4 text-zinc-600" />{item.label}<ArrowUpRight className="ml-auto size-3 text-zinc-700" /></Link>; })}
-          </div>
-          <Link href="/silentra-admin/high-risk" className="mt-4 flex min-h-11 items-center gap-3 rounded-xl border border-rose-400/15 bg-rose-400/[0.055] px-3 text-xs font-semibold text-rose-200 transition-colors hover:border-rose-300/30 hover:bg-rose-400/[0.09]"><LockKeyhole className="size-4" />Zona de alto risco<ArrowUpRight className="ml-auto size-3 text-rose-300/60" /></Link>
           <div className="mt-5 rounded-2xl border border-white/[0.06] bg-black/20 p-3"><div className="flex items-center gap-2 text-[10px] font-semibold text-zinc-400"><ShieldCheck className="size-3.5 text-emerald-300" />Sessão administrativa</div><p className="mt-2 truncate text-[11px] text-zinc-500" title={adminEmail ?? undefined}>{adminEmail ?? 'Identidade verificada'}</p><p className="mt-1 text-[9px] text-zinc-700">Acesso restrito à identidade autorizada.</p></div>
         </aside>
 
@@ -290,6 +293,17 @@ export default function SilentraAdminCommandCenter({ adminEmail }: { adminEmail:
               <Panel className="p-4 sm:p-5"><div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-sm font-semibold text-white">Erros HTTP recentes</h3><p className="mt-1 text-xs text-zinc-600">Registos sem corpos de pedido nem dados pessoais.</p></div><span className="text-[10px] text-zinc-600">{health.logs.filter((log) => log.statusCode >= 500).length} erros carregados</span></div><div className="mt-4 space-y-2">{health.logs.filter((log) => log.statusCode >= 500).slice(0,12).map((log) => <div key={log.id} className="flex flex-col gap-2 rounded-xl border border-white/[0.06] bg-black/15 p-3 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-rose-300/10 px-2 py-1 font-mono text-[10px] text-rose-200">{log.statusCode}</span><span className="font-mono text-[10px] text-zinc-500">{log.method}</span><code className="break-all text-[11px] text-zinc-300">{log.route}</code></div><p className="mt-1 break-all font-mono text-[9px] text-zinc-700">{log.requestId}{log.errorCode ? ' · ' + log.errorCode : ''}</p></div><div className="shrink-0 text-left sm:text-right"><p className="text-[10px] text-zinc-400">{log.durationMs} ms</p><p className="mt-1 text-[9px] text-zinc-700">{dateTime(log.createdAt)}</p></div></div>)}{!health.logs.some((log) => log.statusCode >= 500) ? <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center text-xs text-zinc-600">Não foram encontrados erros 5xx nos registos carregados.</div> : null}</div></Panel>
             </> : <Panel className="p-8 text-center"><Server className="mx-auto size-6 text-zinc-600" /><p className="mt-3 text-sm font-semibold text-zinc-300">Telemetria indisponível</p><p className="mt-1 text-xs text-zinc-600">A API de observabilidade não devolveu dados. Abre o diagnóstico para verificar o serviço e as migrações.</p><Link href={legacy('diagnostics')} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-zinc-300">Abrir diagnóstico<ArrowUpRight className="size-3" /></Link></Panel>}
           </div> : null}
+
+          {section === 'enterprise' ? <EnterprisePricingConsole /> : null}
+          {section === 'growth' ? <GrowthConsole /> : null}
+          {section === 'websites' ? <CustomWebsitesAdmin /> : null}
+          {section === 'loyalty' ? <LoyaltyPointsConsole /> : null}
+          {section === 'maintenance' ? <MaintenanceAdmin /> : null}
+          {section === 'reports' ? <PlatformReportsPage /> : null}
+          {section === 'support' ? <SupportInbox /> : null}
+          {section === 'communications' ? <CommunicationsConsole /> : null}
+          {section === 'changelog' ? <ChangelogConsole /> : null}
+          {section === 'high_risk' ? <HighRiskConsole /> : null}
 
           <footer className="mt-8 flex flex-col gap-2 border-t border-white/[0.05] py-4 text-[10px] text-zinc-700 sm:flex-row sm:items-center sm:justify-between"><span>Silentra Admin · Control plane</span><span>Dados operacionais privados · Acesso restrito</span></footer>
         </div>
