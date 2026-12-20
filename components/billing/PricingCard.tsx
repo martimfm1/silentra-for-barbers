@@ -114,6 +114,7 @@ export function PricingCard({
   const handleAction = async () => {
     try {
       if (!isMounted || loading || isChangingPlan) return;
+      if (isCurrentPlan) return;
       if (tier === 'enterprise') {
         router.push('/enterprise');
         return;
@@ -194,6 +195,12 @@ export function PricingCard({
         label: english ? 'Loading…' : 'A carregar…',
         disabled: true,
         variant: popular ? ('primary' as const) : ('outline' as const),
+      };
+    if (isCurrentPlan)
+      return {
+        label: english ? 'Current plan' : 'Plano atual',
+        disabled: true,
+        variant: 'secondary' as const,
       };
     if (tier === 'enterprise')
       return {
