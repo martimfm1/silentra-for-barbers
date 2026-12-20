@@ -22,7 +22,7 @@ const [publicPage, landing, priceApi, leadApi, quotePage, quoteUi, quoteApi, por
 assert.match(priceApi, /available: false, mode: 'quote_only'/);
 assert.match(priceApi, /Cache-Control/);
 assert.doesNotMatch(priceApi, /enterprise_pricing_catalogs|calculateEnterprisePrice|fromMonthlyCents/);
-assert.match(landing, /api\/public\/enterprise-pricing/);
+assert.doesNotMatch(landing, /api\/public\/enterprise-pricing/);
 assert.doesNotMatch(landing, /fromMonthlyCents\s*[:=]\s*\d+/);
 assert.match(publicPage, /EnterpriseLanding/);
 assert.match(landing, /custom|personalizado/i);
