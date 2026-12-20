@@ -78,23 +78,27 @@ async function GET__unobserved(request: Request) {
   const permissionError = await agendaPermissionError(tenant);
   if (permissionError) return permissionError;
 
-  const { data, error } = await tenant.admin
-    .from('walk_in_queue')
-    .select('id, customer_name, customer_phone, customer_email, status, source, checked_in_at, called_at, started_at, service_id, professional_id, services(name, duration), professionals(name)')
-    .eq('barbershop_id', tenant.barbershopId)
-    .in('status', [...ACTIVE_STATUSES])
-    .order('checked_in_at', { ascending: true })
-    .limit(100);
+  const [queueResult, qrConfigResult] = await Promise.all([
+    tenant.admin
+      .from('walk_in_queue')
+      .select('id, customer_name, customer_phone, customer_email, status, source, checked_in_at, called_at, started_at, service_id, professional_id, services(name, duration), professionals(name)')
+      .eq('barbershop_id', tenant.barbershopId)
+      .in('status', [...ACTIVE_STATUSES])
+      .order('checked_in_at', { ascending: true })
+      .limit(100),
+    tenant.admin
+      .from('barbershop_checkin_qr')
+      .select('wait_time_adjustment_minutes')
+      .eq('barbershop_id', tenant.barbershopId)
+      .maybeSingle(),
+  ]);
 
+  const { data, error } = queueResult;
   if (error) {
     return jsonError('Não foi possível carregar a fila de atendimento.', 503);
   }
 
-  const { data: qrConfig, error: qrConfigError } = await tenant.admin
-    .from('barbershop_checkin_qr')
-    .select('wait_time_adjustment_minutes')
-    .eq('barbershop_id', tenant.barbershopId)
-    .maybeSingle();
+  const { data: qrConfig, error: qrConfigError } = qrConfigResult;
   if (qrConfigError) {
     return jsonError('Não foi possível carregar a configuração da fila.', 503);
   }

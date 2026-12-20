@@ -517,6 +517,32 @@ export class BarbershopStripeService {
     return PLANS.FREE;
   }
 
+  /**
+   * Resolve the canonical database entitlement snapshot without performing a
+   * Stripe reconciliation on read-only settings/profile requests.
+   * Billing mutations and webhook reconciliation continue using getEffectivePlan.
+   */
+  static async getEffectivePlanSnapshot(
+    barbershopId: string,
+  ): Promise<BillingPlan> {
+    const { data, error } = await createAdminClient().rpc(
+      'get_effective_billing_plan_for_barbershop',
+      { p_barbershop_id: barbershopId },
+    );
+
+    if (error) {
+      throw new BillingError(
+        'Could not resolve the effective barbershop plan.',
+        'DB_READ_FAILED',
+      );
+    }
+
+    const normalizedPlan = String(data ?? PLANS.FREE).toLowerCase();
+    if (normalizedPlan === PLANS.PRO) return PLANS.PRO;
+    if (normalizedPlan === PLANS.ENTERPRISE) return PLANS.ENTERPRISE;
+    return PLANS.FREE;
+  }
+
   static async createElementsCheckout(
     userId: string,
     plan: CheckoutPlan,
