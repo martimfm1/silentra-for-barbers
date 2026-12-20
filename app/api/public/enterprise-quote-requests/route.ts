@@ -3,12 +3,16 @@ import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { sendBrevoEmail } from '@/lib/email/brevo';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE = /^[+()0-9 .-]{6,30}$/;
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[character] ?? character);
 
 async function POST__unobserved(request: Request) {
   try {
@@ -67,6 +71,52 @@ async function POST__unobserved(request: Request) {
       notes,
     });
     if (error) throw error;
+
+    const notificationEmail =
+      process.env.SILENTRA_ENTERPRISE_LEAD_NOTIFICATION_EMAIL?.trim() ||
+      'silentra.contact@gmail.com';
+    const safeOrganization = escapeHtml(organizationName);
+    const safeContact = escapeHtml(contactName);
+    const safeEmail = escapeHtml(email);
+    const safePhone = escapeHtml(phone || 'Não indicado');
+    const safeNeeds = escapeHtml(needs);
+    const safeServices = escapeHtml(services.join(', '));
+    const subject = `Novo pedido Enterprise — ${organizationName}`;
+    const htmlContent = [
+      '<h2>Novo pedido de proposta Enterprise</h2>',
+      `<p><strong>Organização:</strong> ${safeOrganization}</p>`,
+      `<p><strong>Contacto:</strong> ${safeContact}</p>`,
+      `<p><strong>Email:</strong> ${safeEmail}</p>`,
+      `<p><strong>Telefone:</strong> ${safePhone}</p>`,
+      `<p><strong>Localizações:</strong> ${locations}</p>`,
+      `<p><strong>Profissionais:</strong> ${professionals}</p>`,
+      `<p><strong>Serviços:</strong> ${safeServices}</p>`,
+      `<p><strong>Necessidades:</strong><br />${safeNeeds.replace(/\\n/g, '<br />')}</p>`,
+      '<p>O pedido também foi guardado no CRM da Silentra.</p>',
+    ].join('');
+    const emailResult = await sendBrevoEmail({
+      to: notificationEmail,
+      subject,
+      htmlContent,
+      textContent: [
+        'Novo pedido de proposta Enterprise',
+        `Organização: ${organizationName}`,
+        `Contacto: ${contactName}`,
+        `Email: ${email}`,
+        `Telefone: ${phone || 'Não indicado'}`,
+        `Localizações: ${locations}`,
+        `Profissionais: ${professionals}`,
+        `Serviços: ${services.join(', ')}`,
+        `Necessidades: ${needs}`,
+      ].join('\\n'),
+      senderPurpose: 'support',
+      replyTo: { email, name: contactName },
+    });
+    if (!emailResult.success) {
+      console.error('[ENTERPRISE_LEAD_EMAIL_FAILED]', {
+        errorCode: emailResult.errorCode,
+      });
+    }
 
     return json({ success: true, message: 'Pedido recebido. A equipa Silentra irá entrar em contacto.' }, 201);
   } catch (error) {
