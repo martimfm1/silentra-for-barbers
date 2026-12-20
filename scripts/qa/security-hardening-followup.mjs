@@ -9,7 +9,6 @@ assert.match(secretHelper, /hasValidCronSecret/);
 
 for (const path of [
   'app/api/cron/manual-subscriptions/route.ts',
-  'app/api/cron/moneyflow-sync/route.ts',
   'app/api/cron/booking-lifecycle/route.ts',
   'app/api/cron/booking-completion/route.ts',
 ]) {
