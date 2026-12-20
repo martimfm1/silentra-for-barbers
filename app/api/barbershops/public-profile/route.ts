@@ -49,7 +49,7 @@ async function GET__unobserved(request: Request) {
     const user = await getCurrentUser(request);
     if (!user) return jsonError('Não autenticado.', 401);
     const tenant = await BarbershopStripeService.getTenantContext(user.id);
-    const plan = await BarbershopStripeService.getEffectivePlan(user.id);
+    const plan = await BarbershopStripeService.getEffectivePlanSnapshot(tenant.barbershopId);
     const database = createAdminClient();
     const { data: shop, error: shopError } = await database
       .from('shops')
@@ -87,7 +87,7 @@ async function PATCH__unobserved(request: Request) {
     const user = await getCurrentUser(request);
     if (!user) return jsonError('Não autenticado.', 401);
     const tenant = await BarbershopStripeService.getTenantContext(user.id);
-    const plan = await BarbershopStripeService.getEffectivePlan(user.id);
+    const plan = await BarbershopStripeService.getEffectivePlanSnapshot(tenant.barbershopId);
     const canCustomizeSlug = planSupportsCustomSlug(plan);
     const canCustomizeEnterprise = plan === 'enterprise';
 
