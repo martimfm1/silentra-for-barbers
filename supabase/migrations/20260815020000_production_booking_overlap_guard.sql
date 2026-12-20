@@ -4,7 +4,7 @@ begin;
 -- A NULL professional_id means the booking is not tied to a specific barber;
 -- treat those appointments as sharing one tenant-level scheduling lane so two
 -- unassigned bookings can never occupy the same time window.
-create extension if not exists btree_gist;
+create extension if not exists btree_gist with schema extensions;
 
 alter table public.appointments
   drop constraint if exists appointments_active_professional_overlap_excl;
