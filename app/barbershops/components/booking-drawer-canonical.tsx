@@ -485,9 +485,6 @@ export function BookingDrawerCanonical({
     const requestedDayIndex = selectedDate
       ? availableDays.findIndex((day) => day.dateStr === selectedDate)
       : -1;
-    const hasCompleteOffer = Boolean(
-      selectedServiceId && selectedDate && selectedTime,
-    );
     setStep(1);
     setDayIndex(
       requestedDayIndex >= 0
