@@ -1016,9 +1016,8 @@ export function MyBookingsPage({
                 </div>
                 <aside className="min-w-0 space-y-4 xl:sticky xl:top-6" aria-label={copy('nextAppointment')}>
                 {nextAppointment ? (
-                  <article className="relative isolate overflow-hidden rounded-3xl border border-emerald-300/15 bg-[linear-gradient(115deg,rgba(16,185,129,0.09),rgba(17,24,39,0.16)_48%,rgba(255,255,255,0.018))] p-4 shadow-[0_20px_55px_rgba(0,0,0,0.14)] backdrop-blur-2xl sm:p-6">
-                    <div className="pointer-events-none absolute -right-14 -top-20 -z-10 size-64 rounded-full bg-emerald-300/[0.07] blur-3xl" />
-                    <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                  <article className="relative isolate overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4 shadow-sm sm:p-5">
+                    <div className="flex flex-col gap-4">
                       <div className="flex min-w-0 items-start gap-4">
                         <div className="flex size-[4.25rem] shrink-0 flex-col items-center justify-center rounded-2xl border border-emerald-200/15 bg-emerald-200/[0.07] text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
                           <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-200">
