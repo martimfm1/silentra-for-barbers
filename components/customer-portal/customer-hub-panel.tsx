@@ -206,6 +206,7 @@ export function CustomerHubPanel() {
                   <div className="flex items-center gap-1" aria-label={en ? review.rating + ' out of 5 stars' : review.rating + ' em 5 estrelas'}>{Array.from({ length: 5 }, (_, index) => <Star key={index} className={'size-3 ' + (index < review.rating ? 'fill-emerald-200 text-emerald-200' : 'text-zinc-700')} />)}</div>
                   <time className="text-[10px] text-zinc-500">{formatDate(review.created_at)}</time>
                 </div>
+                {review.professional_id ? <p className="mt-2 text-[10px] text-emerald-200/80">{en ? 'Barber: ' : 'Barbeiro: '}{data.professionals.find((professional) => professional.id === review.professional_id)?.name ?? (en ? 'Previous barber' : 'Barbeiro anterior')}</p> : null}
                 {review.comment ? <p className="mt-2 whitespace-pre-wrap text-xs leading-5 text-zinc-300">{review.comment}</p> : <p className="mt-2 text-xs text-zinc-500">{en ? 'Rating only' : 'Avaliação sem comentário'}</p>}
               </article>)}
             </div>
