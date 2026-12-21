@@ -1465,6 +1465,25 @@ export function BookingDrawerCanonical({
             [data-booking-theme="agenda"] [class~="bg-rose-400/[0.08]"] { background-color: #fff1f1 !important; }
             [data-booking-theme="agenda"] .text-rose-200,
             [data-booking-theme="agenda"] .text-rose-300 { color: #963c3c !important; }
+
+            /* Pro booking surfaces use the white agenda palette: neutral accents,
+               soft borders and no emerald/near-black UI chrome. */
+            [data-booking-theme="agenda"] .text-emerald-100,
+            [data-booking-theme="agenda"] .text-emerald-200,
+            [data-booking-theme="agenda"] .text-emerald-300,
+            [data-booking-theme="agenda"] .text-emerald-400 { color: #62625d !important; }
+            [data-booking-theme="agenda"] [class*="border-emerald-"] { border-color: #deded8 !important; }
+            [data-booking-theme="agenda"] [class*="bg-emerald-"] { background-color: #f2f2ef !important; }
+            [data-booking-theme="agenda"] [class~="bg-emerald-300"],
+            [data-booking-theme="agenda"] [class~="bg-emerald-400"] { background-color: #e8e8e3 !important; color: #292925 !important; }
+            [data-booking-theme="agenda"] [class~="text-zinc-950"] { color: #292925 !important; }
+            [data-booking-theme="agenda"] [class*="shadow-"] { box-shadow: none !important; }
+            [data-booking-theme="agenda"] [class*="focus-visible:ring-emerald-"] { --tw-ring-color: #a3a39b !important; }
+            [data-booking-theme="agenda"] .text-amber-100,
+            [data-booking-theme="agenda"] .text-amber-200,
+            [data-booking-theme="agenda"] .text-amber-300 { color: #77776f !important; }
+            [data-booking-theme="agenda"] [class*="border-amber-"] { border-color: #e5e5df !important; }
+            [data-booking-theme="agenda"] [class*="bg-amber-"] { background-color: #f7f7f4 !important; }
           `}</style>
         )}
         <header className="shrink-0 border-b border-white/10 px-4 pb-4 pt-5 sm:px-6">
