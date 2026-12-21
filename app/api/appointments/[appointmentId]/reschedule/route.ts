@@ -168,7 +168,7 @@ async function PATCH__unobserved(
     const { data: appointment, error: appointmentError } = await admin
       .from('appointments')
       .select(
-        'id,status,date_hour,duration_minutes,buffer_minutes,location_id,professional_id,service_id,service_price,manual_email,manual_name,client_id,payment_status,payment_amount,services(id,name,price,duration,buffer_minutes),professionals(id,name,active,weekly_schedule,buffer_minutes)',
+        'id,status,date_hour,duration_minutes,buffer_minutes,location_id,professional_id,service_id,service_price,manual_email,manual_name,client_id,payment_status,payment_amount,services(id,name,price,duration,buffer_minutes),appointment_service_items(service_id,service_name,service_price,duration_minutes,buffer_minutes,position),professionals(id,name,active,weekly_schedule,buffer_minutes)',
       )
       .eq('id', appointmentId)
       .eq('barbershop_id', barbershopId)
