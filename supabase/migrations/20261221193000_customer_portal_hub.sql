@@ -55,8 +55,8 @@ create or replace function public.submit_public_review_with_token(
 returns public.reviews
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = public, pg_temp
+as $
 declare
   v_review public.reviews;
   v_token_id uuid;
@@ -141,5 +141,7 @@ comment on column public.reviews.appointment_id is
   'Completed appointment that authorized the review; null for legacy reviews.';
 comment on column public.reviews.professional_id is
   'Professional associated with the reviewed appointment, when available.';
+
+notify pgrst, 'reload schema';
 
 commit;
