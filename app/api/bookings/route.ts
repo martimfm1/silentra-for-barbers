@@ -594,7 +594,7 @@ async function POST__unobserved(request: Request) {
         } else if (isRequired && amountType !== 'full') {
           return NextResponse.json({ success: false, error: 'A configuração de pré-pagamento de um serviço é inválida.' }, { status: 409 });
         }
-        if (itemPrepaymentCents <= 0 || itemPrepaymentCents > itemPriceCents)
+        if (isRequired && (itemPrepaymentCents <= 0 || itemPrepaymentCents > itemPriceCents))
           return NextResponse.json({ success: false, error: 'O valor de pré-pagamento de um serviço não é válido.' }, { status: 409 });
         expectedPrepaymentAmountCents += itemPrepaymentCents;
       }
