@@ -12,6 +12,8 @@ type WaitlistEntry = {
   preferred_date: string;
   preferred_time_start: string | null;
   preferred_time_end: string | null;
+  offered_date?: string | null;
+  offered_time?: string | null;
   status: 'waiting' | 'offered' | 'booked' | 'cancelled' | 'expired';
   services?: { name?: string } | null;
   professionals?: { name?: string } | null;
@@ -109,6 +111,7 @@ export function CustomerHubPanel() {
   };
 
   const leaveWaitlist = async (id: string) => {
+    if (!window.confirm(en ? 'Leave this waiting-list entry?' : 'Queres mesmo sair desta lista de espera?')) return;
     setBusy(id);
     try {
       const response = await fetch('/api/customer-portal/hub', {
@@ -168,7 +171,7 @@ export function CustomerHubPanel() {
           <div className="flex items-center gap-2 text-sm font-semibold text-white"><Heart className="size-4 text-emerald-200" />{copy.favorite}</div>
           <p className="mt-1 text-xs leading-5 text-zinc-500">{copy.favoriteHint}</p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-            <select value={favoriteId} onChange={(event) => setFavoriteId(event.target.value)} className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-100 outline-none focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/15">
+            <select aria-label={copy.favorite} value={favoriteId} onChange={(event) => setFavoriteId(event.target.value)} className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-100 outline-none focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/15">
               <option value="">{copy.noFavorite}</option>
               {data.professionals.map((professional) => <option key={professional.id} value={professional.id}>{professional.name}</option>)}
             </select>
@@ -219,7 +222,7 @@ export function CustomerHubPanel() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="truncate text-xs font-semibold text-zinc-100">{entry.services?.name ?? (en ? 'Service' : 'Serviço')} · {entry.barbershops?.name ?? (en ? 'Barbershop' : 'Barbearia')}</p>
-                    <p className="mt-1 text-[11px] text-zinc-400">{formatDate(entry.preferred_date)}{entry.preferred_time_start ? ' · ' + entry.preferred_time_start.slice(0,5) : ''}{entry.preferred_time_end ? '–' + entry.preferred_time_end.slice(0,5) : ''}</p>
+                    <p className="mt-1 text-[11px] text-zinc-400">{entry.status === 'offered' && entry.offered_date ? formatDate(entry.offered_date) : formatDate(entry.preferred_date)}{entry.status === 'offered' && entry.offered_time ? ' · ' + entry.offered_time.slice(0,5) : entry.preferred_time_start ? ' · ' + entry.preferred_time_start.slice(0,5) : ''}{entry.status !== 'offered' && entry.preferred_time_end ? '–' + entry.preferred_time_end.slice(0,5) : ''}</p>
                     {entry.professionals?.name ? <p className="mt-1 text-[10px] text-zinc-500">{entry.professionals.name}</p> : null}
                   </div>
                   <span className="shrink-0 rounded-full border border-amber-200/15 bg-amber-200/[0.06] px-2 py-1 text-[9px] font-semibold text-amber-100">{statusLabel(entry.status)}</span>
