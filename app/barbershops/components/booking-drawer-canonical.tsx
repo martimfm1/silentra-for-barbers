@@ -79,7 +79,7 @@ function normalizeWhatsAppNumber(value: string): string {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function buildDays(locale: 'pt' | 'en', timeZone = 'Europe/Lisbon', count = 42): BookingDayOption[] {
+function buildDays(locale: 'pt' | 'en', timeZone = 'Europe/Lisbon', count = 37): BookingDayOption[] {
   const dateLocale = locale === 'pt' ? 'pt-PT' : 'en-GB';
   const todayValue = getZonedNow(timeZone).date;
   const [year, month, day] = todayValue.split('-').map(Number);
@@ -160,6 +160,7 @@ export function BookingDrawerCanonical({
   const { t, locale } = useLanguage();
   const [step, setStep] = useState<Step>(1);
   const [dayIndex, setDayIndex] = useState(0);
+  const [showAllDays, setShowAllDays] = useState(false);
   const [serviceId, setServiceId] = useState<string | null>(selectedServiceId);
   const [professional, setProfessional] =
     useState<MarketplaceProfessional | null>(null);
@@ -1858,8 +1859,11 @@ export function BookingDrawerCanonical({
                 </div>
                 {availableDays.length ? (
                   <div className="space-y-3">
-                    <div className="flex snap-x gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
-                      {availableDays.map((day, index) => {
+                    <div
+                      className={showAllDays ? "flex max-h-72 flex-col gap-2 overflow-y-auto pr-1 [scrollbar-width:thin]" : "flex min-w-0 snap-x gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]"}
+                      aria-label={locale === 'pt' ? 'Dias disponíveis' : 'Available days'}
+                    >
+                      {(showAllDays ? availableDays : availableDays.slice(0, 7)).map((day, index) => {
                         const dayStatus = getDayStatus(day);
                         const isUnavailable = dayStatus.unavailable;
                         return (
@@ -1874,21 +1878,36 @@ export function BookingDrawerCanonical({
                               setSelectedSlot(null);
                             }}
                             disabled={dayStatus.disabled}
-                            className={`min-w-[66px] snap-start rounded-xl border px-2 py-3 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                            className={`shrink-0 rounded-xl border px-3 py-3 transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${showAllDays ? "flex min-h-14 w-full items-center justify-between gap-3 text-left" : "min-w-[76px] snap-start text-center"} ${
                               isUnavailable ? 'cursor-not-allowed border-rose-400/30 bg-rose-400/[0.06] text-rose-300 opacity-65' : dayStatus.disabled ? 'cursor-not-allowed border-white/[0.06] bg-white/[0.02] text-zinc-600 opacity-60' : dayIndex === index ? 'border-emerald-300 bg-emerald-300 text-zinc-950 shadow-[0_6px_20px_rgba(52,211,153,0.12)]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-white/20 hover:bg-white/[0.05]'
                             }`}
                           >
-                            <span className={`block text-[10px] font-semibold uppercase tracking-wide ${dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
-                              {day.isToday ? t('bookingDrawer.today').toLocaleUpperCase(locale === 'pt' ? 'pt-PT' : 'en-GB') : day.weekdayShort}
+                            <span className={showAllDays ? "flex min-w-0 items-center gap-3" : "block"}>
+                              <span className={`block text-[10px] font-semibold uppercase tracking-wide ${dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
+                                {day.isToday ? t('bookingDrawer.today').toLocaleUpperCase(locale === 'pt' ? 'pt-PT' : 'en-GB') : day.weekdayShort}
+                              </span>
+                              <span className={showAllDays ? "text-base font-bold tabular-nums" : "mt-1 block text-xl font-bold tabular-nums"}>{day.dayNumeric}</span>
+                              {showAllDays ? <span className="truncate text-sm">{day.fullDateFormatted}</span> : null}
                             </span>
-                            <span className="mt-1 block text-xl font-bold tabular-nums">{day.dayNumeric}</span>
-                            <span className={`mt-1 block text-[9px] leading-3 ${isUnavailable ? 'text-rose-300' : dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
+                            <span className={`block text-[9px] leading-3 ${showAllDays ? "shrink-0 text-right" : "mt-1"} ${isUnavailable ? 'text-rose-300' : dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
                               {dayStatus.dayOff ? (locale === 'pt' ? 'Folga' : 'Day off') : dayStatus.noSlots ? (locale === 'pt' ? 'Sem vagas' : 'Full') : dayStatus.needsService ? (locale === 'pt' ? 'Serviço?' : 'Service?') : dayStatus.checking || dayStatus.unverified ? (locale === 'pt' ? 'A verificar' : 'Checking') : dayStatus.verificationFailed ? (locale === 'pt' ? 'Por confirmar' : 'Unverified') : (locale === 'pt' ? 'Disponível' : 'Available')}
                             </span>
                           </button>
                         );
                       })}
                     </div>
+                    {availableDays.length > 7 ? (
+                      <button
+                        type="button"
+                        onClick={() => setShowAllDays((value) => !value)}
+                        aria-expanded={showAllDays}
+                        className="min-h-10 w-full rounded-lg border border-white/10 bg-white/[0.025] px-3 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      >
+                        {showAllDays
+                          ? (locale === 'pt' ? 'Ver menos' : 'Show less')
+                          : (locale === 'pt' ? 'Ver mais 30 dias' : 'See 30 more days')}
+                      </button>
+                    ) : null}
                     {!serviceId ? <p className="text-[11px] text-zinc-500" role="note">{locale === 'pt' ? 'Escolhe primeiro um serviço para consultar as vagas.' : 'Choose a service first to check availability.'}</p> : null}
                     {loadingDayAvailability ? (
                       <p className="flex items-center gap-2 text-[11px] text-zinc-500" role="status" aria-live="polite">
