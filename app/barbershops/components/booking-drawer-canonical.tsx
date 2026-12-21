@@ -192,7 +192,7 @@ export function BookingDrawerCanonical({
   const [loadingBookingData, setLoadingBookingData] = useState(false);
   const [selectedDayClosed, setSelectedDayClosed] = useState(false);
   const [dayAvailability, setDayAvailability] = useState<
-    Record<string, { available: boolean; closedDay: boolean }>
+    Record<string, { available: boolean; availableSlotsCount?: number; closedDay: boolean }>
   >({});
   const [loadingDayAvailability, setLoadingDayAvailability] = useState(false);
   const [verifiedDayAvailabilityKey, setVerifiedDayAvailabilityKey] =
@@ -417,6 +417,7 @@ export function BookingDrawerCanonical({
     return {
       dayOff,
       noSlots,
+      availableSlotsCount: availability?.availableSlotsCount ?? 0,
       needsService,
       checking,
       unverified,
@@ -750,7 +751,7 @@ export function BookingDrawerCanonical({
         return responseData as MarketplaceBookingResponse & {
           dayAvailability?: Record<
             string,
-            { available: boolean; closedDay: boolean }
+            { available: boolean; availableSlotsCount: number; closedDay: boolean }
           >;
         };
       })
@@ -764,7 +765,8 @@ export function BookingDrawerCanonical({
             return (
               status &&
               typeof status.available === 'boolean' &&
-              typeof status.closedDay === 'boolean'
+              typeof status.closedDay === 'boolean' &&
+              typeof status.availableSlotsCount === 'number'
             );
           })
         ) {
@@ -1920,7 +1922,7 @@ export function BookingDrawerCanonical({
                               setSelectedSlot(null);
                             }}
                             disabled={dayStatus.disabled}
-                            className={`min-w-0 min-h-[76px] w-full rounded-xl border px-1.5 py-2 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:min-w-[76px] sm:min-h-0 sm:w-auto sm:shrink-0 sm:snap-start sm:px-2 sm:py-3 ${
+                            className={`min-w-0 min-h-[88px] w-full rounded-xl border px-1.5 py-2 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:min-w-[76px] sm:min-h-0 sm:w-auto sm:shrink-0 sm:snap-start sm:px-2 sm:py-3 ${
                               isUnavailable ? 'cursor-not-allowed border-rose-400/30 bg-rose-400/[0.06] text-rose-300 opacity-65' : dayStatus.disabled ? 'cursor-not-allowed border-white/[0.06] bg-white/[0.02] text-zinc-600 opacity-60' : dayIndex === index ? 'border-emerald-300 bg-emerald-300 text-zinc-950 shadow-[0_6px_20px_rgba(52,211,153,0.12)]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-white/20 hover:bg-white/[0.05]'
                             }`}
                           >
@@ -1928,8 +1930,33 @@ export function BookingDrawerCanonical({
                               {day.isToday ? t('bookingDrawer.today').toLocaleUpperCase(locale === 'pt' ? 'pt-PT' : 'en-GB') : day.weekdayShort}
                             </span>
                             <span className="mt-0.5 block text-lg font-bold tabular-nums">{day.dayNumeric}</span>
-                            <span className={`mt-0.5 block text-[8px] leading-3 ${isUnavailable ? 'text-rose-300' : dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
-                              {dayStatus.dayOff ? (locale === 'pt' ? 'Folga' : 'Day off') : dayStatus.noSlots ? (locale === 'pt' ? 'Sem vagas' : 'Full') : dayStatus.needsService ? (locale === 'pt' ? 'Serviço?' : 'Service?') : dayStatus.checking || dayStatus.unverified ? (locale === 'pt' ? 'A verificar' : 'Checking') : dayStatus.verificationFailed ? (locale === 'pt' ? 'Por confirmar' : 'Unverified') : (locale === 'pt' ? 'Disponível' : 'Available')}
+                            <span className={`mt-1 block min-h-3 text-[8px] font-semibold leading-3 ${isUnavailable ? 'text-rose-500' : dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
+                              {dayStatus.dayOff
+                                ? (locale === 'pt' ? 'Folga' : 'Day off')
+                                : dayStatus.noSlots
+                                  ? (locale === 'pt' ? 'Sem vagas' : 'No slots')
+                                  : dayStatus.needsService
+                                    ? (locale === 'pt' ? 'Escolhe serviço' : 'Choose service')
+                                    : dayStatus.checking || dayStatus.unverified
+                                      ? (locale === 'pt' ? 'A verificar' : 'Checking')
+                                      : dayStatus.verificationFailed
+                                        ? (locale === 'pt' ? 'Por confirmar' : 'Unconfirmed')
+                                        : locale === 'pt'
+                                          ? `${dayStatus.availableSlotsCount} ${dayStatus.availableSlotsCount === 1 ? 'vaga' : 'vagas'}`
+                                          : `${dayStatus.availableSlotsCount} ${dayStatus.availableSlotsCount === 1 ? 'slot' : 'slots'}`}
+                            </span>
+                            <span className="mt-0.5 block text-[7px] leading-[9px] text-current/65">
+                              {dayStatus.dayOff
+                                ? (locale === 'pt' ? 'Profissional indisponível' : 'Professional off')
+                                : dayStatus.noSlots
+                                  ? (locale === 'pt' ? 'Agenda ocupada' : 'Schedule full')
+                                  : dayStatus.needsService
+                                    ? (locale === 'pt' ? 'Para ver horários' : 'To see times')
+                                    : dayStatus.checking || dayStatus.unverified
+                                      ? (locale === 'pt' ? 'A consultar' : 'Checking')
+                                      : dayStatus.verificationFailed
+                                        ? (locale === 'pt' ? 'Tenta novamente' : 'Try again')
+                                        : (locale === 'pt' ? 'Horários livres' : 'Free times')}
                             </span>
                           </button>
                         );
