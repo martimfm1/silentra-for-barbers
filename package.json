@@ -110,6 +110,7 @@
     "qa:enterprise-onboarding": "node scripts/qa/enterprise-onboarding.mjs",
     "qa:enterprise-booking-session": "tsx scripts/qa/enterprise-booking-session.ts",
     "qa:customer-bookings-redesign": "node scripts/qa/customer-bookings-redesign.mjs",
+    "qa:customer-hub": "node scripts/qa/customer-hub.mjs",
     "qa:enterprise-bi-exports": "tsx scripts/qa/enterprise-bi-exports.ts",
     "qa:enterprise-report-email": "tsx scripts/qa/enterprise-report-email.ts",
     "qa:enterprise-report-windows": "tsx scripts/qa/enterprise-report-windows.ts",

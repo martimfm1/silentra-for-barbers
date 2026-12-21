@@ -26,6 +26,7 @@ import {
 import { toast } from 'sonner';
 import { AccountSecuritySettings } from '@/components/account/account-security-settings';
 import { LoyaltySummary } from '@/components/customer-portal/loyalty-summary';
+import { CustomerHubPanel } from '@/components/customer-portal/customer-hub-panel';
 import { CustomerExperiencePanel } from '@/components/customer-portal/customer-experience-panel';
 import { CustomerBookingPreferences } from '@/components/customer-portal/booking-preferences';
 import { CustomerCommunicationPreferences } from '@/components/customer-portal/communication-preferences';
@@ -1168,6 +1169,7 @@ export function MyBookingsPage({
               </div>
             </section>
 
+            <CustomerHubPanel />
             <LoyaltySummary />
             <div className="flex justify-center pt-2">
               <button
