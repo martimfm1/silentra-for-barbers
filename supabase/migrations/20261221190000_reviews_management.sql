@@ -124,17 +124,24 @@ stable
 security definer
 set search_path = ''
 as $function$
+  with current_profile as (
+    select profile.id
+    from public.users as profile
+    where profile.auth_user_id = (select auth.uid())
+      and profile.barbershop_id = p_barbershop_id
+    limit 1
+  )
   select case
     when (select auth.uid()) is null or p_barbershop_id is null then false
     when p_type like 'appointment.%' then
       private.user_has_barbershop_permission(
-        (select auth.uid()),
+        (select id from current_profile),
         p_barbershop_id,
         array['agenda', 'appointments']::text[]
       )
     when p_type = 'review.received' then
       private.user_has_barbershop_permission(
-        (select auth.uid()),
+        (select id from current_profile),
         p_barbershop_id,
         array['clients']::text[]
       )
@@ -148,13 +155,13 @@ as $function$
       )
     when p_type in ('payment.received', 'payment.refunded', 'payment.voided') then
       private.user_has_barbershop_permission(
-        (select auth.uid()),
+        (select id from current_profile),
         p_barbershop_id,
         array['pos']::text[]
       )
     when p_type in ('payment.updated', 'subscription.updated') then
       private.user_has_barbershop_permission(
-        (select auth.uid()),
+        (select id from current_profile),
         p_barbershop_id,
         array['billing']::text[]
       )
