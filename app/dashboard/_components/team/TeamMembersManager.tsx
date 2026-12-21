@@ -173,7 +173,7 @@ export function TeamMembersManager({
     <Card className="rounded-3xl border-white/10 bg-zinc-900/60 shadow-xl">
       <CardHeader className="border-b border-white/10 p-5 sm:p-6">
         <div className="flex items-start gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-purple-500/20 bg-purple-500/10 text-purple-400">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
             <ShieldCheck className="size-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
@@ -230,7 +230,7 @@ export function TeamMembersManager({
                         </span>
                       )}
                       {isOwner && member.professional && (
-                        <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600">
+                        <span className={`rounded-full border px-2 py-0.5 text-[11px] ${member.professional.active ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-400' : 'border-amber-500/25 bg-amber-500/10 text-amber-300'}`}>
                           Barbeiro · {member.professional.active ? 'Ativo' : 'Inativo'}
                         </span>
                       )}
@@ -258,7 +258,7 @@ export function TeamMembersManager({
                         type="button"
                         onClick={() => void addOwnerAsProfessional(member)}
                         disabled={savingId === member.user_id || !barbershopId}
-                        className="min-h-11 bg-zinc-100 text-zinc-900 hover:bg-white"
+                        className="min-h-11 bg-emerald-500 text-zinc-950 shadow-sm shadow-emerald-950/20 hover:bg-emerald-400"
                       >
                         {savingId === member.user_id ? <Loader2 className="mr-2 size-4 animate-spin" /> : <UserRoundCheck className="mr-2 size-4" />}
                         Adicionar-me como barbeiro
@@ -374,7 +374,7 @@ export function TeamMembersManager({
                       <Button
                         onClick={() => void save(member)}
                         disabled={savingId === member.user_id}
-                        className="min-h-11 bg-purple-600 text-white hover:bg-purple-500 sm:w-auto"
+                        className="min-h-11 bg-emerald-500 text-zinc-950 shadow-sm shadow-emerald-950/20 hover:bg-emerald-400 sm:w-auto"
                         aria-label={
                           savingId === member.user_id
                             ? t('teamMembers.saving')
