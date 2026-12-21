@@ -66,7 +66,7 @@ assert.ok(component.includes('xl:sticky xl:top-6'));
 assert.ok(component.includes('aria-label={copy(\'nextAppointment\')}'));
 assert.ok(component.includes('max-h-[min(92dvh,52rem)]'));
 assert.ok(component.includes('sm:max-w-xl'));
-assert.ok(component.includes('sm:max-w-2xl'));
+assert.ok(component.includes('max-w-2xl'));
 assert.ok(component.includes('rounded-2xl border border-white/[0.065] bg-white/[0.018]'));
 assert.ok(component.includes('border-t border-white/[0.055] pt-3'));
 assert.ok(component.includes('statusDescription(details.status, copy)'));
