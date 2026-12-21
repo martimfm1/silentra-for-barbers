@@ -190,4 +190,5 @@ async function PATCH__unobserved(request: Request) {
   }
 }
 
-export const PATCH = withApiObservability('/api/reviews', PATCH__unobserved);\nexport const GET = withApiObservability('/api/reviews', GET__unobserved);
+export const PATCH = withApiObservability('/api/reviews', PATCH__unobserved);
+export const GET = withApiObservability('/api/reviews', GET__unobserved);
