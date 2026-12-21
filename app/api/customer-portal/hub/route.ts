@@ -36,7 +36,7 @@ async function GET__unobserved(request: Request) {
     return errorResponse('Não foi possível carregar o teu espaço pessoal.', 503);
   }
 
-  const clientIds = Array.from(new Set([...(emailClients ?? []), ...(authClients ?? [])].map((row) => row.id).filter(Boolean)));
+  const clientIds = Array.from(new Set([...(emailClients ?? []), ...(authClients ?? [])].map((row) => row.id).filter((id): id is string => Boolean(id))));
   const appointmentQuery = admin
     .from('appointments')
     .select('id,barbershop_id,professional_id,service_id,date_hour,status,service_price,services(name),professionals(name),appointment_service_items(service_name,position)')
@@ -59,8 +59,8 @@ async function GET__unobserved(request: Request) {
   }
   const appointments = [...byId.values()];
   const appointmentIds = appointments.map((item) => item.id);
-  const professionalIds = Array.from(new Set(appointments.map((item) => item.professional_id).filter(Boolean)));
-  const barbershopIds = Array.from(new Set(appointments.map((item) => item.barbershop_id).filter(Boolean)));
+  const professionalIds = Array.from(new Set(appointments.map((item) => item.professional_id).filter((id): id is string => Boolean(id))));
+  const barbershopIds = Array.from(new Set(appointments.map((item) => item.barbershop_id).filter((id): id is string => Boolean(id))));
 
   const [{ data: professionals, error: professionalsError }, { data: reviews, error: reviewsError }, { data: waitlist, error: waitlistError }] = await Promise.all([
     professionalIds.length
