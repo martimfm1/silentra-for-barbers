@@ -537,7 +537,7 @@ async function GET__unobserved(
         1,
         Number(service.duration || service.duration_minutes || 30),
       ),
-      bufferMinutes: Math.max(0, Math.min(120, Number(selectedProfessionalBuffer ?? service.buffer_minutes ?? 0))),
+      bufferMinutes: Math.max(0, Math.min(120, Number(service.buffer_minutes ?? 0))),
       prepaymentEnabled: service.prepayment_enabled === true,
       prepaymentScope: service.prepayment_scope ?? 'all',
       prepaymentAmountType: service.prepayment_amount_type ?? 'full',
