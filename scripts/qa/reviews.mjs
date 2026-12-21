@@ -54,6 +54,8 @@ assert.match(dashboard, /copy\.saveReply/);
 
 assert.match(reviewMigration, /add column if not exists owner_reply/);
 assert.match(reviewMigration, /add column if not exists moderation_status/);
+assert.match(reviewMigration, /drop policy if exists "Leitura pública de avaliações"/);
+assert.match(reviewMigration, /create policy reviews_public_read[\s\S]*using \(moderation_status = 'published'\)/);
 assert.match(reviewMigration, /professional\.created_at asc/);
 assert.match(reviewMigration, /select shop\.barbershop_id/);
 assert.match(reviewMigration, /private\.user_has_barbershop_permission/);
