@@ -105,7 +105,7 @@ export function ProfessionalsListCard({
             </DialogHeader>
           <form onSubmit={handleCreateProfessional} className="grid gap-4 pt-2">
             <div className="mb-4 flex items-start gap-3">
-              <Sparkles className="mt-0.5 size-4 shrink-0 text-zinc-500" />
+              <Sparkles className="mt-0.5 size-4 shrink-0 text-violet-500" />
               <div>
                 <p className="text-sm font-semibold text-zinc-900">
                   {t('professionalsListCard.formIntro')}
@@ -128,7 +128,7 @@ export function ProfessionalsListCard({
                   required
                   autoFocus
                   placeholder={t('professionalsListCard.namePlaceholder')}
-                  className="min-h-11 rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-zinc-400"
+                  className="min-h-11 rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15"
                   value={newProfessionalData.name}
                   onChange={(e) =>
                     setNewProfessionalData({
@@ -180,7 +180,7 @@ export function ProfessionalsListCard({
                 }
                 type="submit"
                 disabled={loading}
-                className="min-h-11 bg-zinc-900 text-white hover:bg-zinc-700"
+                className="min-h-11 bg-emerald-600 text-white shadow-sm shadow-emerald-900/15 hover:bg-emerald-700"
               >
                 {loading ? (
                   <Spinner className="size-4" />
