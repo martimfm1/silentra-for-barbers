@@ -26,6 +26,8 @@ const [
   workflow,
   resetPasswordPage,
   onboardingPage,
+  dashboardContent,
+  dashboardTransition,
 ] =
   await Promise.all([
     read('app/layout.tsx'),
@@ -35,6 +37,8 @@ const [
     read('.github/workflows/ci.yml'),
     read('app/reset-password/page.tsx'),
     read('app/onboarding/page.tsx'),
+    read('app/dashboard/dashboard-content.tsx'),
+    read('components/dashboard/dashboard-page-transition.tsx'),
   ]);
 
 // The responsive guard must be imported by the root App Router layout so it
@@ -117,3 +121,16 @@ assert.ok(
 console.log(
   `Horizontal-overflow contract passed: global guard covers all ${pages.length} App Router pages.`,
 );
+
+
+// Dashboard must preserve native browser zoom and have an explicit full-width
+// layout contract through the animated route wrapper.
+assert.doesNotMatch(
+  dashboardContent,
+  /maximum-scale\s*=\s*['"]?1|user-scalable\s*=\s*['"]?no/,
+  'Dashboard must not disable browser zoom or pinch gestures.',
+);
+assert.match(dashboardTransition, /grid w-full min-w-0/);
+assert.match(dashboardTransition, /dashboard-transition-panel[^"]*w-full min-w-0/);
+assert.match(responsiveCss, /dashboard-content > div[\s\S]*?inline-size:\s*100%/);
+assert.match(responsiveCss, /min-height:\s*2\.75rem/);
