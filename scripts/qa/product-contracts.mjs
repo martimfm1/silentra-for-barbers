@@ -876,6 +876,25 @@ const checks = [
       source.includes('p_prepayment_amount'),
   },
   {
+    name: 'Enterprise booking v1 forwards multi-service selections to the shared booking engine',
+    file: 'app/api/v1/booking-integrations/[publicKey]/bookings/route.ts',
+    test: (source) =>
+      source.includes("'serviceIds'") &&
+      source.includes('createSharedBooking') &&
+      source.includes('integrationKey: publicKey'),
+  },
+  {
+    name: 'Multi-service appointments persist ordered service snapshots atomically',
+    file: 'supabase/migrations/20261221123000_multi_service_public_bookings.sql',
+    test: (source) =>
+      source.includes('appointment_service_items') &&
+      source.includes('create_multi_service_booking_atomic') &&
+      source.includes('create_multi_service_booking_for_integration_atomic') &&
+      source.includes('PROFESSIONAL_SERVICE_NOT_ASSIGNED') &&
+      source.includes('BOOKING_SERVICE_NOT_AVAILABLE_AT_LOCATION') &&
+      source.includes('service_price = ('),
+  },
+  {
     name: 'Stripe webhook ledger stores sanitized failure identifiers only',
     file: 'app/api/stripe/webhook/route.ts',
     test: (source) => {
