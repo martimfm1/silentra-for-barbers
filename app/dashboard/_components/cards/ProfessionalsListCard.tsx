@@ -29,6 +29,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { EmptyState } from '@/components/dashboard/EmptyState';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 type EquipaCardProps = ProfessionalsListCardProps & {
   isFreePlan: boolean;
@@ -96,10 +97,15 @@ export function ProfessionalsListCard({
         </div>
       </CardHeader>
       <CardContent className="p-5 sm:p-6">
-        {showAddProfessionalForm && canAddProfessional && (
+        <Dialog open={showAddProfessionalForm && canAddProfessional} onOpenChange={setShowAddProfessionalForm}>
+          <DialogContent className="w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-zinc-200 bg-white p-5 text-zinc-900 shadow-2xl sm:p-6">
+            <DialogHeader className="text-left">
+              <DialogTitle className="text-lg font-semibold text-zinc-900">{t('professionalsListCard.formIntro')}</DialogTitle>
+              <DialogDescription className="text-sm text-zinc-500">Define os dados do profissional e a comissão antes de o adicionares à equipa.</DialogDescription>
+            </DialogHeader>
           <form
             onSubmit={handleCreateProfessional}
-            className="mb-6 rounded-xl border border-purple-500/20 bg-purple-500/[0.05] p-4 sm:p-5"
+            className="grid gap-4 pt-2"
           >
             <div className="mb-4 flex items-start gap-3">
               <Sparkles className="mt-0.5 size-4 shrink-0 text-purple-400" />
@@ -190,7 +196,8 @@ export function ProfessionalsListCard({
               </Button>
             </div>
           </form>
-        )}
+          </DialogContent>
+        </Dialog>
         {freeLimitReached && (
           <div className="mb-5 flex flex-col gap-3 rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
