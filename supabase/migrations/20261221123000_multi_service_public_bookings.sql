@@ -346,7 +346,7 @@ begin
   end if;
 
   v_rpc_duration := greatest(1, least(
-    v_total_duration,
+    v_total_duration + greatest(0, least(p_buffer_minutes, 120)) - v_primary_buffer,
     1440
   ));
 
