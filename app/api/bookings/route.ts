@@ -730,7 +730,7 @@ async function POST__unobserved(request: Request) {
       );
     }
     const bookingStatus = isPrepayment ? 'prepayment_pending' : 'pending';
-    const bookingPrimaryServiceId = requiredPrepaymentServices[0]?.id ?? selectedService.id;
+    const bookingPrimaryServiceId = requiredPrepaymentServices[0]?.id ?? (isPrepayment ? selectedServices.find((item) => Number(item.price ?? 0) > 0)?.id : null) ?? selectedService.id;
     const bookingServiceNames = selectedServices.map((item) => item.name || 'Serviço').join(' + ');
     const totalServicePrice = totalServicePriceCents / 100;
     const rateLimitSecret = process.env.RATE_LIMIT_SECRET;
