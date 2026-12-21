@@ -15,6 +15,8 @@ export interface ReviewItem {
   client_name: string;
   rating: number;
   comment?: string | null;
+  owner_reply?: string | null;
+  owner_replied_at?: string | null;
   created_at?: string;
 }
 
