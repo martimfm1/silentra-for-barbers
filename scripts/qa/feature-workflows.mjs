@@ -178,7 +178,8 @@ assert.match(marketingScheduleMigration, /x-marketing-signature/);
 assert.match(marketingCronWorkflow, /workflow_dispatch:/);
 assert.doesNotMatch(marketingCronWorkflow, /schedule:/);
 
-assert.match(bookingApi, /'create_booking_for_location_atomic'/);
+assert.match(bookingApi, /create_multi_service_booking_atomic/);
+assert.match(bookingApi, /create_multi_service_booking_for_integration_atomic/);
 assert.match(
   locationBookingMigration,
   /v_appointment := public\.create_booking_atomic\(/,
