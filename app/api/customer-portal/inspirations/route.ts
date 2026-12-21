@@ -51,7 +51,7 @@ async function GET__unobserved(request: Request) {
 
   const signed = await Promise.all((photos ?? []).map(async (photo) => {
     const { data, error: signedError } = await admin.storage.from(BUCKET).createSignedUrl(photo.object_path, 300);
-    if (signedError) {
+    if (signedError || !data?.signedUrl) {
       console.error('[CUSTOMER_PORTAL_INSPIRATIONS_SIGN_ERROR]', signedError.name ?? 'UNKNOWN');
       return null;
     }
