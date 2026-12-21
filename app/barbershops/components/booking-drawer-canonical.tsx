@@ -1547,6 +1547,7 @@ export function BookingDrawerCanonical({
                 onClick={() => {
                   setError('');
                   if (step < 5) setRetryKey((value) => value + 1);
+                  else setStep(4);
                 }}
               >
                 {step < 5
@@ -2366,8 +2367,12 @@ export function BookingDrawerCanonical({
               </div>
               <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025]">
                 <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
-                  <div className="min-w-0"><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Serviço' : 'Service'}</p><p className="mt-1 truncate text-sm font-semibold text-zinc-100">{service?.name}</p><p className="mt-1 text-xs text-zinc-400">{service?.durationMinutes} min · {professional?.name}</p></div>
+                  <div className="min-w-0"><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Serviço' : 'Service'}</p><p className="mt-1 truncate text-sm font-semibold text-zinc-100">{service?.name}</p><p className="mt-1 text-xs text-zinc-400">{service?.durationMinutes} min · {Number(service?.price ?? 0).toFixed(2)} €</p></div>
                   <Button type="button" size="sm" variant="ghost" onClick={() => setStep(1)}>{locale === 'pt' ? 'Editar' : 'Edit'}</Button>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
+                  <div className="min-w-0"><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Profissional' : 'Professional'}</p><p className="mt-1 truncate text-sm font-semibold text-zinc-100">{professional?.name}</p><p className="mt-1 text-xs text-zinc-400">{professional?.role || t('bookingDrawer.professionalDefault')}</p></div>
+                  <Button type="button" size="sm" variant="ghost" onClick={() => setStep(2)}>{locale === 'pt' ? 'Editar' : 'Edit'}</Button>
                 </div>
                 <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
                   <div><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Data e hora' : 'Date & time'}</p><p className="mt-1 text-sm font-semibold text-zinc-100">{currentDay?.fullDateFormatted} · {waitlistOnly ? (locale === 'pt' ? 'Lista de espera' : 'Waitlist') : selectedSlot}</p></div>
