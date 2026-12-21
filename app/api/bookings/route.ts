@@ -517,9 +517,21 @@ async function POST__unobserved(request: Request) {
     const selectedService = selectedServices[0] ?? null;
     if (serviceError || selectedServices.length !== normalizedServiceIds.length || !selectedService)
       return NextResponse.json(
-        { success: false, error: 'Serviço indisponível para esta barbearia.' },
+        { success: false, error: 'Um ou mais serviços estão indisponíveis nesta barbearia.' },
         { status: 400 },
       );
+    if (normalizedProfessionalId) {
+      const { data: professionalAssignments, error: professionalAssignmentsError } = await admin
+        .from('professional_service_assignments')
+        .select('service_id')
+        .eq('barbershop_id', barbershopId)
+        .eq('professional_id', normalizedProfessionalId);
+      if (professionalAssignmentsError)
+        return NextResponse.json({ success: false, error: 'Não foi possível validar os serviços deste profissional.' }, { status: 503 });
+      const assignedIds = new Set((professionalAssignments ?? []).map((item: any) => item.service_id));
+      if (assignedIds.size > 0 && normalizedServiceIds.some((id) => !assignedIds.has(id)))
+        return NextResponse.json({ success: false, error: 'O profissional escolhido não realiza todos os serviços selecionados.' }, { status: 409 });
+    }
     let hasCompletedVisit = false;
     if (existingCustomerId) {
       const { data: previousVisit, error: previousVisitError } = await admin
@@ -718,6 +730,9 @@ async function POST__unobserved(request: Request) {
       );
     }
     const bookingStatus = isPrepayment ? 'prepayment_pending' : 'pending';
+    const bookingPrimaryServiceId = requiredPrepaymentServices[0]?.id ?? selectedService.id;
+    const bookingServiceNames = selectedServices.map((item) => item.name || 'Serviço').join(' + ');
+    const totalServicePrice = totalServicePriceCents / 100;
     const rateLimitSecret = process.env.RATE_LIMIT_SECRET;
     if (integrationId && integrationIdempotencyKey && (!rateLimitSecret || rateLimitSecret.length < 32)) {
       return NextResponse.json({ success: false, code: 'IDEMPOTENCY_UNAVAILABLE', error: 'O serviço de marcações está temporariamente indisponível.' }, { status: 503 });
@@ -725,7 +740,7 @@ async function POST__unobserved(request: Request) {
     const requestFingerprint = integrationId && integrationIdempotencyKey
       ? createHmac('sha256', rateLimitSecret!)
           .update(JSON.stringify({
-            shopId, locationId: bookingLocation?.id ?? null, service,
+            shopId, locationId: bookingLocation?.id ?? null, serviceIds: normalizedServiceIds,
             date: bookingDate, slot: bookingTime, professionalId: normalizedProfessionalId,
             customerName: name, customerPhone: phone, customerEmail: email,
             customerBirthDate: birthDate, marketingEmailConsent, prepayment: isPrepayment,
