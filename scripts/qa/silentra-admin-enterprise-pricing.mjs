@@ -15,7 +15,7 @@ const [page, consoleSource, api, catalogApi, quoteCreateApi, quoteApi, contractA
   read('app/_silentra-admin/command-center.tsx'),
 ]);
 
-assert.match(page, /redirect\('\\/silentra-admin'\)/);
+assert.ok(page.includes("redirect('/silentra-admin')"));
 assert.match(api, /requirePlatformAdmin\(\)/);
 assert.match(api, /Cache-Control.*private, no-store/);
 assert.match(api, /enterprise_contract_payments/);
