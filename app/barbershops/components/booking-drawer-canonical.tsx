@@ -311,10 +311,10 @@ export function BookingDrawerCanonical({
     { key: 'evening', label: locale === 'pt' ? 'Final do dia' : 'Evening', slots: slots.filter((slot) => Number(slot.slice(0, 2)) >= 18) },
   ].filter((period) => period.slots.length > 0);
   const recommendedSlot = slots[0] ?? null;
-  const formattedServicePrice = new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR' }).format(serviceTotalPrice);
   const selectedServices = selectedServiceIds.map((id) => services.find((item) => item.id === id)).filter((item): item is MarketplaceService => Boolean(item));
   const service = selectedServices[0] ?? services.find((item) => item.id === serviceId) ?? null;
   const serviceTotalPrice = selectedServices.reduce((total, item) => total + Number(item.price ?? 0), 0);
+  const formattedServicePrice = new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR' }).format(serviceTotalPrice);
   const serviceTotalDuration = selectedServices.reduce((total, item) => total + Math.max(1, Number(item.durationMinutes ?? 30)), 0);
   const serviceTotalBuffer = selectedServices.reduce((total, item) => total + Math.max(0, Math.min(120, Number(item.bufferMinutes ?? 0))), 0);
   const prepaymentLookupKey = [
@@ -1418,6 +1418,38 @@ export function BookingDrawerCanonical({
     !waitlistOnly &&
     !paymentInstructions &&
     bookingReceipt?.status === 'scheduled';
+
+  function addBookingToCalendar() {
+    if (!bookingConfirmed || !currentDay || !selectedSlot) return;
+    const start = toZonedDateTimeUtc(currentDay.dateStr, selectedSlot, selectedLocationTimeZone);
+    if (!start) return toast.error(locale === 'pt' ? 'Não foi possível preparar o evento de calendário.' : 'Could not prepare the calendar event.');
+    const end = new Date(start.getTime() + (serviceTotalDuration + serviceTotalBuffer) * 60_000);
+    const toIcsDate = (date: Date) => date.toISOString().replace(/[-:]/g, '').replace(/\\.\\d{3}Z$/, 'Z');
+    const escapeIcs = (value: string) => value.replace(/\\\\/g, '\\\\\\\\').replace(/\\n/g, '\\\\n').replace(/,/g, '\\\\,').replace(/;/g, '\\\\;');
+    const title = escapeIcs(`${selectedServices.map((item) => item.name).join(' + ')} — ${shop.name}`);
+    const description = escapeIcs(`${locale === 'pt' ? 'Profissional' : 'Professional'}: ${professional?.name ?? ''}\\n${locale === 'pt' ? 'Cliente' : 'Customer'}: ${name.trim()}\\n${locale === 'pt' ? 'Referência' : 'Reference'}: ${bookingReceipt?.id ?? ''}`);
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Silentra//Booking//PT',
+      'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT',
+      `UID:${bookingReceipt?.id ?? crypto.randomUUID()}@silentra.me`,
+      `DTSTAMP:${toIcsDate(new Date())}`,
+      `DTSTART:${toIcsDate(start)}`,
+      `DTEND:${toIcsDate(end)}`,
+      `SUMMARY:${title}`,
+      `DESCRIPTION:${description}`,
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\\r\\n');
+    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'silentra-marcacao.ics';
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
 
   return (
     <>
@@ -2644,6 +2676,12 @@ export function BookingDrawerCanonical({
                     </div>
                   </div>
 
+                  {bookingConfirmed ? (
+                    <Button type="button" variant="outline" className="mt-3 min-h-12 w-full" onClick={addBookingToCalendar}>
+                      <CalendarDays className="mr-2 size-4" aria-hidden="true" />
+                      {locale === 'pt' ? 'Adicionar ao calendário' : 'Add to calendar'}
+                    </Button>
+                  ) : null}
                   {bookingReceipt?.id ? (
                     <a
                       href={`/my-bookings?email=${encodeURIComponent(email.trim())}`}
