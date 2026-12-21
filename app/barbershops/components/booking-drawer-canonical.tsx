@@ -308,33 +308,30 @@ export function BookingDrawerCanonical({
   const serviceTotalBuffer = selectedServices.reduce((total, item) => total + Math.max(0, Math.min(120, Number(item.bufferMinutes ?? 0))), 0);
   const prepaymentLookupKey = [
     shop?.id ?? '',
-    service?.id ?? '',
+    selectedServiceIds.join(','),
     email.trim().toLowerCase(),
     phone.replace(/\D/g, ''),
   ].join('|');
-  const prepaymentScope = service?.prepaymentScope ?? 'all';
+  const prepaymentRuleConfigured = selectedServices.some((item) => item.prepaymentEnabled === true);
+  const hasScopedPrepayment = selectedServices.some((item) => item.prepaymentEnabled === true && (item.prepaymentScope ?? 'all') !== 'all');
   const currentPrepaymentPreview = prepaymentPreview?.lookupKey === prepaymentLookupKey
     ? prepaymentPreview
     : null;
-  const prepaymentRuleConfigured = service?.prepaymentEnabled === true;
-  const prepaymentPolicyPending = Boolean(
-    prepaymentRuleConfigured && prepaymentScope !== 'all' && !currentPrepaymentPreview,
-  );
-  const prepaymentIsMandatory = Boolean(
-    prepaymentRuleConfigured && (
-      prepaymentScope === 'all' || currentPrepaymentPreview?.required === true
-    ),
-  );
-  const fullPriceCents = Math.round(Number(service?.price ?? 0) * 100);
-  const configuredPrepaymentCents =
-    service?.prepaymentAmountType === 'percentage'
-      ? Math.round(fullPriceCents * Number(service.prepaymentAmount ?? 0) / 100)
-      : service?.prepaymentAmountType === 'fixed'
-        ? Math.round(Number(service.prepaymentAmount ?? 0) * 100)
-        : fullPriceCents;
-  const servicePrepaymentAmount = prepaymentScope === 'all'
-    ? configuredPrepaymentCents / 100
-    : Number(currentPrepaymentPreview?.amount ?? 0);
+  const prepaymentPolicyPending = hasScopedPrepayment && !currentPrepaymentPreview;
+  const prepaymentIsMandatory = selectedServices.some((item) => item.prepaymentEnabled === true && (item.prepaymentScope ?? 'all') === 'all') || currentPrepaymentPreview?.required === true;
+  const configuredRequiredPrepayment = selectedServices.reduce((total, item) => {
+    if (!item.prepaymentEnabled || (item.prepaymentScope ?? 'all') !== 'all') return total;
+    const priceCents = Math.round(Number(item.price ?? 0) * 100);
+    const amount = item.prepaymentAmountType === 'percentage'
+      ? Math.round(priceCents * Number(item.prepaymentAmount ?? 0) / 100)
+      : item.prepaymentAmountType === 'fixed'
+        ? Math.round(Number(item.prepaymentAmount ?? 0) * 100)
+        : priceCents;
+    return total + amount;
+  }, 0);
+  const servicePrepaymentAmount = currentPrepaymentPreview?.required
+    ? Number(currentPrepaymentPreview.amount ?? 0)
+    : configuredRequiredPrepayment / 100;
   const prepaymentActionSelected = prepaymentSelected || prepaymentIsMandatory;
   const safeCancellationWindowHours = Math.max(
     0,
@@ -988,8 +985,7 @@ export function BookingDrawerCanonical({
       step !== 4 ||
       !shop ||
       !service ||
-      !service.prepaymentEnabled ||
-      (service.prepaymentScope ?? 'all') === 'all'
+      !hasScopedPrepayment
     ) {
       setPrepaymentPreview(null);
       setPrepaymentPreviewStatus('idle');
@@ -1009,7 +1005,7 @@ export function BookingDrawerCanonical({
 
     const lookupKey = [
       shop.id,
-      service.id,
+      selectedServiceIds.join(','),
       normalizedEmail,
       normalizedPhone.replace(/\D/g, ''),
     ].join('|');
@@ -1024,7 +1020,7 @@ export function BookingDrawerCanonical({
         body: JSON.stringify({
           action: 'prepayment-preview',
           shopId: shop.id,
-          serviceId: service.id,
+          serviceIds: selectedServiceIds,
           email: normalizedEmail,
           phone: normalizedPhone,
         }),
@@ -1063,9 +1059,8 @@ export function BookingDrawerCanonical({
     email,
     isOpen,
     phone,
-    service?.id,
-    service?.prepaymentEnabled,
-    service?.prepaymentScope,
+    selectedServiceIds,
+    hasScopedPrepayment,
     shop?.id,
     step,
     t,
