@@ -1507,24 +1507,28 @@ export function BookingDrawerCanonical({
             [data-booking-theme="agenda"] .text-rose-200,
             [data-booking-theme="agenda"] .text-rose-300 { color: #963c3c !important; }
 
-            /* Pro booking surfaces use the white agenda palette: neutral accents,
-               soft borders and no emerald/near-black UI chrome. */
+            /* Brand accents: emerald for selected/available states, violet for
+               secondary highlights and warm amber for attention states. */
             [data-booking-theme="agenda"] .text-emerald-100,
             [data-booking-theme="agenda"] .text-emerald-200,
             [data-booking-theme="agenda"] .text-emerald-300,
-            [data-booking-theme="agenda"] .text-emerald-400 { color: #62625d !important; }
-            [data-booking-theme="agenda"] [class*="border-emerald-"] { border-color: #deded8 !important; }
-            [data-booking-theme="agenda"] [class*="bg-emerald-"] { background-color: #f2f2ef !important; }
+            [data-booking-theme="agenda"] .text-emerald-400 { color: #047857 !important; }
+            [data-booking-theme="agenda"] [class*="border-emerald-"] { border-color: #a7f3d0 !important; }
+            [data-booking-theme="agenda"] [class*="bg-emerald-"] { background-color: #ecfdf5 !important; }
             [data-booking-theme="agenda"] [class~="bg-emerald-300"],
-            [data-booking-theme="agenda"] [class~="bg-emerald-400"] { background-color: #e8e8e3 !important; color: #292925 !important; }
-            [data-booking-theme="agenda"] [class~="text-zinc-950"] { color: #292925 !important; }
-            [data-booking-theme="agenda"] [class*="shadow-"] { box-shadow: none !important; }
-            [data-booking-theme="agenda"] [class*="focus-visible:ring-emerald-"] { --tw-ring-color: #a3a39b !important; }
+            [data-booking-theme="agenda"] [class~="bg-emerald-400"] { background-color: #10b981 !important; color: #052e24 !important; }
+            [data-booking-theme="agenda"] [class~="text-zinc-950"] { color: #052e24 !important; }
+            [data-booking-theme="agenda"] [class*="shadow-"] { box-shadow: 0 6px 18px rgba(16,185,129,.14) !important; }
+            [data-booking-theme="agenda"] [class*="focus-visible:ring-emerald-"] { --tw-ring-color: #34d399 !important; }
             [data-booking-theme="agenda"] .text-amber-100,
             [data-booking-theme="agenda"] .text-amber-200,
-            [data-booking-theme="agenda"] .text-amber-300 { color: #77776f !important; }
-            [data-booking-theme="agenda"] [class*="border-amber-"] { border-color: #e5e5df !important; }
-            [data-booking-theme="agenda"] [class*="bg-amber-"] { background-color: #f7f7f4 !important; }
+            [data-booking-theme="agenda"] .text-amber-300 { color: #a16207 !important; }
+            [data-booking-theme="agenda"] [class*="border-amber-"] { border-color: #fcd9a5 !important; }
+            [data-booking-theme="agenda"] [class*="bg-amber-"] { background-color: #fffbeb !important; }
+            [data-booking-theme="agenda"] .text-violet-300,
+            [data-booking-theme="agenda"] .text-violet-400 { color: #7c3aed !important; }
+            [data-booking-theme="agenda"] [class*="border-violet-"] { border-color: #ddd6fe !important; }
+            [data-booking-theme="agenda"] [class*="bg-violet-"] { background-color: #f5f3ff !important; }
           `}</style>
         )}
         <header className="shrink-0 border-b border-white/10 px-4 pb-4 pt-5 sm:px-6">
@@ -2068,7 +2072,7 @@ export function BookingDrawerCanonical({
                             <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">{locale === 'pt' ? 'Primeira disponibilidade' : 'Next available'}</p>
                             <p className="mt-0.5 text-sm font-semibold text-zinc-100">{recommendedSlot}</p>
                           </div>
-                          <button type="button" onClick={() => setSelectedSlot(recommendedSlot)} className="min-h-9 shrink-0 rounded-lg bg-zinc-100 px-3 text-xs font-semibold text-zinc-900 hover:bg-white">
+                          <button type="button" onClick={() => setSelectedSlot(recommendedSlot)} className="min-h-9 shrink-0 rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white shadow-sm shadow-emerald-900/10 transition hover:bg-emerald-700">
                             {locale === 'pt' ? 'Escolher' : 'Select'}
                           </button>
                         </div>
@@ -2109,10 +2113,10 @@ export function BookingDrawerCanonical({
               <div className="sticky bottom-0 z-10 -mx-4 mt-5 space-y-3 border-t border-white/10 bg-zinc-950/95 px-4 py-3 backdrop-blur-xl sm:-mx-5 sm:px-5">
                 <div className="flex items-center justify-between gap-3 text-xs">
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-zinc-200">{selectedServices.length} {locale === 'pt' ? (selectedServices.length === 1 ? 'serviço' : 'serviços') : (selectedServices.length === 1 ? 'service' : 'services')} · {serviceTotalDuration} min</p>
+                    <p className="truncate font-semibold text-emerald-700">{selectedServices.length} {locale === 'pt' ? (selectedServices.length === 1 ? 'serviço' : 'serviços') : (selectedServices.length === 1 ? 'service' : 'services')} · {serviceTotalDuration} min</p>
                     <p className="truncate text-zinc-500">{professional?.name || (locale === 'pt' ? 'Profissional por selecionar' : 'Professional not selected')} · {currentDay?.fullDateFormatted || ''}{selectedSlot ? ` · ${selectedSlot}` : ''}</p>
                   </div>
-                  <strong className="shrink-0 tabular-nums text-zinc-100">{formattedServicePrice}</strong>
+                  <strong className="shrink-0 tabular-nums font-bold text-emerald-700">{formattedServicePrice}</strong>
                 </div>
                 <Button
                   type="button"
