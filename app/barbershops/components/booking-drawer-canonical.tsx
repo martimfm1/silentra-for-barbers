@@ -1239,7 +1239,6 @@ export function BookingDrawerCanonical({
       const bookingPayload = waitlistOnly
         ? {
             serviceId: service.id,
-            serviceIds: selectedServiceIds,
             professionalId: waitlistAnyProfessional ? null : professional?.id ?? null,
             ...(integrationKey ? {} : { integrationKey }),
             locationId: selectedLocationId,
@@ -1695,7 +1694,7 @@ export function BookingDrawerCanonical({
                   onClick={continueOne}
                   className="min-h-12 w-full rounded-xl text-sm font-semibold"
                 >
-                  {locale === 'pt' ? 'Continuar para profissional' : 'Continue to professional'}
+                  {locale === 'pt' ? `Continuar · ${selectedServices.length} serviço${selectedServices.length === 1 ? '' : 's'} · ${serviceTotalPrice.toFixed(2)} €` : `Continue · ${selectedServices.length} service${selectedServices.length === 1 ? '' : 's'} · €${serviceTotalPrice.toFixed(2)}`}
                   <ArrowRight className="ml-2 size-4" aria-hidden="true" />
                 </Button>
               </div>
@@ -1707,7 +1706,7 @@ export function BookingDrawerCanonical({
               <div className="space-y-2">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">{locale === 'pt' ? 'Passo 2 de 5' : 'Step 2 of 5'}</p>
                 <h3 id="booking-step-two" className="text-lg font-semibold">{locale === 'pt' ? 'Escolhe o profissional' : 'Choose your professional'}</h3>
-                <p className="text-sm text-zinc-400">{service?.name} · {locale === 'pt' ? 'Escolhe quem vai realizar o serviço.' : 'Choose who will perform your service.'}</p>
+                <p className="text-sm text-zinc-400">{selectedServices.map((item) => item.name).join(' + ')} · {locale === 'pt' ? 'O mesmo profissional realizará todos os serviços.' : 'The same professional will perform all services.'}</p>
               </div>
                             {professionals.length === 1 ? (
                   <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
@@ -1951,7 +1950,7 @@ export function BookingDrawerCanonical({
                         {selectedServiceIds.length === 0 ? (locale === 'pt' ? 'Seleciona um serviço primeiro' : 'Select a service first') : selectedDayClosed || currentDayUnavailable ? (locale === 'pt' ? 'Não há horários neste dia' : 'No times on this day') : t('bookingDrawer.noSlots')}
                       </p>
                       <p className="mt-1 text-xs text-zinc-500">{locale === 'pt' ? 'Escolhe outro dia para veres as próximas disponibilidades.' : 'Choose another day to see the next available times.'}</p>
-                      {shopPlan === 'enterprise' ? (
+                      {shopPlan === 'enterprise' && selectedServiceIds.length === 1 ? (
                         <Button type="button" variant="outline" className="mt-4 min-h-10 border-emerald-400/20 text-emerald-200 hover:bg-emerald-400/[0.06]" onClick={() => { setWaitlistOnly(true); setWaitlistConsent(false); setStep(4); }}>
                           <Clock3 className="mr-2 size-4" aria-hidden="true" />
                           {locale === 'pt' ? 'Entrar na lista de espera' : 'Join the waitlist'}
