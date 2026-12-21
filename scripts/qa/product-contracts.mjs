@@ -847,6 +847,70 @@ const checks = [
       source.includes('dayAvailabilityReady'),
   },
   {
+    name: 'Public booking drawer supports ordered multi-service selection and combined totals',
+    file: 'app/barbershops/components/booking-drawer-canonical.tsx',
+    test: (source) =>
+      source.includes('selectedServiceIds') &&
+      source.includes('selectedServices.map((item) => item.name).join(\' + \')') &&
+      source.includes('serviceTotalDuration') &&
+      source.includes('serviceTotalPrice') &&
+      source.includes('serviceIds: selectedServiceIds'),
+  },
+  {
+    name: 'Public availability validates the combined duration and every selected professional capability',
+    file: 'app/api/shops/[id]/booking-data/route.ts',
+    test: (source) =>
+      source.includes('requestedServiceIds') &&
+      source.includes('requestedServiceIds.every((id) => canProfessionalPerformService') &&
+      source.includes('selectedServiceItems.reduce') &&
+      source.includes('serviceDuration + effectiveBuffer'),
+  },
+  {
+    name: 'Public booking API stores the complete service bundle and aggregates prepayment',
+    file: 'app/api/bookings/route.ts',
+    test: (source) =>
+      source.includes('normalizedServiceIds') &&
+      source.includes('requiredPrepaymentServices') &&
+      source.includes('create_multi_service_booking_atomic') &&
+      source.includes('create_multi_service_booking_for_integration_atomic') &&
+      source.includes('p_prepayment_amount'),
+  },
+  {
+    name: 'Enterprise booking v1 forwards multi-service selections to the shared booking engine',
+    file: 'app/api/v1/booking-integrations/[publicKey]/bookings/route.ts',
+    test: (source) =>
+      source.includes("'serviceIds'") &&
+      source.includes('createSharedBooking') &&
+      source.includes('integrationKey: publicKey'),
+  },
+  {
+    name: 'Multi-service appointments persist ordered service snapshots atomically',
+    file: 'supabase/migrations/20261221123000_multi_service_public_bookings.sql',
+    test: (source) =>
+      source.includes('appointment_service_items') &&
+      source.includes('create_multi_service_booking_atomic') &&
+      source.includes('create_multi_service_booking_for_integration_atomic') &&
+      source.includes('PROFESSIONAL_SERVICE_NOT_ASSIGNED') &&
+      source.includes('BOOKING_SERVICE_NOT_AVAILABLE_AT_LOCATION') &&
+      source.includes('service_price = ('),
+  },
+  {
+    name: 'Agenda API returns all services and the aggregated appointment price',
+    file: 'app/api/appointments/route.ts',
+    test: (source) =>
+      source.includes('appointment_service_items(service_id,service_name,service_price,position)') &&
+      source.includes("serviceItems.map((item: any) => item.service_name).join(' + ')") &&
+      source.includes('appointment.service_price'),
+  },
+  {
+    name: 'Customer booking history preserves multi-service details and rebooking URLs',
+    file: 'app/api/customer-portal/appointments/route.ts',
+    test: (source) =>
+      source.includes('appointment_service_items ( service_id, service_name, service_price, duration_minutes, position )') &&
+      source.includes("query.set('services', item.serviceIds.join(','))") &&
+      source.includes('serviceNames:'),
+  },
+  {
     name: 'Stripe webhook ledger stores sanitized failure identifiers only',
     file: 'app/api/stripe/webhook/route.ts',
     test: (source) => {

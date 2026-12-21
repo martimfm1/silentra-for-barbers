@@ -51,6 +51,7 @@ export interface BookingDrawerProps {
   onClose: () => void;
   onSuccess?: (data: BookingSuccessData) => void;
   selectedServiceId?: string | null;
+  selectedServiceIds?: string[];
   selectedDate?: string | null;
   selectedTime?: string | null;
   selectedProfessionalId?: string | null;

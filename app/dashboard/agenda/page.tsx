@@ -434,7 +434,7 @@ export default function AgendaPage() {
             appointment.users?.name_complete,
             appointment.users?.num_phone,
             appointment.users?.email,
-            appointment.services?.name,
+            appointment.appointment_service_items?.map((item) => item.service_name).join(' + ') || appointment.services?.name,
             appointment.professionals?.name,
             appointment.locations?.name,
             appointment.locations?.address,

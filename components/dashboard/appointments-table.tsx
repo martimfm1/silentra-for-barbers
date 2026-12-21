@@ -73,7 +73,7 @@ export function AppointmentsTable({
               appointment.manual_name ||
               (isEnglish ? 'Customer' : 'Cliente');
             const service =
-              appointment.services?.name || (isEnglish ? 'Service' : 'Serviço');
+              (appointment.appointment_service_items?.length ? appointment.appointment_service_items.slice().sort((a, b) => a.position - b.position).map((item) => item.service_name).join(' + ') : appointment.services?.name) || (isEnglish ? 'Service' : 'Serviço');
             const professional =
               appointment.professionals?.name ||
               (isEnglish ? 'No barber assigned' : 'Sem barbeiro');

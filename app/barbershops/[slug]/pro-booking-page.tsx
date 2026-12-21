@@ -39,6 +39,7 @@ export type ProBookingPageProps = {
   } | null;
   bookingDefaults?: {
     serviceId: string;
+    serviceIds?: string[];
     professionalId: string | null;
   } | null;
   integrationKey?: string | null;
@@ -154,6 +155,9 @@ export default function ProBookingPage({
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(
     bookingOffer?.serviceId ?? bookingDefaults?.serviceId ?? null,
   );
+  const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>(
+    bookingDefaults?.serviceIds?.length ? bookingDefaults.serviceIds.slice(0, 10) : bookingDefaults?.serviceId ? [bookingDefaults.serviceId] : [],
+  );
   const barbershopId = profile.barbershop_id || profile.id;
   // Keep this page on the exact object uploaded by Dashboard > Settings > Appearance.
   // Do not use shops.cover_url here: the settings uploader writes to this canonical path.
@@ -193,6 +197,7 @@ export default function ProBookingPage({
     setActiveBookingOffer(null);
     setActiveBookingProfessionalId(null);
     setSelectedServiceId(serviceId);
+    setSelectedServiceIds([serviceId]);
     setBookingOpen(true);
   };
 
@@ -204,6 +209,7 @@ export default function ProBookingPage({
           isOpen={bookingOpen && embedSessionReady}
           onClose={() => setBookingOpen(false)}
           selectedServiceId={selectedServiceId}
+          selectedServiceIds={selectedServiceIds}
           selectedDate={activeBookingOffer?.date}
           selectedTime={activeBookingOffer?.time}
           selectedProfessionalId={activeBookingOffer?.professionalId ?? activeBookingProfessionalId}
@@ -598,10 +604,12 @@ export default function ProBookingPage({
         onClose={() => {
           setBookingOpen(false);
           setSelectedServiceId(null);
+          setSelectedServiceIds([]);
           setActiveBookingOffer(null);
           setActiveBookingProfessionalId(null);
         }}
         selectedServiceId={selectedServiceId}
+        selectedServiceIds={selectedServiceIds}
         selectedDate={activeBookingOffer?.date}
         selectedTime={activeBookingOffer?.time}
         selectedProfessionalId={activeBookingOffer?.professionalId ?? activeBookingProfessionalId}

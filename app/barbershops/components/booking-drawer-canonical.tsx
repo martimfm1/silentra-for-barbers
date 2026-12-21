@@ -79,7 +79,7 @@ function normalizeWhatsAppNumber(value: string): string {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function buildDays(locale: 'pt' | 'en', timeZone = 'Europe/Lisbon', count = 37): BookingDayOption[] {
+function buildDays(locale: 'pt' | 'en', timeZone = 'Europe/Lisbon', count = 42): BookingDayOption[] {
   const dateLocale = locale === 'pt' ? 'pt-PT' : 'en-GB';
   const todayValue = getZonedNow(timeZone).date;
   const [year, month, day] = todayValue.split('-').map(Number);
@@ -146,6 +146,7 @@ export function BookingDrawerCanonical({
   onClose,
   onSuccess,
   selectedServiceId = null,
+  selectedServiceIds: initialSelectedServiceIds,
   selectedDate = null,
   selectedTime = null,
   selectedProfessionalId = null,
@@ -160,8 +161,9 @@ export function BookingDrawerCanonical({
   const { t, locale } = useLanguage();
   const [step, setStep] = useState<Step>(1);
   const [dayIndex, setDayIndex] = useState(0);
-  const [showAllDays, setShowAllDays] = useState(false);
-  const [serviceId, setServiceId] = useState<string | null>(selectedServiceId);
+  const initialServiceSelection = initialSelectedServiceIds?.length ? initialSelectedServiceIds.slice(0, 10) : selectedServiceId ? [selectedServiceId] : [];
+  const [serviceId, setServiceId] = useState<string | null>(initialServiceSelection[0] ?? null);
+  const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>(initialServiceSelection);
   const [professional, setProfessional] =
     useState<MarketplaceProfessional | null>(null);
   const [services, setServices] = useState<MarketplaceService[]>([]);
@@ -200,14 +202,16 @@ export function BookingDrawerCanonical({
     previousPreselectedLocationIdRef.current = preselectedLocationId;
     setSelectedLocationId(preselectedLocationId);
     setDayIndex(0);
-    setServiceId(selectedServiceId);
+    const nextInitialServiceIds = initialSelectedServiceIds?.length ? initialSelectedServiceIds.slice(0, 10) : selectedServiceId ? [selectedServiceId] : [];
+    setServiceId(nextInitialServiceIds[0] ?? null);
+    setSelectedServiceIds(nextInitialServiceIds);
     setProfessional(null);
     setSelectedSlot(null);
     setSlots([]);
     setDayAvailability({});
     setVerifiedDayAvailabilityKey(null);
     cacheRef.current.clear();
-  }, [preselectedLocationId, selectedServiceId]);
+  }, [initialSelectedServiceIds, preselectedLocationId, selectedServiceId]);
 
 
   const [submitting, setSubmitting] = useState(false);
@@ -300,36 +304,36 @@ export function BookingDrawerCanonical({
     scrollAreaRef.current?.scrollTo({ top: 0, behavior: 'auto' });
   }, [isOpen, step]);
 
-  const service = services.find((item) => item.id === serviceId) ?? null;
+  const selectedServices = selectedServiceIds.map((id) => services.find((item) => item.id === id)).filter((item): item is MarketplaceService => Boolean(item));
+  const service = selectedServices[0] ?? services.find((item) => item.id === serviceId) ?? null;
+  const serviceTotalPrice = selectedServices.reduce((total, item) => total + Number(item.price ?? 0), 0);
+  const serviceTotalDuration = selectedServices.reduce((total, item) => total + Math.max(1, Number(item.durationMinutes ?? 30)), 0);
+  const serviceTotalBuffer = selectedServices.reduce((total, item) => total + Math.max(0, Math.min(120, Number(item.bufferMinutes ?? 0))), 0);
   const prepaymentLookupKey = [
     shop?.id ?? '',
-    service?.id ?? '',
+    selectedServiceIds.join(','),
     email.trim().toLowerCase(),
     phone.replace(/\D/g, ''),
   ].join('|');
-  const prepaymentScope = service?.prepaymentScope ?? 'all';
+  const hasScopedPrepayment = selectedServices.some((item) => item.prepaymentEnabled === true && (item.prepaymentScope ?? 'all') !== 'all');
   const currentPrepaymentPreview = prepaymentPreview?.lookupKey === prepaymentLookupKey
     ? prepaymentPreview
     : null;
-  const prepaymentRuleConfigured = service?.prepaymentEnabled === true;
-  const prepaymentPolicyPending = Boolean(
-    prepaymentRuleConfigured && prepaymentScope !== 'all' && !currentPrepaymentPreview,
-  );
-  const prepaymentIsMandatory = Boolean(
-    prepaymentRuleConfigured && (
-      prepaymentScope === 'all' || currentPrepaymentPreview?.required === true
-    ),
-  );
-  const fullPriceCents = Math.round(Number(service?.price ?? 0) * 100);
-  const configuredPrepaymentCents =
-    service?.prepaymentAmountType === 'percentage'
-      ? Math.round(fullPriceCents * Number(service.prepaymentAmount ?? 0) / 100)
-      : service?.prepaymentAmountType === 'fixed'
-        ? Math.round(Number(service.prepaymentAmount ?? 0) * 100)
-        : fullPriceCents;
-  const servicePrepaymentAmount = prepaymentScope === 'all'
-    ? configuredPrepaymentCents / 100
-    : Number(currentPrepaymentPreview?.amount ?? 0);
+  const prepaymentPolicyPending = hasScopedPrepayment && !currentPrepaymentPreview;
+  const prepaymentIsMandatory = selectedServices.some((item) => item.prepaymentEnabled === true && (item.prepaymentScope ?? 'all') === 'all') || currentPrepaymentPreview?.required === true;
+  const configuredRequiredPrepayment = selectedServices.reduce((total, item) => {
+    if (!item.prepaymentEnabled || (item.prepaymentScope ?? 'all') !== 'all') return total;
+    const priceCents = Math.round(Number(item.price ?? 0) * 100);
+    const amount = item.prepaymentAmountType === 'percentage'
+      ? Math.round(priceCents * Number(item.prepaymentAmount ?? 0) / 100)
+      : item.prepaymentAmountType === 'fixed'
+        ? Math.round(Number(item.prepaymentAmount ?? 0) * 100)
+        : priceCents;
+    return total + amount;
+  }, 0);
+  const servicePrepaymentAmount = currentPrepaymentPreview?.required
+    ? Number(currentPrepaymentPreview.amount ?? 0)
+    : configuredRequiredPrepayment / 100;
   const prepaymentActionSelected = prepaymentSelected || prepaymentIsMandatory;
   const safeCancellationWindowHours = Math.max(
     0,
@@ -368,7 +372,7 @@ export function BookingDrawerCanonical({
   const dayAvailabilityRequestKey = [
     shop?.id ?? '',
     selectedLocationId ?? 'default-location',
-    serviceId ?? '',
+    selectedServiceIds.join(','),
     professional?.id ?? 'all-professionals',
     days[0]?.dateStr ?? '',
     days[days.length - 1]?.dateStr ?? '',
@@ -400,15 +404,15 @@ export function BookingDrawerCanonical({
     const dayOff =
       isDayOffForBookingDay(day) || availability?.closedDay === true;
     const noSlots = availability?.available === false && !dayOff;
-    const needsService = !serviceId;
-    const checking = Boolean(serviceId && loadingDayAvailability);
+    const needsService = selectedServiceIds.length === 0;
+    const checking = Boolean(selectedServiceIds.length && loadingDayAvailability);
     const unverified = Boolean(
-      serviceId &&
+      selectedServiceIds.length &&
         !dayAvailabilityReady &&
         !loadingDayAvailability &&
         !dayAvailabilityError,
     );
-    const verificationFailed = Boolean(serviceId && dayAvailabilityError);
+    const verificationFailed = Boolean(selectedServiceIds.length && dayAvailabilityError);
     return {
       dayOff,
       noSlots,
@@ -494,7 +498,9 @@ export function BookingDrawerCanonical({
           ? firstOpenDayIndex
           : 0,
     );
-    setServiceId(selectedServiceId);
+    const nextInitialServiceIds = initialSelectedServiceIds?.length ? initialSelectedServiceIds.slice(0, 10) : selectedServiceId ? [selectedServiceId] : [];
+    setServiceId(nextInitialServiceIds[0] ?? null);
+    setSelectedServiceIds(nextInitialServiceIds);
     setProfessional(null);
     setServices([]);
     setProfessionals([]);
@@ -589,6 +595,7 @@ export function BookingDrawerCanonical({
     const controller = new AbortController();
     const bookingQuery = new URLSearchParams({ date: days[0].dateStr });
     if (selectedLocationId) bookingQuery.set('locationId', selectedLocationId);
+    if (selectedServiceIds.length) bookingQuery.set('serviceIds', selectedServiceIds.join(','));
     if (integrationKey) bookingQuery.set('integrationKey', integrationKey);
     setLoadingBookingData(true);
     setError('');
@@ -618,6 +625,7 @@ export function BookingDrawerCanonical({
         ) {
           setSelectedLocationId(null);
           setServiceId(null);
+          setSelectedServiceIds([]);
           setProfessional(null);
           setSelectedSlot(null);
           setSlots([]);
@@ -639,11 +647,11 @@ export function BookingDrawerCanonical({
         }
         setShopPlan(responseData.plan ?? shop?.plan ?? 'free');
         setServices(loadedServices);
-        setServiceId((current) =>
-          current && loadedServices.some((item) => item.id === current)
-            ? current
-            : null,
-        );
+        setServiceId((current) => current && loadedServices.some((item) => item.id === current) ? current : null);
+        setSelectedServiceIds((current) => {
+          const next = current.filter((id) => loadedServices.some((item) => item.id === id));
+          return next.length === current.length ? current : next;
+        });
         setProfessionals(loadedProfessionals);
         const requestedProfessional = selectedProfessionalId
           ? loadedProfessionals.find(
@@ -688,7 +696,7 @@ export function BookingDrawerCanonical({
     retryKey,
     selectedLocationId,
     selectedProfessionalId,
-    selectedLocationId,
+    selectedServiceIds,
     shop,
   ]);
 
@@ -698,7 +706,7 @@ export function BookingDrawerCanonical({
       step !== 3 ||
       !shop ||
       !days[0] ||
-      !serviceId ||
+      selectedServiceIds.length === 0 ||
       professionals.length === 0
     ) {
       setDayAvailability({});
@@ -711,7 +719,8 @@ export function BookingDrawerCanonical({
     const controller = new AbortController();
     const query = new URLSearchParams({
       date: days[0].dateStr,
-      serviceId,
+      serviceId: selectedServiceIds[0] ?? '',
+      serviceIds: selectedServiceIds.join(','),
       availabilityOverview: '1',
     });
     if (selectedLocationId) query.set('locationId', selectedLocationId);
@@ -786,7 +795,7 @@ export function BookingDrawerCanonical({
     professional?.id,
     professionals.length,
     retryKey,
-    serviceId,
+    selectedServiceIds,
     selectedLocationId,
     shop?.id,
     step,
@@ -799,7 +808,7 @@ export function BookingDrawerCanonical({
       !shop ||
       !currentDay ||
       !professional ||
-      !service
+      selectedServices.length === 0
     ) {
       setSlots([]);
       setSelectedDayClosed(false);
@@ -808,7 +817,7 @@ export function BookingDrawerCanonical({
     controllerRef.current?.abort();
     const controller = new AbortController();
     controllerRef.current = controller;
-    const key = `${shop.id}|${selectedLocationId ?? 'default-location'}|${professional.id}|${service.id}|${currentDay.dateStr}`;
+    const key = `${shop.id}|${selectedLocationId ?? 'default-location'}|${professional.id}|${selectedServiceIds.join(',')}|${currentDay.dateStr}`;
     const cached = cacheRef.current.get(key);
     if (cached && Date.now() - cached.timestamp < 8000) {
       const cachedSlots = cached.data.availableSlots ?? [];
@@ -831,6 +840,7 @@ export function BookingDrawerCanonical({
       date: currentDay.dateStr,
       professionalId: professional.id,
       serviceId: service.id,
+      serviceIds: selectedServiceIds.join(','),
     });
     if (selectedLocationId) slotQuery.set('locationId', selectedLocationId);
     if (integrationKey) slotQuery.set('integrationKey', integrationKey);
@@ -882,6 +892,7 @@ export function BookingDrawerCanonical({
     selectedLocationId,
     selectedTime,
     service,
+    selectedServiceIds,
     selectedLocationId,
     shop,
     step,
@@ -982,8 +993,7 @@ export function BookingDrawerCanonical({
       step !== 4 ||
       !shop ||
       !service ||
-      !service.prepaymentEnabled ||
-      (service.prepaymentScope ?? 'all') === 'all'
+      !hasScopedPrepayment
     ) {
       setPrepaymentPreview(null);
       setPrepaymentPreviewStatus('idle');
@@ -1003,7 +1013,7 @@ export function BookingDrawerCanonical({
 
     const lookupKey = [
       shop.id,
-      service.id,
+      selectedServiceIds.join(','),
       normalizedEmail,
       normalizedPhone.replace(/\D/g, ''),
     ].join('|');
@@ -1018,7 +1028,7 @@ export function BookingDrawerCanonical({
         body: JSON.stringify({
           action: 'prepayment-preview',
           shopId: shop.id,
-          serviceId: service.id,
+          serviceIds: selectedServiceIds,
           email: normalizedEmail,
           phone: normalizedPhone,
         }),
@@ -1057,9 +1067,8 @@ export function BookingDrawerCanonical({
     email,
     isOpen,
     phone,
-    service?.id,
-    service?.prepaymentEnabled,
-    service?.prepaymentScope,
+    selectedServiceIds,
+    hasScopedPrepayment,
     shop?.id,
     step,
     t,
@@ -1136,7 +1145,7 @@ export function BookingDrawerCanonical({
 
   const canContinueOne = Boolean(
     (!requiresLocationSelection || Boolean(selectedLocationId)) &&
-      service &&
+      selectedServices.length > 0 &&
       (locations.length === 0 || Boolean(selectedLocationId)) &&
       !loadingBookingData,
   );
@@ -1154,7 +1163,7 @@ export function BookingDrawerCanonical({
       return toast.error(
         locale === 'pt' ? 'Escolhe primeiro a localização.' : 'Choose a location first.',
       );
-    if (!service) return toast.error(t('bookingDrawer.chooseService'));
+    if (selectedServices.length === 0) return toast.error(t('bookingDrawer.chooseService'));
     setStep(2);
   }
 
@@ -1205,7 +1214,7 @@ export function BookingDrawerCanonical({
     if (
       !shop ||
       (!professional && !(waitlistOnly && waitlistAnyProfessional)) ||
-      !service ||
+      selectedServices.length === 0 ||
       !currentDay ||
       (!waitlistOnly && !selectedSlot)
     )
@@ -1256,6 +1265,7 @@ export function BookingDrawerCanonical({
             ...(integrationKey ? {} : { shopId: shop.id, integrationKey }),
             ...(selectedLocationId ? { locationId: selectedLocationId } : {}),
             service: service.id,
+            serviceIds: selectedServiceIds,
             date: currentDay.dateStr,
             slot: selectedSlot,
             professionalId: professional?.id ?? null,
@@ -1592,6 +1602,7 @@ export function BookingDrawerCanonical({
                       setSelectedLocationId(nextLocationId);
                       setProfessional(null);
                       setServiceId(null);
+                      setSelectedServiceIds([]);
                       setSelectedSlot(null);
                       setSlots([]);
                       setDayIndex(0);
@@ -1643,15 +1654,28 @@ export function BookingDrawerCanonical({
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {services.map((item) => {
-                    const selected = serviceId === item.id;
+                    const selected = selectedServiceIds.includes(item.id);
                     return (
                       <button
                         key={item.id}
                         type="button"
                         aria-pressed={selected}
                         onClick={() => {
-                          setServiceId(item.id);
+                          if (!selectedServiceIds.includes(item.id) && selectedServiceIds.length >= 10) {
+                            toast.error(locale === 'pt' ? 'Podes selecionar até 10 serviços por marcação.' : 'You can select up to 10 services per booking.');
+                            return;
+                          }
+                          const next = selectedServiceIds.includes(item.id) ? selectedServiceIds.filter((id) => id !== item.id) : [...selectedServiceIds, item.id];
+                          setSelectedServiceIds(next);
+                          setServiceId(next[0] ?? null);
+                          setProfessional(null);
+                          setWaitlistOnly(false);
+                          setWaitlistConsent(false);
                           setSelectedSlot(null);
+                          setSlots([]);
+                          setDayAvailability({});
+                          setVerifiedDayAvailabilityKey(null);
+                          cacheRef.current.clear();
                         }}
                         className={`flex min-h-[76px] items-center justify-between gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected ? 'border-emerald-300/50 bg-emerald-300/[0.09]' : 'border-white/10 bg-white/[0.025] hover:border-white/20 hover:bg-white/[0.045]'}`}
                       >
@@ -1672,7 +1696,7 @@ export function BookingDrawerCanonical({
                   })}
                 </div>
                 <p className="mt-2 text-xs text-zinc-500">
-                  {locale === 'pt' ? 'O preço e a duração ficam visíveis antes de escolheres.' : 'Price and duration are shown before you choose.'}
+                  {locale === 'pt' ? 'Podes selecionar vários serviços. A duração e o preço total são atualizados automaticamente.' : 'You can select multiple services. Total duration and price update automatically.'}
                 </p>
               </div>
 
@@ -1686,7 +1710,7 @@ export function BookingDrawerCanonical({
                   onClick={continueOne}
                   className="min-h-12 w-full rounded-xl text-sm font-semibold"
                 >
-                  {locale === 'pt' ? 'Continuar para profissional' : 'Continue to professional'}
+                  {locale === 'pt' ? `Continuar · ${selectedServices.length} serviço${selectedServices.length === 1 ? '' : 's'} · ${serviceTotalPrice.toFixed(2)} €` : `Continue · ${selectedServices.length} service${selectedServices.length === 1 ? '' : 's'} · €${serviceTotalPrice.toFixed(2)}`}
                   <ArrowRight className="ml-2 size-4" aria-hidden="true" />
                 </Button>
               </div>
@@ -1698,7 +1722,7 @@ export function BookingDrawerCanonical({
               <div className="space-y-2">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">{locale === 'pt' ? 'Passo 2 de 5' : 'Step 2 of 5'}</p>
                 <h3 id="booking-step-two" className="text-lg font-semibold">{locale === 'pt' ? 'Escolhe o profissional' : 'Choose your professional'}</h3>
-                <p className="text-sm text-zinc-400">{service?.name} · {locale === 'pt' ? 'Escolhe quem vai realizar o serviço.' : 'Choose who will perform your service.'}</p>
+                <p className="text-sm text-zinc-400">{selectedServices.map((item) => item.name).join(' + ')} · {locale === 'pt' ? 'O mesmo profissional realizará todos os serviços.' : 'The same professional will perform all services.'}</p>
               </div>
                             {professionals.length === 1 ? (
                   <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
@@ -1825,7 +1849,7 @@ export function BookingDrawerCanonical({
                     {locale === 'pt' ? 'Escolhe a data e a hora' : 'Choose date & time'}
                   </h3>
                   <p className="mt-1 text-sm text-zinc-400">
-                    {service?.name} · {professional?.name}
+                    {selectedServices.map((item) => item.name).join(' + ')} · {professional?.name}
                   </p>
                 </div>
                 <Button type="button" variant="ghost" size="sm" onClick={() => setStep(2)} className="shrink-0">
@@ -1833,17 +1857,17 @@ export function BookingDrawerCanonical({
                   {locale === 'pt' ? 'Voltar' : 'Back'}
                 </Button>
               </div>
-              {service ? (
+              {selectedServices.length ? (
                 <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-zinc-100">{service.name}</p>
+                    <div className="space-y-1">{selectedServices.map((item) => <p key={item.id} className="truncate text-sm font-semibold text-zinc-100">{item.name}</p>)}</div>
                     <p className="mt-1 text-xs text-zinc-400">
-                      {professional?.name} · {service.durationMinutes} min
-                      {Number(service.bufferMinutes ?? 0) > 0 ? ` · + ${Number(service.bufferMinutes)} min ${locale === 'pt' ? 'de preparação' : 'buffer'}` : ''}
+                      {professional?.name} · {serviceTotalDuration} min
+                      {serviceTotalBuffer > 0 ? ` · + ${serviceTotalBuffer} min ${locale === 'pt' ? 'de preparação' : 'buffer'}` : ''}
                     </p>
                   </div>
                   <p className="shrink-0 text-base font-semibold tabular-nums text-emerald-200">
-                    {new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR' }).format(service.price)}
+                    {new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR' }).format(serviceTotalPrice)}
                   </p>
                 </div>
               ) : null}
@@ -1859,11 +1883,8 @@ export function BookingDrawerCanonical({
                 </div>
                 {availableDays.length ? (
                   <div className="space-y-3">
-                    <div
-                      className={showAllDays ? "flex max-h-72 flex-col gap-2 overflow-y-auto pr-1 [scrollbar-width:thin]" : "flex min-w-0 snap-x gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]"}
-                      aria-label={locale === 'pt' ? 'Dias disponíveis' : 'Available days'}
-                    >
-                      {(showAllDays ? availableDays : availableDays.slice(0, 7)).map((day, index) => {
+                    <div className="flex snap-x gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
+                      {availableDays.map((day, index) => {
                         const dayStatus = getDayStatus(day);
                         const isUnavailable = dayStatus.unavailable;
                         return (
@@ -1878,37 +1899,22 @@ export function BookingDrawerCanonical({
                               setSelectedSlot(null);
                             }}
                             disabled={dayStatus.disabled}
-                            className={`shrink-0 rounded-xl border px-3 py-3 transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${showAllDays ? "flex min-h-14 w-full items-center justify-between gap-3 text-left" : "min-w-[76px] snap-start text-center"} ${
+                            className={`min-w-[66px] snap-start rounded-xl border px-2 py-3 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                               isUnavailable ? 'cursor-not-allowed border-rose-400/30 bg-rose-400/[0.06] text-rose-300 opacity-65' : dayStatus.disabled ? 'cursor-not-allowed border-white/[0.06] bg-white/[0.02] text-zinc-600 opacity-60' : dayIndex === index ? 'border-emerald-300 bg-emerald-300 text-zinc-950 shadow-[0_6px_20px_rgba(52,211,153,0.12)]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-white/20 hover:bg-white/[0.05]'
                             }`}
                           >
-                            <span className={showAllDays ? "flex min-w-0 items-center gap-3" : "block"}>
-                              <span className={`block text-[10px] font-semibold uppercase tracking-wide ${dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
-                                {day.isToday ? t('bookingDrawer.today').toLocaleUpperCase(locale === 'pt' ? 'pt-PT' : 'en-GB') : day.weekdayShort}
-                              </span>
-                              <span className={showAllDays ? "text-base font-bold tabular-nums" : "mt-1 block text-xl font-bold tabular-nums"}>{day.dayNumeric}</span>
-                              {showAllDays ? <span className="truncate text-sm">{day.fullDateFormatted}</span> : null}
+                            <span className={`block text-[10px] font-semibold uppercase tracking-wide ${dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
+                              {day.isToday ? t('bookingDrawer.today').toLocaleUpperCase(locale === 'pt' ? 'pt-PT' : 'en-GB') : day.weekdayShort}
                             </span>
-                            <span className={`block text-[9px] leading-3 ${showAllDays ? "shrink-0 text-right" : "mt-1"} ${isUnavailable ? 'text-rose-300' : dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
+                            <span className="mt-1 block text-xl font-bold tabular-nums">{day.dayNumeric}</span>
+                            <span className={`mt-1 block text-[9px] leading-3 ${isUnavailable ? 'text-rose-300' : dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
                               {dayStatus.dayOff ? (locale === 'pt' ? 'Folga' : 'Day off') : dayStatus.noSlots ? (locale === 'pt' ? 'Sem vagas' : 'Full') : dayStatus.needsService ? (locale === 'pt' ? 'Serviço?' : 'Service?') : dayStatus.checking || dayStatus.unverified ? (locale === 'pt' ? 'A verificar' : 'Checking') : dayStatus.verificationFailed ? (locale === 'pt' ? 'Por confirmar' : 'Unverified') : (locale === 'pt' ? 'Disponível' : 'Available')}
                             </span>
                           </button>
                         );
                       })}
                     </div>
-                    {availableDays.length > 7 ? (
-                      <button
-                        type="button"
-                        onClick={() => setShowAllDays((value) => !value)}
-                        aria-expanded={showAllDays}
-                        className="min-h-10 w-full rounded-lg border border-white/10 bg-white/[0.025] px-3 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-                      >
-                        {showAllDays
-                          ? (locale === 'pt' ? 'Ver menos' : 'Show less')
-                          : (locale === 'pt' ? 'Ver mais 30 dias' : 'See 30 more days')}
-                      </button>
-                    ) : null}
-                    {!serviceId ? <p className="text-[11px] text-zinc-500" role="note">{locale === 'pt' ? 'Escolhe primeiro um serviço para consultar as vagas.' : 'Choose a service first to check availability.'}</p> : null}
+                    {selectedServiceIds.length === 0 ? <p className="text-[11px] text-zinc-500" role="note">{locale === 'pt' ? 'Escolhe primeiro um serviço para consultar as vagas.' : 'Choose a service first to check availability.'}</p> : null}
                     {loadingDayAvailability ? (
                       <p className="flex items-center gap-2 text-[11px] text-zinc-500" role="status" aria-live="polite">
                         <Loader2 className="size-3 animate-spin" aria-hidden="true" />
@@ -1957,10 +1963,10 @@ export function BookingDrawerCanonical({
                     <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-center">
                       <Clock3 className="mx-auto size-5 text-zinc-500" aria-hidden="true" />
                       <p className="mt-2 text-sm font-medium text-zinc-200">
-                        {!serviceId ? (locale === 'pt' ? 'Seleciona um serviço primeiro' : 'Select a service first') : selectedDayClosed || currentDayUnavailable ? (locale === 'pt' ? 'Não há horários neste dia' : 'No times on this day') : t('bookingDrawer.noSlots')}
+                        {selectedServiceIds.length === 0 ? (locale === 'pt' ? 'Seleciona um serviço primeiro' : 'Select a service first') : selectedDayClosed || currentDayUnavailable ? (locale === 'pt' ? 'Não há horários neste dia' : 'No times on this day') : t('bookingDrawer.noSlots')}
                       </p>
                       <p className="mt-1 text-xs text-zinc-500">{locale === 'pt' ? 'Escolhe outro dia para veres as próximas disponibilidades.' : 'Choose another day to see the next available times.'}</p>
-                      {shopPlan === 'enterprise' ? (
+                      {shopPlan === 'enterprise' && selectedServiceIds.length === 1 ? (
                         <Button type="button" variant="outline" className="mt-4 min-h-10 border-emerald-400/20 text-emerald-200 hover:bg-emerald-400/[0.06]" onClick={() => { setWaitlistOnly(true); setWaitlistConsent(false); setStep(4); }}>
                           <Clock3 className="mr-2 size-4" aria-hidden="true" />
                           {locale === 'pt' ? 'Entrar na lista de espera' : 'Join the waitlist'}
@@ -1994,7 +2000,7 @@ export function BookingDrawerCanonical({
                       : t('bookingDrawer.stepThreeDetails')}
                   </h3>
                   <p className="mt-1 text-xs text-zinc-500">
-                    {service?.name} · {currentDay?.fullDateFormatted} ·{' '}
+                    {selectedServices.map((item) => item.name).join(' + ')} · {currentDay?.fullDateFormatted} ·{' '}
                     {waitlistOnly
                       ? locale === 'en'
                         ? 'Any time'
@@ -2032,14 +2038,14 @@ export function BookingDrawerCanonical({
                         {locale === 'en' ? 'Booking summary' : 'Resumo da marcação'}
                       </p>
                       <p className="mt-1 truncate text-sm font-semibold text-zinc-100">
-                        {service.name}
+                        {selectedServices.map((item) => item.name).join(' + ')}
                       </p>
                       <p className="mt-1 text-xs text-zinc-400">
                         {professional?.name ? `${professional.name} · ` : ''}
-                        {service.durationMinutes} {locale === 'en' ? 'min' : 'min'}
-                        {Number(service.bufferMinutes ?? 0) > 0 ? (
+                        {serviceTotalDuration} {locale === 'en' ? 'min' : 'min'}
+                        {serviceTotalBuffer > 0 ? (
                           <span className="ml-1 text-amber-300">
-                            · + {Number(service.bufferMinutes)} {locale === 'en' ? 'min buffer' : 'min de preparação'}
+                            · + {serviceTotalBuffer} {locale === 'en' ? 'min buffer' : 'min de preparação'}
                           </span>
                         ) : null}
                       </p>
@@ -2048,7 +2054,7 @@ export function BookingDrawerCanonical({
                       {new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'pt-PT', {
                         style: 'currency',
                         currency: 'EUR',
-                      }).format(service.price)}
+                      }).format(serviceTotalPrice)}
                     </p>
                   </div>
                   <div className="mt-3 space-y-2 border-t border-white/[0.08] pt-3 text-xs leading-5 text-zinc-300">
@@ -2237,8 +2243,8 @@ export function BookingDrawerCanonical({
                     {prepaymentPolicyPending ? (
                       <div className="p-4 text-xs leading-5 text-zinc-400">
                         {locale === 'pt'
-                          ? 'Este serviço tem condições de pré-pagamento para determinados clientes. Introduz um email e telemóvel válidos para confirmar se se aplicam.'
-                          : 'This service has prepayment terms for selected customers. Enter a valid email and phone to check whether they apply.'}
+                          ? 'Um ou mais serviços podem exigir pré-pagamento. Introduz email e telemóvel válidos para confirmar as condições.'
+                          : 'One or more services may require prepayment. Enter a valid email and phone to check the terms.'}
                         {prepaymentPreviewStatus === 'loading' && (
                           <span className="mt-2 flex items-center gap-2 text-emerald-200">
                             <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
@@ -2276,13 +2282,13 @@ export function BookingDrawerCanonical({
                             <span className="mt-1 block text-xs leading-5 text-zinc-400">
                               {prepaymentIsMandatory
                                 ? (locale === 'pt'
-                                    ? 'Este serviço exige um pagamento MB WAY antes da confirmação da marcação.'
-                                    : 'This service requires an MB WAY payment before the appointment is confirmed.')
+                                    ? 'Um ou mais serviços exigem pagamento MB WAY antes da confirmação da marcação.'
+                                    : 'One or more services require MB WAY payment before the appointment is confirmed.')
                                 : t('bookingDrawer.prepaymentOptionDescription')}
                             </span>
                           </span>
                           <span className="shrink-0 text-sm font-semibold tabular-nums text-emerald-200">
-                            {(prepaymentIsMandatory ? servicePrepaymentAmount : Number(service?.price ?? 0)).toFixed(2)} €
+                            {(prepaymentIsMandatory ? servicePrepaymentAmount : serviceTotalPrice).toFixed(2)} €
                           </span>
                         </button>
                         {prepaymentActionSelected && (
@@ -2292,7 +2298,7 @@ export function BookingDrawerCanonical({
                                 {t('bookingDrawer.prepaymentAmount')}
                               </span>
                               <strong className="text-zinc-100">
-                                {(prepaymentIsMandatory ? servicePrepaymentAmount : Number(service?.price ?? 0)).toFixed(2)} €
+                                {(prepaymentIsMandatory ? servicePrepaymentAmount : serviceTotalPrice).toFixed(2)} €
                               </strong>
                             </div>
                             <div className="flex items-center justify-between gap-3">
@@ -2388,7 +2394,7 @@ export function BookingDrawerCanonical({
               </div>
               <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025]">
                 <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
-                  <div className="min-w-0"><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Serviço' : 'Service'}</p><p className="mt-1 truncate text-sm font-semibold text-zinc-100">{service?.name}</p><p className="mt-1 text-xs text-zinc-400">{service?.durationMinutes} min · {Number(service?.price ?? 0).toFixed(2)} €</p></div>
+                  <div className="min-w-0"><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Serviços' : 'Services'}</p><div className="mt-1 space-y-1">{selectedServices.map((item) => <p key={item.id} className="truncate text-sm font-semibold text-zinc-100">{item.name} · {Number(item.price ?? 0).toFixed(2)} €</p>)}</div><p className="mt-1 text-xs text-zinc-400">{serviceTotalDuration} min{serviceTotalBuffer > 0 ? ` · + ${serviceTotalBuffer} min preparação` : ''}</p></div>
                   <Button type="button" size="sm" variant="ghost" onClick={() => setStep(1)}>{locale === 'pt' ? 'Editar' : 'Edit'}</Button>
                 </div>
                 <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
@@ -2403,7 +2409,7 @@ export function BookingDrawerCanonical({
                   <div className="min-w-0"><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Cliente' : 'Customer'}</p><p className="mt-1 truncate text-sm font-semibold text-zinc-100">{name}</p><p className="mt-1 break-all text-xs text-zinc-400">{email} · {phone}</p></div>
                   <Button type="button" size="sm" variant="ghost" onClick={() => setStep(4)}>{locale === 'pt' ? 'Editar' : 'Edit'}</Button>
                 </div>
-                {!waitlistOnly ? <div className="flex items-center justify-between gap-3 p-4"><div><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Total do serviço' : 'Service total'}</p><p className="mt-1 text-xs text-zinc-400">{prepaymentActionSelected ? (locale === 'pt' ? 'Pré-pagamento selecionado' : 'Prepayment selected') : (locale === 'pt' ? 'Pagamento conforme as condições da barbearia' : 'Payment according to shop policy')}</p></div><strong className="text-lg tabular-nums text-zinc-100">{Number(service?.price ?? 0).toFixed(2)} €</strong></div> : null}
+                {!waitlistOnly ? <div className="flex items-center justify-between gap-3 p-4"><div><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Total do serviço' : 'Service total'}</p><p className="mt-1 text-xs text-zinc-400">{prepaymentActionSelected ? (locale === 'pt' ? 'Pré-pagamento selecionado' : 'Prepayment selected') : (locale === 'pt' ? 'Pagamento conforme as condições da barbearia' : 'Payment according to shop policy')}</p></div><strong className="text-lg tabular-nums text-zinc-100">{serviceTotalPrice.toFixed(2)} €</strong></div> : null}
               </div>
               {waitlistOnly ? <p className="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.05] p-3 text-xs leading-5 text-emerald-100">{locale === 'pt' ? 'O pedido de lista de espera não reserva um horário. A barbearia contacta-te se surgir uma vaga compatível.' : 'A waitlist request does not reserve a time. The barbershop will contact you if a suitable opening appears.'}</p> : null}
               <div className="flex flex-col-reverse gap-2 sm:flex-row">
@@ -2459,7 +2465,7 @@ export function BookingDrawerCanonical({
                   )
                 ) : (
                   <>
-                    {service?.name} {t('bookingDrawer.with')}{' '}
+                    {selectedServices.map((item) => item.name).join(' + ')} {t('bookingDrawer.with')}{' '}
                     {professional?.name}, {currentDay?.fullDateFormatted},{' '}
                     {t('bookingDrawer.at')} {selectedSlot}.
                   </>
@@ -2520,16 +2526,16 @@ export function BookingDrawerCanonical({
                     </div>
                     <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
                       <p className="text-[11px] text-zinc-500">{locale === 'en' ? 'Duration' : 'Duração'}</p>
-                      <p className="mt-1 text-sm font-medium text-zinc-100">{service?.durationMinutes ?? 0} min</p>
-                      {Number(service?.bufferMinutes ?? 0) > 0 ? (
+                      <p className="mt-1 text-sm font-medium text-zinc-100">{serviceTotalDuration} min</p>
+                      {serviceTotalBuffer > 0 ? (
                         <p className="mt-1 text-[11px] text-amber-300">
-                          + {Number(service?.bufferMinutes)} min {locale === 'pt' ? 'de preparação' : 'buffer'}
+                          + {serviceTotalBuffer} min {locale === 'pt' ? 'de preparação' : 'buffer'}
                         </p>
                       ) : null}
                     </div>
                     <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
                       <p className="text-[11px] text-zinc-500">{locale === 'en' ? 'Service price' : 'Preço do serviço'}</p>
-                      <p className="mt-1 text-sm font-medium text-zinc-100">{service ? Number(service.price).toFixed(2) : '—'} €</p>
+                      <p className="mt-1 text-sm font-medium text-zinc-100">{selectedServices.length ? serviceTotalPrice.toFixed(2) : '—'} €</p>
                     </div>
                   </div>
 

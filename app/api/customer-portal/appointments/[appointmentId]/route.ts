@@ -55,7 +55,7 @@ async function getAuthorizedAppointment(
   const { data: appointment, error } = await admin
     .from('appointments')
     .select(
-      `id,barbershop_id,location_id,date_hour,duration_minutes,buffer_minutes,customer_reschedule_count,status,manual_email,manual_name,client_id,professional_id,service_id,service_price,payment_status,payment_amount,barbershops(name,default_language,opening_time,closing_time,lunch_start,lunch_end,closed_days,weekly_schedule,time_limit_cancellation_hours,customer_reschedule_limit,minimum_booking_notice_minutes),services(id,name,price,duration,buffer_minutes,is_active),professionals(id,name,active,weekly_schedule,buffer_minutes)`,
+      `id,barbershop_id,location_id,date_hour,duration_minutes,buffer_minutes,customer_reschedule_count,status,manual_email,manual_name,client_id,professional_id,service_id,service_price,payment_status,payment_amount,barbershops(name,default_language,opening_time,closing_time,lunch_start,lunch_end,closed_days,weekly_schedule,time_limit_cancellation_hours,customer_reschedule_limit,minimum_booking_notice_minutes),services(id,name,price,duration,buffer_minutes,is_active),appointment_service_items(service_id,service_name,service_price,duration_minutes,buffer_minutes,position),professionals(id,name,active,weekly_schedule,buffer_minutes)`,
     )
     .eq('id', appointmentId)
     .maybeSingle();
@@ -135,11 +135,39 @@ async function getAvailability(
     throw new Error('BOOKING_SERVICE_NOT_AVAILABLE');
   if (professionalResult.error || (professionalId && !professionalSchedule) || (professionalId && professionalId !== appointment.professional_id && professionalSchedule?.active !== true))
     throw new Error('PROFESSIONAL_SCHEDULE_LOOKUP_FAILED');
+  const serviceItems = (appointment.appointment_service_items ?? []).slice().sort((a: any, b: any) => a.position - b.position);
+  const isMultiService = serviceItems.length > 1;
+  const serviceIds = serviceItems.map((item: any) => item.service_id);
+  if (professionalId && isMultiService) {
+    const { data: assignments, error: assignmentsError } = await admin
+      .from('professional_service_assignments')
+      .select('service_id')
+      .eq('barbershop_id', appointment.barbershop_id)
+      .eq('professional_id', professionalId);
+    if (assignmentsError) throw new Error('PROFESSIONAL_SERVICE_LOOKUP_FAILED');
+    const assignedIds = new Set((assignments ?? []).map((item: any) => item.service_id));
+    if (assignedIds.size > 0 && serviceIds.some((id: string) => !assignedIds.has(id)))
+      throw new Error('PROFESSIONAL_SERVICE_NOT_ASSIGNED');
+  }
+  if (appointment.location_id && isMultiService) {
+    const { data: locationAssignments, error: locationAssignmentsError } = await admin
+      .from('location_services')
+      .select('service_id')
+      .eq('barbershop_id', appointment.barbershop_id)
+      .eq('location_id', appointment.location_id)
+      .in('service_id', serviceIds)
+      .eq('active', true);
+    if (locationAssignmentsError || (locationAssignments ?? []).length !== serviceIds.length)
+      throw new Error('BOOKING_SERVICE_NOT_AVAILABLE_AT_LOCATION');
+  }
   const durationMinutes = serviceId === appointment.service_id
     ? Math.max(1, Math.min(1440, Math.max(Number(appointment.duration_minutes ?? 0), Number(service.duration ?? 30))))
     : Math.max(1, Math.min(1440, Number(service.duration ?? 30)));
+  const bundleBufferMinutes = isMultiService
+    ? serviceItems.reduce((total: number, item: any) => total + Math.max(0, Number(item.buffer_minutes ?? 0)), 0)
+    : Number(service.buffer_minutes ?? 0);
   const bufferMinutes = professionalSchedule?.buffer_minutes == null
-    ? Math.max(0, Math.min(120, Number(service.buffer_minutes ?? 0)))
+    ? Math.max(0, Math.min(120, bundleBufferMinutes))
     : Math.max(0, Math.min(120, Number(professionalSchedule.buffer_minutes) || 0));
   const duration = durationMinutes + bufferMinutes;
   const shopSchedule = normalizeWeeklySchedule(
@@ -318,11 +346,32 @@ async function GET__unobserved(
           bufferMinutes: Math.max(0, Number(appointment.buffer_minutes ?? currentService.buffer_minutes ?? 0)), active: false,
         });
       }
-      const professionals = (professionalsResult.data ?? []).map((item) => ({ id: item.id, name: item.name, active: true }));
+      const serviceItems = (appointment.appointment_service_items ?? []).slice().sort((a: any, b: any) => a.position - b.position);
+      let eligibleProfessionals = professionalsResult.data ?? [];
+      if (serviceItems.length > 1 && eligibleProfessionals.length) {
+        const { data: assignments, error: assignmentsError } = await admin
+          .from('professional_service_assignments')
+          .select('professional_id,service_id')
+          .eq('barbershop_id', appointment.barbershop_id)
+          .in('professional_id', eligibleProfessionals.map((item) => item.id));
+        if (assignmentsError) return jsonError('Não foi possível validar os serviços dos barbeiros.', 503);
+        const professionalsWithAssignments = new Set((assignments ?? []).map((item: any) => item.professional_id));
+        const assignedServicesByProfessional = new Map<string, Set<string>>();
+        for (const assignment of assignments ?? []) {
+          const assigned = assignedServicesByProfessional.get(assignment.professional_id) ?? new Set<string>();
+          assigned.add(assignment.service_id);
+          assignedServicesByProfessional.set(assignment.professional_id, assigned);
+        }
+        eligibleProfessionals = eligibleProfessionals.filter((item) =>
+          !professionalsWithAssignments.has(item.id) ||
+          serviceItems.every((serviceItem: any) => assignedServicesByProfessional.get(item.id)?.has(serviceItem.service_id)),
+        );
+      }
+      const professionals = eligibleProfessionals.map((item) => ({ id: item.id, name: item.name, active: true }));
       if (currentProfessional?.id && !professionals.some((item) => item.id === currentProfessional.id)) {
         professionals.unshift({ id: currentProfessional.id, name: currentProfessional.name ?? 'Barbeiro atual', active: false });
       }
-      return NextResponse.json({ success: true, services, professionals }, { headers: { 'Cache-Control': 'no-store' } });
+      return NextResponse.json({ success: true, services, professionals, multiService: serviceItems.length > 1, serviceIds: serviceItems.map((item: any) => item.service_id), serviceNames: serviceItems.map((item: any) => item.service_name) }, { headers: { 'Cache-Control': 'no-store' } });
     }
 
     const date = searchParams.get('date') || '';
@@ -508,6 +557,8 @@ async function PATCH__unobserved(
     const nextServiceId = requestedServiceId === undefined ? appointment.service_id : requestedServiceId || null;
     const nextProfessionalId = requestedProfessionalId === undefined ? appointment.professional_id : requestedProfessionalId || null;
     if (!nextServiceId) return jsonError('Seleciona um serviço válido.');
+    if ((appointment.appointment_service_items ?? []).length > 1 && nextServiceId !== appointment.service_id)
+      return jsonError('Esta marcação inclui vários serviços. Para alterar os serviços, contacta a barbearia; podes continuar a alterar a data, hora ou profissional.', 409);
     const [{ data: nextService, error: nextServiceError }, professionalResult] = await Promise.all([
       admin.from('services').select('id,name,price,duration,buffer_minutes,is_active')
         .eq('id', nextServiceId).eq('barbershop_id', appointment.barbershop_id).maybeSingle(),
@@ -542,8 +593,31 @@ async function PATCH__unobserved(
       ]);
       if (serviceAssignment.error || professionalAssignment.error)
         return jsonError('Não foi possível validar os serviços e profissionais desta localização.', 503);
-      if (!serviceAssignment.data || (nextProfessionalId && !professionalAssignment.data))
-        return jsonError('O serviço ou profissional não está disponível nesta localização.', 409);
+      const bundleServiceIds = (appointment.appointment_service_items ?? []).length > 1
+        ? (appointment.appointment_service_items ?? []).map((item: any) => item.service_id)
+        : [nextServiceId];
+      const { data: bundleLocationAssignments, error: bundleLocationAssignmentsError } = await admin
+        .from('location_services').select('service_id')
+        .eq('barbershop_id', appointment.barbershop_id)
+        .eq('location_id', appointment.location_id)
+        .in('service_id', bundleServiceIds)
+        .eq('active', true);
+      if (bundleLocationAssignmentsError)
+        return jsonError('Não foi possível validar os serviços desta localização.', 503);
+      if (bundleLocationAssignments?.length !== bundleServiceIds.length || (nextProfessionalId && !professionalAssignment.data))
+        return jsonError('Um dos serviços ou o profissional não está disponível nesta localização.', 409);
+    }
+    if (nextProfessionalId && (appointment.appointment_service_items ?? []).length > 1) {
+      const bundleServiceIds = (appointment.appointment_service_items ?? []).map((item: any) => item.service_id);
+      const { data: assignments, error: assignmentsError } = await admin
+        .from('professional_service_assignments')
+        .select('service_id')
+        .eq('barbershop_id', appointment.barbershop_id)
+        .eq('professional_id', nextProfessionalId);
+      if (assignmentsError) return jsonError('Não foi possível validar os serviços deste barbeiro.', 503);
+      const assignedIds = new Set((assignments ?? []).map((item: any) => item.service_id));
+      if (assignedIds.size > 0 && bundleServiceIds.some((id: string) => !assignedIds.has(id)))
+        return jsonError('Este barbeiro não realiza todos os serviços desta marcação.', 409);
     }
     if (serviceChanged && ['awaiting_review', 'confirmed'].includes(String(appointment.payment_status ?? '')))
       return jsonError('Não é possível alterar o serviço enquanto existir um pagamento pendente ou confirmado associado. Contacta a barbearia para ajustar o pagamento.', 409);
@@ -744,8 +818,8 @@ async function PATCH__unobserved(
       dateHour: updated.date_hour,
       serviceId: nextServiceId,
       professionalId: nextProfessionalId,
-      serviceName: nextService.name,
-      servicePrice: Number(updated.service_price ?? (serviceChanged ? nextService.price ?? 0 : appointment.service_price ?? nextService.price ?? 0)),
+      serviceName: (appointment.appointment_service_items ?? []).slice().sort((a: any, b: any) => a.position - b.position).map((item: any) => item.service_name).join(' + ') || nextService.name,
+      servicePrice: Number(updated.service_price ?? appointment.service_price ?? nextService.price ?? 0),
       professionalName: nextProfessional?.name ?? null,
       locationId: appointment.location_id ?? null,
       locationName: appointment.location?.name ?? null,

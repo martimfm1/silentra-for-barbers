@@ -138,7 +138,7 @@ async function POST__unobserved(request: Request) {
   try {
     const payloadResult = await readJsonObject(request, {
       maxBytes: 4 * 1024,
-      allowedKeys: ['action', 'shopId', 'lookupBy', 'value', 'lookupToken', 'serviceId', 'email', 'phone'],
+      allowedKeys: ['action', 'shopId', 'lookupBy', 'value', 'lookupToken', 'serviceId', 'serviceIds', 'email', 'phone'],
     });
     if (!payloadResult.ok) return payloadResult.response;
     const payload = payloadResult.value;
@@ -181,11 +181,15 @@ async function POST__unobserved(request: Request) {
     }
 
     if (action === 'prepayment-preview') {
-      const serviceId = typeof payload.serviceId === 'string' ? payload.serviceId : '';
+      const serviceIds = Array.isArray(payload.serviceIds) ? payload.serviceIds : [payload.serviceId];
+      const normalizedServiceIds = [...new Set(serviceIds.filter((id): id is string => typeof id === 'string'))];
       const email = normalizeText(payload.email, 254)?.toLowerCase() ?? '';
       const phone = normalizeText(payload.phone, 30) ?? '';
       if (
-        !UUID_PATTERN.test(serviceId) ||
+        normalizedServiceIds.length < 1 ||
+        normalizedServiceIds.length > 10 ||
+        normalizedServiceIds.some((id) => !UUID_PATTERN.test(id)) ||
+        normalizedServiceIds.length !== serviceIds.length ||
         !EMAIL_PATTERN.test(email) ||
         phone.replace(/\D/g, '').length < 7
       ) {
@@ -195,14 +199,13 @@ async function POST__unobserved(request: Request) {
         );
       }
 
-      const { data: service, error: serviceError } = await admin
+      const { data: services, error: serviceError } = await admin
         .from('services')
         .select('id,price,prepayment_enabled,prepayment_scope,prepayment_amount_type,prepayment_amount')
-        .eq('id', serviceId)
+        .in('id', normalizedServiceIds)
         .eq('barbershop_id', shop.barbershop_id)
-        .eq('is_active', true)
-        .maybeSingle();
-      if (serviceError || !service) {
+        .eq('is_active', true);
+      if (serviceError || (services ?? []).length !== normalizedServiceIds.length) {
         return NextResponse.json(
           { success: false, error: 'Serviço indisponível.' },
           { status: 404 },
@@ -228,40 +231,41 @@ async function POST__unobserved(request: Request) {
         hasCompletedVisit = Boolean(previousVisit);
       }
 
-      const scope = service.prepayment_scope ?? 'all';
-      const required =
-        service.prepayment_enabled === true &&
-        (
+      const requiredServices = (services ?? []).filter((service: any) => {
+        const scope = service.prepayment_scope ?? 'all';
+        return service.prepayment_enabled === true && (
           scope === 'all' ||
           (scope === 'new_clients' && !hasCompletedVisit) ||
           (scope === 'returning_clients' && hasCompletedVisit)
         );
-      const priceCents = Math.round(Number(service.price ?? 0) * 100);
-      let amountCents = priceCents;
-      if (required) {
-        const configuredAmount = Number(service.prepayment_amount ?? 0);
-        switch (service.prepayment_amount_type ?? 'full') {
-          case 'full':
-            amountCents = priceCents;
-            break;
-          case 'percentage':
-            amountCents = Math.round(priceCents * configuredAmount / 100);
-            break;
-          case 'fixed':
-            amountCents = Math.round(configuredAmount * 100);
-            break;
-          default:
-            return NextResponse.json(
-              { success: false, error: 'Configuração de pré-pagamento inválida.' },
-              { status: 409 },
-            );
+      });
+      const required = requiredServices.length > 0;
+      let amountCents = 0;
+      for (const service of services ?? []) {
+        const priceCents = Math.round(Number(service.price ?? 0) * 100);
+        const isRequired = requiredServices.some((item: any) => item.id === service.id);
+        let serviceAmountCents = priceCents;
+        if (isRequired) {
+          const configuredAmount = Number(service.prepayment_amount ?? 0);
+          switch (service.prepayment_amount_type ?? 'full') {
+            case 'full':
+              serviceAmountCents = priceCents;
+              break;
+            case 'percentage':
+              if (!Number.isFinite(configuredAmount) || configuredAmount <= 0 || configuredAmount > 100)
+                return NextResponse.json({ success: false, error: 'Percentagem de pré-pagamento inválida.' }, { status: 409 });
+              serviceAmountCents = Math.round(priceCents * configuredAmount / 100);
+              break;
+            case 'fixed':
+              serviceAmountCents = Math.round(configuredAmount * 100);
+              break;
+            default:
+              return NextResponse.json({ success: false, error: 'Configuração de pré-pagamento inválida.' }, { status: 409 });
+          }
+          if (priceCents <= 0 || serviceAmountCents <= 0 || serviceAmountCents > priceCents)
+            return NextResponse.json({ success: false, error: 'O pré-pagamento de um serviço não tem um valor válido.' }, { status: 409 });
         }
-      }
-      if (required && (priceCents <= 0 || amountCents <= 0 || amountCents > priceCents)) {
-        return NextResponse.json(
-          { success: false, error: 'O pré-pagamento deste serviço não tem um valor válido.' },
-          { status: 409 },
-        );
+        amountCents += serviceAmountCents;
       }
 
       return NextResponse.json(

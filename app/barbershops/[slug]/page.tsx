@@ -19,6 +19,7 @@ import type { BarbershopPublicDetails } from './services/public-barbershop.servi
 type BarbershopSearchParams = {
   booking?: string;
   service?: string;
+  services?: string;
   date?: string;
   time?: string;
   professional?: string;
@@ -318,6 +319,9 @@ export default async function BarbershopPage({
               : null,
         }
       : null;
+  const requestedRebookServiceIds = typeof query.services === 'string'
+    ? [...new Set(query.services.split(',').map((id) => id.trim()).filter((id) => UUID_PATTERN.test(id)))].slice(0, 10)
+    : [];
   const bookingDefaults =
     query.booking === '1' &&
     query.rebook === '1' &&
@@ -325,6 +329,7 @@ export default async function BarbershopPage({
     UUID_PATTERN.test(query.service)
       ? {
           serviceId: query.service,
+          serviceIds: requestedRebookServiceIds.length ? requestedRebookServiceIds : [query.service],
           professionalId:
             query.professional && UUID_PATTERN.test(query.professional)
               ? query.professional

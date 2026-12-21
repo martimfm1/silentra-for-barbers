@@ -47,6 +47,8 @@ type Appointment = {
   durationMinutes: number;
   status: string;
   serviceId: string | null;
+  serviceIds?: string[];
+  serviceNames?: string[];
   serviceName: string;
   servicePrice: number;
   professionalId: string | null;
@@ -1434,6 +1436,7 @@ export function MyBookingsPage({
                           else setAvailability(null);
                         }}
                         aria-label={copy('serviceSelectionLabel')}
+                        disabled={(reschedule.serviceIds?.length ?? 0) > 1}
                         className="min-h-12 w-full rounded-xl border border-white/10 bg-zinc-950 px-3 text-base text-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                       >
                         <option value="">{copy('selectService')}</option>
@@ -1443,6 +1446,9 @@ export function MyBookingsPage({
                           </option>
                         ))}
                       </select>
+                      {(reschedule.serviceIds?.length ?? 0) > 1 ? (
+                        <p className="mt-2 text-xs text-zinc-500">{locale === 'pt' ? 'Esta marcação inclui vários serviços. Podes alterar o horário e o profissional; para mudar os serviços, contacta a barbearia.' : 'This booking includes multiple services. You can change the time and professional; contact the shop to change the services.'}</p>
+                      ) : null}
                       {serviceOptions.find((service) => service.id === editServiceId) ? (
                         <p className="mt-2 text-xs text-zinc-500">
                           {serviceOptions.find((service) => service.id === editServiceId)?.durationMinutes} min · {serviceOptions.find((service) => service.id === editServiceId)?.price.toFixed(2)} €
