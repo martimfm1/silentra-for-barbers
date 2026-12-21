@@ -26,6 +26,9 @@ create table if not exists public.appointment_service_items (
 create index if not exists appointment_service_items_tenant_appointment_idx
   on public.appointment_service_items (barbershop_id, appointment_id, position);
 
+create index if not exists appointment_service_items_tenant_service_idx
+  on public.appointment_service_items (barbershop_id, service_id);
+
 alter table public.appointment_service_items enable row level security;
 revoke all on table public.appointment_service_items from public, anon, authenticated, service_role;
 grant select, insert, update, delete on table public.appointment_service_items to service_role;
