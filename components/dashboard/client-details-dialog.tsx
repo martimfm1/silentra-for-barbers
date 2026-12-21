@@ -134,7 +134,7 @@ function statusLabel(status: string, t: (key: string) => string) {
     cancelled: 'common.cancelled',
   };
   const key = statusKeys[status];
-  return key ? t(key) : status;
+  return key ? t(key) : (status === 'no_show' ? 'Falta' : 'Atualizada');
 }
 
 export function ClientDetailsDialog({
@@ -553,8 +553,14 @@ export function ClientDetailsDialog({
                                 </span>
                               </p>
                               {appointment.payment_method ? (
-                                <p className="mt-1 text-xs text-zinc-600">
-                                  {appointment.payment_method}
+                                <p className="mt-1 text-xs text-zinc-500">
+                                  {appointment.payment_method === 'cash'
+                                    ? (locale === 'pt' ? 'Dinheiro' : 'Cash')
+                                    : appointment.payment_method === 'mbway'
+                                      ? 'MB WAY'
+                                      : appointment.payment_method === 'card'
+                                        ? (locale === 'pt' ? 'Cartão' : 'Card')
+                                        : null}
                                 </p>
                               ) : null}
                             </div>
