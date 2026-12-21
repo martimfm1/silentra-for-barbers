@@ -1634,7 +1634,7 @@ export function BookingDrawerCanonical({
                     className="size-4 text-zinc-400"
                     aria-hidden="true"
                   />
-                  <h3 className="text-sm font-semibold">
+                  <h3 id="booking-step-one" className="text-sm font-semibold">
                     {t('bookingDrawer.stepThreeService')}
                   </h3>
                 </div>
@@ -1705,7 +1705,7 @@ export function BookingDrawerCanonical({
                         aria-hidden="true"
                       />
                       <h3
-                        id="booking-step-one"
+                        id="booking-professional-selector"
                         className="text-sm font-semibold"
                       >
                         {t('bookingDrawer.stepOneBarber')}
@@ -1745,7 +1745,7 @@ export function BookingDrawerCanonical({
                         aria-hidden="true"
                       />
                       <h3
-                        id="booking-step-one"
+                        id="booking-professional-selector"
                         className="text-sm font-semibold"
                       >
                         {t('bookingDrawer.stepOneBarber')}
