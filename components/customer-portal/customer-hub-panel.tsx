@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import Image from 'next/image';
 import { Award, CalendarClock, Check, Clock3, Heart, History, Loader2, MessageSquare, Scissors, Sparkles, Star, Trophy, Wallet, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
@@ -235,6 +236,7 @@ export function CustomerHubPanel() {
           )}
         </div>
       </div>
+      <CustomerInspirationBoard en={en} />
       <p className="flex items-center gap-2 px-1 text-[10px] leading-5 text-zinc-600"><Clock3 className="size-3.5 shrink-0" />{en ? 'Your statistics are calculated from completed appointments associated with your verified account.' : 'As estatísticas são calculadas a partir das marcações concluídas associadas à tua conta verificada.'}</p>
     </section>
   );
@@ -245,4 +247,148 @@ function Stat({ icon, value, label }: { icon: ReactNode; value: string; label: s
     <div className="flex items-center gap-1.5 text-emerald-200">{icon}<span className="truncate text-[10px] font-medium text-zinc-500">{label}</span></div>
     <p className="mt-2 truncate text-lg font-semibold tabular-nums text-white">{value}</p>
   </div>;
+}
+
+
+type InspirationPhoto = {
+  id: string;
+  displayName: string;
+  contentType: string;
+  fileSize: number;
+  createdAt: string;
+  imageUrl: string;
+};
+
+function CustomerInspirationBoard({ en }: { en: boolean }) {
+  const [photos, setPhotos] = useState<InspirationPhoto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const [caption, setCaption] = useState('');
+
+  const copy = {
+    title: en ? 'Style inspiration' : 'Inspirações de estilo',
+    description: en ? 'Save haircut references to show your barber at your next visit.' : 'Guarda referências de cortes para mostrares ao teu barbeiro na próxima visita.',
+    add: en ? 'Add photo' : 'Adicionar fotografia',
+    empty: en ? 'Your private inspiration board is empty.' : 'Ainda não tens fotografias no teu quadro de inspirações.',
+    caption: en ? 'Optional note (e.g. low fade)' : 'Nota opcional (ex.: low fade)',
+    remove: en ? 'Remove photo' : 'Remover fotografia',
+    uploadError: en ? 'Could not upload this image.' : 'Não foi possível carregar esta imagem.',
+    removeError: en ? 'Could not remove this image.' : 'Não foi possível remover esta imagem.',
+    size: en ? 'Up to 5 MB · JPG, PNG or WebP' : 'Até 5 MB · JPG, PNG ou WebP',
+  };
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const response = await fetch('/api/customer-portal/inspirations', { cache: 'no-store', headers: { Accept: 'application/json' } });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || copy.uploadError);
+      setPhotos(Array.isArray(body.photos) ? body.photos : []);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : copy.uploadError);
+    } finally {
+      setLoading(false);
+    }
+  }, [copy.uploadError]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const upload = async (file: File) => {
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.set('image', file);
+      form.set('displayName', caption);
+      const response = await fetch('/api/customer-portal/inspirations', { method: 'POST', body: form });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || copy.uploadError);
+      setCaption('');
+      toast.success(en ? 'Inspiration saved.' : 'Inspiração guardada.');
+      await load();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : copy.uploadError);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const remove = async (photoId: string) => {
+    if (!window.confirm(en ? 'Remove this inspiration photo?' : 'Queres remover esta fotografia?')) return;
+    setDeleting(photoId);
+    try {
+      const response = await fetch('/api/customer-portal/inspirations', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ photoId }),
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || copy.removeError);
+      setPhotos((current) => current.filter((photo) => photo.id !== photoId));
+      toast.success(en ? 'Photo removed.' : 'Fotografia removida.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : copy.removeError);
+    } finally {
+      setDeleting(null);
+    }
+  };
+
+  return (
+    <section className="rounded-2xl border border-white/[0.07] bg-white/[0.018] p-4" aria-labelledby="customer-inspiration-title">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 id="customer-inspiration-title" className="flex items-center gap-2 text-sm font-semibold text-white"><Sparkles className="size-4 text-emerald-200" />{copy.title}</h3>
+          <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-500">{copy.description}</p>
+        </div>
+        <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] tabular-nums text-zinc-500">{photos.length}/30</span>
+      </div>
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+        <input
+          value={caption}
+          onChange={(event) => setCaption(event.target.value)}
+          maxLength={80}
+          placeholder={copy.caption}
+          aria-label={copy.caption}
+          className="min-h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-zinc-950 px-3 text-xs text-zinc-100 outline-none focus:border-emerald-300/50"
+        />
+        <label className={'inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl bg-emerald-200 px-4 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-100 ' + (uploading || photos.length >= 30 ? 'pointer-events-none opacity-50' : '')}>
+          {uploading ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <Sparkles className="mr-2 size-3.5" />}
+          {uploading ? (en ? 'Uploading…' : 'A carregar…') : copy.add}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="sr-only"
+            disabled={uploading || photos.length >= 30}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = '';
+              if (file) void upload(file);
+            }}
+          />
+        </label>
+      </div>
+      <p className="mt-2 text-[10px] text-zinc-600">{copy.size}</p>
+      {loading ? (
+        <div className="mt-4 flex min-h-20 items-center justify-center gap-2 text-xs text-zinc-500" role="status"><Loader2 className="size-3.5 animate-spin" />{en ? 'Loading inspirations…' : 'A carregar inspirações…'}</div>
+      ) : photos.length === 0 ? (
+        <p className="mt-4 rounded-xl border border-dashed border-white/10 p-4 text-xs leading-5 text-zinc-500">{copy.empty}</p>
+      ) : (
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+          {photos.map((photo) => (
+            <article key={photo.id} className="group relative overflow-hidden rounded-xl border border-white/10 bg-black/20">
+              <div className="relative aspect-[4/5]">
+                <Image src={photo.imageUrl} alt={photo.displayName || (en ? 'Haircut inspiration' : 'Inspiração de corte')} fill unoptimized sizes="(max-width: 640px) 50vw, 20vw" className="object-cover" />
+              </div>
+              <div className="flex min-h-10 items-center justify-between gap-1 px-2">
+                <p className="min-w-0 truncate text-[10px] text-zinc-300">{photo.displayName || (en ? 'Inspiration' : 'Inspiração')}</p>
+                <button type="button" onClick={() => void remove(photo.id)} disabled={deleting !== null} aria-label={copy.remove} title={copy.remove} className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-rose-300/10 hover:text-rose-200 disabled:opacity-40">
+                  {deleting === photo.id ? <Loader2 className="size-3 animate-spin" /> : <X className="size-3.5" />}
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  );
 }
