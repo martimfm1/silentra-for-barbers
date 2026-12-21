@@ -116,6 +116,9 @@ jobs:
       - name: Notification center security and UX contracts
         run: pnpm qa:notification-center
 
+      - name: Reviews management and notification contracts
+        run: pnpm qa:reviews
+
       - name: Security hardening follow-up contracts
         run: pnpm qa:security-hardening-followup
 
