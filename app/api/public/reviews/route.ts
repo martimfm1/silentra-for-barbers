@@ -194,10 +194,18 @@ async function POST__unobserved(request: Request) {
           .maybeSingle();
 
         if (professional?.user_id) {
-          professionalRecipient = {
-            userId: professional.user_id,
-            name: professional.name,
-          };
+          const { data: professionalUser } = await database
+            .from('users')
+            .select('auth_user_id')
+            .eq('id', professional.user_id)
+            .maybeSingle();
+
+          if (professionalUser?.auth_user_id) {
+            professionalRecipient = {
+              userId: professionalUser.auth_user_id,
+              name: professional.name,
+            };
+          }
         }
       }
     }
