@@ -160,7 +160,9 @@ assert.match(servicePage, /hasLoadedServicesRef\.current = true/);
 
 assert.match(bookingDataApi, /service\.buffer_minutes/);
 assert.match(bookingDataApi, /reservedDuration/);
-assert.match(bookingApi, /selectedServices\.reduce\(\(total, item\) => total \+ Math\.max\(0, Number\(item\.buffer_minutes \?\? 0\)\), 0\)/);\nassert.match(bookingApi, /selectedProfessional\?\.buffer_minutes/);\nassert.match(bookingApi, /const requestedEnd = requestedStart \+ durationMinutes \+ bufferMinutes/);
+assert.match(bookingApi, /selectedServices\.reduce\(\(total, item\) => total \+ Math\.max\(0, Number\(item\.buffer_minutes \?\? 0\)\), 0\)/);
+assert.match(bookingApi, /selectedProfessional\?\.buffer_minutes/);
+assert.match(bookingApi, /const requestedEnd = requestedStart \+ durationMinutes \+ bufferMinutes/);
 
 
 for (const source of [
