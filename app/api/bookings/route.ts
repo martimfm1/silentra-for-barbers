@@ -31,6 +31,7 @@ type BookingRequestBody = {
   locationId?: unknown;
   integrationKey?: unknown;
   service?: unknown;
+  serviceIds?: unknown;
   date?: unknown;
   slot?: unknown;
   professionalId?: unknown;
@@ -105,6 +106,7 @@ async function POST__unobserved(request: Request) {
         'locationId',
         'integrationKey',
         'service',
+        'serviceIds',
         'date',
         'slot',
         'professionalId',
@@ -123,6 +125,7 @@ async function POST__unobserved(request: Request) {
       locationId,
       integrationKey,
       service,
+      serviceIds,
       date,
       slot,
       professionalId,
@@ -133,6 +136,7 @@ async function POST__unobserved(request: Request) {
       customerMarketingEmailConsent,
       prepayment,
     } = payload as BookingRequestBody;
+    const normalizedServiceIds = Array.isArray(serviceIds) ? serviceIds : typeof service === 'string' ? [service] : [];
     let isPrepayment = prepayment === true;
     if (
       customerMarketingEmailConsent !== undefined &&
@@ -176,6 +180,11 @@ async function POST__unobserved(request: Request) {
         (typeof integrationKey !== 'string' || !UUID_PATTERN.test(integrationKey))) ||
       typeof service !== 'string' ||
       !UUID_PATTERN.test(service) ||
+      normalizedServiceIds.length < 1 ||
+      normalizedServiceIds.length > 10 ||
+      normalizedServiceIds.some((id) => typeof id !== 'string' || !UUID_PATTERN.test(id)) ||
+      new Set(normalizedServiceIds).size !== normalizedServiceIds.length ||
+      normalizedServiceIds[0] !== service ||
       !name ||
       !phone ||
       !email ||
@@ -333,10 +342,9 @@ async function POST__unobserved(request: Request) {
         .select('id')
         .eq('barbershop_id', barbershopId)
         .eq('location_id', bookingLocation.id)
-        .eq('service_id', service)
-        .eq('active', true)
-        .maybeSingle();
-      if (serviceAssignmentError || !serviceAssignment) {
+        .in('service_id', normalizedServiceIds)
+        .eq('active', true);
+      if (serviceAssignmentError || (serviceAssignment?.length ?? 0) !== normalizedServiceIds.length) {
         return NextResponse.json(
           { success: false, error: 'O serviço selecionado não está disponível nesta localização.' },
           { status: 409 },
@@ -499,14 +507,15 @@ async function POST__unobserved(request: Request) {
       : shopSchedule;
     const daySchedule = getDailySchedule(effectiveSchedule, selectedWeekday);
     const requestedStart = timeToMinutes(bookingTime);
-    const { data: selectedService, error: serviceError } = await admin
+    const { data: selectedServiceRows, error: serviceError } = await admin
       .from('services')
       .select('id,name,duration,buffer_minutes,price,prepayment_enabled,prepayment_scope,prepayment_amount_type,prepayment_amount')
-      .eq('id', service)
+      .in('id', normalizedServiceIds)
       .eq('barbershop_id', barbershopId)
-      .eq('is_active', true)
-      .maybeSingle();
-    if (serviceError || !selectedService)
+      .eq('is_active', true);
+    const selectedServices = normalizedServiceIds.map((id) => (selectedServiceRows ?? []).find((item: any) => item.id === id)).filter(Boolean) as any[];
+    const selectedService = selectedServices[0] ?? null;
+    if (serviceError || selectedServices.length !== normalizedServiceIds.length || !selectedService)
       return NextResponse.json(
         { success: false, error: 'Serviço indisponível para esta barbearia.' },
         { status: 400 },
