@@ -32,6 +32,14 @@ create index if not exists appointment_service_items_tenant_service_idx
 alter table public.appointment_service_items enable row level security;
 revoke all on table public.appointment_service_items from public, anon, authenticated, service_role;
 grant select, insert, update, delete on table public.appointment_service_items to service_role;
+-- Authenticated tenant users need read access for agenda, customer history and
+-- appointment detail screens. Writes remain exclusively inside service-role RPCs.
+grant select on table public.appointment_service_items to authenticated;
+create policy "Tenant members can read appointment service items"
+  on public.appointment_service_items
+  for select
+  to authenticated
+  using (private.has_barbershop_permission(barbershop_id, array['agenda', 'appointments']::text[]));
 
 -- Preserve the total booking price on the parent appointment. Legacy
 -- single-service appointments continue to use the catalog snapshot as before.
