@@ -294,6 +294,7 @@ async function GET__unobserved(request: Request) {
         .from('reviews')
         .select('rating')
         .in('barbershop_id', reviewShopIds)
+        .eq('moderation_status', 'published')
         .gte('created_at', from.toISOString())
         .lte('created_at', to.toISOString());
       if (periodReviewsError) throw periodReviewsError;
