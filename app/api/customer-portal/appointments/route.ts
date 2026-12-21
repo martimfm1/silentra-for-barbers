@@ -207,6 +207,7 @@ async function GET__unobserved(request: Request) {
         rebook: '1',
         service: item.serviceId,
       });
+      if (item.serviceIds?.length > 1) query.set('services', item.serviceIds.join(','));
       if (item.professionalId) query.set('professional', item.professionalId);
       const bookingPath =
         profile.barbershop_id === AGENDA_DO_VICTOR_BARBERSHOP_ID &&
