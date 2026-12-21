@@ -345,7 +345,7 @@ async function PATCH__unobserved(
       );
       const serviceBufferMinutes = completedBundleItems.length > 1
         ? completedBundleItems.reduce((total: number, item: any) => total + Math.max(0, Number(item.buffer_minutes ?? 0)), 0)
-        : Math.max(0, Math.min(120, Math.round(Number(selectedService.buffer_minutes ?? 0)));
+        : Math.max(0, Math.min(120, Math.round(Number(selectedService.buffer_minutes ?? 0))));
       const bufferMinutes =
         selectedProfessional?.buffer_minutes == null
           ? serviceBufferMinutes
@@ -574,7 +574,7 @@ async function PATCH__unobserved(
       : Math.max(1, Math.min(1440, Math.round(Math.max(Number(appointment.duration_minutes ?? 0), Number(selectedService.duration ?? 30)))));
     const serviceBufferMinutes = bundleItems.length > 1
       ? bundleItems.reduce((total: number, item: any) => total + Math.max(0, Number(item.buffer_minutes ?? 0)), 0)
-      : Math.max(0, Math.min(120, Math.round(Number(selectedService.buffer_minutes ?? 0)));
+      : Math.max(0, Math.min(120, Math.round(Number(selectedService.buffer_minutes ?? 0))));
     const bufferMinutes = selectedProfessional?.buffer_minutes == null
       ? serviceBufferMinutes
       : Math.max(0, Math.min(120, Math.round(Number(selectedProfessional.buffer_minutes) || 0)));
