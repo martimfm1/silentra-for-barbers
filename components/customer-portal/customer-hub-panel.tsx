@@ -127,7 +127,7 @@ export function CustomerHubPanel() {
     }
   };
 
-  const formatDate = (value: string) => new Intl.DateTimeFormat(en ? 'en-GB' : 'pt-PT', { dateStyle: 'medium' }).format(new Date(value));
+  const formatDate = (value: string) => new Intl.DateTimeFormat(en ? 'en-GB' : 'pt-PT', { dateStyle: 'medium' }).format(new Date(/^\\d{4}-\\d{2}-\\d{2}$/.test(value) ? value + 'T12:00:00' : value));
   const money = new Intl.NumberFormat(en ? 'en-IE' : 'pt-PT', { style: 'currency', currency: 'EUR' });
   const activeWaitlist = data.waitlist.filter((entry) => entry.status === 'waiting' || entry.status === 'offered');
   const statusLabel = (status: WaitlistEntry['status']) => ({
