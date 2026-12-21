@@ -15,6 +15,7 @@ import {
   Clock3,
   Users,
   Scissors,
+  Star,
   Briefcase,
   Headset,
   Bell,
@@ -72,6 +73,7 @@ const primaryItems: SidebarItem[] = [
 
 const managementItems: SidebarItem[] = [
   { href: '/dashboard/clientes', label: 'Clientes', icon: Users },
+  { href: '/dashboard/reviews', label: 'Avaliações', icon: Star },
   { href: '/dashboard/servicos', label: 'Serviços', icon: Scissors },
 ];
 
@@ -175,6 +177,7 @@ const englishLabels: Record<string, string> = {
   'Visão geral': 'Overview',
   Agenda: 'Appointments',
   Clientes: 'Clients',
+  Avaliações: 'Reviews',
   Serviços: 'Services',
   Equipa: 'Team',
   'Automações de clientes': 'Customer automations',
