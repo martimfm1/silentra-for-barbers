@@ -138,7 +138,7 @@ async function PUT__unobserved(request: Request) {
       admin.from('users').select('id').eq('role', 'client').eq('auth_user_id', session.authUserId),
     ]);
     if (emailError || authError) return errorResponse('Não foi possível validar o profissional.', 503);
-    const clientIds = Array.from(new Set([...(emailClients ?? []), ...(authClients ?? [])].map((row) => row.id).filter((id): id is string => Boolean(id)));
+    const clientIds = Array.from(new Set([...(emailClients ?? []), ...(authClients ?? [])].map((row) => row.id).filter((id): id is string => Boolean(id))));
     const visitQueries = [
       admin.from('appointments').select('barbershop_id').eq('professional_id', professionalId).in('manual_email', session.emails).limit(1),
       ...(clientIds.length ? [admin.from('appointments').select('barbershop_id').eq('professional_id', professionalId).in('client_id', clientIds).limit(1)] : []),
