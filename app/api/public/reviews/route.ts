@@ -146,7 +146,7 @@ async function POST__unobserved(request: Request) {
     const database = createAdminClient();
     const { data: shop, error: shopError } = await database
       .from('shops')
-      .select('id, public_profile_enabled, is_active')
+      .select('id, barbershop_id, public_profile_enabled, is_active')
       .eq('id', shopId)
       .maybeSingle();
 
