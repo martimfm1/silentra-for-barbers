@@ -74,7 +74,7 @@ returns public.reviews
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare
   v_review public.reviews;
   v_token_id uuid;
