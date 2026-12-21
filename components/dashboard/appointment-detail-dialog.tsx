@@ -76,14 +76,6 @@ function activityLabel(action: string, isEnglish: boolean): string {
   return value ? value[isEnglish ? 1 : 0] : isEnglish ? 'Booking updated' : 'Marcação atualizada';
 }
 
-function activityNotificationDetail(
-  _event: AppointmentActivity,
-  _isEnglish: boolean,
-): string | null {
-  // Delivery diagnostics belong in internal monitoring, not in a barber's activity history.
-  return null;
-}
-
 function activityDetail(event: AppointmentActivity, isEnglish: boolean): string | null {
   if (event.action === 'appointment.attendance_classified') {
     const outcome = event.metadata.outcome === 'no_show'
@@ -2018,11 +2010,6 @@ export function AppointmentDetailDialog({
                           {activityDetail(event, isEnglish) ? (
                             <p className="mt-1 text-xs text-zinc-500">
                               {activityDetail(event, isEnglish)}
-                            </p>
-                          ) : null}
-                          {activityNotificationDetail(event, isEnglish) ? (
-                            <p className="mt-1 text-xs text-zinc-500">
-                              {activityNotificationDetail(event, isEnglish)}
                             </p>
                           ) : null}
                           {event.id === visibleActivityEvents[visibleActivityEvents.length - 1]?.id &&
