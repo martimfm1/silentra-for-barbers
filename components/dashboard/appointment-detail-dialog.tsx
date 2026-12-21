@@ -874,7 +874,9 @@ export function AppointmentDetailDialog({
   const email = appointment.users?.email || appointment.manual_email || '';
   const birthDate =
     appointment.users?.birth_date || appointment.manual_birth_date;
-  const serviceName = appointment.services?.name || 'Serviço';
+  const serviceName = appointment.appointment_service_items?.length
+    ? appointment.appointment_service_items.slice().sort((a, b) => a.position - b.position).map((item) => item.service_name).join(' + ')
+    : appointment.services?.name || 'Serviço';
   const professionalName = appointment.professionals?.name || 'Sem barbeiro';
   const extra = Number(appointment.value_products ?? 0);
   const servicePrice = Number(appointment.service_price ?? appointment.services?.price ?? 0);
