@@ -72,6 +72,7 @@ export function useProfessionals(
           commission_percentage: commission,
           buffer_minutes: editingProfessional.buffer_minutes ?? null,
         },
+        barbershopId || '',
       );
 
       if (error) throw error;
@@ -90,7 +91,7 @@ export function useProfessionals(
   const handleDeleteProfessional = async (id: string) => {
     setLoading(true);
     try {
-      const { error } = await professionalService.delete(id);
+      const { error } = await professionalService.delete(id, barbershopId || '');
       if (error) throw error;
       toast.success('Barbeiro removido.');
       await onRefreshData();
