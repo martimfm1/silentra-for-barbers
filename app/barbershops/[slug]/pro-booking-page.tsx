@@ -258,8 +258,8 @@ export default function ProBookingPage({
     <main
       className={
         agendaHeroLayout
-          ? 'relative min-h-dvh overflow-x-clip bg-[#f7f7f5] text-[#171717] lg:bg-[#09090b] lg:text-white'
-          : 'min-h-screen overflow-x-clip bg-[#f7f7f5] text-[#171717]'
+          ? 'relative min-h-dvh overflow-x-clip bg-[#09090b] text-zinc-50'
+          : 'silentra-page-shell min-h-screen overflow-x-clip bg-[#09090b] text-zinc-50'
       }
     >
       {agendaHeroLayout ? (
@@ -300,7 +300,7 @@ export default function ProBookingPage({
 
               <section
                 aria-labelledby="agenda-service-heading"
-                className="w-full min-w-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#101013]/90 p-4 shadow-[0_32px_100px_rgba(0,0,0,.48)] backdrop-blur-2xl sm:rounded-[30px] sm:p-6 lg:p-7"
+                className="w-full min-w-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#111113]/95 p-4 shadow-[0_32px_100px_rgba(0,0,0,.48)] backdrop-blur-2xl sm:rounded-[30px] sm:p-6 lg:p-7"
               >
                 <header className="mb-5 border-b border-white/10 pb-5 sm:mb-6 sm:pb-6">
                   <h2
@@ -342,7 +342,7 @@ export default function ProBookingPage({
                           <button
                             type="button"
                             onClick={() => openBooking(service.id)}
-                            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl bg-white px-5 text-xs font-semibold text-[#111114] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#101013] sm:min-w-28"
+                            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl bg-emerald-300 px-5 text-xs font-semibold text-zinc-950 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101013] sm:min-w-28"
                           >
                             {t('proBookingPage.choose')}
                           </button>
@@ -385,7 +385,7 @@ export default function ProBookingPage({
 
           {/* Mobile/tablet: restore the previous centered banner and light service card. */}
           <section
-            className="relative flex min-h-[250px] items-center justify-center bg-[#d8d8d2] bg-cover bg-center px-5 py-12 text-center sm:min-h-[330px] sm:pb-16 lg:hidden"
+            className="relative flex min-h-[250px] items-center justify-center bg-zinc-900 bg-cover bg-center px-5 py-12 text-center sm:min-h-[330px] sm:pb-16 lg:hidden"
             style={{
               backgroundImage:
                 'linear-gradient(90deg,rgba(0,0,0,.48),rgba(0,0,0,.16)),url("' +
@@ -394,7 +394,7 @@ export default function ProBookingPage({
             }}
           >
             <div className="mx-auto w-full max-w-3xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/75">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-200">
                 {t('proBookingPage.eyebrow')}
               </p>
               <h1 className="mt-3 max-w-2xl break-words text-3xl font-semibold tracking-tight text-white drop-shadow sm:text-5xl">
@@ -404,35 +404,35 @@ export default function ProBookingPage({
           </section>
 
           <section className="relative z-10 mx-auto -mt-7 w-full max-w-3xl px-4 pb-16 sm:px-6 lg:hidden">
-            <div className="overflow-hidden rounded-sm bg-white shadow-[0_14px_50px_rgba(0,0,0,.08)]">
-              <header className="border-b border-[#ededeb] px-5 py-7 sm:px-9 sm:py-8">
-                <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#8a8a84]">
+            <div className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111113]/95 shadow-[0_24px_80px_rgba(0,0,0,.32)] backdrop-blur-2xl">
+              <header className="border-b border-white/[0.08] px-5 py-7 sm:px-9 sm:py-8">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">
                   {t('proBookingPage.onlineBooking')}
                 </p>
                 <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
                   {t('proBookingPage.title')}
                 </h2>
-                <p className="mt-2 text-sm leading-6 text-[#777771]">
+                <p className="mt-2 text-sm leading-6 text-zinc-400">
                   {t('proBookingPage.subtitle')}
                 </p>
               </header>
 
               <div className="px-5 sm:px-9">
-                <h3 className="py-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#777771]">
+                <h3 className="py-5 text-xs font-semibold uppercase tracking-[0.14em] text-zinc-400">
                   {t('proBookingPage.services')}
                 </h3>
                 {services.length > 0 ? (
                   services.map((service, index) => (
                     <article
                       key={service.id}
-                      className={`border-t border-[#ededeb] py-5 sm:py-6 ${index === services.length - 1 ? 'border-b' : ''}`}
+                      className={`border-t border-white/[0.08] py-5 sm:py-6 ${index === services.length - 1 ? 'border-b' : ''}`}
                     >
                       <div className="flex items-center justify-between gap-4">
                         <div className="min-w-0">
-                          <h4 className="break-words text-base font-semibold text-[#222] sm:text-lg">
+                          <h4 className="break-words text-base font-semibold text-zinc-100 sm:text-lg">
                             {service.name}
                           </h4>
-                          <p className="mt-1 text-sm text-[#85857f]">
+                          <p className="mt-1 text-sm text-zinc-400">
                             {t('proBookingPage.duration', {
                               minutes: service.duration,
                             })}
@@ -445,7 +445,7 @@ export default function ProBookingPage({
                           <button
                             type="button"
                             onClick={() => openBooking(service.id)}
-                            className="mt-3 inline-flex min-h-10 items-center justify-center bg-[#171717] px-4 text-xs font-semibold text-white transition hover:bg-[#3b3b38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#171717]"
+                            className="mt-3 inline-flex min-h-10 items-center justify-center bg-[#171717] px-4 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-emerald-400"
                           >
                             {t('proBookingPage.choose')}
                           </button>
@@ -454,17 +454,17 @@ export default function ProBookingPage({
                     </article>
                   ))
                 ) : (
-                  <p className="border-y border-[#ededeb] py-8 text-sm text-[#777771]">
+                  <p className="border-y border-white/[0.08] py-8 text-sm text-zinc-400">
                     {t('proBookingPage.noServices')}
                   </p>
                 )}
               </div>
 
-              <footer className="px-5 py-6 text-center text-xs text-[#969690] sm:px-9">
+              <footer className="px-5 py-6 text-center text-xs text-zinc-500 sm:px-9">
                 <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
                   <Link
                     href="/booking-terms"
-                    className="underline underline-offset-4 hover:text-[#333]"
+                    className="underline underline-offset-4 hover:text-zinc-200"
                   >
                     {locale === 'en'
                       ? 'Booking policy'
@@ -472,7 +472,7 @@ export default function ProBookingPage({
                   </Link>
                   <Link
                     href="/privacy"
-                    className="underline underline-offset-4 hover:text-[#333]"
+                    className="underline underline-offset-4 hover:text-zinc-200"
                   >
                     {locale === 'en'
                       ? 'Privacy policy'
@@ -492,7 +492,7 @@ export default function ProBookingPage({
       ) : (
         <>
           <section
-            className="relative flex min-h-[250px] items-center justify-center bg-[#d8d8d2] bg-cover bg-center px-5 py-12 text-center sm:min-h-[330px] sm:pb-16"
+            className="relative flex min-h-[250px] items-center justify-center bg-zinc-900 bg-cover bg-center px-5 py-12 text-center sm:min-h-[330px] sm:pb-16"
             style={{
               backgroundImage:
                 'linear-gradient(90deg,rgba(0,0,0,.48),rgba(0,0,0,.16)),url("' +
@@ -501,7 +501,7 @@ export default function ProBookingPage({
             }}
           >
             <div className="mx-auto w-full max-w-3xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/75">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-200">
                 {t('proBookingPage.eyebrow')}
               </p>
               <h1 className="mt-3 max-w-2xl break-words text-3xl font-semibold tracking-tight text-white drop-shadow sm:text-5xl">
@@ -511,35 +511,35 @@ export default function ProBookingPage({
           </section>
 
           <section className="relative z-10 mx-auto -mt-7 w-full max-w-3xl px-4 pb-16 sm:px-6">
-            <div className="overflow-hidden rounded-sm bg-white shadow-[0_14px_50px_rgba(0,0,0,.08)]">
-              <header className="border-b border-[#ededeb] px-5 py-7 sm:px-9 sm:py-8">
-                <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#8a8a84]">
+            <div className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111113]/95 shadow-[0_24px_80px_rgba(0,0,0,.32)] backdrop-blur-2xl">
+              <header className="border-b border-white/[0.08] px-5 py-7 sm:px-9 sm:py-8">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">
                   {t('proBookingPage.onlineBooking')}
                 </p>
                 <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
                   {t('proBookingPage.title')}
                 </h2>
-                <p className="mt-2 text-sm leading-6 text-[#777771]">
+                <p className="mt-2 text-sm leading-6 text-zinc-400">
                   {t('proBookingPage.subtitle')}
                 </p>
               </header>
 
               <div className="px-5 sm:px-9">
-                <h3 className="py-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#777771]">
+                <h3 className="py-5 text-xs font-semibold uppercase tracking-[0.14em] text-zinc-400">
                   {t('proBookingPage.services')}
                 </h3>
                 {services.length > 0 ? (
                   services.map((service, index) => (
                     <article
                       key={service.id}
-                      className={`border-t border-[#ededeb] py-5 sm:py-6 ${index === services.length - 1 ? 'border-b' : ''}`}
+                      className={`border-t border-white/[0.08] py-5 sm:py-6 ${index === services.length - 1 ? 'border-b' : ''}`}
                     >
                       <div className="flex items-center justify-between gap-4">
                         <div className="min-w-0">
-                          <h4 className="break-words text-base font-semibold text-[#222] sm:text-lg">
+                          <h4 className="break-words text-base font-semibold text-zinc-100 sm:text-lg">
                             {service.name}
                           </h4>
-                          <p className="mt-1 text-sm text-[#85857f]">
+                          <p className="mt-1 text-sm text-zinc-400">
                             {t('proBookingPage.duration', {
                               minutes: service.duration,
                             })}
@@ -552,7 +552,7 @@ export default function ProBookingPage({
                           <button
                             type="button"
                             onClick={() => openBooking(service.id)}
-                            className="mt-3 inline-flex min-h-10 items-center justify-center bg-[#171717] px-4 text-xs font-semibold text-white transition hover:bg-[#3b3b38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#171717]"
+                            className="mt-3 inline-flex min-h-10 items-center justify-center bg-[#171717] px-4 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-emerald-400"
                           >
                             {t('proBookingPage.choose')}
                           </button>
@@ -561,17 +561,17 @@ export default function ProBookingPage({
                     </article>
                   ))
                 ) : (
-                  <p className="border-y border-[#ededeb] py-8 text-sm text-[#777771]">
+                  <p className="border-y border-white/[0.08] py-8 text-sm text-zinc-400">
                     {t('proBookingPage.noServices')}
                   </p>
                 )}
               </div>
 
-              <footer className="px-5 py-6 text-center text-xs text-[#969690] sm:px-9">
+              <footer className="px-5 py-6 text-center text-xs text-zinc-500 sm:px-9">
                 <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
                   <Link
                     href="/booking-terms"
-                    className="underline underline-offset-4 hover:text-[#333]"
+                    className="underline underline-offset-4 hover:text-zinc-200"
                   >
                     {locale === 'en'
                       ? 'Booking policy'
@@ -579,7 +579,7 @@ export default function ProBookingPage({
                   </Link>
                   <Link
                     href="/privacy"
-                    className="underline underline-offset-4 hover:text-[#333]"
+                    className="underline underline-offset-4 hover:text-zinc-200"
                   >
                     {locale === 'en'
                       ? 'Privacy policy'
