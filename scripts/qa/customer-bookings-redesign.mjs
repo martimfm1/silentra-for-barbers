@@ -61,6 +61,9 @@ assert.ok(component.includes('env(safe-area-inset-bottom)'));
 assert.ok(component.includes('locale={locale}'));
 assert.ok(component.includes('useAccessibleDialog'));
 assert.ok(component.includes('DrawerContent'));
+assert.ok(component.includes('xl:grid-cols-[minmax(0,1fr)_19rem]'));
+assert.ok(component.includes('xl:sticky xl:top-6'));
+assert.ok(component.includes('aria-label={copy(\'nextAppointment\')}'));
 
 for (const endpoint of [
   '/api/customer-portal/appointments',
