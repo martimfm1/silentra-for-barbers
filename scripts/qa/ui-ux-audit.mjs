@@ -567,14 +567,12 @@ assert.doesNotMatch(settingsPage, /<select\b/);
 assert.match(settingsPage, /<SelectTrigger/);
 assert.match(settingsPage, /<SelectContent/);
 
-// Dashboard zoom is fully disabled while preserving the site's viewport elsewhere.
-assert.match(dashboardShell, /maximum-scale', '1'/);
-assert.match(dashboardShell, /user-scalable', 'no'/);
-assert.match(dashboardShell, /event\.touches\.length > 1/);
-assert.match(dashboardShell, /event\.ctrlKey \|\| event\.metaKey/);
-assert.match(dashboardShell, /\['\+', '=', '-', '_', '0', 'Add', 'Subtract'\]/);
-assert.match(dashboardShell, /previousViewportContent/);
-assert.match(dashboardShell, /viewport\.content = previousViewportContent/);
+// Preserve native browser zoom controls for users who need magnification.
+assert.doesNotMatch(dashboardShell, /maximum-scale/);
+assert.doesNotMatch(dashboardShell, /user-scalable/);
+assert.doesNotMatch(dashboardShell, /event\.touches\.length > 1/);
+assert.doesNotMatch(dashboardShell, /event\.ctrlKey \|\| event\.metaKey/);
+assert.doesNotMatch(dashboardShell, /previousViewportContent/);
 
 // Core accessibility regressions: keyboard focus, landmarks, target sizes and motion.
 assert.match(navbar, /keepFocusInside/);
