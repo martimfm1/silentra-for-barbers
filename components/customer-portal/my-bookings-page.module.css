@@ -1,3 +1,33 @@
+.drawer {
+  border-color: var(--border-subtle);
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 -24px 80px rgb(0 0 0 / 0.38);
+}
+.drawer :global(header),
+.drawer :global(footer) {
+  border-color: var(--border-subtle);
+}
+.drawer :global(button[class*="bg-emerald-300"]) {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.drawer :global(button:not([class*="bg-emerald-300"])) {
+  border-color: var(--border-subtle);
+}
+.drawer :global(input),
+.drawer :global(select) {
+  min-width: 0;
+  max-width: 100%;
+  border-color: var(--border-subtle);
+  background: var(--input);
+  color: var(--foreground);
+}
+.drawer :global(input:focus),
+.drawer :global(select:focus) {
+  border-color: color-mix(in oklab, var(--primary) 48%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 12%, transparent);
+}
 .root {
   --bookings-surface: color-mix(in oklab, var(--card) 82%, transparent);
   --bookings-surface-raised: color-mix(in oklab, var(--card) 94%, white 2%);
