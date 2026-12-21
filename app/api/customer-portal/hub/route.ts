@@ -69,7 +69,7 @@ async function GET__unobserved(request: Request) {
     appointmentIds.length
       ? admin.from('reviews').select('id,appointment_id,professional_id,barbershop_id,rating,comment,created_at').in('appointment_id', appointmentIds).order('created_at', { ascending: false })
       : Promise.resolve({ data: [], error: null } as any),
-    admin.from('booking_waitlist').select('id,barbershop_id,service_id,professional_id,preferred_date,preferred_time_start,preferred_time_end,status,created_at,services(name),professionals(name),barbershops(name)').in('customer_email', session.emails).order('created_at', { ascending: false }).limit(50),
+    admin.from('booking_waitlist').select('id,barbershop_id,service_id,professional_id,preferred_date,preferred_time_start,preferred_time_end,offered_date,offered_time,status,created_at,services(name),professionals(name),barbershops(name)').in('customer_email', session.emails).order('created_at', { ascending: false }).limit(50),
   ]);
 
   if (professionalsError || reviewsError || waitlistError) {
