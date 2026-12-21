@@ -1101,7 +1101,7 @@ export function AgendaCalendarView({
                       key={appointment.id}
                       appointment={appointment}
                       timeLabel={formatAppointmentTime(appointment, locale, locationTimeZone)}
-                      serviceLabel={appointment.services?.name ?? t('agendaCalendar.service')}
+                      serviceLabel={appointment.appointment_service_items?.length ? appointment.appointment_service_items.slice().sort((a, b) => a.position - b.position).map((item) => item.service_name).join(' + ') : appointment.services?.name ?? t('agendaCalendar.service')}
                       clientLabel={appointmentName(appointment, t)}
                       professionalLabel={appointment.professionals?.name ?? t('agendaCalendar.team')}
                       statusClassName={statusTone[appointment.status]}
@@ -1364,7 +1364,7 @@ export function AgendaCalendarView({
                       key={appointment.id}
                       appointment={appointment}
                       timeLabel={formatAppointmentTime(appointment, locale, locationTimeZone)}
-                      serviceLabel={appointment.services?.name ?? t('agendaCalendar.service')}
+                      serviceLabel={appointment.appointment_service_items?.length ? appointment.appointment_service_items.slice().sort((a, b) => a.position - b.position).map((item) => item.service_name).join(' + ') : appointment.services?.name ?? t('agendaCalendar.service')}
                       clientLabel={appointmentName(appointment, t)}
                       professionalLabel={appointment.professionals?.name ?? t('agendaCalendar.team')}
                       statusClassName={statusTone[appointment.status]}
