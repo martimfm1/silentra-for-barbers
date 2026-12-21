@@ -10,6 +10,9 @@ const analyticsPage = read('app/dashboard/analytics/page.tsx');
 const sidebar = read('app/dashboard/_components/DashboardSidebar.tsx');
 const notificationProvider = read('app/dashboard/_components/DashboardNotificationsProvider.tsx');
 const notificationPage = read('app/dashboard/notificacoes/page.tsx');
+const reviewMigration = read('supabase/migrations/20261221183000_reviews_management.sql');
+const publicReviewPage = read('app/barbershops/[slug]/reviews/public-reviews-page.tsx');
+const publicBarbershopApi = read('app/api/public/barbershops/[slug]/route.ts');
 
 assert.match(reviewsApi, /requireModuleContext\('clients',\s*'clients',\s*request\)/);
 assert.match(reviewsApi, /tenant\.barbershopId/);
@@ -20,6 +23,11 @@ assert.match(reviewsApi, /Math\.max\(0/);
 assert.match(reviewsApi, /rating/);
 assert.match(reviewsApi, /search/);
 assert.match(reviewsApi, /moduleErrorResponse/);
+assert.match(reviewsApi, /export const PATCH/);
+assert.match(reviewsApi, /assertSameOrigin/);
+assert.match(reviewsApi, /owner_reply/);
+assert.match(reviewsApi, /moderation_status/);
+assert.match(reviewsApi, /UUID_PATTERN/);
 
 assert.match(publicReviewApi, /submit_public_review_with_token/);
 assert.match(publicReviewApi, /sendWebPushToUsers/);
