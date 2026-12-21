@@ -2057,6 +2057,12 @@ export function BookingDrawerCanonical({
                     <div>
                       <h4 className="text-sm font-semibold text-zinc-100">{locale === 'pt' ? 'Horários disponíveis' : 'Available times'}</h4>
                       <p className="mt-1 text-xs text-zinc-500">{currentDay?.fullDateFormatted ?? (locale === 'pt' ? 'Seleciona um dia' : 'Select a day')}</p>
+                      {currentDayWorkEnd ? (
+                        <p className="mt-1 flex items-center gap-1 text-[11px] text-zinc-500" role="note">
+                          <span>{locale === 'pt' ? 'Fim do horário de trabalho' : 'Workday ends at'}</span>
+                          <time dateTime={currentDayWorkEnd} className="font-semibold tabular-nums text-zinc-300">{currentDayWorkEnd}</time>
+                        </p>
+                      ) : null}
                     </div>
                     {selectedSlot ? <span className="rounded-full border border-emerald-300/20 bg-emerald-300/[0.08] px-3 py-1 text-xs font-semibold text-emerald-200">{selectedSlot}</span> : null}
                   </div>
