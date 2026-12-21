@@ -5,7 +5,7 @@ import { Award, CalendarClock, Check, Clock3, Heart, History, Loader2, MessageSq
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
 
-type Professional = { id: string; name: string; barbershop_id: string; avatar_url: string | null };
+type Professional = { id: string; name: string; barbershop_id: string; avatar_url: string | null; active: boolean; barbershops?: { name?: string } | null };
 type Review = { id: string; appointment_id: string; professional_id: string | null; rating: number; comment: string | null; created_at: string };
 type WaitlistEntry = {
   id: string;
@@ -173,7 +173,7 @@ export function CustomerHubPanel() {
           <div className="mt-3 flex flex-col gap-2 sm:flex-row">
             <select aria-label={copy.favorite} value={favoriteId} onChange={(event) => setFavoriteId(event.target.value)} className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-100 outline-none focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/15">
               <option value="">{copy.noFavorite}</option>
-              {data.professionals.map((professional) => <option key={professional.id} value={professional.id}>{professional.name}</option>)}
+              {data.professionals.map((professional) => <option key={professional.id} value={professional.id}>{professional.name}{professional.barbershops?.name ? ' — ' + professional.barbershops.name : ''}{!professional.active ? (en ? ' (inactive)' : ' (inativo)') : ''}</option>)}
             </select>
             <button type="button" onClick={() => void saveFavorite()} disabled={busy !== null || favoriteId === (data.profile?.favorite_professional_id ?? '')} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-200 px-4 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-45">
               {busy === 'favorite' ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}{copy.save}
