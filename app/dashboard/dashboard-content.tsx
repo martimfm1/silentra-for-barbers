@@ -453,7 +453,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
         <DashboardSidebar />
         <DashboardCreateBookingDialog />
         <div
-          className={`dashboard-content min-w-0 lg:pl-64 ${
+          className={`dashboard-content w-full min-w-0 lg:pl-64 ${
             isSettingsPage ? 'pt-0' : 'pt-16'
           } ${isAgendaPage ? 'dashboard-agenda-content' : ''}`}
         >
@@ -462,7 +462,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
             <main
               id="dashboard-main-content"
               tabIndex={-1}
-              className={`dashboard-page mx-auto max-w-[1600px] ${isAgendaPage ? 'dashboard-agenda-main p-0' : 'py-5 sm:py-7'}`}
+              className={`dashboard-page mx-auto w-full max-w-[1600px] ${isAgendaPage ? 'dashboard-agenda-main p-0' : 'py-5 sm:py-7'}`}
             >
               {children}
             </main>
