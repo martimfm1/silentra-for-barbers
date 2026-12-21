@@ -108,6 +108,12 @@ A chave pública identifica a configuração; não concede permissões de leitur
 A interface atual permite criar, copiar o snippet e ativar/desativar. A edição posterior dos domínios, localizações e aparência está disponível na API de gestão, mas ainda não na UI. A personalização visual guardada será aplicada numa fase seguinte.
 
 
+## Marcação com vários serviços
+
+O drawer público e o embed Enterprise permitem selecionar até 10 serviços na mesma marcação. O cliente escolhe um profissional que esteja atribuído a todos os serviços; a disponibilidade é calculada para a duração combinada. A Silentra guarda uma única marcação na agenda e uma lista ordenada de serviços com snapshots de preço e duração.
+
+Na rota de criação v1, envia `service` (primeiro serviço selecionado, para compatibilidade) e `serviceIds` (lista ordenada de IDs, incluindo o primeiro). O preço e o pré-pagamento são calculados no servidor; não envies totais calculados pelo browser como fonte de verdade. A lista de espera continua a aceitar um único serviço.
+
 ## Loader v1 — modos e eventos
 
 O loader suporta dois modos:
