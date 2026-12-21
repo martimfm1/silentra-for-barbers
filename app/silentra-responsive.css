@@ -508,3 +508,65 @@ body:has(.silentra-dashboard-shell) {
   position: fixed !important;
   z-index: 50;
 }
+
+
+/* Authenticated dashboard width and touch-accessibility contract.
+   Explicitly stretch the transition grid and its animated page so intrinsic
+   grid sizing can never leave a narrow column on mobile Safari. */
+.silentra-dashboard-shell,
+.silentra-dashboard-shell > .dashboard-content,
+.silentra-dashboard-shell .dashboard-content > div,
+.silentra-dashboard-shell .dashboard-transition-panel,
+.silentra-dashboard-shell .dashboard-page {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.silentra-dashboard-shell .dashboard-content > div {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.silentra-dashboard-shell .dashboard-transition-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.silentra-dashboard-shell .dashboard-page {
+  margin-inline: auto;
+}
+
+@media (max-width: 767px) {
+  .silentra-dashboard-shell .dashboard-page {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+
+  .silentra-dashboard-shell :is(button, input:not([type='checkbox']):not([type='radio']), select, textarea, [role='button']) {
+    min-height: 2.75rem;
+    touch-action: manipulation;
+  }
+
+  .silentra-dashboard-shell :is(input, select, textarea) {
+    font-size: max(1rem, 16px);
+  }
+
+  .silentra-dashboard-shell a,
+  .silentra-dashboard-shell button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .silentra-dashboard-shell :focus-visible {
+    outline-offset: 3px;
+  }
+
+  .silentra-dashboard-shell .dashboard-page :is(.grid, .flex) > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .silentra-dashboard-shell .dashboard-transition-panel {
+    scroll-behavior: auto;
+  }
+}

@@ -98,7 +98,7 @@ export function DashboardPageTransition({
 
   return (
     <div
-      className={cn('grid min-w-0 [perspective:1400px]', className)}
+      className={cn('grid w-full min-w-0 [perspective:1400px]', className)}
       style={{ transformStyle: 'preserve-3d' }}
     >
       <AnimatePresence
@@ -161,7 +161,7 @@ export function DashboardPageTransition({
                   filter: { duration: 0.3, ease: [0.16, 1, 0.3, 1] },
                 }
           }
-          className="dashboard-transition-panel col-start-1 row-start-1 min-w-0 will-change-transform [backface-visibility:hidden]"
+          className="dashboard-transition-panel col-start-1 row-start-1 w-full min-w-0 will-change-transform [backface-visibility:hidden]"
           data-dashboard-section={section}
           data-dashboard-direction={transition.direction > 0 ? 'down' : 'up'}
         >

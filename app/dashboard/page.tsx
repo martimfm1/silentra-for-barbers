@@ -1008,7 +1008,7 @@ export default function DashboardPage() {
   return (
     <TooltipProvider>
       <div
-        className="relative min-h-screen overflow-hidden pb-5 pt-16 text-foreground"
+        className="relative min-h-screen w-full min-w-0 overflow-x-clip pb-5 pt-16 text-foreground"
         style={
           {
             '--dashboard-accent': customization.config.accentColor,
@@ -1016,7 +1016,7 @@ export default function DashboardPage() {
         }
       >
         {barbershopId ? <DashboardClosingReports barbershopId={barbershopId} /> : null}
-        <div className="relative px-3 pb-5 pt-4 sm:px-5 sm:pt-8 md:px-8 md:pb-12">
+        <div className="relative mx-auto w-full min-w-0 px-3 pb-5 pt-4 sm:px-5 sm:pt-8 md:px-8 md:pb-12">
           <section
             className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
             aria-labelledby="dashboard-greeting"

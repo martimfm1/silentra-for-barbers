@@ -411,74 +411,6 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
   const isSettingsPage = pathname.startsWith('/dashboard/settings');
   const isAgendaPage = pathname === '/dashboard/agenda';
 
-  // Disable browser/page zoom while the user is inside the dashboard.
-  // Restore the site's original viewport configuration when leaving it.
-  useEffect(() => {
-    if (!pathname.startsWith('/dashboard')) return;
-
-    const viewport = document.querySelector<HTMLMetaElement>(
-      'meta[name="viewport"]',
-    );
-    const previousViewportContent = viewport?.content ?? null;
-
-    if (viewport) {
-      const directives = new Map(
-        viewport.content
-          .split(',')
-          .map((part): [string, string] => {
-            const [key, value = ''] = part
-              .trim()
-              .split('=')
-              .map((entry) => entry.trim());
-            return [key, value];
-          })
-          .filter(([key]) => Boolean(key)),
-      );
-      directives.set('width', 'device-width');
-      directives.set('initial-scale', '1');
-      directives.set('maximum-scale', '1');
-      directives.set('user-scalable', 'no');
-      viewport.content = Array.from(directives, ([key, value]) =>
-        value ? `${key}=${value}` : key,
-      ).join(', ');
-    }
-
-    const handleTouchMove = (event: TouchEvent) => {
-      if (event.touches.length > 1 && event.cancelable) {
-        event.preventDefault();
-      }
-    };
-    const handleWheel = (event: WheelEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.cancelable) {
-        event.preventDefault();
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        (event.ctrlKey || event.metaKey) &&
-        !event.altKey &&
-        ['+', '=', '-', '_', '0', 'Add', 'Subtract'].includes(event.key)
-      ) {
-        event.preventDefault();
-      }
-    };
-
-    document.addEventListener('touchmove', handleTouchMove, {
-      passive: false,
-    });
-    window.addEventListener('wheel', handleWheel, { passive: false });
-    document.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.removeEventListener('touchmove', handleTouchMove);
-      window.removeEventListener('wheel', handleWheel);
-      document.removeEventListener('keydown', handleKeyDown);
-      if (viewport && previousViewportContent !== null) {
-        viewport.content = previousViewportContent;
-      }
-    };
-  }, [pathname]);
-
   useEffect(() => {
     const root = document.documentElement;
     const body = document.body;
@@ -521,7 +453,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
         <DashboardSidebar />
         <DashboardCreateBookingDialog />
         <div
-          className={`dashboard-content min-w-0 lg:pl-64 ${
+          className={`dashboard-content w-full min-w-0 lg:pl-64 ${
             isSettingsPage ? 'pt-0' : 'pt-16'
           } ${isAgendaPage ? 'dashboard-agenda-content' : ''}`}
         >
@@ -530,7 +462,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
             <main
               id="dashboard-main-content"
               tabIndex={-1}
-              className={`dashboard-page mx-auto max-w-[1600px] ${isAgendaPage ? 'dashboard-agenda-main p-0' : 'py-5 sm:py-7'}`}
+              className={`dashboard-page mx-auto w-full max-w-[1600px] ${isAgendaPage ? 'dashboard-agenda-main p-0' : 'py-5 sm:py-7'}`}
             >
               {children}
             </main>
