@@ -12,7 +12,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ pub
   if (!UUID_PATTERN.test(publicKey)) return NextResponse.json({ success: false, code: 'INTEGRATION_NOT_FOUND', error: 'Integration not found.' }, { status: 404 });
   const parsed = await readJsonObject(request, {
     maxBytes: 16 * 1024,
-    allowedKeys: ['locationId','service','date','slot','professionalId','customerName','customerPhone','customerEmail','customerBirthDate','customerMarketingEmailConsent','prepayment'],
+    allowedKeys: ['locationId','service','serviceIds','date','slot','professionalId','customerName','customerPhone','customerEmail','customerBirthDate','customerMarketingEmailConsent','prepayment'],
   });
   if (!parsed.ok) return normalizeVersionedBookingResponse(parsed.response);
   const admin = createAdminClient();
