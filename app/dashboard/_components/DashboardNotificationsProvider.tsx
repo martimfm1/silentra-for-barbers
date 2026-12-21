@@ -67,7 +67,7 @@ function destination(item: DashboardNotification) {
       ? href
       : '/dashboard';
   }
-  if (item.type === 'review.received') return '/dashboard';
+  if (item.type === 'review.received') return '/dashboard/reviews';
   if (['payment.received', 'payment.refunded', 'payment.voided'].includes(item.type)) return '/dashboard/pos';
   return item.entity_id ? `/dashboard/agenda?appointment=${item.entity_id}` : '/dashboard/agenda';
 }
