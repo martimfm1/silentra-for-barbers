@@ -27,12 +27,12 @@ async function GET__unobserved(request: Request) {
       ? Math.min(Math.max(Math.trunc(parsedOffset), 0), 100_000)
       : 0;
     const search = (url.searchParams.get('search') ?? '').trim().slice(0, 80)
-      .replace(/[,%()_*]/g, ' ');
+      .replace(/[^a-zA-Z0-9À-ÿ\\s-]/g, ' ');
     const rating = Number(url.searchParams.get('rating') ?? 0);
 
     const { data: shops, error: shopsError } = await tenant.admin
       .from('shops')
-      .select('id')
+      .select('id,rating,reviews_count')
       .eq('barbershop_id', tenant.barbershopId);
     if (shopsError) throw shopsError;
 
@@ -68,14 +68,20 @@ async function GET__unobserved(request: Request) {
     if (statsResult.error) throw statsResult.error;
 
     const allRatings = (statsResult.data ?? []).map((item) => Number(item.rating));
-    const total = allRatings.length;
+    const total = (shops ?? []).reduce(
+      (sum, shop) => sum + Number(shop.reviews_count ?? 0),
+      0,
+    );
+    const weightedRating = (shops ?? []).reduce(
+      (sum, shop) =>
+        sum + Number(shop.rating ?? 0) * Number(shop.reviews_count ?? 0),
+      0,
+    );
     const distribution = [5, 4, 3, 2, 1].map((value) => ({
       rating: value,
       count: allRatings.filter((item) => item === value).length,
     }));
-    const average = total
-      ? Number((allRatings.reduce((sum, item) => sum + item, 0) / total).toFixed(1))
-      : 0;
+    const average = total ? Number((weightedRating / total).toFixed(1)) : 0;
 
     return NextResponse.json({
       reviews: pageResult.data ?? [],
