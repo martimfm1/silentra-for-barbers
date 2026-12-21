@@ -12,7 +12,7 @@ const inspirations = read('app/api/customer-portal/inspirations/route.ts');
 assert.ok(api.includes("getPortalSession(request)"), 'Hub API must require a verified portal session.');
 assert.ok(api.includes("assertSameOrigin(request)"), 'Hub writes must validate request origin.');
 assert.ok(api.includes("eq('auth_user_id', session.authUserId)"), 'Profile reads must be scoped to the verified identity.');
-assert.ok(api.includes(".in('customer_email', session.emails)"), 'Waitlist reads must use verified account emails.');
+assert.ok(api.includes(".in('customer_email', verifiedEmails)"), 'Waitlist reads must use normalized verified account emails.');
 assert.ok(api.includes(".in('appointment_id', appointmentIds)"), 'Reviews must be linked to the customer appointment history.');
 assert.ok(api.includes("status: 'cancelled'"), 'Customers must be able to leave active waitlist entries.');
 assert.ok(api.includes("favorite_professional_id: professionalId"), 'Favourite barber must persist against the authenticated identity.');
