@@ -22,6 +22,7 @@ import {
   Lock,
   RefreshCw,
   Scissors,
+  Star,
   Target,
   TrendingUp,
   Users,
@@ -73,6 +74,7 @@ type Analytics = {
   revenueByDay: { date: string; value: number }[];
   topServices: { name: string; count: number; revenue: number }[];
   professionals: { name: string; appointments: number; revenue: number }[];
+  reviewStats: { average: number; total: number };
   clientAgeGroups: { label: string; count: number }[];
   enterprise?: {
     posRevenue: number;
@@ -764,7 +766,7 @@ export default function AnalyticsPage() {
                 </span>
               </div>
 
-              <div className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
+              <div className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-4">
                 <Metric
                   title={t('analyticsPage.revenue')}
                   value={money(data.overview.revenue, locale)}
@@ -821,6 +823,12 @@ export default function AnalyticsPage() {
                   value={data.overview.activeClientsInPeriod > 0 ? String(clientsWithoutFutureBooking) : '—'}
                   detail={copy(locale, 'Clientes com visita concluída sem regresso marcado', 'Customers with a completed visit and no return booked')}
                   icon={<Users className="size-4" aria-hidden="true" />}
+                />
+                <Metric
+                  title={copy(locale, 'Avaliações', 'Reviews')}
+                  value={data.reviewStats.total > 0 ? data.reviewStats.average.toFixed(1) + '/5' : '—'}
+                  detail={data.reviewStats.total + ' ' + copy(locale, 'no período selecionado', 'in selected period')}
+                  icon={<Star className="size-4" aria-hidden="true" />}
                 />
               </div>
             </section>
