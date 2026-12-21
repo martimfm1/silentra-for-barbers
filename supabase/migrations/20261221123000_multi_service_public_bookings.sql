@@ -345,6 +345,19 @@ begin
     raise exception using errcode = '23514', message = 'PROFESSIONAL_SERVICE_NOT_ASSIGNED';
   end if;
 
+  if p_location_id is not null and exists (
+    select 1 from unnest(p_service_ids) selected(service_id)
+    where not exists (
+      select 1 from public.location_services assignment
+      where assignment.barbershop_id = p_barbershop_id
+        and assignment.location_id = p_location_id
+        and assignment.service_id = selected.service_id
+        and assignment.active = true
+    )
+  ) then
+    raise exception using errcode = '23514', message = 'BOOKING_SERVICE_NOT_AVAILABLE_AT_LOCATION';
+  end if;
+
   v_rpc_duration := greatest(1, least(
     v_total_duration + greatest(0, least(p_buffer_minutes, 120)) - v_primary_buffer,
     1440
