@@ -524,7 +524,7 @@ body:has(.silentra-dashboard-shell) {
 }
 
 .silentra-dashboard-shell .dashboard-content > div {
-  display: block;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .silentra-dashboard-shell .dashboard-transition-panel {
