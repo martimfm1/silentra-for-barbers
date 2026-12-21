@@ -1183,121 +1183,42 @@ export function MyBookingsPage({
       </main>
 
       {details && (
-        <div
-          ref={detailsDialogRef}
-          tabIndex={-1}
-          className="fixed inset-0 z-[220] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="customer-appointment-details"
-        >
-          <div className="glassmorphism max-h-[min(90dvh,48rem)] w-full overflow-y-auto rounded-t-[1.75rem] border border-white/10 bg-zinc-950/95 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-w-lg sm:rounded-[1.75rem] sm:p-7">
-            <div className="flex items-start justify-between gap-4">
+        <div ref={detailsDialogRef} tabIndex={-1} className="fixed inset-0 z-[220] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="customer-appointment-details">
+          <div className="w-full max-h-[min(92dvh,52rem)] overflow-y-auto rounded-t-3xl border border-white/[0.08] bg-zinc-950 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-w-xl sm:rounded-2xl sm:p-6">
+            <header className="flex items-start justify-between gap-4 border-b border-white/[0.07] pb-5">
               <div className="min-w-0">
-                <p className="text-base font-semibold uppercase tracking-[0.2em] text-emerald-300">
-                  {copy('detailsTitle')}
-                </p>
-                <h2
-                  id="customer-appointment-details"
-                  className="mt-2 text-3xl font-semibold"
-                >
-                  {details.serviceName}
-                </h2>
-                <p className="mt-1 text-base text-zinc-300">
-                  {details.barbershopName}
-                </p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300">{copy('detailsTitle')}</p>
+                <h2 id="customer-appointment-details" className="mt-2 text-xl font-semibold tracking-[-0.03em] text-white sm:text-2xl">{details.serviceName}</h2>
+                <p className="mt-1 text-sm text-zinc-400">{details.barbershopName}</p>
+                <span className={`mt-3 inline-flex min-h-7 items-center rounded-full border px-3 text-xs font-semibold ${statusTone(details.status)}`}>{statusLabel(details.status, copy)}</span>
               </div>
-              <button
-                type="button"
-                onClick={() => setDetails(null)}
-                aria-label={copy('closeDetails')}
-                className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 text-zinc-300 transition-colors hover:bg-white/5"
-              >
+              <button type="button" onClick={() => setDetails(null)} aria-label={copy('closeDetails')} className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.025] text-zinc-300 transition-colors hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/40">
                 <X className="size-5" aria-hidden="true" />
               </button>
-            </div>
-            <div className="mt-6 grid gap-2.5">
-              <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-                <p className="text-base text-zinc-300">{copy('dateAndTime')}</p>
-                <p className="mt-1 text-base font-medium text-zinc-100">
-                  {formatDate(details.dateHour, locale)}
-                </p>
-              </div>
-              <div className="grid gap-2.5 sm:grid-cols-3">
-                <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-                  <p className="text-base text-zinc-300">{copy('duration')}</p>
-                  <p className="mt-1 text-base font-medium text-zinc-100">
-                    {copy('minutes', { count: details.durationMinutes })}
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-                  <p className="text-base text-zinc-300">{copy('price')}</p>
-                  <p className="mt-1 text-base font-medium text-zinc-100">
-                    {details.servicePrice.toLocaleString(dateLocale, { style: 'currency', currency: 'EUR' })}
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-                  <p className="text-base text-zinc-300">{copy('barber')}</p>
-                  <p className="mt-1 text-base font-medium text-zinc-100">
-                    {details.professionalName || copy('anyBarber')}
-                  </p>
+            </header>
+            <section className="mt-5 space-y-3" aria-label={copy('dateAndTime')}>
+              <div className="rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.045] p-4">
+                <div className="flex items-center gap-3">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-300/10 text-emerald-200"><CalendarDays className="size-5" aria-hidden="true" /></span>
+                  <div className="min-w-0"><p className="text-xs text-zinc-400">{copy('dateAndTime')}</p><p className="mt-1 text-sm font-semibold text-white">{formatDate(details.dateHour, locale)}</p></div>
                 </div>
               </div>
-              {details.barbershopAddress && (
-                <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-                  <p className="text-base text-zinc-300">{copy('address')}</p>
-                  <p className="mt-1 text-base font-medium text-zinc-100">
-                    {details.barbershopAddress}
-                  </p>
-                </div>
-              )}
-              <div className={`rounded-2xl border-2 p-4 ${statusTone(details.status)}`}>
-                <p className="text-base font-medium opacity-80">{copy('bookingStatus')}</p>
-                <p className="mt-1 text-base font-semibold">
-                  {statusLabel(details.status, copy)}
-                </p>
-                <p className="mt-2 text-base leading-5 opacity-80">
-                  {statusDescription(details.status, copy)}
-                </p>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"><p className="text-xs text-zinc-500">{copy('duration')}</p><p className="mt-1 text-sm font-semibold text-zinc-100">{copy('minutes', { count: details.durationMinutes })}</p></div>
+                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"><p className="text-xs text-zinc-500">{copy('price')}</p><p className="mt-1 text-sm font-semibold tabular-nums text-zinc-100">{details.servicePrice.toLocaleString(dateLocale, { style: 'currency', currency: 'EUR' })}</p></div>
+                <div className="col-span-2 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 sm:col-span-1"><p className="text-xs text-zinc-500">{copy('barber')}</p><p className="mt-1 text-sm font-semibold text-zinc-100">{details.professionalName || copy('anyBarber')}</p></div>
               </div>
-              {details.status === 'cancelled' && details.cancellationReason ? (
-                <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-                  <p className="text-base text-zinc-300">{copy('cancellationReason')}</p>
-                  <p className="mt-1 text-base leading-6 text-zinc-200">
-                    {details.cancellationReason}
-                  </p>
-                </div>
-              ) : null}
-              {details.status === 'cancelled' && details.cancelledAt ? (
-                <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-                  <p className="text-base text-zinc-300">{copy('cancelledAt')}</p>
-                  <p className="mt-1 text-base text-zinc-200">
-                    {formatDate(details.cancelledAt, locale)}
-                  </p>
-                </div>
-              ) : null}
-            </div>
-            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
-              {details.status !== 'cancelled' &&
-                details.status !== 'completed' && (
-                  <>
-                    <button
-                      onClick={() => void cancel(details.id)}
-                      disabled={actionId === details.id}
-                      className="min-h-12 rounded-xl border border-red-500/20 bg-red-500/[0.05] px-4 text-base text-red-300 disabled:opacity-50"
-                    >
-                      {copy('cancel')}
-                    </button>
-                    <button
-                      onClick={() => openReschedule(details)}
-                      disabled={actionId === details.id}
-                      className="min-h-12 rounded-xl bg-white px-4 text-base font-semibold text-zinc-950 disabled:opacity-50"
-                    >
-                      {copy('reschedule')}
-                    </button>
-                  </>
-                )}
-            </div>
+              {details.barbershopAddress ? <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"><p className="text-xs text-zinc-500">{copy('address')}</p><p className="mt-1 text-sm font-medium text-zinc-200">{details.barbershopAddress}</p></div> : null}
+              <div className={`rounded-xl border p-4 ${statusTone(details.status)}`}><p className="text-xs font-semibold opacity-80">{copy('bookingStatus')}</p><p className="mt-1 text-sm font-semibold">{statusLabel(details.status, copy)}</p><p className="mt-2 text-sm leading-5 opacity-80">{statusDescription(details.status, copy)}</p></div>
+              {details.status === 'cancelled' && details.cancellationReason ? <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"><p className="text-xs text-zinc-500">{copy('cancellationReason')}</p><p className="mt-1 text-sm leading-6 text-zinc-200">{details.cancellationReason}</p></div> : null}
+              {details.status === 'cancelled' && details.cancelledAt ? <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"><p className="text-xs text-zinc-500">{copy('cancelledAt')}</p><p className="mt-1 text-sm text-zinc-200">{formatDate(details.cancelledAt, locale)}</p></div> : null}
+            </section>
+            {details.status !== 'cancelled' && details.status !== 'completed' ? (
+              <footer className="mt-5 flex flex-col-reverse gap-2 border-t border-white/[0.07] pt-4 sm:flex-row sm:justify-end">
+                <button type="button" onClick={() => void cancel(details.id)} disabled={actionId === details.id} className="min-h-11 rounded-xl border border-rose-400/20 bg-rose-400/[0.045] px-4 text-sm font-semibold text-rose-200 transition-colors hover:bg-rose-400/[0.09] disabled:opacity-50">{copy('cancel')}</button>
+                <button type="button" onClick={() => openReschedule(details)} disabled={actionId === details.id} className="min-h-11 rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-200 disabled:opacity-50">{copy('reschedule')}</button>
+              </footer>
+            ) : null}
           </div>
         </div>
       )}
@@ -1309,7 +1230,7 @@ export function MyBookingsPage({
         }}
       >
         {reschedule ? (
-          <DrawerContent className={`${styles.drawer} mx-auto flex h-[min(90svh,48rem)] max-h-[90svh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border-white/10 bg-zinc-950 text-zinc-100 sm:h-auto sm:max-h-[92dvh] sm:rounded-t-3xl`}>
+          <DrawerContent className={`${styles.drawer} mx-auto flex h-[min(94svh,52rem)] max-h-[94svh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border-white/10 bg-zinc-950 text-zinc-100 sm:h-[min(88dvh,52rem)] sm:max-h-[88dvh] sm:rounded-2xl`}>
             <header className="shrink-0 border-b border-white/10 px-4 py-4 sm:px-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
