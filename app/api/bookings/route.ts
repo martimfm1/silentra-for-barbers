@@ -747,50 +747,33 @@ async function POST__unobserved(request: Request) {
           }))
           .digest('hex')
       : null;
+    const multiServiceBookingArgs = {
+      p_barbershop_id: barbershopId,
+      p_location_id: bookingLocation?.id ?? null,
+      p_service_ids: normalizedServiceIds,
+      p_primary_service_id: bookingPrimaryServiceId,
+      p_professional_id: normalizedProfessionalId,
+      p_date_hour: bookingDateTime.toISOString(),
+      p_duration_minutes: durationMinutes,
+      p_buffer_minutes: bufferMinutes,
+      p_manual_name: name,
+      p_manual_phone: phone,
+      p_manual_email: email,
+      p_manual_birth_date: birthDate,
+      p_status: bookingStatus,
+      p_prepayment_amount: isPrepayment && expectedPrepaymentAmountCents !== null
+        ? expectedPrepaymentAmountCents / 100
+        : null,
+    };
     const bookingRpcResult = integrationId && integrationIdempotencyKey && requestFingerprint
-      ? await (admin as any).rpc('create_booking_for_integration_idempotent_atomic', {
+      ? await (admin as any).rpc('create_multi_service_booking_for_integration_atomic', {
+          ...multiServiceBookingArgs,
           p_integration_id: integrationId,
           p_idempotency_key: integrationIdempotencyKey,
           p_request_hash: requestFingerprint,
-          p_barbershop_id: barbershopId,
           p_shop_id: shopId,
-          p_location_id: bookingLocation?.id ?? null,
-          p_service_id: service,
-          p_professional_id: normalizedProfessionalId,
-          p_date_hour: bookingDateTime.toISOString(),
-          p_duration_minutes: durationMinutes,
-          p_manual_name: name,
-          p_manual_phone: phone,
-          p_manual_email: email,
-          p_manual_birth_date: birthDate,
-          p_status: bookingStatus,
         })
-      : bookingLocation
-        ? await (admin as any).rpc('create_booking_for_location_atomic', {
-            p_barbershop_id: barbershopId,
-            p_location_id: bookingLocation.id,
-            p_service_id: service,
-            p_professional_id: normalizedProfessionalId,
-            p_date_hour: bookingDateTime.toISOString(),
-            p_duration_minutes: durationMinutes,
-            p_manual_name: name,
-            p_manual_phone: phone,
-            p_manual_email: email,
-            p_manual_birth_date: birthDate,
-            p_status: bookingStatus,
-          })
-        : await admin.rpc('create_booking_atomic', {
-            p_barbershop_id: barbershopId,
-            p_service_id: service,
-            p_professional_id: normalizedProfessionalId,
-            p_date_hour: bookingDateTime.toISOString(),
-            p_duration_minutes: durationMinutes,
-            p_manual_name: name,
-            p_manual_phone: phone,
-            p_manual_email: email,
-            p_manual_birth_date: birthDate,
-            p_status: bookingStatus,
-          });
+      : await (admin as any).rpc('create_multi_service_booking_atomic', multiServiceBookingArgs);
     const rpcData = bookingRpcResult.data as any;
     const appointment = integrationId ? rpcData?.appointment : rpcData;
     const replayed = integrationId && rpcData?.replayed === true;
