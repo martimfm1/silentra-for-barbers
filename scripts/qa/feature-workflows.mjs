@@ -488,16 +488,16 @@ const bookingDrawerAvailabilityContext = read(
   'app/barbershops/components/booking-drawer-canonical.tsx',
 );
 assert.ok(bookingDrawerAvailabilityContext.includes('new Intl.NumberFormat'));
-assert.ok(bookingDrawerAvailabilityContext.includes('service.durationMinutes'));
-assert.ok(bookingDrawerAvailabilityContext.includes('service.price'));
-assert.ok(bookingDrawerAvailabilityContext.includes('service.bufferMinutes'));
+assert.ok(bookingDrawerAvailabilityContext.includes('serviceTotalDuration') && bookingDrawerAvailabilityContext.includes('item.durationMinutes'));
+assert.ok(bookingDrawerAvailabilityContext.includes('serviceTotalPrice') && bookingDrawerAvailabilityContext.includes('Number(item.price ?? 0)'));
+assert.ok(bookingDrawerAvailabilityContext.includes('serviceTotalBuffer') && bookingDrawerAvailabilityContext.includes('item.bufferMinutes'));
 assert.ok(bookingDrawerAvailabilityContext.includes('item.bufferMinutes'));
 assert.ok(bookingDrawerAvailabilityContext.includes('min de preparação'));
 assert.ok(bookingDrawerAvailabilityContext.includes('min buffer'));
 assert.ok(read('types/marketplace/shops.ts').includes('bufferMinutes?: number;'));
 
 assert.ok(bookingDrawerAvailabilityContext.includes('aria-live="polite"'));
-assert.ok(bookingDrawerAvailabilityContext.includes('Checking times for this service'));
+assert.ok(bookingDrawerAvailabilityContext.includes('Checking times…'));
 
 // Public booking completion must show the API-confirmed state before dismissing the drawer.
 const publicBookingDrawer = read(
@@ -524,8 +524,8 @@ assert.ok(publicBookingDrawer.includes('bookingReceipt?.id'));
 assert.ok(publicBookingDrawer.includes('Booking reference'));
 assert.ok(publicBookingDrawer.includes('Referência da marcação'));
 assert.ok(publicBookingDrawer.includes('/my-bookings?email='));
-assert.ok(publicBookingDrawer.includes('service?.durationMinutes'));
-assert.ok(publicBookingDrawer.includes('service?.price'));
+assert.ok(publicBookingDrawer.includes('serviceTotalDuration'));
+assert.ok(publicBookingDrawer.includes('serviceTotalPrice'));
 assert.match(
   publicBookingDrawer,
   /onClick=\{\(\) => \{\s*if \(!waitlistOnly\) \{\s*onSuccess\?\.\(/,
