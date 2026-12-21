@@ -517,6 +517,19 @@ async function PATCH__unobserved(
         { status: 409 },
       );
     }
+    if (nextProfessionalId && bundleItems.length > 1) {
+      const bundleServiceIds = bundleItems.map((item: any) => item.service_id);
+      const { data: assignments, error: assignmentsError } = await admin
+        .from('professional_service_assignments')
+        .select('service_id')
+        .eq('barbershop_id', barbershopId)
+        .eq('professional_id', nextProfessionalId);
+      if (assignmentsError)
+        return NextResponse.json({ success: false, error: 'Não foi possível validar os serviços deste barbeiro.' }, { status: 503 });
+      const assignedIds = new Set((assignments ?? []).map((item: any) => item.service_id));
+      if (assignedIds.size > 0 && bundleServiceIds.some((id: string) => !assignedIds.has(id)))
+        return NextResponse.json({ success: false, error: 'Este barbeiro não realiza todos os serviços desta marcação.' }, { status: 409 });
+    }
     if (professionalResult.error || (nextProfessionalId && !selectedProfessional) || (professionalChanged && selectedProfessional?.active !== true)) {
       return NextResponse.json(
         { success: false, error: 'O barbeiro selecionado já não está disponível.' },
@@ -530,9 +543,8 @@ async function PATCH__unobserved(
           .select('service_id')
           .eq('barbershop_id', barbershopId)
           .eq('location_id', nextLocationId)
-          .eq('service_id', nextServiceId)
-          .eq('active', true)
-          .maybeSingle(),
+          .in('service_id', bundleItems.length > 1 ? bundleItems.map((item: any) => item.service_id) : [nextServiceId])
+          .eq('active', true),
         nextProfessionalId
           ? admin
               .from('professional_locations')
@@ -549,7 +561,8 @@ async function PATCH__unobserved(
           { success: false, error: 'Não foi possível validar os serviços e profissionais desta localização.' },
           { status: 503 },
         );
-      if (!serviceAssignment.data || (nextProfessionalId && !professionalAssignment.data))
+      const expectedLocationServiceCount = bundleItems.length > 1 ? bundleItems.length : 1;
+      if ((serviceAssignment.data?.length ?? 0) !== expectedLocationServiceCount || (nextProfessionalId && !professionalAssignment.data))
         return NextResponse.json(
           { success: false, error: 'O serviço ou profissional não está disponível nesta localização.' },
           { status: 409 },
