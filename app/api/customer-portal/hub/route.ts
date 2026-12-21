@@ -132,16 +132,17 @@ async function PUT__unobserved(request: Request) {
   }
 
   const admin = createAdminClient();
+  const verifiedEmails = session.emails.map((email) => email.toLowerCase());
   let favoriteBarbershopId: string | null = null;
   if (typeof professionalId === 'string') {
     const [{ data: emailClients, error: emailError }, { data: authClients, error: authError }] = await Promise.all([
-      admin.from('users').select('id').eq('role', 'client').in('email', session.emails),
+      admin.from('users').select('id').eq('role', 'client').in('email', verifiedEmails),
       admin.from('users').select('id').eq('role', 'client').eq('auth_user_id', session.authUserId),
     ]);
     if (emailError || authError) return errorResponse('Não foi possível validar o profissional.', 503);
     const clientIds = Array.from(new Set([...(emailClients ?? []), ...(authClients ?? [])].map((row) => row.id).filter((id): id is string => Boolean(id))));
     const visitQueries = [
-      admin.from('appointments').select('barbershop_id').eq('professional_id', professionalId).in('manual_email', session.emails).limit(1),
+      admin.from('appointments').select('barbershop_id').eq('professional_id', professionalId).in('manual_email', verifiedEmails).limit(1),
       ...(clientIds.length ? [admin.from('appointments').select('barbershop_id').eq('professional_id', professionalId).in('client_id', clientIds).limit(1)] : []),
     ];
     const visitResults = await Promise.all(visitQueries);
@@ -173,7 +174,8 @@ async function DELETE__unobserved(request: Request) {
   if (typeof waitlistId !== 'string' || !UUID_PATTERN.test(waitlistId)) return errorResponse('Entrada da lista de espera inválida.');
 
   const admin = createAdminClient();
-  const { data, error } = await admin.from('booking_waitlist').update({ status: 'cancelled', updated_at: new Date().toISOString() }).eq('id', waitlistId).in('customer_email', session.emails).in('status', ['waiting', 'offered']).select('id').maybeSingle();
+  const verifiedEmails = session.emails.map((email) => email.toLowerCase());
+  const { data, error } = await admin.from('booking_waitlist').update({ status: 'cancelled', updated_at: new Date().toISOString() }).eq('id', waitlistId).in('customer_email', verifiedEmails).in('status', ['waiting', 'offered']).select('id').maybeSingle();
   if (error) {
     console.error('[CUSTOMER_PORTAL_HUB_WAITLIST_CANCEL_ERROR]', error.code ?? 'UNKNOWN');
     return errorResponse('Não foi possível cancelar a entrada na lista de espera.', 503);
