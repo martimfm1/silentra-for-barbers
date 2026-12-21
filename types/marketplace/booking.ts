@@ -13,6 +13,7 @@ export interface BookingDayOption {
 export interface MarketplaceProfessional {
   id: string;
   name: string;
+  avatar_url?: string | null;
   role?: string;
   weekly_schedule?: WeeklySchedule;
 }
