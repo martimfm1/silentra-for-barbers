@@ -146,6 +146,7 @@ export function BookingDrawerCanonical({
   onClose,
   onSuccess,
   selectedServiceId = null,
+  selectedServiceIds: initialSelectedServiceIds = [],
   selectedDate = null,
   selectedTime = null,
   selectedProfessionalId = null,
@@ -160,8 +161,9 @@ export function BookingDrawerCanonical({
   const { t, locale } = useLanguage();
   const [step, setStep] = useState<Step>(1);
   const [dayIndex, setDayIndex] = useState(0);
-  const [serviceId, setServiceId] = useState<string | null>(selectedServiceId);
-  const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>(selectedServiceId ? [selectedServiceId] : []);
+  const initialServiceSelection = initialSelectedServiceIds.length ? initialSelectedServiceIds.slice(0, 10) : selectedServiceId ? [selectedServiceId] : [];
+  const [serviceId, setServiceId] = useState<string | null>(initialServiceSelection[0] ?? null);
+  const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>(initialServiceSelection);
   const [professional, setProfessional] =
     useState<MarketplaceProfessional | null>(null);
   const [services, setServices] = useState<MarketplaceService[]>([]);
@@ -200,15 +202,16 @@ export function BookingDrawerCanonical({
     previousPreselectedLocationIdRef.current = preselectedLocationId;
     setSelectedLocationId(preselectedLocationId);
     setDayIndex(0);
-    setServiceId(selectedServiceId);
-    setSelectedServiceIds(selectedServiceId ? [selectedServiceId] : []);
+    const nextInitialServiceIds = initialSelectedServiceIds.length ? initialSelectedServiceIds.slice(0, 10) : selectedServiceId ? [selectedServiceId] : [];
+    setServiceId(nextInitialServiceIds[0] ?? null);
+    setSelectedServiceIds(nextInitialServiceIds);
     setProfessional(null);
     setSelectedSlot(null);
     setSlots([]);
     setDayAvailability({});
     setVerifiedDayAvailabilityKey(null);
     cacheRef.current.clear();
-  }, [preselectedLocationId, selectedServiceId]);
+  }, [initialSelectedServiceIds, preselectedLocationId, selectedServiceId]);
 
 
   const [submitting, setSubmitting] = useState(false);
@@ -495,8 +498,9 @@ export function BookingDrawerCanonical({
           ? firstOpenDayIndex
           : 0,
     );
-    setServiceId(selectedServiceId);
-    setSelectedServiceIds(selectedServiceId ? [selectedServiceId] : []);
+    const nextInitialServiceIds = initialSelectedServiceIds.length ? initialSelectedServiceIds.slice(0, 10) : selectedServiceId ? [selectedServiceId] : [];
+    setServiceId(nextInitialServiceIds[0] ?? null);
+    setSelectedServiceIds(nextInitialServiceIds);
     setProfessional(null);
     setServices([]);
     setProfessionals([]);
