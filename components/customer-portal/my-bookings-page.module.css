@@ -1,0 +1,287 @@
+.root {
+  --bookings-surface: color-mix(in oklab, var(--card) 82%, transparent);
+  --bookings-surface-raised: color-mix(in oklab, var(--card) 94%, white 2%);
+  --bookings-border: var(--border-subtle);
+  --bookings-muted: var(--muted-foreground);
+  width: 100%;
+  color: var(--foreground);
+  color-scheme: dark;
+}
+.root :global(main) {
+  width: 100%;
+  max-width: 76rem;
+  padding-inline: 0;
+  padding-top: 0.75rem;
+}
+.root :global(main > header) {
+  align-items: flex-end;
+  gap: 1.5rem;
+  border-color: var(--bookings-border);
+  padding-bottom: 1.75rem;
+  margin-bottom: 1.75rem;
+}
+.root :global(main > header > div:first-child > div:first-child) {
+  border-color: color-mix(in oklab, var(--primary) 22%, transparent);
+  background: color-mix(in oklab, var(--primary) 8%, transparent);
+  color: var(--primary);
+  box-shadow: none;
+}
+.root :global(main > header p:first-child),
+.root :global(main > header p.text-\[10px\]),
+.root :global(main > header p.text-\[11px\]) {
+  color: var(--primary);
+  letter-spacing: 0.16em;
+}
+.root :global(main h1) {
+  color: var(--foreground);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 650;
+  letter-spacing: -0.055em;
+}
+.root :global(main h2),
+.root :global(main h3) {
+  color: var(--foreground);
+  letter-spacing: -0.035em;
+}
+.root :global(main p) {
+  text-wrap: pretty;
+}
+.root :global(main a),
+.root :global(main button) {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--motion-duration-small) var(--motion-ease-out),
+    border-color var(--motion-duration-small) var(--motion-ease-out),
+    color var(--motion-duration-small) var(--motion-ease-out),
+    transform var(--motion-duration-small) var(--motion-ease-out);
+}
+.root :global(main button:focus-visible),
+.root :global(main a:focus-visible),
+.root :global([data-slot="drawer-content"] button:focus-visible) {
+  outline: 2px solid color-mix(in oklab, var(--primary) 82%, white 8%) !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 13%, transparent) !important;
+}
+.root :global(main input),
+.root :global(main select),
+.root :global(main textarea) {
+  min-width: 0;
+  border-color: var(--bookings-border);
+  border-radius: 0.875rem;
+  background: var(--input);
+  color: var(--foreground);
+  box-shadow: none;
+}
+.root :global(main input:focus),
+.root :global(main select:focus),
+.root :global(main textarea:focus) {
+  border-color: color-mix(in oklab, var(--primary) 48%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 12%, transparent);
+}
+.root :global(main input::placeholder) {
+  color: var(--muted-foreground);
+}
+.root :global(main section > div[class*="rounded-2xl"][class*="border"]),
+.root :global(main section > article[class*="rounded-2xl"][class*="border"]),
+.root :global(main aside[class*="rounded-3xl"]),
+.root :global(main section > div[class*="rounded-3xl"][class*="border"]) {
+  border-color: var(--bookings-border);
+  background-color: var(--bookings-surface);
+  box-shadow: none;
+  backdrop-filter: blur(18px);
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] > div[aria-label="bookingSummary"] > article) {
+  min-width: 0;
+  border: 1px solid var(--bookings-border);
+  border-radius: 1.125rem;
+  background: var(--bookings-surface);
+  box-shadow: none;
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] > div[aria-label="bookingSummary"] > article > div:first-child) {
+  color: var(--muted-foreground);
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] > div[aria-label="bookingSummary"] > article svg) {
+  color: var(--primary);
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] > article) {
+  border: 1px solid color-mix(in oklab, var(--primary) 20%, var(--bookings-border));
+  border-radius: 1.25rem;
+  background: linear-gradient(135deg, color-mix(in oklab, var(--primary) 7%, var(--card)), var(--card));
+  box-shadow: none;
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] > article > div > div:first-child > div:first-child) {
+  border-color: var(--bookings-border);
+  background: color-mix(in oklab, var(--primary) 8%, var(--card));
+  box-shadow: none;
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] > article .text-emerald-200),
+.root :global(main section[aria-labelledby="customer-bookings-title"] > article .text-emerald-300) {
+  color: var(--primary);
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] > article > div > div:last-child button:first-child),
+.root :global(main section[aria-labelledby="customer-bookings-title"] > article > div > div:last-child button:first-child:hover) {
+  border-color: var(--bookings-border);
+  background: var(--bookings-surface-raised);
+  color: var(--foreground);
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] > article > div > div:last-child button:last-child) {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: none;
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] > div.overflow-hidden) {
+  overflow: hidden;
+  border: 1px solid var(--bookings-border);
+  border-radius: 1.25rem;
+  background: var(--bookings-surface);
+  box-shadow: none;
+  backdrop-filter: blur(18px);
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] > div.overflow-hidden > div:first-child) {
+  border-color: var(--bookings-border);
+  background: transparent;
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] [role="group"]) {
+  border-color: var(--bookings-border);
+  border-radius: 0.875rem;
+  background: color-mix(in oklab, var(--background) 72%, transparent);
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] [role="group"] button) {
+  min-height: 2.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.7rem;
+  background: transparent;
+  color: var(--muted-foreground);
+  box-shadow: none;
+  font-size: 0.8125rem;
+  font-weight: 550;
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] [role="group"] button[aria-pressed="true"]) {
+  border-color: color-mix(in oklab, var(--primary) 24%, transparent);
+  background: color-mix(in oklab, var(--primary) 11%, var(--card));
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 5%, transparent);
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] [role="group"] button > span:last-child) {
+  border: 1px solid var(--bookings-border);
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  color: inherit;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] .divide-y > article) {
+  border-color: var(--bookings-border);
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] .divide-y > article:hover) {
+  background: color-mix(in oklab, var(--foreground) 2.5%, transparent);
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] .divide-y > article > div > div:first-child) {
+  border-color: var(--bookings-border);
+  border-radius: 0.875rem;
+  background: color-mix(in oklab, var(--foreground) 3%, transparent);
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] .divide-y > article > div > div:first-child span:first-child) {
+  color: var(--muted-foreground);
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] .divide-y > article > div > div:first-child span:last-child) {
+  color: var(--foreground);
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] .divide-y > article h3) {
+  font-weight: 600;
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] .divide-y > article > div > div:last-child button),
+.root :global(main section[aria-labelledby="customer-bookings-title"] .divide-y > article > div > div:last-child a) {
+  min-height: 2.5rem;
+  border: 1px solid var(--bookings-border);
+  border-radius: 0.75rem;
+  background: var(--bookings-surface-raised);
+  color: var(--foreground);
+  box-shadow: none;
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] .divide-y > article > div > div:last-child button:hover),
+.root :global(main section[aria-labelledby="customer-bookings-title"] .divide-y > article > div > div:last-child a:hover) {
+  border-color: color-mix(in oklab, var(--primary) 32%, var(--bookings-border));
+  background: color-mix(in oklab, var(--primary) 7%, var(--card));
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] .divide-y > article > div > div:last-child button:first-child) {
+  background: var(--primary);
+  border-color: transparent;
+  color: var(--primary-foreground);
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] .divide-y > article > div > div:last-child button:first-child:hover) {
+  background: color-mix(in oklab, var(--primary) 88%, white);
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] [class*="border-emerald-"][class*="bg-emerald-"][class*="rounded-full"],
+.root :global(main section[aria-labelledby="customer-bookings-title"] [class*="border-amber-"][class*="bg-amber-"][class*="rounded-full"],
+.root :global(main section[aria-labelledby="customer-bookings-title"] [class*="border-rose-"][class*="bg-rose-"][class*="rounded-full"],
+.root :global(main section[aria-labelledby="customer-bookings-title"] [class*="border-sky-"][class*="bg-sky-"][class*="rounded-full"]) {
+  border-color: color-mix(in oklab, var(--primary) 25%, var(--bookings-border));
+  background: color-mix(in oklab, var(--primary) 9%, var(--card));
+  color: var(--primary);
+}
+.root :global(main section[aria-labelledby="customer-bookings-title"] [role="status"],
+.root :global(main section[aria-labelledby="customer-bookings-title"] [role="alert"]) {
+  border-radius: 0.875rem;
+}
+.root :global([data-slot="drawer-content"]) {
+  border-color: var(--bookings-border);
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 -24px 80px rgb(0 0 0 / 0.38);
+}
+.root :global([data-slot="drawer-content"] header),
+.root :global([data-slot="drawer-content"] footer) {
+  border-color: var(--bookings-border);
+}
+.root :global([data-slot="drawer-content"] button:not([class*="bg-emerald-300"]) {
+  border-color: var(--bookings-border);
+}
+.root :global([data-slot="drawer-content"] button[class*="bg-emerald-300"]) {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.root :global([data-slot="drawer-content"] input),
+.root :global([data-slot="drawer-content"] select) {
+  max-width: 100%;
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .root :global(main) {
+    padding-inline: 0;
+    padding-top: 0.25rem;
+  }
+  .root :global(main > header) {
+    align-items: stretch;
+    gap: 1.125rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+  .root :global(main > header h1) {
+    font-size: clamp(1.9rem, 9vw, 2.35rem);
+  }
+  .root :global(main section[aria-labelledby="customer-bookings-title"] > div[aria-label="bookingSummary"] > article) {
+    padding: 0.875rem 0.7rem;
+  }
+  .root :global(main section[aria-labelledby="customer-bookings-title"] > div[aria-label="bookingSummary"] > article > div:first-child) {
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+  .root :global(main section[aria-labelledby="customer-bookings-title"] > div[aria-label="bookingSummary"] > article > div:first-child p) {
+    font-size: 0.68rem;
+    line-height: 1.2;
+  }
+  .root :global(main section[aria-labelledby="customer-bookings-title"] > div.overflow-hidden > div:first-child) {
+    padding: 1rem;
+  }
+  .root :global(main section[aria-labelledby="customer-bookings-title"] [role="group"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .root :global(main *),
+  .root :global([data-slot="drawer-content"] *) {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
