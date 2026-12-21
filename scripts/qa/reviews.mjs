@@ -59,6 +59,8 @@ assert.match(reviewMigration, /create policy reviews_public_read[\s\S]*using \(m
 assert.match(reviewMigration, /professional\.created_at asc/);
 assert.match(reviewMigration, /select shop\.barbershop_id/);
 assert.match(reviewMigration, /private\.user_has_barbershop_permission/);
+assert.match(reviewMigration, /with current_profile as \([\s\S]*profile\.auth_user_id = \(select auth\.uid\(\)\)[\s\S]*profile\.barbershop_id = p_barbershop_id/i);
+assert.match(reviewMigration, /private\.user_has_barbershop_permission\(\s*\(select id from current_profile\)/i);
 assert.match(reviewMigration, /professional\.user_id/);
 assert.match(publicReviewApi, /professionalUser\.auth_user_id/);
 assert.match(reviewMigration, /profile\.auth_user_id as user_id/);
