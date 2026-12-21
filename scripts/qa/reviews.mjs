@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = (path) => readFileSync(path, 'utf8');
+const reviewsApi = read('app/api/reviews/route.ts');
+const publicReviewApi = read('app/api/public/reviews/route.ts');
+const dashboard = read('app/dashboard/reviews/page.tsx');
+const analyticsApi = read('app/api/analytics/route.ts');
+const analyticsPage = read('app/dashboard/analytics/page.tsx');
+const sidebar = read('app/dashboard/_components/DashboardSidebar.tsx');
+const notificationProvider = read('app/dashboard/_components/DashboardNotificationsProvider.tsx');
+const notificationPage = read('app/dashboard/notificacoes/page.tsx');
+
+assert.match(reviewsApi, /requireModuleContext\('clients',\s*'clients',\s*request\)/);
+assert.match(reviewsApi, /tenant\.barbershopId/);
+assert.match(reviewsApi, /tenant\.scopeType === 'locations'/);
+assert.match(reviewsApi, /\.in\('barbershop_id',\s*shopIds\)/);
+assert.match(reviewsApi, /Math\.min\(100/);
+assert.match(reviewsApi, /Math\.max\(0/);
+assert.match(reviewsApi, /rating/);
+assert.match(reviewsApi, /search/);
+assert.match(reviewsApi, /moduleErrorResponse/);
+
+assert.match(publicReviewApi, /submit_public_review_with_token/);
+assert.match(publicReviewApi, /sendWebPushToUsers/);
+assert.match(publicReviewApi, /review\.received/);
+assert.match(publicReviewApi, /barbershop_id/);
+
+assert.match(dashboard, /Avaliações/);
+assert.match(dashboard, /distribution/);
+assert.match(dashboard, /PAGE_SIZE/);
+assert.match(dashboard, /aria-label/);
+assert.match(dashboard, /setPage\(0\)/);
+assert.match(dashboard, /copy\.noResults/);
+
+assert.match(analyticsApi, /reviewStats/);
+assert.match(analyticsPage, /reviewStats/);
+assert.match(sidebar, /\/dashboard\/reviews/);
+assert.match(notificationProvider, /review\.received/);
+assert.match(notificationProvider, /\/dashboard\/reviews/);
+assert.match(notificationPage, /\/dashboard\/reviews/);
+
+console.log('Reviews dashboard, tenant scope, secure submission, analytics and notification contracts passed.');
