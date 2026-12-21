@@ -15,7 +15,7 @@ assert.match(reviewsApi, /requireModuleContext\('clients',\s*'clients',\s*reques
 assert.match(reviewsApi, /tenant\.barbershopId/);
 assert.match(reviewsApi, /tenant\.scopeType === 'locations'/);
 assert.match(reviewsApi, /\.in\('barbershop_id',\s*shopIds\)/);
-assert.match(reviewsApi, /Math\\.min\\([\\s\\S]*?,\\s*100\\)/);
+assert.match(reviewsApi, /Math\.min\([\s\S]*?,\s*100\)/);
 assert.match(reviewsApi, /Math\.max\(0/);
 assert.match(reviewsApi, /rating/);
 assert.match(reviewsApi, /search/);
