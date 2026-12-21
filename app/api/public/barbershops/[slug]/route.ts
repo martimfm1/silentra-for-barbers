@@ -47,8 +47,9 @@ async function GET__unobserved(
         .order('name', { ascending: true }),
       database
         .from('reviews')
-        .select('id, client_name, rating, comment, created_at')
+        .select('id, client_name, rating, comment, owner_reply, owner_replied_at, created_at')
         .eq('barbershop_id', profile.id)
+        .eq('moderation_status', 'published')
         .order('created_at', { ascending: false }),
       database
         .from('shops')
