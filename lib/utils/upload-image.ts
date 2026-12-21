@@ -1,6 +1,7 @@
 interface UploadImageOptions {
   file: File;
-  bucket: 'avatar' | 'banner';
+  bucket: 'avatar' | 'banner' | 'professional';
+  professionalId?: string;
   path: string;
   maxWidth?: number;
   quality?: number;
@@ -33,6 +34,7 @@ const SUPPORTED_IMAGE_TYPES = new Set([
 export async function processAndUploadImage({
   file,
   bucket,
+  professionalId,
   maxWidth = 1200,
   quality = 0.8,
 }: UploadImageOptions): Promise<{
@@ -94,6 +96,9 @@ export async function processAndUploadImage({
     const uploadFormData = new FormData();
     uploadFormData.append('bucket', bucket);
     uploadFormData.append('image', webpBlob, 'image.webp');
+    if (bucket === 'professional' && professionalId) {
+      uploadFormData.append('professionalId', professionalId);
+    }
 
     const uploadResponse = await fetch('/api/barbershops/media-upload', {
       method: 'POST',

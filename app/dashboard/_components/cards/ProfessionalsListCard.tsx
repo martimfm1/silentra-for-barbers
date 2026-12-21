@@ -228,8 +228,18 @@ export function ProfessionalsListCard({
               >
                 <div>
                   <div className="flex items-center gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-full bg-purple-500/10 text-sm font-semibold text-purple-300">
-                      {professional.name.slice(0, 1).toUpperCase()}
+                    <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-purple-500/10 text-sm font-semibold text-purple-300">
+                      {professional.avatar_url ? (
+                        <img
+                          src={professional.avatar_url}
+                          alt={`Fotografia de ${professional.name}`}
+                          loading="lazy"
+                          decoding="async"
+                          className="size-full object-cover"
+                        />
+                      ) : (
+                        professional.name.slice(0, 1).toUpperCase()
+                      )}
                     </div>
                     <div className="min-w-0">
                       <h3 className="truncate text-sm font-semibold text-zinc-100">

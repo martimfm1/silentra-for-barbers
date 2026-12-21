@@ -25,6 +25,8 @@ import {
 } from '@/components/ui/dialog';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { Button } from '@/components/ui/button';
+import { processAndUploadImage } from '@/lib/utils/upload-image';
+import { toast } from 'sonner';
 import Link from 'next/link';
 
 type TeamSeatState = { used: number; limit: number; unlimited: boolean };
@@ -57,6 +59,7 @@ export default function EquipaPage() {
   const [professionalsErrorBarbershopId, setProfessionalsErrorBarbershopId] = useState<string | null>(null);
   const [showAddProfessionalForm, setShowAddProfessionalForm] = useState(false);
   const [loadingInitial, setLoadingInitial] = useState(true);
+  const [uploadingProfessionalPhoto, setUploadingProfessionalPhoto] = useState(false);
   const professionalsRequestIdRef = useRef(0);
   const loadedProfessionalsBarbershopIdRef = useRef<string | null>(null);
   const [activeTab, setActiveTab] = useState<TeamTab>('professionals');
@@ -544,6 +547,71 @@ export default function EquipaPage() {
                           })
                         }
                       />
+                    </div>
+                    <div className="grid gap-2">
+                      <label className="text-xs text-zinc-400">
+                        {t('teamPage.photo')}
+                      </label>
+                      <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                        <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-purple-500/10 text-xl font-semibold text-purple-300">
+                          {editingProfessional.avatar_url ? (
+                            <img
+                              src={editingProfessional.avatar_url}
+                              alt={`Fotografia de ${editingProfessional.name}`}
+                              className="size-full object-cover"
+                            />
+                          ) : (
+                            editingProfessional.name.slice(0, 1).toUpperCase()
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <label
+                            htmlFor="edit-professional-photo"
+                            className={`inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] px-3 text-xs font-semibold text-white transition hover:bg-white/[0.1] ${uploadingProfessionalPhoto ? 'pointer-events-none opacity-60' : ''}`}
+                          >
+                            {uploadingProfessionalPhoto
+                              ? t('teamPage.uploadingPhoto')
+                              : t('teamPage.changePhoto')}
+                          </label>
+                          <input
+                            id="edit-professional-photo"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/tiff,image/avif"
+                            className="sr-only"
+                            disabled={uploadingProfessionalPhoto}
+                            onChange={async (event) => {
+                              const input = event.currentTarget;
+                              const file = input.files?.[0];
+                              if (!file || !editingProfessional) return;
+                              setUploadingProfessionalPhoto(true);
+                              const { data, error } = await processAndUploadImage({
+                                file,
+                                bucket: 'professional',
+                                path: `${barbershopId}/professionals/${editingProfessional.id}.webp`,
+                                professionalId: editingProfessional.id,
+                                maxWidth: 640,
+                                quality: 0.85,
+                              });
+                              input.value = '';
+                              if (error || !data?.publicUrl) {
+                                toast.error(error?.message || t('teamPage.photoUploadError'));
+                              } else {
+                                setEditingProfessional((current) =>
+                                  current
+                                    ? { ...current, avatar_url: data.publicUrl }
+                                    : current,
+                                );
+                                toast.success(t('teamPage.photoUploaded'));
+                                await fetchProfessionals();
+                              }
+                              setUploadingProfessionalPhoto(false);
+                            }}
+                          />
+                          <p className="mt-2 text-[11px] leading-5 text-zinc-500">
+                            {t('teamPage.photoHint')}
+                          </p>
+                        </div>
+                      </div>
                     </div>
                     <div className="grid gap-2">
                       <label
