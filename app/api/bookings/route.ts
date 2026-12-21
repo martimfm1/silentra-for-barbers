@@ -136,7 +136,7 @@ async function POST__unobserved(request: Request) {
       customerMarketingEmailConsent,
       prepayment,
     } = payload as BookingRequestBody;
-    const normalizedServiceIds = Array.isArray(serviceIds) ? serviceIds : typeof service === 'string' ? [service] : [];
+    const normalizedServiceIds: string[] = (Array.isArray(serviceIds) ? serviceIds : typeof service === 'string' ? [service] : []).map((id) => typeof id === 'string' ? id : '');
     let isPrepayment = prepayment === true;
     if (
       customerMarketingEmailConsent !== undefined &&
