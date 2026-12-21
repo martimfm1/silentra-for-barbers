@@ -834,6 +834,19 @@ const checks = [
       source.includes('h-[min(90svh,48rem)]'),
   },
   {
+    name: 'Public booking drawer follows the five-stage service, professional, availability, details and review flow',
+    file: 'app/barbershops/components/booking-drawer-canonical.tsx',
+    test: (source) =>
+      source.includes('type Step = 1 | 2 | 3 | 4 | 5 | 6;') &&
+      source.includes('function continueProfessional()') &&
+      source.includes('function continueToReview()') &&
+      source.includes('Choose your professional') &&
+      source.includes('Choose date & time') &&
+      source.includes('booking-review-title') &&
+      source.includes('setStep(6);') &&
+      source.includes('dayAvailabilityReady'),
+  },
+  {
     name: 'Stripe webhook ledger stores sanitized failure identifiers only',
     file: 'app/api/stripe/webhook/route.ts',
     test: (source) => {
