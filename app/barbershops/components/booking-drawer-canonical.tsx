@@ -160,7 +160,6 @@ export function BookingDrawerCanonical({
   const { t, locale } = useLanguage();
   const [step, setStep] = useState<Step>(1);
   const [dayIndex, setDayIndex] = useState(0);
-  const [calendarExpanded, setCalendarExpanded] = useState(false);
   const [serviceId, setServiceId] = useState<string | null>(selectedServiceId);
   const [professional, setProfessional] =
     useState<MarketplaceProfessional | null>(null);
@@ -486,10 +485,7 @@ export function BookingDrawerCanonical({
     const requestedDayIndex = selectedDate
       ? availableDays.findIndex((day) => day.dateStr === selectedDate)
       : -1;
-    const hasCompleteOffer = Boolean(
-      selectedServiceId && selectedDate && selectedTime,
-    );
-    setStep(hasCompleteOffer && selectedProfessionalId ? 2 : 1);
+    setStep(1);
     setDayIndex(
       requestedDayIndex >= 0
         ? requestedDayIndex
@@ -798,7 +794,7 @@ export function BookingDrawerCanonical({
   useEffect(() => {
     if (
       !isOpen ||
-      step !== 2 ||
+      step !== 1 ||
       !shop ||
       !currentDay ||
       !professional ||
@@ -1147,7 +1143,8 @@ export function BookingDrawerCanonical({
       !loadingBookingData &&
       !loadingDayAvailability &&
       dayAvailabilityReady &&
-      !dayAvailabilityError,
+      !dayAvailabilityError &&
+      Boolean(selectedSlot),
   );
   const canContinueTwo = Boolean(selectedSlot);
 
@@ -1178,7 +1175,9 @@ export function BookingDrawerCanonical({
             ? 'Este dia já não tem horários disponíveis. Escolhe outra data.'
             : 'There are no available times on this day. Choose another date.',
       );
-    setStep(2);
+    if (!selectedSlot)
+      return toast.error(t('bookingDrawer.chooseAvailableTime'));
+    setStep(3);
   }
 
   function continueTwo() {
@@ -1775,22 +1774,20 @@ export function BookingDrawerCanonical({
                 </p>
               </div>
 
-              <div>
-                <div className="mb-3 flex items-center gap-2">
-                  <CalendarDays
-                    className="size-4 text-emerald-300"
-                    aria-hidden="true"
-                  />
-                  <h3 className="text-sm font-semibold">
-                    {t('bookingDrawer.stepTwoDay')}
-                  </h3>
+              <section className="space-y-4" aria-labelledby="booking-date-time-title">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <CalendarDays className="size-4 text-emerald-300" aria-hidden="true" />
+                    <h3 id="booking-date-time-title" className="text-sm font-semibold">
+                      {locale === 'pt' ? 'Data e hora' : 'Date and time'}
+                    </h3>
+                  </div>
+                  {currentDay ? <span className="text-xs font-medium text-zinc-400">{currentDay.fullDateFormatted}</span> : null}
                 </div>
                 {availableDays.length ? (
-                  <>
-                    <div className="mb-2 flex justify-end"><button type="button" onClick={() => setCalendarExpanded((value) => !value)} aria-expanded={calendarExpanded} className="min-h-9 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-emerald-200 hover:bg-white/[0.08]">{calendarExpanded ? (locale === 'pt' ? 'Ver menos' : 'Show less') : (locale === 'pt' ? 'Ver mais' : 'Show more')}</button></div><div className="overflow-x-auto pb-2 [scrollbar-width:thin]">
-                      <div className={calendarExpanded ? "grid min-w-[588px] grid-cols-7 gap-2" : "flex min-w-0 snap-x gap-2 overflow-visible"}>
-                      
-                      {(calendarExpanded ? availableDays : availableDays.slice(0, 7)).map((day, index) => {
+                  <div className="space-y-3">
+                    <div className="flex snap-x gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
+                      {availableDays.map((day, index) => {
                         const dayStatus = getDayStatus(day);
                         const isUnavailable = dayStatus.unavailable;
                         return (
@@ -1798,130 +1795,91 @@ export function BookingDrawerCanonical({
                             key={day.dateStr}
                             type="button"
                             aria-pressed={dayIndex === index}
-                            aria-label={
-                              day.fullDateFormatted +
-                              (dayStatus.dayOff
-                                ? locale === 'pt'
-                                  ? ', folga'
-                                  : ', day off'
-                                : dayStatus.noSlots
-                                  ? locale === 'pt'
-                                    ? ', sem horários disponíveis'
-                                    : ', no available times'
-                                  : dayStatus.needsService
-                                    ? locale === 'pt'
-                                      ? ', escolhe primeiro um serviço'
-                                      : ', choose a service first'
-                                    : dayStatus.disabled
-                                      ? locale === 'pt'
-                                        ? ', disponibilidade por confirmar'
-                                        : ', availability not yet verified'
-                                      : '')
-                            }
+                            aria-label={day.fullDateFormatted + (dayStatus.dayOff ? (locale === 'pt' ? ', folga' : ', day off') : dayStatus.noSlots ? (locale === 'pt' ? ', sem horários disponíveis' : ', no available times') : dayStatus.needsService ? (locale === 'pt' ? ', escolhe primeiro um serviço' : ', choose a service first') : dayStatus.disabled ? (locale === 'pt' ? ', disponibilidade por confirmar' : ', availability not yet verified') : '')}
                             onClick={() => {
                               if (dayStatus.disabled) return;
                               setDayIndex(index);
                               setSelectedSlot(null);
                             }}
                             disabled={dayStatus.disabled}
-                            className={`min-w-[76px] snap-start rounded-2xl border ${calendarExpanded ? "w-full px-2" : "w-[84px] shrink-0 px-2"} min-h-[92px] py-3 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${isUnavailable ? 'cursor-not-allowed border-rose-400/35 bg-rose-400/[0.08] text-rose-200 opacity-70' : dayStatus.disabled ? 'cursor-not-allowed border-amber-400/20 bg-amber-400/[0.035] text-zinc-500 opacity-70' : dayIndex === index ? 'border-emerald-400/40 bg-emerald-400/[0.08]' : 'border-white/10 bg-white/[0.025] hover:border-white/20'}`}
+                            className={`min-w-[66px] snap-start rounded-xl border px-2 py-3 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                              isUnavailable ? 'cursor-not-allowed border-rose-400/30 bg-rose-400/[0.06] text-rose-300 opacity-65' : dayStatus.disabled ? 'cursor-not-allowed border-white/[0.06] bg-white/[0.02] text-zinc-600 opacity-60' : dayIndex === index ? 'border-emerald-300 bg-emerald-300 text-zinc-950 shadow-[0_6px_20px_rgba(52,211,153,0.12)]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-white/20 hover:bg-white/[0.05]'
+                            }`}
                           >
-                            <span className="block whitespace-nowrap text-[10px] leading-4 font-semibold tracking-tight text-zinc-500">
-                              {day.isToday
-                                ? t('bookingDrawer.today').toLocaleUpperCase(
-                                    locale === 'pt' ? 'pt-PT' : 'en-GB',
-                                  )
-                                : day.weekdayShort}
+                            <span className={`block text-[10px] font-semibold uppercase tracking-wide ${dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
+                              {day.isToday ? t('bookingDrawer.today').toLocaleUpperCase(locale === 'pt' ? 'pt-PT' : 'en-GB') : day.weekdayShort}
                             </span>
-                            <span className="mt-1 block text-xl font-black">
-                              {day.dayNumeric}
-                            </span>
-                            <span
-                              className={`mt-1 flex min-h-8 items-center justify-center whitespace-normal break-words text-[10px] leading-3.5 ${isUnavailable ? 'font-semibold text-rose-300' : dayStatus.disabled ? 'font-semibold text-amber-300' : 'text-zinc-500'}`}
-                            >
-                              {dayStatus.dayOff
-                                ? locale === 'pt'
-                                  ? 'Folga'
-                                  : 'Day off'
-                                : dayStatus.noSlots
-                                  ? locale === 'pt'
-                                    ? 'Sem vagas'
-                                    : 'Fully booked'
-                                  : dayStatus.needsService
-                                    ? locale === 'pt'
-                                      ? 'Escolhe serviço'
-                                      : 'Choose service'
-                                    : dayStatus.checking || dayStatus.unverified
-                                      ? locale === 'pt'
-                                        ? 'A verificar'
-                                        : 'Checking'
-                                      : dayStatus.verificationFailed
-                                        ? locale === 'pt'
-                                          ? 'Por confirmar'
-                                          : 'Unverified'
-                                        : (day.fullDateFormatted.split(' ')[2] ?? '').slice(0, 3)}
+                            <span className="mt-1 block text-xl font-bold tabular-nums">{day.dayNumeric}</span>
+                            <span className={`mt-1 block text-[9px] leading-3 ${isUnavailable ? 'text-rose-300' : dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
+                              {dayStatus.dayOff ? (locale === 'pt' ? 'Folga' : 'Day off') : dayStatus.noSlots ? (locale === 'pt' ? 'Sem vagas' : 'Full') : dayStatus.needsService ? (locale === 'pt' ? 'Serviço?' : 'Service?') : dayStatus.checking || dayStatus.unverified ? (locale === 'pt' ? 'A verificar' : 'Checking') : dayStatus.verificationFailed ? (locale === 'pt' ? 'Por confirmar' : 'Unverified') : (locale === 'pt' ? 'Disponível' : 'Available')}
                             </span>
                           </button>
                         );
                       })}
-                      </div>
                     </div>
-                    {!serviceId ? (
-                      <p className="mt-2 text-[11px] text-zinc-500" role="note">
-                        {locale === 'pt'
-                          ? 'Escolhe primeiro um serviço para desbloquear a consulta das vagas.'
-                          : 'Choose a service first to check which days have openings.'}
-                      </p>
-                    ) : null}
+                    {!serviceId ? <p className="text-[11px] text-zinc-500" role="note">{locale === 'pt' ? 'Escolhe primeiro um serviço para consultar as vagas.' : 'Choose a service first to check availability.'}</p> : null}
                     {loadingDayAvailability ? (
-                      <p
-                        className="mt-2 flex items-center gap-2 text-[11px] text-zinc-500"
-                        role="status"
-                        aria-live="polite"
-                      >
+                      <p className="flex items-center gap-2 text-[11px] text-zinc-500" role="status" aria-live="polite">
                         <Loader2 className="size-3 animate-spin" aria-hidden="true" />
-                        {locale === 'pt'
-                          ? 'A verificar horários disponíveis…'
-                          : 'Checking available times…'}
+                        {locale === 'pt' ? 'A verificar disponibilidade…' : 'Checking availability…'}
                       </p>
                     ) : null}
                     {availableDays.some((day) => getDayStatus(day).unavailable) ? (
-                      <p className="mt-2 flex items-center gap-2 text-[11px] text-rose-300" role="note">
+                      <p className="flex items-center gap-2 text-[11px] text-rose-300" role="note">
                         <span className="size-2 shrink-0 rounded-full bg-rose-400" aria-hidden="true" />
-                        {locale === 'pt'
-                          ? 'A vermelho: dia de folga ou sem horários disponíveis'
-                          : 'In red: day off or no available times'}
+                        {locale === 'pt' ? 'Dias a vermelho: folga ou sem vagas' : 'Red days: day off or fully booked'}
                       </p>
                     ) : null}
                     {dayAvailabilityError ? (
-                      <div className="mt-2 flex flex-col gap-2 rounded-xl border border-amber-300/15 bg-amber-300/[0.04] p-3 text-[11px] text-amber-300">
-                        <p role="status" aria-live="polite">
-                          {locale === 'pt'
-                            ? 'Não foi possível confirmar todas as vagas. Tenta novamente antes de continuar.'
-                            : 'Could not verify all openings. Please retry before continuing.'}
-                        </p>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="min-h-9 w-fit border-amber-300/20 text-amber-200 hover:bg-amber-300/10"
-                          onClick={() => setRetryKey((value) => value + 1)}
-                          disabled={loadingDayAvailability}
-                        >
-                          {t('bookingDrawer.retry')}
-                        </Button>
+                      <div className="flex flex-col gap-2 rounded-xl border border-amber-300/15 bg-amber-300/[0.04] p-3 text-[11px] text-amber-300">
+                        <p role="status" aria-live="polite">{locale === 'pt' ? 'Não foi possível confirmar todas as vagas. Tenta novamente.' : 'Could not verify all openings. Please retry.'}</p>
+                        <Button type="button" variant="outline" size="sm" className="min-h-9 w-fit border-amber-300/20 text-amber-200 hover:bg-amber-300/10" onClick={() => setRetryKey((value) => value + 1)} disabled={loadingDayAvailability}>{t('bookingDrawer.retry')}</Button>
                       </div>
                     ) : null}
-                  </>
-                ) : (
-                  <p className="rounded-xl border border-white/10 bg-white/[0.02] p-4 text-sm text-zinc-500">
-                    {t('bookingDrawer.noOpenDays')}
-                  </p>
-                )}
-              </div>
+                  </div>
+                ) : <p className="rounded-xl border border-white/10 bg-white/[0.02] p-4 text-sm text-zinc-500">{t('bookingDrawer.noOpenDays')}</p>}
 
-                </>
-              )}
+                <div className="border-t border-white/[0.08] pt-4">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <div>
+                      <h4 className="text-sm font-semibold text-zinc-100">{locale === 'pt' ? 'Horários disponíveis' : 'Available times'}</h4>
+                      <p className="mt-1 text-xs text-zinc-500">{currentDay?.fullDateFormatted ?? (locale === 'pt' ? 'Seleciona um dia' : 'Select a day')}</p>
+                    </div>
+                    {selectedSlot ? <span className="rounded-full border border-emerald-300/20 bg-emerald-300/[0.08] px-3 py-1 text-xs font-semibold text-emerald-200">{selectedSlot}</span> : null}
+                  </div>
+                  {loadingAvailability ? (
+                    <div className="space-y-3" role="status" aria-live="polite">
+                      <p className="flex items-center justify-center gap-2 text-xs text-zinc-500"><Loader2 className="size-4 animate-spin" aria-hidden="true" />{locale === 'pt' ? 'A consultar horários…' : 'Checking times…'}</p>
+                      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" aria-hidden="true">
+                        {Array.from({ length: 8 }, (_, index) => <div key={index} className="h-11 animate-pulse rounded-xl border border-white/10 bg-white/[0.035]" />)}
+                      </div>
+                    </div>
+                  ) : slots.length ? (
+                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                      {slots.map((slot) => (
+                        <button key={slot} type="button" aria-pressed={selectedSlot === slot} onClick={() => setSelectedSlot(slot)} className={`min-h-11 rounded-xl border px-2 text-sm font-semibold tabular-nums transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selectedSlot === slot ? 'border-emerald-300 bg-emerald-300 text-zinc-950 shadow-[0_6px_20px_rgba(52,211,153,0.12)]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-emerald-300/35 hover:bg-emerald-300/[0.05]'}`}>
+                          {slot}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-center">
+                      <Clock3 className="mx-auto size-5 text-zinc-500" aria-hidden="true" />
+                      <p className="mt-2 text-sm font-medium text-zinc-200">
+                        {!serviceId ? (locale === 'pt' ? 'Seleciona um serviço primeiro' : 'Select a service first') : selectedDayClosed || currentDayUnavailable ? (locale === 'pt' ? 'Não há horários neste dia' : 'No times on this day') : t('bookingDrawer.noSlots')}
+                      </p>
+                      <p className="mt-1 text-xs text-zinc-500">{locale === 'pt' ? 'Escolhe outro dia para veres as próximas disponibilidades.' : 'Choose another day to see the next available times.'}</p>
+                      {shopPlan === 'enterprise' ? (
+                        <Button type="button" variant="outline" className="mt-4 min-h-10 border-emerald-400/20 text-emerald-200 hover:bg-emerald-400/[0.06]" onClick={() => { setWaitlistOnly(true); setWaitlistConsent(false); setStep(3); }}>
+                          <Clock3 className="mr-2 size-4" aria-hidden="true" />
+                          {locale === 'pt' ? 'Entrar na lista de espera' : 'Join the waitlist'}
+                        </Button>
+                      ) : null}
+                    </div>
+                  )}
+                </div>
+              </section>
+
               <Button
                 type="button"
                 disabled={!canContinueOne || loadingBookingData}
