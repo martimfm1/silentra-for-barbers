@@ -282,8 +282,33 @@ async function GET__unobserved(request: Request) {
         ),
     );
 
+    const { data: reviewShops, error: reviewShopsError } = await admin
+      .from('shops')
+      .select('id')
+      .eq('barbershop_id', barbershopId);
+    if (reviewShopsError) throw reviewShopsError;
+    const reviewShopIds = (reviewShops ?? []).map((shop) => shop.id);
+    let periodReviewRatings: number[] = [];
+    if (reviewShopIds.length > 0) {
+      const { data: periodReviews, error: periodReviewsError } = await admin
+        .from('reviews')
+        .select('rating')
+        .in('barbershop_id', reviewShopIds)
+        .gte('created_at', from.toISOString())
+        .lte('created_at', to.toISOString());
+      if (periodReviewsError) throw periodReviewsError;
+      periodReviewRatings = (periodReviews ?? []).map((review) => Number(review.rating));
+    }
+    const reviewAverage = periodReviewRatings.length
+      ? Number((periodReviewRatings.reduce((sum, value) => sum + value, 0) / periodReviewRatings.length).toFixed(1))
+      : 0;
+
     const response: Record<string, unknown> = {
       plan,
+      reviewStats: {
+        average: reviewAverage,
+        total: periodReviewRatings.length,
+      },
       period: {
         from: from.toISOString(),
         to: to.toISOString(),
