@@ -281,6 +281,9 @@ async function PATCH__unobserved(
           { status: 400 },
         );
       }
+      const completedBundleItems = (appointment.appointment_service_items ?? []).slice().sort((x: any, y: any) => x.position - y.position);
+      if (completedBundleItems.length > 1 && nextServiceId !== appointment.service_id)
+        return NextResponse.json({ success: false, error: 'Esta marcação inclui vários serviços. Não é possível alterar apenas um deles.' }, { status: 409 });
 
       const [
         { data: selectedService, error: selectedServiceError },
@@ -340,10 +343,9 @@ async function PATCH__unobserved(
           ),
         ),
       );
-      const serviceBufferMinutes = Math.max(
-        0,
-        Math.min(120, Math.round(Number(selectedService.buffer_minutes ?? 0))),
-      );
+      const serviceBufferMinutes = completedBundleItems.length > 1
+        ? completedBundleItems.reduce((total: number, item: any) => total + Math.max(0, Number(item.buffer_minutes ?? 0)), 0)
+        : Math.max(0, Math.min(120, Math.round(Number(selectedService.buffer_minutes ?? 0)));
       const bufferMinutes =
         selectedProfessional?.buffer_minutes == null
           ? serviceBufferMinutes
@@ -486,6 +488,9 @@ async function PATCH__unobserved(
         { status: 400 },
       );
     }
+    const bundleItems = (appointment.appointment_service_items ?? []).slice().sort((x: any, y: any) => x.position - y.position);
+    if (bundleItems.length > 1 && nextServiceId !== appointment.service_id)
+      return NextResponse.json({ success: false, error: 'Esta marcação inclui vários serviços. Não é possível alterar apenas um deles.' }, { status: 409 });
 
     const [{ data: selectedService, error: selectedServiceError }, professionalResult] = await Promise.all([
       admin
@@ -567,10 +572,9 @@ async function PATCH__unobserved(
     const durationMinutes = serviceChanged
       ? Math.max(1, Math.min(1440, Math.round(Number(selectedService.duration ?? 30))))
       : Math.max(1, Math.min(1440, Math.round(Math.max(Number(appointment.duration_minutes ?? 0), Number(selectedService.duration ?? 30)))));
-    const serviceBufferMinutes = Math.max(
-      0,
-      Math.min(120, Math.round(Number(selectedService.buffer_minutes ?? 0))),
-    );
+    const serviceBufferMinutes = bundleItems.length > 1
+      ? bundleItems.reduce((total: number, item: any) => total + Math.max(0, Number(item.buffer_minutes ?? 0)), 0)
+      : Math.max(0, Math.min(120, Math.round(Number(selectedService.buffer_minutes ?? 0)));
     const bufferMinutes = selectedProfessional?.buffer_minutes == null
       ? serviceBufferMinutes
       : Math.max(0, Math.min(120, Math.round(Number(selectedProfessional.buffer_minutes) || 0)));
