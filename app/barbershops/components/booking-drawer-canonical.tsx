@@ -202,7 +202,7 @@ export function BookingDrawerCanonical({
     previousPreselectedLocationIdRef.current = preselectedLocationId;
     setSelectedLocationId(preselectedLocationId);
     setDayIndex(0);
-    const nextInitialServiceIds = initialSelectedServiceIds.length ? initialSelectedServiceIds.slice(0, 10) : selectedServiceId ? [selectedServiceId] : [];
+    const nextInitialServiceIds = initialSelectedServiceIds?.length ? initialSelectedServiceIds.slice(0, 10) : selectedServiceId ? [selectedServiceId] : [];
     setServiceId(nextInitialServiceIds[0] ?? null);
     setSelectedServiceIds(nextInitialServiceIds);
     setProfessional(null);
@@ -498,7 +498,7 @@ export function BookingDrawerCanonical({
           ? firstOpenDayIndex
           : 0,
     );
-    const nextInitialServiceIds = initialSelectedServiceIds.length ? initialSelectedServiceIds.slice(0, 10) : selectedServiceId ? [selectedServiceId] : [];
+    const nextInitialServiceIds = initialSelectedServiceIds?.length ? initialSelectedServiceIds.slice(0, 10) : selectedServiceId ? [selectedServiceId] : [];
     setServiceId(nextInitialServiceIds[0] ?? null);
     setSelectedServiceIds(nextInitialServiceIds);
     setProfessional(null);
