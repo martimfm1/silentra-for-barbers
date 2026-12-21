@@ -1284,7 +1284,7 @@ const checks = [
         normalized.includes('!dayAvailabilityReady &&') &&
         normalized.includes('disabled={dayStatus.disabled}') &&
         normalized.includes('dayStatus.needsService') &&
-        normalized.includes('Choose a service first to check which days have openings.') &&
+        normalized.includes('Choose a service first to check availability.') &&
         normalized.includes('Availability has not been fully verified yet. Please retry.') &&
         normalized.includes('Could not verify availability for every day.') &&
         normalized.includes('!dayAvailabilityError') &&
@@ -1295,7 +1295,7 @@ const checks = [
         normalized.includes("availabilityOverview: '1'") &&
         normalized.includes('dayAvailability[day.dateStr]?.available === true') &&
         normalized.includes("'Sem vagas'") &&
-        normalized.includes('A vermelho: dia de folga ou sem horários disponíveis') &&
+        normalized.includes('Dias a vermelho: folga ou sem vagas') &&
         (normalized.includes('booking-data?date=') ||
           normalized.includes("new URLSearchParams({ date: days[0].dateStr })") ||
           normalized.includes('bookingQuery.set(\'locationId\', selectedLocationId)') ) &&
@@ -1304,14 +1304,14 @@ const checks = [
         normalized.includes('setSelectedDayClosed(cached.data.closedDay === true)') &&
         normalized.includes('selectedDayClosed') &&
         normalized.includes('O barbeiro está de folga neste dia.') &&
-        normalized.includes('Escolhe outro dia para veres os horários disponíveis.') &&
+        normalized.includes('Escolhe outro dia para veres as próximas disponibilidades.') &&
         normalized.includes('data-booking-theme={appearance}') &&
         source.indexOf('bookingDrawer.stepThreeService') <
           source.indexOf('bookingDrawer.stepTwoDay') &&
         source.includes(
-          'Select a service so we can check which days still have openings.',
+          'Choose a service first to check availability.',
         ) &&
-        source.includes("value={serviceId ?? ''}") &&
+        source.includes('selectedServiceIds') &&\n        source.includes('selectedServices') &&
         source.includes('item.durationMinutes')
       );
     },
