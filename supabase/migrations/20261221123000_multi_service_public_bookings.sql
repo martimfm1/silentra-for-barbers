@@ -85,37 +85,43 @@ begin
     raise exception using errcode = '22023', message = 'BOOKING_SERVICE_LIST_INVALID';
   end if;
 
-  insert into public.appointment_service_items (
-    barbershop_id, appointment_id, service_id, position,
-    service_name, service_price, duration_minutes, buffer_minutes
-  )
-  select
-    p_barbershop_id,
-    p_appointment_id,
-    service.id,
-    requested.position::smallint,
-    coalesce(service.name, 'Serviço'),
-    coalesce(service.price, 0),
-    greatest(1, least(coalesce(service.duration, 30), 1440)),
-    greatest(0, least(coalesce(service.buffer_minutes, 0), 120))
-  from unnest(p_service_ids) with ordinality as requested(service_id, position)
-  join public.services service
-    on service.id = requested.service_id
-   and service.barbershop_id = p_barbershop_id
-   and service.is_active = true
-  on conflict (appointment_id, service_id) do update
-    set position = excluded.position,
-        service_name = excluded.service_name,
-        service_price = excluded.service_price,
-        duration_minutes = excluded.duration_minutes,
-        buffer_minutes = excluded.buffer_minutes;
+  if cardinality(p_service_ids) > 1 then
+    insert into public.appointment_service_items (
+      barbershop_id, appointment_id, service_id, position,
+      service_name, service_price, duration_minutes, buffer_minutes
+    )
+    select
+      p_barbershop_id,
+      p_appointment_id,
+      service.id,
+      requested.position::smallint,
+      coalesce(service.name, 'Serviço'),
+      coalesce(service.price, 0),
+      greatest(1, least(coalesce(service.duration, 30), 1440)),
+      greatest(0, least(coalesce(service.buffer_minutes, 0), 120))
+    from unnest(p_service_ids) with ordinality as requested(service_id, position)
+    join public.services service
+      on service.id = requested.service_id
+     and service.barbershop_id = p_barbershop_id
+     and service.is_active = true
+    on conflict (appointment_id, service_id) do update
+      set position = excluded.position,
+          service_name = excluded.service_name,
+          service_price = excluded.service_price,
+          duration_minutes = excluded.duration_minutes,
+          buffer_minutes = excluded.buffer_minutes;
 
-  if (
-    select count(*) from public.appointment_service_items item
+    if (
+      select count(*) from public.appointment_service_items item
+      where item.barbershop_id = p_barbershop_id
+        and item.appointment_id = p_appointment_id
+    ) <> cardinality(p_service_ids) then
+      raise exception using errcode = '22023', message = 'BOOKING_SERVICE_NOT_AVAILABLE';
+    end if;
+  else
+    delete from public.appointment_service_items item
     where item.barbershop_id = p_barbershop_id
-      and item.appointment_id = p_appointment_id
-  ) <> cardinality(p_service_ids) then
-    raise exception using errcode = '22023', message = 'BOOKING_SERVICE_NOT_AVAILABLE';
+      and item.appointment_id = p_appointment_id;
   end if;
 
   update public.appointments appointment
