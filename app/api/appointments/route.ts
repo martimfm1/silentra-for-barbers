@@ -250,6 +250,7 @@ async function GET__unobserved(request: Request) {
         professionalId: appointment.professional_id,
         professionalName: professional?.name ?? null,
         serviceId: appointment.service_id,
+        appointment_service_items: serviceItems,
         serviceIds: serviceItems.map((item: any) => item.service_id),
         serviceNames: serviceItems.map((item: any) => item.service_name),
         serviceName: serviceItems.map((item: any) => item.service_name).join(' + ') || service?.name || 'Serviço',
