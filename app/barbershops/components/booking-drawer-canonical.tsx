@@ -1915,7 +1915,17 @@ export function BookingDrawerCanonical({
                             key={day.dateStr}
                             type="button"
                             aria-pressed={dayIndex === index}
-                            aria-label={day.fullDateFormatted + (dayStatus.dayOff ? (locale === 'pt' ? ', folga' : ', day off') : dayStatus.noSlots ? (locale === 'pt' ? ', sem horários disponíveis' : ', no available times') : dayStatus.needsService ? (locale === 'pt' ? ', escolhe primeiro um serviço' : ', choose a service first') : dayStatus.disabled ? (locale === 'pt' ? ', disponibilidade por confirmar' : ', availability not yet verified') : '')}
+                            aria-label={day.fullDateFormatted + (dayStatus.dayOff
+                              ? (locale === 'pt' ? ', folga do profissional' : ', professional day off')
+                              : dayStatus.noSlots
+                                ? (locale === 'pt' ? ', agenda ocupada, sem horários livres' : ', schedule full, no free times')
+                                : dayStatus.needsService
+                                  ? (locale === 'pt' ? ', escolhe primeiro um serviço' : ', choose a service first')
+                                  : dayStatus.disabled
+                                    ? (locale === 'pt' ? ', disponibilidade por confirmar' : ', availability not yet verified')
+                                    : locale === 'pt'
+                                      ? `, ${dayStatus.availableSlotsCount} horários disponíveis`
+                                      : `, ${dayStatus.availableSlotsCount} available times`)}
                             onClick={() => {
                               if (dayStatus.disabled) return;
                               setDayIndex(index);
@@ -1949,7 +1959,7 @@ export function BookingDrawerCanonical({
                               {dayStatus.dayOff
                                 ? (locale === 'pt' ? 'Profissional indisponível' : 'Professional off')
                                 : dayStatus.noSlots
-                                  ? (locale === 'pt' ? 'Agenda ocupada' : 'Schedule full')
+                                  ? (locale === 'pt' ? 'Sem horários livres' : 'No free times')
                                   : dayStatus.needsService
                                     ? (locale === 'pt' ? 'Para ver horários' : 'To see times')
                                     : dayStatus.checking || dayStatus.unverified
