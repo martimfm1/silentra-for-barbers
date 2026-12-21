@@ -140,9 +140,13 @@ async function PUT__unobserved(request: Request) {
     if (emailError || authError) return errorResponse('Não foi possível validar o profissional.', 503);
     const clientIds = Array.from(new Set([...(emailClients ?? []), ...(authClients ?? [])].map((row) => row.id)));
     if (!clientIds.length) return errorResponse('Só podes escolher um profissional de uma barbearia que já visitaste.', 403);
-    const { data: visits, error: visitsError } = await admin.from('appointments').select('barbershop_id').in('client_id', clientIds).eq('professional_id', professionalId).limit(1);
-    if (visitsError) return errorResponse('Não foi possível validar o teu histórico.', 503);
-    favoriteBarbershopId = visits?.[0]?.barbershop_id ?? null;
+    const visitQueries = [
+      admin.from('appointments').select('barbershop_id').eq('professional_id', professionalId).in('manual_email', session.emails).limit(1),
+      ...(clientIds.length ? [admin.from('appointments').select('barbershop_id').eq('professional_id', professionalId).in('client_id', clientIds).limit(1)] : []),
+    ];
+    const visitResults = await Promise.all(visitQueries);
+    if (visitResults.some((result) => result.error)) return errorResponse('Não foi possível validar o teu histórico.', 503);
+    favoriteBarbershopId = visitResults.flatMap((result) => result.data ?? [])[0]?.barbershop_id ?? null;
     if (!favoriteBarbershopId) return errorResponse('Só podes escolher um profissional de uma barbearia que já visitaste.', 403);
   }
 
