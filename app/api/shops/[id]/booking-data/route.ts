@@ -96,6 +96,7 @@ async function GET__unobserved(
     const { searchParams } = new URL(request.url);
     const date = searchParams.get('date');
     const serviceId = searchParams.get('serviceId');
+    const requestedServiceIds = [...new Set((searchParams.get('serviceIds') ?? (serviceId ?? '')).split(',').map((value) => value.trim()).filter(Boolean))];
     const requestedProfessionalId = searchParams.get('professionalId');
     const requestedLocationId = searchParams.get('locationId');
     const integrationKey = searchParams.get('integrationKey');
@@ -104,6 +105,8 @@ async function GET__unobserved(
         { error: 'Indica uma data válida.' },
         { status: 400 },
       );
+    if (requestedServiceIds.length > 10 || requestedServiceIds.some((id) => !UUID_PATTERN.test(id)))
+      return NextResponse.json({ error: 'Seleciona até 10 serviços válidos.' }, { status: 400 });
     if (requestedProfessionalId && !UUID_PATTERN.test(requestedProfessionalId))
       return NextResponse.json(
         { error: 'Profissional inválido.' },
@@ -500,8 +503,7 @@ async function GET__unobserved(
     }
     if (
       requestedProfessionalId &&
-      serviceId &&
-      !canProfessionalPerformService(requestedProfessionalId, serviceId)
+      requestedServiceIds.some((id) => !canProfessionalPerformService(requestedProfessionalId, id))
     ) {
       return NextResponse.json(
         { error: 'Este barbeiro não executa o serviço selecionado.' },
@@ -521,7 +523,7 @@ async function GET__unobserved(
     const professionalsData: any[] = (professionalsResult.data ?? []).filter(
       (professional: any) =>
         (!assignedProfessionalIds || assignedProfessionalIds.has(professional.id)) &&
-        (!serviceId || canProfessionalPerformService(professional.id, serviceId)),
+        (requestedServiceIds.length === 0 || requestedServiceIds.every((id) => canProfessionalPerformService(professional.id, id))),
     );
     const selectedProfessionalBuffer = requestedProfessionalId
       ? professionalsData.find((professional: any) => professional.id === requestedProfessionalId)?.buffer_minutes
@@ -535,7 +537,7 @@ async function GET__unobserved(
         1,
         Number(service.duration || service.duration_minutes || 30),
       ),
-      bufferMinutes: Math.max(0, Math.min(120, Number(selectedProfessionalBuffer ?? service.buffer_minutes ?? 0))),
+      bufferMinutes: Math.max(0, Math.min(120, Number(service.buffer_minutes ?? 0))),
       prepaymentEnabled: service.prepayment_enabled === true,
       prepaymentScope: service.prepayment_scope ?? 'all',
       prepaymentAmountType: service.prepayment_amount_type ?? 'full',
@@ -597,14 +599,15 @@ async function GET__unobserved(
     const timePortugal = zonedNow.time;
     const isToday = date === todayPortugal;
     const currentMinutesNow = timeToMinutes(timePortugal);
-    const selectedService = serviceId
-      ? services.find((service) => service.id === serviceId)
-      : services[0];
-    const serviceDuration = Math.min(
-      Math.max(Number(selectedService?.durationMinutes ?? 30), 1),
-      1440,
-    );
-    const serviceBuffer = Math.max(0, Math.min(120, Number(selectedService?.bufferMinutes ?? 0)));
+    const selectedServiceItems = requestedServiceIds.length
+      ? requestedServiceIds.map((id) => services.find((item) => item.id === id)).filter((item) => Boolean(item))
+      : [serviceId ? services.find((item) => item.id === serviceId) : services[0]].filter((item) => Boolean(item));
+    if (requestedServiceIds.length && selectedServiceItems.length !== requestedServiceIds.length)
+      return NextResponse.json({ error: 'Um ou mais serviços já não estão disponíveis nesta localização.' }, { status: 409, headers: { 'Cache-Control': 'no-store' } });
+    const serviceDuration = Math.min(1440, selectedServiceItems.reduce((total, item) => total + Math.max(Number(item?.durationMinutes ?? 30), 1), 0));
+    const serviceBuffer = selectedProfessionalBuffer == null
+      ? Math.min(120, selectedServiceItems.reduce((total, item) => total + Math.max(0, Number(item?.bufferMinutes ?? 0)), 0))
+      : Math.max(0, Math.min(120, Number(selectedProfessionalBuffer)));
     const reservedDurationForProfessional = (professionalId: string) => {
       const professional = professionalsData.find((item: any) => item.id === professionalId);
       const effectiveBuffer = professional?.buffer_minutes == null
