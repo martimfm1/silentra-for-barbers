@@ -46,6 +46,9 @@ for (const route of [
   assert.ok(consoleSource.includes(route), `Missing admin section: ${route}`);
 }
 
+assert.match(commandCenterSource, /id: 'high_risk'/);
+assert.match(commandCenterSource, /Abrir zona de alto risco/);
+
 for (const destination of [
   '/silentra-admin/reports',
   '/silentra-admin/websites',
@@ -118,7 +121,6 @@ for (const destination of [
   '/silentra-admin/websites',
   '/silentra-admin/growth',
   '/silentra-admin/loyalty',
-  '/silentra-admin/high-risk',
 ]) {
   assert.ok(commandCenterSource.includes(destination), `Missing command-centre destination: ${destination}`);
 }
