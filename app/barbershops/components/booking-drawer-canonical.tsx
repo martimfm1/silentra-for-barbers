@@ -1889,6 +1889,7 @@ export function BookingDrawerCanonical({
                 {t('bookingDrawer.continue')}
                 <ArrowRight className="ml-2 size-4" aria-hidden="true" />
               </Button>
+                </>
             </section>
           ) : step === 2 ? (
             <section aria-labelledby="booking-step-two">
