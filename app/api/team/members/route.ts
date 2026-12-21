@@ -186,6 +186,7 @@ async function GET__unobserved(request: Request) {
 
   return NextResponse.json(
     {
+      barbershopId: tenant.barbershopId,
       members: orderedMembers.map((member) => ({
         user_id: member.id,
         name_complete: member.name_complete,
