@@ -6,6 +6,7 @@ const read = (file) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 const page = read('app/my-bookings/page.tsx');
 const component = read('components/customer-portal/my-bookings-page.tsx');
+const styles = read('components/customer-portal/my-bookings-page.module.css');
 const pt = read('app/locales/pt.ts');
 const en = read('app/locales/en.ts');
 const appointmentsRoute = read('app/api/customer-portal/appointments/route.ts');
@@ -42,6 +43,13 @@ for (const locale of [
 assert.ok(page.includes('MyBookingsPage'));
 assert.ok(component.includes("import { useLanguage } from '@/context/LanguageContext';"));
 assert.ok(component.includes('customerBookings.'));
+assert.ok(component.includes("import styles from './my-bookings-page.module.css';"));
+assert.ok(component.includes('customer-bookings-page ${styles.root}'));
+assert.ok(component.includes('${styles.drawer}'));
+assert.ok(styles.includes('var(--primary)'));
+assert.ok(styles.includes('var(--card)'));
+assert.ok(styles.includes('prefers-reduced-motion'));
+assert.ok(styles.includes('max-width: 640px'));
 assert.ok(component.includes('const totalCount = upcoming.length + past.length;'));
 assert.ok(component.includes("past.filter((item) => item.status === 'completed')"));
 assert.ok(component.includes("past.filter((item) => item.status === 'cancelled')"));
