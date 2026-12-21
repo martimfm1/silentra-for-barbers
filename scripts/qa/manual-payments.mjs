@@ -176,8 +176,10 @@ const checks = [
       !vercel.includes('/api/cron/manual-subscriptions'),
   ],
   [
-    'Legacy admin console keeps manual-payment console available',
-    read('app/silentra-admin/console/page.tsx').includes('PlatformAdminConsole'),
+    'Legacy admin console redirects to the current command center and manual-payment operations remain visible',
+    read('app/silentra-admin/console/page.tsx').includes("redirect('/silentra-admin')") &&
+      read('app/_silentra-admin/command-center.tsx').includes('openPaymentRequests') &&
+      read('app/_silentra-admin/command-center.tsx').includes('manualRevenue30d'),
   ],
   [
     'Admin email carries request deep link',
