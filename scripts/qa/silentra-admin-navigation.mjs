@@ -101,11 +101,10 @@ for (const metric of [
 // platform-admin allowlist check on the server.
 assert.match(pageSource, /getPlatformAdminContext/);
 assert.match(pageSource, /if \(!context\)/);
+assert.match(pageSource, /redirect\('\/login\?redirect=%2Fsilentra-admin'\)/);
+assert.match(pageSource, /notFound\(\)/);
 assert.match(pageSource, /<SilentraAdminCommandCenter adminEmail=/);
-assert.match(pageSource, /redirect\('\/silentra-admin\/console\?/);
-assert.match(legacyPageSource, /getPlatformAdminContext/);
-assert.match(legacyPageSource, /if \(!context\)/);
-assert.match(legacyPageSource, /return <PlatformAdminConsole \/>/);
+assert.match(legacyPageSource, /redirect\('\/silentra-admin'\)/);
 assert.match(highRiskPageSource, /getPlatformAdminContext/);
 assert.match(highRiskPageSource, /if \(!context\)/);
 assert.match(highRiskPageSource, /return <HighRiskConsole \/>/);
