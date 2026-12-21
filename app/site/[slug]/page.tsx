@@ -33,6 +33,7 @@ interface LandingReview {
   client_name: string;
   rating: number;
   comment: string | null;
+  owner_reply?: string | null;
   created_at: string;
 }
 
@@ -147,8 +148,9 @@ const getLandingPageData = cache(
         .maybeSingle(),
       database
         .from('reviews')
-        .select('id, client_name, rating, comment, created_at')
+        .select('id, client_name, rating, comment, owner_reply, owner_replied_at, created_at')
         .eq('barbershop_id', profile.id)
+        .eq('moderation_status', 'published')
         .order('created_at', { ascending: false })
         .limit(6),
       database
@@ -1172,6 +1174,12 @@ export default async function EnterpriseBarbershopLandingPage({
                       <p className="mt-3 whitespace-pre-line text-sm leading-6" style={mutedStyle}>
                         “{review.comment}”
                       </p>
+                    )}
+                    {review.owner_reply?.trim() && (
+                      <div className="mt-4 rounded-xl border p-3" style={{ borderColor: palette.border, background: palette.surface }}>
+                        <p className="text-xs font-semibold" style={accentStyle}>{data.language === 'en' ? 'Barbershop reply' : 'Resposta da barbearia'}</p>
+                        <p className="mt-1 whitespace-pre-line text-sm leading-6" style={mutedStyle}>{review.owner_reply}</p>
+                      </div>
                     )}
                     <div className="mt-5 flex items-center justify-between gap-3 border-t pt-3" style={{ borderColor: palette.border }}>
                       <span className="truncate text-sm font-semibold">{review.client_name}</span>

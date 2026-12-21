@@ -178,7 +178,8 @@ assert.match(marketingScheduleMigration, /x-marketing-signature/);
 assert.match(marketingCronWorkflow, /workflow_dispatch:/);
 assert.doesNotMatch(marketingCronWorkflow, /schedule:/);
 
-assert.match(bookingApi, /'create_booking_for_location_atomic'/);
+assert.match(bookingApi, /create_multi_service_booking_atomic/);
+assert.match(bookingApi, /create_multi_service_booking_for_integration_atomic/);
 assert.match(
   locationBookingMigration,
   /v_appointment := public\.create_booking_atomic\(/,
@@ -196,11 +197,11 @@ assert.match(mbwayBookingDrawer, /whatsappProofUrl/);
 assert.match(mbwayBookingDrawer, /prepaymentEmailNotice/);
 assert.match(mbwayBookingDrawer, /loadingBookingData/);
 assert.match(mbwayBookingDrawer, /A carregar barbeiros e serviços/);
-assert.match(mbwayBookingDrawer, /A consultar horários para este serviço/);
+assert.match(mbwayBookingDrawer, /A consultar horários…/);
 assert.match(mbwayBookingDrawer, /animate-pulse/);
 assert.match(mbwayBookingDrawer, /Service summary/);
-assert.match(mbwayBookingDrawer, /service\.durationMinutes/);
-assert.match(mbwayBookingDrawer, /Number\(service\.price\)\.toFixed\(2\)/);
+assert.match(mbwayBookingDrawer, /item\.durationMinutes/);
+assert.match(mbwayBookingDrawer, /Number\(item\.price \?\? 0\)\.toFixed\(2\)/);
 assert.match(mbwayBookingDrawer, /finally\(\(\) => \{/);
 assert.match(mbwayConfirmationApi, /payment_status: 'confirmed'/);
 assert.match(mbwayMigration, /MBWAY_PREPAYMENT_PRO_REQUIRED/);
@@ -296,7 +297,8 @@ assert.match(appointmentReminderSchedule, /\*\/10 \* \* \* \*/);
 assert.match(bookingSettings, /auto_reminders/);
 assert.match(bookingSettings, /autoRemindersTitle/);
 assert.match(bookingOutboxTimeout, /timeout_milliseconds := 15000/);
-assert.match(adminReportsPage, /getPlatformAdminContext/);
+assert.match(adminReportsPage, /redirect\('\/silentra-admin'\)/);
+assert.match(read('app/silentra-admin/page.tsx'), /getPlatformAdminContext/);
 assert.match(adminReportsUi, /Relatórios da plataforma/);
 assert.match(adminReportsUi, /Exportar CSV/);
 assert.match(adminReportsApi, /requirePlatformAdmin/);
@@ -431,7 +433,7 @@ assert.ok(appointmentNotificationRetryApi.includes('BREVO_HTTP_'));
 assert.ok(appointmentNotificationRetryApi.includes('deliveryOutcomeUnknown = true'));
 assert.ok(appointmentNotificationRetryApi.includes('retryPending: true'));
 assert.ok(appointmentNotificationRetryApi.includes('O reenvio ficará temporariamente bloqueado'));
-assert.ok(appointmentDetailDialog.includes('A confirmar o resultado do envio do email'));
+assert.ok(appointmentDetailDialog.includes('A confirmar envio…'));
 assert.ok(appointmentDetailDialog.includes('Confirming email…'));
 assert.ok(appointmentNotificationRetryApi.includes('notificationRetryToken') === false);
 assert.ok(!appointmentNotificationRetryApi.includes(".from('audit_logs')\n      .update("));
@@ -486,16 +488,16 @@ const bookingDrawerAvailabilityContext = read(
   'app/barbershops/components/booking-drawer-canonical.tsx',
 );
 assert.ok(bookingDrawerAvailabilityContext.includes('new Intl.NumberFormat'));
-assert.ok(bookingDrawerAvailabilityContext.includes('service.durationMinutes'));
-assert.ok(bookingDrawerAvailabilityContext.includes('service.price'));
-assert.ok(bookingDrawerAvailabilityContext.includes('service.bufferMinutes'));
+assert.ok(bookingDrawerAvailabilityContext.includes('serviceTotalDuration') && bookingDrawerAvailabilityContext.includes('item.durationMinutes'));
+assert.ok(bookingDrawerAvailabilityContext.includes('serviceTotalPrice') && bookingDrawerAvailabilityContext.includes('Number(item.price ?? 0)'));
+assert.ok(bookingDrawerAvailabilityContext.includes('serviceTotalBuffer') && bookingDrawerAvailabilityContext.includes('item.bufferMinutes'));
 assert.ok(bookingDrawerAvailabilityContext.includes('item.bufferMinutes'));
 assert.ok(bookingDrawerAvailabilityContext.includes('min de preparação'));
 assert.ok(bookingDrawerAvailabilityContext.includes('min buffer'));
 assert.ok(read('types/marketplace/shops.ts').includes('bufferMinutes?: number;'));
 
 assert.ok(bookingDrawerAvailabilityContext.includes('aria-live="polite"'));
-assert.ok(bookingDrawerAvailabilityContext.includes('Checking times for this service'));
+assert.ok(bookingDrawerAvailabilityContext.includes('Checking times…'));
 
 // Public booking completion must show the API-confirmed state before dismissing the drawer.
 const publicBookingDrawer = read(
@@ -522,8 +524,8 @@ assert.ok(publicBookingDrawer.includes('bookingReceipt?.id'));
 assert.ok(publicBookingDrawer.includes('Booking reference'));
 assert.ok(publicBookingDrawer.includes('Referência da marcação'));
 assert.ok(publicBookingDrawer.includes('/my-bookings?email='));
-assert.ok(publicBookingDrawer.includes('service?.durationMinutes'));
-assert.ok(publicBookingDrawer.includes('service?.price'));
+assert.ok(publicBookingDrawer.includes('serviceTotalDuration'));
+assert.ok(publicBookingDrawer.includes('serviceTotalPrice'));
 assert.match(
   publicBookingDrawer,
   /onClick=\{\(\) => \{\s*if \(!waitlistOnly\) \{\s*onSuccess\?\.\(/,
@@ -903,8 +905,8 @@ assert.ok(barberNotificationHelperForRetry.includes('channels?: { email?: boolea
 assert.ok(barberNotificationHelperForRetry.includes('input.channels?.push === false'));
 assert.ok(appointmentActivityApi.includes('barberNotificationRetryLeaseUntil'));
 assert.ok(appointmentDetailDialog.includes('barberNotificationRetryInProgress'));
-assert.ok(appointmentDetailDialog.includes('The push notification retry failed'));
-assert.ok(appointmentDetailDialog.includes('A repetição da notificação push falhou'));
+assert.ok(appointmentDetailDialog.includes('The push notification could not be resent.'));
+assert.ok(appointmentDetailDialog.includes('Não foi possível repetir a notificação push.'));
 assert.ok(appointmentDetailDialog.includes('Repetir notificação push'));
 assert.ok(appointmentDetailDialog.includes('Retry push notification'));
 console.log('[BARBER_NOTIFICATION_RETRY_QA] Fully failed push deliveries can be retried under an atomic lease; partial delivery is never replayed.');
@@ -931,7 +933,7 @@ assert.ok(appointmentActivityApi.includes('barberPushStatus'));
 assert.ok(appointmentDetailDialog.includes('barberEmailsFailed'));
 assert.ok(appointmentDetailDialog.includes('barberPushFailed'));
 assert.ok(appointmentDetailDialog.includes('Email:'));
-assert.ok(appointmentDetailDialog.includes('Push:'));
+assert.ok(appointmentDetailDialog.includes("barberPushStatus === 'failed'"));
 console.log('[APPOINTMENT_NOTIFICATION_RETRY_QA] Atomic tenant-scoped claim, lease ownership and provider result persistence are enforced.');
 
 

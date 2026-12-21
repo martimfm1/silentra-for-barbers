@@ -68,7 +68,7 @@ function notificationCopy(
         description: rating
           ? `Recebeste uma nova avaliação de ${rating} em 5 estrelas.`
           : 'Recebeste uma nova avaliação.',
-        action: 'Abrir dashboard',
+        action: 'Ver avaliações',
       },
       'payment.received': {
         title: 'Pagamento recebido',
@@ -128,7 +128,7 @@ function notificationCopy(
         description: rating
           ? `You received a new ${rating}-out-of-5-star review.`
           : 'You received a new review.',
-        action: 'Open dashboard',
+        action: 'View reviews',
       },
       'payment.received': {
         title: 'Payment received',
@@ -179,7 +179,7 @@ function notificationCopy(
         : notification.type === 'subscription.updated'
       ? '/dashboard/billing'
       : notification.type === 'review.received'
-        ? '/dashboard'
+        ? '/dashboard/reviews'
         : notification.type === 'payment.received' || notification.type === 'payment.refunded' || notification.type === 'payment.voided'
           ? '/dashboard/pos'
           : notification.type === 'payment.updated' && notification.entity_id

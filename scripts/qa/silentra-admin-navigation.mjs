@@ -46,6 +46,9 @@ for (const route of [
   assert.ok(consoleSource.includes(route), `Missing admin section: ${route}`);
 }
 
+assert.match(commandCenterSource, /id: 'high_risk'/);
+assert.match(commandCenterSource, /Abrir zona de alto risco/);
+
 for (const destination of [
   '/silentra-admin/reports',
   '/silentra-admin/websites',
@@ -101,14 +104,11 @@ for (const metric of [
 // platform-admin allowlist check on the server.
 assert.match(pageSource, /getPlatformAdminContext/);
 assert.match(pageSource, /if \(!context\)/);
+assert.match(pageSource, /redirect\('\/login\?redirect=%2Fsilentra-admin'\)/);
+assert.match(pageSource, /notFound\(\)/);
 assert.match(pageSource, /<SilentraAdminCommandCenter adminEmail=/);
-assert.match(pageSource, /redirect\('\/silentra-admin\/console\?/);
-assert.match(legacyPageSource, /getPlatformAdminContext/);
-assert.match(legacyPageSource, /if \(!context\)/);
-assert.match(legacyPageSource, /return <PlatformAdminConsole \/>/);
-assert.match(highRiskPageSource, /getPlatformAdminContext/);
-assert.match(highRiskPageSource, /if \(!context\)/);
-assert.match(highRiskPageSource, /return <HighRiskConsole \/>/);
+assert.match(legacyPageSource, /redirect\('\/silentra-admin'\)/);
+assert.match(highRiskPageSource, /redirect\('\/silentra-admin'\)/);
 assert.doesNotMatch(pageSource, /className="fixed bottom-/);
 
 // New command-centre areas must remain discoverable while the previous SaaS
@@ -121,7 +121,6 @@ for (const destination of [
   '/silentra-admin/websites',
   '/silentra-admin/growth',
   '/silentra-admin/loyalty',
-  '/silentra-admin/high-risk',
 ]) {
   assert.ok(commandCenterSource.includes(destination), `Missing command-centre destination: ${destination}`);
 }

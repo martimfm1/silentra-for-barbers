@@ -7,6 +7,7 @@ import { readJsonObject } from '@/lib/security/request-validation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { UUID_PATTERN } from '@/lib/validation';
 import { assertSameOrigin } from '@/services/billing/http';
+import { sendWebPushToUsers } from '@/lib/notifications/providers/push';
 import {
   reviewAccessCookieName,
   reviewTokenCookieName,
@@ -145,7 +146,7 @@ async function POST__unobserved(request: Request) {
     const database = createAdminClient();
     const { data: shop, error: shopError } = await database
       .from('shops')
-      .select('id, public_profile_enabled, is_active')
+      .select('id, barbershop_id, public_profile_enabled, is_active')
       .eq('id', shopId)
       .maybeSingle();
 
@@ -163,9 +164,55 @@ async function POST__unobserved(request: Request) {
     // The database RPC binds the review to a completed appointment, derives
     // the customer's display name from that appointment, and consumes the
     // capability atomically. Never insert directly with service_role.
-    const { error } = await database.rpc('submit_public_review_with_token', {
+    const tokenHash = createHash('sha256').update(reviewToken).digest('hex');
+    // Resolve the professional from the one-time token before consuming it.
+    // The RPC remains the authority for validating and consuming the token.
+    let professionalRecipient: { userId: string; name: string } | null = null;
+    const { data: tokenRecord } = await database
+      .from('review_submission_tokens')
+      .select('appointment_id')
+      .eq('shop_id', shop.id)
+      .eq('token_hash', tokenHash)
+      .is('consumed_at', null)
+      .gt('expires_at', new Date().toISOString())
+      .maybeSingle();
+
+    if (tokenRecord?.appointment_id) {
+      const { data: appointment } = await database
+        .from('appointments')
+        .select('professional_id')
+        .eq('id', tokenRecord.appointment_id)
+        .eq('barbershop_id', shop.barbershop_id)
+        .maybeSingle();
+
+      if (appointment?.professional_id) {
+        const { data: professional } = await database
+          .from('professionals')
+          .select('user_id, name')
+          .eq('id', appointment.professional_id)
+          .eq('barbershop_id', shop.barbershop_id)
+          .maybeSingle();
+
+        if (professional?.user_id) {
+          const { data: professionalUser } = await database
+            .from('users')
+            .select('auth_user_id')
+            .eq('id', professional.user_id)
+            .maybeSingle();
+
+          if (professionalUser?.auth_user_id) {
+            professionalRecipient = {
+              userId: professionalUser.auth_user_id,
+              name: professional.name,
+            };
+          }
+        }
+      }
+    }
+
+    const { data: review, error } = await database.rpc('submit_public_review_with_token', {
       p_shop_id: shop.id,
-      p_token_hash: createHash('sha256').update(reviewToken).digest('hex'),
+      p_token_hash: tokenHash,
       p_client_name: '',
       p_rating: rating,
       p_comment: comment,
@@ -184,6 +231,72 @@ async function POST__unobserved(request: Request) {
         return jsonError('Os dados da avaliação são inválidos.', 400);
       }
       return jsonError('Não foi possível guardar a avaliação.', 500);
+    }
+
+    // The database trigger creates inbox notifications for barbershop
+    // users with client-management access. Add the assigned professional too,
+    // when their professional profile is linked to a user account.
+    if (review?.id) {
+      try {
+        const { data: existingNotifications } = await database
+          .from('dashboard_notifications')
+          .select('recipient_user_id')
+          .eq('entity_id', review.id)
+          .eq('type', 'review.received');
+
+        const recipientIds = new Set(
+          (existingNotifications ?? []).map((item) => item.recipient_user_id),
+        );
+
+        if (
+          professionalRecipient &&
+          !recipientIds.has(professionalRecipient.userId)
+        ) {
+          const { error: notificationError } = await database
+            .from('dashboard_notifications')
+            .insert({
+              barbershop_id: shop.barbershop_id,
+              recipient_user_id: professionalRecipient.userId,
+              type: 'review.received',
+              entity_id: review.id,
+              metadata: {
+                rating,
+                professionalName: professionalRecipient.name,
+              },
+            });
+
+          if (notificationError) {
+            console.error(
+              '[PUBLIC_REVIEW_PROFESSIONAL_NOTIFICATION_FAILED]',
+              notificationError.code ?? 'UNKNOWN',
+            );
+          } else {
+            recipientIds.add(professionalRecipient.userId);
+          }
+        }
+
+        if (recipientIds.size > 0) {
+          const pushResult = await sendWebPushToUsers([...recipientIds], {
+            title: 'Nova avaliação',
+            body: `Recebeste uma avaliação de ${rating}/5.`,
+            url: '/dashboard/notificacoes',
+            tag: `review-${review.id}`,
+          });
+          if (pushResult.failed > 0) {
+            console.warn('[PUBLIC_REVIEW_PUSH_PARTIAL_FAILURE]', {
+              sent: pushResult.sent,
+              failed: pushResult.failed,
+            });
+          }
+        }
+      } catch (notificationError) {
+        console.error(
+          '[PUBLIC_REVIEW_NOTIFICATION_DELIVERY_FAILED]',
+          notificationError instanceof Error
+            ? notificationError.name
+            : 'UNKNOWN',
+        );
+      }
     }
 
     const response = NextResponse.json(

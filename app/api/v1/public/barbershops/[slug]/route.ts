@@ -120,8 +120,9 @@ async function GET__unobserved(
         .limit(100),
       database
         .from('reviews')
-        .select('id, client_name, rating, comment, created_at')
+        .select('id, client_name, rating, comment, owner_reply, owner_replied_at, created_at')
         .eq('barbershop_id', profile.id)
+        .eq('moderation_status', 'published')
         .order('created_at', { ascending: false })
         .limit(100),
       database
@@ -171,6 +172,7 @@ async function GET__unobserved(
       name: review.client_name,
       rating: Number(review.rating ?? 0),
       comment: review.comment ?? null,
+      ownerReply: review.owner_reply ?? null,
       createdAt: review.created_at,
     }));
     const calculatedRating = reviewItems.length

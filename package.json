@@ -117,7 +117,8 @@
     "qa:enterprise-quotes": "node scripts/qa/enterprise-quotes.mjs",
     "qa:enterprise-contracts": "node scripts/qa/enterprise-contracts.mjs",
     "qa:silentra-admin-enterprise-pricing": "node scripts/qa/silentra-admin-enterprise-pricing.mjs",
-    "qa:enterprise-pricing-customer-experience": "node scripts/qa/enterprise-pricing-customer-experience.mjs"
+    "qa:enterprise-pricing-customer-experience": "node scripts/qa/enterprise-pricing-customer-experience.mjs",
+    "qa:reviews": "node scripts/qa/reviews.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1063.0",

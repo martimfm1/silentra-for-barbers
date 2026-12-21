@@ -95,6 +95,38 @@ function activityDetail(event: AppointmentActivity, isEnglish: boolean): string 
     const reason = typeof event.metadata.reason === 'string' ? event.metadata.reason : '';
     return [isEnglish ? `Removed: ${previous}` : `Removida: ${previous}`, reason].filter(Boolean).join(' · ');
   }
+  if (event.action === 'appointment.notification_delivery') {
+    const channel = event.metadata.notificationChannel === 'web_push'
+      ? (isEnglish ? 'Push notification' : 'Notificação push')
+      : 'Email';
+    const status = event.metadata.notificationStatus;
+    const result = status === 'accepted'
+      ? (isEnglish ? 'Accepted by provider' : 'Aceite pelo fornecedor')
+      : status === 'sent'
+        ? (isEnglish ? 'Sent' : 'Enviado')
+        : status === 'failed'
+          ? (isEnglish ? 'Failed' : 'Falhou')
+          : status === 'skipped'
+            ? (isEnglish ? 'Not sent' : 'Não enviado')
+            : (isEnglish ? 'Unknown delivery status' : 'Estado de entrega desconhecido');
+    const provider = typeof event.metadata.notificationProvider === 'string'
+      ? event.metadata.notificationProvider
+      : '';
+    const providerDetail = provider ? ` · ${provider}` : '';
+    const subscriptionCount = Number(event.metadata.notificationSubscriptionCount);
+    const subscriptionDetail = event.metadata.notificationChannel === 'web_push' && subscriptionCount === 0
+      ? (isEnglish ? ' · No active subscription' : ' · Sem subscrição ativa')
+      : Number.isFinite(subscriptionCount) && subscriptionCount > 0
+        ? (isEnglish ? ` · ${subscriptionCount} active subscription(s)` : ` · ${subscriptionCount} subscrição(ões) ativa(s)`)
+        : '';
+    const errorCode = typeof event.metadata.notificationErrorCode === 'string'
+      ? event.metadata.notificationErrorCode
+      : '';
+    const errorDetail = errorCode
+      ? (isEnglish ? ` · Code: ${errorCode}` : ` · Código: ${errorCode}`)
+      : '';
+    return `${channel}: ${result}${providerDetail}${subscriptionDetail}${errorDetail}`;
+  }
   const from = event.metadata.from;
   const to = event.metadata.to;
   const changes: string[] = [];
