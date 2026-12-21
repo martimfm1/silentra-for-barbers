@@ -591,6 +591,7 @@ export function BookingDrawerCanonical({
     const controller = new AbortController();
     const bookingQuery = new URLSearchParams({ date: days[0].dateStr });
     if (selectedLocationId) bookingQuery.set('locationId', selectedLocationId);
+    if (selectedServiceIds.length) bookingQuery.set('serviceIds', selectedServiceIds.join(','));
     if (integrationKey) bookingQuery.set('integrationKey', integrationKey);
     setLoadingBookingData(true);
     setError('');
@@ -642,7 +643,10 @@ export function BookingDrawerCanonical({
         setShopPlan(responseData.plan ?? shop?.plan ?? 'free');
         setServices(loadedServices);
         setServiceId((current) => current && loadedServices.some((item) => item.id === current) ? current : null);
-        setSelectedServiceIds((current) => current.filter((id) => loadedServices.some((item) => item.id === id)));
+        setSelectedServiceIds((current) => {
+          const next = current.filter((id) => loadedServices.some((item) => item.id === id));
+          return next.length === current.length ? current : next;
+        });
         setProfessionals(loadedProfessionals);
         const requestedProfessional = selectedProfessionalId
           ? loadedProfessionals.find(
@@ -687,7 +691,7 @@ export function BookingDrawerCanonical({
     retryKey,
     selectedLocationId,
     selectedProfessionalId,
-    selectedLocationId,
+    selectedServiceIds,
     shop,
   ]);
 
