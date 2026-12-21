@@ -57,15 +57,15 @@ export const professionalService = {
     return { data: body.data as Professional | null, error: null };
   },
 
-  async update(id: string, updates: UpdateProfessionalPayload) {
-    const { data, error } = await supabase
-      .from('professionals')
-      .update(updates)
-      .eq('id', id)
-      .select()
-      .single();
-
-    return { data: data as Professional | null, error };
+  async update(id: string, updates: UpdateProfessionalPayload, barbershopId: string) {
+    const res = await fetch(`/api/barbershops/${barbershopId}/professionals`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ professionalId: id, ...updates }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) return { data: null as Professional | null, error: new Error(body.error || 'Não foi possível guardar o barbeiro.') };
+    return { data: body.data as Professional | null, error: null };
   },
 
   async updateWeeklySchedule(
@@ -79,12 +79,14 @@ export const professionalService = {
     return { error };
   },
 
-  async delete(id: string) {
-    const { error } = await supabase
-      .from('professionals')
-      .delete()
-      .eq('id', id);
-    return { error };
+  async delete(id: string, barbershopId: string) {
+    const res = await fetch(`/api/barbershops/${barbershopId}/professionals`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ professionalId: id }),
+    });
+    const body = await res.json().catch(() => ({}));
+    return { error: res.ok ? null : new Error(body.error || 'Não foi possível remover o barbeiro.') };
   },
 
   async createBlock(payload: {
