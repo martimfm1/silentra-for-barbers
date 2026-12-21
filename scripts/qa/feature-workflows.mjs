@@ -197,7 +197,7 @@ assert.match(mbwayBookingDrawer, /whatsappProofUrl/);
 assert.match(mbwayBookingDrawer, /prepaymentEmailNotice/);
 assert.match(mbwayBookingDrawer, /loadingBookingData/);
 assert.match(mbwayBookingDrawer, /A carregar barbeiros e serviços/);
-assert.match(mbwayBookingDrawer, /A consultar horários para este serviço/);
+assert.match(mbwayBookingDrawer, /A consultar horários…/);
 assert.match(mbwayBookingDrawer, /animate-pulse/);
 assert.match(mbwayBookingDrawer, /Service summary/);
 assert.match(mbwayBookingDrawer, /service\.durationMinutes/);
