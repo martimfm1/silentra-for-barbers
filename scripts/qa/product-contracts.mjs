@@ -1311,7 +1311,8 @@ const checks = [
         source.includes(
           'Choose a service first to check availability.',
         ) &&
-        source.includes('selectedServiceIds') &&\n        source.includes('selectedServices') &&
+        source.includes('selectedServiceIds') &&
+        source.includes('selectedServices') &&
         source.includes('item.durationMinutes')
       );
     },
