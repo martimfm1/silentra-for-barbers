@@ -132,7 +132,7 @@ async function POST__unobserved(request: Request) {
 
     // The path is derived exclusively from the authenticated tenant. The
     // browser never receives storage write permissions or chooses another shop.
-    const storageBucket = bucket === 'professional' ? 'avatar' : bucket;
+    const storageBucket = bucket === 'professional' ? 'professional-photos' : bucket;
     const storagePath = bucket === 'professional'
       ? `${tenant.barbershopId}/professionals/${professionalId as string}.webp`
       : `${tenant.barbershopId}/${bucket}.webp`;
@@ -140,7 +140,7 @@ async function POST__unobserved(request: Request) {
       .from(storageBucket)
       .upload(storagePath, webp, {
         contentType: 'image/webp',
-        cacheControl: bucket === 'banner' || bucket === 'professional' ? '60' : '31536000',
+        cacheControl: '31536000',
         upsert: true,
       });
 
