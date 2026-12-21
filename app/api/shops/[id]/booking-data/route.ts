@@ -275,7 +275,7 @@ async function GET__unobserved(
         .eq('is_active', true),
       admin
         .from('professionals')
-        .select('id, name, active, weekly_schedule, buffer_minutes')
+        .select('id, name, avatar_url, active, weekly_schedule, buffer_minutes')
         .eq('barbershop_id', barbershopId)
         .eq('active', true)
         .order('name', { ascending: true }),
@@ -547,6 +547,7 @@ async function GET__unobserved(
     const professionals = professionalsData.map((professional: any) => ({
       id: professional.id,
       name: professional.name || 'Barbeiro',
+      avatar_url: professional.avatar_url ?? null,
       role: 'Barbeiro Profissional',
       weekly_schedule: professional.weekly_schedule
         ? normalizeWeeklySchedule(professional.weekly_schedule)
