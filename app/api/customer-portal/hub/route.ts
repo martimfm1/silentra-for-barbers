@@ -29,11 +29,6 @@ async function GET__unobserved(request: Request) {
   ]);
 
   if (emailClientsError || authClientsError || profileError) {
-    console.error('[CUSTOMER_PORTAL_HUB_IDENTITY_ERROR]', {
-      email: emailClientsError?.code ?? null,
-      auth: authClientsError?.code ?? null,
-      profile: profileError?.code ?? null,
-    });
     return errorResponse('Não foi possível carregar o teu espaço pessoal.', 503);
   }
 
@@ -50,7 +45,6 @@ async function GET__unobserved(request: Request) {
   ]);
 
   if (appointmentResults.some((result) => result.error)) {
-    console.error('[CUSTOMER_PORTAL_HUB_APPOINTMENTS_ERROR]', appointmentResults.find((result) => result.error)?.error?.code ?? 'UNKNOWN');
     return errorResponse('Não foi possível calcular o teu histórico.', 503);
   }
 
@@ -74,11 +68,6 @@ async function GET__unobserved(request: Request) {
   ]);
 
   if (professionalsError || reviewsError || waitlistError) {
-    console.error('[CUSTOMER_PORTAL_HUB_DATA_ERROR]', {
-      professionals: professionalsError?.code ?? null,
-      reviews: reviewsError?.code ?? null,
-      waitlist: waitlistError?.code ?? null,
-    });
     return errorResponse('Não foi possível carregar todas as áreas do teu espaço pessoal.', 503);
   }
 
@@ -158,7 +147,6 @@ async function PUT__unobserved(request: Request) {
     updated_at: new Date().toISOString(),
   }, { onConflict: 'auth_user_id' });
   if (error) {
-    console.error('[CUSTOMER_PORTAL_HUB_FAVORITE_SAVE_ERROR]', error.code ?? 'UNKNOWN');
     return errorResponse('Não foi possível guardar o teu barbeiro favorito.', 503);
   }
   return NextResponse.json({ success: true, favoriteProfessionalId: professionalId }, { headers: { 'Cache-Control': 'no-store' } });
@@ -177,7 +165,6 @@ async function DELETE__unobserved(request: Request) {
   const verifiedEmails = session.emails.map((email) => email.toLowerCase());
   const { data, error } = await admin.from('booking_waitlist').update({ status: 'cancelled', updated_at: new Date().toISOString() }).eq('id', waitlistId).in('customer_email', verifiedEmails).in('status', ['waiting', 'offered']).select('id').maybeSingle();
   if (error) {
-    console.error('[CUSTOMER_PORTAL_HUB_WAITLIST_CANCEL_ERROR]', error.code ?? 'UNKNOWN');
     return errorResponse('Não foi possível cancelar a entrada na lista de espera.', 503);
   }
   if (!data) return errorResponse('A entrada já não está ativa ou não pertence à tua conta.', 404);
