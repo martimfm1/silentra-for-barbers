@@ -2371,7 +2371,7 @@ export function BookingDrawerCanonical({
                   <Button type="button" size="sm" variant="ghost" onClick={() => setStep(1)}>{locale === 'pt' ? 'Editar' : 'Edit'}</Button>
                 </div>
                 <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
-                  <div className="min-w-0"><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Profissional' : 'Professional'}</p><p className="mt-1 truncate text-sm font-semibold text-zinc-100">{professional?.name}</p><p className="mt-1 text-xs text-zinc-400">{professional?.role || t('bookingDrawer.professionalDefault')}</p></div>
+                  <div className="min-w-0"><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Profissional' : 'Professional'}</p><p className="mt-1 truncate text-sm font-semibold text-zinc-100">{waitlistOnly && waitlistAnyProfessional ? (locale === 'pt' ? 'Qualquer profissional' : 'Any professional') : professional?.name}</p><p className="mt-1 text-xs text-zinc-400">{professional?.role || t('bookingDrawer.professionalDefault')}</p></div>
                   <Button type="button" size="sm" variant="ghost" onClick={() => setStep(2)}>{locale === 'pt' ? 'Editar' : 'Edit'}</Button>
                 </div>
                 <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
