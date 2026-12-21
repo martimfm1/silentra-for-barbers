@@ -2239,8 +2239,8 @@ export function BookingDrawerCanonical({
                     {prepaymentPolicyPending ? (
                       <div className="p-4 text-xs leading-5 text-zinc-400">
                         {locale === 'pt'
-                          ? 'Este serviço tem condições de pré-pagamento para determinados clientes. Introduz um email e telemóvel válidos para confirmar se se aplicam.'
-                          : 'This service has prepayment terms for selected customers. Enter a valid email and phone to check whether they apply.'}
+                          ? 'Um ou mais serviços podem exigir pré-pagamento. Introduz email e telemóvel válidos para confirmar as condições.'
+                          : 'One or more services may require prepayment. Enter a valid email and phone to check the terms.'}
                         {prepaymentPreviewStatus === 'loading' && (
                           <span className="mt-2 flex items-center gap-2 text-emerald-200">
                             <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
@@ -2278,8 +2278,8 @@ export function BookingDrawerCanonical({
                             <span className="mt-1 block text-xs leading-5 text-zinc-400">
                               {prepaymentIsMandatory
                                 ? (locale === 'pt'
-                                    ? 'Este serviço exige um pagamento MB WAY antes da confirmação da marcação.'
-                                    : 'This service requires an MB WAY payment before the appointment is confirmed.')
+                                    ? 'Um ou mais serviços exigem pagamento MB WAY antes da confirmação da marcação.'
+                                    : 'One or more services require MB WAY payment before the appointment is confirmed.')
                                 : t('bookingDrawer.prepaymentOptionDescription')}
                             </span>
                           </span>
