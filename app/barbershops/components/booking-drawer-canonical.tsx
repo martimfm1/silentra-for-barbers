@@ -161,6 +161,7 @@ export function BookingDrawerCanonical({
   const { t, locale } = useLanguage();
   const [step, setStep] = useState<Step>(1);
   const [dayIndex, setDayIndex] = useState(0);
+  const [showAllBookingDays, setShowAllBookingDays] = useState(false);
   const initialServiceSelection = initialSelectedServiceIds?.length ? initialSelectedServiceIds.slice(0, 10) : selectedServiceId ? [selectedServiceId] : [];
   const [serviceId, setServiceId] = useState<string | null>(initialServiceSelection[0] ?? null);
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>(initialServiceSelection);
@@ -491,6 +492,7 @@ export function BookingDrawerCanonical({
       ? availableDays.findIndex((day) => day.dateStr === selectedDate)
       : -1;
     setStep(1);
+    setShowAllBookingDays(false);
     setDayIndex(
       requestedDayIndex >= 0
         ? requestedDayIndex
@@ -1883,8 +1885,8 @@ export function BookingDrawerCanonical({
                 </div>
                 {availableDays.length ? (
                   <div className="space-y-3">
-                    <div className="grid grid-cols-3 gap-2 pb-2 sm:flex sm:snap-x sm:gap-2 sm:overflow-x-auto sm:[scrollbar-width:thin]">
-                      {availableDays.map((day, index) => {
+                    <div className="grid grid-cols-5 gap-1.5 pb-1 sm:flex sm:snap-x sm:gap-2 sm:overflow-x-auto sm:[scrollbar-width:thin]">
+                      {availableDays.slice(0, showAllBookingDays ? availableDays.length : 5).map((day, index) => {
                         const dayStatus = getDayStatus(day);
                         const isUnavailable = dayStatus.unavailable;
                         return (
@@ -1899,21 +1901,33 @@ export function BookingDrawerCanonical({
                               setSelectedSlot(null);
                             }}
                             disabled={dayStatus.disabled}
-                            className={`min-w-0 min-h-[108px] w-full rounded-xl border px-3 py-4 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:min-w-[76px] sm:min-h-0 sm:w-auto sm:shrink-0 sm:snap-start sm:px-2 sm:py-3 ${
+                            className={`min-w-0 min-h-[76px] w-full rounded-xl border px-1.5 py-2 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:min-w-[76px] sm:min-h-0 sm:w-auto sm:shrink-0 sm:snap-start sm:px-2 sm:py-3 ${
                               isUnavailable ? 'cursor-not-allowed border-rose-400/30 bg-rose-400/[0.06] text-rose-300 opacity-65' : dayStatus.disabled ? 'cursor-not-allowed border-white/[0.06] bg-white/[0.02] text-zinc-600 opacity-60' : dayIndex === index ? 'border-emerald-300 bg-emerald-300 text-zinc-950 shadow-[0_6px_20px_rgba(52,211,153,0.12)]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-white/20 hover:bg-white/[0.05]'
                             }`}
                           >
-                            <span className={`block text-[10px] font-semibold uppercase tracking-wide ${dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
+                            <span className={`block text-[9px] font-semibold uppercase tracking-wide ${dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
                               {day.isToday ? t('bookingDrawer.today').toLocaleUpperCase(locale === 'pt' ? 'pt-PT' : 'en-GB') : day.weekdayShort}
                             </span>
-                            <span className="mt-1 block text-xl font-bold tabular-nums">{day.dayNumeric}</span>
-                            <span className={`mt-1 block text-[9px] leading-3 ${isUnavailable ? 'text-rose-300' : dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
+                            <span className="mt-0.5 block text-lg font-bold tabular-nums">{day.dayNumeric}</span>
+                            <span className={`mt-0.5 block text-[8px] leading-3 ${isUnavailable ? 'text-rose-300' : dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
                               {dayStatus.dayOff ? (locale === 'pt' ? 'Folga' : 'Day off') : dayStatus.noSlots ? (locale === 'pt' ? 'Sem vagas' : 'Full') : dayStatus.needsService ? (locale === 'pt' ? 'Serviço?' : 'Service?') : dayStatus.checking || dayStatus.unverified ? (locale === 'pt' ? 'A verificar' : 'Checking') : dayStatus.verificationFailed ? (locale === 'pt' ? 'Por confirmar' : 'Unverified') : (locale === 'pt' ? 'Disponível' : 'Available')}
                             </span>
                           </button>
                         );
                       })}
                     </div>
+                    {availableDays.length > 5 ? (
+                      <button
+                        type="button"
+                        aria-expanded={showAllBookingDays}
+                        onClick={() => setShowAllBookingDays((value) => !value)}
+                        className="min-h-9 w-full rounded-lg border border-white/10 bg-white/[0.025] px-3 text-xs font-semibold text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:hidden"
+                      >
+                        {showAllBookingDays
+                          ? (locale === 'pt' ? 'Ver menos dias' : 'Show fewer days')
+                          : (locale === 'pt' ? 'Ver mais dias' : 'Show more days')}
+                      </button>
+                    ) : null}
                     {selectedServiceIds.length === 0 ? <p className="text-[11px] text-zinc-500" role="note">{locale === 'pt' ? 'Escolhe primeiro um serviço para consultar as vagas.' : 'Choose a service first to check availability.'}</p> : null}
                     {loadingDayAvailability ? (
                       <p className="flex items-center gap-2 text-[11px] text-zinc-500" role="status" aria-live="polite">
