@@ -895,6 +895,22 @@ const checks = [
       source.includes('service_price = ('),
   },
   {
+    name: 'Agenda API returns all services and the aggregated appointment price',
+    file: 'app/api/appointments/route.ts',
+    test: (source) =>
+      source.includes('appointment_service_items(service_id,service_name,service_price,position)') &&
+      source.includes("serviceItems.map((item: any) => item.service_name).join(' + ')") &&
+      source.includes('appointment.service_price'),
+  },
+  {
+    name: 'Customer booking history preserves multi-service details and rebooking URLs',
+    file: 'app/api/customer-portal/appointments/route.ts',
+    test: (source) =>
+      source.includes('appointment_service_items ( service_id, service_name, service_price, duration_minutes, position )') &&
+      source.includes("query.set('services', item.serviceIds.join(','))") &&
+      source.includes('serviceNames:'),
+  },
+  {
     name: 'Stripe webhook ledger stores sanitized failure identifiers only',
     file: 'app/api/stripe/webhook/route.ts',
     test: (source) => {
