@@ -45,6 +45,24 @@ create index if not exists reviews_professional_created_idx
   on public.reviews (professional_id, created_at desc)
   where professional_id is not null;
 
+-- Legacy public reviews belong to the sole active professional when a shop has
+-- exactly one. Do not guess ownership for shops with multiple professionals.
+update public.reviews r
+set professional_id = p.id
+from public.shops s
+join public.professionals p
+  on p.barbershop_id = s.barbershop_id
+where r.barbershop_id = s.id
+  and r.professional_id is null
+  and p.active = true
+  and (
+    select count(*)
+    from public.professionals only_professional
+    where only_professional.barbershop_id = s.barbershop_id
+      and only_professional.active = true
+  ) = 1;
+
+
 create or replace function public.submit_public_review_with_token(
   p_shop_id uuid,
   p_token_hash text,
