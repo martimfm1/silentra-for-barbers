@@ -62,7 +62,7 @@ export default function ReviewsDashboardPage() {
   const [rating, setRating] = useState<number | null>(null);
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState('');\n  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});\n  const [savingReviewId, setSavingReviewId] = useState<string | null>(null);
 
   const loadReviews = useCallback(async () => {
     setLoading(true);
@@ -95,6 +95,29 @@ export default function ReviewsDashboardPage() {
     return () => window.clearTimeout(timeout);
   }, [loadReviews, search]);
 
+
+  const updateReview = useCallback(async (
+    reviewId: string,
+    changes: { reply?: string | null; moderationStatus?: 'published' | 'hidden' },
+  ) => {
+    setSavingReviewId(reviewId);
+    setError('');
+    try {
+      const response = await fetch('/api/reviews', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ reviewId, ...changes }),
+      });
+      const payload = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(payload.error || 'Request failed');
+      await loadReviews();
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : (en ? 'Could not update review.' : 'Não foi possível atualizar a avaliação.'));
+    } finally {
+      setSavingReviewId(null);
+    }
+  }, [loadReviews, en]);
+
   const maxCount = useMemo(
     () => Math.max(1, ...stats.distribution.map((item) => item.count)),
     [stats.distribution],
@@ -121,7 +144,7 @@ export default function ReviewsDashboardPage() {
         page: 'Page',
         of: 'of',
         noComment: 'No written comment',
-        verified: 'Verified appointment',
+        verified: 'Verified appointment',\n        reply: 'Reply to customer',\n        saveReply: 'Save reply',\n        hide: 'Hide review',\n        publish: 'Publish review',\n        hidden: 'Hidden from public profile',\n        visible: 'Visible on public profile',\n        barber: 'Barber',
         accessTitle: 'Professional ratings are next',
         accessDescription: 'Individual barber profiles and per-professional rating history will be enabled once review-to-appointment linking is migrated.',
       }
@@ -145,7 +168,7 @@ export default function ReviewsDashboardPage() {
         page: 'Página',
         of: 'de',
         noComment: 'Sem comentário escrito',
-        verified: 'Marcação verificada',
+        verified: 'Marcação verificada',\n        reply: 'Responder ao cliente',\n        saveReply: 'Guardar resposta',\n        hide: 'Ocultar avaliação',\n        publish: 'Publicar avaliação',\n        hidden: 'Oculta do perfil público',\n        visible: 'Visível no perfil público',\n        barber: 'Barbeiro',
         accessTitle: 'As avaliações por barbeiro são o próximo passo',
         accessDescription: 'O histórico individual e a classificação por profissional serão ativados depois da migração que liga cada avaliação à respetiva marcação.',
       };
@@ -252,7 +275,7 @@ export default function ReviewsDashboardPage() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-foreground">{review.client_name || (en ? 'Customer' : 'Cliente')}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">{dateLabel(review.created_at, locale)}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{dateLabel(review.created_at, locale)}{review.professionals?.name ? ` · ${copy.barber}: ${review.professionals.name}` : ''}</p>
                     </div>
                     <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/20 bg-amber-500/10 px-2.5 py-1.5 text-xs font-semibold text-amber-600 dark:text-amber-300">
                       <Star className="size-3.5 fill-current" /> {review.rating}/5
@@ -264,6 +287,41 @@ export default function ReviewsDashboardPage() {
                   <div className="mt-4 flex items-center gap-1.5 border-t border-border/60 pt-3 text-[11px] text-muted-foreground">
                     <Sparkles className="size-3.5 text-primary" />
                     {copy.verified}
+                    <span className="ml-auto">{review.moderation_status === 'hidden' ? copy.hidden : copy.visible}</span>
+                  </div>
+                  {review.owner_reply && (
+                    <div className="mt-3 rounded-xl border border-primary/15 bg-primary/[0.04] p-3">
+                      <p className="text-xs font-semibold text-primary">{en ? 'Barbershop reply' : 'Resposta da barbearia'}</p>
+                      <p className="mt-1 whitespace-pre-wrap text-sm text-foreground/85">{review.owner_reply}</p>
+                    </div>
+                  )}
+                  <div className="mt-4 space-y-2">
+                    <label htmlFor={`review-reply-${review.id}`} className="text-xs font-medium text-muted-foreground">{copy.reply}</label>
+                    <textarea
+                      id={`review-reply-${review.id}`}
+                      value={replyDrafts[review.id] ?? review.owner_reply ?? ''}
+                      onChange={(event) => setReplyDrafts((current) => ({ ...current, [review.id]: event.target.value }))}
+                      maxLength={1500}
+                      rows={2}
+                      className="w-full resize-y rounded-xl border border-input bg-background px-3 py-2 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-ring"
+                    />
+                    <div className="flex flex-wrap justify-end gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={savingReviewId === review.id}
+                        onClick={() => void updateReview(review.id, { moderationStatus: review.moderation_status === 'hidden' ? 'published' : 'hidden' })}
+                      >
+                        {review.moderation_status === 'hidden' ? copy.publish : copy.hide}
+                      </Button>
+                      <Button
+                        size="sm"
+                        disabled={savingReviewId === review.id || (replyDrafts[review.id] ?? review.owner_reply ?? '').trim().length === 0}
+                        onClick={() => void updateReview(review.id, { reply: (replyDrafts[review.id] ?? review.owner_reply ?? '').trim() })}
+                      >
+                        {copy.saveReply}
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
