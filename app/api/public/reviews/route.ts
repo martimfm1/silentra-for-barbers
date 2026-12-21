@@ -247,7 +247,7 @@ async function POST__unobserved(request: Request) {
           const { error: notificationError } = await database
             .from('dashboard_notifications')
             .insert({
-              barbershop_id: shop.id,
+              barbershop_id: shop.barbershop_id,
               recipient_user_id: professionalRecipient.userId,
               type: 'review.received',
               entity_id: review.id,
