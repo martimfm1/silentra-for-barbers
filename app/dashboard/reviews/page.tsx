@@ -235,7 +235,7 @@ export default function ReviewsDashboardPage() {
   const repliedCount = reviews.filter((review) => Boolean(review.owner_reply?.trim())).length;
 
   return (
-    <main className="dashboard-page mx-auto w-full max-w-[1500px] space-y-6 pb-10 pt-5 sm:space-y-7">
+    <div className="dashboard-page mx-auto w-full max-w-[1500px] space-y-6 pb-10 pt-5 sm:space-y-7">
       <ManagementPageHeader
         icon={MessageSquareText}
         eyebrow={copy.eyebrow}
@@ -530,6 +530,6 @@ export default function ReviewsDashboardPage() {
           </div>
         </CardContent>
       </Card>
-    </main>
+    </div>
   );
 }
