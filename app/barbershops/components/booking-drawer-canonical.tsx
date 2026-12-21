@@ -621,6 +621,7 @@ export function BookingDrawerCanonical({
         ) {
           setSelectedLocationId(null);
           setServiceId(null);
+          setSelectedServiceIds([]);
           setProfessional(null);
           setSelectedSlot(null);
           setSlots([]);
