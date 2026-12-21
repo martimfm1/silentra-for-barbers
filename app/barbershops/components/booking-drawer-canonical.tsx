@@ -46,7 +46,7 @@ import type {
 } from '@/types/marketplace/booking';
 import type { MarketplaceService } from '@/types/marketplace/shops';
 
-type Step = 1 | 2 | 3 | 4;
+type Step = 1 | 2 | 3 | 4 | 5 | 6;
 type CustomerState = 'idle' | 'checking' | 'suggestion' | 'matched' | 'new' | 'error';
 type CustomerLookupField = 'email' | 'phone';
 type CustomerSuggestion = {
@@ -79,7 +79,7 @@ function normalizeWhatsAppNumber(value: string): string {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function buildDays(locale: 'pt' | 'en', timeZone = 'Europe/Lisbon', count = 42): BookingDayOption[] {
+function buildDays(locale: 'pt' | 'en', timeZone = 'Europe/Lisbon', count = 37): BookingDayOption[] {
   const dateLocale = locale === 'pt' ? 'pt-PT' : 'en-GB';
   const todayValue = getZonedNow(timeZone).date;
   const [year, month, day] = todayValue.split('-').map(Number);
@@ -160,6 +160,7 @@ export function BookingDrawerCanonical({
   const { t, locale } = useLanguage();
   const [step, setStep] = useState<Step>(1);
   const [dayIndex, setDayIndex] = useState(0);
+  const [showAllDays, setShowAllDays] = useState(false);
   const [serviceId, setServiceId] = useState<string | null>(selectedServiceId);
   const [professional, setProfessional] =
     useState<MarketplaceProfessional | null>(null);
@@ -451,7 +452,7 @@ export function BookingDrawerCanonical({
   useEffect(() => {
     if (
       !isOpen ||
-      step !== 2 ||
+      step !== 3 ||
       loadingDayAvailability ||
       !currentDay ||
       !Object.keys(dayAvailability).length
@@ -694,7 +695,7 @@ export function BookingDrawerCanonical({
   useEffect(() => {
     if (
       !isOpen ||
-      step !== 2 ||
+      step !== 3 ||
       !shop ||
       !days[0] ||
       !serviceId ||
@@ -794,7 +795,7 @@ export function BookingDrawerCanonical({
   useEffect(() => {
     if (
       !isOpen ||
-      step !== 2 ||
+      step !== 3 ||
       !shop ||
       !currentDay ||
       !professional ||
@@ -894,7 +895,7 @@ export function BookingDrawerCanonical({
         : '';
 
   useEffect(() => {
-    if (!isOpen || step !== 3 || !shop) return;
+    if (!isOpen || step !== 4 || !shop) return;
     const lookupField = customerLookupField;
     const normalizedEmail = lookupField === 'email' ? customerLookupValue : '';
     const normalizedPhone = lookupField === 'phone' ? customerLookupValue : '';
@@ -978,7 +979,7 @@ export function BookingDrawerCanonical({
   useEffect(() => {
     if (
       !isOpen ||
-      step !== 3 ||
+      step !== 4 ||
       !shop ||
       !service ||
       !service.prepaymentEnabled ||
@@ -1135,7 +1136,6 @@ export function BookingDrawerCanonical({
 
   const canContinueOne = Boolean(
     (!requiresLocationSelection || Boolean(selectedLocationId)) &&
-      professional &&
       service &&
       (locations.length === 0 || Boolean(selectedLocationId)) &&
       !loadingBookingData,
@@ -1155,8 +1155,12 @@ export function BookingDrawerCanonical({
         locale === 'pt' ? 'Escolhe primeiro a localização.' : 'Choose a location first.',
       );
     if (!service) return toast.error(t('bookingDrawer.chooseService'));
-    if (!professional) return toast.error(t('bookingDrawer.chooseBarber'));
     setStep(2);
+  }
+
+  function continueProfessional() {
+    if (!professional) return toast.error(t('bookingDrawer.chooseBarber'));
+    setStep(3);
   }
 
   function continueTwo() {
@@ -1182,7 +1186,19 @@ export function BookingDrawerCanonical({
       );
     if (!selectedSlot)
       return toast.error(t('bookingDrawer.chooseAvailableTime'));
-    setStep(3);
+    setStep(4);
+  }
+
+  function continueToReview() {
+    if (!name.trim() || !phone.trim() || !email.trim()) return toast.error(t('bookingDrawer.requiredFields'));
+    if (!EMAIL_PATTERN.test(email.trim().toLowerCase())) return toast.error(locale === 'pt' ? 'Introduz um email válido.' : 'Enter a valid email address.');
+    if (phone.replace(/\D/g, '').length < 7) return toast.error(locale === 'pt' ? 'Introduz um número de telemóvel válido.' : 'Enter a valid phone number.');
+    if (waitlistOnly && !waitlistConsent) return toast.error(locale === 'en' ? 'Please accept the waitlist contact notice.' : 'Aceita o aviso de contacto para entrares na lista de espera.');
+    const birthDateIso = birthDateToIso(birthDate);
+    if (!waitlistOnly && requireBirthDate && !birthDateIso) return toast.error(t('bookingDrawer.validBirthDate'));
+    if (!waitlistOnly && prepaymentPolicyPending) return toast.error(locale === 'pt' ? 'Confirma o email e o telemóvel para verificarmos as condições de pré-pagamento.' : 'Confirm your email and phone so we can verify the prepayment terms.');
+    if (!waitlistOnly && prepaymentIsMandatory && !manualPrepayment?.enabled) return toast.error(locale === 'pt' ? 'A barbearia ainda não tem o pré-pagamento MB WAY disponível. Contacta a barbearia antes de reservar.' : 'This barbershop has not enabled MB WAY prepayments. Contact the shop before booking.');
+    setStep(5);
   }
 
   async function submit() {
@@ -1312,7 +1328,7 @@ export function BookingDrawerCanonical({
             ? 'You are on the waitlist.'
             : 'Ficaste na lista de espera.',
         );
-        setStep(4);
+        setStep(6);
         return;
       }
       const bookingData =
@@ -1346,7 +1362,7 @@ export function BookingDrawerCanonical({
           );
         }
       }
-      setStep(4);
+      setStep(6);
     } catch (reason) {
       const message =
         reason instanceof Error
@@ -1446,7 +1462,7 @@ export function BookingDrawerCanonical({
                 {t('bookingDrawer.bookingTitle')}
               </p>
               <h2 className="mt-1 truncate text-lg font-semibold">
-                {step === 4
+                {step === 6
                   ? paymentInstructions
                     ? t('bookingDrawer.prepaymentPendingTitle')
                     : waitlistOnly
@@ -1462,20 +1478,20 @@ export function BookingDrawerCanonical({
               </h2>
               <p className="mt-1 text-xs text-zinc-400">
                 {step === 1
-                  ? appearance === 'agenda'
-                    ? locale === 'pt'
-                      ? 'Escolhe o serviço e o profissional'
-                      : 'Choose a service and professional'
-                    : (locale === 'pt' ? 'Escolhe o serviço e o profissional' : 'Choose a service and professional')
+                  ? (locale === 'pt' ? 'Escolhe o serviço' : 'Choose a service')
                   : step === 2
-                    ? (locale === 'pt' ? 'Escolhe um horário disponível' : 'Choose an available time')
+                    ? (locale === 'pt' ? 'Escolhe o profissional' : 'Choose a professional')
                     : step === 3
+                      ? (locale === 'pt' ? 'Escolhe uma data e hora disponíveis' : 'Choose an available date and time')
+                      : step === 4
                       ? waitlistOnly
                         ? locale === 'en'
                           ? 'Leave your contact details to be notified about an opening.'
                           : 'Deixa os teus contactos para receberes um aviso quando surgir uma vaga.'
                         : t('bookingDrawer.confirmYourDetails')
-                      : paymentInstructions
+                      : step === 5
+                        ? (locale === 'pt' ? 'Revê os detalhes antes de confirmar' : 'Review the details before confirming')
+                        : paymentInstructions
                         ? t('bookingDrawer.prepaymentPendingDescription')
                         : waitlistOnly
                           ? locale === 'en'
@@ -1499,12 +1515,12 @@ export function BookingDrawerCanonical({
               <X className="size-5" aria-hidden="true" />
             </button>
           </div>
-          {step < 4 && (
+          {step < 6 && (
             <div
-              className="mt-4 grid grid-cols-3 gap-1.5"
-              aria-label={`Passo ${step} de 3`}
+              className="mt-4 grid grid-cols-5 gap-1.5"
+              aria-label={`Passo ${step} de 5`}
             >
-              {[1, 2, 3].map((item) => (
+              {[1, 2, 3, 4, 5].map((item) => (
                 <span
                   key={item}
                   className={`h-1 rounded-full ${step >= item ? 'bg-emerald-300' : 'bg-white/10'}`}
@@ -1533,10 +1549,11 @@ export function BookingDrawerCanonical({
                 variant="outline"
                 onClick={() => {
                   setError('');
-                  if (step < 3) setRetryKey((value) => value + 1);
+                  if (step < 5) setRetryKey((value) => value + 1);
+                  else setStep(4);
                 }}
               >
-                {step < 3
+                {step < 5
                   ? t('bookingDrawer.retry')
                   : t('bookingDrawer.backToDetails')}
               </Button>
@@ -1620,7 +1637,7 @@ export function BookingDrawerCanonical({
                     className="size-4 text-zinc-400"
                     aria-hidden="true"
                   />
-                  <h3 className="text-sm font-semibold">
+                  <h3 id="booking-step-one" className="text-sm font-semibold">
                     {t('bookingDrawer.stepThreeService')}
                   </h3>
                 </div>
@@ -1659,8 +1676,31 @@ export function BookingDrawerCanonical({
                 </p>
               </div>
 
-              {(appearance !== 'agenda' || professionals.length !== 1) &&
-                (professionals.length === 1 ? (
+
+
+
+              <div className="sticky bottom-0 z-10 -mx-4 mt-5 border-t border-white/10 bg-zinc-950/95 px-4 py-4 backdrop-blur-xl sm:-mx-5 sm:px-5">
+                <Button
+                  type="button"
+                  disabled={!canContinueOne || loadingBookingData}
+                  onClick={continueOne}
+                  className="min-h-12 w-full rounded-xl text-sm font-semibold"
+                >
+                  {locale === 'pt' ? 'Continuar para profissional' : 'Continue to professional'}
+                  <ArrowRight className="ml-2 size-4" aria-hidden="true" />
+                </Button>
+              </div>
+                </>
+              )}
+            </section>
+          ) : step === 2 ? (
+            <section className="space-y-5" aria-labelledby="booking-step-two">
+              <div className="space-y-2">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">{locale === 'pt' ? 'Passo 2 de 5' : 'Step 2 of 5'}</p>
+                <h3 id="booking-step-two" className="text-lg font-semibold">{locale === 'pt' ? 'Escolhe o profissional' : 'Choose your professional'}</h3>
+                <p className="text-sm text-zinc-400">{service?.name} · {locale === 'pt' ? 'Escolhe quem vai realizar o serviço.' : 'Choose who will perform your service.'}</p>
+              </div>
+                            {professionals.length === 1 ? (
                   <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
                     <div className="mb-2 flex items-center gap-2">
                       <UserRound
@@ -1668,7 +1708,7 @@ export function BookingDrawerCanonical({
                         aria-hidden="true"
                       />
                       <h3
-                        id="booking-step-one"
+                        id="booking-professional-selector"
                         className="text-sm font-semibold"
                       >
                         {t('bookingDrawer.stepOneBarber')}
@@ -1708,7 +1748,7 @@ export function BookingDrawerCanonical({
                         aria-hidden="true"
                       />
                       <h3
-                        id="booking-step-one"
+                        id="booking-professional-selector"
                         className="text-sm font-semibold"
                       >
                         {t('bookingDrawer.stepOneBarber')}
@@ -1766,38 +1806,29 @@ export function BookingDrawerCanonical({
                       </p>
                     )}
                   </div>
-                ))}
-
-
+              )}
               <div className="sticky bottom-0 z-10 -mx-4 mt-5 border-t border-white/10 bg-zinc-950/95 px-4 py-4 backdrop-blur-xl sm:-mx-5 sm:px-5">
-                <Button
-                  type="button"
-                  disabled={!canContinueOne || loadingBookingData}
-                  onClick={continueOne}
-                  className="min-h-12 w-full rounded-xl text-sm font-semibold"
-                >
+                <Button type="button" disabled={!professional || loadingBookingData} onClick={continueProfessional} className="min-h-12 w-full rounded-xl text-sm font-semibold">
                   {locale === 'pt' ? 'Continuar para data e hora' : 'Continue to date & time'}
                   <ArrowRight className="ml-2 size-4" aria-hidden="true" />
                 </Button>
               </div>
-                </>
-              )}
             </section>
-          ) : step === 2 ? (
-            <section className="space-y-5" aria-labelledby="booking-step-two">
+          ) : step === 3 ? (
+            <section className="space-y-5" aria-labelledby="booking-step-three">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">
-                    {locale === 'pt' ? 'Passo 2 de 3' : 'Step 2 of 3'}
+                    {locale === 'pt' ? 'Passo 3 de 5' : 'Step 3 of 5'}
                   </p>
-                  <h3 id="booking-step-two" className="mt-1 text-lg font-semibold">
+                  <h3 id="booking-step-three" className="mt-1 text-lg font-semibold">
                     {locale === 'pt' ? 'Escolhe a data e a hora' : 'Choose date & time'}
                   </h3>
                   <p className="mt-1 text-sm text-zinc-400">
                     {service?.name} · {professional?.name}
                   </p>
                 </div>
-                <Button type="button" variant="ghost" size="sm" onClick={() => setStep(1)} className="shrink-0">
+                <Button type="button" variant="ghost" size="sm" onClick={() => setStep(2)} className="shrink-0">
                   <ArrowLeft className="mr-1 size-4" aria-hidden="true" />
                   {locale === 'pt' ? 'Voltar' : 'Back'}
                 </Button>
@@ -1828,8 +1859,11 @@ export function BookingDrawerCanonical({
                 </div>
                 {availableDays.length ? (
                   <div className="space-y-3">
-                    <div className="flex snap-x gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
-                      {availableDays.map((day, index) => {
+                    <div
+                      className={showAllDays ? "flex max-h-72 flex-col gap-2 overflow-y-auto pr-1 [scrollbar-width:thin]" : "flex min-w-0 snap-x gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]"}
+                      aria-label={locale === 'pt' ? 'Dias disponíveis' : 'Available days'}
+                    >
+                      {(showAllDays ? availableDays : availableDays.slice(0, 7)).map((day, index) => {
                         const dayStatus = getDayStatus(day);
                         const isUnavailable = dayStatus.unavailable;
                         return (
@@ -1844,21 +1878,36 @@ export function BookingDrawerCanonical({
                               setSelectedSlot(null);
                             }}
                             disabled={dayStatus.disabled}
-                            className={`min-w-[66px] snap-start rounded-xl border px-2 py-3 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                            className={`shrink-0 rounded-xl border px-3 py-3 transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${showAllDays ? "flex min-h-14 w-full items-center justify-between gap-3 text-left" : "min-w-[76px] snap-start text-center"} ${
                               isUnavailable ? 'cursor-not-allowed border-rose-400/30 bg-rose-400/[0.06] text-rose-300 opacity-65' : dayStatus.disabled ? 'cursor-not-allowed border-white/[0.06] bg-white/[0.02] text-zinc-600 opacity-60' : dayIndex === index ? 'border-emerald-300 bg-emerald-300 text-zinc-950 shadow-[0_6px_20px_rgba(52,211,153,0.12)]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-white/20 hover:bg-white/[0.05]'
                             }`}
                           >
-                            <span className={`block text-[10px] font-semibold uppercase tracking-wide ${dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
-                              {day.isToday ? t('bookingDrawer.today').toLocaleUpperCase(locale === 'pt' ? 'pt-PT' : 'en-GB') : day.weekdayShort}
+                            <span className={showAllDays ? "flex min-w-0 items-center gap-3" : "block"}>
+                              <span className={`block text-[10px] font-semibold uppercase tracking-wide ${dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
+                                {day.isToday ? t('bookingDrawer.today').toLocaleUpperCase(locale === 'pt' ? 'pt-PT' : 'en-GB') : day.weekdayShort}
+                              </span>
+                              <span className={showAllDays ? "text-base font-bold tabular-nums" : "mt-1 block text-xl font-bold tabular-nums"}>{day.dayNumeric}</span>
+                              {showAllDays ? <span className="truncate text-sm">{day.fullDateFormatted}</span> : null}
                             </span>
-                            <span className="mt-1 block text-xl font-bold tabular-nums">{day.dayNumeric}</span>
-                            <span className={`mt-1 block text-[9px] leading-3 ${isUnavailable ? 'text-rose-300' : dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
+                            <span className={`block text-[9px] leading-3 ${showAllDays ? "shrink-0 text-right" : "mt-1"} ${isUnavailable ? 'text-rose-300' : dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
                               {dayStatus.dayOff ? (locale === 'pt' ? 'Folga' : 'Day off') : dayStatus.noSlots ? (locale === 'pt' ? 'Sem vagas' : 'Full') : dayStatus.needsService ? (locale === 'pt' ? 'Serviço?' : 'Service?') : dayStatus.checking || dayStatus.unverified ? (locale === 'pt' ? 'A verificar' : 'Checking') : dayStatus.verificationFailed ? (locale === 'pt' ? 'Por confirmar' : 'Unverified') : (locale === 'pt' ? 'Disponível' : 'Available')}
                             </span>
                           </button>
                         );
                       })}
                     </div>
+                    {availableDays.length > 7 ? (
+                      <button
+                        type="button"
+                        onClick={() => setShowAllDays((value) => !value)}
+                        aria-expanded={showAllDays}
+                        className="min-h-10 w-full rounded-lg border border-white/10 bg-white/[0.025] px-3 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      >
+                        {showAllDays
+                          ? (locale === 'pt' ? 'Ver menos' : 'Show less')
+                          : (locale === 'pt' ? 'Ver mais 30 dias' : 'See 30 more days')}
+                      </button>
+                    ) : null}
                     {!serviceId ? <p className="text-[11px] text-zinc-500" role="note">{locale === 'pt' ? 'Escolhe primeiro um serviço para consultar as vagas.' : 'Choose a service first to check availability.'}</p> : null}
                     {loadingDayAvailability ? (
                       <p className="flex items-center gap-2 text-[11px] text-zinc-500" role="status" aria-live="polite">
@@ -1912,7 +1961,7 @@ export function BookingDrawerCanonical({
                       </p>
                       <p className="mt-1 text-xs text-zinc-500">{locale === 'pt' ? 'Escolhe outro dia para veres as próximas disponibilidades.' : 'Choose another day to see the next available times.'}</p>
                       {shopPlan === 'enterprise' ? (
-                        <Button type="button" variant="outline" className="mt-4 min-h-10 border-emerald-400/20 text-emerald-200 hover:bg-emerald-400/[0.06]" onClick={() => { setWaitlistOnly(true); setWaitlistConsent(false); setStep(3); }}>
+                        <Button type="button" variant="outline" className="mt-4 min-h-10 border-emerald-400/20 text-emerald-200 hover:bg-emerald-400/[0.06]" onClick={() => { setWaitlistOnly(true); setWaitlistConsent(false); setStep(4); }}>
                           <Clock3 className="mr-2 size-4" aria-hidden="true" />
                           {locale === 'pt' ? 'Entrar na lista de espera' : 'Join the waitlist'}
                         </Button>
@@ -1933,11 +1982,11 @@ export function BookingDrawerCanonical({
                 </Button>
               </div>
             </section>
-          ) : step === 3 ? (
-            <section aria-labelledby="booking-step-three">
+          ) : step === 4 ? (
+            <section aria-labelledby="booking-step-four">
               <div className="mb-5 flex items-center justify-between gap-3">
                 <div>
-                  <h3 id="booking-step-three" className="text-sm font-semibold">
+                  <h3 id="booking-step-four" className="text-sm font-semibold">
                     {waitlistOnly
                       ? locale === 'en'
                         ? 'Join the waitlist'
@@ -1960,7 +2009,7 @@ export function BookingDrawerCanonical({
                   onClick={() => {
                     setWaitlistOnly(false);
                     setWaitlistConsent(false);
-                    setStep(2);
+                    setStep(3);
                   }}
                 >
                   <ArrowLeft className="mr-1 size-4" aria-hidden="true" />
@@ -2315,7 +2364,7 @@ export function BookingDrawerCanonical({
                 <Button
                   type="button"
                   disabled={submitting || (!waitlistOnly && (prepaymentPolicyPending || (prepaymentIsMandatory && !manualPrepayment?.enabled)))}
-                  onClick={() => void submit()}
+                  onClick={continueToReview}
                   className="w-full"
                 >
                   {submitting ? (
@@ -2326,13 +2375,42 @@ export function BookingDrawerCanonical({
                   ) : null}
                   {submitting
                     ? t('bookingDrawer.reserving')
-                    : waitlistOnly
-                      ? locale === 'en'
-                        ? 'Join waitlist'
-                        : 'Entrar na lista de espera'
-                      : prepaymentSelected
-                        ? t('bookingDrawer.requestPrepayment')
-                        : t('bookingDrawer.confirmBooking')}
+                    : (locale === 'pt' ? 'Rever marcação' : 'Review booking')}
+                </Button>
+              </div>
+            </section>
+          ) : step === 5 ? (
+            <section className="space-y-5" aria-labelledby="booking-review-title">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">{locale === 'pt' ? 'Passo 5 de 5' : 'Step 5 of 5'}</p>
+                <h3 id="booking-review-title" className="mt-1 text-lg font-semibold">{locale === 'pt' ? 'Confirma os detalhes' : 'Review your booking'}</h3>
+                <p className="mt-1 text-sm text-zinc-400">{locale === 'pt' ? 'Confirma que está tudo certo antes de enviar o pedido.' : 'Make sure everything is correct before submitting.'}</p>
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025]">
+                <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
+                  <div className="min-w-0"><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Serviço' : 'Service'}</p><p className="mt-1 truncate text-sm font-semibold text-zinc-100">{service?.name}</p><p className="mt-1 text-xs text-zinc-400">{service?.durationMinutes} min · {Number(service?.price ?? 0).toFixed(2)} €</p></div>
+                  <Button type="button" size="sm" variant="ghost" onClick={() => setStep(1)}>{locale === 'pt' ? 'Editar' : 'Edit'}</Button>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
+                  <div className="min-w-0"><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Profissional' : 'Professional'}</p><p className="mt-1 truncate text-sm font-semibold text-zinc-100">{waitlistOnly && waitlistAnyProfessional ? (locale === 'pt' ? 'Qualquer profissional' : 'Any professional') : professional?.name}</p><p className="mt-1 text-xs text-zinc-400">{professional?.role || t('bookingDrawer.professionalDefault')}</p></div>
+                  <Button type="button" size="sm" variant="ghost" onClick={() => setStep(2)}>{locale === 'pt' ? 'Editar' : 'Edit'}</Button>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
+                  <div><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Data e hora' : 'Date & time'}</p><p className="mt-1 text-sm font-semibold text-zinc-100">{currentDay?.fullDateFormatted} · {waitlistOnly ? (locale === 'pt' ? 'Lista de espera' : 'Waitlist') : selectedSlot}</p></div>
+                  <Button type="button" size="sm" variant="ghost" onClick={() => setStep(3)}>{locale === 'pt' ? 'Editar' : 'Edit'}</Button>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
+                  <div className="min-w-0"><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Cliente' : 'Customer'}</p><p className="mt-1 truncate text-sm font-semibold text-zinc-100">{name}</p><p className="mt-1 break-all text-xs text-zinc-400">{email} · {phone}</p></div>
+                  <Button type="button" size="sm" variant="ghost" onClick={() => setStep(4)}>{locale === 'pt' ? 'Editar' : 'Edit'}</Button>
+                </div>
+                {!waitlistOnly ? <div className="flex items-center justify-between gap-3 p-4"><div><p className="text-xs text-zinc-500">{locale === 'pt' ? 'Total do serviço' : 'Service total'}</p><p className="mt-1 text-xs text-zinc-400">{prepaymentActionSelected ? (locale === 'pt' ? 'Pré-pagamento selecionado' : 'Prepayment selected') : (locale === 'pt' ? 'Pagamento conforme as condições da barbearia' : 'Payment according to shop policy')}</p></div><strong className="text-lg tabular-nums text-zinc-100">{Number(service?.price ?? 0).toFixed(2)} €</strong></div> : null}
+              </div>
+              {waitlistOnly ? <p className="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.05] p-3 text-xs leading-5 text-emerald-100">{locale === 'pt' ? 'O pedido de lista de espera não reserva um horário. A barbearia contacta-te se surgir uma vaga compatível.' : 'A waitlist request does not reserve a time. The barbershop will contact you if a suitable opening appears.'}</p> : null}
+              <div className="flex flex-col-reverse gap-2 sm:flex-row">
+                <Button type="button" variant="outline" className="min-h-12 flex-1" onClick={() => setStep(4)}>{locale === 'pt' ? 'Voltar aos dados' : 'Back to details'}</Button>
+                <Button type="button" disabled={submitting || (!waitlistOnly && (prepaymentPolicyPending || (prepaymentIsMandatory && !manualPrepayment?.enabled)))} className="min-h-12 flex-1" onClick={() => void submit()}>
+                  {submitting ? <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="mr-2 size-4" aria-hidden="true" />}
+                  {submitting ? t('bookingDrawer.reserving') : waitlistOnly ? (locale === 'pt' ? 'Confirmar pedido' : 'Confirm request') : prepaymentSelected ? t('bookingDrawer.requestPrepayment') : t('bookingDrawer.confirmBooking')}
                 </Button>
               </div>
             </section>

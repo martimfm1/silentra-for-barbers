@@ -21,6 +21,7 @@ const bookingDataApi = read('app/api/shops/[id]/booking-data/route.ts');
 const bookingDrawer = read(
   'app/barbershops/components/booking-drawer-canonical.tsx',
 );
+const proBookingPage = read('app/barbershops/[slug]/pro-booking-page.tsx');
 const sidebar = read('app/dashboard/_components/DashboardSidebar.tsx');
 
 assert.match(migration, /create table if not exists public\.booking_waitlist/i);
@@ -134,7 +135,16 @@ assert.match(bookingDrawer, /\/api\/shops\/\$\{shop\.id\}\/waitlist/);
 assert.match(bookingDrawer, /selectedDate/);
 assert.match(bookingDrawer, /selectedTime/);
 assert.match(bookingDrawer, /selectedProfessionalId/);
-assert.match(bookingDrawer, /hasCompleteOffer/);
+assert.match(proBookingPage, /selectedDate={activeBookingOffer\?\.date}/);
+assert.match(proBookingPage, /selectedTime={activeBookingOffer\?\.time}/);
+assert.match(
+  proBookingPage,
+  /selectedProfessionalId={activeBookingOffer\?\.professionalId \?\? activeBookingProfessionalId}/,
+);
+assert.match(
+  bookingDrawer,
+  /selectedTime &&\s*availableSlots\.includes\(selectedTime\)/,
+);
 assert.match(offersWorker, /searchParams\.set\('service'/);
 assert.match(offersWorker, /searchParams\.set\('date'/);
 assert.match(offersWorker, /searchParams\.set\(\s*'time'/);
