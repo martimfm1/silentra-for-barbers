@@ -1424,10 +1424,10 @@ export function BookingDrawerCanonical({
     const start = toZonedDateTimeUtc(currentDay.dateStr, selectedSlot, selectedLocationTimeZone);
     if (!start) return toast.error(locale === 'pt' ? 'Não foi possível preparar o evento de calendário.' : 'Could not prepare the calendar event.');
     const end = new Date(start.getTime() + (serviceTotalDuration + serviceTotalBuffer) * 60_000);
-    const toIcsDate = (date: Date) => date.toISOString().replace(/[-:]/g, '').replace(/\\.\\d{3}Z$/, 'Z');
-    const escapeIcs = (value: string) => value.replace(/\\\\/g, '\\\\\\\\').replace(/\\n/g, '\\\\n').replace(/,/g, '\\\\,').replace(/;/g, '\\\\;');
-    const title = escapeIcs(`${selectedServices.map((item) => item.name).join(' + ')} — ${shop.name}`);
-    const description = escapeIcs(`${locale === 'pt' ? 'Profissional' : 'Professional'}: ${professional?.name ?? ''}\\n${locale === 'pt' ? 'Cliente' : 'Customer'}: ${name.trim()}\\n${locale === 'pt' ? 'Referência' : 'Reference'}: ${bookingReceipt?.id ?? ''}`);
+    const toIcsDate = (date: Date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    const escapeIcs = (value: string) => value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+    const title = escapeIcs(\`\${selectedServices.map((item) => item.name).join(' + ')} — \${shop.name}\`);
+    const description = escapeIcs(\`\${locale === 'pt' ? 'Profissional' : 'Professional'}: \${professional?.name ?? ''}\n\${locale === 'pt' ? 'Cliente' : 'Customer'}: \${name.trim()}\n\${locale === 'pt' ? 'Referência' : 'Reference'}: \${bookingReceipt?.id ?? ''}\`);
     const ics = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
