@@ -146,7 +146,7 @@ export function BookingDrawerCanonical({
   onClose,
   onSuccess,
   selectedServiceId = null,
-  selectedServiceIds: initialSelectedServiceIds = [],
+  selectedServiceIds: initialSelectedServiceIds,
   selectedDate = null,
   selectedTime = null,
   selectedProfessionalId = null,
@@ -161,7 +161,7 @@ export function BookingDrawerCanonical({
   const { t, locale } = useLanguage();
   const [step, setStep] = useState<Step>(1);
   const [dayIndex, setDayIndex] = useState(0);
-  const initialServiceSelection = initialSelectedServiceIds.length ? initialSelectedServiceIds.slice(0, 10) : selectedServiceId ? [selectedServiceId] : [];
+  const initialServiceSelection = initialSelectedServiceIds?.length ? initialSelectedServiceIds.slice(0, 10) : selectedServiceId ? [selectedServiceId] : [];
   const [serviceId, setServiceId] = useState<string | null>(initialServiceSelection[0] ?? null);
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>(initialServiceSelection);
   const [professional, setProfessional] =
