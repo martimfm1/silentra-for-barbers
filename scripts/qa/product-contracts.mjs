@@ -1700,7 +1700,7 @@ const checks = [
         normalized.includes('setError(') &&
         normalized.includes('setLoadingAvailability(false)') &&
         normalized.includes('role="alert"') &&
-        normalized.includes('onClick={() => { setError(\'\'); if (step < 5) setRetryKey((value) => value + 1); }}') &&
+        normalized.includes('onClick={() => { setError(\'\'); if (step < 5) setRetryKey((value) => value + 1); else setStep(4); }}') &&
         normalized.includes("t('bookingDrawer.retry')")
       );
     },
