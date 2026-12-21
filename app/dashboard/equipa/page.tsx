@@ -580,7 +580,8 @@ export default function EquipaPage() {
                             className="sr-only"
                             disabled={uploadingProfessionalPhoto}
                             onChange={async (event) => {
-                              const file = event.currentTarget.files?.[0];
+                              const input = event.currentTarget;
+                              const file = input.files?.[0];
                               if (!file || !editingProfessional) return;
                               setUploadingProfessionalPhoto(true);
                               const { data, error } = await processAndUploadImage({
@@ -591,7 +592,7 @@ export default function EquipaPage() {
                                 maxWidth: 640,
                                 quality: 0.85,
                               });
-                              event.currentTarget.value = '';
+                              input.value = '';
                               if (error || !data?.publicUrl) {
                                 toast.error(error?.message || t('teamPage.photoUploadError'));
                               } else {
