@@ -194,7 +194,7 @@ async function GET__unobserved(request: Request) {
     let query = tenant.admin
       .from('appointments')
       .select(
-        'id,date_hour,duration_minutes,buffer_minutes,status,manual_name,manual_phone,manual_email,client_id,professional_id,service_id,users!fk_appointments_user(name_complete,num_phone,email),services(name,price,duration),professionals(name)',
+        'id,date_hour,duration_minutes,buffer_minutes,status,manual_name,manual_phone,manual_email,client_id,professional_id,service_id,service_price,users!fk_appointments_user(name_complete,num_phone,email),services(name,price,duration),appointment_service_items(service_id,service_name,service_price,position),professionals(name)',
         { count: 'exact' },
       )
       .eq('barbershop_id', tenant.barbershopId)
@@ -224,6 +224,9 @@ async function GET__unobserved(request: Request) {
       const professional = Array.isArray(appointment.professionals)
         ? appointment.professionals[0]
         : appointment.professionals;
+      const serviceItems = (appointment.appointment_service_items ?? [])
+        .slice()
+        .sort((a: any, b: any) => a.position - b.position);
 
       return {
         id: appointment.id,
@@ -247,8 +250,10 @@ async function GET__unobserved(request: Request) {
         professionalId: appointment.professional_id,
         professionalName: professional?.name ?? null,
         serviceId: appointment.service_id,
-        serviceName: service?.name ?? 'Serviço',
-        servicePrice: Number(service?.price ?? 0),
+        serviceIds: serviceItems.map((item: any) => item.service_id),
+        serviceNames: serviceItems.map((item: any) => item.service_name),
+        serviceName: serviceItems.map((item: any) => item.service_name).join(' + ') || service?.name || 'Serviço',
+        servicePrice: Number(appointment.service_price ?? service?.price ?? 0),
       };
     });
 
