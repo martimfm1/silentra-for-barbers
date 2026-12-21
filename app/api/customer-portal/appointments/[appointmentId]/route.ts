@@ -55,7 +55,7 @@ async function getAuthorizedAppointment(
   const { data: appointment, error } = await admin
     .from('appointments')
     .select(
-      `id,barbershop_id,location_id,date_hour,duration_minutes,buffer_minutes,customer_reschedule_count,status,manual_email,manual_name,client_id,professional_id,service_id,service_price,payment_status,payment_amount,barbershops(name,default_language,opening_time,closing_time,lunch_start,lunch_end,closed_days,weekly_schedule,time_limit_cancellation_hours,customer_reschedule_limit,minimum_booking_notice_minutes),services(id,name,price,duration,buffer_minutes,is_active),professionals(id,name,active,weekly_schedule,buffer_minutes)`,
+      `id,barbershop_id,location_id,date_hour,duration_minutes,buffer_minutes,customer_reschedule_count,status,manual_email,manual_name,client_id,professional_id,service_id,service_price,payment_status,payment_amount,barbershops(name,default_language,opening_time,closing_time,lunch_start,lunch_end,closed_days,weekly_schedule,time_limit_cancellation_hours,customer_reschedule_limit,minimum_booking_notice_minutes),services(id,name,price,duration,buffer_minutes,is_active),appointment_service_items(service_id,service_name,service_price,duration_minutes,buffer_minutes,position),professionals(id,name,active,weekly_schedule,buffer_minutes)`,
     )
     .eq('id', appointmentId)
     .maybeSingle();
@@ -135,11 +135,16 @@ async function getAvailability(
     throw new Error('BOOKING_SERVICE_NOT_AVAILABLE');
   if (professionalResult.error || (professionalId && !professionalSchedule) || (professionalId && professionalId !== appointment.professional_id && professionalSchedule?.active !== true))
     throw new Error('PROFESSIONAL_SCHEDULE_LOOKUP_FAILED');
+  const serviceItems = (appointment.appointment_service_items ?? []).slice().sort((a: any, b: any) => a.position - b.position);
+  const isMultiService = serviceItems.length > 1;
   const durationMinutes = serviceId === appointment.service_id
     ? Math.max(1, Math.min(1440, Math.max(Number(appointment.duration_minutes ?? 0), Number(service.duration ?? 30))))
     : Math.max(1, Math.min(1440, Number(service.duration ?? 30)));
+  const bundleBufferMinutes = isMultiService
+    ? serviceItems.reduce((total: number, item: any) => total + Math.max(0, Number(item.buffer_minutes ?? 0)), 0)
+    : Number(service.buffer_minutes ?? 0);
   const bufferMinutes = professionalSchedule?.buffer_minutes == null
-    ? Math.max(0, Math.min(120, Number(service.buffer_minutes ?? 0)))
+    ? Math.max(0, Math.min(120, bundleBufferMinutes))
     : Math.max(0, Math.min(120, Number(professionalSchedule.buffer_minutes) || 0));
   const duration = durationMinutes + bufferMinutes;
   const shopSchedule = normalizeWeeklySchedule(
@@ -508,6 +513,8 @@ async function PATCH__unobserved(
     const nextServiceId = requestedServiceId === undefined ? appointment.service_id : requestedServiceId || null;
     const nextProfessionalId = requestedProfessionalId === undefined ? appointment.professional_id : requestedProfessionalId || null;
     if (!nextServiceId) return jsonError('Seleciona um serviço válido.');
+    if ((appointment.appointment_service_items ?? []).length > 1 && nextServiceId !== appointment.service_id)
+      return jsonError('Esta marcação inclui vários serviços. Para alterar os serviços, contacta a barbearia; podes continuar a alterar a data, hora ou profissional.', 409);
     const [{ data: nextService, error: nextServiceError }, professionalResult] = await Promise.all([
       admin.from('services').select('id,name,price,duration,buffer_minutes,is_active')
         .eq('id', nextServiceId).eq('barbershop_id', appointment.barbershop_id).maybeSingle(),
@@ -744,8 +751,8 @@ async function PATCH__unobserved(
       dateHour: updated.date_hour,
       serviceId: nextServiceId,
       professionalId: nextProfessionalId,
-      serviceName: nextService.name,
-      servicePrice: Number(updated.service_price ?? (serviceChanged ? nextService.price ?? 0 : appointment.service_price ?? nextService.price ?? 0)),
+      serviceName: (appointment.appointment_service_items ?? []).slice().sort((a: any, b: any) => a.position - b.position).map((item: any) => item.service_name).join(' + ') || nextService.name,
+      servicePrice: Number(updated.service_price ?? appointment.service_price ?? nextService.price ?? 0),
       professionalName: nextProfessional?.name ?? null,
       locationId: appointment.location_id ?? null,
       locationName: appointment.location?.name ?? null,
