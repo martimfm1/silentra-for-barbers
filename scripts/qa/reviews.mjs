@@ -10,7 +10,7 @@ const analyticsPage = read('app/dashboard/analytics/page.tsx');
 const sidebar = read('app/dashboard/_components/DashboardSidebar.tsx');
 const notificationProvider = read('app/dashboard/_components/DashboardNotificationsProvider.tsx');
 const notificationPage = read('app/dashboard/notificacoes/page.tsx');
-const reviewMigration = read('supabase/migrations/20261221183000_reviews_management.sql');
+const reviewMigration = read('supabase/migrations/20261221190000_reviews_management.sql');
 const publicReviewPage = read('app/barbershops/[slug]/reviews/public-reviews-page.tsx');
 const publicBarbershopApi = read('app/api/public/barbershops/[slug]/route.ts');
 
