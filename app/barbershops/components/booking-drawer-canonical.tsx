@@ -1156,7 +1156,6 @@ export function BookingDrawerCanonical({
       );
     if (!service) return toast.error(t('bookingDrawer.chooseService'));
     if (!professional) return toast.error(t('bookingDrawer.chooseBarber'));
-    setSelectedSlot(null);
     setStep(2);
   }
 
@@ -1464,8 +1463,8 @@ export function BookingDrawerCanonical({
                 {step === 1
                   ? appearance === 'agenda'
                     ? locale === 'pt'
-                      ? 'Escolhe o dia e o serviço'
-                      : 'Choose a day and service'
+                      ? 'Escolhe o serviço e o profissional'
+                      : 'Choose a service and professional'
                     : (locale === 'pt' ? 'Escolhe o serviço e o profissional' : 'Choose a service and professional')
                   : step === 2
                     ? (locale === 'pt' ? 'Escolhe um horário disponível' : 'Choose an available time')
@@ -1760,7 +1759,7 @@ export function BookingDrawerCanonical({
                     {locale === 'pt' ? 'Escolhe a data e a hora' : 'Choose date & time'}
                   </h3>
                   <p className="mt-1 text-sm text-zinc-400">
-                    {service?.name} · {professional?.name}}
+                    {service?.name} · {professional?.name}
                   </p>
                 </div>
                 <Button type="button" variant="ghost" size="sm" onClick={() => setStep(1)} className="shrink-0">
