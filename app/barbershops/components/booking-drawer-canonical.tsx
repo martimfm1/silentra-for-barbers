@@ -1773,6 +1773,9 @@ export function BookingDrawerCanonical({
                 <Button
                   type="button"
                   disabled={!canContinueOne || loadingBookingData}
+                  aria-label={locale === 'pt'
+                    ? `Continuar com ${selectedServices.length} serviço(s), total ${serviceTotalPrice.toFixed(2)} euros`
+                    : `Continue with ${selectedServices.length} service(s), total €${serviceTotalPrice.toFixed(2)}`}
                   onClick={continueOne}
                   className="min-h-12 w-full rounded-xl text-sm font-semibold"
                 >
