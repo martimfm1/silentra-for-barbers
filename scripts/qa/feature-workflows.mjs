@@ -433,7 +433,7 @@ assert.ok(appointmentNotificationRetryApi.includes('BREVO_HTTP_'));
 assert.ok(appointmentNotificationRetryApi.includes('deliveryOutcomeUnknown = true'));
 assert.ok(appointmentNotificationRetryApi.includes('retryPending: true'));
 assert.ok(appointmentNotificationRetryApi.includes('O reenvio ficará temporariamente bloqueado'));
-assert.ok(appointmentDetailDialog.includes('A confirmar o resultado do envio do email'));
+assert.ok(appointmentDetailDialog.includes('A confirmar envio…'));
 assert.ok(appointmentDetailDialog.includes('Confirming email…'));
 assert.ok(appointmentNotificationRetryApi.includes('notificationRetryToken') === false);
 assert.ok(!appointmentNotificationRetryApi.includes(".from('audit_logs')\n      .update("));
