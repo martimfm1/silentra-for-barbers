@@ -1883,7 +1883,7 @@ export function BookingDrawerCanonical({
                 </div>
                 {availableDays.length ? (
                   <div className="space-y-3">
-                    <div className="flex snap-x gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
+                    <div className="grid grid-cols-3 gap-2 pb-2 sm:flex sm:snap-x sm:gap-2 sm:overflow-x-auto sm:[scrollbar-width:thin]">
                       {availableDays.map((day, index) => {
                         const dayStatus = getDayStatus(day);
                         const isUnavailable = dayStatus.unavailable;
@@ -1899,7 +1899,7 @@ export function BookingDrawerCanonical({
                               setSelectedSlot(null);
                             }}
                             disabled={dayStatus.disabled}
-                            className={`min-w-[66px] snap-start rounded-xl border px-2 py-3 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                            className={`min-w-0 min-h-[108px] w-full rounded-xl border px-3 py-4 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:min-w-[76px] sm:min-h-0 sm:w-auto sm:shrink-0 sm:snap-start sm:px-2 sm:py-3 ${
                               isUnavailable ? 'cursor-not-allowed border-rose-400/30 bg-rose-400/[0.06] text-rose-300 opacity-65' : dayStatus.disabled ? 'cursor-not-allowed border-white/[0.06] bg-white/[0.02] text-zinc-600 opacity-60' : dayIndex === index ? 'border-emerald-300 bg-emerald-300 text-zinc-950 shadow-[0_6px_20px_rgba(52,211,153,0.12)]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-white/20 hover:bg-white/[0.05]'
                             }`}
                           >
