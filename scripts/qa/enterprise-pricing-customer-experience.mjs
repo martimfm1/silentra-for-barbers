@@ -17,14 +17,12 @@ const [publicPage, landing, priceApi, leadApi, quotePage, quoteUi, quoteApi, por
   read('app/plans/page.tsx'),
 ]);
 
-// Public price must be derived from an explicitly configured, active catalog
-// and its currently published version; no duplicated client-side prices.
-assert.match(priceApi, /SILENTRA_ENTERPRISE_PRICING_BARBERSHOP_ID/);
-assert.match(priceApi, /enterprise_pricing_catalogs/);
-assert.match(priceApi, /status', 'published'/);
-assert.match(priceApi, /calculateEnterprisePrice/);
-assert.match(priceApi, /fromMonthlyCents/);
-assert.match(landing, /api\/public\/enterprise-pricing/);
+// Public pricing stays quote-only: no catalogue values or amounts are
+// exposed until an explicitly approved public-pricing release.
+assert.match(priceApi, /available: false, mode: 'quote_only'/);
+assert.match(priceApi, /Cache-Control/);
+assert.doesNotMatch(priceApi, /enterprise_pricing_catalogs|calculateEnterprisePrice|fromMonthlyCents/);
+assert.doesNotMatch(landing, /api\/public\/enterprise-pricing/);
 assert.doesNotMatch(landing, /fromMonthlyCents\s*[:=]\s*\d+/);
 assert.match(publicPage, /EnterpriseLanding/);
 assert.match(landing, /custom|personalizado/i);
