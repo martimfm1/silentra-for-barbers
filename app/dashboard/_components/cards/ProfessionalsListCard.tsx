@@ -64,7 +64,7 @@ export function ProfessionalsListCard({
       <CardHeader className="border-b border-white/10 p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-purple-500/20 bg-purple-500/10 text-purple-400">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-purple-500/20 bg-purple-500/10 text-zinc-600">
               <Users className="size-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
@@ -108,7 +108,7 @@ export function ProfessionalsListCard({
             className="grid gap-4 pt-2"
           >
             <div className="mb-4 flex items-start gap-3">
-              <Sparkles className="mt-0.5 size-4 shrink-0 text-purple-400" />
+              <Sparkles className="mt-0.5 size-4 shrink-0 text-zinc-600" />
               <div>
                 <p className="text-sm font-semibold text-zinc-100">
                   {t('professionalsListCard.formIntro')}
@@ -131,7 +131,7 @@ export function ProfessionalsListCard({
                   required
                   autoFocus
                   placeholder={t('professionalsListCard.namePlaceholder')}
-                  className="min-h-11 rounded-lg border border-white/10 bg-zinc-950/70 px-3 text-sm text-white outline-none focus:border-purple-500/50"
+                  className="min-h-11 rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-zinc-400"
                   value={newProfessionalData.name}
                   onChange={(e) =>
                     setNewProfessionalData({
@@ -166,7 +166,7 @@ export function ProfessionalsListCard({
                     min="0"
                     max="100"
                     placeholder="100"
-                    className="min-h-11 rounded-lg border border-white/10 bg-zinc-950/70 px-3 text-sm text-white outline-none focus:border-purple-500/50"
+                    className="min-h-11 rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-zinc-400"
                     value={newProfessionalData.commission_percentage}
                     onChange={(e) =>
                       setNewProfessionalData({
@@ -183,7 +183,7 @@ export function ProfessionalsListCard({
                 }
                 type="submit"
                 disabled={loading}
-                className="min-h-11 bg-purple-600 text-white hover:bg-purple-500"
+                className="min-h-11 bg-zinc-900 text-white hover:bg-zinc-700"
               >
                 {loading ? (
                   <Spinner className="size-4" />
