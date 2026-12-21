@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { requireModuleContext, moduleErrorResponse } from '@/services/modules/authorization';
+import { assertSameOrigin } from '@/services/billing/http';
+import { readJsonObject } from '@/lib/security/request-validation';
+import { UUID_PATTERN } from '@/lib/validation';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -49,7 +52,7 @@ async function GET__unobserved(request: Request) {
 
     let pageQuery = tenant.admin
       .from('reviews')
-      .select('id,barbershop_id,client_name,rating,comment,created_at', { count: 'exact' })
+      .select('id,barbershop_id,client_name,rating,comment,professional_id,appointment_id,owner_reply,owner_replied_at,moderation_status,created_at,professionals(name)', { count: 'exact' })
       .in('barbershop_id', shopIds)
       .order('created_at', { ascending: false })
       .range(offset, offset + limit - 1);
@@ -62,7 +65,7 @@ async function GET__unobserved(request: Request) {
 
     const [pageResult, statsResult] = await Promise.all([
       pageQuery,
-      tenant.admin.from('reviews').select('rating').in('barbershop_id', shopIds),
+      tenant.admin.from('reviews').select('rating').in('barbershop_id', shopIds).eq('moderation_status', 'published'),
     ]);
     if (pageResult.error) throw pageResult.error;
     if (statsResult.error) throw statsResult.error;
@@ -101,4 +104,90 @@ async function GET__unobserved(request: Request) {
   }
 }
 
-export const GET = withApiObservability('/api/reviews', GET__unobserved);
+
+async function PATCH__unobserved(request: Request) {
+  try {
+    try {
+      assertSameOrigin(request);
+    } catch {
+      return NextResponse.json({ error: 'A origem do pedido não é válida.' }, { status: 403 });
+    }
+
+    const tenant = await requireModuleContext('clients', 'clients', request);
+    if (tenant.scopeType === 'locations') {
+      return NextResponse.json(
+        { error: 'A gestão de avaliações por localização ainda não está disponível.' },
+        { status: 403 },
+      );
+    }
+
+    const bodyResult = await readJsonObject(request, {
+      maxBytes: 4 * 1024,
+      allowedKeys: ['reviewId', 'reply', 'moderationStatus'],
+    });
+    if (!bodyResult.ok) return bodyResult.response;
+    const body = bodyResult.value;
+
+    if (typeof body.reviewId !== 'string' || !UUID_PATTERN.test(body.reviewId)) {
+      return NextResponse.json({ error: 'Avaliação inválida.' }, { status: 400 });
+    }
+
+    const update: Record<string, unknown> = {};
+    if (Object.prototype.hasOwnProperty.call(body, 'reply')) {
+      if (body.reply !== null && typeof body.reply !== 'string') {
+        return NextResponse.json({ error: 'A resposta não é válida.' }, { status: 400 });
+      }
+      const reply = typeof body.reply === 'string' ? body.reply.trim() : '';
+      if (reply.length > 1500) {
+        return NextResponse.json({ error: 'A resposta não pode exceder 1500 caracteres.' }, { status: 400 });
+      }
+      update.owner_reply = reply || null;
+      update.owner_replied_at = reply ? new Date().toISOString() : null;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(body, 'moderationStatus')) {
+      if (body.moderationStatus !== 'published' && body.moderationStatus !== 'hidden') {
+        return NextResponse.json({ error: 'Estado de moderação inválido.' }, { status: 400 });
+      }
+      update.moderation_status = body.moderationStatus;
+    }
+
+    if (Object.keys(update).length === 0) {
+      return NextResponse.json({ error: 'Não existem alterações para guardar.' }, { status: 400 });
+    }
+
+    const { data: shops, error: shopsError } = await tenant.admin
+      .from('shops')
+      .select('id')
+      .eq('barbershop_id', tenant.barbershopId);
+    if (shopsError) throw shopsError;
+    const shopIds = (shops ?? []).map((shop) => shop.id);
+    if (shopIds.length === 0) {
+      return NextResponse.json({ error: 'Avaliação não encontrada.' }, { status: 404 });
+    }
+
+    const { data, error } = await tenant.admin
+      .from('reviews')
+      .update(update)
+      .eq('id', body.reviewId)
+      .in('barbershop_id', shopIds)
+      .select('id,owner_reply,owner_replied_at,moderation_status')
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return NextResponse.json({ error: 'Avaliação não encontrada.' }, { status: 404 });
+
+    return NextResponse.json({ success: true, review: data }, {
+      headers: { 'Cache-Control': 'no-store', Pragma: 'no-cache' },
+    });
+  } catch (error) {
+    const authorization = moduleErrorResponse(error);
+    if (authorization) return authorization;
+    console.error('[DASHBOARD_REVIEW_UPDATE_FAILED]', error);
+    return NextResponse.json(
+      { error: 'Não foi possível atualizar a avaliação.' },
+      { status: 500, headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
+}
+
+export const PATCH = withApiObservability('/api/reviews', PATCH__unobserved);\nexport const GET = withApiObservability('/api/reviews', GET__unobserved);
