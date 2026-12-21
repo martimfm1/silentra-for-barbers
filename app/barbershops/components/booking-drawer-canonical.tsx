@@ -1833,7 +1833,7 @@ export function BookingDrawerCanonical({
                     {locale === 'pt' ? 'Escolhe a data e a hora' : 'Choose date & time'}
                   </h3>
                   <p className="mt-1 text-sm text-zinc-400">
-                    {service?.name} · {professional?.name}
+                    {selectedServices.map((item) => item.name).join(' + ')} · {professional?.name}
                   </p>
                 </div>
                 <Button type="button" variant="ghost" size="sm" onClick={() => setStep(2)} className="shrink-0">
@@ -1841,17 +1841,17 @@ export function BookingDrawerCanonical({
                   {locale === 'pt' ? 'Voltar' : 'Back'}
                 </Button>
               </div>
-              {service ? (
+              {selectedServices.length ? (
                 <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-zinc-100">{service.name}</p>
+                    <div className="space-y-1">{selectedServices.map((item) => <p key={item.id} className="truncate text-sm font-semibold text-zinc-100">{item.name}</p>)}</div>
                     <p className="mt-1 text-xs text-zinc-400">
-                      {professional?.name} · {service.durationMinutes} min
-                      {Number(service.bufferMinutes ?? 0) > 0 ? ` · + ${Number(service.bufferMinutes)} min ${locale === 'pt' ? 'de preparação' : 'buffer'}` : ''}
+                      {professional?.name} · {serviceTotalDuration} min
+                      {serviceTotalBuffer > 0 ? ` · + ${serviceTotalBuffer} min ${locale === 'pt' ? 'de preparação' : 'buffer'}` : ''}
                     </p>
                   </div>
                   <p className="shrink-0 text-base font-semibold tabular-nums text-emerald-200">
-                    {new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR' }).format(service.price)}
+                    {new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR' }).format(serviceTotalPrice)}
                   </p>
                 </div>
               ) : null}
