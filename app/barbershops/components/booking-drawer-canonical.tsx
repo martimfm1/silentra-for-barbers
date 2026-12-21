@@ -1486,7 +1486,9 @@ export function BookingDrawerCanonical({
                           ? 'Leave your contact details to be notified about an opening.'
                           : 'Deixa os teus contactos para receberes um aviso quando surgir uma vaga.'
                         : t('bookingDrawer.confirmYourDetails')
-                      : paymentInstructions
+                      : step === 5
+                        ? (locale === 'pt' ? 'Revê os detalhes antes de confirmar' : 'Review the details before confirming')
+                        : paymentInstructions
                         ? t('bookingDrawer.prepaymentPendingDescription')
                         : waitlistOnly
                           ? locale === 'en'
@@ -1547,7 +1549,7 @@ export function BookingDrawerCanonical({
                   if (step < 5) setRetryKey((value) => value + 1);
                 }}
               >
-                {step < 3
+                {step < 5
                   ? t('bookingDrawer.retry')
                   : t('bookingDrawer.backToDetails')}
               </Button>
@@ -1687,8 +1689,8 @@ export function BookingDrawerCanonical({
                 </>
               )}
             </section>
-          ) : step === 3 ? (
-            <section className="space-y-5" aria-labelledby="booking-step-three">
+          ) : step === 2 ? (
+            <section className="space-y-5" aria-labelledby="booking-step-two">
               <div className="space-y-2">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">{locale === 'pt' ? 'Passo 2 de 5' : 'Step 2 of 5'}</p>
                 <h3 id="booking-step-two" className="text-lg font-semibold">{locale === 'pt' ? 'Escolhe o profissional' : 'Choose your professional'}</h3>
@@ -1790,7 +1792,7 @@ export function BookingDrawerCanonical({
                             />
                           )}
                         </button>
-                    )}
+                      ))}
                     </div>
                     {!loadingBookingData && !professionals.length && (
                       <p
@@ -1800,7 +1802,7 @@ export function BookingDrawerCanonical({
                       </p>
                     )}
                   </div>
-                ))}
+              )}
               <div className="sticky bottom-0 z-10 -mx-4 mt-5 border-t border-white/10 bg-zinc-950/95 px-4 py-4 backdrop-blur-xl sm:-mx-5 sm:px-5">
                 <Button type="button" disabled={!professional || loadingBookingData} onClick={continueProfessional} className="min-h-12 w-full rounded-xl text-sm font-semibold">
                   {locale === 'pt' ? 'Continuar para data e hora' : 'Continue to date & time'}
@@ -1815,7 +1817,7 @@ export function BookingDrawerCanonical({
                   <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">
                     {locale === 'pt' ? 'Passo 3 de 5' : 'Step 3 of 5'}
                   </p>
-                  <h3 id="booking-step-two" className="mt-1 text-lg font-semibold">
+                  <h3 id="booking-step-three" className="mt-1 text-lg font-semibold">
                     {locale === 'pt' ? 'Escolhe a data e a hora' : 'Choose date & time'}
                   </h3>
                   <p className="mt-1 text-sm text-zinc-400">
