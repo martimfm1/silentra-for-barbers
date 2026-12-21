@@ -405,15 +405,15 @@ export function BookingDrawerCanonical({
     const dayOff =
       isDayOffForBookingDay(day) || availability?.closedDay === true;
     const noSlots = availability?.available === false && !dayOff;
-    const needsService = !serviceId;
-    const checking = Boolean(serviceId && loadingDayAvailability);
+    const needsService = selectedServiceIds.length === 0;
+    const checking = Boolean(selectedServiceIds.length && loadingDayAvailability);
     const unverified = Boolean(
-      serviceId &&
+      selectedServiceIds.length &&
         !dayAvailabilityReady &&
         !loadingDayAvailability &&
         !dayAvailabilityError,
     );
-    const verificationFailed = Boolean(serviceId && dayAvailabilityError);
+    const verificationFailed = Boolean(selectedServiceIds.length && dayAvailabilityError);
     return {
       dayOff,
       noSlots,
@@ -790,7 +790,7 @@ export function BookingDrawerCanonical({
     professional?.id,
     professionals.length,
     retryKey,
-    serviceId,
+    selectedServiceIds,
     selectedLocationId,
     shop?.id,
     step,
@@ -803,7 +803,7 @@ export function BookingDrawerCanonical({
       !shop ||
       !currentDay ||
       !professional ||
-      !service
+      selectedServices.length === 0
     ) {
       setSlots([]);
       setSelectedDayClosed(false);
@@ -812,7 +812,7 @@ export function BookingDrawerCanonical({
     controllerRef.current?.abort();
     const controller = new AbortController();
     controllerRef.current = controller;
-    const key = `${shop.id}|${selectedLocationId ?? 'default-location'}|${professional.id}|${service.id}|${currentDay.dateStr}`;
+    const key = `${shop.id}|${selectedLocationId ?? 'default-location'}|${professional.id}|${selectedServiceIds.join(',')}|${currentDay.dateStr}`;
     const cached = cacheRef.current.get(key);
     if (cached && Date.now() - cached.timestamp < 8000) {
       const cachedSlots = cached.data.availableSlots ?? [];
@@ -835,6 +835,7 @@ export function BookingDrawerCanonical({
       date: currentDay.dateStr,
       professionalId: professional.id,
       serviceId: service.id,
+      serviceIds: selectedServiceIds.join(','),
     });
     if (selectedLocationId) slotQuery.set('locationId', selectedLocationId);
     if (integrationKey) slotQuery.set('integrationKey', integrationKey);
@@ -886,6 +887,7 @@ export function BookingDrawerCanonical({
     selectedLocationId,
     selectedTime,
     service,
+    selectedServiceIds,
     selectedLocationId,
     shop,
     step,
@@ -1904,7 +1906,7 @@ export function BookingDrawerCanonical({
                         );
                       })}
                     </div>
-                    {!serviceId ? <p className="text-[11px] text-zinc-500" role="note">{locale === 'pt' ? 'Escolhe primeiro um serviço para consultar as vagas.' : 'Choose a service first to check availability.'}</p> : null}
+                    {selectedServiceIds.length === 0 ? <p className="text-[11px] text-zinc-500" role="note">{locale === 'pt' ? 'Escolhe primeiro um serviço para consultar as vagas.' : 'Choose a service first to check availability.'}</p> : null}
                     {loadingDayAvailability ? (
                       <p className="flex items-center gap-2 text-[11px] text-zinc-500" role="status" aria-live="polite">
                         <Loader2 className="size-3 animate-spin" aria-hidden="true" />
@@ -1953,7 +1955,7 @@ export function BookingDrawerCanonical({
                     <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-center">
                       <Clock3 className="mx-auto size-5 text-zinc-500" aria-hidden="true" />
                       <p className="mt-2 text-sm font-medium text-zinc-200">
-                        {!serviceId ? (locale === 'pt' ? 'Seleciona um serviço primeiro' : 'Select a service first') : selectedDayClosed || currentDayUnavailable ? (locale === 'pt' ? 'Não há horários neste dia' : 'No times on this day') : t('bookingDrawer.noSlots')}
+                        {selectedServiceIds.length === 0 ? (locale === 'pt' ? 'Seleciona um serviço primeiro' : 'Select a service first') : selectedDayClosed || currentDayUnavailable ? (locale === 'pt' ? 'Não há horários neste dia' : 'No times on this day') : t('bookingDrawer.noSlots')}
                       </p>
                       <p className="mt-1 text-xs text-zinc-500">{locale === 'pt' ? 'Escolhe outro dia para veres as próximas disponibilidades.' : 'Choose another day to see the next available times.'}</p>
                       {shopPlan === 'enterprise' ? (
