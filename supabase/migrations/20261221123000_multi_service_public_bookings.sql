@@ -258,7 +258,7 @@ begin
 
   return private.attach_appointment_service_items(
     p_barbershop_id, v_appointment.id, p_service_ids,
-    v_total_duration + greatest(0, least(p_buffer_minutes, 120)) - v_primary_buffer,
+    v_total_duration,
     p_buffer_minutes, p_prepayment_amount
   );
 end;
@@ -346,7 +346,7 @@ begin
   end if;
 
   v_rpc_duration := greatest(1, least(
-    v_total_duration + greatest(0, least(p_buffer_minutes, 120)) - v_primary_buffer,
+    v_total_duration,
     1440
   ));
 
@@ -363,7 +363,7 @@ begin
   if coalesce((v_result ->> 'replayed')::boolean, false) = false then
     v_appointment := private.attach_appointment_service_items(
       p_barbershop_id, v_appointment.id, p_service_ids,
-      v_total_duration + greatest(0, least(p_buffer_minutes, 120)) - v_primary_buffer,
+      v_total_duration,
       p_buffer_minutes, p_prepayment_amount
     );
     v_result := pg_catalog.jsonb_set(v_result, '{appointment}', pg_catalog.to_jsonb(v_appointment));
