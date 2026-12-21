@@ -941,6 +941,10 @@ async function POST__unobserved(request: Request) {
           id: appointment.id,
           barbershopId: appointment.barbershop_id,
           serviceId: appointment.service_id,
+          serviceIds: normalizedServiceIds,
+          serviceNames: selectedServices.map((item) => item.name || 'Serviço'),
+          totalPrice: totalServicePrice,
+          durationMinutes,
           dateHour: appointment.date_hour,
           status: appointment.status,
           locationId: appointment.location_id ?? bookingLocation?.id ?? null,
@@ -1054,7 +1058,7 @@ async function POST__unobserved(request: Request) {
         customerName: name,
         customerPhone: phone,
         customerEmail: email,
-        serviceName: selectedService.name || 'Serviço',
+        serviceName: bookingServiceNames,
         date: bookingDate,
         time: bookingTime,
         durationMinutes,
@@ -1083,7 +1087,7 @@ async function POST__unobserved(request: Request) {
           title: appointment.status === 'scheduled'
             ? 'Marcação confirmada · ' + barbershopName
             : 'Pedido recebido · ' + barbershopName,
-          body: (selectedService.name || 'Serviço') + ' · ' + bookingDate + ' às ' + bookingTime,
+          body: (bookingServiceNames) + ' · ' + bookingDate + ' às ' + bookingTime,
           url: '/my-bookings',
           tag: 'customer-booking-' + appointment.id,
         });
@@ -1106,8 +1110,8 @@ async function POST__unobserved(request: Request) {
         const emailResult = await sendBookingConfirmationEmail({
           to: email,
           clientName: name,
-          serviceName: selectedService.name || 'Serviço',
-          servicePrice: Number(selectedService.price),
+          serviceName: bookingServiceNames,
+          servicePrice: totalServicePrice,
           date: bookingDate,
           time: bookingTime,
           durationMinutes,
@@ -1155,7 +1159,7 @@ async function POST__unobserved(request: Request) {
           toName: name,
           senderName: barbershopName,
           subject: `Pedido de marcação recebido — ${barbershopName}`,
-          htmlContent: `<!doctype html><html lang="pt"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>Recebemos o teu pedido de marcação</h1><p>Olá ${escapeEmailHtml(name)},</p><p>Recebemos o teu pedido para <strong>${escapeEmailHtml(selectedService.name || 'Serviço')}</strong> no dia <strong>${escapeEmailHtml(bookingDate)}</strong> às <strong>${escapeEmailHtml(bookingTime)}</strong>.</p><p>A marcação ainda não está confirmada. A barbearia irá analisar o pedido e receberás a confirmação quando for aceite.</p><p>Obrigado,<br>${escapeEmailHtml(barbershopName)}</p></body></html>`,
+          htmlContent: `<!doctype html><html lang="pt"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>Recebemos o teu pedido de marcação</h1><p>Olá ${escapeEmailHtml(name)},</p><p>Recebemos o teu pedido para <strong>${escapeEmailHtml(bookingServiceNames)}</strong> no dia <strong>${escapeEmailHtml(bookingDate)}</strong> às <strong>${escapeEmailHtml(bookingTime)}</strong>.</p><p>A marcação ainda não está confirmada. A barbearia irá analisar o pedido e receberás a confirmação quando for aceite.</p><p>Obrigado,<br>${escapeEmailHtml(barbershopName)}</p></body></html>`,
         });
         emailDeliveryStatus = classifyEmailDelivery(emailResult);
         if (!emailResult.success) {
@@ -1209,7 +1213,7 @@ async function POST__unobserved(request: Request) {
         barbershopId,
         manualEmail: email,
         manualName: name,
-        serviceName: selectedService.name || 'Serviço',
+        serviceName: bookingServiceNames,
       });
     }
     console.info('[API_BOOKING_SUCCESS]');
@@ -1234,6 +1238,10 @@ async function POST__unobserved(request: Request) {
           id: appointment.id,
           barbershopId: appointment.barbershop_id,
           serviceId: appointment.service_id,
+          serviceIds: normalizedServiceIds,
+          serviceNames: selectedServices.map((item) => item.name || 'Serviço'),
+          totalPrice: totalServicePrice,
+          durationMinutes,
           dateHour: appointment.date_hour,
           status: appointment.status,
           locationId: appointment.location_id ?? bookingLocation?.id ?? null,
