@@ -745,7 +745,7 @@ assert.ok(serviceEditPage.includes('edit-service-buffer'));
 assert.ok(servicesHook.includes('buffer_minutes: bufferMinutes'));
 assert.ok(publicBookingData.includes('serviceBuffer'));
 assert.ok(publicBookingData.includes('reservedDuration'));
-assert.ok(publicBookingApi.includes('selectedService.buffer_minutes'));
+assert.ok(publicBookingApi.includes('selectedServices.reduce') && publicBookingApi.includes('item.buffer_minutes'));
 assert.ok(
   teamRescheduleApi.includes('services(id,name,price,duration,buffer_minutes)') &&
     teamRescheduleApi.includes('Math.max(Number(appointment.duration_minutes ?? 0), Number(selectedService.duration ?? 30))'),
