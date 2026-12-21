@@ -1191,7 +1191,7 @@ export function BookingDrawerCanonical({
   function continueToReview() {
     if (!name.trim() || !phone.trim() || !email.trim()) return toast.error(t('bookingDrawer.requiredFields'));
     if (!EMAIL_PATTERN.test(email.trim().toLowerCase())) return toast.error(locale === 'pt' ? 'Introduz um email válido.' : 'Enter a valid email address.');
-    if (phone.replace(/\\D/g, '').length < 7) return toast.error(locale === 'pt' ? 'Introduz um número de telemóvel válido.' : 'Enter a valid phone number.');
+    if (phone.replace(/\D/g, '').length < 7) return toast.error(locale === 'pt' ? 'Introduz um número de telemóvel válido.' : 'Enter a valid phone number.');
     if (waitlistOnly && !waitlistConsent) return toast.error(locale === 'en' ? 'Please accept the waitlist contact notice.' : 'Aceita o aviso de contacto para entrares na lista de espera.');
     const birthDateIso = birthDateToIso(birthDate);
     if (!waitlistOnly && requireBirthDate && !birthDateIso) return toast.error(t('bookingDrawer.validBirthDate'));
