@@ -1397,8 +1397,9 @@ export default function DashboardPage() {
                           t('dashboard.client')}
                       </h2>
                       <p className="mt-1 truncate text-sm text-zinc-400">
-                        {nextAppointment.services?.name ||
-                          t('dashboard.service')}{' '}
+                        {(nextAppointment.appointment_service_items?.length
+                          ? nextAppointment.appointment_service_items.slice().sort((a, b) => a.position - b.position).map((item) => item.service_name).join(' + ')
+                          : nextAppointment.services?.name) || t('dashboard.service')}{' '}
                         ·{' '}
                         {nextAppointment.professionals?.name ||
                           t('dashboard.noBarberAssigned')}
