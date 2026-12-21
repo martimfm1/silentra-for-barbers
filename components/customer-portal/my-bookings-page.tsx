@@ -927,17 +927,17 @@ export function MyBookingsPage({
                       ) : null}
                     </div>
                   ) : (
-                    <div className="divide-y divide-white/[0.045]">
+                    <div className="grid gap-3 p-3 sm:p-4">
                       {visibleBookings.map((item) => {
                         const isActive = bookingTab === 'upcoming' || bookingTab === 'pending';
                         const appointmentDate = new Date(item.dateHour);
                         return (
                           <CustomerBookingArticle
                             key={item.id}
-                            className="group px-4 py-4 transition-colors duration-200 hover:bg-white/[0.018] sm:px-5 sm:py-5"
+                            className="group rounded-2xl border border-white/[0.065] bg-white/[0.018] p-4 transition-colors duration-200 hover:border-emerald-300/15 hover:bg-white/[0.03] sm:p-5"
                           >
                             <div className="grid gap-4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:items-center">
-                              <div className="flex size-14 flex-col items-center justify-center rounded-2xl border border-white/[0.06] bg-white/[0.025]">
+                              <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.045]">
                                 <span className="text-[9px] font-semibold uppercase tracking-wider text-zinc-500">
                                   {new Intl.DateTimeFormat(dateLocale, { month: 'short' }).format(appointmentDate).replace('.', '')}
                                 </span>
@@ -953,7 +953,7 @@ export function MyBookingsPage({
                                     {statusLabel(item.status, copy)}
                                   </span>
                                 </div>
-                                <h3 className="mt-1.5 truncate text-base font-semibold tracking-[-0.02em] text-zinc-100 sm:text-lg">{item.serviceName}</h3>
+                                <h3 className="mt-1.5 truncate text-base font-semibold tracking-[-0.025em] text-white sm:text-lg">{item.serviceName}</h3>
                                 <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-zinc-400">
                                   <span className="inline-flex items-center gap-1.5 tabular-nums">
                                     <Clock3 className="size-3.5 text-zinc-500" aria-hidden="true" />
@@ -972,7 +972,7 @@ export function MyBookingsPage({
                                 </div>
                                 <p className="mt-2 text-xs leading-5 text-zinc-500">{statusDescription(item.status, copy)}</p>
                               </div>
-                              <div className="flex flex-wrap gap-2 sm:justify-end">
+                              <div className="flex flex-wrap gap-2 border-t border-white/[0.055] pt-3 sm:justify-end sm:border-0 sm:pt-0">
                                 {isActive && item.customerReschedulesRemaining !== 0 ? (
                                   <button
                                     type="button"
