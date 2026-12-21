@@ -305,6 +305,13 @@ export function BookingDrawerCanonical({
     scrollAreaRef.current?.scrollTo({ top: 0, behavior: 'auto' });
   }, [isOpen, step]);
 
+  const slotPeriods = [
+    { key: 'morning', label: locale === 'pt' ? 'Manhã' : 'Morning', slots: slots.filter((slot) => Number(slot.slice(0, 2)) < 12) },
+    { key: 'afternoon', label: locale === 'pt' ? 'Tarde' : 'Afternoon', slots: slots.filter((slot) => Number(slot.slice(0, 2)) >= 12 && Number(slot.slice(0, 2)) < 18) },
+    { key: 'evening', label: locale === 'pt' ? 'Final do dia' : 'Evening', slots: slots.filter((slot) => Number(slot.slice(0, 2)) >= 18) },
+  ].filter((period) => period.slots.length > 0);
+  const recommendedSlot = slots[0] ?? null;
+  const formattedServicePrice = new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR' }).format(serviceTotalPrice);
   const selectedServices = selectedServiceIds.map((id) => services.find((item) => item.id === id)).filter((item): item is MarketplaceService => Boolean(item));
   const service = selectedServices[0] ?? services.find((item) => item.id === serviceId) ?? null;
   const serviceTotalPrice = selectedServices.reduce((total, item) => total + Number(item.price ?? 0), 0);
@@ -2022,11 +2029,32 @@ export function BookingDrawerCanonical({
                       </div>
                     </div>
                   ) : slots.length ? (
-                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                      {slots.map((slot) => (
-                        <button key={slot} type="button" aria-pressed={selectedSlot === slot} onClick={() => setSelectedSlot(slot)} className={`min-h-11 rounded-xl border px-2 text-sm font-semibold tabular-nums transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selectedSlot === slot ? 'border-emerald-300 bg-emerald-300 text-zinc-950 shadow-[0_6px_20px_rgba(52,211,153,0.12)]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-emerald-300/35 hover:bg-emerald-300/[0.05]'}`}>
-                          {slot}
-                        </button>
+                    <div className="space-y-4">
+                      {recommendedSlot ? (
+                        <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.045] px-3 py-2.5">
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">{locale === 'pt' ? 'Primeira disponibilidade' : 'Next available'}</p>
+                            <p className="mt-0.5 text-sm font-semibold text-zinc-100">{recommendedSlot}</p>
+                          </div>
+                          <button type="button" onClick={() => setSelectedSlot(recommendedSlot)} className="min-h-9 shrink-0 rounded-lg bg-zinc-100 px-3 text-xs font-semibold text-zinc-900 hover:bg-white">
+                            {locale === 'pt' ? 'Escolher' : 'Select'}
+                          </button>
+                        </div>
+                      ) : null}
+                      {slotPeriods.map((period) => (
+                        <section key={period.key} className="space-y-2" aria-label={period.label}>
+                          <div className="flex items-center justify-between gap-2">
+                            <h4 className="text-xs font-semibold text-zinc-300">{period.label}</h4>
+                            <span className="text-[10px] text-zinc-500">{period.slots.length} {locale === 'pt' ? (period.slots.length === 1 ? 'horário' : 'horários') : (period.slots.length === 1 ? 'time' : 'times')}</span>
+                          </div>
+                          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                            {period.slots.map((slot) => (
+                              <button key={slot} type="button" aria-pressed={selectedSlot === slot} onClick={() => setSelectedSlot(slot)} className={`min-h-11 rounded-xl border px-2 text-sm font-semibold tabular-nums transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selectedSlot === slot ? 'border-emerald-300 bg-emerald-300 text-zinc-950 shadow-[0_6px_20px_rgba(52,211,153,0.12)]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-emerald-300/35 hover:bg-emerald-300/[0.05]'}`}>
+                                {slot}
+                              </button>
+                            ))}
+                          </div>
+                        </section>
                       ))}
                     </div>
                   ) : (
@@ -2046,7 +2074,14 @@ export function BookingDrawerCanonical({
                   )}
                 </div>
               </section>
-              <div className="sticky bottom-0 z-10 -mx-4 mt-5 border-t border-white/10 bg-zinc-950/95 px-4 py-4 backdrop-blur-xl sm:-mx-5 sm:px-5">
+              <div className="sticky bottom-0 z-10 -mx-4 mt-5 space-y-3 border-t border-white/10 bg-zinc-950/95 px-4 py-3 backdrop-blur-xl sm:-mx-5 sm:px-5">
+                <div className="flex items-center justify-between gap-3 text-xs">
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-zinc-200">{selectedServices.length} {locale === 'pt' ? (selectedServices.length === 1 ? 'serviço' : 'serviços') : (selectedServices.length === 1 ? 'service' : 'services')} · {serviceTotalDuration} min</p>
+                    <p className="truncate text-zinc-500">{professional?.name || (locale === 'pt' ? 'Profissional por selecionar' : 'Professional not selected')} · {currentDay?.fullDateFormatted || ''}{selectedSlot ? ` · ${selectedSlot}` : ''}</p>
+                  </div>
+                  <strong className="shrink-0 tabular-nums text-zinc-100">{formattedServicePrice}</strong>
+                </div>
                 <Button
                   type="button"
                   disabled={!canContinueTwo}
