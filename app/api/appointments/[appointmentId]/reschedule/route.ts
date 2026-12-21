@@ -319,6 +319,19 @@ async function PATCH__unobserved(
           { status: 409 },
         );
       }
+      if (nextProfessionalId && completedBundleItems.length > 1) {
+        const bundleServiceIds = completedBundleItems.map((item: any) => item.service_id);
+        const { data: assignments, error: assignmentsError } = await admin
+          .from('professional_service_assignments')
+          .select('service_id')
+          .eq('barbershop_id', barbershopId)
+          .eq('professional_id', nextProfessionalId);
+        if (assignmentsError)
+          return NextResponse.json({ success: false, error: 'Não foi possível validar os serviços deste barbeiro.' }, { status: 503 });
+        const assignedIds = new Set((assignments ?? []).map((item: any) => item.service_id));
+        if (assignedIds.size > 0 && bundleServiceIds.some((id: string) => !assignedIds.has(id)))
+          return NextResponse.json({ success: false, error: 'Este barbeiro não realiza todos os serviços desta marcação.' }, { status: 409 });
+      }
       if (
         professionalResult.error ||
         (nextProfessionalId && !selectedProfessional) ||
