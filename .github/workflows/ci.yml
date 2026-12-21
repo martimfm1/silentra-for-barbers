@@ -57,6 +57,9 @@ jobs:
       - name: Customer bookings redesign contracts
         run: pnpm qa:customer-bookings-redesign
 
+      - name: Customer Hub security and feature contracts
+        run: pnpm qa:customer-hub
+
       - name: Dashboard customization contracts
         run: pnpm qa:dashboard-customizations
 
