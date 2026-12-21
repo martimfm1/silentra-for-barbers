@@ -1426,8 +1426,8 @@ export function BookingDrawerCanonical({
     const end = new Date(start.getTime() + (serviceTotalDuration + serviceTotalBuffer) * 60_000);
     const toIcsDate = (date: Date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
     const escapeIcs = (value: string) => value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
-    const title = escapeIcs(\`\${selectedServices.map((item) => item.name).join(' + ')} — \${shop.name}\`);
-    const description = escapeIcs(\`\${locale === 'pt' ? 'Profissional' : 'Professional'}: \${professional?.name ?? ''}\n\${locale === 'pt' ? 'Cliente' : 'Customer'}: \${name.trim()}\n\${locale === 'pt' ? 'Referência' : 'Reference'}: \${bookingReceipt?.id ?? ''}\`);
+    const title = escapeIcs(selectedServices.map((item) => item.name).join(' + ') + ' — ' + shop.name);
+    const description = escapeIcs((locale === 'pt' ? 'Profissional' : 'Professional') + ': ' + (professional?.name ?? '') + '\n' + (locale === 'pt' ? 'Cliente' : 'Customer') + ': ' + name.trim() + '\n' + (locale === 'pt' ? 'Referência' : 'Reference') + ': ' + (bookingReceipt?.id ?? ''));
     const ics = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
@@ -1442,7 +1442,7 @@ export function BookingDrawerCanonical({
       `DESCRIPTION:${description}`,
       'END:VEVENT',
       'END:VCALENDAR',
-    ].join('\\r\\n');
+    ].join('\r\n');
     const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
     const anchor = document.createElement('a');
     anchor.href = url;
