@@ -37,6 +37,16 @@ create index if not exists reviews_public_shop_created_idx
   on public.reviews (barbershop_id, created_at desc)
   where moderation_status = 'published';
 
+alter table public.reviews
+  add constraint reviews_owner_reply_length_check
+  check (owner_reply is null or char_length(owner_reply) <= 1500);
+
+-- A hidden review must not remain readable through the direct Supabase Data API.
+drop policy if exists reviews_public_read on public.reviews;
+create policy reviews_public_read
+  on public.reviews for select to anon, authenticated
+  using (moderation_status = 'published');
+
 -- Legacy reviews are attributed to the oldest active professional in their
 -- barbershop. This is deterministic and follows the explicitly approved
 -- historical assignment; reviews with no active professional remain unlinked.
@@ -207,6 +217,31 @@ $function$;
 
 revoke all on function private.create_review_dashboard_notifications()
   from public, anon, authenticated, service_role;
+
+
+-- Recalculate public aggregates after applying moderation visibility rules.
+update public.shops as shop
+set rating = coalesce(stats.rating_avg, 0),
+    reviews_count = coalesce(stats.review_count, 0),
+    updated_at = now()
+from (
+  select
+    review.barbershop_id,
+    round(avg(review.rating)::numeric, 1) as rating_avg,
+    count(*)::integer as review_count
+  from public.reviews as review
+  where review.moderation_status = 'published'
+  group by review.barbershop_id
+) as stats
+where shop.id = stats.barbershop_id;
+
+update public.shops as shop
+set rating = 0, reviews_count = 0, updated_at = now()
+where not exists (
+  select 1 from public.reviews as review
+  where review.barbershop_id = shop.id
+    and review.moderation_status = 'published'
+);
 
 drop trigger if exists reviews_dashboard_notifications on public.reviews;
 create trigger reviews_dashboard_notifications
