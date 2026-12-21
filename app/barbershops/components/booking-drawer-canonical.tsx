@@ -1674,14 +1674,31 @@ export function BookingDrawerCanonical({
                         {t('bookingDrawer.stepOneBarber')}
                       </h3>
                     </div>
-                    <p className="text-sm font-semibold">
-                      {professionals[0].name}
-                    </p>
-                    {professionals[0].role ? (
+                    <div className="flex items-center gap-3">
+                      <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-white/[0.05] text-sm font-semibold">
+                        {professionals[0].avatar_url ? (
+                          <img
+                            src={professionals[0].avatar_url}
+                            alt={`Fotografia de ${professionals[0].name}`}
+                            loading="lazy"
+                            decoding="async"
+                            className="size-full object-cover"
+                          />
+                        ) : (
+                          professionals[0].name.slice(0, 1).toUpperCase()
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold">
+                          {professionals[0].name}
+                        </p>
+                        {professionals[0].role ? (
                       <p className="mt-0.5 text-xs text-zinc-500">
                         {professionals[0].role}
                       </p>
-                    ) : null}
+                        ) : null}
+                      </div>
+                    </div>
                   </div>
                 ) : (
                   <div>
@@ -1709,13 +1726,27 @@ export function BookingDrawerCanonical({
                           }}
                           className={`flex min-h-16 items-center justify-between rounded-2xl border p-4 text-left transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${professional?.id === item.id ? (appearance === 'agenda' ? 'border-emerald-500/35 bg-emerald-50 text-[#173d30]' : 'border-emerald-400/40 bg-emerald-400/[0.08]') : appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#292929] hover:border-[#c5c5bb]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-white/20'}`}
                         >
-                          <span>
-                            <span className="block text-sm font-semibold">
-                              {item.name}
+                          <span className="flex min-w-0 items-center gap-3">
+                            <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-white/[0.05] text-sm font-semibold">
+                              {item.avatar_url ? (
+                                <img
+                                  src={item.avatar_url}
+                                  alt={`Fotografia de ${item.name}`}
+                                  loading="lazy"
+                                  decoding="async"
+                                  className="size-full object-cover"
+                                />
+                              ) : (
+                                item.name.slice(0, 1).toUpperCase()
+                              )}
                             </span>
-                            <span className="mt-0.5 block text-xs text-zinc-500">
-                              {item.role ||
-                                t('bookingDrawer.professionalDefault')}
+                            <span className="min-w-0">
+                              <span className="block truncate text-sm font-semibold">
+                                {item.name}
+                              </span>
+                              <span className="mt-0.5 block text-xs text-zinc-500">
+                                {item.role || t('bookingDrawer.professionalDefault')}
+                              </span>
                             </span>
                           </span>
                           {professional?.id === item.id && (
