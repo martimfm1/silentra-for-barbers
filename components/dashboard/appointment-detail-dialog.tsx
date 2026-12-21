@@ -64,10 +64,10 @@ function activityLabel(action: string, isEnglish: boolean): string {
     'appointment.rescheduled': ['Marcação atualizada', 'Booking updated'],
     'appointment.cancelled': ['Marcação cancelada', 'Booking cancelled'],
     'appointment.completed': ['Atendimento concluído', 'Appointment completed'],
-    'appointment.corrected': ['Dados do atendimento corrigidos', 'Appointment details corrected'],
+    'appointment.corrected': ['Dados da marcação atualizados', 'Booking details updated'],
     'appointment.notification_delivery': ['Estado de comunicação', 'Notification delivery status'],
-    'appointment.attendance_classified': ['Assiduidade classificada manualmente', 'Attendance classified manually'],
-    'appointment.attendance_classification_removed': ['Classificação de assiduidade removida', 'Attendance classification removed'],
+    'appointment.attendance_classified': ['Falta ou cancelamento assinalado', 'Attendance updated'],
+    'appointment.attendance_classification_removed': ['Registo de falta ou cancelamento corrigido', 'Attendance record corrected'],
     professional_appointment_reschedule: ['Marcação atualizada pelo barbeiro', 'Booking updated by barber'],
     customer_portal_reschedule: ['Marcação atualizada pelo cliente', 'Booking updated by customer'],
     customer_portal_cancel: ['Marcação cancelada pelo cliente', 'Booking cancelled by customer'],
@@ -77,102 +77,10 @@ function activityLabel(action: string, isEnglish: boolean): string {
 }
 
 function activityNotificationDetail(
-  event: AppointmentActivity,
-  isEnglish: boolean,
+  _event: AppointmentActivity,
+  _isEnglish: boolean,
 ): string | null {
-  if (event.action === 'appointment.notification_delivery') {
-    const typeLabels: Record<string, [string, string]> = {
-      booking_request: ['Pedido de marcação', 'Booking request'],
-      booking_confirmation: ['Confirmação', 'Confirmation'],
-      booking_cancellation: ['Cancelamento', 'Cancellation'],
-      booking_reschedule: ['Reagendamento', 'Rescheduling'],
-      appointment_reminder: ['Lembrete', 'Reminder'],
-      manual_push: ['Notificação manual', 'Manual notification'],
-    };
-    const statusLabels: Record<string, [string, string]> = {
-      accepted: ['Aceite pelo fornecedor', 'Accepted by provider'],
-      failed: ['Falhou', 'Failed'],
-      partial: ['Parcial', 'Partial'],
-      no_recipient: ['Sem destinatário', 'No recipient'],
-      not_configured: ['Canal não configurado', 'Channel not configured'],
-      no_subscriptions: ['Sem subscrição ativa', 'No active subscription'],
-      deferred: ['Adiado até validação do pagamento', 'Deferred until payment review'],
-      unknown: ['Resultado incerto', 'Outcome uncertain'],
-    };
-    const type = typeof event.metadata.notificationType === 'string'
-      ? typeLabels[event.metadata.notificationType]
-      : null;
-    const channel = event.metadata.notificationChannel === 'email'
-      ? 'Email'
-      : event.metadata.notificationChannel === 'push'
-        ? 'Push'
-        : isEnglish ? 'Channel' : 'Canal';
-    const status = typeof event.metadata.notificationStatus === 'string'
-      ? statusLabels[event.metadata.notificationStatus]
-      : null;
-    const heading = type ? type[isEnglish ? 1 : 0] : isEnglish ? 'Notification' : 'Notificação';
-    const result = status ? status[isEnglish ? 1 : 0] : isEnglish ? 'Unknown status' : 'Estado desconhecido';
-    const sentCount = Number(event.metadata.notificationSentCount ?? 0);
-    const failedCount = Number(event.metadata.notificationFailedCount ?? 0);
-    const attemptedCount = Number(event.metadata.notificationAttemptedCount ?? 0);
-    const countDetail = event.metadata.notificationChannel === 'push' &&
-      (attemptedCount > 0 || failedCount > 0)
-      ? isEnglish
-        ? ` (${sentCount} accepted, ${failedCount} failed)`
-        : ` (${sentCount} aceites, ${failedCount} falharam)`
-      : '';
-    const provider = event.metadata.notificationProvider === 'brevo'
-      ? 'Brevo'
-      : event.metadata.notificationProvider === 'web_push'
-        ? 'Web Push'
-        : null;
-    const providerDetail = provider ? ` (${provider})` : '';
-    const errorCode = typeof event.metadata.notificationErrorCode === 'string' &&
-      /^[A-Z0-9_]{1,80}$/.test(event.metadata.notificationErrorCode)
-      ? event.metadata.notificationErrorCode
-      : null;
-    const errorDetail = errorCode
-      ? isEnglish ? ` · Code: ${errorCode}` : ` · Código: ${errorCode}`
-      : '';
-    return `${heading} · ${channel}${providerDetail}: ${result}${countDetail}${errorDetail}`;
-  }
-  if (event.metadata.barberNotificationRetryInProgress === true) {
-    return isEnglish ? 'Retrying the barbershop push notification' : 'A repetir a notificação push da barbearia';
-  }
-  if (event.metadata.barberNotificationRetryFailed === true) {
-    return isEnglish ? 'The push notification retry failed' : 'A repetição da notificação push falhou';
-  }
-  if (event.metadata.notificationRetryInProgress === true) {
-    return isEnglish ? 'Confirming email delivery' : 'A confirmar o resultado do envio do email';
-  }
-  if (event.metadata.notificationSkipped === true) {
-    return isEnglish ? 'No customer email is associated with this booking' : 'Não existe email associado a esta marcação';
-  }
-  if (typeof event.metadata.notificationSent === 'boolean') {
-    return event.metadata.notificationSent
-      ? isEnglish ? 'Email sent to the customer' : 'Email enviado ao cliente'
-      : isEnglish ? 'Customer email could not be sent' : 'Não foi possível enviar o email ao cliente';
-  }
-  const emailCount = Number(event.metadata.barberEmailsSent ?? 0);
-  const emailFailed = Number(event.metadata.barberEmailsFailed ?? 0);
-  const emailUnknown = Number(event.metadata.barberEmailsUnknown ?? 0);
-  const emailAttempted = Number(event.metadata.barberEmailsAttempted ?? emailCount + emailFailed);
-  const pushCount = Number(event.metadata.barberPushSent ?? 0);
-  const pushFailed = Number(event.metadata.barberPushFailed ?? 0);
-  const hasChannelResults =
-    event.metadata.barberEmailStatus !== undefined ||
-    event.metadata.barberPushStatus !== undefined;
-  if (hasChannelResults || emailCount > 0 || pushCount > 0 || emailFailed > 0 || pushFailed > 0) {
-    const emailSummary = emailAttempted > 0
-      ? isEnglish
-        ? `Email: ${emailCount} sent, ${emailFailed} failed, ${emailUnknown} uncertain`
-        : `Email: ${emailCount} enviados, ${emailFailed} falharam`
-      : isEnglish ? 'Email: no recipient address' : 'Email: sem endereço de destino';
-    const pushSummary = isEnglish
-      ? `Push: ${pushCount} delivered, ${pushFailed} failed`
-      : `Push: ${pushCount} entregues, ${pushFailed} falharam`;
-    return `${emailSummary} · ${pushSummary}`;
-  }
+  // Delivery diagnostics belong in internal monitoring, not in a barber's activity history.
   return null;
 }
 
@@ -266,11 +174,7 @@ function activityDetail(event: AppointmentActivity, isEnglish: boolean): string 
     return [timeChange, ...changes].filter(Boolean).join(' · ') || null;
   }
   if (changes.length > 0) return changes.join(' · ');
-  const previousStatus = event.metadata.previousStatus;
-  const newStatus = event.metadata.newStatus;
-  if (typeof previousStatus === 'string' && typeof newStatus === 'string') {
-    return `${previousStatus} → ${newStatus}`;
-  }
+  // Internal status codes are intentionally not shown in the staff-facing history.
   return null;
 }
 
@@ -518,6 +422,21 @@ export function AppointmentDetailDialog({
   const [activityRetryKey, setActivityRetryKey] = useState(0);
   const [retryingActivityId, setRetryingActivityId] = useState<string | null>(null);
   const [activityRetryErrorId, setActivityRetryErrorId] = useState<string | null>(null);
+  const visibleActivityEvents = activityEvents.filter((event) =>
+    [
+      'appointment.created',
+      'appointment.confirmed',
+      'appointment.rescheduled',
+      'appointment.cancelled',
+      'appointment.completed',
+      'appointment.corrected',
+      'appointment.attendance_classified',
+      'appointment.attendance_classification_removed',
+      'professional_appointment_reschedule',
+      'customer_portal_reschedule',
+      'customer_portal_cancel',
+    ].includes(event.action),
+  );
   const [attendanceRecord, setAttendanceRecord] = useState<AppointmentAttendance | null>(null);
   const [attendanceLoaded, setAttendanceLoaded] = useState(false);
   const [attendanceAction, setAttendanceAction] = useState<AttendanceAction | null>(null);
@@ -597,8 +516,7 @@ export function AppointmentDetailDialog({
     appointment?.id,
     appointment?.date_hour,
     appointment?.service_id,
-    appointment?.professional_id,
-    appointment?.products_sold,
+    appointment?.professional_id,    appointment?.products_sold,
     open,
     activityRetryKey,
   ]);
@@ -1197,8 +1115,7 @@ export function AppointmentDetailDialog({
                             <AlertDialogCancel
                               disabled={isConfirmingBooking}
                               className="m-0 min-h-[44px] flex-1 border-white/10 bg-transparent text-white"
-                            >
-                              {isEnglish ? 'Cancel' : 'Voltar'}
+                            >                              {isEnglish ? 'Cancel' : 'Voltar'}
                             </AlertDialogCancel>
                             <AlertDialogAction
                               disabled={isConfirmingBooking}
@@ -1797,8 +1714,7 @@ export function AppointmentDetailDialog({
                   title={
                     isEnglish
                       ? 'Cancellation history'
-                      : 'Histórico de cancelamento'
-                  }
+                      : 'Histórico de cancelamento'                  }
                 >
                   <div className="grid gap-2.5 sm:grid-cols-2">
                     <DetailItem
@@ -2068,7 +1984,7 @@ export function AppointmentDetailDialog({
                       {isEnglish ? 'Try again' : 'Tentar novamente'}
                     </Button>
                   </div>
-                ) : activityEvents.length === 0 ? (
+                ) : visibleActivityEvents.length === 0 ? (
                   <p className="rounded-2xl border border-white/8 bg-white/[0.025] p-4 text-sm leading-6 text-zinc-400">
                     {isEnglish
                       ? 'No activity has been recorded for this booking yet.'
@@ -2076,9 +1992,9 @@ export function AppointmentDetailDialog({
                   </p>
                 ) : (
                   <ol className="relative space-y-0 rounded-2xl border border-white/8 bg-white/[0.025] p-4">
-                    {activityEvents.map((event, index) => (
+                    {visibleActivityEvents.map((event, index) => (
                       <li key={event.id} className="relative flex gap-3 pb-5 last:pb-0">
-                        {index < activityEvents.length - 1 ? (
+                        {index < visibleActivityEvents.length - 1 ? (
                           <span className="absolute left-[7px] top-5 h-[calc(100%-0.25rem)] w-px bg-white/10" aria-hidden="true" />
                         ) : null}
                         <span className="relative mt-1 flex size-4 shrink-0 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-400/10">
@@ -2109,7 +2025,7 @@ export function AppointmentDetailDialog({
                               {activityNotificationDetail(event, isEnglish)}
                             </p>
                           ) : null}
-                          {event.id === activityEvents[activityEvents.length - 1]?.id &&
+                          {event.id === visibleActivityEvents[visibleActivityEvents.length - 1]?.id &&
                           ['appointment.rescheduled', 'appointment.cancelled'].includes(event.action) &&
                           ((event.actorType === 'staff' &&
                             event.metadata.notificationSent === false &&
