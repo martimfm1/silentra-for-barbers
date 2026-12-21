@@ -233,7 +233,7 @@
 .root :global([data-slot="drawer-content"] footer) {
   border-color: var(--bookings-border);
 }
-.root :global([data-slot="drawer-content"] button:not([class*="bg-emerald-300"]) {
+.root :global([data-slot="drawer-content"] button:not([class*="bg-emerald-300"])) {
   border-color: var(--bookings-border);
 }
 .root :global([data-slot="drawer-content"] button[class*="bg-emerald-300"]) {
