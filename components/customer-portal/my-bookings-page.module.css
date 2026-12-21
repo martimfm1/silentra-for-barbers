@@ -241,15 +241,15 @@
 .root :global(main section[aria-labelledby="customer-bookings-title"] .divide-y > article > div > div:last-child button:first-child:hover) {
   background: color-mix(in oklab, var(--primary) 88%, white);
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] [class*="border-emerald-"][class*="bg-emerald-"][class*="rounded-full"],
-.root :global(main section[aria-labelledby="customer-bookings-title"] [class*="border-amber-"][class*="bg-amber-"][class*="rounded-full"],
-.root :global(main section[aria-labelledby="customer-bookings-title"] [class*="border-rose-"][class*="bg-rose-"][class*="rounded-full"],
+.root :global(main section[aria-labelledby="customer-bookings-title"] [class*="border-emerald-"][class*="bg-emerald-"][class*="rounded-full"]),
+.root :global(main section[aria-labelledby="customer-bookings-title"] [class*="border-amber-"][class*="bg-amber-"][class*="rounded-full"]),
+.root :global(main section[aria-labelledby="customer-bookings-title"] [class*="border-rose-"][class*="bg-rose-"][class*="rounded-full"]),
 .root :global(main section[aria-labelledby="customer-bookings-title"] [class*="border-sky-"][class*="bg-sky-"][class*="rounded-full"]) {
   border-color: color-mix(in oklab, var(--primary) 25%, var(--bookings-border));
   background: color-mix(in oklab, var(--primary) 9%, var(--card));
   color: var(--primary);
 }
-.root :global(main section[aria-labelledby="customer-bookings-title"] [role="status"],
+.root :global(main section[aria-labelledby="customer-bookings-title"] [role="status"]),
 .root :global(main section[aria-labelledby="customer-bookings-title"] [role="alert"]) {
   border-radius: 0.875rem;
 }
