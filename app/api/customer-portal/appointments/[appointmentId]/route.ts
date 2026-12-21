@@ -346,11 +346,31 @@ async function GET__unobserved(
           bufferMinutes: Math.max(0, Number(appointment.buffer_minutes ?? currentService.buffer_minutes ?? 0)), active: false,
         });
       }
-      const professionals = (professionalsResult.data ?? []).map((item) => ({ id: item.id, name: item.name, active: true }));
+      const serviceItems = (appointment.appointment_service_items ?? []).slice().sort((a: any, b: any) => a.position - b.position);
+      let eligibleProfessionals = professionalsResult.data ?? [];
+      if (serviceItems.length > 1 && eligibleProfessionals.length) {
+        const { data: assignments, error: assignmentsError } = await admin
+          .from('professional_service_assignments')
+          .select('professional_id,service_id')
+          .eq('barbershop_id', appointment.barbershop_id)
+          .in('professional_id', eligibleProfessionals.map((item) => item.id));
+        if (assignmentsError) return jsonError('Não foi possível validar os serviços dos barbeiros.', 503);
+        const professionalsWithAssignments = new Set((assignments ?? []).map((item: any) => item.professional_id));
+        const assignedServicesByProfessional = new Map<string, Set<string>>();
+        for (const assignment of assignments ?? []) {
+          const assigned = assignedServicesByProfessional.get(assignment.professional_id) ?? new Set<string>();
+          assigned.add(assignment.service_id);
+          assignedServicesByProfessional.set(assignment.professional_id, assigned);
+        }
+        eligibleProfessionals = eligibleProfessionals.filter((item) =>
+          !professionalsWithAssignments.has(item.id) ||
+          serviceItems.every((serviceItem: any) => assignedServicesByProfessional.get(item.id)?.has(serviceItem.service_id)),
+        );
+      }
+      const professionals = eligibleProfessionals.map((item) => ({ id: item.id, name: item.name, active: true }));
       if (currentProfessional?.id && !professionals.some((item) => item.id === currentProfessional.id)) {
         professionals.unshift({ id: currentProfessional.id, name: currentProfessional.name ?? 'Barbeiro atual', active: false });
       }
-      const serviceItems = (appointment.appointment_service_items ?? []).slice().sort((a: any, b: any) => a.position - b.position);
       return NextResponse.json({ success: true, services, professionals, multiService: serviceItems.length > 1, serviceIds: serviceItems.map((item: any) => item.service_id), serviceNames: serviceItems.map((item: any) => item.service_name) }, { headers: { 'Cache-Control': 'no-store' } });
     }
 
