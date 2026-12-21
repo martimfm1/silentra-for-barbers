@@ -1652,9 +1652,16 @@ export function BookingDrawerCanonical({
                         type="button"
                         aria-pressed={selected}
                         onClick={() => {
+                          if (!selectedServiceIds.includes(item.id) && selectedServiceIds.length >= 10) {
+                            toast.error(locale === 'pt' ? 'Podes selecionar até 10 serviços por marcação.' : 'You can select up to 10 services per booking.');
+                            return;
+                          }
                           const next = selectedServiceIds.includes(item.id) ? selectedServiceIds.filter((id) => id !== item.id) : [...selectedServiceIds, item.id];
                           setSelectedServiceIds(next);
                           setServiceId(next[0] ?? null);
+                          setProfessional(null);
+                          setWaitlistOnly(false);
+                          setWaitlistConsent(false);
                           setSelectedSlot(null);
                           setSlots([]);
                           setDayAvailability({});
