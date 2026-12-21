@@ -540,71 +540,52 @@ async function POST__unobserved(request: Request) {
       hasCompletedVisit = Boolean(previousVisit);
     }
 
-    const prepaymentScope = selectedService.prepayment_scope ?? 'all';
-    const serviceRequiresPrepayment =
-      selectedService.prepayment_enabled === true &&
-      (
-        prepaymentScope === 'all' ||
-        (prepaymentScope === 'new_clients' && !hasCompletedVisit) ||
-        (prepaymentScope === 'returning_clients' && hasCompletedVisit)
+    const totalServicePriceCents = selectedServices.reduce(
+      (total, item) => total + Math.round(Number(item.price ?? 0) * 100),
+      0,
+    );
+    const requiredPrepaymentServices = selectedServices.filter((item) => {
+      const scope = item.prepayment_scope ?? 'all';
+      return item.prepayment_enabled === true && (
+        scope === 'all' ||
+        (scope === 'new_clients' && !hasCompletedVisit) ||
+        (scope === 'returning_clients' && hasCompletedVisit)
       );
-    isPrepayment = isPrepayment || serviceRequiresPrepayment;
+    });
+    isPrepayment = isPrepayment || requiredPrepaymentServices.length > 0;
 
     let expectedPrepaymentAmountCents: number | null = null;
     if (isPrepayment) {
-      const servicePriceCents = Math.round(Number(selectedService.price ?? 0) * 100);
-      if (!Number.isFinite(servicePriceCents) || servicePriceCents <= 0)
+      if (!Number.isFinite(totalServicePriceCents) || totalServicePriceCents <= 0)
         return NextResponse.json(
-          {
-            success: false,
-            error: 'Este serviço não tem um valor válido para pré-pagamento.',
-          },
+          { success: false, error: 'O total dos serviços não permite pré-pagamento.' },
           { status: 409 },
         );
 
-      const prepaymentAmountType = serviceRequiresPrepayment
-        ? selectedService.prepayment_amount_type ?? 'full'
-        : 'full';
-      const configuredPrepaymentAmount = Number(selectedService.prepayment_amount ?? 0);
-      switch (prepaymentAmountType) {
-        case 'full':
-          expectedPrepaymentAmountCents = servicePriceCents;
-          break;
-        case 'percentage':
-          expectedPrepaymentAmountCents = Math.round(
-            servicePriceCents * configuredPrepaymentAmount / 100,
-          );
-          break;
-        case 'fixed':
-          expectedPrepaymentAmountCents = Math.round(
-            configuredPrepaymentAmount * 100,
-          );
-          break;
-        default:
-          return NextResponse.json(
-            { success: false, error: 'A configuração de pré-pagamento deste serviço é inválida.' },
-            { status: 409 },
-          );
+      expectedPrepaymentAmountCents = 0;
+      for (const item of selectedServices) {
+        const itemPriceCents = Math.round(Number(item.price ?? 0) * 100);
+        if (!Number.isFinite(itemPriceCents) || itemPriceCents < 0)
+          return NextResponse.json({ success: false, error: 'O preço de um dos serviços é inválido.' }, { status: 409 });
+        const isRequired = requiredPrepaymentServices.some((required) => required.id === item.id);
+        const amountType = isRequired ? item.prepayment_amount_type ?? 'full' : 'full';
+        const configuredAmount = Number(item.prepayment_amount ?? 0);
+        let itemPrepaymentCents = itemPriceCents;
+        if (isRequired && amountType === 'percentage') {
+          if (!Number.isFinite(configuredAmount) || configuredAmount <= 0 || configuredAmount > 100)
+            return NextResponse.json({ success: false, error: 'A percentagem de pré-pagamento de um serviço é inválida.' }, { status: 409 });
+          itemPrepaymentCents = Math.round(itemPriceCents * configuredAmount / 100);
+        } else if (isRequired && amountType === 'fixed') {
+          if (!Number.isFinite(configuredAmount) || configuredAmount <= 0)
+            return NextResponse.json({ success: false, error: 'O valor fixo de pré-pagamento de um serviço é inválido.' }, { status: 409 });
+          itemPrepaymentCents = Math.round(configuredAmount * 100);
+        } else if (isRequired && amountType !== 'full') {
+          return NextResponse.json({ success: false, error: 'A configuração de pré-pagamento de um serviço é inválida.' }, { status: 409 });
+        }
+        if (itemPrepaymentCents <= 0 || itemPrepaymentCents > itemPriceCents)
+          return NextResponse.json({ success: false, error: 'O valor de pré-pagamento de um serviço não é válido.' }, { status: 409 });
+        expectedPrepaymentAmountCents += itemPrepaymentCents;
       }
-
-      if (
-        expectedPrepaymentAmountCents <= 0 ||
-        expectedPrepaymentAmountCents > servicePriceCents ||
-        (prepaymentAmountType === 'percentage' &&
-          (!Number.isFinite(configuredPrepaymentAmount) ||
-            configuredPrepaymentAmount <= 0 ||
-            configuredPrepaymentAmount > 100)) ||
-        (prepaymentAmountType === 'fixed' &&
-          (!Number.isFinite(configuredPrepaymentAmount) ||
-            configuredPrepaymentAmount <= 0))
-      )
-        return NextResponse.json(
-          {
-            success: false,
-            error: 'O valor de pré-pagamento deste serviço não é válido.',
-          },
-          { status: 409 },
-        );
     }
 
     if (isPrepayment) {
@@ -650,8 +631,7 @@ async function POST__unobserved(request: Request) {
 
     if (
       isPrepayment &&
-      (!Number.isFinite(Number(selectedService.price)) ||
-        Number(selectedService.price) <= 0)
+      (!Number.isFinite(totalServicePriceCents) || totalServicePriceCents <= 0)
     )
       return NextResponse.json(
         {
@@ -660,11 +640,8 @@ async function POST__unobserved(request: Request) {
         },
         { status: 409 },
       );
-    const durationMinutes = Math.min(
-      Math.max(Number(selectedService.duration ?? 30), 1),
-      1440,
-    );
-    const serviceBufferMinutes = Math.max(0, Math.min(120, Number(selectedService.buffer_minutes ?? 0)));
+    const durationMinutes = Math.min(1440, selectedServices.reduce((total, item) => total + Math.max(1, Number(item.duration ?? 30)), 0));
+    const serviceBufferMinutes = Math.min(120, selectedServices.reduce((total, item) => total + Math.max(0, Number(item.buffer_minutes ?? 0)), 0));
     const bufferMinutes = selectedProfessional?.buffer_minutes == null
       ? serviceBufferMinutes
       : Math.max(0, Math.min(120, Number(selectedProfessional.buffer_minutes ?? 0)));
