@@ -847,6 +847,35 @@ const checks = [
       source.includes('dayAvailabilityReady'),
   },
   {
+    name: 'Public booking drawer supports ordered multi-service selection and combined totals',
+    file: 'app/barbershops/components/booking-drawer-canonical.tsx',
+    test: (source) =>
+      source.includes('selectedServiceIds') &&
+      source.includes('selectedServices.map((item) => item.name).join(\' + \')') &&
+      source.includes('serviceTotalDuration') &&
+      source.includes('serviceTotalPrice') &&
+      source.includes('serviceIds: selectedServiceIds'),
+  },
+  {
+    name: 'Public availability validates the combined duration and every selected professional capability',
+    file: 'app/api/shops/[id]/booking-data/route.ts',
+    test: (source) =>
+      source.includes('requestedServiceIds') &&
+      source.includes('requestedServiceIds.every((id) => canProfessionalPerformService') &&
+      source.includes('selectedServiceItems.reduce') &&
+      source.includes('serviceDuration + effectiveBuffer'),
+  },
+  {
+    name: 'Public booking API stores the complete service bundle and aggregates prepayment',
+    file: 'app/api/bookings/route.ts',
+    test: (source) =>
+      source.includes('normalizedServiceIds') &&
+      source.includes('requiredPrepaymentServices') &&
+      source.includes('create_multi_service_booking_atomic') &&
+      source.includes('create_multi_service_booking_for_integration_atomic') &&
+      source.includes('p_prepayment_amount'),
+  },
+  {
     name: 'Stripe webhook ledger stores sanitized failure identifiers only',
     file: 'app/api/stripe/webhook/route.ts',
     test: (source) => {
