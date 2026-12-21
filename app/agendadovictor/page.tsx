@@ -46,6 +46,7 @@ type AgendaSearchParams = {
   booking?: string;
   rebook?: string;
   service?: string;
+  services?: string;
   professional?: string;
 };
 
@@ -62,6 +63,9 @@ export default async function AgendaDoVictorRoute({
     UUID_PATTERN.test(query.service)
       ? {
           serviceId: query.service,
+          serviceIds: typeof query.services === 'string'
+            ? [...new Set(query.services.split(',').map((id) => id.trim()).filter((id) => UUID_PATTERN.test(id)))].slice(0, 10)
+            : [query.service],
           professionalId:
             query.professional && UUID_PATTERN.test(query.professional)
               ? query.professional
