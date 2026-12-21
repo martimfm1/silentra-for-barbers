@@ -1411,6 +1411,7 @@ export function BookingDrawerCanonical({
             [data-booking-theme="agenda"] .text-emerald-300,
             [data-booking-theme="agenda"] .text-emerald-100 { color: #33332f !important; }
             [data-booking-theme="agenda"] [class~="bg-zinc-950"] { background-color: #fff !important; }
+            [data-booking-theme="agenda"] [class~="bg-zinc-950/95"] { background-color: rgba(255,255,255,.96) !important; }
             [data-booking-theme="agenda"] [class~="bg-white/[0.025]"],
             [data-booking-theme="agenda"] [class~="bg-white/[0.02]"],
             [data-booking-theme="agenda"] [class~="bg-white/[0.03]"] { background-color: #f8f8f6 !important; }
@@ -1702,7 +1703,10 @@ export function BookingDrawerCanonical({
                           key={item.id}
                           type="button"
                           aria-pressed={professional?.id === item.id}
-                          onClick={() => setProfessional(item)}
+                          onClick={() => {
+                            setProfessional(item);
+                            setSelectedSlot(null);
+                          }}
                           className={`flex min-h-16 items-center justify-between rounded-2xl border p-4 text-left transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${professional?.id === item.id ? (appearance === 'agenda' ? 'border-emerald-500/35 bg-emerald-50 text-[#173d30]' : 'border-emerald-400/40 bg-emerald-400/[0.08]') : appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#292929] hover:border-[#c5c5bb]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-white/20'}`}
                         >
                           <span>
