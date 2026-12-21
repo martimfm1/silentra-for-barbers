@@ -21,8 +21,9 @@ async function GET__unobserved(request: Request) {
   if (!session) return errorResponse('Inicia sessão para consultares o teu espaço pessoal.', 401);
 
   const admin = createAdminClient();
+  const verifiedEmails = session.emails.map((email) => email.toLowerCase());
   const [{ data: emailClients, error: emailClientsError }, { data: authClients, error: authClientsError }, { data: profile, error: profileError }] = await Promise.all([
-    admin.from('users').select('id').eq('role', 'client').in('email', session.emails),
+    admin.from('users').select('id').eq('role', 'client').in('email', verifiedEmails),
     admin.from('users').select('id').eq('role', 'client').eq('auth_user_id', session.authUserId),
     admin.from('customer_portal_profiles').select('favorite_barbershop_id,favorite_professional_id').eq('auth_user_id', session.authUserId).maybeSingle(),
   ]);
@@ -44,7 +45,7 @@ async function GET__unobserved(request: Request) {
     .limit(500);
 
   const appointmentResults = await Promise.all([
-    appointmentQuery.in('manual_email', session.emails),
+    appointmentQuery.in('manual_email', verifiedEmails),
     ...(clientIds.length ? [admin.from('appointments').select('id,barbershop_id,professional_id,service_id,date_hour,status,service_price,services(name),professionals(name),appointment_service_items(service_name,position)').in('client_id', clientIds).order('date_hour', { ascending: false }).limit(500)] : []),
   ]);
 
@@ -64,12 +65,12 @@ async function GET__unobserved(request: Request) {
 
   const [{ data: professionals, error: professionalsError }, { data: reviews, error: reviewsError }, { data: waitlist, error: waitlistError }] = await Promise.all([
     professionalIds.length
-      ? admin.from('professionals').select('id,name,barbershop_id,avatar_url,active').in('id', professionalIds).eq('active', true)
+      ? admin.from('professionals').select('id,name,barbershop_id,avatar_url,active,barbershops(name)').in('id', professionalIds)
       : Promise.resolve({ data: [], error: null } as any),
     appointmentIds.length
       ? admin.from('reviews').select('id,appointment_id,professional_id,barbershop_id,rating,comment,created_at').in('appointment_id', appointmentIds).order('created_at', { ascending: false })
       : Promise.resolve({ data: [], error: null } as any),
-    admin.from('booking_waitlist').select('id,barbershop_id,service_id,professional_id,preferred_date,preferred_time_start,preferred_time_end,offered_date,offered_time,status,created_at,services(name),professionals(name),barbershops(name)').in('customer_email', session.emails).order('created_at', { ascending: false }).limit(50),
+    admin.from('booking_waitlist').select('id,barbershop_id,service_id,professional_id,preferred_date,preferred_time_start,preferred_time_end,offered_date,offered_time,status,created_at,services(name),professionals(name),barbershops(name)').in('customer_email', verifiedEmails).order('created_at', { ascending: false }).limit(50),
   ]);
 
   if (professionalsError || reviewsError || waitlistError) {
