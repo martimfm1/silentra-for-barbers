@@ -350,7 +350,8 @@ async function GET__unobserved(
       if (currentProfessional?.id && !professionals.some((item) => item.id === currentProfessional.id)) {
         professionals.unshift({ id: currentProfessional.id, name: currentProfessional.name ?? 'Barbeiro atual', active: false });
       }
-      return NextResponse.json({ success: true, services, professionals }, { headers: { 'Cache-Control': 'no-store' } });
+      const serviceItems = (appointment.appointment_service_items ?? []).slice().sort((a: any, b: any) => a.position - b.position);
+      return NextResponse.json({ success: true, services, professionals, multiService: serviceItems.length > 1, serviceIds: serviceItems.map((item: any) => item.service_id), serviceNames: serviceItems.map((item: any) => item.service_name) }, { headers: { 'Cache-Control': 'no-store' } });
     }
 
     const date = searchParams.get('date') || '';
@@ -585,6 +586,18 @@ async function PATCH__unobserved(
         return jsonError('Não foi possível validar os serviços desta localização.', 503);
       if (bundleLocationAssignments?.length !== bundleServiceIds.length || (nextProfessionalId && !professionalAssignment.data))
         return jsonError('Um dos serviços ou o profissional não está disponível nesta localização.', 409);
+    }
+    if (nextProfessionalId && (appointment.appointment_service_items ?? []).length > 1) {
+      const bundleServiceIds = (appointment.appointment_service_items ?? []).map((item: any) => item.service_id);
+      const { data: assignments, error: assignmentsError } = await admin
+        .from('professional_service_assignments')
+        .select('service_id')
+        .eq('barbershop_id', appointment.barbershop_id)
+        .eq('professional_id', nextProfessionalId);
+      if (assignmentsError) return jsonError('Não foi possível validar os serviços deste barbeiro.', 503);
+      const assignedIds = new Set((assignments ?? []).map((item: any) => item.service_id));
+      if (assignedIds.size > 0 && bundleServiceIds.some((id: string) => !assignedIds.has(id)))
+        return jsonError('Este barbeiro não realiza todos os serviços desta marcação.', 409);
     }
     if (serviceChanged && ['awaiting_review', 'confirmed'].includes(String(appointment.payment_status ?? '')))
       return jsonError('Não é possível alterar o serviço enquanto existir um pagamento pendente ou confirmado associado. Contacta a barbearia para ajustar o pagamento.', 409);
