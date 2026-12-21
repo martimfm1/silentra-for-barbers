@@ -137,8 +137,8 @@ assert.match(
 );
 
 const bookingApi = await read('app/api/bookings/route.ts');
-const bookingRpcHardening = await read(
-  'supabase/migrations/20260830190000_harden_security_definer_function_privileges.sql',
+const multiServiceBookingMigration = await read(
+  'supabase/migrations/20261221123000_multi_service_public_bookings.sql',
 );
 
 assert.match(
@@ -409,13 +409,23 @@ assert.match(
 
 assert.match(
   bookingApi,
-  /create_booking_atomic/,
-  'Public booking must keep using the server-side atomic booking RPC.',
+  /create_multi_service_booking_atomic/,
+  'Public booking must use the current atomic multi-service booking RPC.',
 );
 assert.match(
-  bookingRpcHardening,
-  /grant execute[\s\S]*to service_role/i,
-  'Atomic booking RPC must remain service-role-only.',
+  bookingApi,
+  /create_multi_service_booking_for_integration_atomic/,
+  'Integrated public booking must use the idempotent atomic multi-service RPC.',
+);
+assert.match(
+  multiServiceBookingMigration,
+  /revoke all on function public\.create_multi_service_booking_atomic\([\s\S]*?grant execute on function public\.create_multi_service_booking_atomic\([\s\S]*?to service_role/i,
+  'Atomic multi-service booking RPC must remain service-role-only.',
+);
+assert.match(
+  multiServiceBookingMigration,
+  /revoke all on function public\.create_multi_service_booking_for_integration_atomic\([\s\S]*?grant execute on function public\.create_multi_service_booking_for_integration_atomic\([\s\S]*?to service_role/i,
+  'Integrated atomic multi-service booking RPC must remain service-role-only.',
 );
 
 assert.match(
