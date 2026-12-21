@@ -160,7 +160,6 @@ export function BookingDrawerCanonical({
   const { t, locale } = useLanguage();
   const [step, setStep] = useState<Step>(1);
   const [dayIndex, setDayIndex] = useState(0);
-  const [calendarExpanded, setCalendarExpanded] = useState(false);
   const [serviceId, setServiceId] = useState<string | null>(selectedServiceId);
   const [professional, setProfessional] =
     useState<MarketplaceProfessional | null>(null);
@@ -489,7 +488,7 @@ export function BookingDrawerCanonical({
     const hasCompleteOffer = Boolean(
       selectedServiceId && selectedDate && selectedTime,
     );
-    setStep(hasCompleteOffer && selectedProfessionalId ? 3 : 1);
+    setStep(1);
     setDayIndex(
       requestedDayIndex >= 0
         ? requestedDayIndex
