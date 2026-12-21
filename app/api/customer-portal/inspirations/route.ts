@@ -94,6 +94,12 @@ async function POST__unobserved(request: Request) {
   const displayName = String(form.get('displayName') ?? '').trim().replace(/[\u0000-\u001f]/g, '').slice(0, 80);
   const objectPath = session.authUserId + '/' + randomUUID() + '.' + extension;
   const admin = createAdminClient();
+  const { count, error: countError } = await admin
+    .from('customer_reference_photos')
+    .select('id', { count: 'exact', head: true })
+    .eq('auth_user_id', session.authUserId);
+  if (countError) return errorResponse('Não foi possível validar o limite de fotografias.', 503);
+  if ((count ?? 0) >= 30) return errorResponse('O teu quadro já tem 30 fotografias. Remove uma antes de adicionar outra.', 409);
 
   const { error: uploadError } = await admin.storage.from(BUCKET).upload(objectPath, bytes, {
     contentType: file.type,
