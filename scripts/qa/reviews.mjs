@@ -50,15 +50,15 @@ assert.match(notificationPage, /\/dashboard\/reviews/);
 
 assert.match(dashboard, /updateReview/);
 assert.match(dashboard, /moderationStatus/);
-assert.match(dashboard, /copy\\.saveReply/);
+assert.match(dashboard, /copy\.saveReply/);
 
 assert.match(reviewMigration, /add column if not exists owner_reply/);
 assert.match(reviewMigration, /add column if not exists moderation_status/);
-assert.match(reviewMigration, /professional\\.created_at asc/);
-assert.match(reviewMigration, /select shop\\.barbershop_id/);
-assert.match(reviewMigration, /private\\.user_has_barbershop_permission/);
-assert.match(reviewMigration, /professional\\.user_id/);
-assert.match(publicReviewPage, /review\\.owner_reply/);
+assert.match(reviewMigration, /professional\.created_at asc/);
+assert.match(reviewMigration, /select shop\.barbershop_id/);
+assert.match(reviewMigration, /private\.user_has_barbershop_permission/);
+assert.match(reviewMigration, /professional\.user_id/);
+assert.match(publicReviewPage, /review\.owner_reply/);
 assert.match(publicBarbershopApi, /moderation_status', 'published'/);
 assert.match(analyticsApi, /moderation_status', 'published'/);
 
