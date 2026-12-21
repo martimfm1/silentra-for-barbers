@@ -42,6 +42,7 @@ alter table public.reviews
   check (owner_reply is null or char_length(owner_reply) <= 1500);
 
 -- A hidden review must not remain readable through the direct Supabase Data API.
+drop policy if exists "Leitura pública de avaliações" on public.reviews;
 drop policy if exists reviews_public_read on public.reviews;
 create policy reviews_public_read
   on public.reviews for select to anon, authenticated
