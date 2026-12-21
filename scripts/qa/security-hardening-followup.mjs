@@ -98,7 +98,8 @@ assert.ok(criticalHardeningMigration.includes("'marketing_campaigns', array['mar
 assert.ok(criticalHardeningMigration.includes('revoke insert, update, delete on table storage.objects from anon, authenticated'));
 
 const mediaUploadRoute = read('app/api/barbershops/media-upload/route.ts');
-assert.match(mediaUploadRoute, /requireTenantAuthorization\(request, \['owner', 'admin', 'barber'\]\)/);\nassert.match(mediaUploadRoute, /tenant\.role === 'barber' && bucket !== 'professional'/);
+assert.match(mediaUploadRoute, /requireTenantAuthorization\(request, \['owner', 'admin', 'barber'\]\)/);
+assert.match(mediaUploadRoute, /tenant\.role === 'barber' && bucket !== 'professional'/);
 assert.ok(mediaUploadRoute.includes("metadata.format !== 'webp'"));
 assert.ok(mediaUploadRoute.includes('tenant.admin.storage'));
 assert.ok(mediaUploadRoute.includes('tenant.barbershopId'));
