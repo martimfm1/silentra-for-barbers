@@ -192,7 +192,7 @@ export function BookingDrawerCanonical({
   const [loadingBookingData, setLoadingBookingData] = useState(false);
   const [selectedDayClosed, setSelectedDayClosed] = useState(false);
   const [dayAvailability, setDayAvailability] = useState<
-    Record<string, { available: boolean; closedDay: boolean }>
+    Record<string, { available: boolean; availableSlotsCount?: number; closedDay: boolean }>
   >({});
   const [loadingDayAvailability, setLoadingDayAvailability] = useState(false);
   const [verifiedDayAvailabilityKey, setVerifiedDayAvailabilityKey] =
@@ -305,9 +305,16 @@ export function BookingDrawerCanonical({
     scrollAreaRef.current?.scrollTo({ top: 0, behavior: 'auto' });
   }, [isOpen, step]);
 
+  const slotPeriods = [
+    { key: 'morning', label: locale === 'pt' ? 'Manhã' : 'Morning', slots: slots.filter((slot) => Number(slot.slice(0, 2)) < 12) },
+    { key: 'afternoon', label: locale === 'pt' ? 'Tarde' : 'Afternoon', slots: slots.filter((slot) => Number(slot.slice(0, 2)) >= 12 && Number(slot.slice(0, 2)) < 18) },
+    { key: 'evening', label: locale === 'pt' ? 'Final do dia' : 'Evening', slots: slots.filter((slot) => Number(slot.slice(0, 2)) >= 18) },
+  ].filter((period) => period.slots.length > 0);
+  const recommendedSlot = slots[0] ?? null;
   const selectedServices = selectedServiceIds.map((id) => services.find((item) => item.id === id)).filter((item): item is MarketplaceService => Boolean(item));
   const service = selectedServices[0] ?? services.find((item) => item.id === serviceId) ?? null;
   const serviceTotalPrice = selectedServices.reduce((total, item) => total + Number(item.price ?? 0), 0);
+  const formattedServicePrice = new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR' }).format(serviceTotalPrice);
   const serviceTotalDuration = selectedServices.reduce((total, item) => total + Math.max(1, Number(item.durationMinutes ?? 30)), 0);
   const serviceTotalBuffer = selectedServices.reduce((total, item) => total + Math.max(0, Math.min(120, Number(item.bufferMinutes ?? 0))), 0);
   const prepaymentLookupKey = [
@@ -417,6 +424,7 @@ export function BookingDrawerCanonical({
     return {
       dayOff,
       noSlots,
+      availableSlotsCount: availability?.availableSlotsCount ?? 0,
       needsService,
       checking,
       unverified,
@@ -750,7 +758,7 @@ export function BookingDrawerCanonical({
         return responseData as MarketplaceBookingResponse & {
           dayAvailability?: Record<
             string,
-            { available: boolean; closedDay: boolean }
+            { available: boolean; availableSlotsCount: number; closedDay: boolean }
           >;
         };
       })
@@ -764,7 +772,8 @@ export function BookingDrawerCanonical({
             return (
               status &&
               typeof status.available === 'boolean' &&
-              typeof status.closedDay === 'boolean'
+              typeof status.closedDay === 'boolean' &&
+              typeof status.availableSlotsCount === 'number'
             );
           })
         ) {
@@ -1410,6 +1419,38 @@ export function BookingDrawerCanonical({
     !paymentInstructions &&
     bookingReceipt?.status === 'scheduled';
 
+  function addBookingToCalendar() {
+    if (!bookingConfirmed || !currentDay || !selectedSlot) return;
+    const start = toZonedDateTimeUtc(currentDay.dateStr, selectedSlot, selectedLocationTimeZone);
+    if (!start) return toast.error(locale === 'pt' ? 'Não foi possível preparar o evento de calendário.' : 'Could not prepare the calendar event.');
+    const end = new Date(start.getTime() + (serviceTotalDuration + serviceTotalBuffer) * 60_000);
+    const toIcsDate = (date: Date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    const escapeIcs = (value: string) => value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+    const title = escapeIcs(selectedServices.map((item) => item.name).join(' + ') + ' — ' + (shop?.name ?? 'Barbershop'));
+    const description = escapeIcs((locale === 'pt' ? 'Profissional' : 'Professional') + ': ' + (professional?.name ?? '') + '\n' + (locale === 'pt' ? 'Cliente' : 'Customer') + ': ' + name.trim() + '\n' + (locale === 'pt' ? 'Referência' : 'Reference') + ': ' + (bookingReceipt?.id ?? ''));
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Silentra//Booking//PT',
+      'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT',
+      `UID:${bookingReceipt?.id ?? crypto.randomUUID()}@silentra.me`,
+      `DTSTAMP:${toIcsDate(new Date())}`,
+      `DTSTART:${toIcsDate(start)}`,
+      `DTEND:${toIcsDate(end)}`,
+      `SUMMARY:${title}`,
+      `DESCRIPTION:${description}`,
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'silentra-marcacao.ics';
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <>
       {/* Keep Vaul modal mode stable across customer-lookup state changes. */}
@@ -1421,8 +1462,8 @@ export function BookingDrawerCanonical({
         {appearance === 'agenda' && (
           <style>{`
             [data-booking-theme="agenda"] { background: #fff !important; color: #171717 !important; border-color: #e8e7e2 !important; border-radius: 1rem 1rem 0 0 !important; box-shadow: 0 -18px 60px rgba(0,0,0,.10) !important; }
-            [data-booking-theme="agenda"] [data-slot="button"][data-variant="default"] { background: #171717 !important; color: #fff !important; box-shadow: none !important; }
-            [data-booking-theme="agenda"] [data-slot="button"][data-variant="default"]:hover { background: #3b3b38 !important; }
+            [data-booking-theme="agenda"] [data-slot="button"][data-variant="default"] { background: #efefeb !important; color: #292925 !important; border: 1px solid #deded8 !important; box-shadow: none !important; }
+            [data-booking-theme="agenda"] [data-slot="button"][data-variant="default"]:hover { background: #e5e5df !important; }
             [data-booking-theme="agenda"] [data-slot="button"][data-variant="outline"] { background: #fff !important; color: #171717 !important; border-color: #e8e7e2 !important; }
             [data-booking-theme="agenda"] [data-slot="button"][data-variant="ghost"] { color: #55554f !important; }
             [data-booking-theme="agenda"] .text-zinc-100 { color: #171717 !important; }
@@ -1465,6 +1506,25 @@ export function BookingDrawerCanonical({
             [data-booking-theme="agenda"] [class~="bg-rose-400/[0.08]"] { background-color: #fff1f1 !important; }
             [data-booking-theme="agenda"] .text-rose-200,
             [data-booking-theme="agenda"] .text-rose-300 { color: #963c3c !important; }
+
+            /* Pro booking surfaces use the white agenda palette: neutral accents,
+               soft borders and no emerald/near-black UI chrome. */
+            [data-booking-theme="agenda"] .text-emerald-100,
+            [data-booking-theme="agenda"] .text-emerald-200,
+            [data-booking-theme="agenda"] .text-emerald-300,
+            [data-booking-theme="agenda"] .text-emerald-400 { color: #62625d !important; }
+            [data-booking-theme="agenda"] [class*="border-emerald-"] { border-color: #deded8 !important; }
+            [data-booking-theme="agenda"] [class*="bg-emerald-"] { background-color: #f2f2ef !important; }
+            [data-booking-theme="agenda"] [class~="bg-emerald-300"],
+            [data-booking-theme="agenda"] [class~="bg-emerald-400"] { background-color: #e8e8e3 !important; color: #292925 !important; }
+            [data-booking-theme="agenda"] [class~="text-zinc-950"] { color: #292925 !important; }
+            [data-booking-theme="agenda"] [class*="shadow-"] { box-shadow: none !important; }
+            [data-booking-theme="agenda"] [class*="focus-visible:ring-emerald-"] { --tw-ring-color: #a3a39b !important; }
+            [data-booking-theme="agenda"] .text-amber-100,
+            [data-booking-theme="agenda"] .text-amber-200,
+            [data-booking-theme="agenda"] .text-amber-300 { color: #77776f !important; }
+            [data-booking-theme="agenda"] [class*="border-amber-"] { border-color: #e5e5df !important; }
+            [data-booking-theme="agenda"] [class*="bg-amber-"] { background-color: #f7f7f4 !important; }
           `}</style>
         )}
         <header className="shrink-0 border-b border-white/10 px-4 pb-4 pt-5 sm:px-6">
@@ -1894,14 +1954,24 @@ export function BookingDrawerCanonical({
                             key={day.dateStr}
                             type="button"
                             aria-pressed={dayIndex === index}
-                            aria-label={day.fullDateFormatted + (dayStatus.dayOff ? (locale === 'pt' ? ', folga' : ', day off') : dayStatus.noSlots ? (locale === 'pt' ? ', sem horários disponíveis' : ', no available times') : dayStatus.needsService ? (locale === 'pt' ? ', escolhe primeiro um serviço' : ', choose a service first') : dayStatus.disabled ? (locale === 'pt' ? ', disponibilidade por confirmar' : ', availability not yet verified') : '')}
+                            aria-label={day.fullDateFormatted + (dayStatus.dayOff
+                              ? (locale === 'pt' ? ', folga do profissional' : ', professional day off')
+                              : dayStatus.noSlots
+                                ? (locale === 'pt' ? ', agenda ocupada, sem horários livres' : ', schedule full, no free times')
+                                : dayStatus.needsService
+                                  ? (locale === 'pt' ? ', escolhe primeiro um serviço' : ', choose a service first')
+                                  : dayStatus.disabled
+                                    ? (locale === 'pt' ? ', disponibilidade por confirmar' : ', availability not yet verified')
+                                    : locale === 'pt'
+                                      ? `, ${dayStatus.availableSlotsCount} horários disponíveis`
+                                      : `, ${dayStatus.availableSlotsCount} available times`)}
                             onClick={() => {
                               if (dayStatus.disabled) return;
                               setDayIndex(index);
                               setSelectedSlot(null);
                             }}
                             disabled={dayStatus.disabled}
-                            className={`min-w-0 min-h-[76px] w-full rounded-xl border px-1.5 py-2 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:min-w-[76px] sm:min-h-0 sm:w-auto sm:shrink-0 sm:snap-start sm:px-2 sm:py-3 ${
+                            className={`min-w-0 min-h-[88px] w-full rounded-xl border px-1.5 py-2 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:min-w-[76px] sm:min-h-0 sm:w-auto sm:shrink-0 sm:snap-start sm:px-2 sm:py-3 ${
                               isUnavailable ? 'cursor-not-allowed border-rose-400/30 bg-rose-400/[0.06] text-rose-300 opacity-65' : dayStatus.disabled ? 'cursor-not-allowed border-white/[0.06] bg-white/[0.02] text-zinc-600 opacity-60' : dayIndex === index ? 'border-emerald-300 bg-emerald-300 text-zinc-950 shadow-[0_6px_20px_rgba(52,211,153,0.12)]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-white/20 hover:bg-white/[0.05]'
                             }`}
                           >
@@ -1909,8 +1979,33 @@ export function BookingDrawerCanonical({
                               {day.isToday ? t('bookingDrawer.today').toLocaleUpperCase(locale === 'pt' ? 'pt-PT' : 'en-GB') : day.weekdayShort}
                             </span>
                             <span className="mt-0.5 block text-lg font-bold tabular-nums">{day.dayNumeric}</span>
-                            <span className={`mt-0.5 block text-[8px] leading-3 ${isUnavailable ? 'text-rose-300' : dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
-                              {dayStatus.dayOff ? (locale === 'pt' ? 'Folga' : 'Day off') : dayStatus.noSlots ? (locale === 'pt' ? 'Sem vagas' : 'Full') : dayStatus.needsService ? (locale === 'pt' ? 'Serviço?' : 'Service?') : dayStatus.checking || dayStatus.unverified ? (locale === 'pt' ? 'A verificar' : 'Checking') : dayStatus.verificationFailed ? (locale === 'pt' ? 'Por confirmar' : 'Unverified') : (locale === 'pt' ? 'Disponível' : 'Available')}
+                            <span className={`mt-1 block min-h-3 text-[8px] font-semibold leading-3 ${isUnavailable ? 'text-rose-500' : dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}>
+                              {dayStatus.dayOff
+                                ? (locale === 'pt' ? 'Folga' : 'Day off')
+                                : dayStatus.noSlots
+                                  ? (locale === 'pt' ? 'Sem vagas' : 'No slots')
+                                  : dayStatus.needsService
+                                    ? (locale === 'pt' ? 'Escolhe serviço' : 'Choose service')
+                                    : dayStatus.checking || dayStatus.unverified
+                                      ? (locale === 'pt' ? 'A verificar' : 'Checking')
+                                      : dayStatus.verificationFailed
+                                        ? (locale === 'pt' ? 'Por confirmar' : 'Unconfirmed')
+                                        : locale === 'pt'
+                                          ? `${dayStatus.availableSlotsCount} ${dayStatus.availableSlotsCount === 1 ? 'vaga' : 'vagas'}`
+                                          : `${dayStatus.availableSlotsCount} ${dayStatus.availableSlotsCount === 1 ? 'slot' : 'slots'}`}
+                            </span>
+                            <span className="mt-0.5 block text-[7px] leading-[9px] text-current/65">
+                              {dayStatus.dayOff
+                                ? (locale === 'pt' ? 'Profissional indisponível' : 'Professional off')
+                                : dayStatus.noSlots
+                                  ? (locale === 'pt' ? 'Sem horários livres' : 'No free times')
+                                  : dayStatus.needsService
+                                    ? (locale === 'pt' ? 'Para ver horários' : 'To see times')
+                                    : dayStatus.checking || dayStatus.unverified
+                                      ? (locale === 'pt' ? 'A consultar' : 'Checking')
+                                      : dayStatus.verificationFailed
+                                        ? (locale === 'pt' ? 'Tenta novamente' : 'Try again')
+                                        : (locale === 'pt' ? 'Horários livres' : 'Free times')}
                             </span>
                           </button>
                         );
@@ -1966,11 +2061,32 @@ export function BookingDrawerCanonical({
                       </div>
                     </div>
                   ) : slots.length ? (
-                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                      {slots.map((slot) => (
-                        <button key={slot} type="button" aria-pressed={selectedSlot === slot} onClick={() => setSelectedSlot(slot)} className={`min-h-11 rounded-xl border px-2 text-sm font-semibold tabular-nums transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selectedSlot === slot ? 'border-emerald-300 bg-emerald-300 text-zinc-950 shadow-[0_6px_20px_rgba(52,211,153,0.12)]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-emerald-300/35 hover:bg-emerald-300/[0.05]'}`}>
-                          {slot}
-                        </button>
+                    <div className="space-y-4">
+                      {recommendedSlot ? (
+                        <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.045] px-3 py-2.5">
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">{locale === 'pt' ? 'Primeira disponibilidade' : 'Next available'}</p>
+                            <p className="mt-0.5 text-sm font-semibold text-zinc-100">{recommendedSlot}</p>
+                          </div>
+                          <button type="button" onClick={() => setSelectedSlot(recommendedSlot)} className="min-h-9 shrink-0 rounded-lg bg-zinc-100 px-3 text-xs font-semibold text-zinc-900 hover:bg-white">
+                            {locale === 'pt' ? 'Escolher' : 'Select'}
+                          </button>
+                        </div>
+                      ) : null}
+                      {slotPeriods.map((period) => (
+                        <section key={period.key} className="space-y-2" aria-label={period.label}>
+                          <div className="flex items-center justify-between gap-2">
+                            <h4 className="text-xs font-semibold text-zinc-300">{period.label}</h4>
+                            <span className="text-[10px] text-zinc-500">{period.slots.length} {locale === 'pt' ? (period.slots.length === 1 ? 'horário' : 'horários') : (period.slots.length === 1 ? 'time' : 'times')}</span>
+                          </div>
+                          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                            {period.slots.map((slot) => (
+                              <button key={slot} type="button" aria-pressed={selectedSlot === slot} onClick={() => setSelectedSlot(slot)} className={`min-h-11 rounded-xl border px-2 text-sm font-semibold tabular-nums transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selectedSlot === slot ? 'border-emerald-300 bg-emerald-300 text-zinc-950 shadow-[0_6px_20px_rgba(52,211,153,0.12)]' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-emerald-300/35 hover:bg-emerald-300/[0.05]'}`}>
+                                {slot}
+                              </button>
+                            ))}
+                          </div>
+                        </section>
                       ))}
                     </div>
                   ) : (
@@ -1990,7 +2106,14 @@ export function BookingDrawerCanonical({
                   )}
                 </div>
               </section>
-              <div className="sticky bottom-0 z-10 -mx-4 mt-5 border-t border-white/10 bg-zinc-950/95 px-4 py-4 backdrop-blur-xl sm:-mx-5 sm:px-5">
+              <div className="sticky bottom-0 z-10 -mx-4 mt-5 space-y-3 border-t border-white/10 bg-zinc-950/95 px-4 py-3 backdrop-blur-xl sm:-mx-5 sm:px-5">
+                <div className="flex items-center justify-between gap-3 text-xs">
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-zinc-200">{selectedServices.length} {locale === 'pt' ? (selectedServices.length === 1 ? 'serviço' : 'serviços') : (selectedServices.length === 1 ? 'service' : 'services')} · {serviceTotalDuration} min</p>
+                    <p className="truncate text-zinc-500">{professional?.name || (locale === 'pt' ? 'Profissional por selecionar' : 'Professional not selected')} · {currentDay?.fullDateFormatted || ''}{selectedSlot ? ` · ${selectedSlot}` : ''}</p>
+                  </div>
+                  <strong className="shrink-0 tabular-nums text-zinc-100">{formattedServicePrice}</strong>
+                </div>
                 <Button
                   type="button"
                   disabled={!canContinueTwo}
@@ -2553,6 +2676,12 @@ export function BookingDrawerCanonical({
                     </div>
                   </div>
 
+                  {bookingConfirmed ? (
+                    <Button type="button" variant="outline" className="mt-3 min-h-12 w-full" onClick={addBookingToCalendar}>
+                      <CalendarDays className="mr-2 size-4" aria-hidden="true" />
+                      {locale === 'pt' ? 'Adicionar ao calendário' : 'Add to calendar'}
+                    </Button>
+                  ) : null}
                   {bookingReceipt?.id ? (
                     <a
                       href={`/my-bookings?email=${encodeURIComponent(email.trim())}`}

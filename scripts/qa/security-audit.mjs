@@ -117,7 +117,7 @@ const requestValidationChecks = [
       "'shopId'",
       "'professionalId'",
       'payloadResult.value',
-      'create_booking_atomic',
+      'create_multi_service_booking_atomic',
       ".eq('barbershop_id', barbershopId)",
     ],
     label: 'Booking request validation and server-side source-of-truth checks',
@@ -375,7 +375,7 @@ const requestValidationChecks = [
     file: 'app/api/bookings/customer-profile/route.ts',
     markers: [
       'readJsonObject(request',
-      "allowedKeys: ['action', 'shopId', 'lookupBy', 'value', 'lookupToken', 'serviceId', 'email', 'phone']",
+      "allowedKeys: ['action', 'shopId', 'lookupBy', 'value', 'lookupToken', 'serviceId', 'serviceIds', 'email', 'phone']",
       'UUID_PATTERN.test(shopId)',
       'lookup_public_booking_customer',
       'verifyLookupToken',

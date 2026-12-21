@@ -29,6 +29,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { EmptyState } from '@/components/dashboard/EmptyState';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 type EquipaCardProps = ProfessionalsListCardProps & {
   isFreePlan: boolean;
@@ -96,15 +97,17 @@ export function ProfessionalsListCard({
         </div>
       </CardHeader>
       <CardContent className="p-5 sm:p-6">
-        {showAddProfessionalForm && canAddProfessional && (
-          <form
-            onSubmit={handleCreateProfessional}
-            className="mb-6 rounded-xl border border-purple-500/20 bg-purple-500/[0.05] p-4 sm:p-5"
-          >
+        <Dialog open={showAddProfessionalForm && canAddProfessional} onOpenChange={setShowAddProfessionalForm}>
+          <DialogContent className="w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-zinc-200 bg-white p-5 text-zinc-900 shadow-2xl sm:p-6">
+            <DialogHeader className="text-left">
+              <DialogTitle className="text-lg font-semibold text-zinc-900">{t('professionalsListCard.formIntro')}</DialogTitle>
+              <DialogDescription className="text-sm text-zinc-500">Define os dados do profissional e a comissão antes de o adicionares à equipa.</DialogDescription>
+            </DialogHeader>
+          <form onSubmit={handleCreateProfessional} className="grid gap-4 pt-2">
             <div className="mb-4 flex items-start gap-3">
-              <Sparkles className="mt-0.5 size-4 shrink-0 text-purple-400" />
+              <Sparkles className="mt-0.5 size-4 shrink-0 text-zinc-500" />
               <div>
-                <p className="text-sm font-semibold text-zinc-100">
+                <p className="text-sm font-semibold text-zinc-900">
                   {t('professionalsListCard.formIntro')}
                 </p>
                 <p className="mt-1 text-xs leading-5 text-zinc-500">
@@ -116,7 +119,7 @@ export function ProfessionalsListCard({
               <div className="grid gap-1.5">
                 <label
                   htmlFor="new-professional-name"
-                  className="text-xs font-medium text-zinc-400"
+                  className="text-xs font-medium text-zinc-600"
                 >
                   {t('professionalsListCard.name')}
                 </label>
@@ -125,7 +128,7 @@ export function ProfessionalsListCard({
                   required
                   autoFocus
                   placeholder={t('professionalsListCard.namePlaceholder')}
-                  className="min-h-11 rounded-lg border border-white/10 bg-zinc-950/70 px-3 text-sm text-white outline-none focus:border-purple-500/50"
+                  className="min-h-11 rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-zinc-400"
                   value={newProfessionalData.name}
                   onChange={(e) =>
                     setNewProfessionalData({
@@ -145,7 +148,7 @@ export function ProfessionalsListCard({
                 {isFreePlan ? (
                   <div
                     id="new-professional-commission"
-                    className="flex min-h-11 items-center rounded-lg border border-white/10 bg-white/[0.03] px-3 text-sm font-semibold text-purple-300"
+                    className="flex min-h-11 items-center rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-sm font-semibold text-zinc-700"
                   >
                     100%{' '}
                     <span className="ml-2 text-xs font-normal text-zinc-600">
@@ -160,7 +163,7 @@ export function ProfessionalsListCard({
                     min="0"
                     max="100"
                     placeholder="100"
-                    className="min-h-11 rounded-lg border border-white/10 bg-zinc-950/70 px-3 text-sm text-white outline-none focus:border-purple-500/50"
+                    className="min-h-11 rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-zinc-400"
                     value={newProfessionalData.commission_percentage}
                     onChange={(e) =>
                       setNewProfessionalData({
@@ -177,7 +180,7 @@ export function ProfessionalsListCard({
                 }
                 type="submit"
                 disabled={loading}
-                className="min-h-11 bg-purple-600 text-white hover:bg-purple-500"
+                className="min-h-11 bg-zinc-900 text-white hover:bg-zinc-700"
               >
                 {loading ? (
                   <Spinner className="size-4" />
@@ -190,7 +193,8 @@ export function ProfessionalsListCard({
               </Button>
             </div>
           </form>
-        )}
+          </DialogContent>
+        </Dialog>
         {freeLimitReached && (
           <div className="mb-5 flex flex-col gap-3 rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>

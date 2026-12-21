@@ -53,6 +53,7 @@ export function TeamMembersManager({
     unlimited: boolean;
   }>({ used: 0, limit: 1, unlimited: false });
   const [loading, setLoading] = useState(true);
+  const [barbershopId, setBarbershopId] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -62,6 +63,7 @@ export function TeamMembersManager({
       const data = await response.json();
       if (!response.ok)
         throw new Error(data.error || t('teamMembers.loadError'));
+      setBarbershopId(typeof data.barbershopId === 'string' ? data.barbershopId : null);
       setMembers(data.members ?? []);
       setSeats(data.seats ?? { used: 0, limit: 1, unlimited: false });
     } catch (error) {
@@ -104,6 +106,31 @@ export function TeamMembersManager({
       toast.error(
         error instanceof Error ? error.message : t('teamMembers.saveError'),
       );
+    } finally {
+      setSavingId(null);
+    }
+  }
+
+  async function addOwnerAsProfessional(member: Member) {
+    if (!barbershopId || member.role !== 'owner' || member.professional) return;
+    setSavingId(member.user_id);
+    try {
+      const response = await fetch(`/api/barbershops/${barbershopId}/professionals`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: member.name_complete?.trim() || member.email || t('teamMembers.member'),
+          commission_percentage: 100,
+          active: true,
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || t('teamMembers.saveError'));
+      toast.success('O teu perfil foi adicionado à equipa de barbeiros.');
+      await load();
+      await onMembershipChanged?.();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t('teamMembers.saveError'));
     } finally {
       setSavingId(null);
     }
@@ -202,6 +229,11 @@ export function TeamMembersManager({
                           {t('teamMembers.ownerPlan')}
                         </span>
                       )}
+                      {isOwner && member.professional && (
+                        <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600">
+                          Barbeiro · {member.professional.active ? 'Ativo' : 'Inativo'}
+                        </span>
+                      )}
                       {member.role === 'barber' && member.professional && (
                         <span className="rounded-full border border-purple-500/20 bg-purple-500/10 px-2 py-0.5 text-[11px] text-purple-300">
                           {t('teamMembers.barberProfileLinked')}
@@ -219,6 +251,20 @@ export function TeamMembersManager({
                     </p>
                   </div>
 
+                  {isOwner && !member.professional && (
+                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-52">
+                      <p className="text-xs leading-5 text-zinc-500">Podes associar o teu próprio perfil à equipa sem alterar a tua função de proprietário.</p>
+                      <Button
+                        type="button"
+                        onClick={() => void addOwnerAsProfessional(member)}
+                        disabled={savingId === member.user_id || !barbershopId}
+                        className="min-h-11 bg-zinc-100 text-zinc-900 hover:bg-white"
+                      >
+                        {savingId === member.user_id ? <Loader2 className="mr-2 size-4 animate-spin" /> : <UserRoundCheck className="mr-2 size-4" />}
+                        Adicionar-me como barbeiro
+                      </Button>
+                    </div>
+                  )}
                   {!isOwner && (
                     <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-52">
                       <label className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">

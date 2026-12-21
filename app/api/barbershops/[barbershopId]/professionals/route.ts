@@ -269,3 +269,77 @@ export const POST = withApiObservability(
   '/api/barbershops/[barbershopId]/professionals',
   POST__unobserved,
 );
+
+
+async function PATCH__unobserved(
+  request: Request,
+  { params }: { params: Promise<{ barbershopId: string }> },
+) {
+  try {
+    const user = await getCurrentUser(request);
+    if (!user) return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
+    const { barbershopId } = await params;
+    if (!UUID_PATTERN.test(barbershopId)) return NextResponse.json({ error: 'Identificador inválido.' }, { status: 400 });
+    const body = await request.json().catch(() => null);
+    const professionalId = typeof body?.professionalId === 'string' ? body.professionalId : '';
+    const name = typeof body?.name === 'string' ? body.name.trim() : '';
+    const commission = body?.commission_percentage;
+    if (!UUID_PATTERN.test(professionalId) || !name || name.length > 120) {
+      return NextResponse.json({ error: 'Dados do barbeiro inválidos.' }, { status: 400 });
+    }
+    if (commission !== undefined && commission !== null && (!Number.isInteger(commission) || commission < 0 || commission > 100)) {
+      return NextResponse.json({ error: 'A comissão deve estar entre 0 e 100.' }, { status: 400 });
+    }
+    if (body?.active !== undefined && typeof body.active !== 'boolean') return NextResponse.json({ error: 'Estado inválido.' }, { status: 400 });
+    if (body?.buffer_minutes !== undefined && body.buffer_minutes !== null && (!Number.isInteger(body.buffer_minutes) || body.buffer_minutes < 0 || body.buffer_minutes > 120)) {
+      return NextResponse.json({ error: 'Tempo de preparação inválido.' }, { status: 400 });
+    }
+    const admin = createAdminClient();
+    const authorization = await canManageProfessionals(admin, user.id, barbershopId);
+    if (!authorization.allowed) return NextResponse.json({ error: 'Não tens permissão para gerir profissionais.' }, { status: 403 });
+    const { data, error } = await admin.from('professionals').update({
+      name,
+      ...(commission !== undefined ? { commission_percentage: commission } : {}),
+      ...(body.active !== undefined ? { active: body.active } : {}),
+      ...(body.buffer_minutes !== undefined ? { buffer_minutes: body.buffer_minutes } : {}),
+    }).eq('id', professionalId).eq('barbershop_id', barbershopId).select('*').maybeSingle();
+    if (error) {
+      console.error('[PROFESSIONAL_UPDATE_ERROR]', error.code ?? 'UNKNOWN');
+      return NextResponse.json({ error: 'Não foi possível guardar as alterações do barbeiro.' }, { status: 500 });
+    }
+    if (!data) return NextResponse.json({ error: 'Barbeiro não encontrado nesta barbearia.' }, { status: 404 });
+    return NextResponse.json({ data });
+  } catch {
+    return NextResponse.json({ error: 'Erro interno ao guardar o barbeiro.' }, { status: 500 });
+  }
+}
+
+async function DELETE__unobserved(
+  request: Request,
+  { params }: { params: Promise<{ barbershopId: string }> },
+) {
+  try {
+    const user = await getCurrentUser(request);
+    if (!user) return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
+    const { barbershopId } = await params;
+    if (!UUID_PATTERN.test(barbershopId)) return NextResponse.json({ error: 'Identificador inválido.' }, { status: 400 });
+    const body = await request.json().catch(() => null);
+    const professionalId = typeof body?.professionalId === 'string' ? body.professionalId : '';
+    if (!UUID_PATTERN.test(professionalId)) return NextResponse.json({ error: 'Identificador do barbeiro inválido.' }, { status: 400 });
+    const admin = createAdminClient();
+    const authorization = await canManageProfessionals(admin, user.id, barbershopId);
+    if (!authorization.allowed) return NextResponse.json({ error: 'Não tens permissão para gerir profissionais.' }, { status: 403 });
+    const { data, error } = await admin.from('professionals').delete().eq('id', professionalId).eq('barbershop_id', barbershopId).select('id').maybeSingle();
+    if (error) {
+      console.error('[PROFESSIONAL_DELETE_ERROR]', error.code ?? 'UNKNOWN');
+      return NextResponse.json({ error: 'Não foi possível remover o barbeiro.' }, { status: 500 });
+    }
+    if (!data) return NextResponse.json({ error: 'Barbeiro não encontrado nesta barbearia.' }, { status: 404 });
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ error: 'Erro interno ao remover o barbeiro.' }, { status: 500 });
+  }
+}
+
+export const PATCH = withApiObservability('/api/barbershops/[barbershopId]/professionals', PATCH__unobserved);
+export const DELETE = withApiObservability('/api/barbershops/[barbershopId]/professionals', DELETE__unobserved);

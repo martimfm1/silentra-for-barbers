@@ -34,9 +34,10 @@ assert.ok(bookingData.includes('prepaymentAmountType: service.prepayment_amount_
 
 const bookingRoute = readFileSync('app/api/bookings/route.ts', 'utf8');
 assert.ok(bookingRoute.includes("prepayment_enabled,prepayment_scope,prepayment_amount_type,prepayment_amount"));
-assert.ok(bookingRoute.includes("selectedService.prepayment_scope ?? 'all'"));
-assert.ok(bookingRoute.includes("selectedService.prepayment_enabled === true"));
-assert.ok(bookingRoute.includes("selectedService.prepayment_scope"));
+assert.ok(bookingRoute.includes("const scope = item.prepayment_scope ?? 'all'"));
+assert.ok(bookingRoute.includes("item.prepayment_enabled === true"));
+assert.ok(bookingRoute.includes("scope === 'new_clients'"));
+assert.ok(bookingRoute.includes("scope === 'returning_clients'"));
 assert.ok(bookingRoute.includes("const bookingStatus = isPrepayment ? 'prepayment_pending' : 'pending'"));
 assert.ok(bookingRoute.includes('p_status: bookingStatus'));
 assert.ok(bookingRoute.includes("createError?.message === 'BOOKING_PREPAYMENT_REQUIRED'"));

@@ -944,15 +944,17 @@ async function GET__unobserved(
                     ).day_off,
                   )
                 : getDailySchedule(shopSchedule, weekday).day_off;
-            const hasAvailableSlot = requestedProfessionalId
-              ? (daySlotsByProfessional[requestedProfessionalId] ?? []).length > 0
-              : professionals.some(
-                  (item) => (daySlotsByProfessional[item.id] ?? []).length > 0,
+            const availableSlotsCount = requestedProfessionalId
+              ? (daySlotsByProfessional[requestedProfessionalId] ?? []).length
+              : daySlotsByProfessional && professionals.reduce(
+                  (total, item) => total + (daySlotsByProfessional[item.id] ?? []).length,
+                  0,
                 );
             return [
               availabilityDate,
               {
-                available: hasAvailableSlot,
+                available: availableSlotsCount > 0,
+                availableSlotsCount,
                 closedDay: selectedDayIsClosed,
               },
             ] as const;
