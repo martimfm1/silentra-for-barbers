@@ -41,7 +41,7 @@ const shell =
 const item =
   'rounded-xl border border-white/10 bg-white/[0.025] transition-all duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.045]';
 const iconButton =
-  'size-9 rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white';
+  'size-9 rounded-lg text-zinc-600 hover:bg-white/10 hover:text-white';
 
 export function ProfessionalsListCard({
   professionalsCount,
@@ -64,7 +64,7 @@ export function ProfessionalsListCard({
       <CardHeader className="border-b border-white/10 p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-purple-500/20 bg-purple-500/10 text-zinc-600">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-purple-500/20 bg-zinc-100 text-zinc-600">
               <Users className="size-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
@@ -110,7 +110,7 @@ export function ProfessionalsListCard({
             <div className="mb-4 flex items-start gap-3">
               <Sparkles className="mt-0.5 size-4 shrink-0 text-zinc-600" />
               <div>
-                <p className="text-sm font-semibold text-zinc-100">
+                <p className="text-sm font-semibold text-zinc-900">
                   {t('professionalsListCard.formIntro')}
                 </p>
                 <p className="mt-1 text-xs leading-5 text-zinc-500">
@@ -122,7 +122,7 @@ export function ProfessionalsListCard({
               <div className="grid gap-1.5">
                 <label
                   htmlFor="new-professional-name"
-                  className="text-xs font-medium text-zinc-400"
+                  className="text-xs font-medium text-zinc-600"
                 >
                   {t('professionalsListCard.name')}
                 </label>
@@ -144,14 +144,14 @@ export function ProfessionalsListCard({
               <div className="grid gap-1.5">
                 <label
                   htmlFor="new-professional-commission"
-                  className="text-xs font-medium text-zinc-400"
+                  className="text-xs font-medium text-zinc-600"
                 >
                   {t('professionalsListCard.commission')}
                 </label>
                 {isFreePlan ? (
                   <div
                     id="new-professional-commission"
-                    className="flex min-h-11 items-center rounded-lg border border-white/10 bg-white/[0.03] px-3 text-sm font-semibold text-purple-300"
+                    className="flex min-h-11 items-center rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-sm font-semibold text-zinc-700"
                   >
                     100%{' '}
                     <span className="ml-2 text-xs font-normal text-zinc-600">
@@ -235,7 +235,7 @@ export function ProfessionalsListCard({
               >
                 <div>
                   <div className="flex items-center gap-3">
-                    <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-purple-500/10 text-sm font-semibold text-purple-300">
+                    <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-zinc-100 text-sm font-semibold text-zinc-700">
                       {professional.avatar_url ? (
                         <img
                           src={professional.avatar_url}
@@ -249,7 +249,7 @@ export function ProfessionalsListCard({
                       )}
                     </div>
                     <div className="min-w-0">
-                      <h3 className="truncate text-sm font-semibold text-zinc-100">
+                      <h3 className="truncate text-sm font-semibold text-zinc-900">
                         {professional.name}
                       </h3>
                       <p className="mt-1 text-xs text-zinc-500">
@@ -261,7 +261,7 @@ export function ProfessionalsListCard({
                     <p className="text-[11px] uppercase tracking-wider text-zinc-600">
                       {t('professionalsListCard.commission')}
                     </p>
-                    <p className="mt-0.5 text-sm font-semibold text-purple-300">
+                    <p className="mt-0.5 text-sm font-semibold text-zinc-700">
                       {professional.commission_percentage ?? 100}%
                     </p>
                   </div>
