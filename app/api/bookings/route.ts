@@ -31,6 +31,7 @@ type BookingRequestBody = {
   locationId?: unknown;
   integrationKey?: unknown;
   service?: unknown;
+  serviceIds?: unknown;
   date?: unknown;
   slot?: unknown;
   professionalId?: unknown;
@@ -105,6 +106,7 @@ async function POST__unobserved(request: Request) {
         'locationId',
         'integrationKey',
         'service',
+        'serviceIds',
         'date',
         'slot',
         'professionalId',
@@ -123,6 +125,7 @@ async function POST__unobserved(request: Request) {
       locationId,
       integrationKey,
       service,
+      serviceIds,
       date,
       slot,
       professionalId,
@@ -133,6 +136,7 @@ async function POST__unobserved(request: Request) {
       customerMarketingEmailConsent,
       prepayment,
     } = payload as BookingRequestBody;
+    const normalizedServiceIds: string[] = (Array.isArray(serviceIds) ? serviceIds : typeof service === 'string' ? [service] : []).map((id) => typeof id === 'string' ? id : '');
     let isPrepayment = prepayment === true;
     if (
       customerMarketingEmailConsent !== undefined &&
@@ -176,6 +180,11 @@ async function POST__unobserved(request: Request) {
         (typeof integrationKey !== 'string' || !UUID_PATTERN.test(integrationKey))) ||
       typeof service !== 'string' ||
       !UUID_PATTERN.test(service) ||
+      normalizedServiceIds.length < 1 ||
+      normalizedServiceIds.length > 10 ||
+      normalizedServiceIds.some((id) => typeof id !== 'string' || !UUID_PATTERN.test(id)) ||
+      new Set(normalizedServiceIds).size !== normalizedServiceIds.length ||
+      normalizedServiceIds[0] !== service ||
       !name ||
       !phone ||
       !email ||
@@ -333,10 +342,9 @@ async function POST__unobserved(request: Request) {
         .select('id')
         .eq('barbershop_id', barbershopId)
         .eq('location_id', bookingLocation.id)
-        .eq('service_id', service)
-        .eq('active', true)
-        .maybeSingle();
-      if (serviceAssignmentError || !serviceAssignment) {
+        .in('service_id', normalizedServiceIds)
+        .eq('active', true);
+      if (serviceAssignmentError || (serviceAssignment?.length ?? 0) !== normalizedServiceIds.length) {
         return NextResponse.json(
           { success: false, error: 'O serviço selecionado não está disponível nesta localização.' },
           { status: 409 },
@@ -499,18 +507,31 @@ async function POST__unobserved(request: Request) {
       : shopSchedule;
     const daySchedule = getDailySchedule(effectiveSchedule, selectedWeekday);
     const requestedStart = timeToMinutes(bookingTime);
-    const { data: selectedService, error: serviceError } = await admin
+    const { data: selectedServiceRows, error: serviceError } = await admin
       .from('services')
       .select('id,name,duration,buffer_minutes,price,prepayment_enabled,prepayment_scope,prepayment_amount_type,prepayment_amount')
-      .eq('id', service)
+      .in('id', normalizedServiceIds)
       .eq('barbershop_id', barbershopId)
-      .eq('is_active', true)
-      .maybeSingle();
-    if (serviceError || !selectedService)
+      .eq('is_active', true);
+    const selectedServices = normalizedServiceIds.map((id) => (selectedServiceRows ?? []).find((item: any) => item.id === id)).filter(Boolean) as any[];
+    const selectedService = selectedServices[0] ?? null;
+    if (serviceError || selectedServices.length !== normalizedServiceIds.length || !selectedService)
       return NextResponse.json(
-        { success: false, error: 'Serviço indisponível para esta barbearia.' },
+        { success: false, error: 'Um ou mais serviços estão indisponíveis nesta barbearia.' },
         { status: 400 },
       );
+    if (normalizedProfessionalId) {
+      const { data: professionalAssignments, error: professionalAssignmentsError } = await admin
+        .from('professional_service_assignments')
+        .select('service_id')
+        .eq('barbershop_id', barbershopId)
+        .eq('professional_id', normalizedProfessionalId);
+      if (professionalAssignmentsError)
+        return NextResponse.json({ success: false, error: 'Não foi possível validar os serviços deste profissional.' }, { status: 503 });
+      const assignedIds = new Set((professionalAssignments ?? []).map((item: any) => item.service_id));
+      if (assignedIds.size > 0 && normalizedServiceIds.some((id) => !assignedIds.has(id)))
+        return NextResponse.json({ success: false, error: 'O profissional escolhido não realiza todos os serviços selecionados.' }, { status: 409 });
+    }
     let hasCompletedVisit = false;
     if (existingCustomerId) {
       const { data: previousVisit, error: previousVisitError } = await admin
@@ -531,71 +552,52 @@ async function POST__unobserved(request: Request) {
       hasCompletedVisit = Boolean(previousVisit);
     }
 
-    const prepaymentScope = selectedService.prepayment_scope ?? 'all';
-    const serviceRequiresPrepayment =
-      selectedService.prepayment_enabled === true &&
-      (
-        prepaymentScope === 'all' ||
-        (prepaymentScope === 'new_clients' && !hasCompletedVisit) ||
-        (prepaymentScope === 'returning_clients' && hasCompletedVisit)
+    const totalServicePriceCents = selectedServices.reduce(
+      (total, item) => total + Math.round(Number(item.price ?? 0) * 100),
+      0,
+    );
+    const requiredPrepaymentServices = selectedServices.filter((item) => {
+      const scope = item.prepayment_scope ?? 'all';
+      return item.prepayment_enabled === true && (
+        scope === 'all' ||
+        (scope === 'new_clients' && !hasCompletedVisit) ||
+        (scope === 'returning_clients' && hasCompletedVisit)
       );
-    isPrepayment = isPrepayment || serviceRequiresPrepayment;
+    });
+    isPrepayment = isPrepayment || requiredPrepaymentServices.length > 0;
 
     let expectedPrepaymentAmountCents: number | null = null;
     if (isPrepayment) {
-      const servicePriceCents = Math.round(Number(selectedService.price ?? 0) * 100);
-      if (!Number.isFinite(servicePriceCents) || servicePriceCents <= 0)
+      if (!Number.isFinite(totalServicePriceCents) || totalServicePriceCents <= 0)
         return NextResponse.json(
-          {
-            success: false,
-            error: 'Este serviço não tem um valor válido para pré-pagamento.',
-          },
+          { success: false, error: 'O total dos serviços não permite pré-pagamento.' },
           { status: 409 },
         );
 
-      const prepaymentAmountType = serviceRequiresPrepayment
-        ? selectedService.prepayment_amount_type ?? 'full'
-        : 'full';
-      const configuredPrepaymentAmount = Number(selectedService.prepayment_amount ?? 0);
-      switch (prepaymentAmountType) {
-        case 'full':
-          expectedPrepaymentAmountCents = servicePriceCents;
-          break;
-        case 'percentage':
-          expectedPrepaymentAmountCents = Math.round(
-            servicePriceCents * configuredPrepaymentAmount / 100,
-          );
-          break;
-        case 'fixed':
-          expectedPrepaymentAmountCents = Math.round(
-            configuredPrepaymentAmount * 100,
-          );
-          break;
-        default:
-          return NextResponse.json(
-            { success: false, error: 'A configuração de pré-pagamento deste serviço é inválida.' },
-            { status: 409 },
-          );
+      expectedPrepaymentAmountCents = 0;
+      for (const item of selectedServices) {
+        const itemPriceCents = Math.round(Number(item.price ?? 0) * 100);
+        if (!Number.isFinite(itemPriceCents) || itemPriceCents < 0)
+          return NextResponse.json({ success: false, error: 'O preço de um dos serviços é inválido.' }, { status: 409 });
+        const isRequired = requiredPrepaymentServices.some((required) => required.id === item.id);
+        const amountType = isRequired ? item.prepayment_amount_type ?? 'full' : 'full';
+        const configuredAmount = Number(item.prepayment_amount ?? 0);
+        let itemPrepaymentCents = itemPriceCents;
+        if (isRequired && amountType === 'percentage') {
+          if (!Number.isFinite(configuredAmount) || configuredAmount <= 0 || configuredAmount > 100)
+            return NextResponse.json({ success: false, error: 'A percentagem de pré-pagamento de um serviço é inválida.' }, { status: 409 });
+          itemPrepaymentCents = Math.round(itemPriceCents * configuredAmount / 100);
+        } else if (isRequired && amountType === 'fixed') {
+          if (!Number.isFinite(configuredAmount) || configuredAmount <= 0)
+            return NextResponse.json({ success: false, error: 'O valor fixo de pré-pagamento de um serviço é inválido.' }, { status: 409 });
+          itemPrepaymentCents = Math.round(configuredAmount * 100);
+        } else if (isRequired && amountType !== 'full') {
+          return NextResponse.json({ success: false, error: 'A configuração de pré-pagamento de um serviço é inválida.' }, { status: 409 });
+        }
+        if (isRequired && (itemPrepaymentCents <= 0 || itemPrepaymentCents > itemPriceCents))
+          return NextResponse.json({ success: false, error: 'O valor de pré-pagamento de um serviço não é válido.' }, { status: 409 });
+        expectedPrepaymentAmountCents += itemPrepaymentCents;
       }
-
-      if (
-        expectedPrepaymentAmountCents <= 0 ||
-        expectedPrepaymentAmountCents > servicePriceCents ||
-        (prepaymentAmountType === 'percentage' &&
-          (!Number.isFinite(configuredPrepaymentAmount) ||
-            configuredPrepaymentAmount <= 0 ||
-            configuredPrepaymentAmount > 100)) ||
-        (prepaymentAmountType === 'fixed' &&
-          (!Number.isFinite(configuredPrepaymentAmount) ||
-            configuredPrepaymentAmount <= 0))
-      )
-        return NextResponse.json(
-          {
-            success: false,
-            error: 'O valor de pré-pagamento deste serviço não é válido.',
-          },
-          { status: 409 },
-        );
     }
 
     if (isPrepayment) {
@@ -641,8 +643,7 @@ async function POST__unobserved(request: Request) {
 
     if (
       isPrepayment &&
-      (!Number.isFinite(Number(selectedService.price)) ||
-        Number(selectedService.price) <= 0)
+      (!Number.isFinite(totalServicePriceCents) || totalServicePriceCents <= 0)
     )
       return NextResponse.json(
         {
@@ -651,11 +652,8 @@ async function POST__unobserved(request: Request) {
         },
         { status: 409 },
       );
-    const durationMinutes = Math.min(
-      Math.max(Number(selectedService.duration ?? 30), 1),
-      1440,
-    );
-    const serviceBufferMinutes = Math.max(0, Math.min(120, Number(selectedService.buffer_minutes ?? 0)));
+    const durationMinutes = Math.min(1440, selectedServices.reduce((total, item) => total + Math.max(1, Number(item.duration ?? 30)), 0));
+    const serviceBufferMinutes = Math.min(120, selectedServices.reduce((total, item) => total + Math.max(0, Number(item.buffer_minutes ?? 0)), 0));
     const bufferMinutes = selectedProfessional?.buffer_minutes == null
       ? serviceBufferMinutes
       : Math.max(0, Math.min(120, Number(selectedProfessional.buffer_minutes ?? 0)));
@@ -732,6 +730,9 @@ async function POST__unobserved(request: Request) {
       );
     }
     const bookingStatus = isPrepayment ? 'prepayment_pending' : 'pending';
+    const bookingPrimaryServiceId = requiredPrepaymentServices[0]?.id ?? (isPrepayment ? selectedServices.find((item) => Number(item.price ?? 0) > 0)?.id : null) ?? selectedService.id;
+    const bookingServiceNames = selectedServices.map((item) => item.name || 'Serviço').join(' + ');
+    const totalServicePrice = totalServicePriceCents / 100;
     const rateLimitSecret = process.env.RATE_LIMIT_SECRET;
     if (integrationId && integrationIdempotencyKey && (!rateLimitSecret || rateLimitSecret.length < 32)) {
       return NextResponse.json({ success: false, code: 'IDEMPOTENCY_UNAVAILABLE', error: 'O serviço de marcações está temporariamente indisponível.' }, { status: 503 });
@@ -739,57 +740,40 @@ async function POST__unobserved(request: Request) {
     const requestFingerprint = integrationId && integrationIdempotencyKey
       ? createHmac('sha256', rateLimitSecret!)
           .update(JSON.stringify({
-            shopId, locationId: bookingLocation?.id ?? null, service,
+            shopId, locationId: bookingLocation?.id ?? null, serviceIds: normalizedServiceIds,
             date: bookingDate, slot: bookingTime, professionalId: normalizedProfessionalId,
             customerName: name, customerPhone: phone, customerEmail: email,
             customerBirthDate: birthDate, marketingEmailConsent, prepayment: isPrepayment,
           }))
           .digest('hex')
       : null;
+    const multiServiceBookingArgs = {
+      p_barbershop_id: barbershopId,
+      p_location_id: bookingLocation?.id ?? null,
+      p_service_ids: normalizedServiceIds,
+      p_primary_service_id: bookingPrimaryServiceId,
+      p_professional_id: normalizedProfessionalId,
+      p_date_hour: bookingDateTime.toISOString(),
+      p_duration_minutes: durationMinutes,
+      p_buffer_minutes: bufferMinutes,
+      p_manual_name: name,
+      p_manual_phone: phone,
+      p_manual_email: email,
+      p_manual_birth_date: birthDate,
+      p_status: bookingStatus,
+      p_prepayment_amount: isPrepayment && expectedPrepaymentAmountCents !== null
+        ? expectedPrepaymentAmountCents / 100
+        : null,
+    };
     const bookingRpcResult = integrationId && integrationIdempotencyKey && requestFingerprint
-      ? await (admin as any).rpc('create_booking_for_integration_idempotent_atomic', {
+      ? await (admin as any).rpc('create_multi_service_booking_for_integration_atomic', {
+          ...multiServiceBookingArgs,
           p_integration_id: integrationId,
           p_idempotency_key: integrationIdempotencyKey,
           p_request_hash: requestFingerprint,
-          p_barbershop_id: barbershopId,
           p_shop_id: shopId,
-          p_location_id: bookingLocation?.id ?? null,
-          p_service_id: service,
-          p_professional_id: normalizedProfessionalId,
-          p_date_hour: bookingDateTime.toISOString(),
-          p_duration_minutes: durationMinutes,
-          p_manual_name: name,
-          p_manual_phone: phone,
-          p_manual_email: email,
-          p_manual_birth_date: birthDate,
-          p_status: bookingStatus,
         })
-      : bookingLocation
-        ? await (admin as any).rpc('create_booking_for_location_atomic', {
-            p_barbershop_id: barbershopId,
-            p_location_id: bookingLocation.id,
-            p_service_id: service,
-            p_professional_id: normalizedProfessionalId,
-            p_date_hour: bookingDateTime.toISOString(),
-            p_duration_minutes: durationMinutes,
-            p_manual_name: name,
-            p_manual_phone: phone,
-            p_manual_email: email,
-            p_manual_birth_date: birthDate,
-            p_status: bookingStatus,
-          })
-        : await admin.rpc('create_booking_atomic', {
-            p_barbershop_id: barbershopId,
-            p_service_id: service,
-            p_professional_id: normalizedProfessionalId,
-            p_date_hour: bookingDateTime.toISOString(),
-            p_duration_minutes: durationMinutes,
-            p_manual_name: name,
-            p_manual_phone: phone,
-            p_manual_email: email,
-            p_manual_birth_date: birthDate,
-            p_status: bookingStatus,
-          });
+      : await (admin as any).rpc('create_multi_service_booking_atomic', multiServiceBookingArgs);
     const rpcData = bookingRpcResult.data as any;
     const appointment = integrationId ? rpcData?.appointment : rpcData;
     const replayed = integrationId && rpcData?.replayed === true;
@@ -957,6 +941,10 @@ async function POST__unobserved(request: Request) {
           id: appointment.id,
           barbershopId: appointment.barbershop_id,
           serviceId: appointment.service_id,
+          serviceIds: normalizedServiceIds,
+          serviceNames: selectedServices.map((item) => item.name || 'Serviço'),
+          totalPrice: totalServicePrice,
+          durationMinutes,
           dateHour: appointment.date_hour,
           status: appointment.status,
           locationId: appointment.location_id ?? bookingLocation?.id ?? null,
@@ -1070,7 +1058,7 @@ async function POST__unobserved(request: Request) {
         customerName: name,
         customerPhone: phone,
         customerEmail: email,
-        serviceName: selectedService.name || 'Serviço',
+        serviceName: bookingServiceNames,
         date: bookingDate,
         time: bookingTime,
         durationMinutes,
@@ -1099,7 +1087,7 @@ async function POST__unobserved(request: Request) {
           title: appointment.status === 'scheduled'
             ? 'Marcação confirmada · ' + barbershopName
             : 'Pedido recebido · ' + barbershopName,
-          body: (selectedService.name || 'Serviço') + ' · ' + bookingDate + ' às ' + bookingTime,
+          body: (bookingServiceNames) + ' · ' + bookingDate + ' às ' + bookingTime,
           url: '/my-bookings',
           tag: 'customer-booking-' + appointment.id,
         });
@@ -1122,8 +1110,8 @@ async function POST__unobserved(request: Request) {
         const emailResult = await sendBookingConfirmationEmail({
           to: email,
           clientName: name,
-          serviceName: selectedService.name || 'Serviço',
-          servicePrice: Number(selectedService.price),
+          serviceName: bookingServiceNames,
+          servicePrice: totalServicePrice,
           date: bookingDate,
           time: bookingTime,
           durationMinutes,
@@ -1171,7 +1159,7 @@ async function POST__unobserved(request: Request) {
           toName: name,
           senderName: barbershopName,
           subject: `Pedido de marcação recebido — ${barbershopName}`,
-          htmlContent: `<!doctype html><html lang="pt"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>Recebemos o teu pedido de marcação</h1><p>Olá ${escapeEmailHtml(name)},</p><p>Recebemos o teu pedido para <strong>${escapeEmailHtml(selectedService.name || 'Serviço')}</strong> no dia <strong>${escapeEmailHtml(bookingDate)}</strong> às <strong>${escapeEmailHtml(bookingTime)}</strong>.</p><p>A marcação ainda não está confirmada. A barbearia irá analisar o pedido e receberás a confirmação quando for aceite.</p><p>Obrigado,<br>${escapeEmailHtml(barbershopName)}</p></body></html>`,
+          htmlContent: `<!doctype html><html lang="pt"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>Recebemos o teu pedido de marcação</h1><p>Olá ${escapeEmailHtml(name)},</p><p>Recebemos o teu pedido para <strong>${escapeEmailHtml(bookingServiceNames)}</strong> no dia <strong>${escapeEmailHtml(bookingDate)}</strong> às <strong>${escapeEmailHtml(bookingTime)}</strong>.</p><p>A marcação ainda não está confirmada. A barbearia irá analisar o pedido e receberás a confirmação quando for aceite.</p><p>Obrigado,<br>${escapeEmailHtml(barbershopName)}</p></body></html>`,
         });
         emailDeliveryStatus = classifyEmailDelivery(emailResult);
         if (!emailResult.success) {
@@ -1225,7 +1213,7 @@ async function POST__unobserved(request: Request) {
         barbershopId,
         manualEmail: email,
         manualName: name,
-        serviceName: selectedService.name || 'Serviço',
+        serviceName: bookingServiceNames,
       });
     }
     console.info('[API_BOOKING_SUCCESS]');
@@ -1250,6 +1238,10 @@ async function POST__unobserved(request: Request) {
           id: appointment.id,
           barbershopId: appointment.barbershop_id,
           serviceId: appointment.service_id,
+          serviceIds: normalizedServiceIds,
+          serviceNames: selectedServices.map((item) => item.name || 'Serviço'),
+          totalPrice: totalServicePrice,
+          durationMinutes,
           dateHour: appointment.date_hour,
           status: appointment.status,
           locationId: appointment.location_id ?? bookingLocation?.id ?? null,
