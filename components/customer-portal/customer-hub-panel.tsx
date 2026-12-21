@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Award, CalendarClock, Check, Clock3, Heart, History, Loader2, MessageSquare, Scissors, Sparkles, Star, Trophy, Wallet, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
@@ -237,7 +237,7 @@ export function CustomerHubPanel() {
   );
 }
 
-function Stat({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
+function Stat({ icon, value, label }: { icon: ReactNode; value: string; label: string }) {
   return <div className="min-w-0 rounded-xl border border-white/[0.07] bg-black/10 p-3">
     <div className="flex items-center gap-1.5 text-emerald-200">{icon}<span className="truncate text-[10px] font-medium text-zinc-500">{label}</span></div>
     <p className="mt-2 truncate text-lg font-semibold tabular-nums text-white">{value}</p>
