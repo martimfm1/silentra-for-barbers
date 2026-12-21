@@ -142,6 +142,41 @@ comment on column public.reviews.appointment_id is
 comment on column public.reviews.professional_id is
   'Professional associated with the reviewed appointment, when available.';
 
+
+-- Private inspiration photos uploaded by the customer for future appointments.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'customer-reference-photos',
+  'customer-reference-photos',
+  false,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp']
+)
+on conflict (id) do update
+set public = false,
+    file_size_limit = 5242880,
+    allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];
+
+create table if not exists public.customer_reference_photos (
+  id uuid primary key default gen_random_uuid(),
+  auth_user_id uuid not null references auth.users(id) on delete cascade,
+  object_path text not null unique,
+  display_name text not null default '',
+  content_type text not null check (content_type in ('image/jpeg', 'image/png', 'image/webp')),
+  file_size integer not null check (file_size between 1 and 5242880),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists customer_reference_photos_owner_created_idx
+  on public.customer_reference_photos (auth_user_id, created_at desc);
+
+alter table public.customer_reference_photos enable row level security;
+revoke all on public.customer_reference_photos from public, anon, authenticated;
+grant select, insert, delete on public.customer_reference_photos to service_role;
+
+comment on table public.customer_reference_photos is
+  'Private customer hairstyle inspiration photos. Storage objects are private and accessed only through verified customer portal APIs.';
+
 notify pgrst, 'reload schema';
 
 commit;
