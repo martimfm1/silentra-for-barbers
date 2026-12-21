@@ -29,6 +29,7 @@ export default function AgendaDoVictorPage({
   services: AgendaService[];
   bookingDefaults?: {
     serviceId: string;
+    serviceIds?: string[];
     professionalId: string | null;
   } | null;
 }) {
