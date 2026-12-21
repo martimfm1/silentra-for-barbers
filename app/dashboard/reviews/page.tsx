@@ -159,8 +159,8 @@ export default function ReviewsDashboardPage() {
         hidden: 'Hidden from public profile',
         visible: 'Visible on public profile',
         barber: 'Barber',
-        accessTitle: 'Professional ratings are next',
-        accessDescription: 'Individual barber profiles and per-professional rating history will be enabled once review-to-appointment linking is migrated.',
+        accessTitle: 'Review management',
+        accessDescription: 'Reply to customer feedback and keep inappropriate or outdated reviews off your public profile.',
       }
     : {
         eyebrow: 'Experiência do cliente',
@@ -190,8 +190,8 @@ export default function ReviewsDashboardPage() {
         hidden: 'Oculta do perfil público',
         visible: 'Visível no perfil público',
         barber: 'Barbeiro',
-        accessTitle: 'As avaliações por barbeiro são o próximo passo',
-        accessDescription: 'O histórico individual e a classificação por profissional serão ativados depois da migração que liga cada avaliação à respetiva marcação.',
+        accessTitle: 'Gestão de avaliações',
+        accessDescription: 'Responde às opiniões dos clientes e mantém avaliações inadequadas ou desatualizadas fora do perfil público.',
       };
 
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
