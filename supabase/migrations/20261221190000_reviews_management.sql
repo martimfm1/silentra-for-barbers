@@ -141,7 +141,9 @@ as $function$
       or exists (
         select 1
         from public.professionals as professional
-        where professional.user_id = (select auth.uid())
+        join public.users as professional_user
+          on professional_user.id = professional.user_id
+        where professional_user.auth_user_id = (select auth.uid())
           and professional.barbershop_id = p_barbershop_id
       )
     when p_type in ('payment.received', 'payment.refunded', 'payment.voided') then
@@ -196,20 +198,23 @@ begin
       'professionalId', new.professional_id
     )
   from (
-    select profile.id as user_id
+    select profile.auth_user_id as user_id
     from public.users as profile
     where profile.barbershop_id = v_barbershop_id
+      and profile.auth_user_id is not null
       and private.user_has_barbershop_permission(
         profile.id,
         v_barbershop_id,
         array['clients']::text[]
       )
     union
-    select professional.user_id
+    select professional_user.auth_user_id
     from public.professionals as professional
+    join public.users as professional_user
+      on professional_user.id = professional.user_id
     where professional.id = new.professional_id
       and professional.barbershop_id = v_barbershop_id
-      and professional.user_id is not null
+      and professional_user.auth_user_id is not null
   ) as recipients;
 
   return new;
