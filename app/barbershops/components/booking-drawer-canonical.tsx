@@ -161,6 +161,7 @@ export function BookingDrawerCanonical({
   const [step, setStep] = useState<Step>(1);
   const [dayIndex, setDayIndex] = useState(0);
   const [serviceId, setServiceId] = useState<string | null>(selectedServiceId);
+  const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>(selectedServiceId ? [selectedServiceId] : []);
   const [professional, setProfessional] =
     useState<MarketplaceProfessional | null>(null);
   const [services, setServices] = useState<MarketplaceService[]>([]);
@@ -200,6 +201,7 @@ export function BookingDrawerCanonical({
     setSelectedLocationId(preselectedLocationId);
     setDayIndex(0);
     setServiceId(selectedServiceId);
+    setSelectedServiceIds(selectedServiceId ? [selectedServiceId] : []);
     setProfessional(null);
     setSelectedSlot(null);
     setSlots([]);
@@ -299,7 +301,11 @@ export function BookingDrawerCanonical({
     scrollAreaRef.current?.scrollTo({ top: 0, behavior: 'auto' });
   }, [isOpen, step]);
 
-  const service = services.find((item) => item.id === serviceId) ?? null;
+  const selectedServices = selectedServiceIds.map((id) => services.find((item) => item.id === id)).filter((item): item is MarketplaceService => Boolean(item));
+  const service = selectedServices[0] ?? services.find((item) => item.id === serviceId) ?? null;
+  const serviceTotalPrice = selectedServices.reduce((total, item) => total + Number(item.price ?? 0), 0);
+  const serviceTotalDuration = selectedServices.reduce((total, item) => total + Math.max(1, Number(item.durationMinutes ?? 30)), 0);
+  const serviceTotalBuffer = selectedServices.reduce((total, item) => total + Math.max(0, Math.min(120, Number(item.bufferMinutes ?? 0))), 0);
   const prepaymentLookupKey = [
     shop?.id ?? '',
     service?.id ?? '',
@@ -367,7 +373,7 @@ export function BookingDrawerCanonical({
   const dayAvailabilityRequestKey = [
     shop?.id ?? '',
     selectedLocationId ?? 'default-location',
-    serviceId ?? '',
+    selectedServiceIds.join(','),
     professional?.id ?? 'all-professionals',
     days[0]?.dateStr ?? '',
     days[days.length - 1]?.dateStr ?? '',
@@ -494,6 +500,7 @@ export function BookingDrawerCanonical({
           : 0,
     );
     setServiceId(selectedServiceId);
+    setSelectedServiceIds(selectedServiceId ? [selectedServiceId] : []);
     setProfessional(null);
     setServices([]);
     setProfessionals([]);
@@ -638,11 +645,8 @@ export function BookingDrawerCanonical({
         }
         setShopPlan(responseData.plan ?? shop?.plan ?? 'free');
         setServices(loadedServices);
-        setServiceId((current) =>
-          current && loadedServices.some((item) => item.id === current)
-            ? current
-            : null,
-        );
+        setServiceId((current) => current && loadedServices.some((item) => item.id === current) ? current : null);
+        setSelectedServiceIds((current) => current.filter((id) => loadedServices.some((item) => item.id === id)));
         setProfessionals(loadedProfessionals);
         const requestedProfessional = selectedProfessionalId
           ? loadedProfessionals.find(
@@ -697,7 +701,7 @@ export function BookingDrawerCanonical({
       step !== 3 ||
       !shop ||
       !days[0] ||
-      !serviceId ||
+      selectedServiceIds.length === 0 ||
       professionals.length === 0
     ) {
       setDayAvailability({});
@@ -710,7 +714,8 @@ export function BookingDrawerCanonical({
     const controller = new AbortController();
     const query = new URLSearchParams({
       date: days[0].dateStr,
-      serviceId,
+      serviceId: selectedServiceIds[0] ?? '',
+      serviceIds: selectedServiceIds.join(','),
       availabilityOverview: '1',
     });
     if (selectedLocationId) query.set('locationId', selectedLocationId);
@@ -1153,7 +1158,7 @@ export function BookingDrawerCanonical({
       return toast.error(
         locale === 'pt' ? 'Escolhe primeiro a localização.' : 'Choose a location first.',
       );
-    if (!service) return toast.error(t('bookingDrawer.chooseService'));
+    if (selectedServices.length === 0) return toast.error(t('bookingDrawer.chooseService'));
     setStep(2);
   }
 
@@ -1204,7 +1209,7 @@ export function BookingDrawerCanonical({
     if (
       !shop ||
       (!professional && !(waitlistOnly && waitlistAnyProfessional)) ||
-      !service ||
+      selectedServices.length === 0 ||
       !currentDay ||
       (!waitlistOnly && !selectedSlot)
     )
@@ -1238,6 +1243,7 @@ export function BookingDrawerCanonical({
       const bookingPayload = waitlistOnly
         ? {
             serviceId: service.id,
+            serviceIds: selectedServiceIds,
             professionalId: waitlistAnyProfessional ? null : professional?.id ?? null,
             ...(integrationKey ? {} : { integrationKey }),
             locationId: selectedLocationId,
@@ -1255,6 +1261,7 @@ export function BookingDrawerCanonical({
             ...(integrationKey ? {} : { shopId: shop.id, integrationKey }),
             ...(selectedLocationId ? { locationId: selectedLocationId } : {}),
             service: service.id,
+            serviceIds: selectedServiceIds,
             date: currentDay.dateStr,
             slot: selectedSlot,
             professionalId: professional?.id ?? null,
@@ -1642,15 +1649,23 @@ export function BookingDrawerCanonical({
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {services.map((item) => {
-                    const selected = serviceId === item.id;
+                    const selected = selectedServiceIds.includes(item.id);
                     return (
                       <button
                         key={item.id}
                         type="button"
                         aria-pressed={selected}
                         onClick={() => {
-                          setServiceId(item.id);
+                          setSelectedServiceIds((current) => {
+                            const next = current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id];
+                            setServiceId(next[0] ?? null);
+                            return next;
+                          });
                           setSelectedSlot(null);
+                          setSlots([]);
+                          setDayAvailability({});
+                          setVerifiedDayAvailabilityKey(null);
+                          cacheRef.current.clear();
                         }}
                         className={`flex min-h-[76px] items-center justify-between gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected ? 'border-emerald-300/50 bg-emerald-300/[0.09]' : 'border-white/10 bg-white/[0.025] hover:border-white/20 hover:bg-white/[0.045]'}`}
                       >
@@ -1671,7 +1686,7 @@ export function BookingDrawerCanonical({
                   })}
                 </div>
                 <p className="mt-2 text-xs text-zinc-500">
-                  {locale === 'pt' ? 'O preço e a duração ficam visíveis antes de escolheres.' : 'Price and duration are shown before you choose.'}
+                  {locale === 'pt' ? 'Podes selecionar vários serviços. A duração e o preço total são atualizados automaticamente.' : 'You can select multiple services. Total duration and price update automatically.'}
                 </p>
               </div>
 
