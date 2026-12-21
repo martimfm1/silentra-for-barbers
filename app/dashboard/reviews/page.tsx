@@ -81,7 +81,7 @@ export default function ReviewsDashboardPage() {
       const payload = (await response.json()) as ReviewsResponse;
       if (!response.ok) throw new Error(payload.error || 'Request failed');
       setReviews(payload.reviews ?? []);
-      setStats(payload.stats ?? stats);
+      if (payload.stats) setStats(payload.stats);
       setTotal(payload.total ?? 0);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : (en ? 'Could not load reviews.' : 'Não foi possível carregar as avaliações.'));
