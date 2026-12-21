@@ -105,9 +105,7 @@ assert.match(pageSource, /redirect\('\/login\?redirect=%2Fsilentra-admin'\)/);
 assert.match(pageSource, /notFound\(\)/);
 assert.match(pageSource, /<SilentraAdminCommandCenter adminEmail=/);
 assert.match(legacyPageSource, /redirect\('\/silentra-admin'\)/);
-assert.match(highRiskPageSource, /getPlatformAdminContext/);
-assert.match(highRiskPageSource, /if \(!context\)/);
-assert.match(highRiskPageSource, /return <HighRiskConsole \/>/);
+assert.match(highRiskPageSource, /redirect\('\/silentra-admin'\)/);
 assert.doesNotMatch(pageSource, /className="fixed bottom-/);
 
 // New command-centre areas must remain discoverable while the previous SaaS
