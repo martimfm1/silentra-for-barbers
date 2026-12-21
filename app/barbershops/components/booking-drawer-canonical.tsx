@@ -1426,7 +1426,7 @@ export function BookingDrawerCanonical({
     const end = new Date(start.getTime() + (serviceTotalDuration + serviceTotalBuffer) * 60_000);
     const toIcsDate = (date: Date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
     const escapeIcs = (value: string) => value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
-    const title = escapeIcs(selectedServices.map((item) => item.name).join(' + ') + ' — ' + shop.name);
+    const title = escapeIcs(selectedServices.map((item) => item.name).join(' + ') + ' — ' + (shop?.name ?? 'Barbershop'));
     const description = escapeIcs((locale === 'pt' ? 'Profissional' : 'Professional') + ': ' + (professional?.name ?? '') + '\n' + (locale === 'pt' ? 'Cliente' : 'Customer') + ': ' + name.trim() + '\n' + (locale === 'pt' ? 'Referência' : 'Reference') + ': ' + (bookingReceipt?.id ?? ''));
     const ics = [
       'BEGIN:VCALENDAR',
