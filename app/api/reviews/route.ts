@@ -27,7 +27,7 @@ async function GET__unobserved(request: Request) {
       ? Math.min(Math.max(Math.trunc(parsedOffset), 0), 100_000)
       : 0;
     const search = (url.searchParams.get('search') ?? '').trim().slice(0, 80)
-      .replace(/[^a-zA-Z0-9À-ÿ\\s-]/g, ' ');
+      .replace(/[^a-zA-Z0-9À-ÿ\s-]/g, ' ');
     const rating = Number(url.searchParams.get('rating') ?? 0);
 
     const { data: shops, error: shopsError } = await tenant.admin
