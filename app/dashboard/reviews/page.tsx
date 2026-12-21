@@ -23,6 +23,11 @@ type Review = {
   rating: number;
   comment: string | null;
   created_at: string;
+  professional_id?: string | null;
+  professionals?: { name?: string | null } | null;
+  owner_reply?: string | null;
+  owner_replied_at?: string | null;
+  moderation_status?: 'published' | 'hidden';
 };
 
 type ReviewsResponse = {
@@ -62,7 +67,9 @@ export default function ReviewsDashboardPage() {
   const [rating, setRating] = useState<number | null>(null);
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');\n  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});\n  const [savingReviewId, setSavingReviewId] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [savingReviewId, setSavingReviewId] = useState<string | null>(null);
 
   const loadReviews = useCallback(async () => {
     setLoading(true);
@@ -144,7 +151,8 @@ export default function ReviewsDashboardPage() {
         page: 'Page',
         of: 'of',
         noComment: 'No written comment',
-        verified: 'Verified appointment',\n        reply: 'Reply to customer',\n        saveReply: 'Save reply',\n        hide: 'Hide review',\n        publish: 'Publish review',\n        hidden: 'Hidden from public profile',\n        visible: 'Visible on public profile',\n        barber: 'Barber',
+        verified: 'Verified appointment',
+        reply: 'Reply to customer',\n        saveReply: 'Save reply',\n        hide: 'Hide review',\n        publish: 'Publish review',\n        hidden: 'Hidden from public profile',\n        visible: 'Visible on public profile',\n        barber: 'Barber',
         accessTitle: 'Professional ratings are next',
         accessDescription: 'Individual barber profiles and per-professional rating history will be enabled once review-to-appointment linking is migrated.',
       }
@@ -168,7 +176,8 @@ export default function ReviewsDashboardPage() {
         page: 'Página',
         of: 'de',
         noComment: 'Sem comentário escrito',
-        verified: 'Marcação verificada',\n        reply: 'Responder ao cliente',\n        saveReply: 'Guardar resposta',\n        hide: 'Ocultar avaliação',\n        publish: 'Publicar avaliação',\n        hidden: 'Oculta do perfil público',\n        visible: 'Visível no perfil público',\n        barber: 'Barbeiro',
+        verified: 'Marcação verificada',
+        reply: 'Responder ao cliente',\n        saveReply: 'Guardar resposta',\n        hide: 'Ocultar avaliação',\n        publish: 'Publicar avaliação',\n        hidden: 'Oculta do perfil público',\n        visible: 'Visível no perfil público',\n        barber: 'Barbeiro',
         accessTitle: 'As avaliações por barbeiro são o próximo passo',
         accessDescription: 'O histórico individual e a classificação por profissional serão ativados depois da migração que liga cada avaliação à respetiva marcação.',
       };
