@@ -6,6 +6,7 @@ const read = (file) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 const page = read('app/my-bookings/page.tsx');
 const component = read('components/customer-portal/my-bookings-page.tsx');
+const styles = read('components/customer-portal/my-bookings-page.module.css');
 const pt = read('app/locales/pt.ts');
 const en = read('app/locales/en.ts');
 const appointmentsRoute = read('app/api/customer-portal/appointments/route.ts');
@@ -42,6 +43,13 @@ for (const locale of [
 assert.ok(page.includes('MyBookingsPage'));
 assert.ok(component.includes("import { useLanguage } from '@/context/LanguageContext';"));
 assert.ok(component.includes('customerBookings.'));
+assert.ok(component.includes("import styles from './my-bookings-page.module.css';"));
+assert.ok(component.includes('customer-bookings-page ${styles.root}'));
+assert.ok(component.includes('${styles.drawer}'));
+assert.ok(styles.includes('var(--primary)'));
+assert.ok(styles.includes('var(--card)'));
+assert.ok(styles.includes('prefers-reduced-motion'));
+assert.ok(styles.includes('max-width: 640px'));
 assert.ok(component.includes('const totalCount = upcoming.length + past.length;'));
 assert.ok(component.includes("past.filter((item) => item.status === 'completed')"));
 assert.ok(component.includes("past.filter((item) => item.status === 'cancelled')"));
@@ -53,6 +61,15 @@ assert.ok(component.includes('env(safe-area-inset-bottom)'));
 assert.ok(component.includes('locale={locale}'));
 assert.ok(component.includes('useAccessibleDialog'));
 assert.ok(component.includes('DrawerContent'));
+assert.ok(component.includes('xl:grid-cols-[minmax(0,1fr)_19rem]'));
+assert.ok(component.includes('xl:sticky xl:top-6'));
+assert.ok(component.includes('aria-label={copy(\'nextAppointment\')}'));
+assert.ok(component.includes('max-h-[min(92dvh,52rem)]'));
+assert.ok(component.includes('sm:max-w-xl'));
+assert.ok(component.includes('max-w-2xl'));
+assert.ok(component.includes('rounded-2xl border border-white/[0.065] bg-white/[0.018]'));
+assert.ok(component.includes('border-t border-white/[0.055] pt-3'));
+assert.ok(component.includes('statusDescription(details.status, copy)'));
 
 for (const endpoint of [
   '/api/customer-portal/appointments',
