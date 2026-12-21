@@ -137,6 +137,29 @@ async function getAvailability(
     throw new Error('PROFESSIONAL_SCHEDULE_LOOKUP_FAILED');
   const serviceItems = (appointment.appointment_service_items ?? []).slice().sort((a: any, b: any) => a.position - b.position);
   const isMultiService = serviceItems.length > 1;
+  const serviceIds = serviceItems.map((item: any) => item.service_id);
+  if (professionalId && isMultiService) {
+    const { data: assignments, error: assignmentsError } = await admin
+      .from('professional_service_assignments')
+      .select('service_id')
+      .eq('barbershop_id', appointment.barbershop_id)
+      .eq('professional_id', professionalId);
+    if (assignmentsError) throw new Error('PROFESSIONAL_SERVICE_LOOKUP_FAILED');
+    const assignedIds = new Set((assignments ?? []).map((item: any) => item.service_id));
+    if (assignedIds.size > 0 && serviceIds.some((id: string) => !assignedIds.has(id)))
+      throw new Error('PROFESSIONAL_SERVICE_NOT_ASSIGNED');
+  }
+  if (appointment.location_id && isMultiService) {
+    const { data: locationAssignments, error: locationAssignmentsError } = await admin
+      .from('location_services')
+      .select('service_id')
+      .eq('barbershop_id', appointment.barbershop_id)
+      .eq('location_id', appointment.location_id)
+      .in('service_id', serviceIds)
+      .eq('active', true);
+    if (locationAssignmentsError || (locationAssignments ?? []).length !== serviceIds.length)
+      throw new Error('BOOKING_SERVICE_NOT_AVAILABLE_AT_LOCATION');
+  }
   const durationMinutes = serviceId === appointment.service_id
     ? Math.max(1, Math.min(1440, Math.max(Number(appointment.duration_minutes ?? 0), Number(service.duration ?? 30))))
     : Math.max(1, Math.min(1440, Number(service.duration ?? 30)));
@@ -549,8 +572,19 @@ async function PATCH__unobserved(
       ]);
       if (serviceAssignment.error || professionalAssignment.error)
         return jsonError('Não foi possível validar os serviços e profissionais desta localização.', 503);
-      if (!serviceAssignment.data || (nextProfessionalId && !professionalAssignment.data))
-        return jsonError('O serviço ou profissional não está disponível nesta localização.', 409);
+      const bundleServiceIds = (appointment.appointment_service_items ?? []).length > 1
+        ? (appointment.appointment_service_items ?? []).map((item: any) => item.service_id)
+        : [nextServiceId];
+      const { data: bundleLocationAssignments, error: bundleLocationAssignmentsError } = await admin
+        .from('location_services').select('service_id')
+        .eq('barbershop_id', appointment.barbershop_id)
+        .eq('location_id', appointment.location_id)
+        .in('service_id', bundleServiceIds)
+        .eq('active', true);
+      if (bundleLocationAssignmentsError)
+        return jsonError('Não foi possível validar os serviços desta localização.', 503);
+      if (bundleLocationAssignments?.length !== bundleServiceIds.length || (nextProfessionalId && !professionalAssignment.data))
+        return jsonError('Um dos serviços ou o profissional não está disponível nesta localização.', 409);
     }
     if (serviceChanged && ['awaiting_review', 'confirmed'].includes(String(appointment.payment_status ?? '')))
       return jsonError('Não é possível alterar o serviço enquanto existir um pagamento pendente ou confirmado associado. Contacta a barbearia para ajustar o pagamento.', 409);
