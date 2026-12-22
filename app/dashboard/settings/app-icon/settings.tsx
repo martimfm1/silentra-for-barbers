@@ -1,12 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Check, Crown, Smartphone } from 'lucide-react';
-import Link from 'next/link';
+import { Check, Crown, Smartphone } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { SettingsPageHeader, SettingsSection } from '@/app/dashboard/settings/_components/settings-primitives';
 
 type Preference = {
   brand: 'barbers' | 'silentra';
@@ -78,32 +77,25 @@ export function AppIconSettings() {
   const currentPlan = preference?.plan ?? 'free';
 
   return (
-    <section className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6 sm:px-6">
-      <div className="flex items-center gap-3">
-        <Button asChild variant="ghost" size="icon" aria-label={isEnglish ? 'Back to settings' : 'Voltar às definições'}>
-          <Link href="/dashboard/settings"><ArrowLeft className="size-4" /></Link>
-        </Button>
-        <div>
-          <p className="text-xs font-medium uppercase tracking-[.16em] text-emerald-300">{isEnglish ? 'Personalisation' : 'Personalização'}</p>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">{isEnglish ? 'App icon' : 'Ícone da aplicação'}</h1>
-          <p className="mt-1 text-sm text-zinc-400">{isEnglish ? 'Choose the identity shown when the PWA is installed.' : 'Escolhe a identidade apresentada quando instalas a PWA.'}</p>
-        </div>
-      </div>
-
-      <Card className="border-white/10 bg-white/[.025] text-white">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base"><Smartphone className="size-4 text-emerald-300" />{isEnglish ? 'Home screen identity' : 'Identidade no ecrã inicial'}</CardTitle>
-          <CardDescription className="text-zinc-400">{isEnglish ? 'This preference is saved in this browser and applies to the next installation.' : 'Esta preferência fica guardada neste browser e aplica-se à próxima instalação.'}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {loading ? <div className="h-24 animate-pulse rounded-xl bg-white/5" /> : (
+    <div className="mx-auto w-full max-w-3xl min-w-0 space-y-6 px-4 py-6 sm:px-6">
+      <SettingsPageHeader
+        title={isEnglish ? 'App icon' : 'Ícone da aplicação'}
+        description={isEnglish ? 'Choose the identity shown when the PWA is installed.' : 'Escolhe a identidade apresentada quando instalas a PWA.'}
+        backLabel={isEnglish ? 'Back to settings' : 'Voltar às definições'}
+      />
+      <SettingsSection
+        title={isEnglish ? 'Home screen identity' : 'Identidade no ecrã inicial'}
+        description={isEnglish ? 'This preference is saved in this browser and applies to the next installation.' : 'Esta preferência fica guardada neste browser e aplica-se à próxima instalação.'}
+        contentClassName="space-y-4"
+      >
+          {loading ? <div className="h-24 animate-pulse rounded-xl bg-white/5 motion-reduce:animate-none" /> : (
             <div className="grid gap-3 sm:grid-cols-2">
-              <button type="button" disabled={saving} onClick={() => void save('barbers')} className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition ${selected === 'barbers' ? 'border-emerald-400/60 bg-emerald-400/10' : 'border-white/10 bg-white/[.02] hover:bg-white/[.05]'}`}>
+              <button type="button" disabled={saving} onClick={() => void save('barbers')} aria-pressed={selected === 'barbers'} className={`flex min-h-24 min-w-0 items-center gap-3 rounded-2xl border p-3 text-left transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected === 'barbers' ? 'border-emerald-400/60 bg-emerald-400/10' : 'border-white/10 bg-white/[.02] hover:bg-white/[.05]'}`}>
                 <img src="/icon-192.png" alt="" className="size-16 rounded-2xl object-cover" />
                 <span className="min-w-0 flex-1"><span className="block font-medium">Silentra for Barbers</span><span className="block text-xs text-zinc-400">{isEnglish ? 'Barbershop platform' : 'Plataforma para barbearias'}</span></span>
                 {selected === 'barbers' ? <Check className="size-5 text-emerald-300" /> : null}
               </button>
-              <button type="button" disabled={saving || !preference?.canChoose} onClick={() => void save('silentra')} className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition ${selected === 'silentra' ? 'border-emerald-400/60 bg-emerald-400/10' : 'border-white/10 bg-white/[.02] hover:bg-white/[.05]'} ${!preference?.canChoose ? 'cursor-not-allowed opacity-55' : ''}`}>
+              <button type="button" disabled={saving || !preference?.canChoose} onClick={() => void save('silentra')} aria-pressed={selected === 'silentra'} className={`flex min-h-24 min-w-0 items-center gap-3 rounded-2xl border p-3 text-left transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected === 'silentra' ? 'border-emerald-400/60 bg-emerald-400/10' : 'border-white/10 bg-white/[.02] hover:bg-white/[.05]'} ${!preference?.canChoose ? 'cursor-not-allowed opacity-55' : ''}`}>
                 <img src="/icons/silentra-192.webp" alt="" className="size-16 rounded-2xl object-cover" onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }} />
                 <span className="min-w-0 flex-1"><span className="block font-medium">Silentra</span><span className="block text-xs text-zinc-400">{isEnglish ? 'Main Silentra identity' : 'Identidade principal da Silentra'}</span>{!preference?.canChoose ? <span className="mt-1 flex items-center gap-1 text-xs text-amber-300"><Crown className="size-3" />{isEnglish ? 'Available from Pro' : 'Disponível a partir do Pro'}</span> : null}</span>
                 {selected === 'silentra' && preference?.canChoose ? <Check className="size-5 text-emerald-300" /> : null}
@@ -113,9 +105,8 @@ export function AppIconSettings() {
           <div className="rounded-xl border border-white/10 bg-black/20 p-3 text-sm text-zinc-400">
             {isEnglish ? 'After changing the icon, remove the old home-screen shortcut and install the PWA again. iPhone/iPad: Safari → Share → Add to Home Screen. Android: browser menu → Install app.' : 'Depois de alterar o ícone, remove o atalho antigo do ecrã inicial e instala novamente a PWA. iPhone/iPad: Safari → Partilhar → Adicionar ao ecrã principal. Android: menu do browser → Instalar aplicação.'}
           </div>
-          <p className="text-xs text-zinc-500">{isEnglish ? 'Current plan:' : 'Plano atual:'} <span className="font-medium capitalize text-zinc-300">{currentPlan}</span></p>
-        </CardContent>
-      </Card>
-    </section>
+          <p className="text-xs text-zinc-400">{isEnglish ? 'Current plan:' : 'Plano atual:'} <span className="font-medium capitalize text-zinc-300">{currentPlan}</span></p>
+      </SettingsSection>
+    </div>
   );
 }
