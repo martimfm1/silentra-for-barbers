@@ -658,19 +658,17 @@ export function SiteNavbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] } }}
             transition={NAVBAR_TRANSITION}
-            className="glassmorphism fixed inset-0 z-[150] flex min-h-0 flex-col overflow-hidden bg-zinc-950/97 px-5 pb-6 pt-24 text-zinc-50 backdrop-blur-2xl sm:px-8 sm:pt-28"
+            className="fixed inset-0 z-[250] flex h-[100dvh] min-h-0 w-screen flex-col overflow-hidden bg-[#09090b] px-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-[calc(env(safe-area-inset-top)+1.25rem)] text-zinc-50 sm:px-8"
             role="dialog"
             aria-modal="true"
             aria-label={t('dashboard.mainNavigation', {
               defaultValue: 'Menu de navegação',
             })}
           >
-            <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col overflow-y-auto overscroll-contain touch-pan-y pb-[env(safe-area-inset-bottom)] [-webkit-overflow-scrolling:touch]">
-              <div className="mb-6 flex items-center justify-between gap-4 border-b border-white/8 pb-5 sm:mb-8">
+            <div className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto overscroll-contain touch-pan-y [-webkit-overflow-scrolling:touch]">
+              <div className="mb-5 flex shrink-0 items-center justify-between gap-4 border-b border-white/10 pb-5 sm:mb-8">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">
-                    Silentra
-                  </p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">Silentra</p>
                   <p className="mt-1 text-sm text-zinc-400">
                     {user
                       ? `${firstName} · ${roleLabel}`
@@ -679,12 +677,15 @@ export function SiteNavbar() {
                         : 'Navigation'}
                   </p>
                 </div>
+                <button type="button" onClick={() => setOpen(false)} aria-label={t('dashboard.closeMenu', { defaultValue: 'Fechar menu' })} className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-zinc-100 transition-colors hover:bg-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
+                  <MenuIcon open className="size-5" />
+                </button>
               </div>
               <nav
                 aria-label={
                   locale === 'pt' ? 'Navegação móvel' : 'Mobile navigation'
                 }
-                className="grid gap-1"
+                className="grid flex-1 content-start gap-2 sm:gap-3"
               >
                 {links.map((link, index) => {
                   const active = isActive(link.href);
@@ -699,7 +700,7 @@ export function SiteNavbar() {
                           : undefined
                       }
                       className={cn(
-                        'group flex min-h-12 items-center rounded-xl border px-3 font-heading text-lg font-semibold tracking-tight transition-[background-color,border-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25 sm:min-h-14 sm:px-4 sm:text-2xl',
+                        'group flex min-h-[clamp(3.75rem,10dvh,5.5rem)] w-full items-center rounded-2xl border px-4 font-heading text-xl font-semibold tracking-tight transition-[background-color,border-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25 sm:px-5 sm:text-2xl',
                         active
                           ? 'border-white/12 bg-white/[0.07] text-white'
                           : 'border-transparent text-zinc-300 hover:border-white/8 hover:bg-white/[0.04] hover:text-white',
@@ -719,11 +720,11 @@ export function SiteNavbar() {
                   );
                 })}
               </nav>
-              <div className="my-4 flex justify-start">
+              <div className="my-4 flex shrink-0 justify-start">
                 <PwaInstallButton locale={locale === 'en' ? 'en' : 'pt'} />
               </div>
               {!loading && !user ? (
-                <div className="mt-auto grid gap-2 border-t border-white/8 pt-6 sm:flex sm:items-center sm:justify-end">
+                <div className="mt-auto grid shrink-0 gap-2 border-t border-white/10 pt-5 sm:flex sm:items-center sm:justify-end">
                   <Button
                     asChild
                     variant="ghost"
