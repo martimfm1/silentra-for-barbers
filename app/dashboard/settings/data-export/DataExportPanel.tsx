@@ -80,7 +80,13 @@ export function DataExportPanel() {
     setError('');
     const params = new URLSearchParams({ format });
     if (format === 'csv') params.set('resource', resource);
-    window.location.assign(`/api/barbershops/data-export?${params.toString()}`);
+    const downloadLink = document.createElement('a');
+    downloadLink.href = `/api/barbershops/data-export?${params.toString()}`;
+    downloadLink.download = '';
+    downloadLink.hidden = true;
+    document.body.append(downloadLink);
+    downloadLink.click();
+    downloadLink.remove();
   }
 
   return (
