@@ -97,9 +97,9 @@ export function PricingCta({ locale, plan, featured }: Props) {
             ? 'Testar Pro grátis'
             : 'Try Pro free'
           : pt
-            ? 'Escolher Enterprise'
-            : 'Choose Enterprise';
-    href = plan === 'free' ? '/registo' : `/plans#${plan}`;
+            ? 'Pedir proposta'
+            : 'Request a proposal';
+    href = plan === 'free' ? '/registo' : plan === 'enterprise' ? '/enterprise' : `/plans#${plan}`;
     disabled = false;
   } else if (billing && billing.plan === plan) {
     label = pt ? 'Plano atual' : 'Current plan';
@@ -124,9 +124,9 @@ export function PricingCta({ locale, plan, featured }: Props) {
               ? 'Testar Pro grátis'
               : 'Try Pro free'
           : pt
-            ? 'Fazer upgrade'
-            : 'Upgrade';
-    href = plan === 'free' ? '/dashboard/billing' : `/plans#${plan}`;
+            ? 'Pedir proposta'
+            : 'Request a proposal';
+    href = plan === 'free' ? '/dashboard/billing' : plan === 'enterprise' ? '/enterprise' : `/plans#${plan}`;
     disabled = false;
   }
 
