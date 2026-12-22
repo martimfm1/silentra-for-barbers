@@ -11,6 +11,8 @@
 - [ ] `/dashboard/settings/locations` — multi-location management and booking availability
 - [ ] `/dashboard/settings/public-profile` — legacy route redirecting to the public-profile section
 - [ ] `/dashboard/settings/data-export` — data export panel
+- [ ] `/dashboard/settings/app-icon` — PWA app identity preference
+- [ ] `/dashboard/settings/team-access` — Enterprise team roles, access scopes and audit
 
 ### Sections and embedded settings in the primary hub
 - [ ] Business information and contact details
@@ -39,6 +41,8 @@
 - `app/dashboard/settings/public-profile/public-profile-settings-card.tsx`
 - `app/dashboard/settings/enterprise-landing-page-settings-card.tsx`
 - `app/dashboard/settings/data-export/DataExportPanel.tsx`
+- `app/dashboard/settings/app-icon/settings.tsx`
+- `app/dashboard/settings/team-access/page.tsx`
 - `components/account/account-security-settings.tsx`
 - `components/dashboard/settings-amenities-panel.tsx`
 - `components/dashboard/settings-automatic-booking-panel.tsx`
@@ -159,7 +163,10 @@ No schema changes are planned for the visual/navigation work. Table-level and RL
 - Kept the existing single settings page, staged global save, service/API calls, feature gates and destructive-action confirmation flow.
 - Improved muted text contrast in the settings hub and nested settings surfaces by moving low-contrast zinc-500/zinc-600 helper copy to zinc-400.
 - Increased the default shared switch target to 44×24 CSS px and improved the mobile navigation reorder controls to 44×44 CSS px.
-- Added accessible names to all switches in the booking rules section and made category/accordion motion respect reduced-motion preferences.
+- Added accessible names to all switches in the booking rules section and made category/accordion, switch and loading motion respect reduced-motion preferences.
+- Standardized the PWA app-icon page with the shared settings header/section, selected-state semantics and accessible focus targets.
+- Aligned Enterprise team access with the shared settings header, improved low-contrast helper text, associated invitation/member controls with labels and exposed permission-matrix values to assistive technology.
+- Improved global settings search contrast and its clear-search touch target.
 - Standardized shared settings section/toggle primitives and minimum button heights across the main settings, account security, mobile navigation and Enterprise integration surfaces.
 - Added `scripts/qa/settings-experience-redesign.mjs` and wired it into the repository QA script.
 - No database migrations, API contracts, server actions, RLS policies or plan permissions were changed.
