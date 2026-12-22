@@ -63,6 +63,9 @@ jobs:
       - name: Dashboard customization contracts
         run: pnpm qa:dashboard-customizations
 
+      - name: Settings experience redesign contracts
+        run: pnpm qa:settings-experience
+
       - name: Lint
         run: pnpm lint
 
