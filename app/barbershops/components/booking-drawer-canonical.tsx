@@ -1529,67 +1529,22 @@ export function BookingDrawerCanonical({
       const finalBookingPayload = companionBookingPayload ?? bookingPayload;
       const serializedBookingPayload = JSON.stringify(finalBookingPayload);
       const bookingHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
-      let groupIdempotencyStorageKey: string | null = null;
       if (isAccompanied === true) {
-        let fingerprint = serializedBookingPayload;
-        let persistFingerprint = false;
-        try {
-          const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(serializedBookingPayload));
-          fingerprint = Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, '0')).join('');
-          persistFingerprint = true;
-        } catch {
-          // Keep the retry fingerprint in memory if Web Crypto is unavailable.
-        }
-        groupIdempotencyStorageKey = `silentra:group-booking-idempotency:${shop.id}`;
-        let savedKey: string | null = null;
-        try {
-          const saved = persistFingerprint ? JSON.parse(sessionStorage.getItem(groupIdempotencyStorageKey) ?? 'null') as { fingerprint?: string; key?: string } | null : null;
-          if (saved?.fingerprint === fingerprint && typeof saved.key === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(saved.key)) {
-            savedKey = saved.key;
-          }
-        } catch {
-          // Storage may be disabled; the in-memory key still protects retries in this session.
-        }
+        // Keep the request fingerprint only in memory. Customer phone numbers and
+        // birth dates must never be persisted in browser storage, even as a digest.
+        const fingerprint = serializedBookingPayload;
         if (!groupBookingIdempotencyRef.current || groupBookingIdempotencyRef.current.fingerprint !== fingerprint) {
-          groupBookingIdempotencyRef.current = { fingerprint, key: savedKey ?? crypto.randomUUID() };
-        }
-        try {
-          if (persistFingerprint) sessionStorage.setItem(groupIdempotencyStorageKey, JSON.stringify(groupBookingIdempotencyRef.current));
-        } catch {
-          // Storage is optional; the server still validates the idempotency key.
+          groupBookingIdempotencyRef.current = { fingerprint, key: crypto.randomUUID() };
         }
         bookingHeaders['Idempotency-Key'] = groupBookingIdempotencyRef.current.key;
       }
-      let idempotencyStorageKey: string | null = null;
       if (integrationToken) bookingHeaders['X-Silentra-Embed-Session'] = integrationToken;
       if (integrationKey) {
-        let fingerprint = serializedBookingPayload;
-        let persistFingerprint = false;
-        try {
-          const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(serializedBookingPayload));
-          fingerprint = Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, '0')).join('');
-          persistFingerprint = true;
-        } catch {
-          // The in-memory fingerprint remains a safe fallback if Web Crypto is unavailable.
-        }
-        idempotencyStorageKey = `silentra:booking-idempotency:${integrationKey}:${waitlistOnly ? 'waitlist' : 'booking'}`;
-        let savedKey: string | null = null;
-        try {
-          const saved = persistFingerprint ? JSON.parse(sessionStorage.getItem(idempotencyStorageKey) ?? 'null') as { fingerprint?: string; key?: string } | null : null;
-          if (saved?.fingerprint === fingerprint && typeof saved.key === 'string' &&
-            /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(saved.key)) {
-            savedKey = saved.key;
-          }
-        } catch {
-          // Storage may be disabled in private browsing; keep the retry key in memory.
-        }
+        // Embed retries are protected for the lifetime of this drawer without
+        // persisting customer data or fingerprints in browser storage.
+        const fingerprint = serializedBookingPayload;
         if (!bookingIdempotencyRef.current || bookingIdempotencyRef.current.fingerprint !== fingerprint) {
-          bookingIdempotencyRef.current = { fingerprint, key: savedKey ?? crypto.randomUUID() };
-        }
-        try {
-          if (persistFingerprint) sessionStorage.setItem(idempotencyStorageKey, JSON.stringify(bookingIdempotencyRef.current));
-        } catch {
-          // Idempotency still works for retries during this page session.
+          bookingIdempotencyRef.current = { fingerprint, key: crypto.randomUUID() };
         }
         bookingHeaders['Idempotency-Key'] = bookingIdempotencyRef.current.key;
       }
@@ -1606,14 +1561,13 @@ export function BookingDrawerCanonical({
       const responseData = await response.json().catch(() => ({}));
       if (!response.ok || !responseData.success)
         throw new Error(responseData?.error || t('bookingDrawer.bookingError'));
-      if (isAccompanied === true && groupIdempotencyStorageKey) {
-        try { sessionStorage.removeItem(groupIdempotencyStorageKey); } catch { /* Storage is optional. */ }
+      if (isAccompanied === true) {
         groupBookingIdempotencyRef.current = null;
       }
       cacheRef.current.clear();
       if (integrationKey) {
         bookingIdempotencyRef.current = null;
-        try { if (idempotencyStorageKey) sessionStorage.removeItem(idempotencyStorageKey); } catch { /* Storage is optional. */ }
+
       }
       if (waitlistOnly) {
         trackWaitlistJoined(appearance);
