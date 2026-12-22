@@ -347,11 +347,14 @@ export function BookingDrawerCanonical({
   const formattedServicePrice = new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR' }).format(serviceTotalPrice);
   const serviceTotalDuration = selectedServices.reduce((total, item) => total + Math.max(1, Number(item.durationMinutes ?? 30)), 0);
   const serviceTotalBuffer = selectedServices.reduce((total, item) => total + Math.max(0, Math.min(120, Number(item.bufferMinutes ?? 0))), 0);
+  const effectiveProfessionalBuffer = professional?.bufferMinutes == null
+    ? serviceTotalBuffer
+    : Math.max(0, Math.min(120, Number(professional.bufferMinutes)));
   const guestSequentialSlots = selectedSlot
     ? guestSlots.filter((slot) => {
         const [hour, minute] = slot.slice(0, 5).split(':').map(Number);
         const [startHour, startMinute] = selectedSlot.slice(0, 5).split(':').map(Number);
-        return hour * 60 + minute >= startHour * 60 + startMinute + serviceTotalDuration + serviceTotalBuffer;
+        return hour * 60 + minute >= startHour * 60 + startMinute + serviceTotalDuration + effectiveProfessionalBuffer;
       })
     : [];
 
@@ -1332,6 +1335,17 @@ export function BookingDrawerCanonical({
       );
     if (!selectedSlot)
       return toast.error(t('bookingDrawer.chooseAvailableTime'));
+    if (isAccompanied === true) {
+      if (!guestServiceIds.length || guestAvailabilityLoading || guestAvailabilityError || !guestProfessionalId) {
+        return toast.error(locale === 'pt' ? 'Confirma primeiro os serviços e a disponibilidade do convidado.' : 'Confirm the guest services and availability first.');
+      }
+      if (bookingArrangement === 'together' && (!guestSlots.includes(selectedSlot) || guestProfessionalId === professional?.id)) {
+        return toast.error(locale === 'pt' ? 'Escolhe dois profissionais disponíveis para o mesmo horário.' : 'Choose two available professionals for the same time.');
+      }
+      if (bookingArrangement === 'sequential' && (!guestSlot || !guestSequentialSlots.includes(guestSlot))) {
+        return toast.error(locale === 'pt' ? 'Escolhe um horário válido para o convidado, depois da tua marcação.' : 'Choose a valid time for the guest after your appointment.');
+      }
+    }
     setStep(4);
   }
 
@@ -1344,7 +1358,7 @@ export function BookingDrawerCanonical({
       if (!guestServiceIds.length) return toast.error(locale === 'pt' ? 'Seleciona os serviços do convidado.' : 'Choose the guest services.');
       if (!guestName.trim() || !guestPhone.trim() || !guestEmail.trim()) return toast.error(locale === 'pt' ? 'Preenche os dados do convidado.' : 'Complete the guest details.');
       if (!EMAIL_PATTERN.test(guestEmail.trim().toLowerCase())) return toast.error(locale === 'pt' ? 'O email do convidado não é válido.' : 'The guest email is invalid.');
-      if (guestPhone.replace(/\\D/g, '').length < 7) return toast.error(locale === 'pt' ? 'O telefone do convidado não é válido.' : 'The guest phone number is invalid.');
+      if (guestPhone.replace(/\D/g, '').length < 7) return toast.error(locale === 'pt' ? 'O telefone do convidado não é válido.' : 'The guest phone number is invalid.');
       if (requireBirthDate && !birthDateToIso(guestBirthDate)) return toast.error(locale === 'pt' ? 'Introduz a data de nascimento do convidado.' : 'Enter the guest date of birth.');
     }
     const birthDateIso = birthDateToIso(birthDate);
@@ -2207,8 +2221,8 @@ export function BookingDrawerCanonical({
                             {isAccompanied === true && shopPlan === 'pro' && !integrationKey ? (
                 <section className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4" aria-labelledby="companion-arrangement-heading">
                   <div>
-                    <h4 id="companion-arrangement-heading" className="text-sm font-semibold text-zinc-100">{locale === 'pt' ? 'Como preferem fazer as marcações?' : 'How would you like the appointments?'}</h4>
-                    <p className="mt-1 text-xs text-zinc-400">{locale === 'pt' ? 'Vamos procurar uma combinação que respeite a disponibilidade de cada profissional.' : 'We will find a combination that respects each professional’s availability.'}</p>
+                    <h4 id="companion-arrangement-heading" className="text-sm font-semibold text-zinc-100">{professionals.length === 1 && guestProfessionals.length === 1 ? (locale === 'pt' ? 'Em que horários preferem ser atendidos?' : 'What times would you prefer to be seen?') : (locale === 'pt' ? 'Como preferem fazer as marcações?' : 'How would you like the appointments?')}</h4>
+                    <p className="mt-1 text-xs text-zinc-400">{professionals.length === 1 && guestProfessionals.length === 1 ? (locale === 'pt' ? 'Como só existe um profissional disponível, vamos sugerir dois horários consecutivos, respeitando a duração dos serviços e o intervalo de preparação.' : 'Only one professional is available, so we will suggest consecutive times based on service duration and the professional’s buffer.') : (locale === 'pt' ? 'Vamos procurar uma combinação que respeite a disponibilidade de cada profissional.' : 'We will find a combination that respects each professional’s availability.')}</p>
                   </div>
                   {guestAvailabilityLoading ? <p className="text-xs text-zinc-400" role="status">{locale === 'pt' ? 'A verificar profissionais e horários do convidado…' : 'Checking guest professionals and times…'}</p> : null}
                   {guestAvailabilityError ? <p className="text-xs text-rose-300" role="alert">{locale === 'pt' ? 'Não encontrámos disponibilidade para os serviços do convidado nesta localização e data.' : 'No availability was found for the guest services at this location and date.'}</p> : null}
@@ -2224,6 +2238,7 @@ export function BookingDrawerCanonical({
                   ) : (
                     <p className="rounded-xl border border-emerald-300/15 bg-emerald-300/[0.04] p-3 text-xs text-zinc-300">{locale === 'pt' ? 'A disponibilidade permite fazer as duas marcações uma depois da outra.' : 'Availability supports booking the two appointments one after another.'}</p>
                   )}
+                  {guestProfessionals.length > 1 ? (
                   <div className="space-y-2">
                     <p className="text-xs font-semibold text-zinc-300">{locale === 'pt' ? 'Profissional do convidado' : 'Guest professional'}</p>
                     <div className="grid gap-2 sm:grid-cols-2">
@@ -2234,6 +2249,9 @@ export function BookingDrawerCanonical({
                       ))}
                     </div>
                   </div>
+                  ) : guestProfessionals.length === 1 ? (
+                    <p className="rounded-xl border border-emerald-300/15 bg-emerald-300/[0.04] p-3 text-xs text-zinc-300">{locale === 'pt' ? `O convidado será atendido automaticamente por ${guestProfessionals[0].name}.` : `Your guest will automatically be assigned to ${guestProfessionals[0].name}.`}</p>
+                  ) : null}
                 </section>
               ) : null}
               <section className="space-y-4" aria-labelledby="booking-date-time-title">
