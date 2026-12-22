@@ -15,7 +15,7 @@ async function authorize(request: Request, professionalId: string) {
   }
   const { data: professional, error } = await tenant.admin
     .from('professionals')
-    .select('id')
+    .select('id,accepts_multiple_services')
     .eq('id', professionalId)
     .eq('barbershop_id', tenant.barbershopId)
     .eq('active', true)
@@ -26,7 +26,7 @@ async function authorize(request: Request, professionalId: string) {
   if (!professional) {
     return { ok: false as const, response: NextResponse.json({ error: 'Profissional não encontrado.' }, { status: 404 }) };
   }
-  return { ok: true as const, admin: tenant.admin, barbershopId: tenant.barbershopId };
+  return { ok: true as const, admin: tenant.admin, barbershopId: tenant.barbershopId, professional };
 }
 
 export async function GET(
@@ -52,6 +52,7 @@ export async function GET(
   }
   const serviceIds = (assignments ?? []).map((item) => item.service_id);
   return NextResponse.json({
+    acceptsMultipleServices: access.professional.accepts_multiple_services !== false,
     restricted: serviceIds.length > 0,
     serviceIds,
     services: services ?? [],
@@ -66,9 +67,13 @@ export async function PUT(
   const access = await authorize(request, professionalId);
   if (!access.ok) return access.response;
 
-  const body = await readJsonObject(request, { maxBytes: 16_384, allowedKeys: ['serviceIds'] });
+  const body = await readJsonObject(request, { maxBytes: 16_384, allowedKeys: ['serviceIds', 'acceptsMultipleServices'] });
   if (!body.ok) return body.response;
   const rawIds = body.value.serviceIds;
+  const acceptsMultipleServices = body.value.acceptsMultipleServices;
+  if (typeof acceptsMultipleServices !== 'boolean') {
+    return NextResponse.json({ error: 'Indica se o profissional aceita vários serviços.' }, { status: 400 });
+  }
   if (!Array.isArray(rawIds) || rawIds.length > 500 || rawIds.some((id) => typeof id !== 'string' || !UUID_PATTERN.test(id))) {
     return NextResponse.json({ error: 'Seleciona uma lista válida de serviços.' }, { status: 400 });
   }
@@ -76,6 +81,12 @@ export async function PUT(
   if (new Set(serviceIds).size !== serviceIds.length) {
     return NextResponse.json({ error: 'Existem serviços repetidos na seleção.' }, { status: 400 });
   }
+
+  const { error: preferenceError } = await access.admin.from('professionals')
+    .update({ accepts_multiple_services: acceptsMultipleServices })
+    .eq('id', professionalId)
+    .eq('barbershop_id', access.barbershopId);
+  if (preferenceError) return NextResponse.json({ error: 'Não foi possível guardar a preferência de vários serviços.' }, { status: 503 });
 
   const { data, error } = await access.admin.rpc('replace_professional_service_assignments', {
     p_barbershop_id: access.barbershopId,
@@ -86,5 +97,5 @@ export async function PUT(
     const status = error.code === '23514' || error.code === '22023' ? 409 : 503;
     return NextResponse.json({ error: status === 409 ? 'A seleção já não é válida. Atualiza os serviços e tenta novamente.' : 'Não foi possível guardar as atribuições.' }, { status });
   }
-  return NextResponse.json({ success: true, ...data });
+  return NextResponse.json({ success: true, acceptsMultipleServices, ...data });
 }
