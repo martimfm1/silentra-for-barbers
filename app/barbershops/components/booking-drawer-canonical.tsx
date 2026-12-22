@@ -167,6 +167,12 @@ export function BookingDrawerCanonical({
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>(initialServiceSelection);
   const [isAccompanied, setIsAccompanied] = useState<boolean | null>(null);
   const [guestServiceIds, setGuestServiceIds] = useState<string[]>([]);
+  const [bookingArrangement, setBookingArrangement] = useState<'together' | 'sequential'>('together');
+  const [guestName, setGuestName] = useState('');
+  const [guestPhone, setGuestPhone] = useState('');
+  const [guestEmail, setGuestEmail] = useState('');
+  const [guestBirthDate, setGuestBirthDate] = useState('');
+
 
   const [professional, setProfessional] =
     useState<MarketplaceProfessional | null>(null);
@@ -1229,6 +1235,13 @@ export function BookingDrawerCanonical({
     if (!EMAIL_PATTERN.test(email.trim().toLowerCase())) return toast.error(locale === 'pt' ? 'Introduz um email válido.' : 'Enter a valid email address.');
     if (phone.replace(/\D/g, '').length < 7) return toast.error(locale === 'pt' ? 'Introduz um número de telemóvel válido.' : 'Enter a valid phone number.');
     if (waitlistOnly && !waitlistConsent) return toast.error(locale === 'en' ? 'Please accept the waitlist contact notice.' : 'Aceita o aviso de contacto para entrares na lista de espera.');
+    if (isAccompanied === true) {
+      if (!guestServiceIds.length) return toast.error(locale === 'pt' ? 'Seleciona os serviços do convidado.' : 'Choose the guest services.');
+      if (!guestName.trim() || !guestPhone.trim() || !guestEmail.trim()) return toast.error(locale === 'pt' ? 'Preenche os dados do convidado.' : 'Complete the guest details.');
+      if (!EMAIL_PATTERN.test(guestEmail.trim().toLowerCase())) return toast.error(locale === 'pt' ? 'O email do convidado não é válido.' : 'The guest email is invalid.');
+      if (guestPhone.replace(/\\D/g, '').length < 7) return toast.error(locale === 'pt' ? 'O telefone do convidado não é válido.' : 'The guest phone number is invalid.');
+      if (requireBirthDate && !birthDateToIso(guestBirthDate)) return toast.error(locale === 'pt' ? 'Introduz a data de nascimento do convidado.' : 'Enter the guest date of birth.');
+    }
     const birthDateIso = birthDateToIso(birthDate);
     if (!waitlistOnly && requireBirthDate && !birthDateIso) return toast.error(t('bookingDrawer.validBirthDate'));
     if (!waitlistOnly && prepaymentPolicyPending) return toast.error(locale === 'pt' ? 'Confirma o email e o telemóvel para verificarmos as condições de pré-pagamento.' : 'Confirm your email and phone so we can verify the prepayment terms.');
@@ -1241,6 +1254,7 @@ export function BookingDrawerCanonical({
       !shop ||
       (!professional && !(waitlistOnly && waitlistAnyProfessional)) ||
       selectedServices.length === 0 ||
+      (isAccompanied === true && (!guestServiceIds.length || !guestName.trim() || !guestPhone.trim() || !guestEmail.trim())) ||
       !currentDay ||
       (!waitlistOnly && !selectedSlot)
     )
@@ -1796,10 +1810,10 @@ export function BookingDrawerCanonical({
                     </p>
                   </div>
                   <div className="flex shrink-0 gap-2">
-                    <Button type="button" size="sm" variant={isAccompanied === false ? 'default' : 'outline'} aria-pressed={isAccompanied === false} onClick={() => { setIsAccompanied(false); setGuestServiceIds([]); }}>
+                    <Button type="button" size="sm" variant={isAccompanied === false ? 'default' : 'outline'} aria-pressed={isAccompanied === false} onClick={() => { setIsAccompanied(false); setGuestServiceIds([]); setGuestName(''); setGuestPhone(''); setGuestEmail(''); setGuestBirthDate(''); setBookingArrangement('together'); }}>
                       {locale === 'pt' ? 'Não' : 'No'}
                     </Button>
-                    <Button type="button" size="sm" variant={isAccompanied === true ? 'default' : 'outline'} aria-pressed={isAccompanied === true} onClick={() => setIsAccompanied(true)}>
+                    <Button type="button" size="sm" variant={isAccompanied === true ? 'default' : 'outline'} aria-pressed={isAccompanied === true} onClick={() => { setIsAccompanied(true); if (professionals.length === 1) setBookingArrangement('sequential'); }}>
                       {locale === 'pt' ? 'Sim' : 'Yes'}
                     </Button>
                   </div>
@@ -2397,6 +2411,32 @@ export function BookingDrawerCanonical({
                         : 'Aceito receber novidades, ofertas e campanhas de aniversário por email desta barbearia. Posso cancelar a subscrição a qualquer momento.'}
                     </span>
                   </label>
+                )}
+                {isAccompanied === true && (
+                  <section className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4" aria-labelledby="guest-details-heading">
+                    <div>
+                      <h3 id="guest-details-heading" className="text-sm font-semibold text-zinc-100">{locale === 'pt' ? 'Dados do convidado' : 'Guest details'}</h3>
+                      <p className="mt-1 text-xs text-zinc-400">{locale === 'pt' ? 'Cada pessoa recebe a sua própria marcação e confirmação.' : 'Each person receives their own booking and confirmation.'}</p>
+                    </div>
+                    <label className="grid gap-1.5 text-xs text-zinc-400">
+                      <span>{locale === 'pt' ? 'Nome do convidado' : 'Guest name'} *</span>
+                      <Input value={guestName} onChange={(event) => setGuestName(event.target.value)} autoComplete="off" placeholder={locale === 'pt' ? 'Nome completo' : 'Full name'} />
+                    </label>
+                    <label className="grid gap-1.5 text-xs text-zinc-400">
+                      <span>{locale === 'pt' ? 'Telemóvel do convidado' : 'Guest phone'} *</span>
+                      <Input value={guestPhone} onChange={(event) => setGuestPhone(event.target.value)} inputMode="tel" autoComplete="off" placeholder="912 345 678" />
+                    </label>
+                    <label className="grid gap-1.5 text-xs text-zinc-400">
+                      <span>{locale === 'pt' ? 'Email do convidado' : 'Guest email'} *</span>
+                      <Input type="email" value={guestEmail} onChange={(event) => setGuestEmail(event.target.value)} autoComplete="off" placeholder="nome@email.com" />
+                    </label>
+                    {!waitlistOnly && requireBirthDate ? (
+                      <label className="grid gap-1.5 text-xs text-zinc-400">
+                        <span>{locale === 'pt' ? 'Data de nascimento do convidado' : 'Guest date of birth'} *</span>
+                        <Input value={guestBirthDate} onChange={(event) => setGuestBirthDate(formatBirthDate(event.target.value))} inputMode="numeric" maxLength={10} placeholder="DD/MM/AAAA" autoComplete="off" />
+                      </label>
+                    ) : null}
+                  </section>
                 )}
                 {!waitlistOnly && requireBirthDate && (
                   <label className="grid gap-1.5 text-xs text-zinc-400">
