@@ -81,6 +81,7 @@ assert.match(settings, /new IntersectionObserver/);
 assert.match(search, /normalizeSearchText|normalizeText|removeDiacritics/);
 assert.match(settings, /SettingsSearch/);
 assert.match(search, /size-11 -translate-y-1\/2/);
+assert.match(search, /max-h-\[min\(60dvh,32rem\)\]/);
 
 // Shared primitives and switches must remain touch-friendly and readable.
 assert.match(primitives, /min-h-11/);
