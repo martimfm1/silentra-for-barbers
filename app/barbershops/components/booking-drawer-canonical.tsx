@@ -1309,7 +1309,13 @@ export function BookingDrawerCanonical({
       !currentDayUnavailable &&
       !loadingDayAvailability &&
       dayAvailabilityReady &&
-      !dayAvailabilityError,
+      !dayAvailabilityError &&
+      (isAccompanied !== true || (
+        guestServiceIds.length > 0 && !guestAvailabilityLoading && !guestAvailabilityError && Boolean(guestProfessionalId) &&
+        (bookingArrangement === 'together'
+          ? Boolean(selectedSlot && guestSlots.includes(selectedSlot) && guestProfessionalId !== professional?.id)
+          : Boolean(guestSlot && guestSequentialSlots.includes(guestSlot)))
+      )),
   );
 
   function continueOne() {
@@ -1382,7 +1388,7 @@ export function BookingDrawerCanonical({
     }
     const birthDateIso = birthDateToIso(birthDate);
     if (!waitlistOnly && requireBirthDate && !birthDateIso) return toast.error(t('bookingDrawer.validBirthDate'));
-    if (isAccompanied === true && guestServices.some((item) => item.prepaymentEnabled === true)) return toast.error(locale === 'pt' ? 'Um dos serviços do convidado exige pré-pagamento. Para respeitar as condições da barbearia, faz estas marcações separadamente.' : 'One of the guest services requires prepayment. To respect the shop policy, book these separately.');
+    if (isAccompanied === true && [...selectedServices, ...guestServices].some((item) => item.prepaymentEnabled === true)) return toast.error(locale === 'pt' ? 'Um dos serviços tem condições de pré-pagamento que ainda não podem ser processadas em conjunto. Faz estas duas marcações separadamente para respeitar a política da barbearia.' : 'One of the services has prepayment terms that cannot yet be processed together. Please book these separately to respect the shop policy.');
     if (!waitlistOnly && prepaymentPolicyPending) return toast.error(locale === 'pt' ? 'Confirma o email e o telemóvel para verificarmos as condições de pré-pagamento.' : 'Confirm your email and phone so we can verify the prepayment terms.');
     if (!waitlistOnly && prepaymentIsMandatory && !manualPrepayment?.enabled) return toast.error(locale === 'pt' ? 'A barbearia ainda não tem o pré-pagamento MB WAY disponível. Contacta a barbearia antes de reservar.' : 'This barbershop has not enabled MB WAY prepayments. Contact the shop before booking.');
     setStep(5);
@@ -1393,13 +1399,15 @@ export function BookingDrawerCanonical({
       !shop ||
       (!professional && !(waitlistOnly && waitlistAnyProfessional)) ||
       selectedServices.length === 0 ||
-      (isAccompanied === true && (!guestServiceIds.length || !guestName.trim() || !guestPhone.trim() || !guestEmail.trim())) ||
+      (isAccompanied === true && (!guestServiceIds.length || !guestName.trim() || !guestPhone.trim() || !guestEmail.trim() || !guestProfessionalId || (bookingArrangement === 'together' ? (!selectedSlot || !guestSlots.includes(selectedSlot) || guestProfessionalId === professional?.id) : (!guestSlot || !guestSequentialSlots.includes(guestSlot))))) ||
       !currentDay ||
       (!waitlistOnly && !selectedSlot)
     )
       return;
     if (!name.trim() || !phone.trim() || !email.trim())
       return toast.error(t('bookingDrawer.requiredFields'));
+    if (isAccompanied === true && [...selectedServices, ...guestServices].some((item) => item.prepaymentEnabled === true))
+      return toast.error(locale === 'pt' ? 'Um dos serviços tem condições de pré-pagamento que ainda não podem ser processadas em conjunto. Faz estas duas marcações separadamente.' : 'One of the services has prepayment terms that cannot yet be processed together. Please book these separately.');
     if (!waitlistOnly && prepaymentPolicyPending)
       return toast.error(
         locale === 'pt'
