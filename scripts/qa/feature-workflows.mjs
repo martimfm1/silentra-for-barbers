@@ -202,6 +202,9 @@ assert.match(mbwayBookingDrawer, /appointment\.durationMinutes \+ appointment\.b
 assert.match(mbwayBookingDrawer, /'\/api\/bookings\/group'/);
 assert.match(proBookingPage, /agendaHeroLayout = true/);
 assert.match(proBookingPage, /silentra:pro-booking-theme:/);
+assert.match(proBookingPage, /appearance=\{agendaHeroLayout \? 'agenda' : 'default'\}/);
+assert.match(proBookingPage, /colorScheme=\{agendaHeroLayout \? pageTheme : 'light'\}/);
+assert.match(proBookingPage, /colorScheme="light"/);
 assert.match(bookingApi, /create_multi_service_booking_for_integration_atomic/);
 assert.match(
   locationBookingMigration,
