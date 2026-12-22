@@ -2016,7 +2016,7 @@ export function BookingDrawerCanonical({
                     <Button type="button" size="sm" variant={isAccompanied === false ? 'default' : 'outline'} aria-pressed={isAccompanied === false} onClick={() => { setIsAccompanied(false); setGuestServiceIds([]); setGuestName(''); setGuestPhone(''); setGuestEmail(''); setGuestBirthDate(''); setBookingArrangement('together'); }}>
                       {locale === 'pt' ? 'Não' : 'No'}
                     </Button>
-                    <Button type="button" size="sm" variant={isAccompanied === true ? 'default' : 'outline'} aria-pressed={isAccompanied === true} onClick={() => { setIsAccompanied(true); if (professionals.length === 1) setBookingArrangement('sequential'); }}>
+                    <Button type="button" size="sm" variant={isAccompanied === true ? 'default' : 'outline'} aria-pressed={isAccompanied === true} onClick={() => { setIsAccompanied(true); setPrepaymentSelected(false); if (professionals.length === 1) setBookingArrangement('sequential'); }}>
                       {locale === 'pt' ? 'Sim' : 'Yes'}
                     </Button>
                   </div>
@@ -2753,7 +2753,7 @@ export function BookingDrawerCanonical({
                   </label>
                 )}
 
-                {!waitlistOnly && prepaymentPolicyPending && !manualPrepayment?.enabled && (
+                {!waitlistOnly && isAccompanied !== true && prepaymentPolicyPending && !manualPrepayment?.enabled && (
                   <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[.05] p-4 text-xs leading-5 text-amber-100">
                     {locale === 'pt'
                       ? 'Este serviço tem condições de pré-pagamento para determinados clientes. Introduz email e telemóvel válidos para verificarmos se se aplicam. A barbearia terá de ativar o MB WAY para concluir uma reserva que exija pagamento.'
@@ -2772,7 +2772,7 @@ export function BookingDrawerCanonical({
                   </div>
                 )}
 
-                {!waitlistOnly && manualPrepayment?.enabled && (
+                {!waitlistOnly && isAccompanied !== true && manualPrepayment?.enabled && (
                   <div className="overflow-hidden rounded-2xl border border-emerald-400/20 bg-emerald-400/[.035]">
                     {prepaymentPolicyPending ? (
                       <div className="p-4 text-xs leading-5 text-zinc-400">
@@ -2849,7 +2849,7 @@ export function BookingDrawerCanonical({
                     )}
                   </div>
                 )}
-                {!waitlistOnly && prepaymentIsMandatory && !manualPrepayment?.enabled && (
+                {!waitlistOnly && isAccompanied !== true && prepaymentIsMandatory && !manualPrepayment?.enabled && (
                   <div role="alert" className="rounded-2xl border border-amber-400/20 bg-amber-400/[.05] p-4 text-xs leading-5 text-amber-100">
                     {locale === 'pt'
                       ? 'Este serviço exige pré-pagamento, mas a barbearia ainda não tem o MB WAY configurado e disponível. Contacta a barbearia para concluir a reserva.'
@@ -2903,7 +2903,7 @@ export function BookingDrawerCanonical({
 
                 <Button
                   type="button"
-                  disabled={submitting || (!waitlistOnly && (prepaymentPolicyPending || (prepaymentIsMandatory && !manualPrepayment?.enabled)))}
+                  disabled={submitting || (!waitlistOnly && isAccompanied !== true && (prepaymentPolicyPending || (prepaymentIsMandatory && !manualPrepayment?.enabled)))}
                   onClick={continueToReview}
                   className="w-full"
                 >
