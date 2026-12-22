@@ -90,7 +90,7 @@ export default function ProBookingPage({
   embedMode = false,
   embedAppearance,
   hideClosedDays = false,
-  agendaHeroLayout = true,
+  agendaHeroLayout = false,
 }: ProBookingPageProps) {
   const { t, locale } = useLanguage();
   const [pageTheme, setPageTheme] = useState<'light' | 'dark'>('light');
@@ -234,7 +234,7 @@ export default function ProBookingPage({
           integrationKey={integrationKey}
           integrationToken={integrationToken}
           appearance="agenda"
-          colorScheme={pageTheme}
+          colorScheme={agendaHeroLayout ? pageTheme : 'light'}
           hideClosedDays={hideClosedDays}
           requireBirthDate={requireBirthDate}
           cancellationWindowHours={cancellationWindowHours}
@@ -274,11 +274,13 @@ export default function ProBookingPage({
 
   return (
     <main
-      data-pro-booking-theme={pageTheme}
+      data-pro-booking-theme={agendaHeroLayout ? pageTheme : undefined}
       className={
-        pageTheme === 'light'
-          ? 'relative silentra-page-shell min-h-screen overflow-x-clip bg-[#f7f7f5] text-[#171717]'
-          : 'relative silentra-page-shell min-h-screen overflow-x-clip bg-[#09090b] text-zinc-50'
+        agendaHeroLayout
+          ? pageTheme === 'light'
+            ? 'relative silentra-page-shell min-h-screen overflow-x-clip bg-[#f7f7f5] text-[#171717]'
+            : 'relative silentra-page-shell min-h-screen overflow-x-clip bg-[#09090b] text-zinc-50'
+          : 'relative silentra-page-shell min-h-screen overflow-x-clip bg-zinc-950 text-zinc-100'
       }
     >
       <style jsx global>{`
@@ -645,6 +647,7 @@ export default function ProBookingPage({
         </>
       )}
 
+      {agendaHeroLayout ? (
       <div className="mx-auto flex w-full justify-center px-4 pb-8 pt-2">
         <div
           role="group"
@@ -676,6 +679,7 @@ export default function ProBookingPage({
           </button>
         </div>
       </div>
+      ) : null}
       <BookingDrawer
         shop={bookingShop}
         isOpen={bookingOpen && embedSessionReady}
