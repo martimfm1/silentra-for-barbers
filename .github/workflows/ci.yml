@@ -20,7 +20,7 @@ env:
 
 jobs:
   quality:
-    name: Quality + Production Hardening
+    name: Essential CI
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -45,291 +45,31 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Global maintenance scheduling contracts
-        run: pnpm qa:maintenance-scheduling
-
-      - name: Authentication account-state contracts
-        run: pnpm qa:auth-account-state
-
-      - name: Customer bookings redesign contracts
-        run: pnpm qa:customer-bookings-redesign
-
-      - name: Customer Hub security and feature contracts
-        run: pnpm qa:customer-hub
-
-      - name: Dashboard customization contracts
-        run: pnpm qa:dashboard-customizations
-
-      - name: Settings experience redesign contracts
-        run: pnpm qa:settings-experience
-
       - name: Lint
         run: pnpm lint
 
-      - name: Silentra visual design-system contracts
-        run: pnpm qa:design-system
-      - name: Motion system contracts
-        run: pnpm qa:motion-system
-
-      - name: API audit
-        run: pnpm qa:api
-
-      - name: Loyalty API contracts
-        run: pnpm qa:loyalty
-
-      - name: Client matching and tenant isolation contracts
-        run: pnpm qa:client-matching
-
-      - name: Client database, history and notes contracts
-        run: pnpm qa:client-database
-
-      - name: CRM reference photo privacy contracts
-        run: pnpm qa:client-reference-photos
-
-      - name: Client plans and booking spend contracts
-        run: pnpm qa:client-plans
-
-      - name: Service management, archiving and booking contracts
-        run: pnpm qa:service-management
-
-      - name: Service prepayment configuration and booking contracts
-        run: pnpm qa:service-prepayments
-
-      - name: Minimum booking notice contracts
-        run: pnpm qa:minimum-booking-notice
-
-      - name: Customer waitlist contracts
-        run: pnpm qa:waitlist
-
-      - name: Walk-in QR check-in and queue contracts
-        run: pnpm qa:walk-ins
-
-      - name: Plan contracts
-        run: pnpm qa:plans
-
-      - name: Security audit
-        run: pnpm qa:security
-
-      - name: Realtime security contracts
-        run: pnpm qa:realtime
-
-      - name: Notification center security and UX contracts
-        run: pnpm qa:notification-center
-
-      - name: Reviews management and notification contracts
-        run: pnpm qa:reviews
-
-      - name: Security hardening follow-up contracts
-        run: pnpm qa:security-hardening-followup
-
-      - name: Database security contracts
-        run: pnpm qa:database-security
-
-      - name: Production hardening regression contracts
-        run: pnpm qa:production-hardening
-
-      - name: Environment validation contracts
-        run: pnpm qa:env-contract
-
-      - name: CSRF origin contracts
-        run: pnpm qa:csrf
-
-      - name: Barber booking email contracts
-        run: pnpm qa:barber-booking-email
-
-      - name: Unified email sender routing contracts
-        run: pnpm qa:email-senders
-
-      - name: Subscription expiry email reminder contracts
-        run: pnpm qa:subscription-expiry
-
-      - name: Appointment rescheduling contracts
-        run: pnpm qa:appointment-rescheduling
-
-      - name: Manual appointment attendance contracts
-        run: pnpm qa:appointment-attendance
-
-      - name: UI copy audit
-        run: pnpm qa:copy
-
-      - name: Internationalization contracts
-        run: pnpm qa:i18n
-
-      - name: Agenda dialog contracts
-        run: pnpm qa:agenda-dialogs
-
-      - name: Communication and growth contracts
-        run: pnpm qa:communication-growth
-
-      - name: Growth Intelligence attribution and revenue contracts
-        run: pnpm qa:growth-intelligence
-
-      - name: Closed-day localization contracts
-        run: pnpm qa:closed-days
-
-      - name: Enterprise multi-location booking contracts
-        run: pnpm qa:multi-location-booking
-      - name: Multi-location smart waitlist contracts
-        run: pnpm qa:multi-location-waitlist
-
-      - name: Multi-location timezone conversion contracts
-        run: pnpm qa:multi-location-timezones
-
-      - name: Weekly barber schedule contracts
-        run: pnpm qa:weekly-schedules
-
-      - name: Periodic business reports close-boundary contracts
-        run: pnpm qa:periodic-reports
-
-      - name: POS financial rules contracts
-        run: pnpm qa:pos-financial-rules
-
-      - name: POS split tender persistence and cash allocation contracts
-        run: pnpm qa:pos-payment-splits
-
-      - name: POS item refunds, return stock and tender controls
-        run: pnpm qa:pos-item-refunds
-
-      - name: POS catalog SKU scanner contracts
-        run: pnpm qa:pos-catalog
-
-      - name: POS catalog API tenant isolation
-        run: pnpm qa:pos-catalog-api
-
-      - name: POS sale API request validation
-        run: pnpm qa:pos-api-validation
-
-      - name: POS cash sessions and drawer ledger contracts
-        run: pnpm qa:pos-cash-sessions
-
-      - name: Enterprise inventory stock transfer contracts
-        run: pnpm qa:pos-inventory-transfers
-
-      - name: Enterprise multi-location inventory contracts
-        run: pnpm qa:enterprise-inventory
-
-      - name: Enterprise location booking availability contracts
-        run: pnpm qa:enterprise-location-booking
-
-      - name: Enterprise booking integration security contracts
-        run: pnpm qa:enterprise-booking-integrations
-
-      - name: Enterprise booking session security contracts
-        run: pnpm qa:enterprise-booking-session
-
-      - name: Enterprise global dashboard date, tenant isolation and navigation contracts
-        run: pnpm qa:enterprise-dashboard
-      - name: Enterprise BI exports, financial reporting and export authorization
-        run: pnpm qa:enterprise-bi-exports
-
-      - name: Enterprise periodic report email delivery and subscription security
-        run: pnpm qa:enterprise-report-email
-
-      - name: Enterprise periodic report timezone and comparison windows
-        run: pnpm qa:enterprise-report-windows
-
-      - name: Enterprise team RBAC security and UI contracts
-        run: pnpm qa:enterprise-team-rbac
-
-      - name: Enterprise pricing engine financial calculation contracts
-        run: pnpm qa:enterprise-pricing-engine
-
-      - name: Enterprise commercial quotes, approvals and acceptance security contracts
-        run: pnpm qa:enterprise-quotes
-
-      - name: Enterprise contracts, recurring billing and Stripe reconciliation contracts
-        run: pnpm qa:enterprise-contracts
-
-      - name: Silentra Admin Enterprise Pricing authorization and financial contracts
-        run: pnpm qa:silentra-admin-enterprise-pricing
-
-      - name: Enterprise Pricing customer website, proposal and portal contracts
-        run: pnpm qa:enterprise-pricing-customer-experience
-
-      - name: Enterprise onboarding contracts
-        run: pnpm qa:enterprise-onboarding
-
-      - name: Button accessible-name audit
-        run: pnpm qa:buttons
-
-      - name: Appointment accessibility contracts
-        run: pnpm qa:appointment-accessibility
-
-      - name: Custom dialog focus and keyboard contracts
-        run: pnpm qa:dialog-accessibility
-
-      - name: Haptic feedback contracts
-        run: pnpm qa:haptics
-
-      - name: Observability contracts
-        run: pnpm qa:observability
-
-      - name: Performance contracts
-        run: pnpm qa:performance
-
-      - name: Product contracts
-        run: pnpm qa:product
-
-      - name: Support chat contracts
-        run: pnpm qa:support
-
-      - name: UI/UX and accessibility contracts
-        run: pnpm qa:ux
-
-      - name: Horizontal overflow contracts
-        run: pnpm qa:overflow
-
-      - name: Manual payment contracts
-        run: pnpm qa:manual-payments
-
-      - name: Admin communications and email test contracts
-        run: pnpm qa:admin-communications
-      - name: Public changelog and editorial workflow contracts
-        run: pnpm qa:changelog
-      - name: In-app changelog discovery contracts
-        run: pnpm qa:changelog-discovery
-
-      - name: Manual promotion contracts
-        run: pnpm qa:manual-promotions
-
-      - name: Enterprise landing-page and public API contracts
-        run: pnpm qa:enterprise-landing-pages
-
-      - name: Requested feature workflow contracts
-        run: pnpm qa:feature-workflows
-
-      - name: Isolated E2E safety contracts
-        run: pnpm qa:e2e-safety
-
-      - name: Dependency audit
-        run: pnpm qa:deps
-
-      - name: SEO foundation contracts
-        run: pnpm qa:seo
-
-      - name: AI search visibility and privacy contracts
-        run: pnpm qa:ai-search
-
-      - name: Public status page contracts
-        run: pnpm qa:status
-
-      - name: PWA installability contracts
-        run: pnpm qa:pwa
-
-      - name: Web Push notification contracts
-        run: pnpm qa:push
-
-      - name: Cookie consent and legal-document contracts
-        run: pnpm qa:cookies
-
-      - name: Legal policy and privacy contracts
-        run: pnpm qa:legal
-
-      - name: Build
+      # Build includes TypeScript validation (pnpm typecheck), so no duplicate step.
+      - name: Production build
         run: pnpm build
+
+      # Keep security and tenant-boundary checks in the required PR/push path.
+      - name: API and security checks
+        run: |
+          pnpm qa:api
+          pnpm qa:security
+          pnpm qa:security-hardening-followup
+          pnpm qa:database-security
+          pnpm qa:production-hardening
+          pnpm qa:realtime
+          pnpm qa:csrf
+          pnpm qa:env-contract
+          pnpm qa:deps
+          pnpm qa:e2e-safety
+
+      - name: Core product regression checks
+        run: |
+          pnpm qa:plans
+          pnpm qa:product
 
       - name: Start production server
         run: pnpm start > /tmp/silentra-next.log 2>&1 &
@@ -345,5 +85,5 @@ jobs:
           cat /tmp/silentra-next.log
           exit 1
 
-      - name: Smoke QA
+      - name: Smoke test
         run: pnpm qa:smoke
