@@ -199,6 +199,7 @@ export default function SettingsPageOrganized() {
   const canDirectory = hasFeature('directory_visibility');
   const canManualMbway = hasFeature('manual_mbway_prepayment');
   const automationAllowed = plan === 'pro' || plan === 'enterprise';
+  const [activeSettingsSection, setActiveSettingsSection] = useState("settings-business-category");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -749,7 +750,7 @@ export default function SettingsPageOrganized() {
 
   return (
     <div className="settings-page min-h-screen bg-transparent text-zinc-50">
-      <div className="mx-auto max-w-7xl px-4 pb-28 pt-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1440px] min-w-0 px-4 pb-28 pt-4 sm:px-6 lg:px-8">
         {loadError && initial && (
           <div
             role="alert"
@@ -762,7 +763,7 @@ export default function SettingsPageOrganized() {
             </Button>
           </div>
         )}
-        <header className="sticky top-0 z-30 -mx-4 border-b bg-zinc-950/10 px-4 py-4 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <header className="sticky top-0 z-30 -mx-4 border-b border-white/[.08] bg-zinc-950/90 px-4 py-4 backdrop-blur-xl supports-[backdrop-filter]:bg-zinc-950/75 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           <div className="flex items-center justify-between gap-2 sm:gap-3">
             <div className="flex min-w-0 items-center gap-3">
               <Link
@@ -864,8 +865,26 @@ export default function SettingsPageOrganized() {
               </span>
             </Link>
           )}
-          <div className="min-w-0 space-y-3">
-            <details open data-settings-category className="settings-accordion group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-white/[.012]">
+          <div className="grid min-w-0 gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start">
+            <nav aria-label={locale === 'en' ? 'Settings categories' : 'Categorias das definições'} className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-4 lg:sticky lg:top-28 lg:grid-cols-1 lg:self-start">
+              <p className="col-span-full hidden px-2 pb-1 text-[11px] font-semibold uppercase tracking-[.14em] text-zinc-400 lg:block">{locale === 'en' ? 'Your settings' : 'As tuas definições'}</p>
+              {[
+                { id: 'settings-business-category', label: locale === 'en' ? 'Business' : 'Negócio' },
+                { id: 'settings-appearance-category', label: locale === 'en' ? 'Appearance' : 'Aparência' },
+                { id: 'settings-hours', label: locale === 'en' ? 'Working hours' : 'Horários' },
+                { id: 'settings-rules-category', label: locale === 'en' ? 'Booking rules' : 'Marcações' },
+                { id: 'settings-periodic-reports', label: locale === 'en' ? 'Reports' : 'Relatórios' },
+                { id: 'public-profile', label: locale === 'en' ? 'Public profile' : 'Perfil público' },
+                { id: 'settings-notifications-category', label: locale === 'en' ? 'Notifications' : 'Notificações' },
+                { id: 'settings-account-category', label: locale === 'en' ? 'Account & security' : 'Conta e segurança' },
+              ].map((item) => (
+                <a key={item.id} href={`#${item.id}`} onClick={() => setActiveSettingsSection(item.id)} aria-current={activeSettingsSection === item.id ? 'location' : undefined} className={cn('flex min-h-11 min-w-0 items-center rounded-xl border px-3 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 lg:justify-start', activeSettingsSection === item.id ? 'border-emerald-400/30 bg-emerald-400/[.09] text-emerald-100' : 'border-white/[.07] bg-white/[.02] text-zinc-300 hover:border-white/15 hover:bg-white/[.05] hover:text-white')}>
+                  <span className="min-w-0 truncate">{item.label}</span>
+                </a>
+              ))}
+            </nav>
+            <div className="min-w-0 space-y-3">
+            <details id="settings-business-category" open data-settings-category className="settings-accordion group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-white/[.012]">
   <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
     <span className="flex min-w-0 items-center gap-3">
       <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/15 bg-emerald-400/[.06] text-emerald-300" aria-hidden="true">
@@ -1057,7 +1076,7 @@ export default function SettingsPageOrganized() {
   </div>
 </details>
 
-<details data-settings-category className="settings-accordion group min-w-0 overflow-hidden rounded-2xl border border-white/[.09] bg-white/[.012] shadow-[0_12px_36px_rgba(0,0,0,0.12)]">
+<details id="settings-appearance-category" data-settings-category className="settings-accordion group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-white/[.012]">
   <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
     <span className="flex min-w-0 items-center gap-3">
       <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-white/10 bg-white/[.045] text-zinc-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]" aria-hidden="true">
@@ -1287,7 +1306,7 @@ export default function SettingsPageOrganized() {
 <WeeklyScheduleSettings barbershopId={barbershopId!} locale={locale} />
   </div>
 </details>
-            <details data-settings-category className="settings-accordion group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-white/[.012]">
+            <details id="settings-rules-category" data-settings-category className="settings-accordion group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-white/[.012]">
   <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
     <span className="flex min-w-0 items-center gap-3">
       <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/15 bg-amber-400/[.06] text-amber-300" aria-hidden="true">
@@ -1695,7 +1714,7 @@ export default function SettingsPageOrganized() {
   </div>
 </details>
             
-<details data-settings-category className="settings-accordion group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-white/[.012]">
+<details id="settings-notifications-category" data-settings-category className="settings-accordion group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-white/[.012]">
   <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
     <span className="flex min-w-0 items-center gap-3">
       <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-fuchsia-400/15 bg-fuchsia-400/[.06] text-fuchsia-300" aria-hidden="true">
@@ -1729,7 +1748,7 @@ export default function SettingsPageOrganized() {
             
             
             
-            <details data-settings-category className="settings-accordion settings-account-security group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-white/[.012]">
+            <details id="settings-account-category" data-settings-category className="settings-accordion settings-account-security group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-white/[.012]">
   <summary className="flex min-h-[5.25rem] cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden sm:px-5">
     <span className="flex min-w-0 items-center gap-3">
       <span className="account-security-icon" aria-hidden="true">
@@ -1874,6 +1893,7 @@ export default function SettingsPageOrganized() {
     </details>
   </div>
 </details>
+            </div>
           </div>
         </div>
       </div>
