@@ -1497,6 +1497,7 @@ export default function SettingsPageOrganized() {
                           onCheckedChange={(v) =>
                             set({ allow_online_bookings: v })
                           }
+                          aria-label={t('settingsPage.allowOnline')}
                         />
                       </div>
                       <div className="flex items-center justify-between gap-4 border-t border-white/[.07] pt-4">
@@ -1587,6 +1588,7 @@ export default function SettingsPageOrganized() {
                             automationAllowed &&
                             set({ auto_confirm_bookings: v })
                           }
+                          aria-label={t('settingsPage.autoConfirm')}
                         />
                       </div>
                       <div className="flex items-center justify-between gap-4 border-t border-white/[.07] pt-4">
@@ -1607,6 +1609,7 @@ export default function SettingsPageOrganized() {
                             automationAllowed &&
                             set({ auto_complete_bookings: v })
                           }
+                          aria-label={t('settingsPage.autoComplete')}
                         />
                       </div>
                     </div>
