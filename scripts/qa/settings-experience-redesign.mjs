@@ -14,6 +14,8 @@ const [
   publicProfile,
   enterpriseLanding,
   accountSecurity,
+  appIcon,
+  teamAccess,
 ] = await Promise.all([
   read('app/dashboard/settings/settings-page.tsx'),
   read('app/dashboard/settings/_components/settings-primitives.tsx'),
@@ -26,6 +28,8 @@ const [
   read('app/dashboard/settings/public-profile/public-profile-settings-card.tsx'),
   read('app/dashboard/settings/enterprise-landing-page-settings-card.tsx'),
   read('components/account/account-security-settings.tsx'),
+  read('app/dashboard/settings/app-icon/settings.tsx'),
+  read('app/dashboard/settings/team-access/page.tsx'),
 ]);
 
 // The single settings hub retains the existing staged-save and persistence paths.
@@ -110,6 +114,17 @@ assert.match(exportPanel, /if \(!confirmed\)/);
 assert.match(publicProfile, /onDraftChange/);
 assert.match(enterpriseLanding, /onDraftChange/);
 assert.match(accountSecurity, /requireCurrentPassword|current password/i);
+assert.match(appIcon, /SettingsPageHeader/);
+assert.match(appIcon, /SettingsSection/);
+assert.match(appIcon, /aria-pressed=/);
+assert.match(appIcon, /preference\?\.canChoose/);
+assert.match(appIcon, /\/api\/pwa\/icon-preference/);
+assert.match(teamAccess, /SettingsPageHeader/);
+assert.match(teamAccess, /data\.canManageRoles/);
+assert.match(teamAccess, /data\.canManageInvites/);
+assert.match(teamAccess, /data\.canViewAudit/);
+assert.match(teamAccess, /\/api\/enterprise\/team\/access/);
+assert.match(teamAccess, /scope=\{scope\}/);
 
 // Destructive account actions still require password, CAPTCHA and email code.
 assert.match(settings, /deleteCaptchaToken/);
