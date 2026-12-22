@@ -770,8 +770,8 @@ export default function SettingsPageOrganized() {
     );
 
   return (
-    <div className="settings-page min-h-screen bg-transparent text-zinc-50">
-      <div className="mx-auto w-full max-w-[1440px] min-w-0 px-4 pb-28 pt-4 sm:px-6 lg:px-8">
+    <div className="settings-v2 min-h-screen bg-[#090a0c] text-zinc-100">
+      <div className="mx-auto w-full max-w-[1560px] min-w-0 px-4 pb-28 pt-5 sm:px-6 sm:pt-7 lg:px-10">
         {loadError && initial && (
           <div
             role="alert"
@@ -784,7 +784,7 @@ export default function SettingsPageOrganized() {
             </Button>
           </div>
         )}
-        <header className="sticky top-0 z-30 -mx-4 border-b border-white/[.08] bg-zinc-950/90 px-4 py-4 backdrop-blur-xl supports-[backdrop-filter]:bg-zinc-950/75 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <header className="relative z-20 -mx-4 border-b border-white/[.07] bg-[#090a0c] px-4 py-4 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
           <div className="flex items-center justify-between gap-2 sm:gap-3">
             <div className="flex min-w-0 items-center gap-3">
               <Link
@@ -886,25 +886,67 @@ export default function SettingsPageOrganized() {
               </span>
             </Link>
           )}
-          <div className="grid min-w-0 gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start">
-            <nav aria-label={locale === 'en' ? 'Settings categories' : 'Categorias das definições'} className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-4 lg:sticky lg:top-28 lg:grid-cols-1 lg:self-start">
-              <p className="col-span-full hidden px-2 pb-1 text-[11px] font-semibold uppercase tracking-[.14em] text-zinc-400 lg:block">{locale === 'en' ? 'Your settings' : 'As tuas definições'}</p>
+          <div className="grid min-w-0 gap-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start xl:grid-cols-[16rem_minmax(0,1fr)]">
+            <nav
+              aria-label={locale === 'en' ? 'Settings navigation' : 'Navegação das definições'}
+              className="settings-v2-nav grid min-w-0 grid-cols-2 gap-2 rounded-2xl border border-white/[.08] bg-[#101114] p-2 sm:grid-cols-4 lg:sticky lg:top-28 lg:grid-cols-1 lg:gap-1.5 lg:p-3"
+            >
+              <p className="col-span-full hidden px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-[.18em] text-zinc-500 lg:block">
+                {locale === 'en' ? 'Workspace' : 'Espaço de trabalho'}
+              </p>
               {[
-                { id: 'settings-business-category', group: locale === 'en' ? 'ORGANIZATION' : 'ORGANIZAÇÃO', label: locale === 'en' ? 'Business' : 'Negócio' },
-                { id: 'settings-hours', group: locale === 'en' ? 'ORGANIZATION' : 'ORGANIZAÇÃO', label: locale === 'en' ? 'Working hours' : 'Horários' },
-                { id: 'settings-rules-category', group: locale === 'en' ? 'ORGANIZATION' : 'ORGANIZAÇÃO', label: locale === 'en' ? 'Booking rules' : 'Marcações' },
-                { id: 'public-profile', group: locale === 'en' ? 'ORGANIZATION' : 'ORGANIZAÇÃO', label: locale === 'en' ? 'Public profile' : 'Perfil público' },
-                { id: 'settings-appearance-category', group: locale === 'en' ? 'PERSONAL' : 'PESSOAL', label: locale === 'en' ? 'Personalization' : 'Personalização' },
-                { id: 'settings-periodic-reports', group: locale === 'en' ? 'PERSONAL' : 'PESSOAL', label: locale === 'en' ? 'Reports' : 'Relatórios' },
-                { id: 'settings-notifications-category', group: locale === 'en' ? 'PERSONAL' : 'PESSOAL', label: locale === 'en' ? 'Notifications' : 'Notificações' },
-                { id: 'settings-account-category', group: locale === 'en' ? 'ACCOUNT' : 'CONTA', label: locale === 'en' ? 'Account & security' : 'Conta e segurança' },
+                { id: 'settings-business-category', label: locale === 'en' ? 'Business' : 'Negócio', icon: Building2, group: locale === 'en' ? 'MANAGE' : 'GERIR' },
+                { id: 'settings-hours', label: locale === 'en' ? 'Working hours' : 'Horários', icon: Clock3, group: locale === 'en' ? 'MANAGE' : 'GERIR' },
+                { id: 'settings-rules-category', label: locale === 'en' ? 'Bookings' : 'Marcações', icon: CalendarCheck, group: locale === 'en' ? 'MANAGE' : 'GERIR' },
+                { id: 'settings-appearance-category', label: locale === 'en' ? 'Appearance' : 'Aparência', icon: Palette, group: locale === 'en' ? 'CUSTOMIZE' : 'PERSONALIZAR' },
+                { id: 'public-profile', label: locale === 'en' ? 'Online presence' : 'Presença online', icon: Globe2, group: locale === 'en' ? 'CUSTOMIZE' : 'PERSONALIZAR' },
+                { id: 'settings-periodic-reports', label: locale === 'en' ? 'Reports' : 'Relatórios', icon: BarChart3, group: locale === 'en' ? 'COMMUNICATION' : 'COMUNICAÇÃO' },
+                { id: 'settings-notifications-category', label: locale === 'en' ? 'Notifications' : 'Notificações', icon: BellRing, group: locale === 'en' ? 'COMMUNICATION' : 'COMUNICAÇÃO' },
+                { id: 'settings-account-category', label: locale === 'en' ? 'Account & security' : 'Conta e segurança', icon: ShieldCheck, group: locale === 'en' ? 'ACCOUNT' : 'CONTA' },
               ].map((item, index, items) => (
-                <div key={item.id} className="min-w-0"><span className="mb-1 hidden px-2 text-[10px] font-semibold tracking-[.12em] text-zinc-400 lg:block">{index === 0 || item.group !== items[index - 1].group ? item.group : null}</span><a href={`#${item.id}`} onClick={() => { setActiveSettingsSection(item.id); const target = document.getElementById(item.id); if (target instanceof HTMLDetailsElement) target.open = true; }} aria-current={activeSettingsSection === item.id ? 'location' : undefined} className={cn('flex min-h-11 min-w-0 items-center rounded-xl border px-3 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 lg:justify-start', activeSettingsSection === item.id ? 'border-emerald-400/30 bg-emerald-400/[.09] text-emerald-100' : 'border-white/[.07] bg-white/[.02] text-zinc-300 hover:border-white/15 hover:bg-white/[.05] hover:text-white')}>
-                  <span className="min-w-0 truncate">{item.label}</span>
-                </a></div>
+                <div key={item.id} className="min-w-0">
+                  <span className="mb-1 hidden px-3 pt-2 text-[9px] font-semibold tracking-[.16em] text-zinc-600 lg:block">
+                    {index === 0 || item.group !== items[index - 1].group ? item.group : null}
+                  </span>
+                  <a
+                    href={`#${item.id}`}
+                    onClick={() => {
+                      setActiveSettingsSection(item.id);
+                      const target = document.getElementById(item.id);
+                      if (target instanceof HTMLDetailsElement) target.open = true;
+                    }}
+                    aria-current={activeSettingsSection === item.id ? 'location' : undefined}
+                    className={cn(
+                      'group flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 lg:border-transparent',
+                      activeSettingsSection === item.id
+                        ? 'border-emerald-400/20 bg-emerald-400/[.09] text-emerald-100 lg:border-emerald-400/15'
+                        : 'border-transparent bg-transparent text-zinc-400 hover:border-white/[.06] hover:bg-white/[.04] hover:text-zinc-100',
+                    )}
+                  >
+                    <item.icon className={cn('size-4 shrink-0', activeSettingsSection === item.id ? 'text-emerald-300' : 'text-zinc-500 group-hover:text-zinc-300')} aria-hidden="true" />
+                    <span className="min-w-0 truncate">{item.label}</span>
+                  </a>
+                </div>
               ))}
-            </nav>
-            <div className="min-w-0 space-y-3">
+              <div className="col-span-full mt-2 hidden border-t border-white/[.07] pt-3 lg:block">
+                <p className="px-3 pb-2 text-[9px] font-semibold tracking-[.16em] text-zinc-600">
+                  {locale === 'en' ? 'ADVANCED' : 'AVANÇADAS'}
+                </p>
+                <div className="space-y-1">
+                  {[
+                    { href: '/dashboard/settings/locations', label: locale === 'en' ? 'Locations' : 'Localizações', icon: MapPin, visible: hasFeature('multi_location') },
+                    { href: '/dashboard/settings/team-access', label: locale === 'en' ? 'Team & permissions' : 'Equipa e permissões', icon: ShieldCheck, visible: plan === 'enterprise' },
+                    { href: '/dashboard/settings/booking-integrations', label: locale === 'en' ? 'Booking integrations' : 'Integrações de marcação', icon: Globe2, visible: plan === 'enterprise' },
+                    { href: '/dashboard/settings/data-export', label: locale === 'en' ? 'Data & privacy' : 'Dados e privacidade', icon: RefreshCw, visible: true },
+                  ].filter((item) => item.visible).map((item) => (
+                    <Link key={item.href} href={item.href} className="group flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-zinc-500 transition-colors hover:bg-white/[.04] hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+                      <item.icon className="size-4 shrink-0 text-zinc-600 group-hover:text-zinc-300" aria-hidden="true" />
+                      <span className="min-w-0 truncate">{item.label}</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </nav>            <div className="min-w-0 space-y-4">
             <details id="settings-business-category" open data-settings-category className="settings-accordion group min-w-0 overflow-hidden rounded-xl border border-white/[.08] bg-white/[.012]">
   <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
     <span className="flex min-w-0 items-center gap-3">
