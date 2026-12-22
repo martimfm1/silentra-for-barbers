@@ -69,6 +69,8 @@ type ManualPrepaymentInstructions = {
 type BookingReceipt = {
   id: string | null;
   status: 'pending' | 'scheduled';
+  groupId?: string | null;
+  appointmentIds?: string[];
 };
 function normalizeWhatsAppNumber(value: string): string {
   let digits = value.replace(/\D/g, '');
@@ -340,7 +342,10 @@ export function BookingDrawerCanonical({
   const suggestedGuestService = services
     .filter((item) => !guestServiceIds.includes(item.id))
     .filter((item) => !selectedServiceIds.includes(item.id))
-    .sort((a, b) => Number(a.durationMinutes ?? 30) - Number(b.durationMinutes ?? 30))[0] ?? null;
+    .sort((a, b) => {
+      const targetDuration = selectedServices.reduce((total, item) => total + Number(item.durationMinutes ?? 30), 0);
+      return Math.abs(Number(a.durationMinutes ?? 30) - targetDuration) - Math.abs(Number(b.durationMinutes ?? 30) - targetDuration);
+    })[0] ?? null;
 
   const service = selectedServices[0] ?? services.find((item) => item.id === serviceId) ?? null;
   const serviceTotalPrice = selectedServices.reduce((total, item) => total + Number(item.price ?? 0), 0);
@@ -1363,6 +1368,7 @@ export function BookingDrawerCanonical({
     }
     const birthDateIso = birthDateToIso(birthDate);
     if (!waitlistOnly && requireBirthDate && !birthDateIso) return toast.error(t('bookingDrawer.validBirthDate'));
+    if (isAccompanied === true && guestServices.some((item) => item.prepaymentEnabled === true)) return toast.error(locale === 'pt' ? 'Um dos serviços do convidado exige pré-pagamento. Para respeitar as condições da barbearia, faz estas marcações separadamente.' : 'One of the guest services requires prepayment. To respect the shop policy, book these separately.');
     if (!waitlistOnly && prepaymentPolicyPending) return toast.error(locale === 'pt' ? 'Confirma o email e o telemóvel para verificarmos as condições de pré-pagamento.' : 'Confirm your email and phone so we can verify the prepayment terms.');
     if (!waitlistOnly && prepaymentIsMandatory && !manualPrepayment?.enabled) return toast.error(locale === 'pt' ? 'A barbearia ainda não tem o pré-pagamento MB WAY disponível. Contacta a barbearia antes de reservar.' : 'This barbershop has not enabled MB WAY prepayments. Contact the shop before booking.');
     setStep(5);
@@ -1545,7 +1551,9 @@ export function BookingDrawerCanonical({
       const groupAppointments = Array.isArray(responseData.group?.appointments) ? responseData.group.appointments : [];
       setBookingReceipt({
         id: typeof bookingData?.id === 'string' ? bookingData.id : typeof groupAppointments[0]?.id === 'string' ? groupAppointments[0].id : null,
-        status: bookingData?.status === 'scheduled' ? 'scheduled' : 'pending',
+        status: bookingData?.status === 'scheduled' || (groupAppointments.length === 2 && groupAppointments.every((item: any) => item?.status === 'scheduled')) ? 'scheduled' : 'pending',
+        groupId: typeof responseData.group?.id === 'string' ? responseData.group.id : null,
+        appointmentIds: groupAppointments.map((item: any) => item?.id).filter((id: unknown): id is string => typeof id === 'string'),
       });
       const paymentMethod = responseData.payment?.method ?? null;
       trackBookingCompleted(appearance, prepaymentActionSelected, paymentMethod);
@@ -3009,10 +3017,11 @@ export function BookingDrawerCanonical({
                             : 'Recebemos o teu pedido. A marcação ainda não está confirmada. Podes acompanhar o estado na tua área de cliente.'}
                     </p>
                     {bookingReceipt?.id ? (
-                      <p className="mt-3 break-all border-t border-white/10 pt-3 text-[11px] text-zinc-500">
-                        {locale === 'en' ? 'Booking reference' : 'Referência da marcação'}:{' '}
-                        <span className="font-mono text-zinc-300">{bookingReceipt.id}</span>
-                      </p>
+                      <div className="mt-3 space-y-1 break-all border-t border-white/10 pt-3 text-[11px] text-zinc-500">
+                        <p>{locale === 'en' ? 'Booking reference' : 'Referência da marcação'}: <span className="font-mono text-zinc-300">{bookingReceipt.id}</span></p>
+                        {bookingReceipt.appointmentIds && bookingReceipt.appointmentIds.length > 1 ? <p>{locale === 'en' ? 'Guest reference' : 'Referência do convidado'}: <span className="font-mono text-zinc-300">{bookingReceipt.appointmentIds[1]}</span></p> : null}
+                        {bookingReceipt.groupId ? <p>{locale === 'en' ? 'Group reference' : 'Referência do grupo'}: <span className="font-mono text-zinc-300">{bookingReceipt.groupId}</span></p> : null}
+                      </div>
                     ) : null}
                   </div>
 
