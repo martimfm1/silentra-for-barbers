@@ -149,7 +149,7 @@ export function MobileNavigationSettings({
           disabled={disabled || (selectedItems.length === DEFAULT_DASHBOARD_MOBILE_NAVIGATION.length &&
             selectedItems.every((item, index) => item === DEFAULT_DASHBOARD_MOBILE_NAVIGATION[index]))}
           onClick={() => onChange([...DEFAULT_DASHBOARD_MOBILE_NAVIGATION])}
-          className="min-h-10 w-full rounded-xl border-white/10 bg-white/[.025] text-xs text-zinc-200 hover:bg-white/[.07] sm:w-auto"
+          className="min-h-11 w-full rounded-xl border-white/10 bg-white/[.025] text-xs text-zinc-200 hover:bg-white/[.07] sm:w-auto"
         >
           {t('settingsPage.mobileNavigationReset')}
         </Button>
