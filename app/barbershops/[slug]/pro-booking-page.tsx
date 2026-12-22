@@ -93,6 +93,23 @@ export default function ProBookingPage({
   agendaHeroLayout = false,
 }: ProBookingPageProps) {
   const { t, locale } = useLanguage();
+  const [pageTheme, setPageTheme] = useState<'light' | 'dark'>('dark');
+  useEffect(() => {
+    try {
+      const savedTheme = window.localStorage.getItem(`silentra:pro-booking-theme:${profile.slug}`);
+      if (savedTheme === 'light' || savedTheme === 'dark') setPageTheme(savedTheme);
+    } catch {
+      // Theme selection remains usable when browser storage is unavailable.
+    }
+  }, [profile.slug]);
+  const changePageTheme = (nextTheme: 'light' | 'dark') => {
+    setPageTheme(nextTheme);
+    try {
+      window.localStorage.setItem(`silentra:pro-booking-theme:${profile.slug}`, nextTheme);
+    } catch {
+      // The selected theme still applies for the current page session.
+    }
+  };
   const [integrationToken, setIntegrationToken] = useState<string | null>(null);
   const [embedSessionReady, setEmbedSessionReady] = useState(!embedMode);
   useEffect(() => {
@@ -256,12 +273,48 @@ export default function ProBookingPage({
 
   return (
     <main
+      data-pro-booking-theme={pageTheme}
       className={
         agendaHeroLayout
           ? 'relative min-h-dvh overflow-x-clip bg-[#f7f7f5] text-[#171717] lg:bg-[#09090b] lg:text-white'
-          : 'silentra-page-shell min-h-screen overflow-x-clip bg-[#09090b] text-zinc-50'
+          : pageTheme === 'light'
+            ? 'relative silentra-page-shell min-h-screen overflow-x-clip bg-[#f7f7f5] text-[#171717]'
+            : 'relative silentra-page-shell min-h-screen overflow-x-clip bg-[#09090b] text-zinc-50'
       }
     >
+      <style jsx global>{`
+        [data-pro-booking-theme="light"] { background-color: #f7f7f5 !important; color: #171717 !important; }
+        [data-pro-booking-theme="light"] .pro-booking-card { background: #fff !important; border-color: #e8e7e2 !important; color: #171717 !important; box-shadow: 0 18px 60px rgba(0,0,0,.07) !important; }
+        [data-pro-booking-theme="light"] .pro-booking-card [class*="border-white"] { border-color: #e8e7e2 !important; }
+        [data-pro-booking-theme="light"] .pro-booking-card [class*="bg-white/"] { background-color: #f8f8f6 !important; }
+        [data-pro-booking-theme="light"] .pro-booking-card .text-white,
+        [data-pro-booking-theme="light"] .pro-booking-card .text-zinc-50,
+        [data-pro-booking-theme="light"] .pro-booking-card .text-zinc-100,
+        [data-pro-booking-theme="light"] .pro-booking-card .text-zinc-200 { color: #171717 !important; }
+        [data-pro-booking-theme="light"] .pro-booking-card .text-zinc-300,
+        [data-pro-booking-theme="light"] .pro-booking-card .text-zinc-400,
+        [data-pro-booking-theme="light"] .pro-booking-card .text-zinc-500 { color: #777770 !important; }
+        [data-pro-booking-theme="light"] .pro-booking-card button { background: #171717 !important; color: #fff !important; border-color: #171717 !important; }
+        [data-pro-booking-theme="light"] .pro-booking-card button:hover { background: #333 !important; }
+      `}</style>
+      <div className="absolute right-4 top-4 z-30 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/55 p-1 shadow-lg backdrop-blur-xl" role="group" aria-label={locale === 'en' ? 'Page appearance' : 'Aparência da página'}>
+        <button
+          type="button"
+          aria-pressed={pageTheme === 'light'}
+          onClick={() => changePageTheme('light')}
+          className={`inline-flex min-h-9 items-center gap-2 rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${pageTheme === 'light' ? 'bg-white text-zinc-900 shadow-sm' : 'text-white/75 hover:bg-white/10'}`}
+        >
+          <span aria-hidden="true">☀</span>{locale === 'en' ? 'Light' : 'Claro'}
+        </button>
+        <button
+          type="button"
+          aria-pressed={pageTheme === 'dark'}
+          onClick={() => changePageTheme('dark')}
+          className={`inline-flex min-h-9 items-center gap-2 rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${pageTheme === 'dark' ? 'bg-white text-zinc-900 shadow-sm' : 'text-white/75 hover:bg-white/10'}`}
+        >
+          <span aria-hidden="true">◐</span>{locale === 'en' ? 'Dark' : 'Escuro'}
+        </button>
+      </div>
       {agendaHeroLayout ? (
         <>
           {/* Desktop: full-screen split layout inspired by the OG image. */}
@@ -300,7 +353,7 @@ export default function ProBookingPage({
 
               <section
                 aria-labelledby="agenda-service-heading"
-                className="w-full min-w-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#101013]/90 p-4 shadow-[0_32px_100px_rgba(0,0,0,.48)] backdrop-blur-2xl sm:rounded-[30px] sm:p-6 lg:p-7"
+                className="pro-booking-card w-full min-w-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#101013]/90 p-4 shadow-[0_32px_100px_rgba(0,0,0,.48)] backdrop-blur-2xl sm:rounded-[30px] sm:p-6 lg:p-7"
               >
                 <header className="mb-5 border-b border-white/10 pb-5 sm:mb-6 sm:pb-6">
                   <h2
@@ -404,7 +457,7 @@ export default function ProBookingPage({
           </section>
 
           <section className="relative z-10 mx-auto -mt-7 w-full max-w-3xl px-4 pb-16 sm:px-6 lg:hidden">
-            <div className="overflow-hidden rounded-sm bg-white shadow-[0_14px_50px_rgba(0,0,0,.08)]">
+            <div className="pro-booking-card overflow-hidden rounded-sm bg-white shadow-[0_14px_50px_rgba(0,0,0,.08)]">
               <header className="border-b border-[#ededeb] px-5 py-7 sm:px-9 sm:py-8">
                 <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#8a8a84]">
                   {t('proBookingPage.onlineBooking')}
@@ -511,7 +564,7 @@ export default function ProBookingPage({
           </section>
 
           <section className="relative z-10 mx-auto -mt-7 w-full max-w-3xl px-4 pb-16 sm:px-6">
-            <div className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111113]/95 shadow-[0_24px_80px_rgba(0,0,0,.32)] backdrop-blur-2xl">
+            <div className="pro-booking-card overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111113]/95 shadow-[0_24px_80px_rgba(0,0,0,.32)] backdrop-blur-2xl">
               <header className="border-b border-white/[0.08] px-5 py-7 sm:px-9 sm:py-8">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">
                   {t('proBookingPage.onlineBooking')}
@@ -616,7 +669,7 @@ export default function ProBookingPage({
         integrationKey={integrationKey}
         integrationToken={integrationToken}
         preselectedLocationId={preselectedLocationId}
-        appearance="agenda"
+        appearance={pageTheme === 'light' ? 'agenda' : 'default'}
         hideClosedDays={hideClosedDays}
         requireBirthDate={requireBirthDate}
         cancellationWindowHours={cancellationWindowHours}
