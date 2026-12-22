@@ -176,7 +176,7 @@ async function POST__unobserved(request: Request) {
 
     const allServiceIds = [...new Set(bookings.flatMap((item) => item.serviceIds))];
     const [{ data: serviceRows, error: servicesError }, { data: professionalRows, error: professionalsError }, { data: assignments, error: assignmentsError }, { data: blocks, error: blocksError }] = await Promise.all([
-      admin.from('services').select('id,name,price,duration,buffer_minutes,is_active').eq('barbershop_id', barbershopId).in('id', allServiceIds),
+      admin.from('services').select('id,name,price,duration,buffer_minutes,is_active,prepayment_enabled').eq('barbershop_id', barbershopId).in('id', allServiceIds),
       admin.from('professionals').select('id,name,active,weekly_schedule,buffer_minutes,accepts_multiple_services').eq('barbershop_id', barbershopId).in('id', bookings.map((item) => item.professionalId)),
       admin.from('professional_service_assignments').select('professional_id,service_id').eq('barbershop_id', barbershopId).in('professional_id', bookings.map((item) => item.professionalId)),
       admin.from('schedule_blocks').select('location_id,professional_id,start_time,end_time,reason').eq('barbershop_id', barbershopId).eq('date', bookingDate),
@@ -188,6 +188,10 @@ async function POST__unobserved(request: Request) {
       return NextResponse.json({ success: false, error: 'Um dos serviços selecionados já não está disponível.' }, { status: 409 });
     }
     const serviceById = new Map((serviceRows ?? []).map((item: any) => [item.id, item]));
+    if ((serviceRows ?? []).some((item: any) => item.prepayment_enabled === true)) {
+      return NextResponse.json({ success: false, code: 'GROUP_PREPAYMENT_UNSUPPORTED', error: 'Um dos serviços exige pré-pagamento. Para garantir as condições definidas pela barbearia, faz estas marcações separadamente.' }, { status: 409 });
+    }
+
     const professionalById = new Map((professionalRows ?? []).map((item: any) => [item.id, item]));
     const assignmentsByProfessional = new Map<string, Set<string>>();
     for (const assignment of assignments ?? []) {
@@ -200,6 +204,9 @@ async function POST__unobserved(request: Request) {
     for (const booking of bookings) {
       const professional = professionalById.get(booking.professionalId) as any;
       if (!professional || professional.active !== true) return NextResponse.json({ success: false, error: 'Um dos profissionais já não está disponível.' }, { status: 409 });
+      if (professional.accepts_multiple_services === false && booking.serviceIds.length > 1) {
+        return NextResponse.json({ success: false, error: 'Um dos profissionais só aceita um serviço por marcação.' }, { status: 409 });
+      }
       const assigned = assignmentsByProfessional.get(booking.professionalId);
       if (assigned?.size && booking.serviceIds.some((id) => !assigned.has(id))) {
         return NextResponse.json({ success: false, error: 'Um dos profissionais não realiza todos os serviços escolhidos.' }, { status: 409 });
@@ -279,88 +286,90 @@ async function POST__unobserved(request: Request) {
     }
 
     const appointmentResults = [];
-    if (groupResult.replayed !== true) for (let index = 0; index < groupResult.appointments.length; index += 1) {
+    for (let index = 0; index < groupResult.appointments.length; index += 1) {
       const appointment = groupResult.appointments[index];
       const booking = bookings[index];
       const selectedServices = booking.serviceIds.map((id) => serviceById.get(id) as any);
       const serviceName = selectedServices.map((item) => item.name || 'Serviço').join(' + ');
       const durationMinutes = groupRpcBookings[index].durationMinutes;
-      try {
-        await notifyBarbersOfNewBooking({
+      if (groupResult.replayed !== true) {
+        try {
+          await notifyBarbersOfNewBooking({
+            appointmentId: appointment.id,
+            barbershopId,
+            professionalId: booking.professionalId,
+            customerName: booking.customerName,
+            customerPhone: booking.customerPhone,
+            customerEmail: booking.customerEmail,
+            serviceName,
+            date: bookingDate,
+            time: booking.slot,
+            durationMinutes,
+            status: 'pending',
+          });
+        } catch (error) {
+          console.error('[GROUP_BOOKING_BARBER_NOTIFICATION_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
+        }
+        let emailStatus: 'accepted' | 'failed' | 'unknown' = 'failed';
+        try {
+          const result = await sendBrevoEmail({
+            to: booking.customerEmail,
+            toName: booking.customerName,
+            senderName: shopRelation?.name || 'Barbearia',
+            subject: `Pedido de marcação recebido — ${shopRelation?.name || 'Barbearia'}`,
+            htmlContent: `<!doctype html><html lang="pt"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>Recebemos o teu pedido de marcação</h1><p>Olá ${booking.customerName.replace(/[&<>"']/g, '')},</p><p>Recebemos o teu pedido para <strong>${serviceName.replace(/[&<>"']/g, '')}</strong> no dia <strong>${bookingDate}</strong> às <strong>${booking.slot}</strong>.</p><p>A marcação ainda não está confirmada. A barbearia irá analisar o pedido e receberás a confirmação quando for aceite.</p><p>Obrigado,<br>${(shopRelation?.name || 'Barbearia').replace(/[&<>"']/g, '')}</p></body></html>`,
+          });
+          emailStatus = result.success ? 'accepted' : 'failed';
+        } catch (error) {
+          emailStatus = 'unknown';
+          console.error('[GROUP_BOOKING_CUSTOMER_EMAIL_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
+        }
+        let pushDelivery = noRecipientCustomerWebPushDelivery();
+        try {
+          const pushResult = await sendWebPushToCustomerEmail(booking.customerEmail, {
+            title: 'Pedido recebido · ' + (shopRelation?.name || 'Barbearia'),
+            body: serviceName + ' · ' + bookingDate + ' às ' + booking.slot,
+            url: '/my-bookings',
+            tag: 'customer-booking-' + appointment.id,
+          });
+          pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
+        } catch {
+          pushDelivery = unknownCustomerWebPushDelivery();
+        }
+        await recordAppointmentNotificationDelivery(admin, {
+          barbershopId,
+          appointmentId: appointment.id,
+          channel: 'email',
+          type: 'booking_request',
+          provider: 'brevo',
+          status: emailStatus,
+          attemptedCount: 1,
+          sentCount: emailStatus === 'accepted' ? 1 : 0,
+          failedCount: emailStatus === 'failed' ? 1 : 0,
+          errorCode: emailStatus === 'failed' ? 'EMAIL_SEND_FAILED' : null,
+        });
+        await recordAppointmentNotificationDelivery(admin, {
+          barbershopId,
+          appointmentId: appointment.id,
+          channel: 'push',
+          type: 'booking_request',
+          provider: 'web_push',
+          status: pushDelivery.status,
+          attemptedCount: pushDelivery.attemptedCount,
+          sentCount: pushDelivery.sentCount,
+          failedCount: pushDelivery.failedCount,
+          subscriptionCount: pushDelivery.subscriptionCount,
+          errorCode: pushDelivery.errorCode,
+        });
+        void dispatchAppointmentAutomations('booking_created', {
           appointmentId: appointment.id,
           barbershopId,
-          professionalId: booking.professionalId,
-          customerName: booking.customerName,
-          customerPhone: booking.customerPhone,
-          customerEmail: booking.customerEmail,
+          manualEmail: booking.customerEmail,
+          manualName: booking.customerName,
           serviceName,
-          date: bookingDate,
-          time: booking.slot,
-          durationMinutes,
-          status: 'pending',
         });
-      } catch (error) {
-        console.error('[GROUP_BOOKING_BARBER_NOTIFICATION_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
       }
-      let emailStatus: 'accepted' | 'failed' | 'unknown' | 'no_recipient' = 'failed';
-      try {
-        const result = await sendBrevoEmail({
-          to: booking.customerEmail,
-          toName: booking.customerName,
-          senderName: shopRelation?.name || 'Barbearia',
-          subject: `Pedido de marcação recebido — ${shopRelation?.name || 'Barbearia'}`,
-          htmlContent: `<!doctype html><html lang="pt"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>Recebemos o teu pedido de marcação</h1><p>Olá ${booking.customerName.replace(/[&<>"']/g, '')},</p><p>Recebemos o teu pedido para <strong>${serviceName.replace(/[&<>"']/g, '')}</strong> no dia <strong>${bookingDate}</strong> às <strong>${booking.slot}</strong>.</p><p>A marcação ainda não está confirmada. A barbearia irá analisar o pedido e receberás a confirmação quando for aceite.</p><p>Obrigado,<br>${(shopRelation?.name || 'Barbearia').replace(/[&<>"']/g, '')}</p></body></html>`,
-        });
-        emailStatus = result.success ? 'accepted' : 'failed';
-      } catch (error) {
-        emailStatus = 'unknown';
-        console.error('[GROUP_BOOKING_CUSTOMER_EMAIL_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
-      }
-      let pushDelivery = noRecipientCustomerWebPushDelivery();
-      try {
-        const pushResult = await sendWebPushToCustomerEmail(booking.customerEmail, {
-          title: 'Pedido recebido · ' + (shopRelation?.name || 'Barbearia'),
-          body: serviceName + ' · ' + bookingDate + ' às ' + booking.slot,
-          url: '/my-bookings',
-          tag: 'customer-booking-' + appointment.id,
-        });
-        pushDelivery = summarizeCustomerWebPushDelivery(pushResult);
-      } catch (error) {
-        pushDelivery = unknownCustomerWebPushDelivery();
-      }
-      await recordAppointmentNotificationDelivery(admin, {
-        barbershopId,
-        appointmentId: appointment.id,
-        channel: 'email',
-        type: 'booking_request',
-        provider: 'brevo',
-        status: emailStatus,
-        attemptedCount: 1,
-        sentCount: emailStatus === 'accepted' ? 1 : 0,
-        failedCount: emailStatus === 'failed' ? 1 : 0,
-        errorCode: emailStatus === 'failed' ? 'EMAIL_SEND_FAILED' : null,
-      });
-      await recordAppointmentNotificationDelivery(admin, {
-        barbershopId,
-        appointmentId: appointment.id,
-        channel: 'push',
-        type: 'booking_request',
-        provider: 'web_push',
-        status: pushDelivery.status,
-        attemptedCount: pushDelivery.attemptedCount,
-        sentCount: pushDelivery.sentCount,
-        failedCount: pushDelivery.failedCount,
-        subscriptionCount: pushDelivery.subscriptionCount,
-        errorCode: pushDelivery.errorCode,
-      });
-      void dispatchAppointmentAutomations('booking_created', {
-        appointmentId: appointment.id,
-        barbershopId,
-        manualEmail: booking.customerEmail,
-        manualName: booking.customerName,
-        serviceName,
-      });
-      appointmentResults.push({ id: appointment.id, status: 'pending', serviceName, date: bookingDate, time: booking.slot, professionalId: booking.professionalId });
+      appointmentResults.push({ id: appointment.id, status: appointment.status ?? 'pending', serviceName, date: bookingDate, time: booking.slot, professionalId: booking.professionalId });
     }
 
     return NextResponse.json({
