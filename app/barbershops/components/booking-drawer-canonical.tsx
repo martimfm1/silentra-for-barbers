@@ -2070,6 +2070,7 @@ export function BookingDrawerCanonical({
                           {locale === 'pt' ? `Sugestão: ${suggestedGuestService.name}` : `Suggested: ${suggestedGuestService.name}`}
                         </Button>
                       ) : null}
+                      {suggestedGuestService ? <p className="w-full text-[11px] text-zinc-500">{locale === 'pt' ? 'Sugestão baseada na duração para aproximar os horários e reduzir a espera.' : 'Suggested based on duration to align both appointments and reduce waiting.'}</p> : null}
                     </div>
                     {guestAvailabilityLoading ? <p className="text-xs text-zinc-400" role="status">{locale === 'pt' ? 'A verificar profissionais para os serviços do convidado…' : 'Checking professionals for the guest services…'}</p> : null}
                     {guestAvailabilityError ? <p className="text-xs text-rose-300" role="alert">{locale === 'pt' ? 'Não encontrámos um profissional que faça todos estes serviços nesta localização.' : 'No professional was found for all these services at this location.'}</p> : null}
