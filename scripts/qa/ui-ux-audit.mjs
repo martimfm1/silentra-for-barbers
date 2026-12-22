@@ -382,7 +382,7 @@ assert.ok(informationAccordionStart >= 0 && informationAccordionEnd > informatio
 assert.ok(appearanceAccordionStart > informationAccordionEnd, 'Appearance must be a separate top-level category after Information.');
 assert.ok(appearanceAccordionEnd > appearanceAccordionStart, 'Appearance accordion must have a closing details element.');
 const appearanceAccordion = settingsPage.slice(appearanceAccordionStart, appearanceAccordionEnd);
-assert.match(appearanceAccordion, /<details(?:\s+id="[^"]+")? data-settings-category className="settings-accordion/);
+assert.match(appearanceAccordion, /<details id="settings-appearance-category" data-settings-category className="settings-v2-panel/);
 assert.match(appearanceAccordion, /id="settings-appearance"/);
 assert.doesNotMatch(settingsPage, /data-settings-subcategory|settings-subaccordion/);
 assert.ok(appearanceAccordion.includes('Barbershop identity') && appearanceAccordion.includes('Identidade da barbearia'));
