@@ -1,5 +1,5 @@
-import { SilentraLoading } from '@/components/ui/silentra-loading';
+import { RouteSkeleton } from '@/components/ui/route-skeleton';
 
 export default function Loading() {
-  return <SilentraLoading />;
+  return <RouteSkeleton />;
 }
