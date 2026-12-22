@@ -89,6 +89,7 @@ assert.match(primitives, /text-zinc-400/);
 assert.match(switchComponent, /role="switch"/);
 assert.match(switchComponent, /aria-checked=\{checked\}/);
 assert.match(switchComponent, /width: 44, height: 24/);
+assert.match(switchComponent, /const touchTargetHeight = 44/);
 assert.match(switchComponent, /focus-visible:ring-2/);
 assert.match(switchComponent, /disabled:/);
 assert.match(mobileNavigation, /grid size-11/);
