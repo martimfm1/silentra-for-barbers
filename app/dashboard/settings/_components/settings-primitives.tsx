@@ -25,7 +25,7 @@ export function SettingsPageHeader({
       {backHref ? (
         <Link
           href={backHref}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg text-xs font-medium text-zinc-400 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg text-xs font-medium text-zinc-400 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
         >
           <ArrowLeft aria-hidden="true" className="size-3.5" />
           {backLabel}
