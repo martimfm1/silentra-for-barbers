@@ -1488,6 +1488,7 @@ export function BookingDrawerCanonical({
         ...(selectedLocationId ? { locationId: selectedLocationId } : {}),
         date: currentDay.dateStr,
         arrangement: bookingArrangement,
+        prepayment: prepaymentActionSelected,
         bookings: [
           {
             serviceIds: selectedServiceIds,
