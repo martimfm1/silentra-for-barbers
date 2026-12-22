@@ -82,12 +82,6 @@ export async function PUT(
     return NextResponse.json({ error: 'Existem serviços repetidos na seleção.' }, { status: 400 });
   }
 
-  const { error: preferenceError } = await access.admin.from('professionals')
-    .update({ accepts_multiple_services: acceptsMultipleServices })
-    .eq('id', professionalId)
-    .eq('barbershop_id', access.barbershopId);
-  if (preferenceError) return NextResponse.json({ error: 'Não foi possível guardar a preferência de vários serviços.' }, { status: 503 });
-
   const { data, error } = await access.admin.rpc('replace_professional_service_assignments', {
     p_barbershop_id: access.barbershopId,
     p_professional_id: professionalId,
@@ -97,5 +91,10 @@ export async function PUT(
     const status = error.code === '23514' || error.code === '22023' ? 409 : 503;
     return NextResponse.json({ error: status === 409 ? 'A seleção já não é válida. Atualiza os serviços e tenta novamente.' : 'Não foi possível guardar as atribuições.' }, { status });
   }
+  const { error: preferenceError } = await access.admin.from('professionals')
+    .update({ accepts_multiple_services: acceptsMultipleServices })
+    .eq('id', professionalId)
+    .eq('barbershop_id', access.barbershopId);
+  if (preferenceError) return NextResponse.json({ error: 'Os serviços foram guardados, mas não foi possível guardar a preferência de vários serviços.' }, { status: 503 });
   return NextResponse.json({ success: true, acceptsMultipleServices, ...data });
 }
