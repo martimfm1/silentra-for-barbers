@@ -1802,7 +1802,7 @@ const checks = [
     test: (source) =>
       source.includes("get_effective_billing_plan_for_barbershop") &&
       source.includes("create_group_booking_atomic") &&
-      source.includes("Idempotency-Key") &&
+      source.includes("idempotency-key") &&
       source.includes("isBeforeMinimumBookingNotice") &&
       source.includes('notifyBarbersOfNewBooking') &&
       source.includes('recordAppointmentActivity'),
