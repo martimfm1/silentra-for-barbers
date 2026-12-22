@@ -77,8 +77,10 @@ assert.match(settings, /focus-visible:ring-2 focus-visible:ring-emerald-400/);
 assert.match(settings, /target\.open = true/);
 assert.match(settings, /prefers-reduced-motion: reduce/);
 assert.match(settings, /motion-reduce:transition-none/);
+assert.match(settings, /new IntersectionObserver/);
 assert.match(search, /normalizeSearchText|normalizeText|removeDiacritics/);
 assert.match(settings, /SettingsSearch/);
+assert.match(search, /size-11 -translate-y-1\/2/);
 
 // Shared primitives and switches must remain touch-friendly and readable.
 assert.match(primitives, /min-h-11/);
@@ -125,6 +127,9 @@ assert.match(teamAccess, /data\.canManageInvites/);
 assert.match(teamAccess, /data\.canViewAudit/);
 assert.match(teamAccess, /\/api\/enterprise\/team\/access/);
 assert.match(teamAccess, /initialScope=\{scope\?\.scope_type/);
+assert.match(teamAccess, /htmlFor=\"enterprise-invite-email\"/);
+assert.match(teamAccess, /id=\"enterprise-invite-email\"/);
+assert.match(teamAccess, /scope=\"row\"/);
 
 // Destructive account actions still require password, CAPTCHA and email code.
 assert.match(settings, /deleteCaptchaToken/);
