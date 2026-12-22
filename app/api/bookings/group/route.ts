@@ -462,6 +462,8 @@ async function POST__unobserved(request: Request) {
           manualEmail: booking.customerEmail,
           manualName: booking.customerName,
           serviceName,
+        }).catch((error) => {
+          console.error('[GROUP_BOOKING_AUTOMATION_DISPATCH_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
         });
           } catch (error) {
             console.error('[GROUP_BOOKING_SIDE_EFFECTS_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
