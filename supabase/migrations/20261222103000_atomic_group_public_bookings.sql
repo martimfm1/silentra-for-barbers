@@ -100,7 +100,7 @@ begin
     if v_existing_hash is distinct from p_request_hash then
       raise exception using errcode = '23505', message = 'GROUP_BOOKING_IDEMPOTENCY_CONFLICT';
     end if;
-    select pg_catalog.coalesce(
+    select coalesce(
       pg_catalog.jsonb_agg(
         pg_catalog.jsonb_build_object(
           'id', appointment.id,
