@@ -52,7 +52,11 @@ export default function AgendaDoVictorPage({
         .agenda-do-victor-light main [class*="bg-[#"],
         .agenda-do-victor-light main [class*="bg-zinc-900"],
         .agenda-do-victor-light main [class*="bg-black/"],
-        .agenda-do-victor-light main [class*="bg-white/"] {
+        .agenda-do-victor-light main [class*="bg-white/"],
+        .agenda-do-victor-light main [class*="bg-[linear-gradient"],
+        .agenda-do-victor-light main [class*="bg-[radial-gradient"],
+        .agenda-do-victor-light main [class*="bg-cover"],
+        .agenda-do-victor-light main [style*="background-image"] {
           background-color: #fff !important;
           background-image: none !important;
           color: #18181b !important;
