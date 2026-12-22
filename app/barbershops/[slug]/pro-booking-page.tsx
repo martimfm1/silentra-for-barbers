@@ -258,7 +258,7 @@ export default function ProBookingPage({
     <main
       className={
         agendaHeroLayout
-          ? 'relative min-h-dvh overflow-x-clip bg-[#09090b] text-zinc-50'
+          ? 'relative min-h-dvh overflow-x-clip bg-[#f7f7f5] text-[#171717] lg:bg-[#09090b] lg:text-white'
           : 'silentra-page-shell min-h-screen overflow-x-clip bg-[#09090b] text-zinc-50'
       }
     >
