@@ -278,7 +278,7 @@ async function GET__unobserved(
         .eq('is_active', true),
       admin
         .from('professionals')
-        .select('id, name, avatar_url, active, weekly_schedule, buffer_minutes')
+        .select('id, name, avatar_url, active, weekly_schedule, buffer_minutes, accepts_multiple_services')
         .eq('barbershop_id', barbershopId)
         .eq('active', true)
         .order('name', { ascending: true }),
@@ -554,6 +554,7 @@ async function GET__unobserved(
       weekly_schedule: professional.weekly_schedule
         ? normalizeWeeklySchedule(professional.weekly_schedule)
         : shopSchedule,
+      acceptsMultipleServices: professional.accepts_multiple_services !== false,
     }));
     const professionalSchedules = new Map<string, ReturnType<typeof normalizeWeeklySchedule>>();
     for (const professional of professionalsData) {
@@ -604,6 +605,11 @@ async function GET__unobserved(
       : [serviceId ? services.find((item) => item.id === serviceId) : services[0]].filter((item) => Boolean(item));
     if (requestedServiceIds.length && selectedServiceItems.length !== requestedServiceIds.length)
       return NextResponse.json({ error: 'Um ou mais serviços já não estão disponíveis nesta localização.' }, { status: 409, headers: { 'Cache-Control': 'no-store' } });
+    const selectedProfessionalForServices = requestedProfessionalId
+      ? professionalsData.find((item: any) => item.id === requestedProfessionalId)
+      : null;
+    if (selectedProfessionalForServices?.accepts_multiple_services === false && selectedServiceItems.length > 1)
+      return NextResponse.json({ error: 'Este profissional só aceita um serviço por marcação. Seleciona apenas um serviço.' }, { status: 409, headers: { 'Cache-Control': 'no-store' } });
     const serviceDuration = Math.min(1440, selectedServiceItems.reduce((total, item) => total + Math.max(Number(item?.durationMinutes ?? 30), 1), 0));
     const serviceBuffer = selectedProfessionalBuffer == null
       ? Math.min(120, selectedServiceItems.reduce((total, item) => total + Math.max(0, Number(item?.bufferMinutes ?? 0)), 0))
