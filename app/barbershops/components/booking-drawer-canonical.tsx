@@ -2801,7 +2801,8 @@ export function BookingDrawerCanonical({
       >
         <DialogContent
           showCloseButton={!customerProfileConfirming}
-          className="w-[calc(100%-2rem)] max-w-md gap-5 rounded-3xl border border-white/10 bg-[#0b1210] p-5 text-zinc-100 shadow-[0_30px_100px_rgba(0,0,0,0.72)] sm:p-6"
+          data-booking-theme={appearance}
+          className={`w-[calc(100%-2rem)] max-w-md gap-5 rounded-3xl border p-5 shadow-[0_30px_100px_rgba(0,0,0,0.28)] sm:p-6 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#171717]' : 'border-white/10 bg-[#0b1210] text-zinc-100 shadow-[0_30px_100px_rgba(0,0,0,0.72)]'}`}
         >
           <DialogHeader className="pr-7 text-left">
             <div className="mb-1 flex size-12 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.09] text-emerald-200">
