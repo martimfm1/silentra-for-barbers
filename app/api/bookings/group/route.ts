@@ -67,7 +67,7 @@ async function POST__unobserved(request: Request) {
   try {
     const parsed = await readJsonObject(request, {
       maxBytes: 24 * 1024,
-      allowedKeys: ['shopId', 'locationId', 'date', 'arrangement', 'bookings'],
+      allowedKeys: ['shopId', 'locationId', 'date', 'arrangement', 'bookings', 'prepayment'],
     });
     if (!parsed.ok) return parsed.response;
     const payload = parsed.value;
@@ -75,6 +75,7 @@ async function POST__unobserved(request: Request) {
     const requestedLocationId = typeof payload.locationId === 'string' ? payload.locationId : null;
     const bookingDate = payload.date;
     const arrangement = payload.arrangement;
+    const prepaymentRequested = payload.prepayment === true;
     const rawBookings = payload.bookings as GroupMemberInput[] | undefined;
 
     if (
@@ -82,6 +83,7 @@ async function POST__unobserved(request: Request) {
       (payload.locationId !== undefined && payload.locationId !== null && (typeof payload.locationId !== 'string' || !UUID_PATTERN.test(payload.locationId))) ||
       typeof bookingDate !== 'string' || !isSafePublicBookingDate(bookingDate) ||
       !['together', 'sequential'].includes(String(arrangement)) ||
+      (payload.prepayment !== undefined && typeof payload.prepayment !== 'boolean') ||
       !Array.isArray(rawBookings) || rawBookings.length !== 2 ||
       rawBookings.some((item) => !item || typeof item !== 'object' || Array.isArray(item)) || rawBookings.some((item) => !item || typeof item !== 'object' || Array.isArray(item))
     ) {
@@ -138,7 +140,7 @@ async function POST__unobserved(request: Request) {
       return NextResponse.json({ success: false, error: 'O serviço de marcações está temporariamente indisponível.' }, { status: 503 });
     }
     const requestFingerprint = createHmac('sha256', idempotencySecret)
-      .update(JSON.stringify({ shopId, locationId: requestedLocationId, bookingDate, arrangement, bookings }))
+      .update(JSON.stringify({ shopId, locationId: requestedLocationId, bookingDate, arrangement, prepaymentRequested, bookings }))
       .digest('hex');
 
     if (!(await enforceRateLimit(request, shopId))) {
@@ -190,7 +192,7 @@ async function POST__unobserved(request: Request) {
 
     const allServiceIds = [...new Set(bookings.flatMap((item) => item.serviceIds))];
     const [{ data: serviceRows, error: servicesError }, { data: professionalRows, error: professionalsError }, { data: assignments, error: assignmentsError }, { data: blocks, error: blocksError }] = await Promise.all([
-      admin.from('services').select('id,name,price,duration,buffer_minutes,is_active,prepayment_enabled').eq('barbershop_id', barbershopId).in('id', allServiceIds),
+      admin.from('services').select('id,name,price,duration,buffer_minutes,is_active,prepayment_enabled,prepayment_scope').eq('barbershop_id', barbershopId).in('id', allServiceIds),
       admin.from('professionals').select('id,name,active,weekly_schedule,buffer_minutes,accepts_multiple_services').eq('barbershop_id', barbershopId).in('id', bookings.map((item) => item.professionalId)),
       admin.from('professional_service_assignments').select('professional_id,service_id').eq('barbershop_id', barbershopId).in('professional_id', bookings.map((item) => item.professionalId)),
       admin.from('schedule_blocks').select('location_id,professional_id,start_time,end_time,reason').eq('barbershop_id', barbershopId).eq('date', bookingDate),
@@ -202,9 +204,6 @@ async function POST__unobserved(request: Request) {
       return NextResponse.json({ success: false, error: 'Um dos serviços selecionados já não está disponível.' }, { status: 409 });
     }
     const serviceById = new Map((serviceRows ?? []).map((item: any) => [item.id, item]));
-    if ((serviceRows ?? []).some((item: any) => item.prepayment_enabled === true)) {
-      return NextResponse.json({ success: false, code: 'GROUP_PREPAYMENT_UNSUPPORTED', error: 'Um dos serviços exige pré-pagamento. Para garantir as condições definidas pela barbearia, faz estas marcações separadamente.' }, { status: 409 });
-    }
 
     const professionalById = new Map((professionalRows ?? []).map((item: any) => [item.id, item]));
     const assignmentsByProfessional = new Map<string, Set<string>>();
@@ -212,6 +211,40 @@ async function POST__unobserved(request: Request) {
       const set = assignmentsByProfessional.get(assignment.professional_id) ?? new Set<string>();
       set.add(assignment.service_id);
       assignmentsByProfessional.set(assignment.professional_id, set);
+    }
+
+    const existingCustomers = [];
+    for (const booking of bookings) {
+      let existingCustomer = null;
+      try {
+        existingCustomer = await findPublicBookingCustomer({ barbershopId, email: booking.customerEmail, phone: booking.customerPhone });
+      } catch {
+        return NextResponse.json({ success: false, error: 'Não foi possível verificar os dados dos clientes.' }, { status: 503 });
+      }
+      let hasCompletedVisit = false;
+      if (existingCustomer?.id) {
+        const { data: previousVisit, error: previousVisitError } = await admin.from('appointments')
+          .select('id')
+          .eq('barbershop_id', barbershopId)
+          .eq('client_id', existingCustomer.id)
+          .eq('status', 'completed')
+          .limit(1)
+          .maybeSingle();
+        if (previousVisitError) {
+          return NextResponse.json({ success: false, error: 'Não foi possível verificar o histórico de cada cliente.' }, { status: 503 });
+        }
+        hasCompletedVisit = Boolean(previousVisit);
+      }
+      const memberServices = booking.serviceIds.map((id) => serviceById.get(id) as any);
+      const requiredPrepayment = memberServices.some((item) => {
+        if (item.prepayment_enabled !== true) return false;
+        const scope = item.prepayment_scope ?? 'all';
+        return scope === 'all' || (scope === 'new_clients' && !hasCompletedVisit) || (scope === 'returning_clients' && hasCompletedVisit);
+      });
+      if (prepaymentRequested || requiredPrepayment) {
+        return NextResponse.json({ success: false, code: 'GROUP_PREPAYMENT_UNSUPPORTED', error: 'Uma das marcações exige pré-pagamento. Para respeitar as regras da barbearia, faz estas marcações separadamente.' }, { status: 409 });
+      }
+      existingCustomers.push(existingCustomer);
     }
 
     const groupRpcBookings = [];
@@ -366,11 +399,7 @@ async function POST__unobserved(request: Request) {
         } catch {
           pushDelivery = unknownCustomerWebPushDelivery();
         }
-        const existingCustomer = await findPublicBookingCustomer({
-          barbershopId,
-          email: booking.customerEmail,
-          phone: booking.customerPhone,
-        }).catch(() => null);
+        const existingCustomer = existingCustomers[index] ?? null;
         try {
           await recordAppointmentActivity(admin, {
             barbershopId,
