@@ -488,7 +488,7 @@ async function POST__unobserved(request: Request) {
       normalizedProfessionalId
         ? await admin
             .from('professionals')
-            .select('id,weekly_schedule,buffer_minutes')
+            .select('id,weekly_schedule,buffer_minutes,accepts_multiple_services')
             .eq('id', normalizedProfessionalId)
             .eq('barbershop_id', barbershopId)
             .maybeSingle()
@@ -515,6 +515,8 @@ async function POST__unobserved(request: Request) {
       .eq('is_active', true);
     const selectedServices = normalizedServiceIds.map((id) => (selectedServiceRows ?? []).find((item: any) => item.id === id)).filter(Boolean) as any[];
     const selectedService = selectedServices[0] ?? null;
+    if (selectedProfessional?.accepts_multiple_services === false && selectedServices.length > 1)
+      return NextResponse.json({ success: false, error: 'Este profissional só aceita um serviço por marcação. Seleciona apenas um serviço.' }, { status: 409 });
     if (serviceError || selectedServices.length !== normalizedServiceIds.length || !selectedService)
       return NextResponse.json(
         { success: false, error: 'Um ou mais serviços estão indisponíveis nesta barbearia.' },
