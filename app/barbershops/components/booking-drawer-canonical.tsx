@@ -1596,7 +1596,7 @@ export function BookingDrawerCanonical({
         toast.success(t('bookingDrawer.prepaymentSubmitted'));
       } else {
         setPaymentInstructions(null);
-        if (bookingData?.status === 'scheduled') {
+        if (bookingData?.status === 'scheduled' || (groupAppointments.length === 2 && groupAppointments.every((item: any) => item?.status === 'scheduled'))) {
           toast.success(t('bookingDrawer.bookingSuccess'));
         } else {
           toast.success(
@@ -2673,6 +2673,14 @@ export function BookingDrawerCanonical({
                     </span>
                   </label>
                 )}
+                {isAccompanied === true ? (
+                  <div className="mb-4 rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.035] p-4">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-300">{locale === 'pt' ? 'Resumo do convidado' : 'Guest summary'}</p>
+                    <p className="mt-1 text-sm font-semibold text-zinc-100">{guestServices.map((item) => item.name).join(' + ')}</p>
+                    <p className="mt-1 text-xs text-zinc-400">{guestProfessionalId ? guestProfessionals.find((item) => item.id === guestProfessionalId)?.name : ''} · {bookingArrangement === 'together' ? (locale === 'pt' ? 'Ao mesmo tempo' : 'At the same time') : `${locale === 'pt' ? 'Depois de ti' : 'After you'} · ${guestSlot ?? ''}`}</p>
+                    <p className="mt-1 text-sm font-semibold tabular-nums text-emerald-200">{new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR' }).format(guestServices.reduce((total, item) => total + Number(item.price ?? 0), 0))}</p>
+                  </div>
+                ) : null}
                 {isAccompanied === true && (
                   <section className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4" aria-labelledby="guest-details-heading">
                     <div>
