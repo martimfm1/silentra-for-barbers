@@ -44,6 +44,11 @@ export default function AgendaDoVictorPage({
           color-scheme: light;
         }
 
+        /* Keep the Agenda do Victor title readable over its photographic banner. */
+        .agenda-do-victor-light main section h1 {
+          color: #fff !important;
+        }
+
         /* Remove the dark split-hero treatment and keep every surface white. */
         .agenda-do-victor-light main section,
         .agenda-do-victor-light main article,
@@ -72,7 +77,7 @@ export default function AgendaDoVictorPage({
           color: #047857 !important;
         }
 
-        .agenda-do-victor-light main button[class*="bg-[#171717]"] {
+        .agenda-do-victor-light main button[class*="bg-[#171717"] {
           background: #10b981 !important;
           color: #fff !important;
           border-color: #10b981 !important;
