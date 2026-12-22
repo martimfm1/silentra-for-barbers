@@ -16,7 +16,7 @@ import { notifyBarbersOfNewBooking } from '@/lib/brevo/barber-booking-notificati
 import { sendBrevoEmail } from '@/lib/email/brevo';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
-import { recordAppointmentNotificationDelivery, classifyEmailDelivery, summarizeCustomerWebPushDelivery, unknownCustomerWebPushDelivery, noRecipientCustomerWebPushDelivery } from '@/lib/appointments/activity';
+import { recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery, unknownCustomerWebPushDelivery, noRecipientCustomerWebPushDelivery } from '@/lib/appointments/activity';
 
 const RATE_LIMIT = 8;
 const RATE_WINDOW_SECONDS = 10 * 60;
@@ -69,14 +69,14 @@ async function POST__unobserved(request: Request) {
     if (!parsed.ok) return parsed.response;
     const payload = parsed.value;
     const shopId = payload.shopId;
-    const locationId = payload.locationId;
+    const requestedLocationId = typeof payload.locationId === 'string' ? payload.locationId : null;
     const bookingDate = payload.date;
     const arrangement = payload.arrangement;
     const rawBookings = payload.bookings as GroupMemberInput[] | undefined;
 
     if (
       typeof shopId !== 'string' || !UUID_PATTERN.test(shopId) ||
-      (locationId !== undefined && locationId !== null && (typeof locationId !== 'string' || !UUID_PATTERN.test(locationId))) ||
+      (payload.locationId !== undefined && payload.locationId !== null && (typeof payload.locationId !== 'string' || !UUID_PATTERN.test(payload.locationId))) ||
       typeof bookingDate !== 'string' || !isSafePublicBookingDate(bookingDate) ||
       !['together', 'sequential'].includes(String(arrangement)) ||
       !Array.isArray(rawBookings) || rawBookings.length !== 2
@@ -103,6 +103,7 @@ async function POST__unobserved(request: Request) {
         !booking.professionalId || !UUID_PATTERN.test(booking.professionalId) ||
         !isValidTime(booking.slot) ||
         !booking.customerName || !booking.customerPhone || !booking.customerEmail ||
+        (requiresBirthDate && !isValidBirthDate(booking.customerBirthDate)) ||
         !EMAIL_PATTERN.test(booking.customerEmail) ||
         (booking.customerBirthDate && !isValidBirthDate(booking.customerBirthDate))
       ) {
@@ -122,13 +123,13 @@ async function POST__unobserved(request: Request) {
     }
 
     const admin = createAdminClient();
-    const [{ data: shop, error: shopError }, { data: effectivePlan, error: planError }] = await Promise.all([
-      admin.from('shops').select('barbershop_id,is_active,barbershops(name,address,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,minimum_booking_notice_minutes,require_birth_date,phone)').eq('id', shopId).maybeSingle(),
-      admin.rpc('get_effective_billing_plan_for_barbershop', { p_barbershop_id: (await admin.from('shops').select('barbershop_id').eq('id', shopId).maybeSingle()).data?.barbershop_id ?? '' }),
-    ]);
+    const { data: shop, error: shopError } = await admin.from('shops')
+      .select('barbershop_id,is_active,barbershops(name,address,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,minimum_booking_notice_minutes,require_birth_date,phone)')
+      .eq('id', shopId).maybeSingle();
     if (shopError || !shop?.barbershop_id || !shop.is_active) {
       return NextResponse.json({ success: false, error: 'Barbearia indisponível.' }, { status: 404 });
     }
+    const { data: effectivePlan, error: planError } = await admin.rpc('get_effective_billing_plan_for_barbershop', { p_barbershop_id: shop.barbershop_id });
     if (planError || effectivePlan !== 'pro') {
       return NextResponse.json({ success: false, code: 'PRO_PLAN_REQUIRED', error: 'As marcações acompanhadas estão disponíveis nas páginas públicas Pro.' }, { status: 403 });
     }
@@ -139,15 +140,25 @@ async function POST__unobserved(request: Request) {
       .select('id,name,timezone,weekly_schedule,opening_time,closing_time,lunch_start,lunch_end,closed_days,minimum_booking_notice_minutes,public_visibility,booking_enabled,active')
       .eq('parent_barbershop_id', barbershopId).eq('active', true);
     if (locationsError) return NextResponse.json({ success: false, error: 'Não foi possível validar a localização.' }, { status: 503 });
-    const location = locationId ? (locations ?? []).find((item: any) => item.id === locationId && item.public_visibility !== false && item.booking_enabled !== false) : null;
-    if (locationId && !location) return NextResponse.json({ success: false, error: 'A localização selecionada não está disponível.' }, { status: 404 });
+    const location = requestedLocationId ? (locations ?? []).find((item: any) => item.id === requestedLocationId && item.public_visibility !== false && item.booking_enabled !== false) : null;
+    if (requestedLocationId && !location) return NextResponse.json({ success: false, error: 'A localização selecionada não está disponível.' }, { status: 404 });
     if (!locationId && (locations ?? []).filter((item: any) => item.public_visibility !== false && item.booking_enabled !== false).length > 1) {
       return NextResponse.json({ success: false, code: 'BOOKING_LOCATION_REQUIRED', error: 'Escolhe primeiro a localização.' }, { status: 409 });
     }
     const selectedLocation = location ?? (locations ?? []).find((item: any) => item.public_visibility !== false && item.booking_enabled !== false) ?? null;
     const timeZone = selectedLocation?.timezone || 'Europe/Lisbon';
-    const bookingRelation = selectedLocation ? { ...shopRelation, ...selectedLocation } : shopRelation;
+    const bookingRelation = selectedLocation ? {
+      ...shopRelation,
+      weekly_schedule: selectedLocation.weekly_schedule ?? shopRelation?.weekly_schedule,
+      opening_time: selectedLocation.opening_time ?? shopRelation?.opening_time,
+      closing_time: selectedLocation.closing_time ?? shopRelation?.closing_time,
+      lunch_start: selectedLocation.lunch_start ?? shopRelation?.lunch_start,
+      lunch_end: selectedLocation.lunch_end ?? shopRelation?.lunch_end,
+      closed_days: selectedLocation.closed_days ?? shopRelation?.closed_days,
+      minimum_booking_notice_minutes: selectedLocation.minimum_booking_notice_minutes ?? shopRelation?.minimum_booking_notice_minutes,
+    } : shopRelation;
     const minimumNotice = Math.max(0, Math.min(43200, Number(bookingRelation?.minimum_booking_notice_minutes ?? 0)));
+    const requiresBirthDate = shopRelation?.require_birth_date !== false;
     const weekday = getZonedWeekday(bookingDate, timeZone);
     if (weekday === null) return NextResponse.json({ success: false, error: 'Data inválida.' }, { status: 400 });
 
@@ -228,12 +239,14 @@ async function POST__unobserved(request: Request) {
       });
     }
 
-    if (arrangement === 'sequential' && bookings[0].professionalId === bookings[1].professionalId) {
+    if (arrangement === 'sequential') {
       const first = groupRpcBookings[0];
       const second = groupRpcBookings[1];
       const firstStart = new Date(first.dateHour).getTime();
       const firstEnd = firstStart + (first.durationMinutes + first.bufferMinutes) * 60000;
-      if (new Date(second.dateHour).getTime() < firstEnd && new Date(first.dateHour).getTime() < new Date(second.dateHour).getTime() + (second.durationMinutes + second.bufferMinutes) * 60000) {
+      const secondStart = new Date(second.dateHour).getTime();
+      const secondEnd = secondStart + (second.durationMinutes + second.bufferMinutes) * 60000;
+      if (firstStart < secondEnd && secondStart < firstEnd) {
         return NextResponse.json({ success: false, error: 'As marcações consecutivas do mesmo profissional não podem sobrepor-se.' }, { status: 409 });
       }
     }
