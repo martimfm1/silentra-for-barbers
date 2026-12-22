@@ -159,7 +159,6 @@ export default function POSInventoryPage() {
   useEffect(() => {
     if (!accessLoading && allowed) void loadData('');
     // Initial load only; location changes call loadData explicitly.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accessLoading, allowed]);
 
   async function createProduct(event: React.FormEvent<HTMLFormElement>) {
