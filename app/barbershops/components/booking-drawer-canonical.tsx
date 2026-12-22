@@ -165,6 +165,9 @@ export function BookingDrawerCanonical({
   const initialServiceSelection = initialSelectedServiceIds?.length ? initialSelectedServiceIds.slice(0, 10) : selectedServiceId ? [selectedServiceId] : [];
   const [serviceId, setServiceId] = useState<string | null>(initialServiceSelection[0] ?? null);
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>(initialServiceSelection);
+  const [isAccompanied, setIsAccompanied] = useState<boolean | null>(null);
+  const [guestServiceIds, setGuestServiceIds] = useState<string[]>([]);
+
   const [professional, setProfessional] =
     useState<MarketplaceProfessional | null>(null);
   const [services, setServices] = useState<MarketplaceService[]>([]);
@@ -312,6 +315,12 @@ export function BookingDrawerCanonical({
   ].filter((period) => period.slots.length > 0);
   const recommendedSlot = slots[0] ?? null;
   const selectedServices = selectedServiceIds.map((id) => services.find((item) => item.id === id)).filter((item): item is MarketplaceService => Boolean(item));
+  const guestServices = guestServiceIds.map((id) => services.find((item) => item.id === id)).filter((item): item is MarketplaceService => Boolean(item));
+  const suggestedGuestService = services
+    .filter((item) => !guestServiceIds.includes(item.id))
+    .filter((item) => !selectedServiceIds.includes(item.id))
+    .sort((a, b) => Number(a.durationMinutes ?? 30) - Number(b.durationMinutes ?? 30))[0] ?? null;
+
   const service = selectedServices[0] ?? services.find((item) => item.id === serviceId) ?? null;
   const serviceTotalPrice = selectedServices.reduce((total, item) => total + Number(item.price ?? 0), 0);
   const formattedServicePrice = new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR' }).format(serviceTotalPrice);
@@ -1773,6 +1782,70 @@ export function BookingDrawerCanonical({
                 <p className="mt-2 text-xs text-zinc-500">
                   {locale === 'pt' ? 'Podes selecionar vários serviços. A duração e o preço total são atualizados automaticamente.' : 'You can select multiple services. Total duration and price update automatically.'}
                 </p>
+              </div>
+
+              <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-3 sm:p-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-zinc-100">
+                      {locale === 'pt' ? 'Estás acompanhado?' : 'Are you bringing someone?'}
+                    </p>
+                    <p className="mt-1 text-xs text-zinc-400">
+                      {locale === 'pt' ? 'Podes também marcar os serviços de outra pessoa.' : 'You can also book services for another person.'}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 gap-2">
+                    <Button type="button" size="sm" variant={isAccompanied === false ? 'default' : 'outline'} aria-pressed={isAccompanied === false} onClick={() => { setIsAccompanied(false); setGuestServiceIds([]); }}>
+                      {locale === 'pt' ? 'Não' : 'No'}
+                    </Button>
+                    <Button type="button" size="sm" variant={isAccompanied === true ? 'default' : 'outline'} aria-pressed={isAccompanied === true} onClick={() => setIsAccompanied(true)}>
+                      {locale === 'pt' ? 'Sim' : 'Yes'}
+                    </Button>
+                  </div>
+                </div>
+                {isAccompanied === true ? (
+                  <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-semibold text-zinc-100">{locale === 'pt' ? 'Serviços do convidado' : 'Guest services'}</p>
+                        <p className="mt-1 text-xs text-zinc-400">{locale === 'pt' ? 'Seleciona o que a outra pessoa pretende fazer.' : 'Choose what the other person would like.'}</p>
+                      </div>
+                      <span className="text-xs tabular-nums text-zinc-500">{guestServices.length} {locale === 'pt' ? 'selecionados' : 'selected'}</span>
+                    </div>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {services.map((item) => {
+                        const selected = guestServiceIds.includes(item.id);
+                        return (
+                          <button key={item.id} type="button" aria-pressed={selected} onClick={() => setGuestServiceIds((current) => selected ? current.filter((id) => id !== item.id) : current.length < 10 ? [...current, item.id] : current)} className={`flex min-h-14 items-center justify-between gap-3 rounded-xl border px-3 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected ? 'border-emerald-300/50 bg-emerald-300/[0.09]' : 'border-white/10 bg-white/[0.025] hover:border-white/20'}`}>
+                            <span className="min-w-0">
+                              <span className="block truncate text-sm font-medium text-zinc-100">{item.name}</span>
+                              <span className="text-xs text-zinc-500">{item.durationMinutes} min</span>
+                            </span>
+                            <span className="flex items-center gap-2 text-sm font-semibold tabular-nums text-zinc-200">
+                              {new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR' }).format(Number(item.price))}
+                              {selected ? <CheckCircle2 className="size-4 text-emerald-300" aria-hidden="true" /> : null}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button type="button" size="sm" variant="outline" onClick={() => setGuestServiceIds([...selectedServiceIds])} disabled={selectedServiceIds.length === 0}>
+                        {locale === 'pt' ? 'Repetir os meus serviços' : 'Repeat my services'}
+                      </Button>
+                      {suggestedGuestService ? (
+                        <Button type="button" size="sm" variant="outline" onClick={() => setGuestServiceIds((current) => current.includes(suggestedGuestService.id) ? current : [...current, suggestedGuestService.id])}>
+                          {locale === 'pt' ? `Sugestão: ${suggestedGuestService.name}` : `Suggested: ${suggestedGuestService.name}`}
+                        </Button>
+                      ) : null}
+                    </div>
+                    {guestServices.length > 0 ? (
+                      <p className="text-xs text-zinc-400">
+                        {locale === 'pt' ? `Convidado: ${guestServices.length} serviço(s) · ${guestServices.reduce((total, item) => total + Number(item.durationMinutes ?? 30), 0)} min · ${new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(guestServices.reduce((total, item) => total + Number(item.price ?? 0), 0))}` : `Guest: ${guestServices.length} service(s) · ${guestServices.reduce((total, item) => total + Number(item.durationMinutes ?? 30), 0)} min · ${new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR' }).format(guestServices.reduce((total, item) => total + Number(item.price ?? 0), 0))}`}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
 
 
