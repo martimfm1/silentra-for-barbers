@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   Calendar,
@@ -196,6 +197,7 @@ export function MyBookingsPage({
 }: {
   initialEmail?: string;
 }) {
+  const router = useRouter();
   const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState('');
   const [step, setStep] = useState<'email' | 'code'>('email');
@@ -281,7 +283,7 @@ export function MyBookingsPage({
         });
         const sessionData = await sessionResponse.json().catch(() => ({}));
         if (sessionResponse.status === 403 && sessionData.code === 'MFA_REQUIRED') {
-          window.location.assign('/auth/mfa?next=%2Fmy-bookings');
+          router.push('/auth/mfa?next=%2Fmy-bookings');
           return true;
         }
         if (sessionResponse.ok) {
