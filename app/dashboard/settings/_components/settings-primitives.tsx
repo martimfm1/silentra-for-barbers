@@ -69,7 +69,7 @@ export function SettingsSection({
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[.07] px-4 py-3.5 sm:px-5">
         <div className="min-w-0">
           <h2 className="text-sm font-semibold text-zinc-100">{title}</h2>
-          {description ? <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-500">{description}</p> : null}
+          {description ? <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-400">{description}</p> : null}
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
       </div>
@@ -90,7 +90,7 @@ export function SettingsEmptyState({
   return (
     <div className="flex min-h-36 flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/[.015] px-5 py-7 text-center">
       <p className="text-sm font-medium text-zinc-200">{title}</p>
-      <p className="mt-1 max-w-md text-xs leading-5 text-zinc-500">{description}</p>
+      <p className="mt-1 max-w-md text-xs leading-5 text-zinc-400">{description}</p>
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
@@ -106,12 +106,12 @@ export function SettingsToggleRow({
   control: ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[.02] p-3 sm:p-4">
+    <div className="flex min-h-16 min-w-0 items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[.02] p-3 sm:p-4">
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-zinc-100">{title}</p>
-        <p className="mt-1 text-xs leading-5 text-zinc-500">{description}</p>
+        <p className="mt-1 text-xs leading-5 text-zinc-400">{description}</p>
       </div>
-      <div className="shrink-0">{control}</div>
+      <div className="flex min-h-11 min-w-11 shrink-0 items-center justify-center">{control}</div>
     </div>
   );
 }
