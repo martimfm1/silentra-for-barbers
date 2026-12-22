@@ -268,7 +268,7 @@ export default function BookingIntegrationsPage() {
           <div><p className="mb-2 flex items-center gap-2 text-xs font-medium text-zinc-300"><MapPin className="size-3.5" />{isEnglish ? 'Available locations' : 'Localizações disponíveis'}</p><p className="mb-2 text-xs text-zinc-400">{isEnglish ? 'Leave all unchecked to allow every active location.' : 'Deixa tudo desmarcado para permitir todas as localizações ativas.'}</p><div className="grid gap-2 sm:grid-cols-2">{locations.map((location) => <label key={location.id} className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 bg-white/[.02] px-3 text-sm text-zinc-200"><input type="checkbox" checked={locationIds.includes(location.id)} onChange={() => toggleLocation(location.id)} className="size-4 accent-emerald-400" />{location.name}</label>)}</div>{locations.length === 0 && <p className="text-xs text-zinc-400">{isEnglish ? 'No active locations found.' : 'Não foram encontradas localizações ativas.'}</p>}</div>
           <div className="grid gap-3 rounded-xl border border-white/10 bg-white/[.02] p-3 sm:grid-cols-3">
             <label className="space-y-1.5 text-xs text-zinc-400">{isEnglish ? 'Theme' : 'Tema'}
-              <select value={appearanceMode} onChange={(event) => setAppearanceMode(event.target.value as 'auto' | 'light' | 'dark')} className="min-h-10 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white">
+              <select value={appearanceMode} onChange={(event) => setAppearanceMode(event.target.value as 'auto' | 'light' | 'dark')} className="min-h-11 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white">
                 <option value="auto">{isEnglish ? 'System' : 'Automático'}</option><option value="light">{isEnglish ? 'Light' : 'Claro'}</option><option value="dark">{isEnglish ? 'Dark' : 'Escuro'}</option>
               </select>
             </label>
@@ -276,7 +276,7 @@ export default function BookingIntegrationsPage() {
               <input type="color" value={accentColor} onChange={(event) => setAccentColor(event.target.value)} className="h-10 w-full cursor-pointer rounded-lg border border-white/10 bg-zinc-900 p-1" />
             </label>
             <label className="space-y-1.5 text-xs text-zinc-400">{isEnglish ? 'Corner radius' : 'Arredondamento'}
-              <select value={borderRadius} onChange={(event) => setBorderRadius(event.target.value)} className="min-h-10 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white">
+              <select value={borderRadius} onChange={(event) => setBorderRadius(event.target.value)} className="min-h-11 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white">
                 <option value="4px">4 px</option><option value="8px">8 px</option><option value="12px">12 px</option><option value="16px">16 px</option><option value="20px">20 px</option><option value="24px">24 px</option>
               </select>
             </label>
@@ -291,12 +291,12 @@ export default function BookingIntegrationsPage() {
             <label className="block space-y-1.5 text-xs text-zinc-300">{isEnglish ? 'Allowed HTTPS origins' : 'Origens HTTPS autorizadas'}
               <textarea value={draftOrigins} onChange={(event) => setDraftOrigins(event.target.value)} rows={3} className="w-full rounded-lg border border-white/10 bg-zinc-900 px-3 py-2 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400" />
             </label>
-            <div><p className="mb-2 text-xs font-medium text-zinc-300">{isEnglish ? 'Allowed locations' : 'Localizações autorizadas'}</p><p className="mb-2 text-[11px] text-zinc-400">{isEnglish ? 'Leave all unchecked to allow all active locations.' : 'Deixa tudo desmarcado para permitir todas as localizações ativas.'}</p><div className="grid gap-2 sm:grid-cols-2">{locations.map((location) => <label key={location.id} className="flex min-h-10 items-center gap-2 rounded-lg border border-white/10 px-2 text-xs text-zinc-300"><input type="checkbox" checked={draftLocationIds.includes(location.id)} onChange={() => setDraftLocationIds((current) => current.includes(location.id) ? current.filter((id) => id !== location.id) : [...current, location.id])} className="size-4 accent-emerald-400" />{location.name}</label>)}</div></div>
+            <div><p className="mb-2 text-xs font-medium text-zinc-300">{isEnglish ? 'Allowed locations' : 'Localizações autorizadas'}</p><p className="mb-2 text-[11px] text-zinc-400">{isEnglish ? 'Leave all unchecked to allow all active locations.' : 'Deixa tudo desmarcado para permitir todas as localizações ativas.'}</p><div className="grid gap-2 sm:grid-cols-2">{locations.map((location) => <label key={location.id} className="flex min-h-11 items-center gap-2 rounded-lg border border-white/10 px-2 text-xs text-zinc-300"><input type="checkbox" checked={draftLocationIds.includes(location.id)} onChange={() => setDraftLocationIds((current) => current.includes(location.id) ? current.filter((id) => id !== location.id) : [...current, location.id])} className="size-4 accent-emerald-400" />{location.name}</label>)}</div></div>
             <Button type="button" size="sm" onClick={() => void saveConfiguration(integration)}>{isEnglish ? 'Save website setup' : 'Guardar configuração'}</Button>
           </div>}
           <div className="grid gap-2 rounded-xl border border-white/10 bg-white/[.02] p-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
             <label className="space-y-1 text-xs text-zinc-400">{isEnglish ? 'Theme' : 'Tema'}
-              <select value={integration.appearance?.mode ?? 'auto'} onChange={(event) => void saveAppearance(integration, { ...integration.appearance, mode: event.target.value as 'auto' | 'light' | 'dark' })} className="min-h-10 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white">
+              <select value={integration.appearance?.mode ?? 'auto'} onChange={(event) => void saveAppearance(integration, { ...integration.appearance, mode: event.target.value as 'auto' | 'light' | 'dark' })} className="min-h-11 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white">
                 <option value="auto">{isEnglish ? 'System' : 'Automático'}</option><option value="light">{isEnglish ? 'Light' : 'Claro'}</option><option value="dark">{isEnglish ? 'Dark' : 'Escuro'}</option>
               </select>
             </label>
@@ -304,7 +304,7 @@ export default function BookingIntegrationsPage() {
               <input type="color" aria-label={isEnglish ? 'Accent colour' : 'Cor de destaque'} value={integration.appearance?.accentColor ?? '#10b981'} onChange={(event) => void saveAppearance(integration, { ...integration.appearance, accentColor: event.target.value })} className="h-10 w-full cursor-pointer rounded-lg border border-white/10 bg-zinc-900 p-1" />
             </label>
             <label className="space-y-1 text-xs text-zinc-400">{isEnglish ? 'Radius' : 'Arredondamento'}
-              <select value={integration.appearance?.borderRadius ?? '16px'} onChange={(event) => void saveAppearance(integration, { ...integration.appearance, borderRadius: event.target.value })} className="min-h-10 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white">
+              <select value={integration.appearance?.borderRadius ?? '16px'} onChange={(event) => void saveAppearance(integration, { ...integration.appearance, borderRadius: event.target.value })} className="min-h-11 w-full rounded-lg border border-white/10 bg-zinc-900 px-2 text-sm text-white">
                 <option value="4px">4 px</option><option value="8px">8 px</option><option value="12px">12 px</option><option value="16px">16 px</option><option value="20px">20 px</option><option value="24px">24 px</option>
               </select>
             </label>
