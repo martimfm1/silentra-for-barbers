@@ -243,6 +243,19 @@ export function BookingDrawerCanonical({
       groupBookingIdempotencyRef.current = null;
     }
   }, [isOpen]);
+  useEffect(() => {
+    if (isOpen) return;
+    setIsAccompanied(null);
+    setGuestServiceIds([]);
+    setGuestName('');
+    setGuestPhone('');
+    setGuestEmail('');
+    setGuestBirthDate('');
+    setGuestProfessionalId(null);
+    setGuestSlot(null);
+    setBookingArrangement('together');
+  }, [isOpen]);
+
   const [error, setError] = useState('');
   const [retryKey, setRetryKey] = useState(0);
   const [name, setName] = useState('');
@@ -1285,6 +1298,7 @@ export function BookingDrawerCanonical({
   const canContinueOne = Boolean(
     (!requiresLocationSelection || Boolean(selectedLocationId)) &&
       selectedServices.length > 0 &&
+      (shopPlan !== 'pro' || Boolean(integrationKey) || isAccompanied !== null) &&
       (isAccompanied !== true || (guestServiceIds.length > 0 && !guestAvailabilityLoading && !guestAvailabilityError && guestProfessionals.length > 0 && Boolean(guestProfessionalId))) &&
       (locations.length === 0 || Boolean(selectedLocationId)) &&
       !loadingBookingData,
