@@ -1,0 +1,124 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const read = (file) => readFile(file, 'utf8');
+const [
+  settings,
+  primitives,
+  switchComponent,
+  mobileNavigation,
+  search,
+  integrations,
+  locations,
+  exportPanel,
+  publicProfile,
+  enterpriseLanding,
+  accountSecurity,
+] = await Promise.all([
+  read('app/dashboard/settings/settings-page.tsx'),
+  read('app/dashboard/settings/_components/settings-primitives.tsx'),
+  read('components/ui/switch.tsx'),
+  read('app/dashboard/settings/mobile-navigation-settings.tsx'),
+  read('app/dashboard/settings/settings-search.tsx'),
+  read('app/dashboard/settings/booking-integrations/page.tsx'),
+  read('app/dashboard/settings/locations/page.tsx'),
+  read('app/dashboard/settings/data-export/DataExportPanel.tsx'),
+  read('app/dashboard/settings/public-profile/public-profile-settings-card.tsx'),
+  read('app/dashboard/settings/enterprise-landing-page-settings-card.tsx'),
+  read('components/account/account-security-settings.tsx'),
+]);
+
+// The single settings hub retains the existing staged-save and persistence paths.
+for (const token of [
+  'barbershopService.getConfig',
+  'barbershopService.updateConfig',
+  'async function saveAll()',
+  'setSaving(true)',
+  'toast.success(t(\'settingsPage.saved\'))',
+  'toast.error(',
+  'useFeatureAccess',
+  "hasFeature('multi_location')",
+  "plan === 'enterprise'",
+  'AccountSecuritySettings',
+  'HCaptchaWidget',
+  'requestBarbershopDeletionCode',
+  'confirmBarbershopDeletion',
+  '/api/barbershops/public-profile',
+  '/api/dashboard/customizations',
+  'processAndUploadImage',
+]) {
+  assert.ok(settings.includes(token), `Settings business flow missing: ${token}`);
+}
+
+// The category navigation exposes all eight existing groups, with responsive
+// desktop/mobile layouts, real anchors and keyboard-visible focus.
+for (const id of [
+  'settings-business-category',
+  'settings-appearance-category',
+  'settings-hours',
+  'settings-rules-category',
+  'settings-periodic-reports',
+  'public-profile',
+  'settings-notifications-category',
+  'settings-account-category',
+]) {
+  assert.ok(settings.includes(`id: '${id}'`), `Missing settings navigation target: ${id}`);
+  assert.ok(settings.includes(`id="${id}"`), `Missing settings category: ${id}`);
+}
+assert.match(settings, /aria-label=\{locale === 'en' \? 'Settings categories'/);
+assert.match(settings, /aria-current=\{activeSettingsSection === item\.id \? 'location'/);
+assert.match(settings, /lg:grid-cols-\[13rem_minmax\(0,1fr\)\]/);
+assert.match(settings, /grid-cols-2 gap-2 sm:grid-cols-4/);
+assert.match(settings, /focus-visible:ring-2 focus-visible:ring-emerald-400/);
+assert.match(settings, /target\.open = true/);
+assert.match(settings, /prefers-reduced-motion: reduce/);
+assert.match(settings, /motion-reduce:transition-none/);
+assert.match(search, /normalizeSearchText|normalizeText|removeDiacritics/);
+assert.match(settings, /SettingsSearch/);
+
+// Shared primitives and switches must remain touch-friendly and readable.
+assert.match(primitives, /min-h-11/);
+assert.match(primitives, /min-w-11/);
+assert.match(primitives, /text-zinc-400/);
+assert.match(switchComponent, /role="switch"/);
+assert.match(switchComponent, /aria-checked=\{checked\}/);
+assert.match(switchComponent, /width: 44, height: 24/);
+assert.match(switchComponent, /focus-visible:ring-2/);
+assert.match(switchComponent, /disabled:/);
+assert.match(mobileNavigation, /grid size-11/);
+assert.match(mobileNavigation, /aria-label=/);
+assert.match(mobileNavigation, /MAX_DASHBOARD_MOBILE_NAVIGATION_ITEMS/);
+assert.match(mobileNavigation, /DEFAULT_DASHBOARD_MOBILE_NAVIGATION/);
+
+// Every switch in the main hub must have a programmatic accessible name.
+const switchTags = [...settings.matchAll(/<Switch\b([\s\S]*?)\/>/g)];
+assert.ok(switchTags.length > 0, 'Expected existing settings switches.');
+for (const [index, match] of switchTags.entries()) {
+  assert.match(match[1], /aria-label=|aria-labelledby=/, `Switch ${index + 1} has no accessible name`);
+}
+
+// Nested routes preserve their feature gates and use shared settings primitives.
+assert.match(integrations, /useFeatureAccess/);
+assert.match(integrations, /SettingsPageHeader/);
+assert.match(integrations, /SettingsSection/);
+assert.match(locations, /useFeatureAccess/);
+assert.match(locations, /SettingsPageHeader/);
+assert.match(locations, /SettingsToggleRow/);
+assert.match(exportPanel, /SettingsPageHeader/);
+assert.match(exportPanel, /SettingsSection/);
+assert.match(exportPanel, /if \(!confirmed\)/);
+assert.match(publicProfile, /onDraftChange/);
+assert.match(enterpriseLanding, /onDraftChange/);
+assert.match(accountSecurity, /requireCurrentPassword|current password/i);
+
+// Destructive account actions still require password, CAPTCHA and email code.
+assert.match(settings, /deleteCaptchaToken/);
+assert.match(settings, /!\/^\\d\{6\}\$\//);
+assert.match(settings, /autoComplete="current-password"/);
+assert.match(settings, /AlertDialog/);
+
+// No duplicate DOM IDs may be introduced by the navigation refactor.
+const ids = [...settings.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+assert.equal(ids.length, new Set(ids).size, 'Settings page contains duplicate static IDs.');
+
+console.log('Settings experience redesign contracts passed.');
