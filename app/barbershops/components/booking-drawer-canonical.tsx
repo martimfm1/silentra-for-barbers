@@ -1166,6 +1166,7 @@ export function BookingDrawerCanonical({
   const canContinueOne = Boolean(
     (!requiresLocationSelection || Boolean(selectedLocationId)) &&
       selectedServices.length > 0 &&
+      (isAccompanied !== true || guestServiceIds.length > 0) &&
       (locations.length === 0 || Boolean(selectedLocationId)) &&
       !loadingBookingData,
   );
