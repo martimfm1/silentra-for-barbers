@@ -325,10 +325,12 @@ async function POST__unobserved(request: Request) {
       const first = groupRpcBookings[0];
       const second = groupRpcBookings[1];
       const firstStart = new Date(first.dateHour).getTime();
-      const firstEnd = firstStart + (first.durationMinutes + first.bufferMinutes) * 60000;
       const secondStart = new Date(second.dateHour).getTime();
-      if (secondStart < firstEnd) {
-        return NextResponse.json({ success: false, error: 'A segunda marcação tem de começar depois de terminar a primeira e o intervalo do profissional.' }, { status: 409 });
+      const sameProfessional = bookings[0].professionalId === bookings[1].professionalId;
+      const firstEnd = firstStart + (first.durationMinutes + (sameProfessional ? first.bufferMinutes : 0)) * 60000;
+      const secondEnd = secondStart + (second.durationMinutes + (sameProfessional ? second.bufferMinutes : 0)) * 60000;
+      if (firstStart < secondEnd && secondStart < firstEnd) {
+        return NextResponse.json({ success: false, error: 'As marcações consecutivas não podem sobrepor-se. O intervalo do profissional é respeitado quando ambas usam o mesmo profissional.' }, { status: 409 });
       }
     }
 
