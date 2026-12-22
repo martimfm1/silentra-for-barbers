@@ -433,7 +433,7 @@ async function POST__unobserved(request: Request) {
           serviceName,
         });
       }
-      appointmentResults.push({ id: appointment.id, status: appointment.status ?? 'pending', serviceName, date: bookingDate, time: booking.slot, professionalId: booking.professionalId });
+      appointmentResults.push({ id: appointment.id, status: appointment.status ?? 'pending', serviceName, date: bookingDate, time: booking.slot, professionalId: booking.professionalId, durationMinutes, bufferMinutes: groupRpcBookings[index].bufferMinutes });
     }
 
     return NextResponse.json({
