@@ -346,6 +346,25 @@ export default function SettingsPageOrganized() {
       target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }),
     );
   }, []);
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+    const categories = Array.from(
+      document.querySelectorAll<HTMLDetailsElement>('details[data-settings-category]'),
+    );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (visible?.target instanceof HTMLDetailsElement && visible.target.id) {
+          setActiveSettingsSection(visible.target.id);
+        }
+      },
+      { rootMargin: '-18% 0px -72% 0px', threshold: 0 },
+    );
+    categories.forEach((category) => observer.observe(category));
+    return () => observer.disconnect();
+  }, []);
   const dashboardCustomizationDirty =
     initialDashboardConfig !== null &&
     (JSON.stringify(dashboardConfig) !== JSON.stringify(initialDashboardConfig) ||
