@@ -72,7 +72,7 @@ for (const id of [
 assert.match(settings, /aria-label=\{locale === 'en' \? 'Settings navigation'/);
 assert.match(settings, /aria-current=\{activeSettingsSection === item\.id \? 'location'/);
 assert.match(settings, /lg:grid-cols-\[15rem_minmax\(0,1fr\)\]/);
-assert.match(settings, /grid-cols-2 gap-2 sm:grid-cols-4/);
+assert.match(settings, /grid-cols-2 gap-2 rounded-2xl[\s\S]*?sm:grid-cols-4/);
 assert.match(settings, /focus-visible:ring-2 focus-visible:ring-emerald-400/);
 assert.match(settings, /target\.open = true/);
 assert.match(settings, /prefers-reduced-motion: reduce/);
