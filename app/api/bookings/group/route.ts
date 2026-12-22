@@ -16,7 +16,7 @@ import { notifyBarbersOfNewBooking } from '@/lib/brevo/barber-booking-notificati
 import { sendBrevoEmail } from '@/lib/email/brevo';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
-import { recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery, unknownCustomerWebPushDelivery, noRecipientCustomerWebPushDelivery } from '@/lib/appointments/activity';
+import { recordAppointmentActivity, recordAppointmentNotificationDelivery, summarizeCustomerWebPushDelivery, unknownCustomerWebPushDelivery, noRecipientCustomerWebPushDelivery } from '@/lib/appointments/activity';
 
 const RATE_LIMIT = 8;
 const RATE_WINDOW_SECONDS = 10 * 60;
@@ -31,6 +31,7 @@ type GroupMemberInput = {
   customerPhone: unknown;
   customerEmail: unknown;
   customerBirthDate?: unknown;
+  customerMarketingEmailConsent?: unknown;
 };
 
 function timeToMinutes(value: string) {
@@ -92,7 +93,8 @@ async function POST__unobserved(request: Request) {
       const customerPhone = normalizeText(item.customerPhone, 30);
       const customerEmail = normalizeText(item.customerEmail, 254)?.toLowerCase();
       const customerBirthDate = typeof item.customerBirthDate === 'string' ? item.customerBirthDate.trim() : '';
-      return { serviceIds, professionalId, slot, customerName, customerPhone, customerEmail, customerBirthDate };
+      const customerMarketingEmailConsent = item.customerMarketingEmailConsent === true;
+      return { serviceIds, professionalId, slot, customerName, customerPhone, customerEmail, customerBirthDate, customerMarketingEmailConsent };
     });
 
     for (const booking of bookings) {
@@ -316,8 +318,8 @@ async function POST__unobserved(request: Request) {
             to: booking.customerEmail,
             toName: booking.customerName,
             senderName: shopRelation?.name || 'Barbearia',
-            subject: `Pedido de marcação recebido — ${shopRelation?.name || 'Barbearia'}`,
-            htmlContent: `<!doctype html><html lang="pt"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>Recebemos o teu pedido de marcação</h1><p>Olá ${booking.customerName.replace(/[&<>"']/g, '')},</p><p>Recebemos o teu pedido para <strong>${serviceName.replace(/[&<>"']/g, '')}</strong> no dia <strong>${bookingDate}</strong> às <strong>${booking.slot}</strong>.</p><p>A marcação ainda não está confirmada. A barbearia irá analisar o pedido e receberás a confirmação quando for aceite.</p><p>Obrigado,<br>${(shopRelation?.name || 'Barbearia').replace(/[&<>"']/g, '')}</p></body></html>`,
+            subject: appointment.status === 'scheduled' ? `Marcação confirmada — ${shopRelation?.name || 'Barbearia'}` : `Pedido de marcação recebido — ${shopRelation?.name || 'Barbearia'}`,
+            htmlContent: `<!doctype html><html lang="pt"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>${appointment.status === 'scheduled' ? 'A tua marcação está confirmada' : 'Recebemos o teu pedido de marcação'}</h1><p>Olá ${booking.customerName.replace(/[&<>"']/g, '')},</p><p>Recebemos o teu pedido para <strong>${serviceName.replace(/[&<>"']/g, '')}</strong> no dia <strong>${bookingDate}</strong> às <strong>${booking.slot}</strong>.</p><p>A marcação ainda não está confirmada. A barbearia irá analisar o pedido e receberás a confirmação quando for aceite.</p><p>Obrigado,<br>${(shopRelation?.name || 'Barbearia').replace(/[&<>"']/g, '')}</p></body></html>`,
           });
           emailStatus = result.success ? 'accepted' : 'failed';
         } catch (error) {
@@ -327,7 +329,7 @@ async function POST__unobserved(request: Request) {
         let pushDelivery = noRecipientCustomerWebPushDelivery();
         try {
           const pushResult = await sendWebPushToCustomerEmail(booking.customerEmail, {
-            title: 'Pedido recebido · ' + (shopRelation?.name || 'Barbearia'),
+            title: (appointment.status === 'scheduled' ? 'Marcação confirmada · ' : 'Pedido recebido · ') + (shopRelation?.name || 'Barbearia'),
             body: serviceName + ' · ' + bookingDate + ' às ' + booking.slot,
             url: '/my-bookings',
             tag: 'customer-booking-' + appointment.id,
