@@ -180,7 +180,7 @@ async function POST__unobserved(request: Request) {
       minimum_booking_notice_minutes: selectedLocation.minimum_booking_notice_minutes ?? shopRelation?.minimum_booking_notice_minutes,
     } : shopRelation;
     const minimumNotice = Math.max(0, Math.min(43200, Number(bookingRelation?.minimum_booking_notice_minutes ?? 0)));
-    const requiresBirthDate = shopRelation?.require_birth_date !== false;
+    const requiresBirthDate = barbershopId !== AGENDA_DO_VICTOR_BARBERSHOP_ID && shopRelation?.require_birth_date !== false;
     if (requiresBirthDate && bookings.some((booking) => !isValidBirthDate(booking.customerBirthDate))) {
       return NextResponse.json({ success: false, error: 'Indica a data de nascimento válida de cada pessoa.' }, { status: 400 });
     }
