@@ -1792,11 +1792,5 @@ body[data-dashboard-theme='true']
 }
 
 
-/* Platform-wide removal of visual loading placeholders and indicators. */
-[data-slot='skeleton'],
-.animate-pulse,
-.animate-spin,
-svg[class~='animate-spin'],
-[role='status'][aria-busy='true'] {
-  display: none !important;
-}
+/* Silentra skeleton system: subtle shimmer with stable geometry. */
+.silentra-skeleton-shimmer,.animate-pulse{background-image:linear-gradient(100deg,rgba(255,255,255,.035) 18%,rgba(255,255,255,.105) 42%,rgba(255,255,255,.035) 66%)!important;background-size:220% 100%!important;animation:silentra-skeleton-shimmer 1.65s ease-in-out infinite!important}@keyframes silentra-skeleton-shimmer{from{background-position:100% 0}to{background-position:-120% 0}}@media(prefers-reduced-motion:reduce){.silentra-skeleton-shimmer,.animate-pulse{animation:none!important;background-position:50% 0!important}}
