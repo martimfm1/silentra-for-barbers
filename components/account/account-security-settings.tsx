@@ -442,7 +442,7 @@ export function AccountSecuritySettings({
           <ShieldCheck className="size-4 text-emerald-300" />
           {t.title}
         </div>
-        <p className="mt-1 text-xs leading-5 text-zinc-500">{t.description}</p>
+        <p className="mt-1 text-xs leading-5 text-zinc-400">{t.description}</p>
       </div>
 
       <PasskeySettings locale={locale} />
@@ -454,13 +454,13 @@ export function AccountSecuritySettings({
               <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.035] text-zinc-400"><Mail className="size-4" /></span>
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-zinc-100">{t.email}</span>
-                <span className="mt-0.5 block truncate text-xs text-zinc-500">{currentEmail || t.unavailable}</span>
+                <span className="mt-0.5 block truncate text-xs text-zinc-400">{currentEmail || t.unavailable}</span>
               </span>
             </span>
-            <ChevronDown className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+            <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
           </summary>
           <div className="space-y-3 border-t border-white/[0.07] px-4 py-4">
-            <p className="text-xs leading-5 text-zinc-500">{t.emailAccordionDescription}</p>
+            <p className="text-xs leading-5 text-zinc-400">{t.emailAccordionDescription}</p>
             <form onSubmit={changeEmail} className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
               <label className="block min-w-0 space-y-1.5">
                 <span className="text-xs text-zinc-400">{t.newEmail}</span>
@@ -487,10 +487,10 @@ export function AccountSecuritySettings({
               <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.035] text-zinc-400"><KeyRound className="size-4" /></span>
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-zinc-100">{t.password}</span>
-                <span className="mt-0.5 block text-xs text-zinc-500">{t.passwordAccordionDescription}</span>
+                <span className="mt-0.5 block text-xs text-zinc-400">{t.passwordAccordionDescription}</span>
               </span>
             </span>
-            <ChevronDown className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+            <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
           </summary>
           <div className="space-y-3 border-t border-white/[0.07] px-4 py-4">
             <form onSubmit={changePassword} className="grid min-w-0 gap-3 sm:grid-cols-2">
@@ -530,7 +530,7 @@ export function AccountSecuritySettings({
                   className="min-h-11 rounded-xl border-white/10 bg-white/[0.04]"
                 />
               </label>
-              <p className="text-[11px] leading-5 text-zinc-500 sm:col-span-2">{t.passwordPolicy}</p>
+              <p className="text-[11px] leading-5 text-zinc-400 sm:col-span-2">{t.passwordPolicy}</p>
               <div className="flex flex-col gap-2 sm:col-span-2 sm:flex-row">
                 <Button type="submit" disabled={busy !== null} className="min-h-10 w-full rounded-xl sm:w-auto">
                   {busy === 'password' ? <Spinner className="mr-2 size-4" /> : <KeyRound className="mr-2 size-4" />}
@@ -553,7 +553,7 @@ export function AccountSecuritySettings({
                 <span className="block break-words text-sm font-semibold leading-5 text-zinc-100">{t.mfa}</span>
                 <span className="mt-1 block whitespace-normal break-words text-xs leading-5 text-zinc-400">{t.mfaAccordionDescription}</span>
               </span>
-              <ChevronDown className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+              <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
             </span>
             <span className="flex min-w-0 items-center pl-14">
               <span className={'inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[10px] font-semibold leading-4 ' + (verifiedFactors.length > 0 ? 'border-emerald-300/20 bg-emerald-300/10 text-emerald-200' : pendingFactors.length > 0 ? 'border-amber-300/20 bg-amber-300/10 text-amber-200' : 'border-white/10 bg-white/[0.04] text-zinc-400')}>
