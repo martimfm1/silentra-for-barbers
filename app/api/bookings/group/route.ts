@@ -369,15 +369,19 @@ async function POST__unobserved(request: Request) {
           email: booking.customerEmail,
           phone: booking.customerPhone,
         }).catch(() => null);
-        await recordAppointmentActivity(admin, {
-          barbershopId,
-          appointmentId: appointment.id,
-          event: 'created',
-          actorType: 'customer',
-          actorId: existingCustomer?.id ?? null,
-          actorName: booking.customerName,
-          metadata: { newStatus: appointment.status ?? 'pending', groupId: groupResult.groupId },
-        });
+        try {
+          await recordAppointmentActivity(admin, {
+            barbershopId,
+            appointmentId: appointment.id,
+            event: 'created',
+            actorType: 'customer',
+            actorId: existingCustomer?.id ?? null,
+            actorName: booking.customerName,
+            metadata: { newStatus: appointment.status ?? 'pending', groupId: groupResult.groupId },
+          });
+        } catch (error) {
+          console.error('[GROUP_BOOKING_ACTIVITY_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
+        }
         if (booking.customerMarketingEmailConsent && booking.customerEmail) {
           const { error: consentError } = await admin.from('marketing_contact_preferences').upsert({
             barbershop_id: barbershopId,
@@ -391,31 +395,36 @@ async function POST__unobserved(request: Request) {
           }, { onConflict: 'barbershop_id,email' });
           if (consentError) console.error('[GROUP_BOOKING_MARKETING_CONSENT_ERROR]', consentError.code ?? 'UNKNOWN');
         }
-        await recordAppointmentNotificationDelivery(admin, {
-          barbershopId,
-          appointmentId: appointment.id,
-          channel: 'email',
-          type: appointment.status === 'scheduled' ? 'booking_confirmation' : 'booking_request',
-          provider: 'brevo',
-          status: emailStatus,
-          attemptedCount: 1,
-          sentCount: emailStatus === 'accepted' ? 1 : 0,
-          failedCount: emailStatus === 'failed' ? 1 : 0,
-          errorCode: emailStatus === 'failed' ? 'EMAIL_SEND_FAILED' : null,
-        });
-        await recordAppointmentNotificationDelivery(admin, {
-          barbershopId,
-          appointmentId: appointment.id,
-          channel: 'push',
-          type: appointment.status === 'scheduled' ? 'booking_confirmation' : 'booking_request',
-          provider: 'web_push',
-          status: pushDelivery.status,
-          attemptedCount: pushDelivery.attemptedCount,
-          sentCount: pushDelivery.sentCount,
-          failedCount: pushDelivery.failedCount,
-          subscriptionCount: pushDelivery.subscriptionCount,
-          errorCode: pushDelivery.errorCode,
-        });
+        try {
+          await recordAppointmentNotificationDelivery(admin, {
+            barbershopId,
+            appointmentId: appointment.id,
+            channel: 'email',
+            type: appointment.status === 'scheduled' ? 'booking_confirmation' : 'booking_request',
+            provider: 'brevo',
+            status: emailStatus,
+            attemptedCount: 1,
+            sentCount: emailStatus === 'accepted' ? 1 : 0,
+            failedCount: emailStatus === 'failed' ? 1 : 0,
+            errorCode: emailStatus === 'failed' ? 'EMAIL_SEND_FAILED' : null,
+          });
+          await recordAppointmentNotificationDelivery(admin, {
+            barbershopId,
+            appointmentId: appointment.id,
+            channel: 'push',
+            type: appointment.status === 'scheduled' ? 'booking_confirmation' : 'booking_request',
+            provider: 'web_push',
+            status: pushDelivery.status,
+            attemptedCount: pushDelivery.attemptedCount,
+            sentCount: pushDelivery.sentCount,
+            failedCount: pushDelivery.failedCount,
+            subscriptionCount: pushDelivery.subscriptionCount,
+            errorCode: pushDelivery.errorCode,
+          });
+  
+        } catch (error) {
+          console.error('[GROUP_BOOKING_NOTIFICATION_LOG_ERROR]', error instanceof Error ? error.name : 'UNKNOWN');
+        }
         void dispatchAppointmentAutomations('booking_created', {
           appointmentId: appointment.id,
           barbershopId,
