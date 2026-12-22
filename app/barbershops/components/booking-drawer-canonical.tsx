@@ -353,15 +353,6 @@ export function BookingDrawerCanonical({
     scrollAreaRef.current?.scrollTo({ top: 0, behavior: 'auto' });
   }, [isOpen, step]);
 
-  const slotsForSelection = isAccompanied === true && bookingArrangement === 'together'
-    ? slots.filter((slot) => guestSlots.includes(slot))
-    : slots;
-  const slotPeriods = [
-    { key: 'morning', label: locale === 'pt' ? 'Manhã' : 'Morning', slots: slotsForSelection.filter((slot) => Number(slot.slice(0, 2)) < 12) },
-    { key: 'afternoon', label: locale === 'pt' ? 'Tarde' : 'Afternoon', slots: slotsForSelection.filter((slot) => Number(slot.slice(0, 2)) >= 12 && Number(slot.slice(0, 2)) < 18) },
-    { key: 'evening', label: locale === 'pt' ? 'Final do dia' : 'Evening', slots: slotsForSelection.filter((slot) => Number(slot.slice(0, 2)) >= 18) },
-  ].filter((period) => period.slots.length > 0);
-  const recommendedSlot = slotsForSelection[0] ?? null;
   const selectedServices = selectedServiceIds.map((id) => services.find((item) => item.id === id)).filter((item): item is MarketplaceService => Boolean(item));
   const guestServices = guestServiceIds.map((id) => services.find((item) => item.id === id)).filter((item): item is MarketplaceService => Boolean(item));
   const canBookCompanionTogether = Boolean(professional?.id && guestProfessionals.some((item) => item.id !== professional.id));
@@ -384,14 +375,37 @@ export function BookingDrawerCanonical({
   const effectiveProfessionalBuffer = professional?.bufferMinutes == null
     ? serviceTotalBuffer
     : Math.max(0, Math.min(120, Number(professional.bufferMinutes)));
+  const sequentialBuffer = guestProfessionalId === professional?.id ? effectiveProfessionalBuffer : 0;
   const guestSequentialSlots = selectedSlot
     ? guestSlots.filter((slot) => {
         const [hour, minute] = slot.slice(0, 5).split(':').map(Number);
         const [startHour, startMinute] = selectedSlot.slice(0, 5).split(':').map(Number);
-        const sequentialBuffer = guestProfessionalId === professional?.id ? effectiveProfessionalBuffer : 0;
         return hour * 60 + minute >= startHour * 60 + startMinute + serviceTotalDuration + sequentialBuffer;
       })
     : [];
+  const sequentialPairs = isAccompanied === true && bookingArrangement === 'sequential' && !guestAvailabilityLoading && !guestAvailabilityError
+    ? slots.flatMap((primarySlot) => {
+        const [hour, minute] = primarySlot.slice(0, 5).split(':').map(Number);
+        const earliestGuestStart = hour * 60 + minute + serviceTotalDuration + sequentialBuffer;
+        const guestSlot = guestSlots.find((slot) => {
+          const [guestHour, guestMinute] = slot.slice(0, 5).split(':').map(Number);
+          return guestHour * 60 + guestMinute >= earliestGuestStart;
+        });
+        return guestSlot ? [{ primarySlot, guestSlot }] : [];
+      })
+    : [];
+  const recommendedSequentialPair = sequentialPairs[0] ?? null;
+  const slotsForSelection = isAccompanied === true && bookingArrangement === 'together'
+    ? slots.filter((slot) => guestSlots.includes(slot))
+    : isAccompanied === true && bookingArrangement === 'sequential' && !guestAvailabilityLoading && !guestAvailabilityError
+      ? sequentialPairs.map((pair) => pair.primarySlot)
+      : slots;
+  const slotPeriods = [
+    { key: 'morning', label: locale === 'pt' ? 'Manhã' : 'Morning', slots: slotsForSelection.filter((slot) => Number(slot.slice(0, 2)) < 12) },
+    { key: 'afternoon', label: locale === 'pt' ? 'Tarde' : 'Afternoon', slots: slotsForSelection.filter((slot) => Number(slot.slice(0, 2)) >= 12 && Number(slot.slice(0, 2)) < 18) },
+    { key: 'evening', label: locale === 'pt' ? 'Final do dia' : 'Evening', slots: slotsForSelection.filter((slot) => Number(slot.slice(0, 2)) >= 18) },
+  ].filter((period) => period.slots.length > 0);
+  const recommendedSlot = slotsForSelection[0] ?? null;
 
   const prepaymentLookupKey = [
     shop?.id ?? '',
@@ -2375,6 +2389,18 @@ export function BookingDrawerCanonical({
                     <p className="rounded-xl border border-emerald-300/15 bg-emerald-300/[0.04] p-3 text-xs text-zinc-300">{locale === 'pt' ? `O convidado será atendido automaticamente por ${guestProfessionals[0].name}.` : `Your guest will automatically be assigned to ${guestProfessionals[0].name}.`}</p>
                   ) : null}
                 </section>
+              ) : null}
+              {isAccompanied === true && bookingArrangement === 'sequential' && recommendedSequentialPair ? (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.045] p-4">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-emerald-200">{locale === 'pt' ? 'Combinação sugerida' : 'Suggested combination'}</p>
+                    <p className="mt-1 text-sm font-semibold text-zinc-100">{locale === 'pt' ? `Tu · ${recommendedSequentialPair.primarySlot}  →  Convidado · ${recommendedSequentialPair.guestSlot}` : `You · ${recommendedSequentialPair.primarySlot}  →  Guest · ${recommendedSequentialPair.guestSlot}`}</p>
+                    <p className="mt-1 text-[11px] text-zinc-400">{locale === 'pt' ? 'Dois horários compatíveis, já com o intervalo do profissional.' : 'Two compatible times, including the professional’s buffer.'}</p>
+                  </div>
+                  <Button type="button" size="sm" variant="outline" onClick={() => { setSelectedSlot(recommendedSequentialPair.primarySlot); setGuestSlot(recommendedSequentialPair.guestSlot); }}>
+                    {locale === 'pt' ? 'Usar sugestão' : 'Use suggestion'}
+                  </Button>
+                </div>
               ) : null}
               <section className="space-y-4" aria-labelledby="booking-date-time-title">
                 <div className="flex items-center justify-between gap-3">
