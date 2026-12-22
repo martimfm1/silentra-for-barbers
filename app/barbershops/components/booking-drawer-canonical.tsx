@@ -322,12 +322,15 @@ export function BookingDrawerCanonical({
     scrollAreaRef.current?.scrollTo({ top: 0, behavior: 'auto' });
   }, [isOpen, step]);
 
+  const slotsForSelection = isAccompanied === true && bookingArrangement === 'together'
+    ? slots.filter((slot) => guestSlots.includes(slot))
+    : slots;
   const slotPeriods = [
-    { key: 'morning', label: locale === 'pt' ? 'Manhã' : 'Morning', slots: slots.filter((slot) => Number(slot.slice(0, 2)) < 12) },
-    { key: 'afternoon', label: locale === 'pt' ? 'Tarde' : 'Afternoon', slots: slots.filter((slot) => Number(slot.slice(0, 2)) >= 12 && Number(slot.slice(0, 2)) < 18) },
-    { key: 'evening', label: locale === 'pt' ? 'Final do dia' : 'Evening', slots: slots.filter((slot) => Number(slot.slice(0, 2)) >= 18) },
+    { key: 'morning', label: locale === 'pt' ? 'Manhã' : 'Morning', slots: slotsForSelection.filter((slot) => Number(slot.slice(0, 2)) < 12) },
+    { key: 'afternoon', label: locale === 'pt' ? 'Tarde' : 'Afternoon', slots: slotsForSelection.filter((slot) => Number(slot.slice(0, 2)) >= 12 && Number(slot.slice(0, 2)) < 18) },
+    { key: 'evening', label: locale === 'pt' ? 'Final do dia' : 'Evening', slots: slotsForSelection.filter((slot) => Number(slot.slice(0, 2)) >= 18) },
   ].filter((period) => period.slots.length > 0);
-  const recommendedSlot = slots[0] ?? null;
+  const recommendedSlot = slotsForSelection[0] ?? null;
   const selectedServices = selectedServiceIds.map((id) => services.find((item) => item.id === id)).filter((item): item is MarketplaceService => Boolean(item));
   const guestServices = guestServiceIds.map((id) => services.find((item) => item.id === id)).filter((item): item is MarketplaceService => Boolean(item));
   const suggestedGuestService = services
@@ -340,6 +343,14 @@ export function BookingDrawerCanonical({
   const formattedServicePrice = new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR' }).format(serviceTotalPrice);
   const serviceTotalDuration = selectedServices.reduce((total, item) => total + Math.max(1, Number(item.durationMinutes ?? 30)), 0);
   const serviceTotalBuffer = selectedServices.reduce((total, item) => total + Math.max(0, Math.min(120, Number(item.bufferMinutes ?? 0))), 0);
+  const guestSequentialSlots = selectedSlot
+    ? guestSlots.filter((slot) => {
+        const [hour, minute] = slot.slice(0, 5).split(':').map(Number);
+        const [startHour, startMinute] = selectedSlot.slice(0, 5).split(':').map(Number);
+        return hour * 60 + minute >= startHour * 60 + startMinute + serviceTotalDuration + serviceTotalBuffer;
+      })
+    : [];
+
   const prepaymentLookupKey = [
     shop?.id ?? '',
     selectedServiceIds.join(','),
@@ -427,10 +438,11 @@ export function BookingDrawerCanonical({
         setGuestProfessionals(nextProfessionals);
         setGuestProfessionalId((current) => {
           if (current && nextProfessionals.some((item) => item.id === current)) return current;
+          const differentFromPrimary = professional?.id ? nextProfessionals.find((item) => item.id !== professional.id)?.id ?? null : null;
           const sameAsPrimary = professional?.id && nextProfessionals.some((item) => item.id === professional.id) ? professional.id : null;
-          return sameAsPrimary ?? nextProfessionals[0]?.id ?? null;
+          return differentFromPrimary ?? sameAsPrimary ?? nextProfessionals[0]?.id ?? null;
         });
-        if (nextProfessionals.length === 1) setBookingArrangement('sequential');
+        setBookingArrangement(professional?.id && nextProfessionals.some((item) => item.id !== professional.id) ? 'together' : 'sequential');
         setGuestAvailabilityError(nextProfessionals.length === 0);
       })
       .catch((error) => {
@@ -1971,6 +1983,19 @@ export function BookingDrawerCanonical({
 
 
 
+              {isAccompanied === true && bookingArrangement === 'sequential' && guestProfessionals.length > 0 ? (
+                <section className="space-y-2 rounded-2xl border border-white/10 bg-white/[0.025] p-4" aria-labelledby="guest-time-heading">
+                  <div>
+                    <h4 id="guest-time-heading" className="text-sm font-semibold text-zinc-100">{locale === 'pt' ? 'Horário do convidado' : 'Guest time'}</h4>
+                    <p className="mt-1 text-xs text-zinc-400">{locale === 'pt' ? 'Mostramos apenas horários que começam depois de terminar a tua marcação e o intervalo do profissional.' : 'Only times after your appointment and the professional’s buffer are shown.'}</p>
+                  </div>
+                  {guestAvailabilityLoading ? <p className="text-xs text-zinc-400">{locale === 'pt' ? 'A verificar…' : 'Checking…'}</p> : guestSequentialSlots.length ? (
+                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                      {guestSequentialSlots.map((slot) => <button key={slot} type="button" aria-pressed={guestSlot === slot} onClick={() => setGuestSlot(slot)} className={`min-h-10 rounded-xl border text-sm font-semibold tabular-nums ${guestSlot === slot ? 'border-emerald-300 bg-emerald-300 text-zinc-950' : 'border-white/10 bg-white/[0.025] text-zinc-300'}`}>{slot}</button>)}
+                    </div>
+                  ) : <p className="text-xs text-amber-300">{locale === 'pt' ? 'Não há horários consecutivos depois desta hora. Experimenta outra hora ou outro profissional.' : 'There are no consecutive times after this one. Try another time or professional.'}</p>}
+                </section>
+              ) : null}
               <div className="sticky bottom-0 z-10 -mx-4 mt-5 border-t border-white/10 bg-zinc-950/95 px-4 py-4 backdrop-blur-xl sm:-mx-5 sm:px-5">
                 <Button
                   type="button"
@@ -2148,7 +2173,39 @@ export function BookingDrawerCanonical({
                   </p>
                 </div>
               ) : null}
-                            <section className="space-y-4" aria-labelledby="booking-date-time-title">
+                            {isAccompanied === true && shopPlan === 'pro' && !integrationKey ? (
+                <section className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4" aria-labelledby="companion-arrangement-heading">
+                  <div>
+                    <h4 id="companion-arrangement-heading" className="text-sm font-semibold text-zinc-100">{locale === 'pt' ? 'Como preferem fazer as marcações?' : 'How would you like the appointments?'}</h4>
+                    <p className="mt-1 text-xs text-zinc-400">{locale === 'pt' ? 'Vamos procurar uma combinação que respeite a disponibilidade de cada profissional.' : 'We will find a combination that respects each professional’s availability.'}</p>
+                  </div>
+                  {guestAvailabilityLoading ? <p className="text-xs text-zinc-400" role="status">{locale === 'pt' ? 'A verificar profissionais e horários do convidado…' : 'Checking guest professionals and times…'}</p> : null}
+                  {guestAvailabilityError ? <p className="text-xs text-rose-300" role="alert">{locale === 'pt' ? 'Não encontrámos disponibilidade para os serviços do convidado nesta localização e data.' : 'No availability was found for the guest services at this location and date.'}</p> : null}
+                  {guestProfessionals.length > 1 && professional && guestProfessionals.some((item) => item.id !== professional.id) ? (
+                    <div className="grid grid-cols-2 gap-2">
+                      <button type="button" aria-pressed={bookingArrangement === 'together'} onClick={() => { setBookingArrangement('together'); if (guestProfessionalId === professional.id) setGuestProfessionalId(guestProfessionals.find((item) => item.id !== professional.id)?.id ?? null); setGuestSlot(null); }} className={`min-h-11 rounded-xl border px-3 text-xs font-semibold ${bookingArrangement === 'together' ? 'border-emerald-300 bg-emerald-300 text-zinc-950' : 'border-white/10 bg-white/[0.03] text-zinc-300'}`}>
+                        {locale === 'pt' ? 'Ao mesmo tempo' : 'At the same time'}
+                      </button>
+                      <button type="button" aria-pressed={bookingArrangement === 'sequential'} onClick={() => { setBookingArrangement('sequential'); setGuestSlot(null); }} className={`min-h-11 rounded-xl border px-3 text-xs font-semibold ${bookingArrangement === 'sequential' ? 'border-emerald-300 bg-emerald-300 text-zinc-950' : 'border-white/10 bg-white/[0.03] text-zinc-300'}`}>
+                        {locale === 'pt' ? 'Uma depois da outra' : 'One after another'}
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="rounded-xl border border-emerald-300/15 bg-emerald-300/[0.04] p-3 text-xs text-zinc-300">{locale === 'pt' ? 'A disponibilidade permite fazer as duas marcações uma depois da outra.' : 'Availability supports booking the two appointments one after another.'}</p>
+                  )}
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold text-zinc-300">{locale === 'pt' ? 'Profissional do convidado' : 'Guest professional'}</p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {guestProfessionals.filter((item) => bookingArrangement !== 'together' || item.id !== professional?.id).map((item) => (
+                        <button key={item.id} type="button" aria-pressed={guestProfessionalId === item.id} onClick={() => { setGuestProfessionalId(item.id); setGuestSlot(null); }} className={`min-h-11 rounded-xl border px-3 text-left text-xs font-semibold ${guestProfessionalId === item.id ? 'border-emerald-300 bg-emerald-300/[0.10] text-emerald-100' : 'border-white/10 bg-white/[0.025] text-zinc-300'}`}>
+                          {item.name}{item.id === professional?.id ? (locale === 'pt' ? ' · mesmo profissional' : ' · same professional') : ''}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              ) : null}
+              <section className="space-y-4" aria-labelledby="booking-date-time-title">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <CalendarDays className="size-4 text-emerald-300" aria-hidden="true" />
@@ -2281,7 +2338,7 @@ export function BookingDrawerCanonical({
                         {Array.from({ length: 8 }, (_, index) => <div key={index} className="h-11 animate-pulse rounded-xl border border-white/10 bg-white/[0.035]" />)}
                       </div>
                     </div>
-                  ) : slots.length ? (
+                  ) : slotsForSelection.length ? (
                     <div className="space-y-4">
                       {recommendedSlot ? (
                         <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.045] px-3 py-2.5">
